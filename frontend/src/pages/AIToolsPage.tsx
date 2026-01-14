@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { 
+import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
-  PenTool, BookOpen, Cat, Sprout, Music, Mic, Briefcase, 
-  Brain, ChevronDown, ChevronUp, Send, Menu
+  PenTool, BookOpen, Cat, Sprout, Music, Mic, Briefcase,
+  Brain, ChevronDown, ChevronUp, Send
 } from 'lucide-react'
 
 interface AITool {
@@ -168,17 +168,11 @@ export default function AIToolsPage(): React.ReactElement {
   return (
     <div className="relative">
       {/* Top-Right Header - AI Page Only */}
-      <div className="absolute top-0 right-0 flex items-center gap-3 mb-6">
+      <div className="absolute top-0 right-0 mb-6">
         <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
           Open until 8 PM
         </div>
-        <button
-          className="p-2 rounded-full bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/90 transition-colors"
-          aria-label="Menu"
-        >
-          <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-        </button>
       </div>
 
       <div className="space-y-12 pt-16 md:pt-0">
