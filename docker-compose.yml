@@ -1,0 +1,101 @@
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    container_name: lsc-database
+    environment:
+      POSTGRES_USER: lsc
+      POSTGRES_PASSWORD: lsc_dev_pwd
+      POSTGRES_DB: lsc_library
+    volumes:
+      - lsc_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lsc -d lsc_library"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - lsc_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: lsc-redis
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - lsc_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - lsc_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lsc-backend
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://lsc:lsc_dev_pwd@lsc-database:5432/lsc_library
+      - REDIS_URL=redis://redis:6379/0
+      - DEBUG=false
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - lsc_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lsc-frontend
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - lsc_network
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: lsc-nginx
+    ports:
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8080:80"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+    networks:
+      - lsc_network
+
+volumes:
+  lsc_postgres_data:
+  lsc_redis_data:
+
+networks:
+  lsc_network:
+    driver: bridge

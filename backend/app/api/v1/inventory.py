@@ -1,0 +1,536 @@
+"""
+Inventory API routes for Little Schitt Creek Library.
+Handles item copies, condition tracking, and inventory audits.
+"""
+
+from datetime import datetime
+from decimal import Decimal
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func, or_
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from .auth import get_current_user
+from ...models.user import User, UserRole
+from ...models.catalog import CatalogItem
+from ...models.inventory import (
+    ItemCopy, ItemCondition, AcquisitionSource,
+    ConditionChange, DamageType,
+    InventoryAudit, AuditScan,
+)
+from ...schemas.inventory import (
+    ItemCopyCreate, ItemCopyUpdate, ItemCopyResponse,
+    ConditionChangeCreate, ConditionChangeResponse,
+    AuditCreate, AuditResponse, AuditScanCreate, AuditScanResponse,
+    WithdrawRequest,
+)
+from ...models.lifecycle import LifecycleEventType
+from .lifecycle import create_lifecycle_event
+
+
+router = APIRouter(prefix="/inventory", tags=["inventory"])
+
+
+def require_staff(user: User):
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+
+def generate_barcode() -> str:
+    """Generate a unique barcode"""
+    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
+
+
+# ============ Item Copies ============
+
+@router.get("/copies", response_model=dict)
+async def list_copies(
+    catalog_item_id: int | None = Query(None),
+    condition: ItemCondition | None = Query(None),
+    location: str | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List item copies with optional filters"""
+    require_staff(current_user)
+    
+    query = select(ItemCopy).options(selectinload(ItemCopy.catalog_item))
+    count_query = select(func.count(ItemCopy.id))
+    
+    if catalog_item_id:
+        query = query.where(ItemCopy.catalog_item_id == catalog_item_id)
+        count_query = count_query.where(ItemCopy.catalog_item_id == catalog_item_id)
+    
+    if condition:
+        query = query.where(ItemCopy.condition == condition)
+        count_query = count_query.where(ItemCopy.condition == condition)
+    
+    if location:
+        query = query.where(ItemCopy.location.ilike(f"%{location}%"))
+        count_query = count_query.where(ItemCopy.location.ilike(f"%{location}%"))
+    
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+    
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(ItemCopy.created_at.desc())
+    
+    result = await db.execute(query)
+    copies = result.scalars().all()
+    
+    items = []
+    for copy in copies:
+        item_dict = ItemCopyResponse.model_validate(copy).model_dump()
+        item_dict["catalog_title"] = copy.catalog_item.title if copy.catalog_item else None
+        item_dict["catalog_author"] = copy.catalog_item.author if copy.catalog_item else None
+        items.append(item_dict)
+    
+    return {"items": items, "total": total, "page": page, "per_page": per_page}
+
+
+@router.get("/copies/{copy_id}", response_model=ItemCopyResponse)
+async def get_copy(
+    copy_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get item copy details"""
+    require_staff(current_user)
+    
+    result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.id == copy_id)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Copy not found")
+    
+    response = ItemCopyResponse.model_validate(copy)
+    response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
+    response.catalog_author = copy.catalog_item.author if copy.catalog_item else None
+    return response
+
+
+@router.post("/copies", response_model=ItemCopyResponse)
+async def create_copy(
+    copy_in: ItemCopyCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new item copy"""
+    require_staff(current_user)
+    
+    # Verify catalog item exists
+    cat_result = await db.execute(select(CatalogItem).where(CatalogItem.id == copy_in.catalog_item_id))
+    if not cat_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Catalog item not found")
+    
+    # Auto-generate barcode if not provided
+    barcode = copy_in.barcode or generate_barcode()
+    
+    # Check barcode uniqueness
+    existing = await db.execute(select(ItemCopy).where(ItemCopy.barcode == barcode))
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Barcode already exists")
+    
+    # Determine copy number
+    count_result = await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == copy_in.catalog_item_id)
+    )
+    copy_number = (count_result.scalar() or 0) + 1
+    
+    copy = ItemCopy(
+        **copy_in.model_dump(exclude={"barcode", "copy_number"}),
+        barcode=barcode,
+        copy_number=copy_number,
+    )
+    db.add(copy)
+    await db.flush()  # Flush to get the copy ID
+
+    # Create lifecycle event
+    await create_lifecycle_event(
+        db=db,
+        item_copy_id=copy.id,
+        event_type=LifecycleEventType.COPY_CREATED,
+        description=f"Item copy created with barcode {barcode}",
+        performed_by_id=current_user.id,
+    )
+
+    await db.commit()
+    await db.refresh(copy)
+    return copy
+
+
+@router.patch("/copies/{copy_id}", response_model=ItemCopyResponse)
+async def update_copy(
+    copy_id: int,
+    copy_in: ItemCopyUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update an item copy"""
+    require_staff(current_user)
+    
+    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Copy not found")
+    
+    for field, value in copy_in.model_dump(exclude_unset=True).items():
+        setattr(copy, field, value)
+    
+    await db.commit()
+    await db.refresh(copy)
+    return copy
+
+
+@router.post("/copies/{copy_id}/withdraw", response_model=ItemCopyResponse)
+async def withdraw_copy(
+    copy_id: int,
+    request: WithdrawRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Withdraw an item copy from circulation"""
+    require_staff(current_user)
+    
+    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Copy not found")
+    
+    # Log the condition change
+    change = ConditionChange(
+        item_copy_id=copy_id,
+        previous_condition=copy.condition,
+        new_condition=ItemCondition.WITHDRAWN,
+        damage_description=request.reason,
+        reported_by_id=current_user.id,
+    )
+    db.add(change)
+
+    copy.condition = ItemCondition.WITHDRAWN
+    copy.notes = (copy.notes or "") + f"\nWithdrawn: {request.reason}"
+
+    # Create lifecycle event
+    await create_lifecycle_event(
+        db=db,
+        item_copy_id=copy_id,
+        event_type=LifecycleEventType.DISPOSED,
+        description=f"Item withdrawn from circulation: {request.reason}",
+        metadata={"reason": request.reason, "previous_condition": copy.condition.value},
+        performed_by_id=current_user.id,
+    )
+
+    await db.commit()
+    await db.refresh(copy)
+    return copy
+
+
+# ============ Condition Changes ============
+
+@router.get("/copies/{copy_id}/condition-history", response_model=list[ConditionChangeResponse])
+async def get_condition_history(
+    copy_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get condition change history for an item copy"""
+    require_staff(current_user)
+    
+    result = await db.execute(
+        select(ConditionChange)
+        .where(ConditionChange.item_copy_id == copy_id)
+        .options(selectinload(ConditionChange.reported_by))
+        .order_by(ConditionChange.created_at.desc())
+    )
+    changes = result.scalars().all()
+    
+    items = []
+    for change in changes:
+        item_dict = ConditionChangeResponse.model_validate(change).model_dump()
+        item_dict["reported_by_name"] = change.reported_by.full_name if change.reported_by else None
+        items.append(item_dict)
+    return items
+
+
+@router.post("/copies/{copy_id}/condition", response_model=ConditionChangeResponse)
+async def log_condition_change(
+    copy_id: int,
+    change_in: ConditionChangeCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Log a condition change for an item copy"""
+    require_staff(current_user)
+    
+    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Copy not found")
+    
+    change = ConditionChange(
+        item_copy_id=copy_id,
+        previous_condition=copy.condition,
+        **change_in.model_dump(),
+        reported_by_id=current_user.id,
+    )
+    db.add(change)
+
+    # Update copy condition
+    copy.condition = change_in.new_condition
+
+    # Create lifecycle event
+    event_type = LifecycleEventType.DAMAGED if change_in.new_condition == ItemCondition.DAMAGED else LifecycleEventType.CONDITION_CHANGED
+    await create_lifecycle_event(
+        db=db,
+        item_copy_id=copy_id,
+        event_type=event_type,
+        description=f"Condition changed from {copy.condition.value} to {change_in.new_condition.value}",
+        metadata={
+            "from": copy.condition.value,
+            "to": change_in.new_condition.value,
+            "damage_type": change_in.damage_type.value if change_in.damage_type else None,
+            "description": change_in.damage_description,
+        },
+        performed_by_id=current_user.id,
+    )
+
+    await db.commit()
+    await db.refresh(change)
+    return change
+
+
+# ============ Inventory Audits ============
+
+@router.get("/audits", response_model=dict)
+async def list_audits(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List inventory audits"""
+    require_staff(current_user)
+    
+    query = select(InventoryAudit).options(selectinload(InventoryAudit.created_by))
+    count_query = select(func.count(InventoryAudit.id))
+    
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+    
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(InventoryAudit.started_at.desc())
+    
+    result = await db.execute(query)
+    audits = result.scalars().all()
+    
+    items = []
+    for audit in audits:
+        item_dict = AuditResponse.model_validate(audit).model_dump()
+        item_dict["created_by_name"] = audit.created_by.full_name if audit.created_by else None
+        items.append(item_dict)
+    
+    return {"items": items, "total": total, "page": page, "per_page": per_page}
+
+
+@router.post("/audits", response_model=AuditResponse)
+async def create_audit(
+    audit_in: AuditCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Start a new inventory audit"""
+    require_staff(current_user)
+    
+    # Count expected items
+    count_query = select(func.count(ItemCopy.id)).where(
+        ItemCopy.condition != ItemCondition.WITHDRAWN
+    )
+    if audit_in.location_filter:
+        count_query = count_query.where(ItemCopy.location.ilike(f"%{audit_in.location_filter}%"))
+    
+    count_result = await db.execute(count_query)
+    expected = count_result.scalar() or 0
+    
+    audit = InventoryAudit(
+        **audit_in.model_dump(),
+        items_expected=expected,
+        created_by_id=current_user.id,
+    )
+    db.add(audit)
+    await db.commit()
+    await db.refresh(audit)
+    return audit
+
+
+@router.get("/audits/{audit_id}", response_model=AuditResponse)
+async def get_audit(
+    audit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get audit details"""
+    require_staff(current_user)
+    
+    result = await db.execute(
+        select(InventoryAudit)
+        .where(InventoryAudit.id == audit_id)
+        .options(selectinload(InventoryAudit.created_by))
+    )
+    audit = result.scalar_one_or_none()
+    if not audit:
+        raise HTTPException(status_code=404, detail="Audit not found")
+    
+    response = AuditResponse.model_validate(audit)
+    response.created_by_name = audit.created_by.full_name if audit.created_by else None
+    return response
+
+
+@router.post("/audits/{audit_id}/scan", response_model=AuditScanResponse)
+async def scan_item(
+    audit_id: int,
+    scan_in: AuditScanCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Scan an item during an audit"""
+    require_staff(current_user)
+    
+    # Verify audit exists and is active
+    audit_result = await db.execute(select(InventoryAudit).where(InventoryAudit.id == audit_id))
+    audit = audit_result.scalar_one_or_none()
+    if not audit:
+        raise HTTPException(status_code=404, detail="Audit not found")
+    if audit.completed_at:
+        raise HTTPException(status_code=400, detail="Audit is already completed")
+    
+    # Find item by barcode
+    copy_result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.barcode == scan_in.barcode)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = copy_result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Item not found with this barcode")
+    
+    # Check if already scanned
+    existing = await db.execute(
+        select(AuditScan).where(
+            AuditScan.audit_id == audit_id,
+            AuditScan.item_copy_id == copy.id
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Item already scanned in this audit")
+    
+    # Check if misplaced
+    is_misplaced = False
+    if scan_in.found_at_location and copy.location:
+        is_misplaced = scan_in.found_at_location.lower() != copy.location.lower()
+    
+    scan = AuditScan(
+        audit_id=audit_id,
+        item_copy_id=copy.id,
+        found_at_location=scan_in.found_at_location,
+        is_misplaced=is_misplaced,
+        scanned_by_id=current_user.id,
+    )
+    db.add(scan)
+
+    # Update audit stats
+    audit.items_found += 1
+    if is_misplaced:
+        audit.items_misplaced += 1
+
+    # Create lifecycle event
+    event_description = f"Scanned during inventory audit"
+    if is_misplaced:
+        event_description += f" - found at {scan_in.found_at_location} (expected: {copy.location})"
+
+    await create_lifecycle_event(
+        db=db,
+        item_copy_id=copy.id,
+        event_type=LifecycleEventType.INVENTORIED,
+        description=event_description,
+        metadata={
+            "audit_id": audit_id,
+            "found_at": scan_in.found_at_location,
+            "expected_at": copy.location,
+            "is_misplaced": is_misplaced,
+        },
+        performed_by_id=current_user.id,
+        related_audit_id=audit_id,
+    )
+
+    await db.commit()
+    await db.refresh(scan)
+    
+    response = AuditScanResponse.model_validate(scan)
+    response.barcode = copy.barcode
+    response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
+    return response
+
+
+@router.post("/audits/{audit_id}/complete", response_model=AuditResponse)
+async def complete_audit(
+    audit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Complete an inventory audit"""
+    require_staff(current_user)
+    
+    result = await db.execute(
+        select(InventoryAudit)
+        .where(InventoryAudit.id == audit_id)
+        .options(selectinload(InventoryAudit.created_by))
+    )
+    audit = result.scalar_one_or_none()
+    if not audit:
+        raise HTTPException(status_code=404, detail="Audit not found")
+    if audit.completed_at:
+        raise HTTPException(status_code=400, detail="Audit already completed")
+    
+    audit.completed_at = datetime.utcnow()
+    audit.items_missing = audit.items_expected - audit.items_found
+    
+    await db.commit()
+    await db.refresh(audit)
+    
+    response = AuditResponse.model_validate(audit)
+    response.created_by_name = audit.created_by.full_name if audit.created_by else None
+    return response
+
+
+# ============ Barcode Lookup ============
+
+@router.get("/lookup/{barcode}", response_model=ItemCopyResponse)
+async def lookup_barcode(
+    barcode: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Look up an item by barcode"""
+    require_staff(current_user)
+    
+    result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.barcode == barcode)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Item not found")
+    
+    response = ItemCopyResponse.model_validate(copy)
+    response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
+    response.catalog_author = copy.catalog_item.author if copy.catalog_item else None
+    return response

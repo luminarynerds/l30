@@ -1,0 +1,1201 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  Target, Plus, Edit2, Trash2, Save, X, Upload, Download,
+  Star, Image, FileText, Eye, EyeOff, Sparkles,
+  Award, Clock, Building2, Users
+} from "lucide-react";
+import api from "../services/api";
+import toast from "react-hot-toast";
+
+interface TimelineEvent {
+  year: number;
+  title: string;
+  description?: string;
+  image_url?: string;
+}
+
+interface Milestone {
+  id?: number;
+  plan_id?: number;
+  title: string;
+  description?: string;
+  achieved_date?: string;
+  celebration_text?: string;
+  impact_story?: string;
+  photo_url?: string;
+  is_public: boolean;
+  is_featured: boolean;
+  display_order: number;
+  milestone_type: string;
+}
+
+interface Goal {
+  id?: number;
+  title: string;
+  description?: string;
+  public_description?: string;
+  category?: string;
+  department?: string;
+  target_date?: string;
+  progress: number;
+  status: string;
+  priority: number;
+  is_public: boolean;
+  staff_can_update: boolean;
+  metrics?: { name: string; current: number; target: number; unit?: string }[];
+}
+
+interface Plan {
+  id?: number;
+  title: string;
+  description?: string;
+  period_start: string;
+  period_end: string;
+  mission?: string;
+  vision?: string;
+  values: string[];
+  status: string;
+  hero_image_url?: string;
+  story_intro?: string;
+  history_timeline: TimelineEvent[];
+  goals?: Goal[];
+  milestones?: Milestone[];
+}
+
+const tabs = [
+  { id: "plan", label: "Plan Details", icon: Target },
+  { id: "goals", label: "Goals", icon: FileText },
+  { id: "milestones", label: "Milestones", icon: Award },
+  { id: "history", label: "History Timeline", icon: Clock },
+  { id: "import", label: "Import/Export", icon: Upload },
+];
+
+const statusOptions = [
+  { value: "draft", label: "Draft" },
+  { value: "active", label: "Active" },
+  { value: "completed", label: "Completed" },
+  { value: "archived", label: "Archived" },
+];
+
+const milestoneTypes = [
+  { value: "achievement", label: "Achievement" },
+  { value: "anniversary", label: "Anniversary" },
+  { value: "event", label: "Event" },
+  { value: "launch", label: "Launch" },
+];
+
+export default function StrategicAdminPage() {
+  const { user } = useAuth();
+  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+
+  const [activeTab, setActiveTab] = useState("plan");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
+
+  // Form states
+  const [planForm, setPlanForm] = useState<Plan>({
+    title: "",
+    description: "",
+    period_start: "",
+    period_end: "",
+    mission: "",
+    vision: "",
+    values: [],
+    status: "draft",
+    hero_image_url: "",
+    story_intro: "",
+    history_timeline: [],
+  });
+  const [newValue, setNewValue] = useState("");
+
+  // Goals
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [showGoalModal, setShowGoalModal] = useState(false);
+
+  // Milestones
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
+  const [showMilestoneModal, setShowMilestoneModal] = useState(false);
+
+  // Timeline
+  const [editingEvent, setEditingEvent] = useState<TimelineEvent | null>(null);
+  const [editingEventIndex, setEditingEventIndex] = useState<number | null>(null);
+
+  // Import
+  const [importJson, setImportJson] = useState("");
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    fetchPlans();
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (selectedPlanId) {
+      fetchPlanDetails(selectedPlanId);
+    }
+  }, [selectedPlanId]);
+
+  const fetchPlans = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get("/api/v1/strategic/plans");
+      setPlans(res);
+      if (res.length > 0) {
+        const active = res.find((p: Plan) => p.status === "active") || res[0];
+        setSelectedPlanId(active.id!);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchPlanDetails = async (planId: number) => {
+    try {
+      const [planRes, milestonesRes] = await Promise.all([
+        api.get(`/api/v1/strategic/plans/${planId}`),
+        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`),
+      ]);
+      setPlan(planRes);
+      setPlanForm({
+        ...planRes,
+        period_start: planRes.period_start?.split("T")[0] || "",
+        period_end: planRes.period_end?.split("T")[0] || "",
+        values: planRes.values || [],
+        history_timeline: planRes.history_timeline || [],
+      });
+      setGoals(planRes.goals || []);
+      setMilestones(milestonesRes || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const savePlan = async () => {
+    setSaving(true);
+    try {
+      if (plan?.id) {
+        await api.put(`/api/v1/strategic/plans/${plan.id}`, planForm);
+        toast.success("Plan updated");
+      } else {
+        const res = await api.post("/api/v1/strategic/plans", planForm);
+        setSelectedPlanId(res.id);
+        toast.success("Plan created");
+      }
+      fetchPlans();
+    } catch (err) {
+      toast.error("Failed to save plan");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const createNewPlan = () => {
+    setPlan(null);
+    setSelectedPlanId(null);
+    setPlanForm({
+      title: "",
+      description: "",
+      period_start: "",
+      period_end: "",
+      mission: "",
+      vision: "",
+      values: [],
+      status: "draft",
+      hero_image_url: "",
+      story_intro: "",
+      history_timeline: [],
+    });
+    setGoals([]);
+    setMilestones([]);
+    setActiveTab("plan");
+  };
+
+  const addValue = () => {
+    if (newValue.trim()) {
+      setPlanForm({ ...planForm, values: [...planForm.values, newValue.trim()] });
+      setNewValue("");
+    }
+  };
+
+  const removeValue = (index: number) => {
+    setPlanForm({
+      ...planForm,
+      values: planForm.values.filter((_, i) => i !== index),
+    });
+  };
+
+  // Goal operations
+  const openGoalModal = (goal?: Goal) => {
+    setEditingGoal(goal || {
+      title: "",
+      description: "",
+      public_description: "",
+      category: "",
+      department: "",
+      target_date: "",
+      progress: 0,
+      status: "not_started",
+      priority: 3,
+      is_public: true,
+      staff_can_update: false,
+      metrics: [],
+    });
+    setShowGoalModal(true);
+  };
+
+  const saveGoal = async () => {
+    if (!editingGoal || !plan?.id) return;
+    try {
+      if (editingGoal.id) {
+        await api.put(`/api/v1/strategic/goals/${editingGoal.id}`, editingGoal);
+        toast.success("Goal updated");
+      } else {
+        await api.post(`/api/v1/strategic/plans/${plan.id}/goals`, editingGoal);
+        toast.success("Goal created");
+      }
+      setShowGoalModal(false);
+      fetchPlanDetails(plan.id);
+    } catch (err) {
+      toast.error("Failed to save goal");
+    }
+  };
+
+  const deleteGoal = async (goalId: number) => {
+    if (!confirm("Delete this goal?")) return;
+    try {
+      await api.delete(`/api/v1/strategic/goals/${goalId}`);
+      toast.success("Goal deleted");
+      if (plan?.id) fetchPlanDetails(plan.id);
+    } catch (err) {
+      toast.error("Failed to delete goal");
+    }
+  };
+
+  // Milestone operations
+  const openMilestoneModal = (milestone?: Milestone) => {
+    setEditingMilestone(milestone || {
+      title: "",
+      description: "",
+      achieved_date: "",
+      celebration_text: "",
+      impact_story: "",
+      photo_url: "",
+      is_public: true,
+      is_featured: false,
+      display_order: milestones.length,
+      milestone_type: "achievement",
+    });
+    setShowMilestoneModal(true);
+  };
+
+  const saveMilestone = async () => {
+    if (!editingMilestone || !plan?.id) return;
+    try {
+      if (editingMilestone.id) {
+        await api.put(`/api/v1/strategic/milestones/${editingMilestone.id}`, editingMilestone);
+        toast.success("Milestone updated");
+      } else {
+        await api.post(`/api/v1/strategic/plans/${plan.id}/milestones`, editingMilestone);
+        toast.success("Milestone created");
+      }
+      setShowMilestoneModal(false);
+      fetchPlanDetails(plan.id);
+    } catch (err) {
+      toast.error("Failed to save milestone");
+    }
+  };
+
+  const deleteMilestone = async (milestoneId: number) => {
+    if (!confirm("Delete this milestone?")) return;
+    try {
+      await api.delete(`/api/v1/strategic/milestones/${milestoneId}`);
+      toast.success("Milestone deleted");
+      if (plan?.id) fetchPlanDetails(plan.id);
+    } catch (err) {
+      toast.error("Failed to delete milestone");
+    }
+  };
+
+  // Timeline operations
+  const addTimelineEvent = () => {
+    setEditingEvent({ year: new Date().getFullYear(), title: "", description: "", image_url: "" });
+    setEditingEventIndex(null);
+  };
+
+  const editTimelineEvent = (index: number) => {
+    const event = planForm.history_timeline[index];
+    if (event) {
+      setEditingEvent(event);
+      setEditingEventIndex(index);
+    }
+  };
+
+  const saveTimelineEvent = () => {
+    if (!editingEvent) return;
+    const timeline = [...planForm.history_timeline];
+    if (editingEventIndex !== null) {
+      timeline[editingEventIndex] = editingEvent;
+    } else {
+      timeline.push(editingEvent);
+      timeline.sort((a, b) => a.year - b.year);
+    }
+    setPlanForm({ ...planForm, history_timeline: timeline });
+    setEditingEvent(null);
+    setEditingEventIndex(null);
+  };
+
+  const deleteTimelineEvent = (index: number) => {
+    setPlanForm({
+      ...planForm,
+      history_timeline: planForm.history_timeline.filter((_, i) => i !== index),
+    });
+  };
+
+  // Import/Export
+  const exportPlan = async () => {
+    if (!plan?.id) return;
+    try {
+      const res = await api.get(`/api/v1/strategic/plans/${plan.id}/export`);
+      const blob = new Blob([JSON.stringify(res, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `strategic-plan-${plan.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Plan exported");
+    } catch (err) {
+      toast.error("Failed to export");
+    }
+  };
+
+  const importPlan = async () => {
+    try {
+      const data = JSON.parse(importJson);
+      await api.post("/api/v1/strategic/import", data);
+      toast.success("Plan imported");
+      setImportJson("");
+      fetchPlans();
+    } catch (err) {
+      toast.error("Failed to import - check JSON format");
+    }
+  };
+
+  if (!isAdmin) {
+    return (
+      <div className="container mx-auto py-8 px-4 text-center">
+        <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
+        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4 max-w-6xl">
+      {/* Header */}
+      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+            <Target className="h-8 w-8 text-lsc-orange" />
+            Strategic Plan Management
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            Create and manage your library's strategic plan
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <select
+            value={selectedPlanId || ""}
+            onChange={(e) => setSelectedPlanId(Number(e.target.value))}
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+          >
+            {plans.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title} ({p.status})
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={createNewPlan}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+          >
+            <Plus className="h-5 w-5" /> New Plan
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === tab.id
+                ? "text-lsc-orange border-b-2 border-lsc-600"
+                : "text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+            }`}
+          >
+            <tab.icon className="h-4 w-4" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Plan Details Tab */}
+      {activeTab === "plan" && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6 space-y-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Plan Title *
+              </label>
+              <input
+                type="text"
+                value={planForm.title}
+                onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                placeholder="2025-2028 Strategic Plan"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Status
+              </label>
+              <select
+                value={planForm.status}
+                onChange={(e) => setPlanForm({ ...planForm, status: e.target.value })}
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              >
+                {statusOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Period Start *
+              </label>
+              <input
+                type="date"
+                value={planForm.period_start}
+                onChange={(e) => setPlanForm({ ...planForm, period_start: e.target.value })}
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Period End *
+              </label>
+              <input
+                type="date"
+                value={planForm.period_end}
+                onChange={(e) => setPlanForm({ ...planForm, period_end: e.target.value })}
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              Description
+            </label>
+            <textarea
+              value={planForm.description || ""}
+              onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
+              rows={2}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              placeholder="Brief description of this strategic plan..."
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <Building2 className="h-4 w-4 inline mr-1" />
+              Mission Statement
+            </label>
+            <textarea
+              value={planForm.mission || ""}
+              onChange={(e) => setPlanForm({ ...planForm, mission: e.target.value })}
+              rows={3}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              placeholder="The library's purpose and core mission..."
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <Sparkles className="h-4 w-4 inline mr-1" />
+              Vision Statement
+            </label>
+            <textarea
+              value={planForm.vision || ""}
+              onChange={(e) => setPlanForm({ ...planForm, vision: e.target.value })}
+              rows={3}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              placeholder="Where the library is heading..."
+            />
+          </div>
+
+          {/* Core Values */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              Core Values
+            </label>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {planForm.values.map((value, i) => (
+                <span
+                  key={i}
+                  className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange/50 rounded-full flex items-center gap-2"
+                >
+                  {value}
+                  <button onClick={() => removeValue(i)} className="text-lsc-orange hover:text-lsc-orange800">
+                    <X className="h-4 w-4" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newValue}
+                onChange={(e) => setNewValue(e.target.value)}
+                onKeyPress={(e) => e.key === "Enter" && addValue()}
+                placeholder="Add a value..."
+                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              />
+              <button
+                onClick={addValue}
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl hover:bg-lsc-border dark:hover:bg-lsc-cream0"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          {/* Public Display Settings */}
+          <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
+            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Eye className="h-5 w-5" />
+              Public Display Settings
+            </h3>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  <Image className="h-4 w-4 inline mr-1" />
+                  Hero Image URL
+                </label>
+                <input
+                  type="text"
+                  value={planForm.hero_image_url || ""}
+                  onChange={(e) => setPlanForm({ ...planForm, hero_image_url: e.target.value })}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  placeholder="/images/history/library-modern.jpg"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  <FileText className="h-4 w-4 inline mr-1" />
+                  Story Introduction
+                </label>
+                <textarea
+                  value={planForm.story_intro || ""}
+                  onChange={(e) => setPlanForm({ ...planForm, story_intro: e.target.value })}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  placeholder="Tell the story of your library for the public 'Our Story' page..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <button
+              onClick={savePlan}
+              disabled={saving || !planForm.title || !planForm.period_start || !planForm.period_end}
+              className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50"
+            >
+              <Save className="h-5 w-5" />
+              {saving ? "Saving..." : "Save Plan"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Goals Tab */}
+      {activeTab === "goals" && plan?.id && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
+            <button
+              onClick={() => openGoalModal()}
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-2xl text-sm hover:bg-lsc-orange"
+            >
+              <Plus className="h-4 w-4" /> Add Goal
+            </button>
+          </div>
+          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+            {goals.length === 0 ? (
+              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+                No goals yet. Add your first strategic goal.
+              </div>
+            ) : (
+              goals.map((goal) => (
+                <div key={goal.id} className="p-4 flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</h3>
+                      {goal.is_public ? (
+                        <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
+                      ) : (
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50" aria-hidden="true" /></span>
+                      )}
+                      {goal.staff_can_update && (
+                        <span title="Staff can update"><Users className="h-4 w-4 text-blue-600" aria-hidden="true" /></span>
+                      )}
+                    </div>
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2">
+                      {goal.description}
+                    </p>
+                    <div className="flex gap-2 mt-2 text-xs">
+                      {goal.category && (
+                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                          {goal.category}
+                        </span>
+                      )}
+                      {goal.department && (
+                        <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+                          {goal.department}
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded">
+                        {goal.progress}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => openGoalModal(goal)}
+                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => deleteGoal(goal.id!)}
+                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Milestones Tab */}
+      {activeTab === "milestones" && plan?.id && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Milestones & Achievements</h2>
+            <button
+              onClick={() => openMilestoneModal()}
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-2xl text-sm hover:bg-lsc-orange"
+            >
+              <Plus className="h-4 w-4" /> Add Milestone
+            </button>
+          </div>
+          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+            {milestones.length === 0 ? (
+              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+                No milestones yet. Celebrate your achievements!
+              </div>
+            ) : (
+              milestones.map((milestone) => (
+                <div key={milestone.id} className="p-4 flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/50"}`} />
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
+                      {milestone.is_featured && <Star className="h-4 w-4 text-lsc-orange" aria-hidden="true" />}
+                      {milestone.is_public ? (
+                        <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
+                      ) : (
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50" aria-hidden="true" /></span>
+                      )}
+                    </div>
+                    {milestone.celebration_text && (
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{milestone.celebration_text}</p>
+                    )}
+                    <div className="flex gap-2 mt-2 text-xs">
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                        {milestone.milestone_type}
+                      </span>
+                      {milestone.achieved_date && (
+                        <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+                          {new Date(milestone.achieved_date).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => openMilestoneModal(milestone)}
+                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => deleteMilestone(milestone.id!)}
+                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* History Timeline Tab */}
+      {activeTab === "history" && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Library History Timeline</h2>
+            <button
+              onClick={addTimelineEvent}
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-2xl text-sm hover:bg-lsc-orange"
+            >
+              <Plus className="h-4 w-4" /> Add Event
+            </button>
+          </div>
+
+          {editingEvent && (
+            <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 border-b border-lsc-border dark:border-earth-700">
+              <div className="grid md:grid-cols-4 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Year</label>
+                  <input
+                    type="number"
+                    value={editingEvent.year}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, year: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={editingEvent.title}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="e.g., Library Founded"
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Description</label>
+                  <textarea
+                    value={editingEvent.description || ""}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Image URL</label>
+                  <input
+                    type="text"
+                    value={editingEvent.image_url || ""}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="/images/history/..."
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={saveTimelineEvent}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+                >
+                  Save Event
+                </button>
+                <button
+                  onClick={() => { setEditingEvent(null); setEditingEventIndex(null); }}
+                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+            {planForm.history_timeline.length === 0 ? (
+              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+                No timeline events yet. Add your library's history.
+              </div>
+            ) : (
+              planForm.history_timeline.map((event, i) => (
+                <div key={i} className="p-4 flex items-start gap-4">
+                  <div className="text-2xl font-bold text-lsc-orange w-16">{event.year}</div>
+                  <div className="flex-1">
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
+                    {event.description && (
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">{event.description}</p>
+                    )}
+                    {event.image_url && (
+                      <span className="text-xs text-blue-600 dark:text-blue-400 mt-1 flex items-center gap-1">
+                        <Image className="h-3 w-3" /> {event.image_url}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => editTimelineEvent(i)}
+                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => deleteTimelineEvent(i)}
+                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {planForm.history_timeline.length > 0 && (
+            <div className="p-4 border-t border-lsc-border dark:border-earth-700">
+              <button
+                onClick={savePlan}
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+              >
+                <Save className="h-4 w-4" /> Save Timeline Changes
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Import/Export Tab */}
+      {activeTab === "import" && (
+        <div className="space-y-6">
+          {/* Export */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Download className="h-5 w-5" />
+              Export Plan
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+              Download the current strategic plan as a JSON file for backup or transfer.
+            </p>
+            <button
+              onClick={exportPlan}
+              disabled={!plan?.id}
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" /> Export Current Plan
+            </button>
+          </div>
+
+          {/* Import */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Upload className="h-5 w-5" />
+              Import Plan
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+              Import a strategic plan from a JSON file. This will create a new plan.
+            </p>
+            <textarea
+              value={importJson}
+              onChange={(e) => setImportJson(e.target.value)}
+              rows={10}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono text-sm mb-4"
+              placeholder='Paste your JSON here...\n{\n  "title": "2025-2028 Strategic Plan",\n  "period_start": "2025-01-01",\n  "period_end": "2028-12-31",\n  ...\n}'
+            />
+            <button
+              onClick={importPlan}
+              disabled={!importJson.trim()}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 disabled:opacity-50"
+            >
+              <Upload className="h-4 w-4" /> Import Plan
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Goal Edit Modal */}
+      {showGoalModal && editingGoal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                {editingGoal.id ? "Edit Goal" : "Add Goal"}
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <input
+                    type="text"
+                    value={editingGoal.title}
+                    onChange={(e) => setEditingGoal({ ...editingGoal, title: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Description (Internal)</label>
+                  <textarea
+                    value={editingGoal.description || ""}
+                    onChange={(e) => setEditingGoal({ ...editingGoal, description: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Public Description</label>
+                  <textarea
+                    value={editingGoal.public_description || ""}
+                    onChange={(e) => setEditingGoal({ ...editingGoal, public_description: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="Simplified version for public display..."
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Category</label>
+                    <input
+                      type="text"
+                      value={editingGoal.category || ""}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, category: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      placeholder="Community, Technology, etc."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Department</label>
+                    <input
+                      type="text"
+                      value={editingGoal.department || ""}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, department: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      placeholder="Youth Services, Technical, etc."
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                    <input
+                      type="date"
+                      value={editingGoal.target_date?.split("T")[0] || ""}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, target_date: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Priority</label>
+                    <select
+                      value={editingGoal.priority}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, priority: parseInt(e.target.value) })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    >
+                      <option value={1}>1 - Highest</option>
+                      <option value={2}>2 - High</option>
+                      <option value={3}>3 - Medium</option>
+                      <option value={4}>4 - Low</option>
+                      <option value={5}>5 - Lowest</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex gap-6">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={editingGoal.is_public}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, is_public: e.target.checked })}
+                      className="w-4 h-4 rounded border-lsc-border"
+                    />
+                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Show on public page</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={editingGoal.staff_can_update}
+                      onChange={(e) => setEditingGoal({ ...editingGoal, staff_can_update: e.target.checked })}
+                      className="w-4 h-4 rounded border-lsc-border"
+                    />
+                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Staff can update progress</span>
+                  </label>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 mt-6">
+                <button
+                  onClick={() => setShowGoalModal(false)}
+                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={saveGoal}
+                  disabled={!editingGoal.title}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50"
+                >
+                  Save Goal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Milestone Edit Modal */}
+      {showMilestoneModal && editingMilestone && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                {editingMilestone.id ? "Edit Milestone" : "Add Milestone"}
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <input
+                    type="text"
+                    value={editingMilestone.title}
+                    onChange={(e) => setEditingMilestone({ ...editingMilestone, title: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="e.g., 1000 New Library Cards!"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Celebration Text</label>
+                  <textarea
+                    value={editingMilestone.celebration_text || ""}
+                    onChange={(e) => setEditingMilestone({ ...editingMilestone, celebration_text: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="Public celebration message..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Impact Story</label>
+                  <textarea
+                    value={editingMilestone.impact_story || ""}
+                    onChange={(e) => setEditingMilestone({ ...editingMilestone, impact_story: e.target.value })}
+                    rows={3}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="Community impact narrative..."
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Type</label>
+                    <select
+                      value={editingMilestone.milestone_type}
+                      onChange={(e) => setEditingMilestone({ ...editingMilestone, milestone_type: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    >
+                      {milestoneTypes.map((t) => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Achieved Date</label>
+                    <input
+                      type="date"
+                      value={editingMilestone.achieved_date?.split("T")[0] || ""}
+                      onChange={(e) => setEditingMilestone({ ...editingMilestone, achieved_date: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Photo URL</label>
+                  <input
+                    type="text"
+                    value={editingMilestone.photo_url || ""}
+                    onChange={(e) => setEditingMilestone({ ...editingMilestone, photo_url: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    placeholder="/images/milestones/..."
+                  />
+                </div>
+                <div className="flex gap-6">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={editingMilestone.is_public}
+                      onChange={(e) => setEditingMilestone({ ...editingMilestone, is_public: e.target.checked })}
+                      className="w-4 h-4 rounded border-lsc-border"
+                    />
+                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Show on public page</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={editingMilestone.is_featured}
+                      onChange={(e) => setEditingMilestone({ ...editingMilestone, is_featured: e.target.checked })}
+                      className="w-4 h-4 rounded border-lsc-border"
+                    />
+                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Featured (highlight on home)</span>
+                  </label>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 mt-6">
+                <button
+                  onClick={() => setShowMilestoneModal(false)}
+                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={saveMilestone}
+                  disabled={!editingMilestone.title}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50"
+                >
+                  Save Milestone
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

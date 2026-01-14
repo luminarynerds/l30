@@ -1,0 +1,250 @@
+"""
+Pydantic schemas for Release Tracker.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
+from uuid import UUID
+
+from pydantic import BaseModel, Field, field_validator
+
+
+# ============ Enums (mirror model enums) ============
+
+class AgeRating(str):
+    ADULT = "adult"
+    TEEN = "teen"
+    CHILD = "child"
+
+
+class ReleaseStatus(str):
+    UPCOMING = "upcoming"
+    RELEASED = "released"
+    DELAYED = "delayed"
+    CANCELLED = "cancelled"
+
+
+class ProfileType(str):
+    PARENT = "parent"
+    CHILD = "child"
+
+
+class LibraryStatus(str):
+    """Status relative to library inventory"""
+    NEW = "new"        # Not in catalog
+    OWNED = "owned"    # In inventory
+    ON_ORDER = "on_order"  # In active PO
+
+
+# ============ Author Schemas ============
+
+class AuthorBase(BaseModel):
+    name: str = Field(..., max_length=255)
+    google_id: str | None = None
+    open_library_id: str | None = None
+    bio: str | None = None
+    image_url: str | None = None
+
+
+class AuthorCreate(AuthorBase):
+    pass
+
+
+class AuthorUpdate(BaseModel):
+    name: str | None = None
+    bio: str | None = None
+    image_url: str | None = None
+    is_active: bool | None = None
+    scan_frequency_days: int | None = None
+
+
+class AuthorResponse(AuthorBase):
+    id: UUID
+    last_scanned_at: datetime | None = None
+    is_active: bool
+    follower_count: int = 0
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AuthorSearchResult(BaseModel):
+    """Result from external author search"""
+    source: str  # google_books, open_library
+    source_id: str
+    name: str
+    bio: str | None = None
+    image_url: str | None = None
+    book_count: int = 0
+
+
+# ============ Book Schemas ============
+
+class BookBase(BaseModel):
+    title: str = Field(..., max_length=500)
+    subtitle: str | None = None
+    description: str | None = None
+    release_date: date | None = None
+    is_date_exact: bool = True
+    isbn_13: str | None = None
+    isbn_10: str | None = None
+    age_rating: str = "adult"
+    publisher: str | None = None
+    page_count: int | None = None
+    list_price: Decimal | None = None
+    cover_url: str | None = None
+
+
+class BookCreate(BookBase):
+    author_id: UUID
+    google_books_id: str | None = None
+    open_library_key: str | None = None
+    raw_categories: list[str] = []
+
+
+class BookUpdate(BaseModel):
+    title: str | None = None
+    release_date: date | None = None
+    is_date_exact: bool | None = None
+    status: str | None = None
+    isbn_13: str | None = None
+    age_rating: str | None = None
+    list_price: Decimal | None = None
+    cover_url: str | None = None
+
+
+class BookResponse(BookBase):
+    id: UUID
+    author_id: UUID
+    author_name: str | None = None
+    status: str
+    google_books_id: str | None = None
+    raw_categories: list = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class BookWithLibraryStatus(BookResponse):
+    """Book with library ownership status"""
+    library_status: str = "new"  # new, owned, on_order
+    demand_score: int = 0  # Count of users following this author
+
+
+class ExternalBookResult(BaseModel):
+    """Result from external book search/fetch"""
+    source: str
+    source_id: str
+    title: str
+    subtitle: str | None = None
+    authors: list[str] = []
+    release_date: date | None = None
+    is_date_exact: bool = True
+    isbn_13: str | None = None
+    isbn_10: str | None = None
+    age_rating: str = "adult"
+    categories: list[str] = []
+    publisher: str | None = None
+    page_count: int | None = None
+    list_price: float | None = None
+    cover_url: str | None = None
+    description: str | None = None
+
+
+# ============ Follow Schemas ============
+
+class FollowCreate(BaseModel):
+    author_id: UUID
+    profile_type: str = "parent"
+    notify_on_release: bool = True
+    notify_days_before: int = 7
+
+
+class FollowUpdate(BaseModel):
+    profile_type: str | None = None
+    notify_on_release: bool | None = None
+    notify_days_before: int | None = None
+
+
+class FollowResponse(BaseModel):
+    id: int
+    user_id: int
+    author_id: UUID
+    profile_type: str
+    notify_on_release: bool
+    notify_days_before: int
+    author: AuthorResponse | None = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Release Feed Schemas ============
+
+class ReleaseFeedItem(BaseModel):
+    """A book in the user's release feed"""
+    book: BookResponse
+    author: AuthorResponse
+    days_until_release: int | None = None
+    is_followed: bool = True
+
+
+class ReleaseFeedResponse(BaseModel):
+    items: list[ReleaseFeedItem]
+    total: int
+
+
+# ============ Librarian Schemas ============
+
+class LibrarianReleaseItem(BaseModel):
+    """Release item for librarian acquisition view"""
+    book: BookResponse
+    author_name: str
+    library_status: str  # new, owned, on_order
+    demand_score: int  # Count of followers
+    catalog_item_id: int | None = None  # If exists in catalog
+
+
+class LibrarianReleasesResponse(BaseModel):
+    items: list[LibrarianReleaseItem]
+    total: int
+    page: int
+    per_page: int
+
+
+class CreatePOFromReleasesRequest(BaseModel):
+    """Request to create PO from tracked releases"""
+    tracker_book_ids: list[UUID]
+    vendor_id: int
+    fund_id: int
+    use_existing_draft: bool = True  # Use existing draft PO if available
+
+
+class CreatePOFromReleasesResponse(BaseModel):
+    purchase_order_id: int
+    po_number: str
+    items_added: int
+    catalog_items_created: int
+
+
+# ============ Ingestion Schemas ============
+
+class RefreshAuthorRequest(BaseModel):
+    force: bool = False  # Force refresh even if recently scanned
+
+
+class RefreshAllRequest(BaseModel):
+    authors_only: bool = False  # Only refresh author metadata, not books
+    force: bool = False
+
+
+class IngestionStats(BaseModel):
+    authors_scanned: int
+    books_found: int
+    books_added: int
+    books_updated: int
+    duplicates_skipped: int
+    errors: int

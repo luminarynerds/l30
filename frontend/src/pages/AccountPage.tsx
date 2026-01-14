@@ -1,0 +1,903 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  getMyCheckouts,
+  getMyHolds,
+  getMyHistory,
+  getMyFinesSummary,
+  renewCheckout,
+  cancelHold,
+  getMyFavorites,
+  removeFavorite,
+  getMyLists,
+  deleteList,
+  Checkout,
+  Hold,
+  FinesSummary,
+  Favorite,
+  ReadingList,
+} from '../services/api'
+import {
+  User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
+  Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
+  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+type AuthMode = 'login' | 'register'
+type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
+
+export default function AccountPage(): React.ReactElement {
+  const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
+  const [mode, setMode] = useState<AuthMode>('login')
+  const [activeTab, setActiveTab] = useState<AccountTab>('overview')
+  const [showPassword, setShowPassword] = useState(false)
+  
+  const [checkouts, setCheckouts] = useState<Checkout[]>([])
+  const [holds, setHolds] = useState<Hold[]>([])
+  const [history, setHistory] = useState<Checkout[]>([])
+  const [favorites, setFavorites] = useState<Favorite[]>([])
+  const [lists, setLists] = useState<ReadingList[]>([])
+  const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
+  
+  const [checkoutsLoading, setCheckoutsLoading] = useState(false)
+  const [holdsLoading, setHoldsLoading] = useState(false)
+  const [historyLoading, setHistoryLoading] = useState(false)
+  const [favoritesLoading, setFavoritesLoading] = useState(false)
+  const [listsLoading, setListsLoading] = useState(false)
+  const [renewingId, setRenewingId] = useState<number | null>(null)
+  const [cancellingId, setCancellingId] = useState<number | null>(null)
+  const [removingFavId, setRemovingFavId] = useState<number | null>(null)
+  const [deletingListId, setDeletingListId] = useState<number | null>(null)
+
+  const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const fetchCheckouts = useCallback(async () => {
+    if (!token) return
+    setCheckoutsLoading(true)
+    try {
+      const data = await getMyCheckouts(token)
+      setCheckouts(data)
+    } catch (err) {
+      toast.error('Failed to load checkouts')
+    } finally {
+      setCheckoutsLoading(false)
+    }
+  }, [token])
+
+  const fetchHolds = useCallback(async () => {
+    if (!token) return
+    setHoldsLoading(true)
+    try {
+      const data = await getMyHolds(token)
+      setHolds(data)
+    } catch (err) {
+      toast.error('Failed to load holds')
+    } finally {
+      setHoldsLoading(false)
+    }
+  }, [token])
+
+  const fetchHistory = useCallback(async () => {
+    if (!token) return
+    setHistoryLoading(true)
+    try {
+      const data = await getMyHistory(token)
+      setHistory(data)
+    } catch (err) {
+      toast.error('Failed to load history')
+    } finally {
+      setHistoryLoading(false)
+    }
+  }, [token])
+
+  const fetchFavorites = useCallback(async () => {
+    if (!token) return
+    setFavoritesLoading(true)
+    try {
+      const data = await getMyFavorites(token)
+      setFavorites(data)
+    } catch (err) {
+      toast.error('Failed to load favorites')
+    } finally {
+      setFavoritesLoading(false)
+    }
+  }, [token])
+
+  const fetchLists = useCallback(async () => {
+    if (!token) return
+    setListsLoading(true)
+    try {
+      const data = await getMyLists(token)
+      setLists(data)
+    } catch (err) {
+      toast.error('Failed to load lists')
+    } finally {
+      setListsLoading(false)
+    }
+  }, [token])
+
+  const fetchFines = useCallback(async () => {
+    if (!token) return
+    try {
+      const data = await getMyFinesSummary(token)
+      setFinesSummary(data)
+    } catch (err) {
+      console.error('Failed to load fines:', err)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (isAuthenticated && token) {
+      fetchCheckouts()
+      fetchHolds()
+      fetchFines()
+    }
+  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines])
+
+  useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'favorites') {
+      fetchFavorites()
+    }
+  }, [isAuthenticated, token, activeTab, fetchFavorites])
+
+  useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'lists') {
+      fetchLists()
+    }
+  }, [isAuthenticated, token, activeTab, fetchLists])
+
+  const handleRenew = async (checkoutId: number) => {
+    if (!token) return
+    setRenewingId(checkoutId)
+    try {
+      await renewCheckout(token, checkoutId)
+      toast.success('Item renewed successfully')
+      await fetchCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to renew item')
+    } finally {
+      setRenewingId(null)
+    }
+  }
+
+  const handleCancelHold = async (holdId: number) => {
+    if (!token) return
+    setCancellingId(holdId)
+    try {
+      await cancelHold(token, holdId)
+      toast.success('Hold cancelled')
+      await fetchHolds()
+    } catch (err) {
+      toast.error('Failed to cancel hold')
+    } finally {
+      setCancellingId(null)
+    }
+  }
+
+  const handleRemoveFavorite = async (catalogItemId: number) => {
+    if (!token) return
+    setRemovingFavId(catalogItemId)
+    try {
+      await removeFavorite(token, catalogItemId)
+      toast.success('Removed from favorites')
+      await fetchFavorites()
+    } catch (err) {
+      toast.error('Failed to remove favorite')
+    } finally {
+      setRemovingFavId(null)
+    }
+  }
+
+  const handleDeleteList = async (listId: number) => {
+    if (!token) return
+    setDeletingListId(listId)
+    try {
+      await deleteList(token, listId)
+      toast.success('List deleted')
+      await fetchLists()
+    } catch (err) {
+      toast.error('Failed to delete list')
+    } finally {
+      setDeletingListId(null)
+    }
+  }
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    try {
+      if (mode === 'login') {
+        await login(formData.email, formData.password)
+        toast.success('Logged in successfully')
+      } else {
+        await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
+        toast.success('Account created successfully')
+      }
+      setFormData({ email: '', password: '', first_name: '', last_name: '' })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Authentication failed')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      toast.success('Logged out successfully')
+    } catch (err) {
+      toast.error('Logout failed')
+    }
+  }
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
+
+  const isOverdue = (dueDate: string) => {
+    return new Date(dueDate) < new Date()
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-cream py-12 px-4">
+        <div className="max-w-md mx-auto">
+          <div className="bg-white rounded-2xl shadow-md p-8">
+            <div className="flex items-center justify-center mb-6">
+              <User className="w-12 h-12 text-lsc-dark/70" />
+            </div>
+            <h2 className="text-2xl font-bold text-lsc-dark text-center mb-6">
+              {mode === 'login' ? 'Sign In' : 'Create Account'}
+            </h2>
+            
+            <form onSubmit={handleAuthSubmit} className="space-y-4">
+              {mode === 'register' && (
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark mb-1">Name</label>
+                  <input
+                    type="text"
+                    placeholder="Your name"
+                    value={formData.first_name}
+                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    required
+                  />
+                </div>
+              )}
+              
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark mb-1">Email</label>
+                <input
+                  type="email"
+                  placeholder="your@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark mb-1">Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 hover:text-lsc-dark"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+              
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : mode === 'login' ? (
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    Sign In
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-5 h-5" />
+                    Create Account
+                  </>
+                )}
+              </button>
+            </form>
+            
+            <div className="mt-4 text-center">
+              <button
+                onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+                className="text-lsc-dark/70 hover:text-lsc-dark text-sm"
+              >
+                {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const tabs = [
+    { id: 'overview' as const, label: 'Overview', icon: User },
+    { id: 'checkouts' as const, label: 'Checkouts', icon: Book },
+    { id: 'holds' as const, label: 'Holds', icon: Clock },
+    { id: 'favorites' as const, label: 'Favorites', icon: Heart },
+    { id: 'lists' as const, label: 'Lists', icon: List },
+    { id: 'history' as const, label: 'History', icon: History },
+    { id: 'settings' as const, label: 'Settings', icon: Settings },
+    { id: 'notifications' as const, label: 'Notifications', icon: Bell },
+    { id: 'security' as const, label: 'Security', icon: Shield },
+  ]
+
+  return (
+    <div className="min-h-screen bg-cream dark:bg-lsc-dark">
+      <div className="max-w-7xl mx-auto py-8 px-4">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">My Account</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream mt-1">Welcome back, {user?.first_name}</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors"
+          >
+            <LogOut className="w-5 h-5" />
+            Sign Out
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-1">
+            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-4">
+              <nav className="space-y-1">
+                {tabs.map((tab) => {
+                  const Icon = tab.icon
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${
+                        activeTab === tab.id
+                          ? 'bg-lsc-orange text-white'
+                          : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-sage/10'
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span>{tab.label}</span>
+                      <ChevronRight className="w-4 h-4 ml-auto" />
+                    </button>
+                  )
+                })}
+              </nav>
+            </div>
+          </div>
+
+          <div className="lg:col-span-3">
+            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
+              {activeTab === 'overview' && (
+                <div>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div className="bg-sage/10 rounded-2xl p-4">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Book className="w-6 h-6 text-lsc-dark/70" />
+                        <span className="text-sm text-lsc-dark/70">Active Checkouts</span>
+                      </div>
+                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length}
+                      </p>
+                    </div>
+                    
+                    <div className="bg-amber/10 rounded-2xl p-4">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Clock className="w-6 h-6 text-amber" />
+                        <span className="text-sm text-lsc-dark/70">Active Holds</span>
+                      </div>
+                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        {holds.filter(h => h.status === 'pending' || h.status === 'ready').length}
+                      </p>
+                    </div>
+                    
+                    <div className="bg-red-50 rounded-2xl p-4">
+                      <div className="flex items-center gap-3 mb-2">
+                        <DollarSign className="w-6 h-6 text-red-600" />
+                        <span className="text-sm text-lsc-dark/70">Outstanding Fines</span>
+                      </div>
+                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
+                      {checkoutsLoading ? (
+                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                      ) : checkouts.length === 0 ? (
+                        <p className="text-lsc-dark/70">No active checkouts</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {checkouts.slice(0, 3).map(checkout => (
+                            <div key={checkout.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
+                              <div>
+                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</p>
+                                <p className="text-sm text-lsc-dark/70">Due {formatDate(checkout.due_date)}</p>
+                              </div>
+                              {isOverdue(checkout.due_date) && (
+                                <AlertCircle className="w-5 h-5 text-red-600" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
+                      {holdsLoading ? (
+                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                      ) : holds.length === 0 ? (
+                        <p className="text-lsc-dark/70">No active holds</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {holds.slice(0, 3).map(hold => (
+                            <div key={hold.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
+                              <div>
+                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</p>
+                                <p className="text-sm text-lsc-dark/70">
+                                  {hold.status === 'ready' ? 'Ready for pickup' : `Position: ${hold.position}`}
+                                </p>
+                              </div>
+                              <span className={`px-2 py-1 text-xs rounded-full ${
+                                hold.status === 'ready' ? 'bg-green-100 text-green-800' : 'bg-amber/20 text-amber'
+                              }`}>
+                                {hold.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'checkouts' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
+                    <button
+                      onClick={fetchCheckouts}
+                      disabled={checkoutsLoading}
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-5 h-5 ${checkoutsLoading ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {checkoutsLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                    </div>
+                  ) : checkouts.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">No active checkouts</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {checkouts.map(checkout => (
+                        <div
+                          key={checkout.id}
+                          className={`p-4 rounded-2xl border-2 ${
+                            isOverdue(checkout.due_date) ? 'border-red-300 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
+                              {checkout.item_author && (
+                                <p className="text-lsc-dark/70 text-sm mt-1">by {checkout.item_author}</p>
+                              )}
+                              <div className="flex items-center gap-4 mt-3 text-sm">
+                                <div className="flex items-center gap-1 text-lsc-dark/70">
+                                  <Calendar className="w-4 h-4" />
+                                  <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
+                                </div>
+                                <div className={`flex items-center gap-1 ${
+                                  isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70'
+                                }`}>
+                                  <Clock className="w-4 h-4" />
+                                  <span>Due: {formatDate(checkout.due_date)}</span>
+                                  {isOverdue(checkout.due_date) && <AlertCircle className="w-4 h-4 ml-1" />}
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => handleRenew(checkout.id)}
+                              disabled={renewingId === checkout.id}
+                              className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                            >
+                              {renewingId === checkout.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <RefreshCw className="w-4 h-4" />
+                              )}
+                              Renew
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'holds' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
+                    <button
+                      onClick={fetchHolds}
+                      disabled={holdsLoading}
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {holdsLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                    </div>
+                  ) : holds.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">No active holds</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {holds.map(hold => (
+                        <div key={hold.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-start gap-3">
+                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
+                                <span className={`px-3 py-1 text-xs rounded-full font-medium ${
+                                  hold.status === 'ready' ? 'bg-green-100 text-green-800' :
+                                  hold.status === 'pending' ? 'bg-amber/20 text-amber' :
+                                  'bg-gray-100 text-gray-600'
+                                }`}>
+                                  {hold.status}
+                                </span>
+                              </div>
+                              {hold.item_author && (
+                                <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
+                              )}
+                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="w-4 h-4" />
+                                  <span>Placed: {formatDate(hold.created_at)}</span>
+                                </div>
+                                {hold.status === 'pending' && (
+                                  <div className="flex items-center gap-1">
+                                    <span>Position in queue: {hold.position}</span>
+                                  </div>
+                                )}
+                                {hold.status === 'ready' && hold.expires_at && (
+                                  <div className="flex items-center gap-1 text-amber font-medium">
+                                    <AlertCircle className="w-4 h-4" />
+                                    <span>Expires: {formatDate(hold.expires_at)}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            {(hold.status === 'pending' || hold.status === 'ready') && (
+                              <button
+                                onClick={() => handleCancelHold(hold.id)}
+                                disabled={cancellingId === hold.id}
+                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                              >
+                                {cancellingId === hold.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  'Cancel'
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'favorites' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Favorites</h2>
+                    <button
+                      onClick={fetchFavorites}
+                      disabled={favoritesLoading}
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {favoritesLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                    </div>
+                  ) : favorites.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">No favorites yet</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {favorites.map(favorite => (
+                        <div key={favorite.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
+                              {favorite.catalog_item.author && (
+                                <p className="text-lsc-dark/70 text-sm mt-1">by {favorite.catalog_item.author}</p>
+                              )}
+                              {favorite.catalog_item.item_type && (
+                                <p className="text-lsc-dark/70 text-sm mt-1">Type: {favorite.catalog_item.item_type}</p>
+                              )}
+                              <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70">
+                                <Calendar className="w-4 h-4" />
+                                <span>Added: {formatDate(favorite.created_at)}</span>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => handleRemoveFavorite(favorite.catalog_item_id)}
+                              disabled={removingFavId === favorite.catalog_item_id}
+                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                            >
+                              {removingFavId === favorite.catalog_item_id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <>
+                                  <Trash2 className="w-4 h-4" />
+                                  Remove
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'lists' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Reading Lists</h2>
+                    <button
+                      onClick={fetchLists}
+                      disabled={listsLoading}
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-5 h-5 ${listsLoading ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {listsLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                    </div>
+                  ) : lists.length === 0 ? (
+                    <div className="text-center py-12">
+                      <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">No reading lists yet</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {lists.map(list => (
+                        <div key={list.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{list.name}</h3>
+                              {list.description && (
+                                <p className="text-lsc-dark/70 text-sm mt-1">{list.description}</p>
+                              )}
+                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                                <div className="flex items-center gap-1">
+                                  <Book className="w-4 h-4" />
+                                  <span>{list.item_count} {list.item_count === 1 ? 'item' : 'items'}</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="w-4 h-4" />
+                                  <span>Created: {formatDate(list.created_at)}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => handleDeleteList(list.id)}
+                              disabled={deletingListId === list.id}
+                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                            >
+                              {deletingListId === list.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <>
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'history' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Checkout History</h2>
+                    <button
+                      onClick={() => {
+                        if (!historyLoading && activeTab === 'history') {
+                          fetchHistory()
+                        }
+                      }}
+                      disabled={historyLoading}
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-5 h-5 ${historyLoading ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {historyLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                    </div>
+                  ) : history.length === 0 ? (
+                    <div className="text-center py-12">
+                      <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">No checkout history</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {history.map(item => (
+                        <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
+                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
+                          {item.item_author && (
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">by {item.item_author}</p>
+                          )}
+                          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70">
+                            <span>Checked out: {formatDate(item.checked_out_at)}</span>
+                            {item.returned_at && <span>Returned: {formatDate(item.returned_at)}</span>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'settings' && (
+                <div>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Settings</h2>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
+                          <input
+                            type="text"
+                            value={user?.first_name || ''}
+                            disabled
+                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
+                          <input
+                            type="email"
+                            value={user?.email || ''}
+                            disabled
+                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
+                      <label className="flex items-center space-x-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={user?.track_reading_history || false}
+                          onChange={async (e) => {
+                            try {
+                              await updateProfile({ track_reading_history: e.target.checked })
+                              toast.success(e.target.checked ? 'Reading history tracking enabled' : 'Reading history tracking disabled')
+                            } catch (err) {
+                              toast.error('Failed to update privacy settings')
+                            }
+                          }}
+                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream0"
+                        />
+                        <div>
+                          <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Track My Reading History</div>
+                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">When enabled, your checkout history will be saved and visible in the History tab</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'notifications' && (
+                <div>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage how you receive updates from the library.</p>
+                  <div className="space-y-3">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Notification settings will be available soon.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'security' && (
+                <div>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Security Settings</h2>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage your password and account security.</p>
+                  <div className="space-y-3">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Security settings will be available soon.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

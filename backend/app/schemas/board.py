@@ -1,0 +1,295 @@
+"""
+Pydantic schemas for board governance module.
+"""
+
+from datetime import datetime
+from typing import Optional, List
+from pydantic import BaseModel, Field
+
+
+# ============ Board Member Schemas ============
+
+class BoardMemberBase(BaseModel):
+    full_name: str = Field(..., max_length=200)
+    email: Optional[str] = Field(None, max_length=255)
+    phone: Optional[str] = Field(None, max_length=50)
+    position: str = Field("member", max_length=50)
+    term_start_date: datetime
+    term_end_date: Optional[datetime] = None
+    is_current: bool = True
+    bio: Optional[str] = None
+    photo_url: Optional[str] = Field(None, max_length=500)
+    public_email: Optional[str] = Field(None, max_length=255)
+    office_hours: Optional[str] = None
+
+
+class BoardMemberCreate(BoardMemberBase):
+    pass
+
+
+class BoardMemberUpdate(BaseModel):
+    full_name: Optional[str] = Field(None, max_length=200)
+    email: Optional[str] = Field(None, max_length=255)
+    phone: Optional[str] = Field(None, max_length=50)
+    position: Optional[str] = Field(None, max_length=50)
+    term_start_date: Optional[datetime] = None
+    term_end_date: Optional[datetime] = None
+    is_current: Optional[bool] = None
+    bio: Optional[str] = None
+    photo_url: Optional[str] = Field(None, max_length=500)
+    public_email: Optional[str] = Field(None, max_length=255)
+    office_hours: Optional[str] = None
+
+
+class BoardMemberResponse(BoardMemberBase):
+    id: int
+    user_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Meeting Schemas ============
+
+class BoardMeetingBase(BaseModel):
+    meeting_type: str = Field("regular", max_length=30)
+    title: str = Field(..., max_length=500)
+    description: Optional[str] = None
+    scheduled_date: datetime
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    location: Optional[str] = Field(None, max_length=500)
+    is_virtual: bool = False
+    virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
+
+
+class BoardMeetingCreate(BoardMeetingBase):
+    pass
+
+
+class BoardMeetingUpdate(BaseModel):
+    meeting_type: Optional[str] = Field(None, max_length=30)
+    title: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = None
+    scheduled_date: Optional[datetime] = None
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    location: Optional[str] = Field(None, max_length=500)
+    is_virtual: Optional[bool] = None
+    virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
+
+
+class BoardMeetingResponse(BoardMeetingBase):
+    id: int
+    is_cancelled: bool = False
+    cancellation_reason: Optional[str] = None
+    quorum_met: Optional[bool] = None
+    minutes_approved: bool = False
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Agenda Item Schemas ============
+
+class AgendaItemBase(BaseModel):
+    item_number: str = Field(..., max_length=20)
+    title: str = Field(..., max_length=500)
+    description: Optional[str] = None
+    presenter: Optional[str] = Field(None, max_length=200)
+    estimated_duration_minutes: Optional[int] = None
+    sort_order: int = 0
+    requires_action: bool = False
+    action_type: Optional[str] = Field(None, max_length=100)
+
+
+class AgendaItemCreate(AgendaItemBase):
+    meeting_id: int
+
+
+class AgendaItemUpdate(BaseModel):
+    item_number: Optional[str] = Field(None, max_length=20)
+    title: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = None
+    presenter: Optional[str] = Field(None, max_length=200)
+    estimated_duration_minutes: Optional[int] = None
+    sort_order: Optional[int] = None
+    requires_action: Optional[bool] = None
+    action_type: Optional[str] = Field(None, max_length=100)
+    action_taken: Optional[str] = None
+    vote_result: Optional[str] = Field(None, max_length=200)
+
+
+class AgendaItemResponse(AgendaItemBase):
+    id: int
+    meeting_id: int
+    action_taken: Optional[str] = None
+    vote_result: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Minutes Schemas ============
+
+class BoardMinutesBase(BaseModel):
+    status: str = Field("not_started", max_length=50)
+    sections: Optional[List] = []
+    meeting_called_to_order_at: Optional[datetime] = None
+    meeting_adjourned_at: Optional[datetime] = None
+    members_present: Optional[List] = []
+    members_absent: Optional[List] = []
+    members_excused: Optional[List] = []
+    guests_present: Optional[List] = []
+    quorum_met: Optional[bool] = None
+    quorum_count: Optional[str] = None
+    recording_url: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class BoardMinutesCreate(BoardMinutesBase):
+    meeting_id: int
+
+
+class BoardMinutesUpdate(BoardMinutesBase):
+    pass
+
+
+class BoardMinutesResponse(BoardMinutesBase):
+    id: int
+    meeting_id: int
+    approved: bool = False
+    approved_at: Optional[datetime] = None
+    approved_by_id: Optional[int] = None
+    approval_vote_result: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Document Schemas ============
+
+class BoardDocumentBase(BaseModel):
+    document_type: str = Field(..., max_length=50)
+    title: str = Field(..., max_length=500)
+    description: Optional[str] = None
+    filename: str = Field(..., max_length=500)
+    file_path: str = Field(..., max_length=1000)
+    file_size_bytes: Optional[int] = None
+    mime_type: Optional[str] = Field(None, max_length=100)
+    is_public: bool = True
+
+
+class BoardDocumentCreate(BoardDocumentBase):
+    meeting_id: Optional[int] = None
+
+
+class BoardDocumentUpdate(BaseModel):
+    document_type: Optional[str] = Field(None, max_length=50)
+    title: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = None
+    is_public: Optional[bool] = None
+
+
+class BoardDocumentResponse(BoardDocumentBase):
+    id: int
+    meeting_id: Optional[int] = None
+    status: str
+    published_date: Optional[datetime] = None
+    published_by_id: Optional[int] = None
+    view_count: int = 0
+    download_count: int = 0
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Vote Schemas ============
+
+class BoardVoteBase(BaseModel):
+    title: str = Field(..., max_length=500)
+    description: str
+    vote_type: str = Field("simple_majority", max_length=50)
+    opens_at: datetime
+    closes_at: datetime
+    quorum_required: int = 4
+
+
+class BoardVoteCreate(BoardVoteBase):
+    meeting_id: Optional[int] = None
+
+
+class BoardVoteUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = None
+    vote_type: Optional[str] = Field(None, max_length=50)
+    opens_at: Optional[datetime] = None
+    closes_at: Optional[datetime] = None
+    quorum_required: Optional[int] = None
+
+
+class BoardVoteResponse(BoardVoteBase):
+    id: int
+    meeting_id: Optional[int] = None
+    status: str
+    passed: Optional[bool] = None
+    final_tally_yes: int = 0
+    final_tally_no: int = 0
+    final_tally_abstain: int = 0
+    closed_at_actual: Optional[datetime] = None
+    closed_by_id: Optional[int] = None
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Vote Cast Schemas ============
+
+class VoteCastCreate(BaseModel):
+    choice: str = Field(..., pattern="^(yes|no|abstain)$")
+    comment: Optional[str] = Field(None, max_length=1000)
+
+
+class VoteCastResponse(BaseModel):
+    id: int
+    vote_id: int
+    board_member_id: int
+    choice: str
+    comment: Optional[str] = None
+    cast_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Meeting Brief Schemas ============
+
+class BriefResponse(BaseModel):
+    id: int
+    meeting_id: int
+    status: str
+    brief_content: Optional[str] = None
+    key_discussion_points: Optional[List] = None
+    recommended_questions: Optional[List] = None
+    background_context: Optional[str] = None
+    model_used: Optional[str] = None
+    generation_time_ms: Optional[int] = None
+    error_message: Optional[str] = None
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True

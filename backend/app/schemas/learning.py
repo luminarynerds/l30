@@ -1,0 +1,362 @@
+from pydantic import BaseModel, Field
+from typing import Optional, List, Any
+from datetime import datetime
+from enum import Enum
+
+
+# Enums
+class AccessLevel(str, Enum):
+    patron = "patron"
+    staff = "staff"
+    admin = "admin"
+
+
+class LessonType(str, Enum):
+    article = "article"
+    video = "video"
+    quiz = "quiz"
+    sandbox = "sandbox"
+
+
+class ProgressStatus(str, Enum):
+    not_started = "not_started"
+    in_progress = "in_progress"
+    completed = "completed"
+
+
+class FocusMode(str, Enum):
+    balanced = "balanced"
+    quick_scan = "quick_scan"
+    deep_dive = "deep_dive"
+
+
+class FontSize(str, Enum):
+    small = "small"
+    medium = "medium"
+    large = "large"
+
+
+class Theme(str, Enum):
+    light = "light"
+    dark = "dark"
+    system = "system"
+
+
+# Quiz Question schemas
+class QuizOption(BaseModel):
+    text: str
+    is_correct: bool = False
+
+
+class QuizQuestionBase(BaseModel):
+    question_text: str
+    question_type: str = "multiple_choice"
+    options: List[QuizOption] = []
+    explanation: Optional[str] = None
+    sort_order: int = 0
+
+
+class QuizQuestionCreate(QuizQuestionBase):
+    lesson_id: int
+
+
+class QuizQuestionResponse(QuizQuestionBase):
+    id: int
+
+    class Config:
+        from_attributes = True
+
+
+# Lesson Variant schemas
+class LessonVariantBase(BaseModel):
+    variant_type: str  # audio, visual, text_only, interactive
+    content: dict
+
+
+class LessonVariantCreate(LessonVariantBase):
+    lesson_id: int
+
+
+class LessonVariantResponse(LessonVariantBase):
+    id: int
+
+    class Config:
+        from_attributes = True
+
+
+# Lesson schemas
+class LessonBase(BaseModel):
+    title: str = Field(..., max_length=200)
+    lesson_type: LessonType
+    content: dict
+    estimated_minutes: Optional[int] = None
+    sensory_notes: Optional[str] = None
+    sort_order: int = 0
+
+
+class LessonCreate(LessonBase):
+    module_id: int
+
+
+class LessonUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=200)
+    lesson_type: Optional[LessonType] = None
+    content: Optional[dict] = None
+    estimated_minutes: Optional[int] = None
+    sensory_notes: Optional[str] = None
+    sort_order: Optional[int] = None
+
+
+class LessonResponse(LessonBase):
+    id: int
+    module_id: int
+    variants: List[LessonVariantResponse] = Field(default_factory=list)
+
+    class Config:
+        from_attributes = True
+
+
+class LessonWithQuiz(LessonResponse):
+    quiz_questions: List[QuizQuestionResponse] = []
+
+
+# Module schemas
+class ModuleBase(BaseModel):
+    title: str = Field(..., max_length=200)
+    description: Optional[str] = None
+    sort_order: int = 0
+
+
+class ModuleCreate(ModuleBase):
+    course_id: int
+
+
+class ModuleUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=200)
+    description: Optional[str] = None
+    sort_order: Optional[int] = None
+
+
+class ModuleResponse(ModuleBase):
+    id: int
+    course_id: int
+    lessons: List[LessonResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+# Course schemas
+class CourseBase(BaseModel):
+    title: str = Field(..., max_length=200)
+    description: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    access_level: AccessLevel = AccessLevel.patron
+    estimated_minutes: Optional[int] = None
+    sensory_warning: Optional[str] = None
+
+
+class CourseCreate(CourseBase):
+    pass
+
+
+class CourseUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=200)
+    description: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    access_level: Optional[AccessLevel] = None
+    is_published: Optional[bool] = None
+    estimated_minutes: Optional[int] = None
+    sensory_warning: Optional[str] = None
+
+
+class CourseResponse(CourseBase):
+    id: int
+    is_published: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CourseWithModules(CourseResponse):
+    modules: List[ModuleResponse] = []
+
+
+class CourseListItem(CourseResponse):
+    module_count: int = 0
+    lesson_count: int = 0
+
+
+# Enrollment schemas
+class EnrollmentCreate(BaseModel):
+    course_id: int
+
+
+class EnrollmentResponse(BaseModel):
+    id: int
+    user_id: int
+    course_id: int
+    enrolled_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class EnrolledCourse(BaseModel):
+    course: CourseResponse
+    enrollment: EnrollmentResponse
+    progress_percentage: float = 0.0
+    completed_lessons: int = 0
+    total_lessons: int = 0
+
+
+# Lesson Progress schemas
+class LessonProgressUpdate(BaseModel):
+    status: Optional[ProgressStatus] = None
+    quiz_score: Optional[int] = None
+
+
+class LessonProgressResponse(BaseModel):
+    id: int
+    user_id: int
+    lesson_id: int
+    status: str
+    quiz_score: Optional[int] = None
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# Quiz submission
+class QuizAnswer(BaseModel):
+    question_id: int
+    selected_option_index: int
+
+
+class QuizSubmission(BaseModel):
+    answers: List[QuizAnswer]
+
+
+class QuizResult(BaseModel):
+    score: int
+    total_questions: int
+    percentage: float
+    passed: bool
+    feedback: List[dict]  # [{question_id, correct, explanation}]
+
+
+# User Preferences schemas (ND accessibility)
+class UserPreferencesBase(BaseModel):
+    theme: Theme = Theme.system
+    font_size: FontSize = FontSize.medium
+    dyslexia_font: bool = False
+    reduced_motion: bool = False
+    high_contrast: bool = False
+    focus_mode: FocusMode = FocusMode.balanced
+    hide_streaks: bool = False
+    preferred_content_variant: str = "default"
+
+
+class UserPreferencesUpdate(BaseModel):
+    theme: Optional[Theme] = None
+    font_size: Optional[FontSize] = None
+    dyslexia_font: Optional[bool] = None
+    reduced_motion: Optional[bool] = None
+    high_contrast: Optional[bool] = None
+    focus_mode: Optional[FocusMode] = None
+    hide_streaks: Optional[bool] = None
+    preferred_content_variant: Optional[str] = None
+
+
+class UserPreferencesResponse(UserPreferencesBase):
+    id: int
+    user_id: int
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# Certificate schemas
+class CertificateResponse(BaseModel):
+    id: int
+    user_id: int
+    course_id: int
+    certificate_number: str
+    issued_at: datetime
+    course_title: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CertificateVerify(BaseModel):
+    certificate_number: str
+    user_name: str
+    course_title: str
+    issued_at: datetime
+    is_valid: bool = True
+
+
+# Quiz Attempt schemas
+class QuizAttemptAnswer(BaseModel):
+    question_id: int
+    selected_option_index: int
+    is_correct: bool = False
+
+
+class QuizAttemptCreate(BaseModel):
+    lesson_id: int
+
+
+class QuizAttemptSubmit(BaseModel):
+    answers: List[QuizAnswer]
+
+
+class QuizAttemptResponse(BaseModel):
+    id: int
+    user_id: int
+    lesson_id: int
+    score: int
+    passed: bool
+    answers: List[dict]
+    started_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class QuizAttemptListItem(BaseModel):
+    id: int
+    score: int
+    passed: bool
+    started_at: datetime
+    completed_at: Optional[datetime] = None
+    total_questions: int = 0
+    percentage: float = 0.0
+
+    class Config:
+        from_attributes = True
+
+
+class QuizStartResponse(BaseModel):
+    attempt_id: int
+    questions: List[QuizQuestionResponse]
+    total_questions: int
+    passing_score: int = 70
+
+
+class QuizSubmitResponse(BaseModel):
+    attempt_id: int
+    score: int
+    total_questions: int
+    percentage: float
+    passed: bool
+    feedback: List[dict]
+    xp_earned: int = 0

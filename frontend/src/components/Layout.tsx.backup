@@ -1,0 +1,253 @@
+import { useState } from 'react'
+import { Outlet, Link, useLocation } from 'react-router-dom'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Facebook, Twitter, Instagram, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle } from 'lucide-react'
+import { usePreferences } from '../contexts/PreferencesContext'
+import { useAuth } from '../contexts/AuthContext'
+import AuthModals from './AuthModals'
+
+const navLinks = [
+  { to: '/', label: 'Home', icon: Home, exact: true },
+  { to: '/catalog', label: 'Catalog', icon: BookOpen },
+  { to: '/events', label: 'Events', icon: Calendar },
+  { to: '/digital', label: 'Digital Resources', icon: Monitor },
+  { to: '/ai', label: 'AI Tools', icon: Sparkles },
+  { to: '/learn', label: 'Learn', icon: GraduationCap },
+  { to: '/account', label: 'My Account', icon: User },
+]
+
+const bottomNavItems = navLinks.slice(0, 5)
+
+function clsx(...classes: (string | boolean | undefined)[]): string {
+  return classes.filter(Boolean).join(' ')
+}
+
+export default function Layout(): React.ReactElement {
+  const location = useLocation()
+  const { preferences, updatePreferences } = usePreferences()
+  const { isAuthenticated } = useAuth()
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
+
+  const isDark = preferences.theme === 'dark' ||
+    (preferences.theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+
+  const toggleTheme = () => {
+    updatePreferences({ theme: isDark ? 'light' : 'dark' })
+  }
+
+  const isActive = (path: string, exact = false): boolean => {
+    if (exact) return location.pathname === path
+    return location.pathname.startsWith(path)
+  }
+
+
+  return (
+    <div className="min-h-screen bg-cream-50 dark:bg-earth-900 flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-amber-600 focus:text-white focus:rounded-2xl"
+      >
+        Skip to main content
+      </a>
+
+      <header className="bg-earth-800 dark:bg-earth-950 text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center gap-3" aria-label="Little Schitt Creek Regional Library - Home">
+              <div className="w-10 h-10 bg-cream-100 rounded-2xl flex items-center justify-center" aria-hidden="true">
+                <BookOpen aria-hidden="true" className="w-6 h-6 text-amber-600" />
+              </div>
+              <div>
+                <span className="text-lg font-serif font-bold leading-tight block">Little Schitt Creek</span>
+                <span className="text-xs text-earth-300 block">Regional Library</span>
+              </div>
+            </Link>
+
+            <div className="hidden lg:flex items-center gap-2">
+              <nav className="flex items-center gap-1" aria-label="Main navigation">
+                {navLinks.map(({ to, label, icon: Icon, exact }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={clsx(
+                      'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
+                      isActive(to, exact)
+                        ? 'bg-amber-600 text-white'
+                        : 'text-cream-200 hover:bg-earth-700'
+                    )}
+                    aria-current={isActive(to, exact) ? 'page' : undefined}
+                  >
+                    <Icon aria-hidden="true" className="w-4 h-4" />
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+
+              {!isAuthenticated && (
+                <button
+                  onClick={() => {
+                    setAuthModalMode('login')
+                    setAuthModalOpen(true)
+                  }}
+                  className="ml-3 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl flex items-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <LogIn aria-hidden="true" className="w-4 h-4" />
+                  Sign In
+                </button>
+              )}
+
+              <button
+                onClick={toggleTheme}
+                className="ml-2 p-2 rounded-2xl bg-earth-700 hover:bg-earth-600 text-cream-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
+              </button>
+              <Link
+                to="/accessibility"
+                className="ml-2 p-2 rounded-2xl bg-earth-700 hover:bg-earth-600 text-cream-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                aria-label="Accessibility settings"
+              >
+                <UserCircle aria-hidden="true" className="w-5 h-5" />
+              </Link>
+            </div>
+
+            <div className="lg:hidden flex items-center gap-2">
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-2xl bg-earth-700 hover:bg-earth-600 text-cream-200 transition-colors"
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
+              </button>
+              <Link
+                to="/accessibility"
+                className="p-2 rounded-2xl bg-earth-700 hover:bg-earth-600 text-cream-200 transition-colors"
+                aria-label="Accessibility settings"
+              >
+                <UserCircle aria-hidden="true" className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8" tabIndex={-1}>
+        <Outlet />
+      </main>
+
+      <footer className="bg-earth-800 dark:bg-earth-950 text-cream-100 py-12">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Link to="/" className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-cream-100 rounded-2xl flex items-center justify-center">
+                  <BookOpen aria-hidden="true" className="w-6 h-6 text-amber-600" />
+                </div>
+                <div>
+                  <span className="text-lg font-serif font-bold text-cream-50 block">Little Schitt Creek</span>
+                  <span className="text-xs text-earth-400 block">Regional Library</span>
+                </div>
+              </Link>
+              <p className="text-sm text-earth-300">Serving our community with knowledge, connection, and lifelong learning.</p>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-cream-50 uppercase tracking-wider mb-4">Quick Links</h2>
+              <ul className="space-y-2">
+                <li><Link to="/catalog" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Catalog</Link></li>
+                <li><Link to="/events" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Events</Link></li>
+                <li><Link to="/digital" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Digital Resources</Link></li>
+                <li><Link to="/makerspace" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Makerspace</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-cream-50 uppercase tracking-wider mb-4">Resources</h2>
+              <ul className="space-y-2">
+                <li><Link to="/business" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Business Resources</Link></li>
+                <li><Link to="/legal" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Legal Help</Link></li>
+                <li><Link to="/tech" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Tech Support</Link></li>
+                <li><Link to="/community" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Community</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-cream-50 uppercase tracking-wider mb-4">About</h2>
+              <ul className="space-y-2">
+                <li><Link to="/about" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">About Us</Link></li>
+                <li><Link to="/contact" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Contact</Link></li>
+                <li><Link to="/accessibility" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Accessibility</Link></li>
+                <li><Link to="/privacy" className="text-sm text-earth-300 hover:text-amber-400 transition-colors">Privacy Policy</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-cream-50 uppercase tracking-wider mb-4">Contact</h2>
+              <ul className="space-y-3">
+                <li className="flex items-start gap-2">
+                  <MapPin aria-hidden="true" className="w-4 h-4 text-amber-500 mt-0.5" />
+                  <span className="text-sm text-earth-300">123 Main Street<br />Little Schitt Creek, ON K0A 1A0</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone aria-hidden="true" className="w-4 h-4 text-amber-500" />
+                  <a href="tel:6135551234" className="text-sm text-earth-300 hover:text-amber-400">(613) 555-1234</a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Mail aria-hidden="true" className="w-4 h-4 text-amber-500" />
+                  <a href="mailto:info@littleschitt.com" className="text-sm text-earth-300 hover:text-amber-400">info@littleschitt.com</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-earth-700 pt-8">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-earth-700 flex items-center justify-center text-earth-300 hover:bg-amber-600 hover:text-white transition-colors" aria-label="Facebook">
+                  <Facebook aria-hidden="true" className="w-5 h-5" />
+                </a>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-earth-700 flex items-center justify-center text-earth-300 hover:bg-amber-600 hover:text-white transition-colors" aria-label="Twitter">
+                  <Twitter aria-hidden="true" className="w-5 h-5" />
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-earth-700 flex items-center justify-center text-earth-300 hover:bg-amber-600 hover:text-white transition-colors" aria-label="Instagram">
+                  <Instagram aria-hidden="true" className="w-5 h-5" />
+                </a>
+              </div>
+              <p className="text-sm text-earth-600">&copy; 2026 Little Schitt Creek Regional Library</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-cream-100 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Mobile navigation">
+        <div className="flex justify-around">
+          {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
+            <Link
+              key={to}
+              to={to}
+              className={clsx(
+                'flex flex-col items-center gap-1 px-4 py-3 min-h-[56px] flex-1 rounded-none transition-colors',
+                isActive(to, exact)
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-earth-500 hover:text-amber-600 dark:hover:text-amber-400'
+              )}
+              aria-label={label}
+              aria-current={isActive(to, exact) ? 'page' : undefined}
+            >
+              <Icon aria-hidden="true" className="w-6 h-6" />
+              <span className="text-xs whitespace-nowrap">{label}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      <AuthModals
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        initialMode={authModalMode}
+      />
+    </div>
+  )
+}

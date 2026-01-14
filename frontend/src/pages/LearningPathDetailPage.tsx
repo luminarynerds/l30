@@ -1,0 +1,87 @@
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
+import { api } from "../lib/api";
+
+export default function LearningPathDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [path, setPath] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [enrolling, setEnrolling] = useState(false);
+
+  useEffect(() => {
+    const fetchPath = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get(`/learning-paths/${id}`);
+        setPath(response.data);
+      } catch (err: any) {
+        console.error("Error fetching learning path:", err);
+        setError(err.response?.data?.detail || "Failed to load learning path");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) fetchPath();
+  }, [id]);
+
+  const handleEnroll = async () => {
+    if (!id || enrolling) return;
+
+    try {
+      setEnrolling(true);
+      await api.post(`/learning-paths/${id}/enroll`);
+      // Refresh path data
+      const response = await api.get(`/learning-paths/${id}`);
+      setPath(response.data);
+    } catch (err: any) {
+      console.error("Error enrolling:", err);
+      alert(err.response?.data?.detail || "Failed to enroll");
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
+          <div className="h-64 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !path) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg">
+          {error || "Learning path not found"}
+        </div>
+        <button
+          onClick={() => navigate("/learning-paths")}
+          className="mt-4 text-indigo-600 hover:underline"
+        >
+          ← Back to Learning Paths
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <button
+        onClick={() => navigate("/learning-paths")}
+        className="mb-4 text-indigo-600 hover:underline"
+      >
+        ← Back to Learning Paths
+      </button>
+
+      <LearningPathDetail {...path} onEnroll={handleEnroll} />
+    </div>
+  );
+}

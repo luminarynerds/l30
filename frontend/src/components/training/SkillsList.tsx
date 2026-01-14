@@ -1,0 +1,278 @@
+import React, { useState, useEffect } from 'react';
+import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
+import type { Skill } from './types';
+import { skillsApi } from './api';
+
+interface FiltersState {
+  search: string;
+  category: string;
+  sort: 'name' | 'category' | 'recently_created';
+}
+
+export const SkillsList: React.FC<{
+  onAddClick: () => void;
+  onEditClick: (skill: Skill) => void;
+  onViewClick: (skill: Skill) => void;
+  onAssessmentClick: (skill: Skill) => void;
+}> = ({ onAddClick, onEditClick, onViewClick, onAssessmentClick }) => {
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<FiltersState>({
+    search: '',
+    category: '',
+    sort: 'name',
+  });
+  const [categories, setCategories] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadSkills();
+  }, [filters.category, filters.search]);
+
+  const loadSkills = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const apiFilters: { category?: string; search?: string } = {};
+      if (filters.category) apiFilters.category = filters.category;
+      if (filters.search) apiFilters.search = filters.search;
+      const data = await skillsApi.listSkills(apiFilters);
+      setSkills(data);
+      const uniqueCategories = Array.from(new Set(data.map((s) => s.category))).sort();
+      setCategories(uniqueCategories);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load skills');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this skill? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      setDeleting(id);
+      await skillsApi.deleteSkill(id);
+      setSkills((prev) => prev.filter((s) => s.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete skill');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const sortedSkills = [...skills].sort((a, b) => {
+    switch (filters.sort) {
+      case 'category':
+        return a.category.localeCompare(b.category);
+      case 'recently_created':
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      case 'name':
+      default:
+        return a.name.localeCompare(b.name);
+    }
+  });
+
+  if (loading && skills.length === 0) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Staff Skills & Training
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+            Manage staff competencies and assessments
+          </p>
+        </div>
+        <button
+          onClick={onAddClick}
+          className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+        >
+          <Plus aria-hidden="true" className="w-5 h-5" />
+          Add Skill
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 space-y-3">
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70" />
+          <input
+            type="text"
+            placeholder="Search skills by name..."
+            value={filters.search}
+            onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream dark:placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          />
+        </div>
+
+        {/* Filters row */}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {/* Category Filter */}
+          <div className="flex items-center gap-2">
+            <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70" />
+            <select
+              value={filters.category}
+              onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
+              className="flex-1 rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            >
+              <option value="">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort */}
+          <select
+            value={filters.sort}
+            onChange={(e) =>
+              setFilters((prev) => ({
+                ...prev,
+                sort: e.target.value as FiltersState['sort'],
+              }))
+            }
+            className="rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          >
+            <option value="name">Sort by Name</option>
+            <option value="category">Sort by Category</option>
+            <option value="recently_created">Recently Created</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Error message */}
+      {error && (
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+          {error}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {sortedSkills.length === 0 && !loading && (
+        <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-earth-800 p-12 text-center">
+          <GraduationCap aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 mb-4" />
+          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+            No skills found. Create your first skill to get started.
+          </p>
+        </div>
+      )}
+
+      {/* Table */}
+      {sortedSkills.length > 0 && (
+        <div className="overflow-hidden rounded-xl border border-lsc-border bg-white dark:border-earth-700 dark:bg-earth-800 shadow-sm">
+          <table className="w-full">
+            <thead className="border-b border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Name
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Category
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Proficiency Levels
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Assessments
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              {sortedSkills.map((skill) => (
+                <tr
+                  key={skill.id}
+                  className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                >
+                  <td className="px-6 py-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {skill.name}
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                      {skill.category}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    <div className="flex flex-wrap gap-2">
+                      {skill.proficiency_levels.map((level) => (
+                        <span
+                          key={level}
+                          className={`inline-block rounded-full px-2 py-1 text-xs font-medium capitalize ${
+                            level === 'beginner'
+                              ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border'
+                              : level === 'intermediate'
+                              ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange'
+                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-dark/50'
+                          }`}
+                        >
+                          {level}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <button
+                      onClick={() => onAssessmentClick(skill)}
+                      className="hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                    >
+                      {skill.assessments_count} question{skill.assessments_count !== 1 ? 's' : ''}
+                    </button>
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => onViewClick(skill)}
+                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange dark:hover:bg-lsc-brown transition-colors"
+                        title="View progress"
+                      >
+                        <Eye aria-hidden="true" className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => onEditClick(skill)}
+                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange dark:hover:bg-lsc-brown transition-colors"
+                        title="Edit skill"
+                      >
+                        <Edit aria-hidden="true" className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(skill.id)}
+                        disabled={deleting === skill.id}
+                        className="rounded-2xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                        title="Delete skill"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Footer info */}
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+        Showing {sortedSkills.length} of {skills.length} skills
+      </div>
+    </div>
+  );
+};

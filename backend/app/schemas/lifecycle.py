@@ -1,0 +1,53 @@
+from pydantic import BaseModel
+from datetime import datetime
+from typing import Optional
+from ..models.lifecycle import LifecycleEventType
+
+
+class LifecycleEventCreate(BaseModel):
+    """Schema for creating a lifecycle event"""
+    item_copy_id: int
+    event_type: LifecycleEventType
+    description: Optional[str] = None
+    metadata: dict = {}
+    related_checkout_id: Optional[int] = None
+    related_po_id: Optional[int] = None
+    related_audit_id: Optional[int] = None
+    related_weeding_id: Optional[int] = None
+
+
+class LifecycleEventResponse(BaseModel):
+    """Schema for lifecycle event responses"""
+    id: int
+    item_copy_id: int
+    event_type: LifecycleEventType
+    description: Optional[str] = None
+    metadata: dict
+    performed_by_id: Optional[int] = None
+    related_checkout_id: Optional[int] = None
+    related_po_id: Optional[int] = None
+    related_audit_id: Optional[int] = None
+    related_weeding_id: Optional[int] = None
+    created_at: datetime
+
+    # Include performer details for convenience
+    performed_by_name: Optional[str] = None
+    performed_by_email: Optional[str] = None
+
+    # Include item copy details for convenience
+    item_copy_barcode: Optional[str] = None
+    item_title: Optional[str] = None
+    item_author: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class LifecycleTimelineResponse(BaseModel):
+    """Schema for complete lifecycle timeline"""
+    item_copy_id: int
+    item_copy_barcode: Optional[str] = None
+    item_title: Optional[str] = None
+    item_author: Optional[str] = None
+    events: list[LifecycleEventResponse]
+    total_events: int

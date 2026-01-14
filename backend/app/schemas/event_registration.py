@@ -1,0 +1,27 @@
+from pydantic import BaseModel, EmailStr
+from datetime import datetime
+
+
+class RegistrationCreate(BaseModel):
+    patron_name: str
+    patron_email: EmailStr
+    patron_phone: str | None = None
+
+
+class RegistrationResponse(BaseModel):
+    id: int
+    event_id: int
+    patron_name: str
+    patron_email: str
+    patron_phone: str | None
+    registered_at: datetime
+    status: str
+
+    class Config:
+        from_attributes = True
+
+
+class RegistrationListResponse(BaseModel):
+    registrations: list[RegistrationResponse]
+    total: int
+    spots_remaining: int | None

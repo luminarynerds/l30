@@ -1,0 +1,167 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
+import api from '../services/api';
+
+export interface UserPreferences {
+  id: number;
+  user_id: number;
+  theme: 'light' | 'dark' | 'system';
+  font_size: 'small' | 'medium' | 'large';
+  dyslexia_font: boolean;
+  reduced_motion: boolean;
+  high_contrast: boolean;
+  focus_mode: 'balanced' | 'quick_scan' | 'deep_dive';
+  hide_streaks: boolean;
+  hide_gamification: boolean;
+  preferred_content_variant: string;
+}
+
+interface PreferencesContextType {
+  preferences: UserPreferences;
+  loading: boolean;
+  updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>;
+  refreshPreferences: () => Promise<void>;
+}
+
+const defaultPreferences: UserPreferences = {
+  id: 0,
+  user_id: 0,
+  theme: 'system',
+  font_size: 'medium',
+  dyslexia_font: false,
+  reduced_motion: false,
+  high_contrast: false,
+  focus_mode: 'balanced',
+  hide_streaks: false,
+  hide_gamification: false,
+  preferred_content_variant: 'default',
+};
+
+const PreferencesContext = createContext<PreferencesContextType>({
+  preferences: defaultPreferences,
+  loading: false,
+  updatePreferences: async () => {},
+  refreshPreferences: async () => {},
+});
+
+export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useAuth();
+  const [preferences, setPreferences] = useState<UserPreferences>(() => {
+    // Initialize from localStorage or defaults
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('lsc-preferences');
+      if (stored) {
+        try {
+          return { ...defaultPreferences, ...JSON.parse(stored) };
+        } catch {
+          return defaultPreferences;
+        }
+      }
+    }
+    return defaultPreferences;
+  });
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      refreshPreferences();
+    }
+  }, [isAuthenticated]);
+
+  // Apply preferences to document
+  useEffect(() => {
+    const root = document.documentElement;
+    
+    // Theme
+    const isDark = preferences.theme === 'dark' || 
+        (preferences.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+
+    // Font size
+    const fontSizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' };
+    root.style.fontSize = fontSizes[preferences.font_size] || '16px';
+
+    // Dyslexia font
+    root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
+
+    // Reduced motion
+    root.classList.toggle('reduce-motion', preferences.reduced_motion);
+
+    // High contrast
+    root.classList.toggle('high-contrast', preferences.high_contrast);
+
+    // Focus mode
+    root.classList.remove('focus-quick-scan', 'focus-deep-dive');
+    if (preferences.focus_mode === 'quick_scan') {
+      root.classList.add('focus-quick-scan');
+    } else if (preferences.focus_mode === 'deep_dive') {
+      root.classList.add('focus-deep-dive');
+    }
+
+    // Save to localStorage for persistence
+    localStorage.setItem('lsc-preferences', JSON.stringify(preferences));
+
+  }, [preferences]);
+
+  // Listen for system theme changes
+  useEffect(() => {
+    if (preferences.theme !== 'system') return;
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => {
+      const root = document.documentElement;
+      if (mediaQuery.matches) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, [preferences.theme]);
+
+  const refreshPreferences = async () => {
+    if (!isAuthenticated) return;
+    
+    setLoading(true);
+    try {
+      const data = await api.get('/api/v1/learning/preferences');
+      setPreferences(data);
+    } catch {
+      // Keep current preferences if API fails
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updatePreferences = async (updates: Partial<UserPreferences>) => {
+    // Optimistically update local state
+    const newPrefs = { ...preferences, ...updates };
+    setPreferences(newPrefs);
+
+    if (isAuthenticated) {
+      try {
+        const data = await api.put('/api/v1/learning/preferences', updates);
+        setPreferences(data);
+      } catch {
+        // Keep optimistic update even on error
+      }
+    }
+  };
+
+  return (
+    <PreferencesContext.Provider value={{ preferences, loading, updatePreferences, refreshPreferences }}>
+      {children}
+    </PreferencesContext.Provider>
+  );
+}
+
+export function usePreferences() {
+  return useContext(PreferencesContext);
+}

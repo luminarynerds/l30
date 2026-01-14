@@ -1,0 +1,71 @@
+"""Pydantic schemas for favorites and reading lists."""
+from datetime import datetime
+from typing import Optional, List
+from pydantic import BaseModel
+
+
+# Catalog item summary for responses
+class CatalogItemSummary(BaseModel):
+    id: int
+    title: str
+    author: Optional[str] = None
+    item_type: str
+    cover_url: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# Favorites
+class FavoriteCreate(BaseModel):
+    catalog_item_id: int
+
+
+class FavoriteResponse(BaseModel):
+    id: int
+    catalog_item_id: int
+    catalog_item: CatalogItemSummary
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# Reading Lists
+class ReadingListCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+
+
+class ReadingListUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+
+
+class ListItemCreate(BaseModel):
+    catalog_item_id: int
+
+
+class ListItemResponse(BaseModel):
+    id: int
+    catalog_item_id: int
+    catalog_item: CatalogItemSummary
+    added_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ReadingListResponse(BaseModel):
+    id: int
+    name: str
+    description: Optional[str] = None
+    created_at: datetime
+    item_count: int = 0
+
+    class Config:
+        from_attributes = True
+
+
+class ReadingListWithItems(ReadingListResponse):
+    items: List[ListItemResponse] = []

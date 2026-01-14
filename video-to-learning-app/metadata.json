@@ -1,0 +1,13 @@
+{
+  "name": "Video to Learning App",
+  "description": "Instantly convert any YouTube video into an interactive learning app, coded by Gemini.",
+  "audience": "Trainers and librarians designing AI-supported workshops or flipped-classroom style sessions.",
+  "sessionLengthMinutes": 60,
+  "learningGoals": [
+    "Practice turning raw video content into structured learning activities.",
+    "Evaluate when AI-generated summaries and questions are good enough for real patrons.",
+    "Discuss privacy and attribution considerations when using online videos in AI workflows."
+  ],
+  "devPort": 5175,
+  "frameUrl": "https://your-hosted-video-to-learning-app.example.com"
+}

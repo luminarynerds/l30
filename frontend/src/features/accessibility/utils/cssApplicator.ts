@@ -1,0 +1,325 @@
+/**
+ * CSS Applicator Utilities
+ * Functions to apply accessibility settings to the DOM
+ */
+
+import type { AccessibilitySettings } from '../types/accessibility.types';
+import { loadTheme } from '@/utils/themeLoader';
+
+// Cache for theme application to avoid unnecessary DOM operations
+let themeCache: string | null = null;
+import { isTheme } from '../types/accessibility.types';
+import {
+  FONT_SIZE_CLASSES,
+  FONT_SCALE_VALUES,
+  LINE_SPACING_CLASSES,
+  LETTER_SPACING_CLASSES,
+  BODY_LETTER_SPACING_CLASSES,
+  HEADER_LETTER_SPACING_CLASSES,
+  COLOR_BLIND_MODE_CLASSES,
+  ALL_FONT_SIZE_CLASSES,
+  ALL_LINE_SPACING_CLASSES,
+  ALL_LETTER_SPACING_CLASSES,
+  ALL_BODY_LETTER_SPACING_CLASSES,
+  ALL_HEADER_LETTER_SPACING_CLASSES,
+  ALL_COLOR_BLIND_MODE_CLASSES,
+} from '../config/theme.config';
+
+/**
+ * Apply all accessibility settings to the document
+ * Uses caching to avoid unnecessary DOM operations
+ */
+export function applyThemeClasses(settings: AccessibilitySettings): void {
+  // Create a hash of the current settings to detect changes
+  const settingsHash = JSON.stringify(settings);
+
+  // If settings haven't changed, skip the expensive DOM operations
+  if (themeCache === settingsHash) {
+    return;
+  }
+
+  // Update cache with new settings
+  themeCache = settingsHash;
+
+  const root = document.documentElement;
+
+  // Dyslexia Font
+  root.classList.toggle('dyslexia-font', settings.dyslexiaFont);
+
+  // Font Size
+  root.classList.remove(...ALL_FONT_SIZE_CLASSES);
+  root.classList.add(FONT_SIZE_CLASSES[settings.fontSize]);
+  root.style.setProperty('--font-scale', FONT_SCALE_VALUES[settings.fontSize]);
+
+  // Line Spacing
+  root.classList.remove(...ALL_LINE_SPACING_CLASSES);
+  root.classList.add(LINE_SPACING_CLASSES[settings.lineSpacing]);
+
+  // Theme
+  // Explicitly handle light/dark/high-contrast/system themes to ensure proper class management
+  if (settings.theme === 'dark') {
+    root.classList.add('dark');
+    root.classList.remove('high-contrast');
+  } else if (settings.theme === 'high-contrast') {
+    root.classList.remove('dark');
+    root.classList.add('high-contrast');
+  } else if (settings.theme === 'system') {
+    // Detect system preference
+    const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (systemPrefersDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    root.classList.remove('high-contrast');
+  } else {
+    // Light theme
+    root.classList.remove('dark');
+    root.classList.remove('high-contrast');
+  }
+  // Also support highContrast boolean setting for backwards compatibility
+  if (settings.highContrast && settings.theme !== 'high-contrast') {
+    root.classList.add('high-contrast');
+  }
+
+  // Reduce Motion
+  root.classList.toggle('reduce-motion', settings.reduceMotion);
+
+  // Reading Guide
+  root.classList.toggle('reading-guide', settings.readingGuide);
+
+  // Focus Mode
+  root.classList.toggle('focus-mode', settings.focusMode);
+
+  // Letter Spacing (legacy)
+  root.classList.remove(...ALL_LETTER_SPACING_CLASSES);
+  root.classList.add(LETTER_SPACING_CLASSES[settings.letterSpacing]);
+
+  // Letter Spacing - Body
+  root.classList.remove(...ALL_BODY_LETTER_SPACING_CLASSES);
+  root.classList.add(BODY_LETTER_SPACING_CLASSES[settings.letterSpacingBody]);
+
+  // Letter Spacing - Headers
+  root.classList.remove(...ALL_HEADER_LETTER_SPACING_CLASSES);
+  root.classList.add(HEADER_LETTER_SPACING_CLASSES[settings.letterSpacingHeaders]);
+
+  // Font Weight
+  root.style.setProperty('--font-weight-base', settings.fontWeight.toString());
+
+  // Quiet Mode (mutually exclusive)
+  if (settings.quietMode) {
+    root.classList.add('quiet-mode');
+    root.classList.remove('quiet-mode-lite');
+  } else {
+    root.classList.remove('quiet-mode');
+    if (settings.quietModeLite) {
+      root.classList.add('quiet-mode-lite');
+    } else {
+      root.classList.remove('quiet-mode-lite');
+    }
+  }
+
+  // Reduced Cognitive Load
+  root.classList.toggle('reduced-cognitive-load', settings.reducedCognitiveLoad);
+
+  // Load neuro-inclusive CSS when any neuro-inclusive feature is enabled
+  // This ensures all the CSS classes have their corresponding styles
+  const needsNeuroInclusiveCSS =
+    settings.reducedCognitiveLoad ||
+    settings.readingGuide ||
+    settings.focusMode ||
+    settings.quietMode ||
+    settings.quietModeLite ||
+    settings.predictableNavigation ||
+    settings.enhancedFocus ||
+    settings.dyslexiaFont ||
+    settings.plainLanguage ||
+    settings.noFOMO ||
+    settings.anonymousMode ||
+    settings.blinders ||
+    settings.bionicReading ||
+    settings.mutedColors ||
+    settings.letterSpacing !== 'normal' ||
+    settings.letterSpacingBody !== 'normal' ||
+    settings.letterSpacingHeaders !== 'normal';
+
+  if (needsNeuroInclusiveCSS) {
+    loadTheme('neuro-inclusive').catch(console.error);
+  }
+
+  // Predictable Navigation
+  root.classList.toggle('predictable-navigation', settings.predictableNavigation);
+
+  // Enhanced Focus
+  if (settings.enhancedFocus) {
+    if (settings.enhancedFocusIndicatorOnly) {
+      root.classList.add('enhanced-focus-indicator-only');
+      root.classList.remove('enhanced-focus');
+    } else {
+      root.classList.add('enhanced-focus');
+      root.classList.remove('enhanced-focus-indicator-only');
+      root.style.setProperty(
+        '--enhanced-focus-opacity',
+        `${settings.enhancedFocusOpacity / 100}`
+      );
+    }
+  } else {
+    root.classList.remove('enhanced-focus', 'enhanced-focus-indicator-only');
+  }
+
+  // Color Blind Mode
+  root.classList.remove(...ALL_COLOR_BLIND_MODE_CLASSES);
+  const colorBlindClass = COLOR_BLIND_MODE_CLASSES[settings.colorBlindMode];
+  if (colorBlindClass) {
+    root.classList.add(colorBlindClass);
+  }
+  // Lazy load colorblind theme if needed
+  if (settings.colorBlindMode !== 'none') {
+    loadTheme('colorblind').catch(console.error);
+  }
+
+  // Language
+  root.setAttribute('lang', settings.language);
+
+  // Plain Language (simplify jargon)
+  root.classList.toggle('plain-language', settings.plainLanguage);
+
+  // No FOMO (hide urgency elements like "X people viewing")
+  root.classList.toggle('no-fomo', settings.noFOMO);
+
+  // Anonymous Mode (private browsing visual indicator)
+  root.classList.toggle('anonymous-mode', settings.anonymousMode);
+
+  // Blinders (narrow focus area)
+  root.classList.toggle('blinders', settings.blinders);
+
+  // Bionic Reading (bold word beginnings)
+  root.classList.toggle('bionic-reading', settings.bionicReading);
+
+  // Muted Colors (calm color palette)
+
+  // Apply additional accessibility settings
+  applyAdditionalSettings(settings);
+  root.classList.toggle('muted-colors', settings.mutedColors);
+
+  // Apply additional settings
+  root.classList.remove('content-density-compact', 'content-density-comfortable', 'content-density-spacious');
+  if (settings.contentDensity) root.classList.add('content-density-' + settings.contentDensity);
+  root.classList.toggle('hide-decorative-images', settings.hideDecorativeImages);
+  root.classList.toggle('hide-all-images', !settings.showImages);
+  root.classList.toggle('line-focus-guide', settings.lineFocusGuide);
+  root.classList.toggle('simplified-view', settings.simplifiedView);
+  root.classList.toggle('remove-time-pressure', settings.removeTimePressure);
+}
+
+/**
+ * Remove all accessibility theme classes from document
+ */
+export function removeThemeClasses(): void {
+  const root = document.documentElement;
+
+  // Remove all accessibility-related classes
+  root.classList.remove(
+    'dyslexia-font',
+    'dark',
+    'high-contrast',
+    'reduce-motion',
+    'reading-guide',
+    'focus-mode',
+    'quiet-mode',
+    'quiet-mode-lite',
+    'reduced-cognitive-load',
+    'predictable-navigation',
+    'enhanced-focus',
+    'enhanced-focus-indicator-only',
+    'plain-language',
+    'no-fomo',
+    'anonymous-mode',
+    'blinders',
+    'bionic-reading',
+    'muted-colors',
+    ...ALL_FONT_SIZE_CLASSES,
+    ...ALL_LINE_SPACING_CLASSES,
+    ...ALL_LETTER_SPACING_CLASSES,
+    ...ALL_BODY_LETTER_SPACING_CLASSES,
+    ...ALL_HEADER_LETTER_SPACING_CLASSES,
+    ...ALL_COLOR_BLIND_MODE_CLASSES
+  );
+
+  // Remove custom properties
+  root.style.removeProperty('--font-scale');
+  root.style.removeProperty('--font-weight-base');
+  root.style.removeProperty('--enhanced-focus-opacity');
+
+  // Clear the cache when removing all theme classes
+  themeCache = null;
+}
+
+/**
+ * Clear the theme cache - useful for testing or forced re-application
+ */
+export function clearThemeCache(): void {
+  themeCache = null;
+}
+
+/**
+ * Validate and merge saved settings with defaults
+ * Ensures new settings are added when app is updated
+ * Validates theme value to prevent invalid values like 'system' from being applied
+ */
+export function validateAndMergeSettings(
+  saved: Partial<AccessibilitySettings> | null | undefined,
+  defaults: AccessibilitySettings
+): AccessibilitySettings {
+  // Handle null/undefined/non-object saved settings
+  if (!saved || typeof saved !== 'object') {
+    return { ...defaults };
+  }
+
+  // Safely merge, filtering out any properties that are undefined or null
+  const filtered: Partial<AccessibilitySettings> = {};
+  for (const key of Object.keys(saved) as (keyof AccessibilitySettings)[]) {
+    const value = saved[key];
+    if (value !== undefined && value !== null) {
+      (filtered as any)[key] = value;
+    }
+  }
+
+  const merged = {
+    ...defaults,
+    ...filtered,
+  };
+
+  // Validate theme - if invalid (e.g., 'system' or other unsupported values), default to 'light'
+  if (!isTheme(merged.theme)) {
+    merged.theme = defaults.theme;
+  }
+
+  return merged;
+}
+
+// Additional accessibility settings (added for completeness)
+export function applyAdditionalSettings(settings: AccessibilitySettings): void {
+  const root = document.documentElement;
+  
+  // Content Density
+  root.classList.remove('content-density-compact', 'content-density-comfortable', 'content-density-spacious');
+  if (settings.contentDensity) {
+    root.classList.add(`content-density-${settings.contentDensity}`);
+  }
+
+  // Hide Decorative Images
+  root.classList.toggle('hide-decorative-images', settings.hideDecorativeImages);
+
+  // Hide All Images (inverse of showImages)
+  root.classList.toggle('hide-all-images', !settings.showImages);
+
+  // Line Focus Guide
+  root.classList.toggle('line-focus-guide', settings.lineFocusGuide);
+
+  // Simplified View
+  root.classList.toggle('simplified-view', settings.simplifiedView);
+
+  // Remove Time Pressure
+  root.classList.toggle('remove-time-pressure', settings.removeTimePressure);
+}

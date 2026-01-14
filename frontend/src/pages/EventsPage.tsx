@@ -1,0 +1,230 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Calendar, MapPin, List, Users, Clock, Loader2, UserPlus } from 'lucide-react'
+import { getEvents, type Event, type EventFilters as Filters } from '@/services/api'
+import RegistrationModal from '@/components/RegistrationModal'
+import EventDetailModal from '@/components/EventDetailModal'
+import EventFilters from '@/components/EventFilters'
+import EventCalendarView from '@/components/EventCalendarView'
+
+
+type ViewMode = 'list' | 'calendar'
+
+function formatTime(dateStr: string): string {
+  const date = new Date(dateStr)
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
+function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (event: Event) => void; onClick: () => void }): React.ReactElement {
+  const spotsInfo = event.max_attendees !== null
+    ? event.spots_remaining === 0
+      ? 'Full - Waitlist Available'
+      : `${event.spots_remaining} of ${event.max_attendees} spots left`
+    : null
+
+  return (
+    <div
+      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer"
+      onClick={onClick}
+    >
+      <div className="flex gap-4">
+        <div className="text-center flex-shrink-0">
+          <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex flex-col items-center justify-center">
+            <span className="text-xs text-lsc-orange dark:text-lsc-orange font-medium">
+              {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+            </span>
+            <span className="text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+              {new Date(event.start_time).getDate()}
+            </span>
+          </div>
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
+            {event.title}
+          </h3>
+          <div className="flex flex-wrap gap-3 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+            <span className="flex items-center gap-1">
+              <Clock aria-hidden="true" className="w-4 h-4" />
+              {formatTime(event.start_time)}
+            </span>
+            {event.location && (
+              <span className="flex items-center gap-1">
+                <MapPin aria-hidden="true" className="w-4 h-4" />
+                {event.location}
+              </span>
+            )}
+            {event.audience && (
+              <span className="flex items-center gap-1">
+                <Users aria-hidden="true" className="w-4 h-4" />
+                {event.audience}
+              </span>
+            )}
+          </div>
+          {event.description && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+              {event.description}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            {event.category && (
+              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded">
+                {event.category}
+              </span>
+            )}
+            {spotsInfo && (
+              <span className={`text-xs px-2 py-1 rounded ${
+                event.spots_remaining === 0
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange'
+                  : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange'
+              }`}>
+                {spotsInfo}
+              </span>
+            )}
+            {event.registration_count > 0 && (
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                {event.registration_count} registered
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex-shrink-0">
+          {event.registration_required && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onRegister(event)
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                event.spots_remaining === 0
+                  ? 'bg-lsc-cream hover:bg-lsc-cream dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange'
+                  : 'bg-lsc-orange hover:bg-lsc-orange text-white'
+              }`}
+            >
+              <UserPlus aria-hidden="true" className="w-4 h-4" />
+              {event.spots_remaining === 0 ? 'Waitlist' : 'Register'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function EventsPage(): React.ReactElement {
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const [detailEvent, setDetailEvent] = useState<Event | null>(null)
+  const [filters, setFilters] = useState<Filters>({})
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['events', filters],
+    queryFn: () => getEvents(filters),
+  })
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center">
+        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Events & Programs
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          Upcoming events at Little Schitt Creek Regional Library
+        </p>
+      </div>
+
+      <div className="flex justify-between items-center gap-4">
+        <EventFilters filters={filters} onChange={setFilters} />
+        
+        <div className="flex gap-2" role="group" aria-label="View mode">
+          <button
+            onClick={() => setViewMode('list')}
+            className={'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ' + (viewMode === 'list' ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90')}
+            aria-pressed={viewMode === 'list'}
+          >
+            <List className="w-4 h-4" />
+            List
+          </button>
+          <button
+            onClick={() => setViewMode('calendar')}
+            className={'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ' + (viewMode === 'calendar' ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90')}
+            aria-pressed={viewMode === 'calendar'}
+          >
+            <Calendar className="w-4 h-4" />
+            Calendar
+          </button>
+        </div>
+      </div>
+
+      {isLoading && (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        </div>
+      )}
+
+      {error && (
+        <div className="text-center text-red-500 dark:text-red-400 py-12">
+          Failed to load events. Please try again.
+        </div>
+      )}
+
+      {data && data.items.length > 0 && (
+        <>
+          {viewMode === 'list' && (
+            <div className="space-y-4">
+              {data.items.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onRegister={setSelectedEvent}
+                  onClick={() => setDetailEvent(event)}
+                />
+              ))}
+            </div>
+          )}
+
+          {viewMode === 'calendar' && (
+            <EventCalendarView
+              events={data.items}
+              onEventClick={setDetailEvent}
+              onRegister={setSelectedEvent}
+            />
+          )}
+        </>
+      )}
+
+      {data && data.items.length === 0 && (
+        <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+          <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p>No events found matching your filters.</p>
+          <button
+            onClick={() => setFilters({})}
+            className="mt-4 text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      {detailEvent && (
+        <EventDetailModal
+          event={detailEvent}
+          onClose={() => setDetailEvent(null)}
+          onRegister={(event) => {
+            setDetailEvent(null)
+            setSelectedEvent(event)
+          }}
+        />
+      )}
+
+      {selectedEvent && (
+        <RegistrationModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+        />
+      )}
+    </div>
+  )
+}

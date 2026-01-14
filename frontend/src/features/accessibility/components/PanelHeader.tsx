@@ -1,0 +1,45 @@
+import { Eye, X } from "lucide-react";
+
+interface PanelHeaderProps {
+  title: string;
+  onClose: () => void;
+  closeLabel: string;
+}
+
+/**
+ * Accessibility panel header component
+ * Displays title with icon and close button
+ * Sticky header for long scrolling panels
+ */
+export default function PanelHeader({
+  title,
+  onClose,
+  closeLabel
+}: PanelHeaderProps) {
+  return (
+    <div className="p-4 border-b dark:border-dark-border sticky top-0 bg-white dark:bg-dark-bg dark:bg-dark-bg-secondary z-10">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Eye
+            className="w-5 h-5 text-blue-600 dark:text-blue-400"
+            aria-hidden="true"
+          />
+          <h3 className="font-bold text-gray-900 dark:text-dark-text dark:text-gray-100">
+            {title}
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={closeLabel}
+          className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+        >
+          <X
+            className="w-5 h-5 text-gray-600 dark:text-gray-800 dark:text-gray-200"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </div>
+  );
+}

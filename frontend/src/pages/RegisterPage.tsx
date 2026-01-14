@@ -1,0 +1,249 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+
+export default function RegisterPage(): React.ReactElement {
+  const navigate = useNavigate()
+  const { register } = useAuth()
+  const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
+  const [libraryCard, setLibraryCard] = useState('')
+
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    first_name: '',
+    last_name: '',
+    phone: '',
+    address: '',
+  })
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setIsLoading(true)
+
+    try {
+      await register(formData)
+      setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
+      setSuccess(true)
+      setTimeout(() => {
+        navigate('/account')
+      }, 2500)
+    } catch (err: any) {
+      setError(err.message || 'Registration failed. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+            {success ? 'Welcome!' : 'Join Our Library'}
+          </h1>
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
+            {success ? 'Your account has been created' : 'Create a free account to start borrowing'}
+          </p>
+        </div>
+
+        {/* Success State */}
+        {success ? (
+          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center space-y-6">
+            <CheckCircle className="w-20 h-20 text-green-600 mx-auto" />
+            <div className="space-y-3">
+              <p className="text-xl text-lsc-dark dark:text-lsc-dark/50">
+                You're all set!
+              </p>
+              <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-lsc-500">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-border mb-2">
+                  Your Library Card Number:
+                </p>
+                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange font-mono tracking-wider">
+                  {libraryCard}
+                </p>
+              </div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-border">
+                Redirecting you to your account...
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Registration Form */
+          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Name Fields */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                    First Name
+                  </label>
+                  <input
+                    id="first-name"
+                    type="text"
+                    required
+                    autoFocus
+                    value={formData.first_name}
+                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    placeholder="Jane"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                    Last Name
+                  </label>
+                  <input
+                    id="last-name"
+                    type="text"
+                    required
+                    value={formData.last_name}
+                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    placeholder="Doe"
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  Email Address
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  placeholder="your.email@example.com"
+                />
+                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                  We'll use this to send you important updates
+                </p>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  Create a Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    placeholder="At least 8 characters"
+                    minLength={8}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                  Use at least 8 characters
+                </p>
+              </div>
+
+              {/* Optional Fields */}
+              <details className="group">
+                <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange font-medium hover:underline list-none">
+                  <span className="group-open:hidden">+ Add phone & address (optional)</span>
+                  <span className="hidden group-open:inline">- Hide optional fields</span>
+                </summary>
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                      Phone Number <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      placeholder="(123) 456-7890"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                      Address <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                    </label>
+                    <input
+                      id="address"
+                      type="text"
+                      autoComplete="street-address"
+                      value={formData.address}
+                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      placeholder="123 Main St, Little Schitt Creek"
+                    />
+                  </div>
+                </div>
+              </details>
+
+              {/* Error */}
+              {error && (
+                <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg" role="alert">
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                </div>
+              )}
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Creating your account...
+                  </>
+                ) : (
+                  'Create Account'
+                )}
+              </button>
+
+              {/* Switch to Login */}
+              <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
+                <p className="text-lsc-dark/70 dark:text-lsc-border">
+                  Already have an account?{' '}
+                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange font-medium hover:underline">
+                    Sign in
+                  </a>
+                </p>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Footer */}
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+          By creating an account, you agree to our{' '}
+          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange">Privacy Policy</a>
+        </p>
+      </div>
+    </div>
+  )
+}

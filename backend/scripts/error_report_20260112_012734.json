@@ -1,0 +1,161 @@
+{
+  "generated_at": "2026-01-12T01:27:34.439484",
+  "summary": {
+    "total_404": 4,
+    "total_5xx": 6,
+    "by_status_code": {
+      "404": 4,
+      "500": 6
+    }
+  },
+  "errors_404": [
+    {
+      "endpoint": "/api/v1/staff/dashboard/activity?limit=10",
+      "count": 2,
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/staff/dashboard/stats",
+      "count": 2,
+      "methods": [
+        "GET"
+      ]
+    }
+  ],
+  "errors_5xx": [
+    {
+      "endpoint": "/api/v1/acquisition/selection-list/convert-to-po",
+      "count": 1,
+      "methods": [
+        "POST"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/reports/circulation/holds",
+      "count": 1,
+      "methods": [
+        "GET"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/reports/circulation/overdue?per_page=10",
+      "count": 1,
+      "methods": [
+        "GET"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/reports/circulation/daily",
+      "count": 1,
+      "methods": [
+        "GET"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/reports/circulation/fines",
+      "count": 1,
+      "methods": [
+        "GET"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    },
+    {
+      "endpoint": "/api/v1/reports/circulation/popular?days=30&limit=10",
+      "count": 1,
+      "methods": [
+        "GET"
+      ],
+      "status_codes": [
+        "500"
+      ]
+    }
+  ],
+  "all_errors": [
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/acquisition/selection-list/convert-to-po",
+      "method": "POST",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "404",
+      "endpoint": "/api/v1/staff/dashboard/activity?limit=10",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "404",
+      "endpoint": "/api/v1/staff/dashboard/stats",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "404",
+      "endpoint": "/api/v1/staff/dashboard/stats",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "404",
+      "endpoint": "/api/v1/staff/dashboard/activity?limit=10",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/reports/circulation/holds",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/reports/circulation/overdue?per_page=10",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/reports/circulation/daily",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/reports/circulation/fines",
+      "method": "GET",
+      "source": "backend"
+    },
+    {
+      "timestamp": "2026-01-12 01:27:34",
+      "status": "500",
+      "endpoint": "/api/v1/reports/circulation/popular?days=30&limit=10",
+      "method": "GET",
+      "source": "backend"
+    }
+  ]
+}

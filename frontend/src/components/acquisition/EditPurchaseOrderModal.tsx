@@ -1,0 +1,560 @@
+import { useState, useEffect } from 'react'
+import { X, Plus, Edit2, Trash2, Save } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+interface PurchaseOrderItem {
+  id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  quantity: number
+  unit_price: number
+  notes: string | null
+}
+
+interface PurchaseOrderDetail {
+  id: number
+  po_number: string
+  vendor_id: number | null
+  vendor_name: string | null
+  fund_id: number | null
+  fund_name: string | null
+  status: string
+  total_amount: number
+  notes: string | null
+  items: PurchaseOrderItem[]
+  created_by_id: number
+}
+
+interface Fund {
+  id: number
+  code: string
+  name: string
+  available_amount: number
+}
+
+interface Vendor {
+  id: number
+  name: string
+}
+
+interface EditPurchaseOrderModalProps {
+  isOpen: boolean
+  onClose: () => void
+  purchaseOrder: PurchaseOrderDetail
+  funds: Fund[]
+  vendors: Vendor[]
+  token: string
+  onUpdate: () => void
+}
+
+interface LineItemFormData {
+  title: string
+  author: string
+  isbn: string
+  quantity: number
+  unit_price: number
+  notes: string
+}
+
+export default function EditPurchaseOrderModal({
+  isOpen,
+  onClose,
+  purchaseOrder,
+  funds,
+  vendors,
+  token,
+  onUpdate
+}: EditPurchaseOrderModalProps) {
+  const [poData, setPoData] = useState({
+    vendor_id: purchaseOrder.vendor_id || 0,
+    fund_id: purchaseOrder.fund_id || 0,
+    notes: purchaseOrder.notes || ''
+  })
+  
+  const [editingItemId, setEditingItemId] = useState<number | null>(null)
+  const [showAddItem, setShowAddItem] = useState(false)
+  const [itemFormData, setItemFormData] = useState<LineItemFormData>({
+    title: '',
+    author: '',
+    isbn: '',
+    quantity: 1,
+    unit_price: 0,
+    notes: ''
+  })
+  
+  const [loading, setLoading] = useState(false)
+  
+  const isEditable = purchaseOrder.status === 'draft'
+  
+  useEffect(() => {
+    if (!isEditable) {
+      toast.error('Only purchase orders in DRAFT status can be edited')
+    }
+  }, [isEditable])
+  
+  const resetItemForm = () => {
+    setItemFormData({
+      title: '',
+      author: '',
+      isbn: '',
+      quantity: 1,
+      unit_price: 0,
+      notes: ''
+    })
+  }
+  
+  const handleSavePOMetadata = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(poData)
+      })
+      
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.detail || 'Failed to update')
+      }
+      
+      toast.success('Purchase order updated')
+      onUpdate()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update')
+    } finally {
+      setLoading(false)
+    }
+  }
+  
+  const handleAddLineItem = async () => {
+    if (!itemFormData.title.trim()) {
+      toast.error('Title is required')
+      return
+    }
+    
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(itemFormData)
+      })
+      
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.detail || 'Failed to add item')
+      }
+      
+      toast.success('Line item added')
+      setShowAddItem(false)
+      resetItemForm()
+      onUpdate()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to add item')
+    } finally {
+      setLoading(false)
+    }
+  }
+  
+  const handleUpdateLineItem = async (itemId: number) => {
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(itemFormData)
+      })
+      
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.detail || 'Failed to update item')
+      }
+      
+      toast.success('Line item updated')
+      setEditingItemId(null)
+      resetItemForm()
+      onUpdate()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update item')
+    } finally {
+      setLoading(false)
+    }
+  }
+  
+  const handleDeleteLineItem = async (itemId: number) => {
+    if (!window.confirm('Are you sure you want to delete this line item?')) {
+      return
+    }
+    
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: 'Failed to delete' }))
+        throw new Error(err.detail || 'Failed to delete item')
+      }
+      
+      toast.success('Line item deleted')
+      onUpdate()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete item')
+    } finally {
+      setLoading(false)
+    }
+  }
+  
+  const startEditingItem = (item: PurchaseOrderItem) => {
+    setEditingItemId(item.id)
+    setItemFormData({
+      title: item.title || '',
+      author: item.author || '',
+      isbn: item.isbn || '',
+      quantity: item.quantity,
+      unit_price: item.unit_price,
+      notes: item.notes || ''
+    })
+  }
+  
+  const cancelEditingItem = () => {
+    setEditingItemId(null)
+    resetItemForm()
+  }
+  
+  if (!isOpen) return null
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Edit Purchase Order {purchaseOrder.po_number}
+            </h2>
+            {!isEditable && (
+              <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                This PO cannot be edited (Status: {purchaseOrder.status.replace('_', ' ').toUpperCase()})
+              </p>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+          >
+            <X className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/80" />
+          </button>
+        </div>
+        
+        <div className="p-6 space-y-6">
+          {/* PO Metadata Section */}
+          <div>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Vendor
+                </label>
+                <select
+                  value={poData.vendor_id}
+                  onChange={(e) => setPoData({ ...poData, vendor_id: parseInt(e.target.value) })}
+                  disabled={!isEditable || loading}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                >
+                  <option value={0}>Select vendor...</option>
+                  {vendors.map(v => (
+                    <option key={v.id} value={v.id}>{v.name}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Fund
+                </label>
+                <select
+                  value={poData.fund_id}
+                  onChange={(e) => setPoData({ ...poData, fund_id: parseInt(e.target.value) })}
+                  disabled={!isEditable || loading}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                >
+                  <option value={0}>Select fund...</option>
+                  {funds.map(f => (
+                    <option key={f.id} value={f.id}>{f.name} (Available: ${f.available_amount.toFixed(2)})</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Notes
+                </label>
+                <textarea
+                  value={poData.notes}
+                  onChange={(e) => setPoData({ ...poData, notes: e.target.value })}
+                  disabled={!isEditable || loading}
+                  rows={3}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                />
+              </div>
+            </div>
+            
+            <button
+              onClick={handleSavePOMetadata}
+              disabled={!isEditable || loading}
+              className="mt-4 flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Save className="w-4 h-4" />
+              Save PO Information
+            </button>
+          </div>
+          
+          <hr className="border-lsc-border dark:border-earth-700" />
+          
+          {/* Line Items Section */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Line Items</h3>
+              <button
+                onClick={() => setShowAddItem(true)}
+                disabled={!isEditable || loading || showAddItem}
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Plus className="w-4 h-4" />
+                Add Item
+              </button>
+            </div>
+            
+            {/* Add Item Form */}
+            {showAddItem && (
+              <div className="mb-4 p-4 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-cream dark:bg-lsc-brown">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Add New Item</h4>
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
+                  <div className="md:col-span-2">
+                    <input
+                      type="text"
+                      placeholder="Title *"
+                      value={itemFormData.title}
+                      onChange={(e) => setItemFormData({ ...itemFormData, title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Author"
+                      value={itemFormData.author}
+                      onChange={(e) => setItemFormData({ ...itemFormData, author: e.target.value })}
+                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="ISBN"
+                      value={itemFormData.isbn}
+                      onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
+                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="number"
+                      placeholder="Qty"
+                      min="1"
+                      value={itemFormData.quantity}
+                      onChange={(e) => setItemFormData({ ...itemFormData, quantity: parseInt(e.target.value) || 1 })}
+                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="number"
+                      placeholder="Price"
+                      min="0"
+                      step="0.01"
+                      value={itemFormData.unit_price}
+                      onChange={(e) => setItemFormData({ ...itemFormData, unit_price: parseFloat(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={handleAddLineItem}
+                    disabled={loading}
+                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium text-sm disabled:opacity-50"
+                  >
+                    Save Item
+                  </button>
+                  <button
+                    onClick={() => { setShowAddItem(false); resetItemForm(); }}
+                    className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium text-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            
+            {/* Line Items Table */}
+            <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Author</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">ISBN</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Qty</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Price</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {purchaseOrder.items.map((item) => (
+                    editingItemId === item.id ? (
+                      <tr key={item.id} className="bg-lsc-cream dark:bg-lsc-brown">
+                        <td colSpan={7} className="p-4">
+                          <div className="grid grid-cols-6 gap-3">
+                            <div className="col-span-2">
+                              <input
+                                type="text"
+                                value={itemFormData.title}
+                                onChange={(e) => setItemFormData({ ...itemFormData, title: e.target.value })}
+                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                              />
+                            </div>
+                            <div>
+                              <input
+                                type="text"
+                                value={itemFormData.author}
+                                onChange={(e) => setItemFormData({ ...itemFormData, author: e.target.value })}
+                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                              />
+                            </div>
+                            <div>
+                              <input
+                                type="text"
+                                value={itemFormData.isbn}
+                                onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
+                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                              />
+                            </div>
+                            <div>
+                              <input
+                                type="number"
+                                min="1"
+                                value={itemFormData.quantity}
+                                onChange={(e) => setItemFormData({ ...itemFormData, quantity: parseInt(e.target.value) || 1 })}
+                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                              />
+                            </div>
+                            <div>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={itemFormData.unit_price}
+                                onChange={(e) => setItemFormData({ ...itemFormData, unit_price: parseFloat(e.target.value) || 0 })}
+                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                              />
+                            </div>
+                          </div>
+                          <div className="mt-3 flex gap-2">
+                            <button
+                              onClick={() => handleUpdateLineItem(item.id)}
+                              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium text-sm"
+                            >
+                              Save
+                            </button>
+                            <button
+                              onClick={cancelEditingItem}
+                              className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium text-sm"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
+                        <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{item.title}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || '—'}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.isbn || '—'}</td>
+                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">{item.quantity}</td>
+                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">${item.unit_price.toFixed(2)}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">
+                          ${(item.quantity * item.unit_price).toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => startEditingItem(item)}
+                              disabled={!isEditable || loading || editingItemId !== null}
+                              className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteLineItem(item.id)}
+                              disabled={!isEditable || loading}
+                              className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  ))}
+                  
+                  {purchaseOrder.items.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+                        No line items yet. Click "Add Item" to get started.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            
+            {/* Total */}
+            <div className="mt-4 flex justify-end">
+              <div className="text-right">
+                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Amount</div>
+                <div className="text-2xl font-bold text-lsc-orange">${purchaseOrder.total_amount.toFixed(2)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Footer */}
+        <div className="sticky bottom-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

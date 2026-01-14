@@ -1,0 +1,115 @@
+import React, { useRef, useCallback } from "react";
+
+interface ButtonGroupOption<T extends string> {
+  value: T;
+  label: string;
+  ariaLabel?: string;
+}
+
+interface ButtonGroupProps<T extends string> {
+  options: ButtonGroupOption<T>[];
+  selected: T;
+  onChange: (value: T) => void;
+  ariaLabel: string;
+  layout?: 'horizontal' | 'vertical';
+  columns?: 1 | 2 | 3 | 4 | 5;
+}
+
+// Static class mappings for Tailwind JIT compilation
+// Tailwind cannot detect dynamic classes like `grid-cols-${n}`
+const columnClasses = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+} as const;
+
+/**
+ * Reusable button group component for mutually exclusive options
+ * Used for font size, line spacing, theme selection, etc.
+ * Implements WCAG 2.2 radio group pattern with:
+ * - Arrow key navigation (Left/Right for horizontal, Up/Down for vertical)
+ * - Home/End to jump to first/last option
+ * - Roving tabindex for proper focus management
+ */
+export default function ButtonGroup<T extends string>({
+  options,
+  selected,
+  onChange,
+  ariaLabel,
+  layout = 'horizontal',
+  columns = 3
+}: ButtonGroupProps<T>) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const gridClasses = layout === 'horizontal'
+    ? `grid ${columnClasses[columns]} gap-2`
+    : 'grid grid-cols-1 gap-2';
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent, currentIndex: number) => {
+    const isHorizontal = layout === 'horizontal';
+    const prevKey = isHorizontal ? 'ArrowLeft' : 'ArrowUp';
+    const nextKey = isHorizontal ? 'ArrowRight' : 'ArrowDown';
+
+    let newIndex: number | null = null;
+
+    switch (e.key) {
+      case prevKey:
+        e.preventDefault();
+        newIndex = currentIndex > 0 ? currentIndex - 1 : options.length - 1;
+        break;
+      case nextKey:
+        e.preventDefault();
+        newIndex = currentIndex < options.length - 1 ? currentIndex + 1 : 0;
+        break;
+      case 'Home':
+        e.preventDefault();
+        newIndex = 0;
+        break;
+      case 'End':
+        e.preventDefault();
+        newIndex = options.length - 1;
+        break;
+    }
+
+    if (newIndex !== null) {
+      const option = options[newIndex]; if (option) onChange(option.value);
+      // Focus the new button after state update
+      const buttons = containerRef.current?.querySelectorAll('button');
+      buttons?.[newIndex]?.focus();
+    }
+  }, [layout, options, onChange]);
+
+  return (
+    <div
+      ref={containerRef}
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className={gridClasses}
+    >
+      {options.map(({ value, label, ariaLabel: optionAriaLabel }, index) => {
+        const isSelected = selected === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            aria-label={optionAriaLabel || label}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onChange(value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50 ${
+              isSelected
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                : 'border-gray-300 dark:border-dark-border text-gray-700 dark:text-gray-600 hover:border-blue-300'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

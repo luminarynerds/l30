@@ -1,0 +1,210 @@
+import { useState } from 'react'
+import { LifecycleEvent, LifecycleEventType } from '../services/api'
+
+interface LifecycleTimelineProps {
+  events: LifecycleEvent[]
+  loading?: boolean
+}
+
+const eventTypeLabels: Record<LifecycleEventType, string> = {
+  ordered: 'Ordered',
+  received: 'Received',
+  cataloging_started: 'Cataloging Started',
+  cataloged: 'Cataloged',
+  copy_created: 'Copy Created',
+  shelved: 'Shelved',
+  checked_out: 'Checked Out',
+  returned: 'Returned',
+  renewed: 'Renewed',
+  hold_placed: 'Hold Placed',
+  hold_filled: 'Hold Filled',
+  condition_changed: 'Condition Changed',
+  damaged: 'Damaged',
+  repaired: 'Repaired',
+  inventoried: 'Inventoried',
+  missing: 'Missing',
+  found: 'Found',
+  marked_for_weeding: 'Marked for Weeding',
+  weeding_approved: 'Weeding Approved',
+  weeding_rejected: 'Weeding Rejected',
+  weeded: 'Weeded',
+  disposed: 'Disposed',
+  location_changed: 'Location Changed',
+  transferred: 'Transferred',
+  note_added: 'Note Added',
+  other: 'Other',
+}
+
+const eventTypeColors: Record<LifecycleEventType, string> = {
+  ordered: 'bg-blue-100 text-blue-800',
+  received: 'bg-blue-100 text-blue-800',
+  cataloging_started: 'bg-purple-100 text-purple-800',
+  cataloged: 'bg-purple-100 text-purple-800',
+  copy_created: 'bg-green-100 text-green-800',
+  shelved: 'bg-green-100 text-green-800',
+  checked_out: 'bg-yellow-100 text-yellow-800',
+  returned: 'bg-green-100 text-green-800',
+  renewed: 'bg-yellow-100 text-yellow-800',
+  hold_placed: 'bg-orange-100 text-orange-800',
+  hold_filled: 'bg-orange-100 text-orange-800',
+  condition_changed: 'bg-gray-100 text-gray-800',
+  damaged: 'bg-red-100 text-red-800',
+  repaired: 'bg-blue-100 text-blue-800',
+  inventoried: 'bg-indigo-100 text-indigo-800',
+  missing: 'bg-red-100 text-red-800',
+  found: 'bg-green-100 text-green-800',
+  marked_for_weeding: 'bg-orange-100 text-orange-800',
+  weeding_approved: 'bg-red-100 text-red-800',
+  weeding_rejected: 'bg-green-100 text-green-800',
+  weeded: 'bg-red-100 text-red-800',
+  disposed: 'bg-red-100 text-red-800',
+  location_changed: 'bg-gray-100 text-gray-800',
+  transferred: 'bg-gray-100 text-gray-800',
+  note_added: 'bg-gray-100 text-gray-800',
+  other: 'bg-gray-100 text-gray-800',
+}
+
+const eventTypeIcons: Record<LifecycleEventType, string> = {
+  ordered: '📦',
+  received: '📥',
+  cataloging_started: '📝',
+  cataloged: '✅',
+  copy_created: '🆕',
+  shelved: '📚',
+  checked_out: '📤',
+  returned: '📥',
+  renewed: '🔄',
+  hold_placed: '🔖',
+  hold_filled: '✅',
+  condition_changed: '🔧',
+  damaged: '⚠️',
+  repaired: '🛠️',
+  inventoried: '📋',
+  missing: '❓',
+  found: '🔍',
+  marked_for_weeding: '🏷️',
+  weeding_approved: '✔️',
+  weeding_rejected: '❌',
+  weeded: '♻️',
+  disposed: '🗑️',
+  location_changed: '📍',
+  transferred: '↔️',
+  note_added: '📌',
+  other: '📄',
+}
+
+export function LifecycleTimeline({ events, loading = false }: LifecycleTimelineProps) {
+  const [expandedEvents, setExpandedEvents] = useState<Set<number>>(new Set())
+
+  const toggleEvent = (eventId: number) => {
+    setExpandedEvents(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(eventId)) {
+        newSet.delete(eventId)
+      } else {
+        newSet.add(eventId)
+      }
+      return newSet
+    })
+  }
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
+
+  if (loading) {
+    return (
+      <div className="animate-pulse space-y-4">
+        <div className="h-20 bg-gray-200 rounded"></div>
+        <div className="h-20 bg-gray-200 rounded"></div>
+        <div className="h-20 bg-gray-200 rounded"></div>
+      </div>
+    )
+  }
+
+  if (!events || events.length === 0) {
+    return (
+      <div className="text-center py-8 text-gray-500">
+        <p>No lifecycle events recorded yet.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        Item Lifecycle History ({events.length} event{events.length !== 1 ? 's' : ''})
+      </h3>
+
+      <div className="relative border-l-2 border-gray-300 pl-6 space-y-6">
+        {events.map((event, _index) => {
+          const isExpanded = expandedEvents.has(event.id)
+          const hasMetadata = event.metadata && Object.keys(event.metadata).length > 0
+
+          return (
+            <div key={event.id} className="relative">
+              {/* Timeline dot */}
+              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white border-2 border-gray-400 flex items-center justify-center text-sm">
+                {eventTypeIcons[event.event_type]}
+              </div>
+
+              {/* Event card */}
+              <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${eventTypeColors[event.event_type]}`}>
+                        {eventTypeLabels[event.event_type]}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {formatDate(event.created_at)}
+                      </span>
+                    </div>
+
+                    {event.description && (
+                      <p className="text-sm text-gray-700 mb-2">{event.description}</p>
+                    )}
+
+                    {event.performed_by_name && (
+                      <p className="text-xs text-gray-500">
+                        By: {event.performed_by_name}
+                      </p>
+                    )}
+                  </div>
+
+                  {hasMetadata && (
+                    <button
+                      onClick={() => toggleEvent(event.id)}
+                      className="ml-4 text-sm text-blue-600 hover:text-blue-800"
+                    >
+                      {isExpanded ? 'Hide details' : 'Show details'}
+                    </button>
+                  )}
+                </div>
+
+                {/* Expanded metadata */}
+                {isExpanded && hasMetadata && (
+                  <div className="mt-3 pt-3 border-t border-gray-200">
+                    <p className="text-xs font-semibold text-gray-700 mb-2">Details:</p>
+                    <div className="bg-gray-50 rounded p-2">
+                      <pre className="text-xs text-gray-600 overflow-x-auto">
+                        {JSON.stringify(event.metadata, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

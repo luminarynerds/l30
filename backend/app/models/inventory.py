@@ -1,0 +1,194 @@
+"""
+Inventory models for Little Schitt Creek Library.
+ItemCopy, ConditionChange
+"""
+
+import enum
+from datetime import datetime, date
+from decimal import Decimal
+
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from app.core.database import Base
+
+
+class ItemCondition(str, enum.Enum):
+    NEW = "new"
+    GOOD = "good"
+    FAIR = "fair"
+    POOR = "poor"
+    DAMAGED = "damaged"
+    WITHDRAWN = "withdrawn"
+
+
+class DamageType(str, enum.Enum):
+    TORN_PAGES = "torn_pages"
+    WATER_DAMAGE = "water_damage"
+    MISSING_COVER = "missing_cover"
+    SPINE_DAMAGE = "spine_damage"
+    WRITING_MARKS = "writing_marks"
+    STAINS = "stains"
+    MISSING_PAGES = "missing_pages"
+    BINDING_LOOSE = "binding_loose"
+    OTHER = "other"
+
+
+class AcquisitionSource(str, enum.Enum):
+    PURCHASE = "purchase"
+    DONATION = "donation"
+    GRANT = "grant"
+    TRANSFER = "transfer"
+    OTHER = "other"
+
+
+class ItemCopy(Base):
+    """Physical copy of a catalog item"""
+
+    __tablename__ = "item_copies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=False, index=True)
+    
+    # Identification
+    barcode = Column(String(50), unique=True, nullable=False, index=True)
+    copy_number = Column(Integer, nullable=False, default=1)
+    
+    # Condition
+    condition = Column(
+        SQLEnum(ItemCondition, name='item_condition_enum', native_enum=False),
+        default=ItemCondition.GOOD,
+        nullable=False
+    )
+    
+    # Acquisition
+    acquisition_date = Column(Date, default=date.today)
+    acquisition_source = Column(
+        SQLEnum(AcquisitionSource, name='acquisition_source_enum', native_enum=False),
+        default=AcquisitionSource.PURCHASE
+    )
+    purchase_order_item_id = Column(Integer, ForeignKey("purchase_order_items.id"))
+    
+    # Location & Value
+    location = Column(String(100))  # Simple location string like "Adult Fiction A-3"
+    replacement_cost = Column(Numeric(10, 2))
+    
+    # Notes
+    notes = Column(Text)
+    
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    catalog_item = relationship("CatalogItem")
+    purchase_order_item = relationship("PurchaseOrderItem")
+    condition_changes = relationship("ConditionChange", back_populates="item_copy", cascade="all, delete-orphan")
+
+    @property
+    def is_available(self) -> bool:
+        return self.condition not in [ItemCondition.WITHDRAWN, ItemCondition.DAMAGED]
+
+
+class ConditionChange(Base):
+    """Track condition changes for item copies"""
+
+    __tablename__ = "condition_changes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False, index=True)
+    
+    # Condition change
+    previous_condition = Column(
+        SQLEnum(ItemCondition, name='prev_condition_enum', native_enum=False),
+        nullable=False
+    )
+    new_condition = Column(
+        SQLEnum(ItemCondition, name='new_condition_enum', native_enum=False),
+        nullable=False
+    )
+    
+    # Damage details (optional)
+    damage_type = Column(
+        SQLEnum(DamageType, name='damage_type_enum', native_enum=False)
+    )
+    damage_description = Column(Text)
+    photo_url = Column(Text)  # URL to damage photo
+    
+    # Repair info (if applicable)
+    repair_cost = Column(Numeric(10, 2))
+    repair_notes = Column(Text)
+    repaired_at = Column(DateTime(timezone=True))
+    
+    # Who and when
+    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    # Relationships
+    item_copy = relationship("ItemCopy", back_populates="condition_changes")
+    reported_by = relationship("User")
+
+
+class InventoryAudit(Base):
+    """Inventory audit sessions"""
+
+    __tablename__ = "inventory_audits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    description = Column(Text)
+    
+    # Scope
+    location_filter = Column(String(100))  # Filter by location (e.g., "Adult Fiction")
+    
+    # Status
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    completed_at = Column(DateTime(timezone=True))
+    
+    # Stats
+    items_expected = Column(Integer, default=0)
+    items_found = Column(Integer, default=0)
+    items_missing = Column(Integer, default=0)
+    items_misplaced = Column(Integer, default=0)
+    
+    # Who
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    
+    # Relationships
+    created_by = relationship("User")
+    scanned_items = relationship("AuditScan", back_populates="audit", cascade="all, delete-orphan")
+
+
+class AuditScan(Base):
+    """Individual scans during an inventory audit"""
+
+    __tablename__ = "audit_scans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    audit_id = Column(Integer, ForeignKey("inventory_audits.id", ondelete="CASCADE"), nullable=False, index=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=False)
+    
+    # Scan result
+    found_at_location = Column(String(100))  # Where it was actually found
+    is_misplaced = Column(Boolean, default=False)  # Found in wrong location
+    
+    # Metadata
+    scanned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    scanned_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    
+    # Relationships
+    audit = relationship("InventoryAudit", back_populates="scanned_items")
+    item_copy = relationship("ItemCopy")
+    scanned_by = relationship("User")

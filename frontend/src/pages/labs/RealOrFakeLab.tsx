@@ -1,0 +1,221 @@
+/**
+ * Real or Fake? - Deepfake Detective Lab
+ * Spot AI-generated content
+ */
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ImageOff } from 'lucide-react';
+import clsx from 'clsx';
+
+interface ImageRound {
+  description: string;
+  isAI: boolean;
+  tell: string;
+  imageHint: string; // We'll describe instead of showing
+}
+
+const ROUNDS: ImageRound[] = [
+  {
+    description: 'A photo of a golden retriever sitting in autumn leaves, looking at the camera with a friendly expression.',
+    isAI: true,
+    tell: 'Look at the background - the leaves have an unnatural, repetitive pattern. AI often struggles with natural randomness.',
+    imageHint: '🍂🐕 (AI tends to make backgrounds too "perfect")',
+  },
+  {
+    description: 'A selfie of a woman in her 30s at a coffee shop, slightly blurry background, natural lighting.',
+    isAI: false,
+    tell: 'The imperfections are natural - slightly uneven lighting, authentic background blur, natural skin texture.',
+    imageHint: '☕📸 (Real photos have authentic imperfections)',
+  },
+  {
+    description: 'A professional headshot of a businessman in a suit, perfect lighting, symmetrical face, smooth skin.',
+    isAI: true,
+    tell: 'Too perfect! AI faces often have unnaturally symmetrical features and overly smooth skin. Check the ears - they\'re slightly different shapes.',
+    imageHint: '👔 (AI loves making people "too perfect")',
+  },
+  {
+    description: 'A candid photo of friends at a birthday party, one person mid-laugh, cake visible.',
+    isAI: false,
+    tell: 'The chaos is real - motion blur, overlapping people, genuine expressions. AI struggles with natural group dynamics.',
+    imageHint: '🎂🎉 (Genuine chaos is hard for AI)',
+  },
+  {
+    description: 'A scenic mountain landscape at sunset with a lake reflection, dramatic clouds.',
+    isAI: true,
+    tell: 'The reflection doesn\'t quite match the mountains. AI often gets water reflections slightly wrong.',
+    imageHint: '🏔️🌅 (Check reflections carefully!)',
+  },
+];
+
+export default function RealOrFakeLab() {
+  const [currentRound, setCurrentRound] = useState(0);
+  const [guess, setGuess] = useState<'real' | 'fake' | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [gameComplete, setGameComplete] = useState(false);
+
+  const round = ROUNDS[currentRound]!;
+
+  const handleGuess = (g: 'real' | 'fake') => {
+    if (revealed) return;
+    setGuess(g);
+  };
+
+  const handleReveal = () => {
+    setRevealed(true);
+    const correct = (guess === 'fake' && round.isAI) || (guess === 'real' && !round.isAI);
+    if (correct) {
+      setScore(prev => ({ correct: prev.correct + 1, total: prev.total + 1 }));
+    } else {
+      setScore(prev => ({ ...prev, total: prev.total + 1 }));
+    }
+  };
+
+  const handleNext = () => {
+    if (currentRound < ROUNDS.length - 1) {
+      setCurrentRound(prev => prev + 1);
+      setGuess(null);
+      setRevealed(false);
+    } else {
+      setGameComplete(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentRound(0);
+    setGuess(null);
+    setRevealed(false);
+    setScore({ correct: 0, total: 0 });
+    setGameComplete(false);
+  };
+
+  if (gameComplete) {
+    const percentage = Math.round((score.correct / score.total) * 100);
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 shadow-lg">
+            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-pink-500 mb-4" />
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              {percentage >= 80 ? 'Eagle Eye!' : percentage >= 60 ? 'Good Instincts!' : 'AI Is Tricky!'}
+            </h1>
+            <p className="text-5xl font-bold text-pink-600 dark:text-pink-400 mb-4">
+              {score.correct} / {score.total}
+            </p>
+            <div className="bg-pink-50 dark:bg-pink-900/20 rounded-xl p-4 mb-6 text-left">
+              <p className="font-medium text-pink-800 dark:text-pink-200 mb-2">Deepfake Red Flags:</p>
+              <ul className="text-sm text-pink-700 dark:text-pink-300 space-y-1">
+                <li>• Hands with wrong number of fingers</li>
+                <li>• Overly smooth skin, too-perfect features</li>
+                <li>• Weird backgrounds (melting, repeating)</li>
+                <li>• Text that doesn\'t make sense</li>
+                <li>• Asymmetrical earrings/glasses</li>
+              </ul>
+            </div>
+            <div className="flex gap-4 justify-center">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl">
+                <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
+              </button>
+              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-pink-600 text-white rounded-2xl hover:bg-pink-700">
+                More Labs <ArrowRight aria-hidden="true" className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="max-w-2xl mx-auto">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-pink-600 mb-6">
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
+        </Link>
+
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+          <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-4">
+            <div className="flex items-center justify-between text-white">
+              <h1 className="text-xl font-bold">Real or Fake?</h1>
+              <span className="text-pink-100">{currentRound + 1} of {ROUNDS.length}</span>
+            </div>
+          </div>
+
+          <div className="p-6">
+            {/* Image Placeholder */}
+            <div className="aspect-video bg-lsc-cream dark:bg-lsc-brown rounded-xl mb-6 flex flex-col items-center justify-center">
+              <ImageOff aria-hidden="true" className="w-12 h-12 text-lsc-dark/50 mb-3" />
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center px-4 mb-2">
+                {round.description}
+              </p>
+              <p className="text-2xl">{round.imageHint}</p>
+            </div>
+
+            <p className="text-center text-lsc-dark dark:text-lsc-cream font-medium mb-4">
+              Is this image real or AI-generated?
+            </p>
+
+            {!revealed ? (
+              <div className="flex gap-4 justify-center mb-6">
+                <button
+                  onClick={() => handleGuess('real')}
+                  className={clsx(
+                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all',
+                    guess === 'real'
+                      ? 'bg-green-500 text-white scale-105'
+                      : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200'
+                  )}
+                >
+                  📸 Real
+                </button>
+                <button
+                  onClick={() => handleGuess('fake')}
+                  className={clsx(
+                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all',
+                    guess === 'fake'
+                      ? 'bg-red-500 text-white scale-105'
+                      : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200'
+                  )}
+                >
+                  🤖 AI Fake
+                </button>
+              </div>
+            ) : (
+              <div className={clsx(
+                'rounded-xl p-4 mb-6',
+                round.isAI ? 'bg-red-50 dark:bg-red-900/20' : 'bg-green-50 dark:bg-green-900/20'
+              )}>
+                <p className={clsx(
+                  'font-bold text-lg mb-2',
+                  round.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'
+                )}>
+                  {round.isAI ? '🤖 AI Generated!' : '📸 Real Photo!'}
+                </p>
+                <p className="text-lsc-dark dark:text-lsc-cream/80">{round.tell}</p>
+              </div>
+            )}
+
+            <div className="flex justify-center">
+              {!revealed ? (
+                <button
+                  onClick={handleReveal}
+                  disabled={!guess}
+                  className={clsx(
+                    'px-8 py-3 rounded-2xl font-medium',
+                    guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-lsc-cream text-lsc-dark/50 cursor-not-allowed'
+                  )}
+                >
+                  Reveal Answer
+                </button>
+              ) : (
+                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-pink-600 text-white rounded-2xl hover:bg-pink-700">
+                  {currentRound < ROUNDS.length - 1 ? 'Next Image' : 'See Results'} <ArrowRight aria-hidden="true" className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

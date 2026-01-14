@@ -1,0 +1,367 @@
+"""API endpoints for learning paths."""
+
+import logging
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...models.user import User, UserRole
+from ...models.learning_path import LearningPath, PathCourse, PathEnrollment
+from ...models.learning import Course
+from ...schemas.learning_path import (
+    LearningPathCreate,
+    LearningPathUpdate,
+    LearningPathResponse,
+    LearningPathDetail,
+    PathCourseCreate,
+    PathCourseUpdate,
+    PathCourseResponse,
+    PathCourseWithDetails,
+    PathEnrollmentCreate,
+    PathEnrollmentResponse,
+    PathEnrollmentDetail,
+    PathProgressUpdate,
+    BulkAddCoursesRequest,
+)
+from ...services.learning_path_service import LearningPathService
+from .auth import get_current_user, get_current_user_optional
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/learning-paths", tags=["learning-paths"])
+
+
+def _ensure_admin(current_user: User) -> None:
+    """Ensure user has admin role."""
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or staff access required"
+        )
+
+
+# ===== PUBLIC ENDPOINTS =====
+
+@router.get("", response_model=List[LearningPathResponse])
+async def list_learning_paths(
+    db: AsyncSession = Depends(get_db),
+    status: Optional[str] = Query(None),
+    is_public: Optional[bool] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    List learning paths.
+    
+    - Public users see only published public paths
+    - Authenticated users see published paths (public and private)
+    - Admins see all paths
+    """
+    # Apply visibility filters
+    if not current_user:
+        status = "published"
+        is_public = True
+    elif current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+        status = "published"
+    
+    paths = await LearningPathService.list_paths(
+        db=db,
+        status=status,
+        is_public=is_public,
+        skip=skip,
+        limit=limit
+    )
+    
+    return [LearningPathResponse.from_orm(p) for p in paths]
+
+
+@router.get("/{path_id}", response_model=LearningPathDetail)
+async def get_learning_path_detail(
+    path_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Get detailed learning path with courses and enrollment info.
+    """
+    path = await LearningPathService.get_path(db, path_id, load_courses=True)
+    
+    if not path:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Learning path not found"
+        )
+    
+    # Check visibility
+    if not current_user and (path.status != "published" or not path.is_public):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Learning path not found"
+        )
+    
+    if current_user and current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+        if path.status != "published":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Learning path not found"
+            )
+    
+    # Build detailed response
+    response = LearningPathDetail.from_orm(path)
+    
+    # Get enrollment info if user is logged in
+    enrollment = None
+    if current_user:
+        enrollment = await LearningPathService.get_enrollment(
+            db, current_user.id, path_id
+        )
+    
+    response.is_enrolled = enrollment is not None
+    response.enrollment_progress = enrollment.progress_percentage if enrollment else 0
+    
+    # Fetch course details
+    courses_with_details = []
+    for path_course in path.path_courses:
+        # Get course info
+        result = await db.execute(
+            select(Course).where(Course.id == path_course.course_id)
+        )
+        course = result.scalar_one_or_none()
+        
+        if not course:
+            continue
+        
+        course_detail = PathCourseWithDetails(
+            **PathCourseResponse.from_orm(path_course).dict(),
+            course_title=course.title,
+            course_thumbnail=course.thumbnail_url,
+            course_estimated_minutes=course.estimated_minutes,
+            course_difficulty=course.difficulty,
+            is_completed=path_course.course_id in (enrollment.completed_course_ids if enrollment else []),
+            can_access=await LearningPathService.can_access_course(
+                db, current_user.id, path_id, path_course.course_id
+            ) if current_user else True
+        )
+        courses_with_details.append(course_detail)
+    
+    response.courses = courses_with_details
+    response.total_courses = len(path.path_courses)
+    response.required_courses = len([pc for pc in path.path_courses if pc.is_required])
+    response.optional_courses = len([pc for pc in path.path_courses if not pc.is_required])
+    
+    return response
+
+
+# ===== USER ENROLLMENT ENDPOINTS =====
+
+@router.post("/{path_id}/enroll", response_model=PathEnrollmentResponse)
+async def enroll_in_path(
+    path_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Enroll in a learning path."""
+    path = await LearningPathService.get_path(db, path_id)
+    
+    if not path:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Learning path not found"
+        )
+    
+    if path.status != "published":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot enroll in unpublished path"
+        )
+    
+    enrollment = await LearningPathService.enroll_user(db, current_user.id, path_id)
+    return PathEnrollmentResponse.from_orm(enrollment)
+
+
+@router.get("/enrollments/my", response_model=List[PathEnrollmentDetail])
+async def get_my_enrollments(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    status: Optional[str] = Query(None),
+):
+    """Get current user enrollments."""
+    enrollments = await LearningPathService.get_user_enrollments(
+        db, current_user.id, status
+    )
+    
+    # Build detailed responses
+    detailed_enrollments = []
+    for enrollment in enrollments:
+        path = await LearningPathService.get_path(db, enrollment.learning_path_id, load_courses=True)
+        
+        if not path:
+            continue
+        
+        detail = PathEnrollmentDetail(
+            **PathEnrollmentResponse.from_orm(enrollment).dict(),
+            path_title=path.title,
+            path_thumbnail=path.thumbnail_url,
+            path_description=path.description,
+            total_courses=len(path.path_courses),
+            completed_courses=len(enrollment.completed_course_ids or []),
+            next_course_id=await LearningPathService.get_next_course(
+                db, current_user.id, enrollment.learning_path_id
+            )
+        )
+        detailed_enrollments.append(detail)
+    
+    return detailed_enrollments
+
+
+@router.post("/{path_id}/progress", response_model=PathEnrollmentResponse)
+async def update_course_progress(
+    path_id: int,
+    progress: PathProgressUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update progress for a course in the path."""
+    enrollment = await LearningPathService.update_progress(
+        db=db,
+        user_id=current_user.id,
+        path_id=path_id,
+        course_id=progress.course_id,
+        completed=progress.completed
+    )
+    
+    if not enrollment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Enrollment not found. Please enroll first."
+        )
+    
+    return PathEnrollmentResponse.from_orm(enrollment)
+
+
+# ===== ADMIN ENDPOINTS =====
+
+@router.post("", response_model=LearningPathResponse, status_code=status.HTTP_201_CREATED)
+async def create_learning_path(
+    payload: LearningPathCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new learning path (admin only)."""
+    _ensure_admin(current_user)
+    
+    path = await LearningPathService.create_path(
+        db=db,
+        data=payload.dict(),
+        created_by=current_user
+    )
+    
+    return LearningPathResponse.from_orm(path)
+
+
+@router.put("/{path_id}", response_model=LearningPathResponse)
+async def update_learning_path(
+    path_id: int,
+    payload: LearningPathUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a learning path (admin only)."""
+    _ensure_admin(current_user)
+    
+    path = await LearningPathService.update_path(
+        db=db,
+        path_id=path_id,
+        data=payload.dict(exclude_unset=True)
+    )
+    
+    if not path:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Learning path not found"
+        )
+    
+    return LearningPathResponse.from_orm(path)
+
+
+@router.delete("/{path_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_learning_path(
+    path_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a learning path (admin only)."""
+    _ensure_admin(current_user)
+    
+    success = await LearningPathService.delete_path(db, path_id)
+    
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Learning path not found"
+        )
+
+
+@router.post("/{path_id}/courses", response_model=PathCourseResponse, status_code=status.HTTP_201_CREATED)
+async def add_course_to_path(
+    path_id: int,
+    payload: PathCourseCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Add a course to a learning path (admin only)."""
+    _ensure_admin(current_user)
+    
+    path_course = await LearningPathService.add_course_to_path(
+        db=db,
+        path_id=path_id,
+        course_data=payload.dict()
+    )
+    
+    return PathCourseResponse.from_orm(path_course)
+
+
+@router.put("/courses/{path_course_id}", response_model=PathCourseResponse)
+async def update_path_course(
+    path_course_id: int,
+    payload: PathCourseUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a course in a path (admin only)."""
+    _ensure_admin(current_user)
+    
+    path_course = await LearningPathService.update_path_course(
+        db=db,
+        path_course_id=path_course_id,
+        data=payload.dict(exclude_unset=True)
+    )
+    
+    if not path_course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Path course not found"
+        )
+    
+    return PathCourseResponse.from_orm(path_course)
+
+
+@router.delete("/courses/{path_course_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_course_from_path(
+    path_course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Remove a course from a path (admin only)."""
+    _ensure_admin(current_user)
+    
+    success = await LearningPathService.remove_course_from_path(db, path_course_id)
+    
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Path course not found"
+        )

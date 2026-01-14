@@ -1,0 +1,1601 @@
+Landing 
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Schitt Creek Regional Library System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+   
+  <style>
+    /* VARIABLES: Earthy "Modern Heritage" Palette */
+    :root {
+      --bg-cream: #F9F6F0;
+      --text-dark: #2C241B;
+      --brown-header: #3E362E;
+      --accent-orange: #C67C48; 
+      --card-white: #FFFFFF;
+      --border-light: #EAE4DB;
+    }
+
+    html {
+        scroll-padding-top: 100px; /* Prevents sticky header covering anchors */
+    }
+
+    body { 
+      font-family: 'Atkinson Hyperlegible', sans-serif; 
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      font-size: 1.125rem; /* 18px base */
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    /* ACCESSIBILITY: High visibility focus ring (Double Ring) */
+    :focus-visible { 
+      outline: none; 
+      box-shadow: 0 0 0 2px var(--bg-cream), 0 0 0 5px var(--accent-orange); 
+      border-radius: 4px;
+      z-index: 50;
+    }
+
+    /* CUSTOM UTILITIES */
+    .book-spine {
+        background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 20%, rgba(0,0,0,0.1) 100%);
+    }
+
+    /* SENSORY QUIET MODE overrides */
+    body.sensory-quiet-mode {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header,
+    body.sensory-quiet-mode footer {
+      background-color: #ffffff !important;
+      border-bottom: 2px solid #000000;
+      border-top: 2px solid #000000;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header a, 
+    body.sensory-quiet-mode header div,
+    body.sensory-quiet-mode footer div,
+    body.sensory-quiet-mode footer h3 {
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .bg-white, 
+    body.sensory-quiet-mode .bg-\[\#F9F6F0\],
+    body.sensory-quiet-mode .bg-\[\#3E362E\] {
+      background-color: #ffffff !important;
+      border: 1px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    /* Quiet mode for book covers */
+    body.sensory-quiet-mode .book-cover {
+        background-color: #ffffff !important;
+        border: 2px solid #000000 !important;
+        color: #000000 !important;
+    }
+    body.sensory-quiet-mode .book-cover div {
+        color: #000000 !important;
+    }
+  </style>
+</head>
+
+<body class="transition-colors duration-300 flex flex-col min-h-screen">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#C67C48] focus:text-white focus:px-6 focus:py-3 focus:rounded-xl focus:font-bold shadow-xl">
+    Skip to main content
+  </a>
+
+  <header class="bg-[#3E362E] text-[#F9F6F0] sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+       
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded bg-[#F9F6F0]/10 border border-[#F9F6F0]/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+        </div>
+        <div>
+          <div class="font-bold leading-none tracking-wide serif">Little Schitt Creek</div>
+          <div class="text-[10px] uppercase tracking-widest opacity-80 mt-1">Regional Library</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+        <a href="#" class="px-3 py-1.5 rounded-full bg-[#C67C48] text-white hover:bg-[#B56B39] transition">Home</a>
+        <a href="#new-arrivals" class="hover:text-[#C67C48] transition">Books</a>
+        <a href="#events" class="hover:text-[#C67C48] transition">Events</a>
+        <a href="#ai" class="hover:text-[#C67C48] transition flex items-center gap-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/></svg>
+          AI Tools
+        </a>
+        <a href="#" class="hover:text-[#C67C48] transition">My Account</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button onclick="document.body.classList.toggle('sensory-quiet-mode')" 
+                class="p-2 rounded-full hover:bg-white/10 transition text-[#F9F6F0]" 
+                title="Toggle Quiet Mode (High Contrast)"
+                aria-label="Toggle Quiet Mode (High Contrast)">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </button>
+        <button class="md:hidden p-2" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+    
+    <div id="mobile-menu" class="hidden md:hidden bg-[#2C241B] border-t border-white/10 p-4">
+        <nav class="flex flex-col gap-4 text-center">
+            <a href="#" class="block py-2 hover:bg-white/5 rounded">Home</a>
+            <a href="#new-arrivals" class="block py-2 hover:bg-white/5 rounded">Books</a>
+            <a href="#events" class="block py-2 hover:bg-white/5 rounded">Events</a>
+            <a href="#ai" class="block py-2 hover:bg-white/5 rounded">AI Tools</a>
+            <a href="#" class="block py-2 hover:bg-white/5 rounded font-bold text-[#C67C48]">My Account</a>
+        </nav>
+    </div>
+  </header>
+
+  <main id="main" class="flex-grow max-w-7xl mx-auto px-6 py-12 lg:py-20 w-full">
+
+    <section class="text-center max-w-3xl mx-auto mb-20">
+      <h1 class="text-4xl md:text-5xl font-bold text-[#2C241B] mb-4 serif">What are you looking for?</h1>
+      <p class="text-[#5D5448] mb-8">Books, movies, free wifi, a quiet place to work, help with something—we’re here for it all.</p>
+
+      <div class="relative max-w-2xl mx-auto">
+        <label for="search" class="sr-only">Search catalog</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+            <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          </div>
+          <input type="search" id="search" 
+                 class="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-[#C67C48]"
+                 placeholder="Try searching for a book title, author, or topic...">
+          <button class="absolute right-2 top-2 bottom-2 px-6 bg-[#3E362E] hover:bg-[#2C241B] text-white rounded-lg font-medium transition">
+            Search
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#8C847B] py-1.5">Try:</span>
+        <button class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#EAE4DB] hover:bg-[#DCD4C8] text-[#3E362E] transition">Digital Resources</button>
+        <button class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#EAE4DB] hover:bg-[#DCD4C8] text-[#3E362E] transition">Upcoming Events</button>
+        <button class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#EAE4DB] hover:bg-[#DCD4C8] text-[#3E362E] transition">Makerspace Hours</button>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+       
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-[#EAE4DB] flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-4 text-[#8C847B]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h2 class="text-sm font-bold uppercase tracking-wider serif">When We're Open</h2>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between border-b border-gray-100 pb-2"><span>Monday - Thursday</span> <span class="font-bold">9 AM - 8 PM</span></div>
+            <div class="flex justify-between border-b border-gray-100 pb-2"><span>Friday - Saturday</span> <span class="font-bold">10 AM - 6 PM</span></div>
+            <div class="flex justify-between"><span>Sunday</span> <span class="font-bold">1 PM - 5 PM</span></div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-gray-100">
+          <span class="inline-flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span> Open Now
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-[#EAE4DB]">
+        <div class="flex items-center gap-2 mb-4 text-[#8C847B]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          <h2 class="text-sm font-bold uppercase tracking-wider serif">Where to Find Us</h2>
+        </div>
+        <address class="not-italic text-sm space-y-3">
+          <p class="font-medium text-[#2C241B]">123 Main Street<br>Little Schitt Creek, OK K0A 1A0</p>
+          <p><a href="#" class="text-[#C67C48] font-bold hover:underline decoration-2">(613) 555-1234</a></p>
+          <p><a href="#" class="text-[#C67C48] font-bold hover:underline decoration-2">info@littleschitt.com</a></p>
+        </address>
+        <p class="mt-4 text-xs text-gray-500">Parking in back. Accessible entrance on Main St.</p>
+      </div>
+
+    </div>
+
+    <div class="mb-16">
+      <h2 class="text-2xl font-bold serif mb-6 text-[#2C241B]">Popular Destinations</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <a href="#" class="group bg-white p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3">
+          <div class="shrink-0 p-3 bg-[#F9F6F0] rounded-full group-hover:bg-[#C67C48] group-hover:text-white transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#2C241B] serif">Browse Catalog</h3>
+          </div>
+        </a>
+
+        <a href="#" class="group bg-white p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3">
+          <div class="shrink-0 p-3 bg-[#F9F6F0] rounded-full group-hover:bg-[#C67C48] group-hover:text-white transition">
+             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#2C241B] serif">Digital Resources</h3>
+          </div>
+        </a>
+
+         <a href="#" class="group bg-white p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3">
+          <div class="shrink-0 p-3 bg-[#F9F6F0] rounded-full group-hover:bg-[#C67C48] group-hover:text-white transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#2C241B] serif">Makerspace v3.0</h3>
+          </div>
+        </a>
+
+        <a href="#events" class="group bg-white p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3">
+          <div class="shrink-0 p-3 bg-[#F9F6F0] rounded-full group-hover:bg-[#C67C48] group-hover:text-white transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#2C241B] serif">Events Calendar</h3>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <section id="new-arrivals" class="mb-20">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold serif text-[#2C241B]">Fresh on the Shelves</h2>
+            <a href="#" class="text-sm font-bold text-[#C67C48] hover:underline">View All New Arrivals &rarr;</a>
+        </div>
+        
+        <div class="flex gap-6 overflow-x-auto pb-6 scrollbar-hide snap-x">
+            
+            <a href="#" class="snap-start shrink-0 w-32 group">
+                <div class="book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative bg-[#4A6fa5] flex flex-col justify-between p-2 book-spine">
+                    <div class="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
+                        <div class="text-[10px] text-white/80 tracking-widest uppercase">Novel</div>
+                        <div class="font-serif text-white leading-tight text-sm">The Ocean at Night</div>
+                        <div class="text-[10px] text-white/90">A. Author</div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48]">The Ocean at Night</p>
+            </a>
+
+            <a href="#" class="snap-start shrink-0 w-32 group">
+                <div class="book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative bg-[#C67C48] flex flex-col justify-between p-2 book-spine">
+                    <div class="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
+                        <div class="text-[10px] text-white/80 tracking-widest uppercase">History</div>
+                        <div class="font-serif text-white leading-tight text-sm text-center border-y border-white/30 py-2">LOCAL ROOTS</div>
+                        <div class="text-[10px] text-white/90 text-center">B. Writer</div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48]">Local Roots</p>
+            </a>
+
+            <a href="#" class="snap-start shrink-0 w-32 group">
+                <div class="book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative bg-[#2C241B] flex flex-col justify-between p-2 book-spine">
+                    <div class="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
+                        <div class="text-[10px] text-white/50 tracking-widest uppercase text-right">Sci-Fi</div>
+                        <div class="font-sans font-bold text-[#F9F6F0] text-lg -rotate-90 whitespace-nowrap origin-center translate-y-8">ROBOTICS</div>
+                        <div class="text-[10px] text-white/90"></div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48]">Robotics 101</p>
+            </a>
+
+            <a href="#" class="snap-start shrink-0 w-32 group">
+                <div class="book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative bg-[#8C847B] flex flex-col justify-between p-2 book-spine">
+                     <div class="h-full border-l border-white/20 pl-1 flex flex-col justify-center items-center">
+                        <div class="w-12 h-12 rounded-full border-2 border-white/30 mb-2"></div>
+                        <div class="font-serif text-white text-xs text-center">Modern<br>Cooking</div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48]">Modern Cooking</p>
+            </a>
+
+             <a href="#" class="snap-start shrink-0 w-32 group">
+                <div class="book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative bg-[#6B8E23] flex flex-col justify-between p-2 book-spine">
+                    <div class="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
+                        <div class="text-[10px] text-white/80 tracking-widest uppercase">Nature</div>
+                        <div class="font-serif text-white leading-tight text-sm italic">The Silent<br>Forest</div>
+                        <div class="text-[10px] text-white/90">D. Green</div>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48]">The Silent Forest</p>
+            </a>
+        </div>
+    </section>
+
+    <section id="events" class="mb-20 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div class="lg:col-span-1">
+            <h2 class="text-2xl font-bold serif text-[#2C241B] mb-4">Coming Up</h2>
+            <p class="text-[#5D5448] mb-6">Join us for free community events. No library card required for most programs.</p>
+            <a href="#" class="px-5 py-2 border border-[#3E362E] rounded-lg font-bold text-[#3E362E] hover:bg-[#3E362E] hover:text-white transition inline-block">View Full Calendar</a>
+        </div>
+        
+        <div class="lg:col-span-2 space-y-4">
+            <article class="flex gap-4 p-4 bg-white rounded-xl border border-[#EAE4DB] hover:border-[#C67C48] transition group">
+                <div class="shrink-0 w-16 h-16 bg-[#F9F6F0] rounded-lg flex flex-col items-center justify-center text-[#2C241B] border border-[#EAE4DB]">
+                    <span class="text-xs font-bold uppercase text-[#C67C48]">Oct</span>
+                    <span class="text-xl font-bold font-serif">12</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg group-hover:text-[#C67C48] transition">Toddler Storytime & Dance</h3>
+                    <p class="text-sm text-[#5D5448]">10:30 AM - 11:15 AM • Children's Wing</p>
+                    <p class="text-sm mt-1">Songs, rhymes, and stories for ages 1-3.</p>
+                </div>
+            </article>
+
+            <article class="flex gap-4 p-4 bg-white rounded-xl border border-[#EAE4DB] hover:border-[#C67C48] transition group">
+                <div class="shrink-0 w-16 h-16 bg-[#F9F6F0] rounded-lg flex flex-col items-center justify-center text-[#2C241B] border border-[#EAE4DB]">
+                    <span class="text-xs font-bold uppercase text-[#C67C48]">Oct</span>
+                    <span class="text-xl font-bold font-serif">14</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg group-hover:text-[#C67C48] transition">Introduction to 3D Printing</h3>
+                    <p class="text-sm text-[#5D5448]">6:00 PM - 7:30 PM • Makerspace</p>
+                    <p class="text-sm mt-1">Learn safety basics and print your first keychain. Ages 12+.</p>
+                </div>
+            </article>
+
+             <article class="flex gap-4 p-4 bg-white rounded-xl border border-[#EAE4DB] hover:border-[#C67C48] transition group">
+                <div class="shrink-0 w-16 h-16 bg-[#F9F6F0] rounded-lg flex flex-col items-center justify-center text-[#2C241B] border border-[#EAE4DB]">
+                    <span class="text-xs font-bold uppercase text-[#C67C48]">Oct</span>
+                    <span class="text-xl font-bold font-serif">18</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg group-hover:text-[#C67C48] transition">Local History Club: The Creek's Origins</h3>
+                    <p class="text-sm text-[#5D5448]">2:00 PM - 3:30 PM • Meeting Room B</p>
+                    <p class="text-sm mt-1">Discussion led by town archivist Moira R.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="ai" class="py-12 border-t border-[#EAE4DB]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        <div class="lg:col-span-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAE4DB] text-[#3E362E] text-xs font-bold uppercase tracking-wide mb-4">
+            <span class="w-2 h-2 rounded-full bg-[#C67C48]"></span> New at the Library
+          </div>
+          <h2 class="text-3xl font-bold serif text-[#2C241B] mb-4">AI, Simplified.</h2>
+          <p class="text-[#5D5448] mb-6">Tools to help you write resumes, understand forms, or plan your week. Private, safe, and free.</p>
+          <a href="#" class="inline-flex items-center text-[#C67C48] font-bold hover:underline decoration-2">
+            Read our Human-First Policy &rarr;
+          </a>
+        </div>
+
+        <div class="lg:col-span-8">
+           <div class="bg-white rounded-xl shadow-sm border border-[#EAE4DB] p-6">
+              <label class="block text-sm font-bold mb-3 text-[#2C241B]" for="aiPrompt">Try a tool right now:</label>
+              
+              <div class="flex flex-wrap gap-2 mb-4">
+                <button onclick="document.getElementById('aiPrompt').value = this.innerText" class="text-xs px-3 py-1 rounded border border-[#EAE4DB] hover:bg-[#F9F6F0] hover:border-[#C67C48] transition">Summarize this text</button>
+                <button onclick="document.getElementById('aiPrompt').value = this.innerText" class="text-xs px-3 py-1 rounded border border-[#EAE4DB] hover:bg-[#F9F6F0] hover:border-[#C67C48] transition">Write a formal email</button>
+                <button onclick="document.getElementById('aiPrompt').value = this.innerText" class="text-xs px-3 py-1 rounded border border-[#EAE4DB] hover:bg-[#F9F6F0] hover:border-[#C67C48] transition">Explain like I'm 5</button>
+              </div>
+
+              <textarea id="aiPrompt" rows="3" class="w-full bg-[#F9F6F0] rounded-lg border-0 p-4 text-[#2C241B] focus:ring-2 focus:ring-[#C67C48]" placeholder="Paste text here or ask a question..."></textarea>
+              
+              <div class="mt-4 flex justify-between items-center">
+                 <p class="text-xs text-gray-400">Your data is not saved or used for training.</p>
+                 <button class="px-5 py-2 bg-[#C67C48] text-white rounded-lg font-bold hover:bg-[#B56B39] transition">Generate</button>
+              </div>
+           </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#3E362E] text-[#F9F6F0] py-12 border-t border-white/10 mt-auto">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+          
+          <div class="col-span-1 md:col-span-1">
+            <div class="font-bold leading-none tracking-wide serif text-lg mb-4">Little Schitt Creek<br><span class="text-sm opacity-70 font-sans uppercase">Regional Library</span></div>
+            <p class="text-sm opacity-80 mb-4">Empowering our community with knowledge, connection, and really good Wi-Fi.</p>
+            <div class="flex gap-4">
+                <a href="#" class="opacity-70 hover:opacity-100 transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg></a>
+                <a href="#" class="opacity-70 hover:opacity-100 transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+            </div>
+          </div>
+
+          <div class="col-span-1">
+            <h3 class="font-bold serif mb-4 text-[#C67C48]">Quick Links</h3>
+            <ul class="space-y-2 text-sm opacity-90">
+                <li><a href="#" class="hover:underline">My Account</a></li>
+                <li><a href="#" class="hover:underline">Renew Materials</a></li>
+                <li><a href="#" class="hover:underline">Reserve a Room</a></li>
+                <li><a href="#" class="hover:underline">Volunteer</a></li>
+                <li><a href="#" class="hover:underline">Suggest a Purchase</a></li>
+            </ul>
+          </div>
+
+          <div class="col-span-1">
+             <h3 class="font-bold serif mb-4 text-[#C67C48]">Support Us</h3>
+             <ul class="space-y-2 text-sm opacity-90">
+                <li><a href="#" class="hover:underline">Donate Books</a></li>
+                <li><a href="#" class="hover:underline">Friends of the Library</a></li>
+                <li><a href="#" class="hover:underline">Library Foundation</a></li>
+            </ul>
+          </div>
+
+           <div class="col-span-1">
+            <h3 class="font-bold serif mb-4 text-[#C67C48]">Stay in the Loop</h3>
+            <p class="text-xs mb-3 opacity-80">Get the monthly newsletter. No spam, just books.</p>
+            <form class="flex gap-2">
+                <input type="email" placeholder="Email address" class="w-full px-3 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-[#C67C48] text-sm">
+                <button class="bg-[#C67C48] px-3 py-2 rounded text-white font-bold text-sm hover:bg-[#B56B39] transition">Join</button>
+            </form>
+          </div>
+
+      </div>
+      <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-xs opacity-60">
+          <p>&copy; 2024 Little Schitt Creek Regional Library.</p>
+          <div class="flex gap-4 mt-2 md:mt-0">
+              <a href="#" class="hover:underline">Privacy Policy</a>
+              <a href="#" class="hover:underline">Accessibility</a>
+              <a href="#" class="hover:underline">Sitemap</a>
+          </div>
+      </div>
+  </footer>
+
+</body>
+</html>
+
+
+Digital ref desk 
+
+!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tools - Little Schitt Creek Regional Library System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+   
+  <style>
+    /* VARIABLES */
+    :root {
+      --bg-cream: #F9F6F0;
+      --text-dark: #2C241B;
+      --brown-header: #3E362E;
+      --accent-orange: #C67C48; 
+      --ai-blue: #4A6FA5; /* Distinct color for AI elements */
+      --card-white: #FFFFFF;
+      --border-light: #EAE4DB;
+    }
+
+    body { 
+      font-family: 'Atkinson Hyperlegible', sans-serif; 
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    :focus-visible { 
+      outline: none; 
+      box-shadow: 0 0 0 2px var(--bg-cream), 0 0 0 5px var(--accent-orange); 
+      border-radius: 4px;
+      z-index: 50;
+    }
+
+    /* Typewriter effect cursor */
+    .typing-cursor::after {
+        content: '|';
+        animation: blink 1s step-start infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* SENSORY QUIET MODE overrides */
+    body.sensory-quiet-mode {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header,
+    body.sensory-quiet-mode footer {
+      background-color: #ffffff !important;
+      border-bottom: 2px solid #000000;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .bg-white, 
+    body.sensory-quiet-mode .bg-\[\#F9F6F0\],
+    body.sensory-quiet-mode .bg-\[\#3E362E\] {
+      background-color: #ffffff !important;
+      border: 1px solid #000000 !important;
+      box-shadow: none !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .ai-message {
+        background-color: #ffffff !important;
+        border: 2px solid #000000 !important;
+        color: #000000 !important;
+    }
+    body.sensory-quiet-mode .user-message {
+        background-color: #ffffff !important;
+        border: 2px dashed #000000 !important;
+        color: #000000 !important;
+    }
+    body.sensory-quiet-mode .active-tool {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+    }
+  </style>
+</head>
+
+<body class="transition-colors duration-300 flex flex-col min-h-screen">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#C67C48] focus:text-white focus:px-6 focus:py-3 focus:rounded-xl focus:font-bold shadow-xl">
+    Skip to main content
+  </a>
+
+  <header class="bg-[#3E362E] text-[#F9F6F0] sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded bg-[#F9F6F0]/10 border border-[#F9F6F0]/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+        </div>
+        <div>
+          <div class="font-bold leading-none tracking-wide serif">Little Schitt Creek</div>
+          <div class="text-[10px] uppercase tracking-widest opacity-80 mt-1">Regional Library</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+        <a href="#" class="hover:text-[#C67C48] transition">Home</a>
+        <a href="#" class="hover:text-[#C67C48] transition">Catalog</a>
+        <a href="#" class="hover:text-[#C67C48] transition">Events</a>
+        <a href="#" class="px-3 py-1.5 rounded-full bg-[#C67C48] text-white hover:bg-[#B56B39] transition flex items-center gap-1">
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/></svg>
+             AI Tools
+        </a>
+        <a href="#" class="hover:text-[#C67C48] transition">My Account</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button onclick="document.body.classList.toggle('sensory-quiet-mode')" class="p-2 rounded-full hover:bg-white/10 transition text-[#F9F6F0]" aria-label="Toggle Quiet Mode">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </button>
+        <button class="md:hidden p-2">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-grow w-full max-w-7xl mx-auto px-6 py-12">
+
+    <section class="max-w-4xl mx-auto text-center mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wide mb-4">
+            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span> Beta Program
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold text-[#2C241B] serif mb-4">The Digital Reference Desk</h1>
+        <p class="text-[#5D5448] text-lg">Access powerful AI models for free. We’ve set these up to help with specific tasks, ensuring your privacy is protected and the output is useful.</p>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <aside class="lg:col-span-4 space-y-6">
+            <h2 class="font-bold serif text-xl border-b border-[#EAE4DB] pb-2">Choose a Tool</h2>
+            
+            <div class="space-y-3">
+                <button onclick="selectTool(this, 'resume')" class="active-tool w-full text-left p-4 rounded-xl border border-[#EAE4DB] bg-white hover:border-[#C67C48] transition group relative overflow-hidden focus:ring-2 focus:ring-[#C67C48]">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#C67C48] tool-indicator"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-[#F9F6F0] p-2 rounded-lg text-[#C67C48] group-hover:bg-[#C67C48] group-hover:text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-[#2C241B]">Resume Polish</div>
+                            <div class="text-xs text-gray-500">Fix grammar & strengthen verbs</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="selectTool(this, 'jargon')" class="w-full text-left p-4 rounded-xl border border-[#EAE4DB] bg-white hover:border-[#4A6FA5] transition group relative overflow-hidden focus:ring-2 focus:ring-[#4A6FA5]">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-[#4A6FA5] transition tool-indicator"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-[#F9F6F0] p-2 rounded-lg text-[#4A6FA5] group-hover:bg-[#4A6FA5] group-hover:text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-[#2C241B]">The Jargon Buster</div>
+                            <div class="text-xs text-gray-500">Understand medical/legal forms</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="selectTool(this, 'email')" class="w-full text-left p-4 rounded-xl border border-[#EAE4DB] bg-white hover:border-[#4A6741] transition group relative overflow-hidden focus:ring-2 focus:ring-[#4A6741]">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-[#4A6741] transition tool-indicator"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-[#F9F6F0] p-2 rounded-lg text-[#4A6741] group-hover:bg-[#4A6741] group-hover:text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-[#2C241B]">Formal Emailer</div>
+                            <div class="text-xs text-gray-500">Draft professional messages</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="bg-[#EAE4DB]/50 p-6 rounded-xl border border-[#EAE4DB] mt-8">
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 text-[#3E362E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <div>
+                        <h3 class="font-bold text-sm text-[#2C241B]">Private & Secure</h3>
+                        <p class="text-xs text-[#5D5448] mt-1">Your session is wiped when you close this tab. We do not use your inputs to train the AI models.</p>
+                        <a href="#" class="text-xs font-bold underline mt-2 block text-[#C67C48]">Read our full AI Policy</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-8">
+            <div class="bg-white rounded-xl shadow-lg border border-[#EAE4DB] h-[600px] flex flex-col relative overflow-hidden">
+                
+                <div class="p-4 border-b border-[#EAE4DB] bg-[#F9F6F0] flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span class="text-sm font-bold text-[#2C241B]" id="tool-name">Resume Polish Assistant</span>
+                    </div>
+                    <button class="text-xs text-gray-500 hover:text-red-600 font-medium" onclick="resetChat()">Clear Chat</button>
+                </div>
+
+                <div id="chat-history" class="flex-grow p-6 overflow-y-auto space-y-6 bg-white">
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="w-8 h-8 rounded-full bg-[#3E362E] text-white flex items-center justify-center shrink-0 font-serif font-bold">L</div>
+                        <div class="bg-[#F9F6F0] p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm ai-message">
+                            <p>Hello! I can help you improve your resume. Paste a bullet point or a summary of your experience below, and I'll suggest stronger action verbs and clearer formatting.</p>
+                        </div>
+                    </div>
+
+                    <div class="mx-auto max-w-sm bg-yellow-50 border border-yellow-200 p-3 rounded rotate-1 shadow-sm text-xs text-yellow-800 text-center">
+                        <span class="font-bold block mb-1">⚠️ Librarian's Note:</span>
+                        AI can make mistakes ("hallucinations"). Always double-check facts, dates, and names before sending your document.
+                    </div>
+
+                </div>
+
+                <div class="p-4 border-t border-[#EAE4DB] bg-white">
+                    <div class="relative">
+                        <textarea id="user-input" rows="3" class="w-full bg-[#F9F6F0] rounded-lg border border-[#EAE4DB] p-4 pr-24 text-[#2C241B] focus:ring-2 focus:ring-[#C67C48] focus:border-[#C67C48] resize-none" placeholder="Paste your text here..."></textarea>
+                        
+                        <div class="absolute right-2 bottom-2 flex gap-2">
+                             <button class="p-2 text-gray-400 hover:text-[#C67C48] transition" title="Copy to Clipboard">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            </button>
+                            <button onclick="sendMessage()" class="px-4 py-2 bg-[#C67C48] text-white rounded-lg font-bold hover:bg-[#B56B39] transition shadow-sm flex items-center gap-2">
+                                Draft <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-center text-gray-400 mt-2">Powered by Llama-3-70b (Hosted Locally). Your data never leaves the library network.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-20 p-8 bg-[#3E362E] rounded-xl text-[#F9F6F0] flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
+        <div>
+            <h2 class="text-2xl font-bold serif mb-2">Prefer a Human?</h2>
+            <p class="text-white/80 max-w-xl">Technology is great, but sometimes you just need to talk to a person. Our Reference Librarians are available for 1-on-1 tech help every Tuesday and Thursday.</p>
+        </div>
+        <a href="#" class="shrink-0 px-6 py-3 bg-[#F9F6F0] text-[#3E362E] font-bold rounded-lg hover:bg-white transition">
+            Book a 30-min Session
+        </a>
+    </div>
+
+  </main>
+
+  <footer class="bg-[#3E362E] text-[#F9F6F0] py-12 border-t border-white/10 mt-auto">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="col-span-1 md:col-span-1">
+            <div class="font-bold leading-none tracking-wide serif text-lg mb-4">Little Schitt Creek<br><span class="text-sm opacity-70 font-sans uppercase">Regional Library</span></div>
+            <p class="text-sm opacity-80 mb-4">Empowering our community with knowledge, connection, and really good Wi-Fi.</p>
+          </div>
+          <div class="col-span-1">
+             <h3 class="font-bold serif mb-4 text-[#C67C48]">Services</h3>
+             <ul class="space-y-2 text-sm opacity-90">
+                <li><a href="#" class="hover:underline">Catalog</a></li>
+                <li><a href="#" class="hover:underline">Events</a></li>
+                <li><a href="#" class="hover:underline">Makerspace</a></li>
+            </ul>
+          </div>
+           <div class="col-span-1">
+            <h3 class="font-bold serif mb-4 text-[#C67C48]">Stay in the Loop</h3>
+            <form class="flex gap-2">
+                <input type="email" placeholder="Email address" class="w-full px-3 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-[#C67C48] text-sm">
+                <button class="bg-[#C67C48] px-3 py-2 rounded text-white font-bold text-sm hover:bg-[#B56B39] transition">Join</button>
+            </form>
+          </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-xs opacity-60">
+          <p>&copy; 2024 Little Schitt Creek Regional Library.</p>
+      </div>
+  </footer>
+
+  <script>
+      // Simple Demo Script to simulate tool switching and chat
+      const prompts = {
+          'resume': "Hello! I can help you improve your resume. Paste a bullet point or a summary of your experience below, and I'll suggest stronger action verbs and clearer formatting.",
+          'jargon': "I am the Jargon Buster. Paste a paragraph from a contract, medical bill, or government form, and I will rewrite it in plain English.",
+          'email': "Need to send a formal email? Tell me who you are writing to and what you need to say, and I will draft a professional message for you."
+      };
+
+      const titles = {
+          'resume': "Resume Polish Assistant",
+          'jargon': "The Jargon Buster",
+          'email': "Formal Email Assistant"
+      };
+
+      function selectTool(btn, tool) {
+          // Reset styling
+          document.querySelectorAll('aside button').forEach(b => {
+             b.classList.remove('ring-2', 'ring-[#C67C48]', 'ring-[#4A6FA5]', 'ring-[#4A6741]', 'border-[#C67C48]');
+             b.querySelector('.tool-indicator').classList.remove('bg-[#C67C48]', 'bg-[#4A6FA5]', 'bg-[#4A6741]');
+             b.querySelector('.tool-indicator').classList.add('bg-transparent');
+          });
+
+          // Style active button
+          const indicator = btn.querySelector('.tool-indicator');
+          indicator.classList.remove('bg-transparent');
+          
+          let color = 'bg-[#C67C48]'; // Default
+          if(tool === 'jargon') color = 'bg-[#4A6FA5]';
+          if(tool === 'email') color = 'bg-[#4A6741]';
+          
+          indicator.classList.add(color);
+
+          // Change Chat Context
+          document.getElementById('tool-name').innerText = titles[tool];
+          
+          // Clear and reset chat history
+          const chat = document.getElementById('chat-history');
+          chat.innerHTML = `
+            <div class="flex items-start gap-4 animate-fade-in">
+                <div class="w-8 h-8 rounded-full bg-[#3E362E] text-white flex items-center justify-center shrink-0 font-serif font-bold">L</div>
+                <div class="bg-[#F9F6F0] p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm ai-message">
+                    <p>${prompts[tool]}</p>
+                </div>
+            </div>
+            <div class="mx-auto max-w-sm bg-yellow-50 border border-yellow-200 p-3 rounded rotate-1 shadow-sm text-xs text-yellow-800 text-center">
+                <span class="font-bold block mb-1">⚠️ Librarian's Note:</span>
+                AI can make mistakes ("hallucinations"). Always double-check facts, dates, and names.
+            </div>
+          `;
+      }
+
+      function sendMessage() {
+          const input = document.getElementById('user-input');
+          const text = input.value;
+          if (!text) return;
+
+          const chat = document.getElementById('chat-history');
+
+          // User Message
+          chat.innerHTML += `
+            <div class="flex items-end gap-4 justify-end">
+                <div class="bg-[#3E362E] text-white p-4 rounded-2xl rounded-tr-none max-w-[85%] text-sm user-message">
+                    <p>${text}</p>
+                </div>
+            </div>
+          `;
+          
+          input.value = '';
+          chat.scrollTop = chat.scrollHeight;
+
+          // Fake AI typing delay
+          setTimeout(() => {
+              chat.innerHTML += `
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-[#3E362E] text-white flex items-center justify-center shrink-0 font-serif font-bold">L</div>
+                    <div class="bg-[#F9F6F0] p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm ai-message">
+                        <p class="typing-cursor">Analyzing...</p>
+                    </div>
+                </div>
+              `;
+              chat.scrollTop = chat.scrollHeight;
+          }, 600);
+      }
+
+      function resetChat() {
+          const activeBtn = document.querySelector('aside button.ring-2') || document.querySelector('aside button');
+          // Just re-trigger the select function for the current tool logic
+          // (Simplified for demo)
+          const chat = document.getElementById('chat-history');
+          chat.innerHTML = `<div class="text-center text-gray-400 text-sm mt-10">Chat cleared. Select a tool to restart.</div>`;
+      }
+  </script>
+
+</body>
+</html>
+
+
+Events/Community Happenings 
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events - Little Schitt Creek Regional Library System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+   
+  <style>
+    /* VARIABLES */
+    :root {
+      --bg-cream: #F9F6F0;
+      --text-dark: #2C241B;
+      --brown-header: #3E362E;
+      --accent-orange: #C67C48; 
+      --status-green: #4A6741;
+      --status-red: #A83232;
+    }
+
+    body { 
+      font-family: 'Atkinson Hyperlegible', sans-serif; 
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    :focus-visible { 
+      outline: none; 
+      box-shadow: 0 0 0 2px var(--bg-cream), 0 0 0 5px var(--accent-orange); 
+      border-radius: 4px;
+      z-index: 50;
+    }
+
+    /* Custom Checkbox Styling */
+    .custom-checkbox:checked + div {
+        background-color: var(--accent-orange);
+        border-color: var(--accent-orange);
+    }
+    .custom-checkbox:checked + div svg {
+        display: block;
+    }
+
+    /* Sticky Date Headers */
+    .sticky-date {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: var(--bg-cream);
+        border-bottom: 1px solid #EAE4DB;
+    }
+
+    /* SENSORY QUIET MODE overrides */
+    body.sensory-quiet-mode {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header,
+    body.sensory-quiet-mode footer,
+    body.sensory-quiet-mode .sticky-date {
+      background-color: #ffffff !important;
+      border-bottom: 2px solid #000000;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .bg-white, 
+    body.sensory-quiet-mode .bg-\[\#F9F6F0\],
+    body.sensory-quiet-mode .bg-\[\#3E362E\] {
+      background-color: #ffffff !important;
+      border: 1px solid #000000 !important;
+      box-shadow: none !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .text-white {
+        color: #000000 !important;
+    }
+    body.sensory-quiet-mode .tag {
+        border: 1px solid #000000 !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+  </style>
+</head>
+
+<body class="transition-colors duration-300 flex flex-col min-h-screen">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#C67C48] focus:text-white focus:px-6 focus:py-3 focus:rounded-xl focus:font-bold shadow-xl">
+    Skip to main content
+  </a>
+
+  <header class="bg-[#3E362E] text-[#F9F6F0] sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded bg-[#F9F6F0]/10 border border-[#F9F6F0]/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+        </div>
+        <div>
+          <div class="font-bold leading-none tracking-wide serif">Little Schitt Creek</div>
+          <div class="text-[10px] uppercase tracking-widest opacity-80 mt-1">Regional Library</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+        <a href="#" class="hover:text-[#C67C48] transition">Home</a>
+        <a href="#" class="hover:text-[#C67C48] transition">Catalog</a>
+        <a href="#" class="px-3 py-1.5 rounded-full bg-[#C67C48] text-white hover:bg-[#B56B39] transition">Events</a>
+        <a href="#" class="hover:text-[#C67C48] transition">AI Tools</a>
+        <a href="#" class="hover:text-[#C67C48] transition">My Account</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button onclick="document.body.classList.toggle('sensory-quiet-mode')" class="p-2 rounded-full hover:bg-white/10 transition text-[#F9F6F0]" aria-label="Toggle Quiet Mode">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </button>
+        <button class="md:hidden p-2">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-grow w-full max-w-7xl mx-auto px-6 py-12">
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-[#EAE4DB] pb-8">
+        <div>
+            <h1 class="text-4xl md:text-5xl font-bold text-[#2C241B] serif mb-4">Community Happenings</h1>
+            <p class="text-[#5D5448] max-w-2xl">From storytime to tax time, we've got you covered. All events are free unless otherwise noted.</p>
+        </div>
+        <div class="flex gap-3">
+             <button class="inline-flex items-center gap-2 px-4 py-2 border border-[#EAE4DB] bg-white rounded-lg text-sm font-bold hover:border-[#C67C48] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download PDF
+             </button>
+             <button class="inline-flex items-center gap-2 px-4 py-2 bg-[#3E362E] text-white rounded-lg text-sm font-bold hover:bg-[#2C241B] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Suggest an Event
+             </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-12 items-start">
+
+        <button class="lg:hidden w-full flex items-center justify-between px-4 py-3 bg-white border border-[#EAE4DB] rounded-lg font-bold mb-4" onclick="document.getElementById('filters').classList.toggle('hidden')">
+            <span>Filter Events</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+
+        <aside id="filters" class="hidden lg:block lg:sticky lg:top-24 space-y-8">
+            
+            <div>
+                <label for="event-search" class="sr-only">Search events</label>
+                <div class="relative">
+                    <input type="text" id="event-search" placeholder="Keyword..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-[#EAE4DB] focus:ring-2 focus:ring-[#C67C48] focus:border-[#C67C48] bg-white">
+                    <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-bold serif text-[#2C241B] mb-3">Audience</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" class="sr-only custom-checkbox">
+                        <div class="w-5 h-5 border-2 border-[#EAE4DB] rounded flex items-center justify-center transition group-hover:border-[#C67C48] bg-white">
+                            <svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm">Children (0-11)</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" class="sr-only custom-checkbox" checked>
+                        <div class="w-5 h-5 border-2 border-[#EAE4DB] rounded flex items-center justify-center transition group-hover:border-[#C67C48] bg-white">
+                             <svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm">Teens (12-18)</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" class="sr-only custom-checkbox" checked>
+                        <div class="w-5 h-5 border-2 border-[#EAE4DB] rounded flex items-center justify-center transition group-hover:border-[#C67C48] bg-white">
+                             <svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm">Adults</span>
+                    </label>
+                     <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" class="sr-only custom-checkbox">
+                        <div class="w-5 h-5 border-2 border-[#EAE4DB] rounded flex items-center justify-center transition group-hover:border-[#C67C48] bg-white">
+                             <svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm">Seniors</span>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-bold serif text-[#2C241B] mb-3">Category</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-3 py-1 bg-[#EAE4DB] hover:bg-[#C67C48] hover:text-white rounded-full text-xs font-bold transition">Arts & Crafts</button>
+                    <button class="px-3 py-1 bg-[#C67C48] text-white rounded-full text-xs font-bold transition">Technology</button>
+                    <button class="px-3 py-1 bg-[#EAE4DB] hover:bg-[#C67C48] hover:text-white rounded-full text-xs font-bold transition">Book Clubs</button>
+                    <button class="px-3 py-1 bg-[#EAE4DB] hover:bg-[#C67C48] hover:text-white rounded-full text-xs font-bold transition">Health</button>
+                    <button class="px-3 py-1 bg-[#EAE4DB] hover:bg-[#C67C48] hover:text-white rounded-full text-xs font-bold transition">Gaming</button>
+                </div>
+            </div>
+            
+            <div class="bg-[#2C241B] text-[#F9F6F0] p-6 rounded-xl">
+                <h3 class="font-bold serif mb-2">Need a space?</h3>
+                <p class="text-sm opacity-80 mb-4">Our meeting rooms are free for non-profits and community groups.</p>
+                <button class="w-full py-2 bg-[#C67C48] rounded text-sm font-bold hover:bg-[#B56B39] transition">Reserve a Room</button>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 space-y-12">
+
+            <section>
+                <div class="sticky-date py-4 mb-4 flex items-center justify-between">
+                    <h2 class="text-xl font-bold uppercase tracking-wider text-[#8C847B]">Today, Oct 12</h2>
+                    <span class="text-xs font-bold bg-green-100 text-green-800 px-2 py-1 rounded">Library Open until 8PM</span>
+                </div>
+
+                <div class="space-y-4">
+                    <article class="bg-white p-6 rounded-xl border border-[#EAE4DB] hover:shadow-lg hover:border-[#C67C48] transition group flex flex-col sm:flex-row gap-6">
+                        <div class="sm:w-32 shrink-0 flex flex-col text-center">
+                            <span class="text-sm text-gray-500 font-bold">4:00 PM</span>
+                            <span class="text-xs text-gray-400">to 5:30 PM</span>
+                        </div>
+                        <div class="flex-grow">
+                             <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-purple-100 text-purple-800 px-2 py-0.5 rounded">Teens</span>
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Gaming</span>
+                            </div>
+                            <h3 class="text-xl font-bold serif text-[#2C241B] group-hover:text-[#C67C48] transition mb-2">Minecraft Architecture Club</h3>
+                            <p class="text-sm text-[#5D5448] mb-3">Collaborate on a server to build a replica of the town hall. Laptops provided or bring your own.</p>
+                            <div class="flex items-center gap-4 text-xs text-gray-500 font-bold">
+                                <span class="flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    Tech Lab
+                                </span>
+                                <span class="text-green-700 flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-green-600"></span> Drop-in
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bg-white p-6 rounded-xl border border-[#EAE4DB] hover:shadow-lg hover:border-[#C67C48] transition group flex flex-col sm:flex-row gap-6">
+                        <div class="sm:w-32 shrink-0 flex flex-col text-center">
+                            <span class="text-sm text-gray-500 font-bold">6:00 PM</span>
+                            <span class="text-xs text-gray-400">to 7:30 PM</span>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-orange-100 text-orange-800 px-2 py-0.5 rounded">Adults</span>
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-800 px-2 py-0.5 rounded">Lecture</span>
+                            </div>
+                            <h3 class="text-xl font-bold serif text-[#2C241B] group-hover:text-[#C67C48] transition mb-2">Intro to 3D Printing</h3>
+                            <p class="text-sm text-[#5D5448] mb-3">Learn safety basics and print your first keychain. No prior experience needed.</p>
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div class="flex items-center gap-4 text-xs text-gray-500 font-bold">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        Makerspace
+                                    </span>
+                                </div>
+                                <button class="px-4 py-1.5 bg-[#C67C48] text-white text-xs font-bold rounded hover:bg-[#B56B39] transition">
+                                    Register (2 Spots Left)
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section>
+                 <div class="sticky-date py-4 mb-4 border-t border-[#EAE4DB]">
+                    <h2 class="text-xl font-bold uppercase tracking-wider text-[#8C847B]">Tomorrow, Oct 13</h2>
+                </div>
+
+                 <div class="space-y-4">
+                    <article class="bg-white p-6 rounded-xl border border-[#EAE4DB] hover:shadow-lg hover:border-[#C67C48] transition group flex flex-col sm:flex-row gap-6 opacity-75">
+                        <div class="sm:w-32 shrink-0 flex flex-col text-center">
+                            <span class="text-sm text-gray-500 font-bold">10:30 AM</span>
+                            <span class="text-xs text-gray-400">to 11:15 AM</span>
+                        </div>
+                        <div class="flex-grow">
+                             <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded">Kids (0-3)</span>
+                            </div>
+                            <h3 class="text-xl font-bold serif text-[#2C241B] group-hover:text-[#C67C48] transition mb-2">Toddler Wiggle & Read</h3>
+                            <p class="text-sm text-[#5D5448] mb-3">High energy stories and songs.</p>
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div class="flex items-center gap-4 text-xs text-gray-500 font-bold">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        Children's Wing
+                                    </span>
+                                </div>
+                                <span class="px-4 py-1.5 bg-gray-100 text-gray-500 text-xs font-bold rounded cursor-not-allowed border border-gray-200">
+                                    Full
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bg-white p-6 rounded-xl border border-[#EAE4DB] hover:shadow-lg hover:border-[#C67C48] transition group flex flex-col sm:flex-row gap-6">
+                        <div class="sm:w-32 shrink-0 flex flex-col text-center">
+                            <span class="text-sm text-gray-500 font-bold">2:00 PM</span>
+                            <span class="text-xs text-gray-400">to 4:00 PM</span>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-orange-100 text-orange-800 px-2 py-0.5 rounded">Adults</span>
+                                <span class="tag text-[10px] font-bold uppercase tracking-wide bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Tech Help</span>
+                            </div>
+                            <h3 class="text-xl font-bold serif text-[#2C241B] group-hover:text-[#C67C48] transition mb-2">Grandma's Guide to iPhones</h3>
+                            <p class="text-sm text-[#5D5448] mb-3">Bring your device and your passwords. We'll cover photos, texting, and Facetime.</p>
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div class="flex items-center gap-4 text-xs text-gray-500 font-bold">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        Meeting Room B
+                                    </span>
+                                </div>
+                                <button class="px-4 py-1.5 border border-[#C67C48] text-[#C67C48] text-xs font-bold rounded hover:bg-[#F9F6F0] transition">
+                                    Join Waitlist
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                 </div>
+            </section>
+        </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#3E362E] text-[#F9F6F0] py-12 border-t border-white/10 mt-auto">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="col-span-1 md:col-span-1">
+            <div class="font-bold leading-none tracking-wide serif text-lg mb-4">Little Schitt Creek<br><span class="text-sm opacity-70 font-sans uppercase">Regional Library</span></div>
+            <p class="text-sm opacity-80 mb-4">Empowering our community with knowledge, connection, and really good Wi-Fi.</p>
+          </div>
+          <div class="col-span-1">
+             <h3 class="font-bold serif mb-4 text-[#C67C48]">Services</h3>
+             <ul class="space-y-2 text-sm opacity-90">
+                <li><a href="#" class="hover:underline">Catalog</a></li>
+                <li><a href="#" class="hover:underline">Events</a></li>
+                <li><a href="#" class="hover:underline">Makerspace</a></li>
+            </ul>
+          </div>
+           <div class="col-span-1">
+            <h3 class="font-bold serif mb-4 text-[#C67C48]">Stay in the Loop</h3>
+            <form class="flex gap-2">
+                <input type="email" placeholder="Email address" class="w-full px-3 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-[#C67C48] text-sm">
+                <button class="bg-[#C67C48] px-3 py-2 rounded text-white font-bold text-sm hover:bg-[#B56B39] transition">Join</button>
+            </form>
+          </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-xs opacity-60">
+          <p>&copy; 2024 Little Schitt Creek Regional Library.</p>
+      </div>
+  </footer>
+
+</body>
+</html>
+
+Library Foundation/Friends 
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundation - Little Schitt Creek Regional Library System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+   
+  <style>
+    /* VARIABLES: Same Earthy Palette */
+    :root {
+      --bg-cream: #F9F6F0;
+      --text-dark: #2C241B;
+      --brown-header: #3E362E;
+      --accent-orange: #C67C48; 
+      --accent-green: #4A6741; /* Added a subtle "money/growth" green for the foundation */
+      --card-white: #FFFFFF;
+      --border-light: #EAE4DB;
+    }
+
+    body { 
+      font-family: 'Atkinson Hyperlegible', sans-serif; 
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    :focus-visible { 
+      outline: none; 
+      box-shadow: 0 0 0 2px var(--bg-cream), 0 0 0 5px var(--accent-orange); 
+      border-radius: 4px;
+      z-index: 50;
+    }
+
+    /* Progress Bar Animation */
+    @keyframes loadProgress {
+        0% { width: 0; }
+        100% { width: 65%; }
+    }
+    .animate-progress {
+        animation: loadProgress 1.5s ease-out forwards;
+    }
+
+    /* SENSORY QUIET MODE overrides */
+    body.sensory-quiet-mode {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header,
+    body.sensory-quiet-mode footer {
+      background-color: #ffffff !important;
+      border-bottom: 2px solid #000000;
+      border-top: 2px solid #000000;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode header a, 
+    body.sensory-quiet-mode header div,
+    body.sensory-quiet-mode footer div,
+    body.sensory-quiet-mode footer h3 {
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .bg-white, 
+    body.sensory-quiet-mode .bg-\[\#F9F6F0\],
+    body.sensory-quiet-mode .bg-\[\#3E362E\],
+    body.sensory-quiet-mode .bg-\[\#4A6741\] {
+      background-color: #ffffff !important;
+      border: 1px solid #000000 !important;
+      box-shadow: none !important;
+      color: #000000 !important;
+    }
+    body.sensory-quiet-mode .text-white {
+        color: #000000 !important;
+    }
+  </style>
+</head>
+
+<body class="transition-colors duration-300 flex flex-col min-h-screen">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#C67C48] focus:text-white focus:px-6 focus:py-3 focus:rounded-xl focus:font-bold shadow-xl">
+    Skip to main content
+  </a>
+
+  <header class="bg-[#3E362E] text-[#F9F6F0] sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded bg-[#F9F6F0]/10 border border-[#F9F6F0]/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+        </div>
+        <div>
+          <div class="font-bold leading-none tracking-wide serif">Little Schitt Creek</div>
+          <div class="text-[10px] uppercase tracking-widest opacity-80 mt-1">Library Foundation</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+        <a href="#" class="hover:text-[#C67C48] transition">Return to Library Site</a>
+        <a href="#impact" class="hover:text-[#C67C48] transition">Our Impact</a>
+        <a href="#ways-to-give" class="hover:text-[#C67C48] transition">Ways to Give</a>
+        <a href="#donate" class="px-4 py-2 rounded-full bg-[#C67C48] text-white hover:bg-[#B56B39] transition shadow-lg">Donate Now</a>
+      </nav>
+
+      <div class="flex items-center gap-4 md:hidden">
+        <button class="p-2">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-grow w-full">
+
+    <section class="bg-[#2C241B] text-[#F9F6F0] py-16 lg:py-24 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#C67C48" d="M44.7,-76.4C58.9,-69.2,71.8,-59.1,81.6,-46.6C91.4,-34.1,98.2,-19.2,95.8,-5.2C93.4,8.9,81.8,22.1,70.8,33.4C59.8,44.7,49.4,54.1,37.7,62.2C26,70.3,13,77.1,-0.7,78.3C-14.4,79.5,-28.8,75.1,-41.3,67.6C-53.8,60.1,-64.4,49.5,-73.2,37.1C-82,24.7,-89,10.5,-88.1,-3.3C-87.2,-17.1,-78.4,-30.5,-67.7,-41.6C-57,-52.7,-44.4,-61.5,-31.2,-69.2C-18,-76.9,-4.2,-83.5,6.7,-95.1L17.6,-106.7Z" transform="translate(100 100)" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+            <div>
+                <span class="text-[#C67C48] font-bold tracking-widest uppercase text-sm mb-2 block">Established 1984</span>
+                <h1 class="text-4xl md:text-6xl font-bold serif leading-tight mb-6">Between the budget and the dream.</h1>
+                <p class="text-xl text-[#F9F6F0]/80 mb-8 max-w-lg">Tax dollars keep the lights on and the doors open. The Foundation provides the resources that turn our library into a community lifeline.</p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#donate" class="px-8 py-4 bg-[#C67C48] hover:bg-[#B56B39] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
+                        Make a Donation
+                    </a>
+                    <a href="#impact" class="px-8 py-4 bg-transparent border border-[#F9F6F0]/30 hover:bg-[#F9F6F0]/10 text-[#F9F6F0] font-bold rounded-xl transition">
+                        See Your Impact
+                    </a>
+                </div>
+            </div>
+            
+            <div class="relative hidden lg:block h-96 w-full">
+                <div class="absolute inset-0 bg-[#3E362E] rounded-2xl rotate-3 opacity-50"></div>
+                <div class="absolute inset-0 bg-gray-200 rounded-2xl -rotate-2 overflow-hidden border-4 border-[#F9F6F0]/10 shadow-2xl flex items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900">
+                     <div class="text-center p-8">
+                        <svg class="w-16 h-16 text-[#C67C48] mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <p class="serif text-2xl italic text-white">"Because of the Foundation, my daughter learned to read this summer."</p>
+                        <p class="mt-4 text-sm font-bold uppercase tracking-wide text-[#C67C48]">— Sarah J., Local Mom</p>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="impact" class="py-16 bg-white border-b border-[#EAE4DB]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-[#EAE4DB]">
+                <div class="p-4">
+                    <div class="text-4xl md:text-5xl font-bold text-[#4A6741] serif mb-2">1,204</div>
+                    <p class="text-[#5D5448] font-medium">New books purchased last year</p>
+                </div>
+                <div class="p-4">
+                    <div class="text-4xl md:text-5xl font-bold text-[#4A6741] serif mb-2">350+</div>
+                    <p class="text-[#5D5448] font-medium">Free meals served at Kid's Club</p>
+                </div>
+                <div class="p-4">
+                    <div class="text-4xl md:text-5xl font-bold text-[#4A6741] serif mb-2">$0</div>
+                    <p class="text-[#5D5448] font-medium">Cost to patrons for any program</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 max-w-5xl mx-auto px-6">
+        <div class="bg-white rounded-2xl shadow-xl border border-[#EAE4DB] overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <div class="inline-block px-3 py-1 bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wide rounded-full mb-4 w-fit">Urgent Need</div>
+                    <h2 class="text-3xl font-bold serif text-[#2C241B] mb-4">The Mobile Library Van</h2>
+                    <p class="text-[#5D5448] mb-6">Our current bookmobile is a 1998 van that just failed its inspection. We need to raise $45,000 by December to keep bringing books to seniors and rural daycare centers.</p>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between text-sm font-bold mb-2">
+                            <span>$29,250 raised</span>
+                            <span class="text-[#C67C48]">65%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div class="bg-[#C67C48] h-4 rounded-full animate-progress" style="width: 65%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Goal: $45,000</p>
+                    </div>
+
+                    <button class="w-full py-3 bg-[#3E362E] text-white font-bold rounded-lg hover:bg-black transition">Donate to the Van Fund</button>
+                </div>
+                <div class="bg-[#F9F6F0] p-8 md:p-12 flex items-center justify-center border-t md:border-t-0 md:border-l border-[#EAE4DB]">
+                    <div class="w-full max-w-xs">
+                        <div class="h-32 bg-[#4A6741] rounded-t-lg relative mx-4">
+                            <div class="absolute top-4 right-4 w-12 h-10 bg-[#2C241B]/20 rounded-sm"></div>
+                            <div class="absolute top-10 left-4 text-white font-bold opacity-80 serif text-lg">LIBRARY</div>
+                        </div>
+                        <div class="h-16 bg-[#2C241B] rounded-b-lg relative flex items-center justify-around px-8">
+                            <div class="w-12 h-12 bg-black rounded-full border-4 border-gray-500 translate-y-4 shadow-lg"></div>
+                            <div class="w-12 h-12 bg-black rounded-full border-4 border-gray-500 translate-y-4 shadow-lg"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="donate" class="bg-[#2C241B] py-20 text-[#F9F6F0]">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold serif mb-4">Support the Collection</h2>
+            <p class="text-lg opacity-80 mb-10">Choose a one-time gift or become a "Page Turner" with a monthly donation.</p>
+
+            <div class="bg-[#F9F6F0] text-[#2C241B] rounded-2xl p-6 md:p-10 shadow-2xl max-w-2xl mx-auto">
+                
+                <div class="flex justify-center mb-8 bg-[#EAE4DB] p-1 rounded-lg w-fit mx-auto">
+                    <button class="px-6 py-2 rounded-md bg-white shadow-sm font-bold text-[#3E362E]">One Time</button>
+                    <button class="px-6 py-2 rounded-md hover:bg-white/50 text-[#5D5448] font-medium transition">Monthly</button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+                    <button class="border-2 border-[#EAE4DB] hover:border-[#C67C48] bg-white p-4 rounded-xl transition group text-left">
+                        <span class="block text-2xl font-bold serif">$25</span>
+                        <span class="text-xs text-gray-500 group-hover:text-[#C67C48]">Buys 3 board books</span>
+                    </button>
+                    <button class="border-2 border-[#C67C48] bg-white p-4 rounded-xl relative shadow-md text-left">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#C67C48] text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Most Popular</div>
+                        <span class="block text-2xl font-bold serif text-[#C67C48]">$50</span>
+                        <span class="text-xs text-gray-500">Restocks a craft kit</span>
+                    </button>
+                    <button class="border-2 border-[#EAE4DB] hover:border-[#C67C48] bg-white p-4 rounded-xl transition group text-left">
+                        <span class="block text-2xl font-bold serif">$100</span>
+                        <span class="text-xs text-gray-500 group-hover:text-[#C67C48]">Funds 1 hour of wifi</span>
+                    </button>
+                    <button class="border-2 border-[#EAE4DB] hover:border-[#C67C48] bg-white p-4 rounded-xl transition group text-left">
+                        <span class="block text-2xl font-bold serif">$250</span>
+                        <span class="text-xs text-gray-500 group-hover:text-[#C67C48]">Buys a new Tablet</span>
+                    </button>
+                    <button class="border-2 border-[#EAE4DB] hover:border-[#C67C48] bg-white p-4 rounded-xl transition group text-left col-span-2 md:col-span-2 flex items-center gap-3">
+                        <span class="text-2xl font-bold serif text-gray-400">$</span>
+                        <input type="number" placeholder="Other Amount" class="w-full text-lg font-bold border-none focus:ring-0 p-0 text-[#2C241B] placeholder-gray-300">
+                    </button>
+                </div>
+
+                <button class="w-full py-4 bg-[#C67C48] hover:bg-[#B56B39] text-white font-bold text-lg rounded-xl shadow-md hover:shadow-lg transition">
+                    Complete Donation
+                </button>
+                <p class="text-xs text-gray-400 mt-4 flex justify-center items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Secure payment powered by Stripe. All gifts are tax-deductible.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ways-to-give" class="py-20 max-w-7xl mx-auto px-6">
+        <h2 class="text-3xl font-bold serif text-[#2C241B] mb-12 text-center">Other Ways to Help</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <div class="bg-white p-8 rounded-xl border border-[#EAE4DB] hover:shadow-md transition">
+                <div class="w-12 h-12 bg-[#F9F6F0] rounded-full flex items-center justify-center text-[#2C241B] mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl serif mb-2">Planned Giving</h3>
+                <p class="text-sm text-[#5D5448] mb-4">Leave a legacy. Include the library in your will or estate plan to ensure access for the next generation.</p>
+                <a href="#" class="text-[#C67C48] font-bold text-sm hover:underline">Learn about bequests &rarr;</a>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl border border-[#EAE4DB] hover:shadow-md transition">
+                <div class="w-12 h-12 bg-[#F9F6F0] rounded-full flex items-center justify-center text-[#2C241B] mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl serif mb-2">Corporate Matching</h3>
+                <p class="text-sm text-[#5D5448] mb-4">Many employers will double your donation. Check our database to see if your company participates.</p>
+                <a href="#" class="text-[#C67C48] font-bold text-sm hover:underline">Check eligibility &rarr;</a>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl border border-[#EAE4DB] hover:shadow-md transition">
+                <div class="w-12 h-12 bg-[#F9F6F0] rounded-full flex items-center justify-center text-[#2C241B] mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl serif mb-2">Book Donations</h3>
+                <p class="text-sm text-[#5D5448] mb-4">We accept gently used books for our Friends of the Library Book Sale. No textbooks or encyclopedias, please.</p>
+                <a href="#" class="text-[#C67C48] font-bold text-sm hover:underline">See donation hours &rarr;</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="bg-[#F9F6F0] py-12 border-t border-[#EAE4DB] text-center">
+        <div class="max-w-2xl mx-auto px-6">
+            <h3 class="font-bold serif text-[#2C241B] mb-4">Transparency Matters</h3>
+            <p class="text-sm text-[#5D5448] mb-6">We are a 501(c)(3) nonprofit organization. 92% of all donations go directly to library programs and collections.</p>
+            <div class="flex justify-center gap-4 text-sm font-bold text-[#3E362E]">
+                <a href="#" class="hover:text-[#C67C48] underline">2024 Annual Report</a>
+                <a href="#" class="hover:text-[#C67C48] underline">Form 990</a>
+                <a href="#" class="hover:text-[#C67C48] underline">Board of Directors</a>
+            </div>
+        </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#3E362E] text-[#F9F6F0] py-12 border-t border-white/10 mt-auto">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="col-span-1 md:col-span-1">
+            <div class="font-bold leading-none tracking-wide serif text-lg mb-4">Little Schitt Creek<br><span class="text-sm opacity-70 font-sans uppercase">Regional Library</span></div>
+            <p class="text-sm opacity-80 mb-4">Empowering our community with knowledge, connection, and really good Wi-Fi.</p>
+          </div>
+          <div class="col-span-1">
+             <h3 class="font-bold serif mb-4 text-[#C67C48]">Foundation</h3>
+             <ul class="space-y-2 text-sm opacity-90">
+                <li><a href="#" class="hover:underline">About Us</a></li>
+                <li><a href="#" class="hover:underline">Board of Directors</a></li>
+                <li><a href="#" class="hover:underline">Contact</a></li>
+            </ul>
+          </div>
+           <div class="col-span-1">
+            <h3 class="font-bold serif mb-4 text-[#C67C48]">Stay in the Loop</h3>
+            <form class="flex gap-2">
+                <input type="email" placeholder="Email address" class="w-full px-3 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-[#C67C48] text-sm">
+                <button class="bg-[#C67C48] px-3 py-2 rounded text-white font-bold text-sm hover:bg-[#B56B39] transition">Join</button>
+            </form>
+          </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-xs opacity-60">
+          <p>&copy; 2024 Little Schitt Creek Library Foundation. 501(c)(3).</p>
+      </div>
+  </footer>
+
+</body>
+</html>
+
+
+
+I need you to act as a Senior UI/UX Engineer to build a multi-page website for the "Little Schitt Creek Regional Library System." 
+
+We are using HTML5, Tailwind CSS (via CDN), and Vanilla JS. 
+
+The aesthetic is "Modern Heritage" — earthy, warm, accessible, and community-focused. 
+
+### 1. THE DESIGN SYSTEM
+Implement the following styling rules globally:
+- **Fonts:** Import 'Atkinson Hyperlegible' (sans) and 'Lora' (serif) from Google Fonts. Use Lora for headings, Atkinson for body.
+- **Color Palette (CSS Variables):**
+  - Cream Background: #F9F6F0
+  - Text Dark: #2C241B
+  - Header Brown: #3E362E
+  - Accent Orange: #C67C48
+  - Border Light: #EAE4DB
+  - AI/Tech Blue: #4A6FA5
+  - Foundation Green: #4A6741
+- **Accessibility Feature (Crucial):** Implement a "Sensory Quiet Mode" toggle in the header. When active, this adds a body class that forces:
+  - White background, Black text, Black borders.
+  - Removes all shadows and colorful backgrounds.
+  - High contrast focus rings.
+
+### 2. COMPONENT ARCHITECTURE
+Create the following responsive layouts. Use semantic HTML.
+
+**Global Elements:**
+- **Sticky Header:** Logo (Serif text), Nav Links (Pill shape active states), Quiet Mode Toggle, Mobile Menu.
+- **Footer:** 4-column grid (Logo/Mission, Quick Links, Services, Newsletter Signup).
+
+**Page 1: Landing (Home)**
+- **Hero:** "What are you looking for?" with a large, centered search bar and quick chips (e.g., "Makerspace Hours").
+- **Info Grid:** Two cards showing "Open Now/Hours" and "Location/Address".
+- **Destinations:** Grid of 4 cards (Catalog, Digital Resources, Makerspace, Events).
+- **New Arrivals (Horizontal Scroll):** A row of book covers (CSS styled spines) that scroll horizontally. Snap-scrolling enabled.
+- **Events Teaser:** 3 upcoming event cards.
+- **AI Promo:** A section inviting users to try the "Digital Ref Desk" with a simulated prompt input.
+
+**Page 2: Digital Reference Desk (AI Tools)**
+- **Layout:** Sidebar (Tool Selector) + Main Content (Chat Interface).
+- **Tools:** Resume Polish, Jargon Buster, Formal Emailer.
+- **Chat Interface:** A chat window mimicking an LLM interaction. 
+  - *Logic:* Clicking a tool updates the context. Clicking "Draft" adds a user message and simulates a typing delay + AI response (hardcode simple demo responses via JS).
+  - *Privacy Note:* Emphasize data is local/private.
+
+**Page 3: Events Calendar**
+- **Layout:** Sidebar (Filters: Audience, Category) + Main Feed.
+- **Feed:** "Sticky" date headers (e.g., "Today, Oct 12").
+- **Cards:** Event cards with time, title, description, and tags (e.g., "Teens", "Drop-in").
+- **Logic:** Mobile toggle to show/hide filters.
+
+**Page 4: Foundation (Donations)**
+- **Hero:** Emotional copy ("Between the budget and the dream") with a "Donate" CTA.
+- **Impact Stats:** 3-column counter (e.g., "1,204 books purchased").
+- **Campaign:** A specific fundraising goal (e.g., "Mobile Library Van") with a CSS animated progress bar.
+- **Donation Grid:** Grid of buttons ($25, $50, $100) showing what each amount funds, plus a custom amount input.
+
+### 3. IMPLEMENTATION INSTRUCTIONS
+1. Output the code in a single, clean `index.html` (Landing) to start, but structure the CSS/JS so I can easily split them later.
+2. Use `scroll-smooth` on the HTML tag.
+3. Ensure focus states are high-visibility (double ring: cream inner, orange outer).
+4. Do not use external CSS files, keep styles in `<style>` but use Tailwind for 90% of styling.
+
+

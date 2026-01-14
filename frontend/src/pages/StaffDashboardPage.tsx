@@ -1,0 +1,161 @@
+import { useState, useEffect, useCallback } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, Calendar } from "lucide-react"
+import toast from "react-hot-toast"
+
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading"
+
+function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
+  const navigate = useNavigate()
+  const menuItems: { id: StaffTab; label: string; icon: React.ReactNode; path: string }[] = [
+    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
+    { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
+    { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
+    { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
+    { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
+    { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
+    { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
+    { id: "reports", label: "Reports", icon: <BarChart3 className="w-5 h-5" />, path: "/staff/reports" },
+    { id: "reading", label: "Reading Review", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
+  ]
+
+  const { user } = useAuth()
+  const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+
+  const adminMenuItems = [
+    { id: "users", label: "User Management", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/users" },
+    { id: "events", label: "Manage Events", icon: <Calendar aria-hidden="true" className="w-5 h-5" />, path: "/admin/events" },
+  ]
+  return (
+    <aside className="w-64 flex-shrink-0">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+        <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6" /></div>
+            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">LSCRL Management</p></div>
+          </div>
+        </div>
+        <nav className="p-2">
+          {menuItems.map((item) => (
+            <button key={item.id} onClick={() => navigate(item.path)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1 transition-colors ${activeTab === item.id ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange" : "text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"}`}>
+              {item.icon}<span className="font-medium">{item.label}</span>
+            </button>
+          ))}
+          {isAdmin && (
+            <>
+              <div className="px-3 py-2 text-xs font-semibold text-lsc-dark/70 uppercase tracking-wide">Admin</div>
+              {adminMenuItems.map((item) => (
+                <button key={item.id} onClick={() => navigate(item.path)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1 transition-colors text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                  {item.icon}<span className="font-medium">{item.label}</span>
+                </button>
+              ))}
+            </>
+          )}
+        </nav>
+      </div>
+    </aside>
+  )
+}
+
+export { StaffSidebar }
+
+export default function StaffDashboardPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const [stats, setStats] = useState<StaffDashboardStats | null>(null)
+  const [activity, setActivity] = useState<ActivityItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  const fetchData = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const [statsData, activityData] = await Promise.all([getStaffDashboardStats(token), getStaffActivityFeed(token, 10)])
+      setStats(statsData)
+      setActivity(activityData)
+    } catch { toast.error("Failed to load dashboard data") } finally { setIsLoading(false) }
+  }, [token])
+
+  useEffect(() => { if (isAuthenticated && token) fetchData() }, [isAuthenticated, token, fetchData])
+  useEffect(() => { if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+
+  const formatTime = (timestamp: string) => {
+    const date = new Date(timestamp)
+    const now = new Date()
+    const diff = now.getTime() - date.getTime()
+    const minutes = Math.floor(diff / 60000)
+    if (minutes < 1) return "Just now"
+    if (minutes < 60) return minutes + "m ago"
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return hours + "h ago"
+    return date.toLocaleDateString()
+  }
+
+  const getActivityIcon = (type: ActivityItem["type"]) => {
+    switch (type) {
+      case "checkout": return <LogOut aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+      case "return": return <LogIn aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+      case "hold_placed": return <Clock aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-dark/70" />
+      case "hold_ready": return <Package aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+      case "patron_created": return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+      case "item_added": return <BookPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+      default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+    }
+  }
+
+  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="dashboard" />
+        <main className="flex-1 min-w-0 space-y-6">
+          <div className="flex items-center justify-between">
+            <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/60 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
+            <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 dark:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"><RefreshCw aria-hidden="true" className="w-4 h-4" />Refresh</button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Checkouts Today</p></div>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Returns Today</p></div>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">{stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Overdue Items</p></div>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/60 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Active Holds</p></div>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Quick Actions</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-800/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-2xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 ml-auto" /></Link>
+              <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-2xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 ml-auto" /></Link>
+              <Link to="/staff/training" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-2xl flex items-center justify-center"><GraduationCap aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Training</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">View your training dashboard</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 ml-auto" /></Link>
+              <Link to="/staff/cataloging" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown rounded-2xl flex items-center justify-center"><BookPlus aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Add Item</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Catalog new items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 ml-auto" /></Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Recent Activity</h2>
+              {activity.length === 0 ? <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
+                <div className="space-y-3">{activity.map((item) => (
+                  <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+                    <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
+                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">{item.patron_name}{item.patron_name && item.item_title && " - "}{item.item_title}</p></div>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
+                  </div>
+                ))}</div>
+              )}
+            </div>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Library Statistics</h2>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" /><span className="text-lsc-dark dark:text-lsc-cream/80">Total Patrons</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.total_patrons || 0}</span></div>
+                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><UserPlus aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" /><span className="text-lsc-dark dark:text-lsc-cream/80">New This Week</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.new_patrons_this_week || 0}</span></div>
+                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl"><div className="flex items-center gap-3"><AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" /><span className="text-lsc-dark dark:text-lsc-cream/80">Overdue Items</span></div><span className="font-semibold text-lsc-orange dark:text-lsc-orange">{stats?.overdue_items || 0}</span></div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}

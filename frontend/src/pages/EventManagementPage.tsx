@@ -1,0 +1,411 @@
+import { useState } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getEvents, createEvent, updateEvent, deleteEvent, type Event, type EventCreate } from '../services/api'
+import EventForm, { type EventFormData } from '../components/EventForm'
+import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+export default function EventManagementPage(): React.ReactElement {
+  const { user, token, isAuthenticated } = useAuth()
+  const queryClient = useQueryClient()
+  const [showModal, setShowModal] = useState(false)
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<Event | null>(null)
+  const [filterMode, setFilterMode] = useState<'all' | 'upcoming' | 'past'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <Shield className="w-16 h-16 text-lsc-dark/60 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+        </div>
+      </div>
+    )
+  }
+
+  const { data: eventsData, isLoading } = useQuery({
+    queryKey: ['admin-events', filterMode, searchQuery],
+    queryFn: () => {
+      const filters: any = { per_page: 100 }
+      if (filterMode === 'upcoming') filters.upcoming = true
+      else if (filterMode === 'past') filters.upcoming = false
+      if (searchQuery) filters.search = searchQuery
+      return getEvents(filters)
+    },
+  })
+
+  const createMutation = useMutation({
+    mutationFn: (data: EventCreate) => createEvent(token!, data),
+    onSuccess: () => {
+      toast.success('Event created successfully')
+      queryClient.invalidateQueries({ queryKey: ['admin-events'] })
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      setShowModal(false)
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to create event')
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: EventCreate }) => updateEvent(token!, id, data),
+    onSuccess: () => {
+      toast.success('Event updated successfully')
+      queryClient.invalidateQueries({ queryKey: ['admin-events'] })
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      setShowModal(false)
+      setEditingEvent(null)
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to update event')
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (eventId: number) => deleteEvent(token!, eventId),
+    onSuccess: () => {
+      toast.success('Event deleted successfully')
+      queryClient.invalidateQueries({ queryKey: ['admin-events'] })
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      setShowDeleteConfirm(null)
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to delete event')
+    },
+  })
+
+  const handleCreateEvent = async (formData: EventFormData) => {
+    const eventData: EventCreate = {
+      title: formData.title,
+      start_time: formData.start_time,
+      registration_required: formData.registration_required,
+      max_attendees: formData.max_attendees ? parseInt(formData.max_attendees, 10) : null,
+    }
+
+    if (formData.description) eventData.description = formData.description
+    if (formData.category) eventData.category = formData.category
+    if (formData.audience) eventData.audience = formData.audience
+    if (formData.location) eventData.location = formData.location
+    if (formData.end_time) eventData.end_time = formData.end_time
+
+    if (editingEvent) {
+      await updateMutation.mutateAsync({ id: editingEvent.id, data: eventData })
+    } else {
+      await createMutation.mutateAsync(eventData)
+    }
+  }
+
+  const handleEdit = (event: Event) => {
+    setEditingEvent(event)
+    setShowModal(true)
+  }
+
+  const handleDelete = (event: Event) => {
+    setShowDeleteConfirm(event)
+  }
+
+  const confirmDelete = () => {
+    if (showDeleteConfirm) {
+      deleteMutation.mutate(showDeleteConfirm.id)
+    }
+  }
+
+  const handleCloseModal = () => {
+    setShowModal(false)
+    setEditingEvent(null)
+  }
+
+  const formatDateTime = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+  }
+
+  const getEventStatus = (event: Event) => {
+    const now = new Date()
+    const start = new Date(event.start_time)
+    const end = event.end_time ? new Date(event.end_time) : null
+
+    if (end && now > end) {
+      return { label: 'Past', color: 'text-lsc-dark/60 dark:text-lsc-cream/80 bg-lsc-cream dark:bg-earth-800' }
+    }
+    if (now > start && (!end || now <= end)) {
+      return { label: 'Active', color: 'text-lsc-orange dark:text-lsc-orange bg-lsc-cream dark:bg-lsc-dark/30' }
+    }
+    return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-dark/50 bg-lsc-cream dark:bg-lsc-brown/30' }
+  }
+
+  const events = eventsData?.items || []
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              Manage Events
+            </h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Create, edit, and manage library events
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setEditingEvent(null)
+              setShowModal(true)
+            }}
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
+          >
+            <Plus className="w-5 h-5" />
+            Create New Event
+          </button>
+        </div>
+
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 mb-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex gap-2">
+              <button
+                onClick={() => setFilterMode('all')}
+                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                  filterMode === 'all'
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                }`}
+              >
+                All Events
+              </button>
+              <button
+                onClick={() => setFilterMode('upcoming')}
+                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                  filterMode === 'upcoming'
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                }`}
+              >
+                Upcoming
+              </button>
+              <button
+                onClick={() => setFilterMode('past')}
+                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                  filterMode === 'past'
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                }`}
+              >
+                Past
+              </button>
+            </div>
+
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-dark/70" />
+                <input
+                  type="text"
+                  placeholder="Search by title..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          </div>
+        ) : events.length === 0 ? (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+            <Calendar className="w-12 h-12 text-lsc-dark/50 dark:text-lsc-dark/70 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              {searchQuery ? 'No events found matching your search' : 'No events found'}
+            </p>
+          </div>
+        ) : (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Title
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Date & Time
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Location
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Category
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {events.map((event) => {
+                    const status = getEventStatus(event)
+                    return (
+                      <tr
+                        key={event.id}
+                        className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                      >
+                        <td className="px-4 py-3">
+                          <div>
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              {event.title}
+                            </p>
+                            {event.registration_required && (
+                              <div className="flex items-center gap-2 mt-1">
+                                <Users className="w-3 h-3 text-lsc-dark/60 dark:text-lsc-cream/80" />
+                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                                  {event.registration_count}{event.max_attendees ? `/${event.max_attendees}` : ''} registered
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4" />
+                            {formatDateTime(event.start_time)}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-4 h-4" />
+                            {event.location || 'TBD'}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          {event.category || '—'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${status.color}`}
+                          >
+                            {status.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleEdit(event)}
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-2xl transition-colors"
+                              aria-label={`Edit ${event.title}`}
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(event)}
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-2xl transition-colors"
+                              aria-label={`Delete ${event.title}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                {editingEvent ? 'Edit Event' : 'Create New Event'}
+              </h2>
+              <button
+                onClick={handleCloseModal}
+                className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              </button>
+            </div>
+            <div className="p-4">
+              <EventForm
+                onSubmit={handleCreateEvent}
+                onCancel={handleCloseModal}
+                initialData={
+                  editingEvent ? {
+                    title: editingEvent.title,
+                    description: editingEvent.description || '',
+                    category: editingEvent.category || '',
+                    audience: editingEvent.audience || '',
+                    location: editingEvent.location || '',
+                    start_time: editingEvent.start_time.slice(0, 16),
+                    end_time: editingEvent.end_time ? editingEvent.end_time.slice(0, 16) : '',
+                    registration_required: editingEvent.registration_required,
+                    max_attendees: editingEvent.max_attendees?.toString() || '',
+                  } : undefined
+                }
+                isSubmitting={createMutation.isPending || updateMutation.isPending}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                Delete Event
+              </h2>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                Are you sure you want to delete "{showDeleteConfirm.title}"? This action cannot be undone.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowDeleteConfirm(null)}
+                  disabled={deleteMutation.isPending}
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  disabled={deleteMutation.isPending}
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {deleteMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    'Delete Event'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,317 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import { Loader2, Package, Clipboard, Search, Plus, Trash2, X, Check, QrCode, Clock } from "lucide-react"
+import toast from "react-hot-toast"
+import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../services/api"
+import { LifecycleTimeline } from "../components/LifecycleTimeline"
+
+const API_BASE = "/api/v1/inventory"
+
+interface ItemCopy { id: number; barcode: string; copy_number: number; condition: string; catalog_title: string | null; catalog_author: string | null; location: string | null; replacement_cost: number | null; is_available: boolean }
+interface Audit { id: number; name: string; location_filter: string | null; started_at: string; completed_at: string | null; items_expected: number; items_found: number; items_missing: number; items_misplaced: number }
+
+const TABS = [
+  { id: "copies", label: "Item Copies", icon: Package },
+  { id: "audits", label: "Audits", icon: Clipboard },
+]
+
+const CONDITIONS = ["new", "good", "fair", "poor", "damaged", "withdrawn"]
+const CONDITION_COLORS: Record<string, string> = {
+  new: "bg-green-100 text-green-700",
+  good: "bg-blue-100 text-blue-700",
+  fair: "bg-lsc-cream text-lsc-orange",
+  poor: "bg-orange-100 text-orange-700",
+  damaged: "bg-red-100 text-red-700",
+  withdrawn: "bg-gray-100 text-gray-700",
+}
+
+async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(API_BASE + endpoint, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Request failed" }))
+    throw new Error(err.detail || "Request failed")
+  }
+  return res.json()
+}
+
+
+export default function StaffInventoryPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState("copies")
+  const [isLoading, setIsLoading] = useState(false)
+  
+  const [copies, setCopies] = useState<ItemCopy[]>([])
+  const [conditionFilter, setConditionFilter] = useState("")
+  const [locationFilter, setLocationFilter] = useState("")
+  const [showCopyForm, setShowCopyForm] = useState(false)
+  const [copyForm, setCopyForm] = useState({ catalog_item_id: 0, barcode: "", location: "", condition: "good", replacement_cost: 0 })
+  
+  const [audits, setAudits] = useState<Audit[]>([])
+  const [showAuditForm, setShowAuditForm] = useState(false)
+  const [auditForm, setAuditForm] = useState({ name: "", description: "", location_filter: "" })
+  const [activeAudit, setActiveAudit] = useState<Audit | null>(null)
+  const [scanBarcode, setScanBarcode] = useState("")
+  const [scanLocation, setScanLocation] = useState("")
+
+  const [selectedCopyId, setSelectedCopyId] = useState<number | null>(null)
+  const [lifecycleData, setLifecycleData] = useState<LifecycleTimelineType | null>(null)
+  const [loadingLifecycle, setLoadingLifecycle] = useState(false)
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  const loadData = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      if (activeTab === "copies") {
+        let endpoint = "/copies?"
+        if (conditionFilter) endpoint += "condition=" + conditionFilter + "&"
+        if (locationFilter) endpoint += "location=" + encodeURIComponent(locationFilter) + "&"
+        const data = await apiFetch<{ items: ItemCopy[] }>(token, endpoint)
+        setCopies(data.items)
+      } else if (activeTab === "audits") {
+        const data = await apiFetch<{ items: Audit[] }>(token, "/audits")
+        setAudits(data.items)
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token, activeTab, conditionFilter, locationFilter])
+
+  useEffect(() => {
+    if (token && isAuthenticated && user?.role !== "PATRON") loadData()
+  }, [token, isAuthenticated, user, activeTab, loadData])
+
+  const handleCreateCopy = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token) return
+    try {
+      await apiFetch(token, "/copies", { method: "POST", body: JSON.stringify(copyForm) })
+      toast.success("Copy created")
+      setShowCopyForm(false)
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleWithdraw = async (copyId: number) => {
+    if (!token) return
+    const reason = prompt("Reason for withdrawal:")
+    if (!reason) return
+    try {
+      await apiFetch(token, "/copies/" + copyId + "/withdraw", { method: "POST", body: JSON.stringify({ reason }) })
+      toast.success("Item withdrawn")
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleCreateAudit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token) return
+    try {
+      const audit = await apiFetch<Audit>(token, "/audits", { method: "POST", body: JSON.stringify(auditForm) })
+      toast.success("Audit started")
+      setShowAuditForm(false)
+      setActiveAudit(audit)
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleScan = async () => {
+    if (!token || !activeAudit || !scanBarcode.trim()) return
+    try {
+      await apiFetch(token, "/audits/" + activeAudit.id + "/scan", {
+        method: "POST",
+        body: JSON.stringify({ barcode: scanBarcode, found_at_location: scanLocation || null }),
+      })
+      toast.success("Item scanned")
+      setScanBarcode("")
+      const updated = await apiFetch<Audit>(token, "/audits/" + activeAudit.id)
+      setActiveAudit(updated)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Scan failed")
+    }
+  }
+
+  const handleCompleteAudit = async () => {
+    if (!token || !activeAudit) return
+    try {
+      await apiFetch(token, "/audits/" + activeAudit.id + "/complete", { method: "POST" })
+      toast.success("Audit completed")
+      setActiveAudit(null)
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleViewLifecycle = async (copyId: number) => {
+    if (!token) return
+    setSelectedCopyId(copyId)
+    setLoadingLifecycle(true)
+    try {
+      const data = await getItemCopyLifecycle(token, copyId)
+      setLifecycleData(data)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load lifecycle")
+      setSelectedCopyId(null)
+    } finally {
+      setLoadingLifecycle(false)
+    }
+  }
+
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange" /></div>
+  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="inventory" />
+        <main className="flex-1 min-w-0 space-y-6">
+          <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Inventory</h1><p className="text-lsc-dark/70 dark:text-lsc-dark/70">Manage physical copies and run audits</p></div>
+          
+          <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
+            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors " + (activeTab === tab.id ? "border-lsc-600 text-lsc-orange" : "border-transparent text-lsc-dark/70")}><tab.icon className="w-4 h-4" />{tab.label}</button>))}
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+            {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange" /></div> : activeTab === "copies" ? (
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-4 items-center justify-between">
+                  <div className="flex gap-2">
+                    <select value={conditionFilter} onChange={(e) => { setConditionFilter(e.target.value); }} className="px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm">
+                      <option value="">All Conditions</option>
+                      {CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <input type="text" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder="Filter by location..." className="px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm w-48" />
+                    <button onClick={loadData} className="px-3 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm flex items-center gap-1"><Search aria-hidden="true" className="w-4 h-4" /></button>
+                  </div>
+                  <button onClick={() => setShowCopyForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium text-sm"><Plus aria-hidden="true" className="w-4 h-4" />Add Copy</button>
+                </div>
+                
+                {copies.length === 0 ? <p className="text-center py-8 text-lsc-dark/70">No copies found</p> : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Barcode</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Copy #</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Condition</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Location</th>
+                          <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {copies.map((copy) => (
+                          <tr key={copy.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
+                            <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{copy.barcode}</td>
+                            <td className="px-4 py-3"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">{copy.catalog_title || "-"}</p><p className="text-sm text-lsc-dark/70">{copy.catalog_author}</p></td>
+                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{copy.copy_number}</td>
+                            <td className="px-4 py-3"><span className={"px-2 py-0.5 text-xs font-medium rounded " + (CONDITION_COLORS[copy.condition] || "")}>{copy.condition}</span></td>
+                            <td className="px-4 py-3 text-lsc-dark/70 text-sm">{copy.location || "-"}</td>
+                            <td className="px-4 py-3 text-right flex gap-2 justify-end">
+                              <button onClick={() => handleViewLifecycle(copy.id)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" title="View Lifecycle"><Clock className="w-4 h-4" /></button>
+                              {copy.condition !== "withdrawn" && <button onClick={() => handleWithdraw(copy.id)} className="p-2 text-lsc-dark/70 hover:text-red-600 rounded-2xl" title="Withdraw"><Trash2 className="w-4 h-4" /></button>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ) : activeTab === "audits" ? (
+              <div className="space-y-4">
+                {activeAudit ? (
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{activeAudit.name}</h2>
+                        <p className="text-sm text-lsc-dark/70">Location: {activeAudit.location_filter || "All"}</p>
+                      </div>
+                      <button onClick={handleCompleteAudit} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium"><Check aria-hidden="true" className="w-4 h-4" />Complete Audit</button>
+                    </div>
+                    
+                    <div className="grid grid-cols-4 gap-4">
+                      <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4 text-center"><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{activeAudit.items_expected}</p><p className="text-sm text-lsc-dark/70">Expected</p></div>
+                      <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-4 text-center"><p className="text-2xl font-bold text-green-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70">Found</p></div>
+                      <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4 text-center"><p className="text-2xl font-bold text-red-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70">Missing</p></div>
+                      <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl p-4 text-center"><p className="text-2xl font-bold text-lsc-orange">{activeAudit.items_misplaced}</p><p className="text-sm text-lsc-dark/70">Misplaced</p></div>
+                    </div>
+                    
+                    <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4 space-y-4">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
+                      <div className="flex gap-2">
+                        <input type="text" value={scanBarcode} onChange={(e) => setScanBarcode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleScan()} placeholder="Scan or enter barcode..." className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" autoFocus />
+                        <input type="text" value={scanLocation} onChange={(e) => setScanLocation(e.target.value)} placeholder="Found at location..." className="w-48 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                        <button onClick={handleScan} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium">Scan</button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-center">
+                      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Inventory Audits</h2>
+                      <button onClick={() => setShowAuditForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Audit</button>
+                    </div>
+                    {audits.length === 0 ? <p className="text-center py-8 text-lsc-dark/70">No audits yet</p> : (
+                      <div className="grid gap-4">
+                        {audits.map((audit) => (
+                          <div key={audit.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
+                                <p className="text-sm text-lsc-dark/70">{audit.location_filter ? "Location: " + audit.location_filter : "Full inventory"}</p>
+                                <p className="text-sm text-lsc-dark/70">{new Date(audit.started_at).toLocaleDateString()}</p>
+                              </div>
+                              {audit.completed_at ? (
+                                <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">Completed</span>
+                              ) : (
+                                <button onClick={() => setActiveAudit(audit)} className="px-3 py-1 bg-lsc-orange hover:bg-lsc-orange text-white text-sm rounded-2xl">Resume</button>
+                              )}
+                            </div>
+                            <div className="mt-3 grid grid-cols-4 gap-2 text-sm">
+                              <div><span className="text-lsc-dark/70">Expected:</span> <span className="font-medium">{audit.items_expected}</span></div>
+                              <div><span className="text-lsc-dark/70">Found:</span> <span className="font-medium text-green-600">{audit.items_found}</span></div>
+                              <div><span className="text-lsc-dark/70">Missing:</span> <span className="font-medium text-red-600">{audit.items_missing}</span></div>
+                              <div><span className="text-lsc-dark/70">Misplaced:</span> <span className="font-medium text-lsc-orange">{audit.items_misplaced}</span></div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </main>
+      </div>
+
+      {showCopyForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Add Item Copy</h2><button onClick={() => setShowCopyForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleCreateCopy} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Catalog Item ID *</label><input type="number" value={copyForm.catalog_item_id || ""} onChange={(e) => setCopyForm({ ...copyForm, catalog_item_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Barcode (auto-generated if empty)</label><input type="text" value={copyForm.barcode} onChange={(e) => setCopyForm({ ...copyForm, barcode: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Location</label><input type="text" value={copyForm.location} onChange={(e) => setCopyForm({ ...copyForm, location: e.target.value })} placeholder="e.g., Adult Fiction A-3" className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div className="grid grid-cols-2 gap-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Condition</label><select value={copyForm.condition} onChange={(e) => setCopyForm({ ...copyForm, condition: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">{CONDITIONS.slice(0, 5).map((c) => <option key={c} value={c}>{c}</option>)}</select></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Replacement Cost</label><input type="number" step="0.01" value={copyForm.replacement_cost || ""} onChange={(e) => setCopyForm({ ...copyForm, replacement_cost: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border"><button type="button" onClick={() => setShowCopyForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Create</button></div></form></div></div>}
+
+      {showAuditForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Start Inventory Audit</h2><button onClick={() => setShowAuditForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleCreateAudit} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Audit Name *</label><input type="text" value={auditForm.name} onChange={(e) => setAuditForm({ ...auditForm, name: e.target.value })} placeholder="e.g., Q1 2026 Full Audit" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Description</label><textarea value={auditForm.description} onChange={(e) => setAuditForm({ ...auditForm, description: e.target.value })} rows={2} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Location Filter (optional)</label><input type="text" value={auditForm.location_filter} onChange={(e) => setAuditForm({ ...auditForm, location_filter: e.target.value })} placeholder="Leave empty for full inventory" className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border"><button type="button" onClick={() => setShowAuditForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2"><Clipboard aria-hidden="true" className="w-4 h-4" />Start Audit</button></div></form></div></div>}
+
+      {selectedCopyId && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-3xl my-8"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><div><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Item Lifecycle History</h2>{lifecycleData && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">{lifecycleData.item_title} {lifecycleData.item_author && `by ${lifecycleData.item_author}`}</p>}<p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70 mt-0.5">Barcode: {lifecycleData?.item_copy_barcode}</p></div><button onClick={() => { setSelectedCopyId(null); setLifecycleData(null); }} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl"><X aria-hidden="true" className="w-5 h-5" /></button></div><div className="p-6 max-h-[70vh] overflow-y-auto">{loadingLifecycle ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange" /></div> : lifecycleData ? <LifecycleTimeline events={lifecycleData.events} /> : <p className="text-center py-8 text-lsc-dark/70">No lifecycle data available</p>}</div></div></div>}
+    </div>
+  )
+}

@@ -1,0 +1,624 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  Target, TrendingUp, Clock, Plus,
+  ChevronDown, ChevronUp,  Trash2, BarChart3
+} from "lucide-react";
+import api from "../services/api";
+import toast from "react-hot-toast";
+
+interface Metric {
+  name: string;
+  current: number;
+  target: number;
+  unit?: string;
+}
+
+interface ProgressUpdate {
+  date: string;
+  progress: number;
+  note?: string;
+  updated_by?: string;
+}
+
+interface Goal {
+  id: number;
+  plan_id: number;
+  title: string;
+  description?: string;
+  category?: string;
+  target_date?: string;
+  completed_date?: string;
+  progress: number;
+  status: string;
+  metrics: Metric[];
+  updates: ProgressUpdate[];
+  owner?: string;
+  priority: number;
+}
+
+interface Plan {
+  id: number;
+  title: string;
+  description?: string;
+  period_start: string;
+  period_end: string;
+  mission?: string;
+  vision?: string;
+  values: string[];
+  status: string;
+  goals: Goal[];
+  next_review?: string;
+}
+
+interface Dashboard {
+  has_active_plan: boolean;
+  plan?: {
+    id: number;
+    title: string;
+    period: string;
+    mission?: string;
+    vision?: string;
+    values: string[];
+  };
+  progress?: {
+    overall: number;
+    total_goals: number;
+    completed: number;
+    on_track: number;
+    at_risk: number;
+    delayed: number;
+    not_started: number;
+  };
+  by_category?: Record<string, { count: number; progress: number }>;
+}
+
+const statusColors: Record<string, string> = {
+  not_started: "bg-gray-100 text-gray-700",
+  on_track: "bg-green-100 text-green-700",
+  at_risk: "bg-yellow-100 text-yellow-700",
+  delayed: "bg-red-100 text-red-700",
+  completed: "bg-blue-100 text-blue-700",
+};
+
+const statusLabels: Record<string, string> = {
+  not_started: "Not Started",
+  on_track: "On Track",
+  at_risk: "At Risk",
+  delayed: "Delayed",
+  completed: "Completed",
+};
+
+export default function StrategicPlanPage() {
+  const { user } = useAuth();
+  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isStaff = user && ["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role);
+
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [expandedGoals, setExpandedGoals] = useState<number[]>([]);
+
+  // Edit states
+  const [_editingGoal, _setEditingGoal] = useState<number | null>(null);
+  const [progressUpdate, setProgressUpdate] = useState({ goalId: 0, progress: 0, note: "" });
+  const [showProgressModal, setShowProgressModal] = useState(false);
+
+  // New goal form
+  const [showNewGoal, setShowNewGoal] = useState(false);
+  const [newGoal, setNewGoal] = useState({
+    title: "",
+    description: "",
+    category: "",
+    target_date: "",
+    owner: "",
+    priority: 3
+  });
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [dashboardRes, planRes] = await Promise.all([
+        api.get("/api/v1/strategic/dashboard"),
+        api.get("/api/v1/strategic/plans/active").catch(() => null)
+      ]);
+      setDashboard(dashboardRes);
+      setPlan(planRes);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleGoal = (goalId: number) => {
+    setExpandedGoals(prev =>
+      prev.includes(goalId) ? prev.filter(id => id !== goalId) : [...prev, goalId]
+    );
+  };
+
+  const openProgressUpdate = (goal: Goal) => {
+    setProgressUpdate({ goalId: goal.id, progress: goal.progress, note: "" });
+    setShowProgressModal(true);
+  };
+
+  const submitProgressUpdate = async () => {
+    try {
+      await api.post(`/api/v1/strategic/goals/${progressUpdate.goalId}/progress`, {
+        progress: progressUpdate.progress,
+        note: progressUpdate.note
+      });
+      toast.success("Progress updated");
+      setShowProgressModal(false);
+      fetchData();
+    } catch (err) {
+      toast.error("Failed to update progress");
+    }
+  };
+
+  const createGoal = async () => {
+    if (!plan) return;
+    try {
+      await api.post(`/api/v1/strategic/plans/${plan.id}/goals`, {
+        ...newGoal,
+        target_date: newGoal.target_date || null
+      });
+      toast.success("Goal created");
+      setShowNewGoal(false);
+      setNewGoal({ title: "", description: "", category: "", target_date: "", owner: "", priority: 3 });
+      fetchData();
+    } catch (err) {
+      toast.error("Failed to create goal");
+    }
+  };
+
+  const updateGoalStatus = async (goalId: number, status: string) => {
+    try {
+      await api.put(`/api/v1/strategic/goals/${goalId}`, { status });
+      toast.success("Status updated");
+      fetchData();
+    } catch (err) {
+      toast.error("Failed to update status");
+    }
+  };
+
+  const deleteGoal = async (goalId: number) => {
+    if (!confirm("Delete this goal?")) return;
+    try {
+      await api.delete(`/api/v1/strategic/goals/${goalId}`);
+      toast.success("Goal deleted");
+      fetchData();
+    } catch (err) {
+      toast.error("Failed to delete goal");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dashboard?.has_active_plan || !plan) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="text-center py-16">
+          <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active strategic plan has been published yet.</p>
+          {isAdmin && (
+            <p className="text-sm text-lsc-dark/70 mt-4">
+              Create a plan at <code>/admin/strategic</code>
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const progress = dashboard.progress!;
+
+  return (
+    <div className="container mx-auto py-8 px-4 max-w-6xl">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+          <Target className="h-8 w-8 text-lsc-orange" />
+          {plan.title}
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          {new Date(plan.period_start).getFullYear()} - {new Date(plan.period_end).getFullYear()} Strategic Plan
+        </p>
+      </div>
+
+      {/* Mission & Vision */}
+      {(plan.mission || plan.vision) && (
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
+          {plan.mission && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Mission</h2>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{plan.mission}</p>
+            </div>
+          )}
+          {plan.vision && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Vision</h2>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{plan.vision}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Progress Overview */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6 mb-8">
+        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <BarChart3 className="h-5 w-5" />
+          Overall Progress
+        </h2>
+
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex justify-between text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+            <span>{progress.overall}% Complete</span>
+            <span>{progress.completed} of {progress.total_goals} goals completed</span>
+          </div>
+          <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-lsc-orange to-amber-600 transition-all duration-500"
+              style={{ width: `${progress.overall}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Status Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-4 text-center">
+            <p className="text-2xl font-bold text-green-700 dark:text-green-300">{progress.on_track}</p>
+            <p className="text-sm text-green-600 dark:text-green-400">On Track</p>
+          </div>
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 text-center">
+            <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{progress.completed}</p>
+            <p className="text-sm text-blue-600 dark:text-blue-400">Completed</p>
+          </div>
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-2xl p-4 text-center">
+            <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
+            <p className="text-sm text-yellow-600 dark:text-yellow-400">At Risk</p>
+          </div>
+          <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4 text-center">
+            <p className="text-2xl font-bold text-red-700 dark:text-red-300">{progress.delayed}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">Delayed</p>
+          </div>
+          <div className="bg-gray-50 dark:bg-gray-900/20 rounded-2xl p-4 text-center">
+            <p className="text-2xl font-bold text-gray-700 dark:text-gray-600">{progress.not_started}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-600">Not Started</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Goals List */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
+          {isStaff && (
+            <button
+              onClick={() => setShowNewGoal(true)}
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-2xl text-sm hover:bg-lsc-orange"
+            >
+              <Plus className="h-4 w-4" /> Add Goal
+            </button>
+          )}
+        </div>
+
+        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          {plan.goals.length === 0 ? (
+            <div className="p-8 text-center text-lsc-dark/70">No goals defined yet.</div>
+          ) : (
+            plan.goals
+              .sort((a, b) => a.priority - b.priority)
+              .map((goal) => (
+                <div key={goal.id} className="p-4">
+                  {/* Goal Header */}
+                  <div
+                    className="flex items-start gap-4 cursor-pointer"
+                    onClick={() => toggleGoal(goal.id)}
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</h3>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[goal.status]}`}>
+                          {statusLabels[goal.status]}
+                        </span>
+                        {goal.category && (
+                          <span className="px-2 py-0.5 rounded bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 text-xs">
+                            {goal.category}
+                          </span>
+                        )}
+                      </div>
+                      {/* Progress bar */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-blue-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-cream0"}`}
+                            style={{ width: `${goal.progress}%` }}
+                          />
+                        </div>
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 w-12">{goal.progress}%</span>
+                      </div>
+                    </div>
+                    {expandedGoals.includes(goal.id) ? (
+                      <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+                    ) : (
+                      <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+                    )}
+                  </div>
+
+                  {/* Expanded Details */}
+                  {expandedGoals.includes(goal.id) && (
+                    <div className="mt-4 pl-4 border-l-2 border-lsc-border dark:border-earth-700 space-y-4">
+                      {goal.description && (
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">{goal.description}</p>
+                      )}
+
+                      <div className="flex flex-wrap gap-4 text-sm">
+                        {goal.owner && (
+                          <span className="text-lsc-dark/70">
+                            <strong>Owner:</strong> {goal.owner}
+                          </span>
+                        )}
+                        {goal.target_date && (
+                          <span className="text-lsc-dark/70">
+                            <strong>Target:</strong> {new Date(goal.target_date).toLocaleDateString()}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Metrics */}
+                      {goal.metrics && goal.metrics.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">Key Metrics</h4>
+                          <div className="grid md:grid-cols-2 gap-2">
+                            {goal.metrics.map((metric, i) => (
+                              <div key={i} className="bg-lsc-cream dark:bg-lsc-brown rounded p-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{metric.name}</span>
+                                  <span className="text-lsc-dark dark:text-earth-100">
+                                    {metric.current} / {metric.target} {metric.unit}
+                                  </span>
+                                </div>
+                                <div className="h-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-full mt-1">
+                                  <div
+                                    className="h-full bg-lsc-cream0 rounded-full"
+                                    style={{ width: `${Math.min(100, (metric.current / metric.target) * 100)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Recent Updates */}
+                      {goal.updates && goal.updates.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">Recent Updates</h4>
+                          <div className="space-y-2">
+                            {goal.updates.slice(-3).reverse().map((update, i) => (
+                              <div key={i} className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 flex items-start gap-2">
+                                <Clock className="h-4 w-4 mt-0.5 shrink-0" />
+                                <div>
+                                  <span className="text-lsc-dark/70">{new Date(update.date).toLocaleDateString()}</span>
+                                  {" - "}{update.progress}%
+                                  {update.note && <span> - {update.note}</span>}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Actions */}
+                      {isStaff && (
+                        <div className="flex gap-2 pt-2">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); openProgressUpdate(goal); }}
+                            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded text-sm hover:bg-green-700"
+                          >
+                            <TrendingUp className="h-4 w-4" /> Update Progress
+                          </button>
+                          <select
+                            value={goal.status}
+                            onChange={(e) => { e.stopPropagation(); updateGoalStatus(goal.id, e.target.value); }}
+                            className="px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded text-sm bg-lsc-white dark:bg-lsc-brown"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {Object.entries(statusLabels).map(([value, label]) => (
+                              <option key={value} value={value}>{label}</option>
+                            ))}
+                          </select>
+                          {isAdmin && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); deleteGoal(goal.id); }}
+                              className="flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
+          )}
+        </div>
+      </div>
+
+      {/* Values */}
+      {plan.values && plan.values.length > 0 && (
+        <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Our Core Values</h2>
+          <div className="flex flex-wrap gap-3">
+            {plan.values.map((value, i) => (
+              <span
+                key={i}
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-orange/50 rounded-full"
+              >
+                {value}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Progress Update Modal */}
+      {showProgressModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Update Progress</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Progress (%)</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={progressUpdate.progress}
+                  onChange={(e) => setProgressUpdate({ ...progressUpdate, progress: parseInt(e.target.value) })}
+                  className="w-full"
+                />
+                <div className="text-center font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {progressUpdate.progress}%
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Note (optional)</label>
+                <textarea
+                  value={progressUpdate.note}
+                  onChange={(e) => setProgressUpdate({ ...progressUpdate, note: e.target.value })}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                  placeholder="What was accomplished?"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <button
+                onClick={() => setShowProgressModal(false)}
+                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={submitProgressUpdate}
+                className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+              >
+                Save Update
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* New Goal Modal */}
+      {showNewGoal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl p-6 w-full max-w-lg">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Add Strategic Goal</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title *</label>
+                <input
+                  type="text"
+                  value={newGoal.title}
+                  onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                  placeholder="e.g., Increase youth program attendance"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Description</label>
+                <textarea
+                  value={newGoal.description}
+                  onChange={(e) => setNewGoal({ ...newGoal, description: e.target.value })}
+                  rows={2}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Category</label>
+                  <input
+                    type="text"
+                    value={newGoal.category}
+                    onChange={(e) => setNewGoal({ ...newGoal, category: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                    placeholder="e.g., Community"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Priority</label>
+                  <select
+                    value={newGoal.priority}
+                    onChange={(e) => setNewGoal({ ...newGoal, priority: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                  >
+                    <option value={1}>1 - Highest</option>
+                    <option value={2}>2 - High</option>
+                    <option value={3}>3 - Medium</option>
+                    <option value={4}>4 - Low</option>
+                    <option value={5}>5 - Lowest</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                  <input
+                    type="date"
+                    value={newGoal.target_date}
+                    onChange={(e) => setNewGoal({ ...newGoal, target_date: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Owner</label>
+                  <input
+                    type="text"
+                    value={newGoal.owner}
+                    onChange={(e) => setNewGoal({ ...newGoal, owner: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown"
+                    placeholder="Who's responsible?"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <button
+                onClick={() => setShowNewGoal(false)}
+                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={createGoal}
+                disabled={!newGoal.title}
+                className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50"
+              >
+                Create Goal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

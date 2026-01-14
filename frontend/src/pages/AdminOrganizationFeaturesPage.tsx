@@ -1,0 +1,203 @@
+import { useState, useEffect } from 'react';
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import api from '../services/api';
+import toast from 'react-hot-toast';
+import { Settings, Save, RefreshCw } from 'lucide-react';
+
+export default function AdminOrganizationFeaturesPage() {
+  const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
+  const [saving, setSaving] = useState(false);
+  const [reason, setReason] = useState('');
+  const [formData, setFormData] = useState(features);
+
+  useEffect(() => {
+    if (features) {
+      setFormData(features);
+    }
+  }, [features]);
+
+  const handleToggle = (field: string) => {
+    if (!formData) return;
+    setFormData({ ...formData, [field]: !(formData as any)[field] });
+  };
+
+  const handleNumberChange = (field: string, value: number) => {
+    if (!formData) return;
+    setFormData({ ...formData, [field]: value });
+  };
+
+  const handleSave = async () => {
+    if (!formData) return;
+
+    try {
+      setSaving(true);
+      await api.put('/api/v1/organization-features', {
+        ...formData,
+        reason: reason || 'Admin update via settings UI',
+      });
+      await refetch();
+      toast.success('Organization features updated successfully');
+      setReason('');
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to update organization features');
+      console.error(error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (contextLoading || !formData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="w-8 h-8 animate-spin text-yellow-600" />
+      </div>
+    );
+  }
+
+  const toggles = [
+    { key: 'gamification_enabled', label: 'Gamification', description: 'Points, badges, and achievements' },
+    { key: 'reading_programs_enabled', label: 'Reading Programs', description: 'Summer reading, challenges' },
+    { key: 'board_features_enabled', label: 'Board Features', description: 'Board meetings, voting, documents' },
+    { key: 'training_modules_enabled', label: 'Training Modules', description: 'Staff training content' },
+    { key: 'community_features_enabled', label: 'Community Features', description: 'Forums, events, groups' },
+    { key: 'email_notifications_enabled', label: 'Email Notifications', description: 'System-wide email notifications' },
+    { key: 'ernie_sightings_enabled', label: 'Ernie Sightings', description: 'Fun Easter egg feature' },
+    { key: 'cookie_of_week_enabled', label: 'Cookie of the Week', description: 'Weekly cookie spotlight' },
+    { key: 'banned_books_tracking_enabled', label: 'Banned Books Tracking', description: 'Track book challenges and bans' },
+    { key: 'patron_portal_enabled', label: 'Patron Portal', description: 'Public-facing patron interface' },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 space-y-6">
+      <div className="flex items-center gap-3 mb-6">
+        <Settings className="w-8 h-8 text-yellow-600" />
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          Organization Features
+        </h1>
+      </div>
+
+      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+        <p className="text-sm text-yellow-800 dark:text-yellow-200">
+          These settings affect all users library-wide. Individual user preferences may override
+          some settings where applicable.
+        </p>
+      </div>
+
+      {/* Feature Toggles */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          Feature Toggles
+        </h2>
+
+        {toggles.map(({ key, label, description }) => (
+          <div key={key} className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 last:border-0">
+            <div>
+              <h3 className="font-medium text-gray-900 dark:text-white">{label}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-600">{description}</p>
+            </div>
+            <button
+              onClick={() => handleToggle(key)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                (formData as any)[key]
+                  ? 'bg-yellow-600'
+                  : 'bg-gray-200 dark:bg-gray-700'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  (formData as any)[key] ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Numeric Configurations */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          Limits & Defaults
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+              Daily Goal (minutes)
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="480"
+              value={formData.default_daily_goal_minutes}
+              onChange={(e) =>
+                handleNumberChange('default_daily_goal_minutes', parseInt(e.target.value))
+              }
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+              Max Holds per Patron
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="50"
+              value={formData.max_holds_per_patron}
+              onChange={(e) =>
+                handleNumberChange('max_holds_per_patron', parseInt(e.target.value))
+              }
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+              Max Checkouts per Patron
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="20"
+              value={formData.max_checkouts_per_patron}
+              onChange={(e) =>
+                handleNumberChange('max_checkouts_per_patron', parseInt(e.target.value))
+              }
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Reason & Save */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+            Reason for Changes (optional)
+          </label>
+          <textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Describe why you're making these changes..."
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            rows={3}
+          />
+        </div>
+
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50"
+        >
+          {saving ? (
+            <RefreshCw className="w-4 h-4 animate-spin" />
+          ) : (
+            <Save className="w-4 h-4" />
+          )}
+          {saving ? 'Saving...' : 'Save Changes'}
+        </button>
+      </div>
+    </div>
+  );
+}

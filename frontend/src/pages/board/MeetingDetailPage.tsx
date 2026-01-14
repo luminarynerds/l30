@@ -1,0 +1,363 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import api from "../../services/api";
+
+interface BoardMeeting {
+  id: number;
+  meeting_type: string;
+  title: string;
+  description?: string;
+  scheduled_date: string;
+  start_time?: string;
+  end_time?: string;
+  location?: string;
+  is_virtual: boolean;
+  virtual_meeting_url?: string;
+  is_cancelled: boolean;
+}
+
+interface MeetingBrief {
+  id: number;
+  meeting_id: number;
+  status: string;
+  brief_content?: string;
+  key_discussion_points?: string[];
+  recommended_questions?: string[];
+  background_context?: string;
+  model_used?: string;
+  generation_time_ms?: number;
+  error_message?: string;
+  created_at: string;
+}
+
+interface ChecklistItem {
+  item: string;
+  completed: boolean;
+  priority: string;
+}
+
+const meetingTypeLabels: Record<string, string> = {
+  regular: "Regular Meeting",
+  special: "Special Meeting",
+  emergency: "Emergency Meeting",
+  committee: "Committee Meeting",
+  workshop: "Workshop",
+  public_hearing: "Public Hearing",
+};
+
+export default function MeetingDetailPage() {
+  const { meetingId } = useParams();
+  const [meeting, setMeeting] = useState<BoardMeeting | null>(null);
+  const [brief, setBrief] = useState<MeetingBrief | null>(null);
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generatingBrief, setGeneratingBrief] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Check if user is authenticated
+        try {
+          await api.get("/api/v1/auth/me");
+          setIsAuthenticated(true);
+        } catch {
+          setIsAuthenticated(false);
+        }
+
+        // Fetch meeting details
+        const meetings = await api.get("/api/v1/board/meetings?limit=100");
+        const found = meetings.find((m: BoardMeeting) => m.id === parseInt(meetingId || "0"));
+        if (!found) {
+          setError("Meeting not found");
+          return;
+        }
+        setMeeting(found);
+
+        // If authenticated, fetch brief and checklist
+        if (isAuthenticated) {
+          try {
+            const briefData = await api.get("/api/v1/board/meetings/" + meetingId + "/brief");
+            setBrief(briefData);
+          } catch {
+            // No brief yet
+          }
+
+          try {
+            const checklistData = await api.get("/api/v1/board/meetings/" + meetingId + "/checklist");
+            setChecklist(checklistData);
+          } catch {
+            // Checklist not available
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load meeting details");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [meetingId, isAuthenticated]);
+
+  const generateBrief = async () => {
+    setGeneratingBrief(true);
+    try {
+      const result = await api.post("/api/v1/board/meetings/" + meetingId + "/brief", {});
+      setBrief(result);
+    } catch (err: any) {
+      if (err.response?.data?.detail) {
+        setError(err.response.data.detail);
+      } else {
+        setError("Failed to generate brief. Make sure Ollama is running.");
+      }
+    } finally {
+      setGeneratingBrief(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  const formatTime = (dateString?: string) => {
+    if (!dateString) return null;
+    return new Date(dateString).toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !meeting) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark mb-4">
+          <ChevronLeft className="h-4 w-4" /> Back to Meetings
+        </Link>
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+          <p className="text-red-700 dark:text-red-300">{error || "Meeting not found"}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark mb-4">
+        <ChevronLeft className="h-4 w-4" /> Back to Meetings
+      </Link>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Main meeting info */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h1>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark mt-2">
+                  {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
+                </span>
+              </div>
+              {meeting.is_cancelled && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700">Cancelled</span>
+              )}
+            </div>
+
+            <div className="space-y-3 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="flex items-center gap-3">
+                <Calendar className="h-5 w-5" />
+                <span>{formatDate(meeting.scheduled_date)}</span>
+              </div>
+              {meeting.start_time && (
+                <div className="flex items-center gap-3">
+                  <Clock className="h-5 w-5" />
+                  <span>
+                    {formatTime(meeting.start_time)}
+                    {meeting.end_time && " - " + formatTime(meeting.end_time)}
+                  </span>
+                </div>
+              )}
+              {meeting.location && (
+                <div className="flex items-center gap-3">
+                  <MapPin className="h-5 w-5" />
+                  <span>{meeting.location}</span>
+                </div>
+              )}
+              {meeting.is_virtual && meeting.virtual_meeting_url && (
+                <div className="flex items-center gap-3 text-blue-600">
+                  <Video className="h-5 w-5" />
+                  <a href={meeting.virtual_meeting_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    Join Virtual Meeting
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {meeting.description && (
+              <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+                <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Description</h2>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{meeting.description}</p>
+              </div>
+            )}
+          </div>
+
+          {/* AI Brief Section - Only for authenticated users */}
+          {isAuthenticated && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Sparkles className="h-5 w-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
+              </div>
+
+              {!brief ? (
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 text-lsc-border mx-auto mb-4" />
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                    No AI brief generated yet. Generate one to get AI-powered insights for this meeting.
+                  </p>
+                  <button
+                    onClick={generateBrief}
+                    disabled={generatingBrief}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {generatingBrief ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4" />
+                        Generate Brief
+                      </>
+                    )}
+                  </button>
+                  <p className="text-xs text-lsc-dark/50 mt-2">Requires Ollama to be running locally</p>
+                </div>
+              ) : brief.status === "generating" ? (
+                <div className="text-center py-8">
+                  <Loader2 className="h-12 w-12 text-lsc-orange animate-spin mx-auto mb-4" />
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Generating AI brief...</p>
+                </div>
+              ) : brief.status === "failed" ? (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4">
+                  <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+                    <AlertCircle className="h-5 w-5" />
+                    <span>Brief generation failed: {brief.error_message}</span>
+                  </div>
+                  <button
+                    onClick={generateBrief}
+                    disabled={generatingBrief}
+                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {brief.brief_content && (
+                    <div>
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Summary</h3>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">{brief.brief_content}</p>
+                    </div>
+                  )}
+
+                  {brief.key_discussion_points && brief.key_discussion_points.length > 0 && (
+                    <div>
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Key Discussion Points</h3>
+                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        {brief.key_discussion_points.map((point, i) => (
+                          <li key={i}>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {brief.recommended_questions && brief.recommended_questions.length > 0 && (
+                    <div>
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Questions to Consider</h3>
+                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        {brief.recommended_questions.map((q, i) => (
+                          <li key={i}>{q}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {brief.background_context && (
+                    <div>
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Background Context</h3>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">{brief.background_context}</p>
+                    </div>
+                  )}
+
+                  <div className="text-xs text-lsc-dark/50 pt-4 border-t border-lsc-border dark:border-earth-700">
+                    Generated with {brief.model_used} in {brief.generation_time_ms}ms
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Checklist - Only for authenticated users */}
+          {isAuthenticated && checklist.length > 0 && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Pre-Meeting Checklist</h2>
+              <ul className="space-y-3">
+                {checklist.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    {item.completed ? (
+                      <CheckCircle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-red-400" : "border-lsc-border")}></div>
+                    )}
+                    <span className={"text-sm " + (item.completed ? "text-lsc-dark/50 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/80")}>
+                      {item.item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Quick Links */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
+            <div className="space-y-2">
+              <Link to="/board/documents" className="block text-sm text-blue-600 hover:underline">
+                View Meeting Documents
+              </Link>
+              <Link to="/board/minutes" className="block text-sm text-blue-600 hover:underline">
+                Past Meeting Minutes
+              </Link>
+              <Link to="/board/members" className="block text-sm text-blue-600 hover:underline">
+                Board Members
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

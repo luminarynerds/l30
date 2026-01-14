@@ -1,0 +1,419 @@
+import React, { useState, useEffect } from 'react';
+import { Plus, Trash2, GripVertical, Eye, Save, Loader2, ClipboardList } from 'lucide-react';
+import type { SkillAssessmentQuestion } from './types';
+import { skillsApi } from './api';
+import { AccessibleModal } from './AccessibleModal';
+
+interface Props {
+  isOpen: boolean;
+  skillId: string | null;
+  skillName: string | null;
+  onClose: () => void;
+  onSuccess: () => void;
+  onShowToast?: (message: string, type: 'success' | 'error') => void;
+}
+
+export const SkillAssessment: React.FC<Props> = ({
+  isOpen,
+  skillId,
+  skillName,
+  onClose,
+  onSuccess,
+  onShowToast,
+}) => {
+  const [questions, setQuestions] = useState<SkillAssessmentQuestion[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(false);
+  const [newQuestion, setNewQuestion] = useState<SkillAssessmentQuestion>({
+    question: '',
+    correct_answer: '',
+    explanation: '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showPreview, setShowPreview] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (isOpen && skillId) {
+      loadQuestions();
+    }
+  }, [isOpen, skillId]);
+
+  const loadQuestions = async () => {
+    try {
+      setInitialLoading(true);
+      const data = await skillsApi.getQuestions(skillId!);
+      setQuestions(data);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load questions';
+      setErrors({ submit: errorMessage });
+      onShowToast?.(errorMessage, 'error');
+    } finally {
+      setInitialLoading(false);
+    }
+  };
+
+  const validateQuestion = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!newQuestion.question.trim()) {
+      newErrors.question = 'Question text is required';
+    }
+
+    if (!newQuestion.correct_answer.trim()) {
+      newErrors.correct_answer = 'Correct answer is required';
+    }
+
+    if (!newQuestion.explanation.trim()) {
+      newErrors.explanation = 'Explanation is required';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleAddQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateQuestion() || !skillId) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const savedQuestion = await skillsApi.addQuestion(skillId, {
+        question: newQuestion.question.trim(),
+        correct_answer: newQuestion.correct_answer.trim(),
+        explanation: newQuestion.explanation.trim(),
+      });
+
+      setQuestions((prev) => [...prev, savedQuestion]);
+      setNewQuestion({
+        question: '',
+        correct_answer: '',
+        explanation: '',
+      });
+      setErrors({});
+      onShowToast?.('Question added successfully', 'success');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to add question';
+      setErrors({ submit: errorMessage });
+      onShowToast?.(errorMessage, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteQuestion = async (index: number) => {
+    if (!skillId || !confirm('Delete this question? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const question = questions[index];
+      if (question && question.id) {
+        await skillsApi.deleteQuestion(skillId, question.id);
+      }
+      setQuestions((prev) => prev.filter((_, i) => i !== index));
+      onShowToast?.('Question deleted', 'success');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete question';
+      onShowToast?.(errorMessage, 'error');
+    }
+  };
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (targetIndex: number) => {
+    if (draggedIndex === null || draggedIndex === targetIndex || !skillId) {
+      return;
+    }
+
+    try {
+      const newQuestions = [...questions];
+      const removed = newQuestions.splice(draggedIndex, 1);
+      if (removed.length === 0 || !removed[0]) {
+        return;
+      }
+      newQuestions.splice(targetIndex, 0, removed[0]);
+
+      setQuestions(newQuestions);
+
+      const orderMap = newQuestions.reduce(
+        (acc, q, i) => {
+          if (q.id) {
+            acc[q.id] = i;
+          }
+          return acc;
+        },
+        {} as Record<string, number>,
+      );
+
+      await skillsApi.reorderQuestions(skillId, orderMap);
+      onShowToast?.('Questions reordered', 'success');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to reorder questions';
+      onShowToast?.(errorMessage, 'error');
+      loadQuestions();
+    } finally {
+      setDraggedIndex(null);
+    }
+  };
+
+  if (!isOpen || !skillId) return null;
+
+  return (
+    <AccessibleModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Assessment Builder"
+      size="2xl"
+    >
+      {/* Subtitle */}
+      <div className="mb-6 pb-4 border-b border-lsc-border dark:border-earth-700">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{skillName}</p>
+      </div>
+
+      {/* Error message */}
+      {errors.submit && (
+        <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+          {errors.submit}
+        </div>
+      )}
+
+      {/* Preview Toggle */}
+      <div className="mb-6 flex gap-2">
+        <button
+          onClick={() => setShowPreview(false)}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
+            !showPreview
+              ? 'bg-lsc-orange text-white dark:bg-lsc-orange'
+              : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
+          }`}
+        >
+          <Plus aria-hidden="true" className="w-5 h-5" />
+          Add Questions
+        </button>
+        <button
+          onClick={() => setShowPreview(true)}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
+            showPreview
+              ? 'bg-lsc-orange text-white dark:bg-lsc-orange'
+              : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
+          }`}
+        >
+          <Eye aria-hidden="true" className="w-5 h-5" />
+          Preview
+        </button>
+      </div>
+
+      {/* Add Question Form */}
+      {!showPreview && (
+        <form onSubmit={handleAddQuestion} className="mb-8 space-y-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/50 p-6">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Add New Question</h3>
+
+          {/* Question */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              Question *
+            </label>
+            <textarea
+              value={newQuestion.question}
+              onChange={(e) =>
+                setNewQuestion((prev) => ({ ...prev, question: e.target.value }))
+              }
+              placeholder="Enter the question..."
+              rows={3}
+              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            />
+            {errors.question && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.question}</p>
+            )}
+          </div>
+
+          {/* Correct Answer */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              Correct Answer *
+            </label>
+            <input
+              type="text"
+              value={newQuestion.correct_answer}
+              onChange={(e) =>
+                setNewQuestion((prev) => ({ ...prev, correct_answer: e.target.value }))
+              }
+              placeholder="Enter the correct answer..."
+              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            />
+            {errors.correct_answer && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.correct_answer}</p>
+            )}
+          </div>
+
+          {/* Explanation */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              Explanation *
+            </label>
+            <textarea
+              value={newQuestion.explanation}
+              onChange={(e) =>
+                setNewQuestion((prev) => ({ ...prev, explanation: e.target.value }))
+              }
+              placeholder="Explain why this is the correct answer..."
+              rows={3}
+              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            />
+            {errors.explanation && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.explanation}</p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-sage-700 dark:hover:bg-lsc-orange transition-colors"
+          >
+            {loading ? 'Adding...' : 'Add Question'}
+          </button>
+        </form>
+      )}
+
+      {/* Questions List */}
+      {initialLoading && !showPreview && (
+        <div className="flex items-center justify-center p-12">
+          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        </div>
+      )}
+
+      {!initialLoading && questions.length === 0 && !showPreview && (
+        <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
+          <ClipboardList aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 mb-4" />
+          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">No questions yet. Add your first question above.</p>
+        </div>
+      )}
+
+      {!showPreview && questions.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            Questions ({questions.length})
+          </h3>
+          {questions.map((question, index) => (
+            <div
+              key={index}
+              draggable
+              onDragStart={() => handleDragStart(index)}
+              onDragOver={handleDragOver}
+              onDrop={() => handleDrop(index)}
+              className={`rounded-xl border-2 p-4 ${
+                draggedIndex === index
+                  ? 'border-lsc-500 bg-lsc-cream dark:bg-lsc-dark/20'
+                  : 'border-lsc-border dark:border-earth-700'
+              } cursor-move bg-lsc-white dark:bg-earth-800 transition`}
+            >
+              <div className="flex gap-4">
+                <GripVertical aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-lsc-dark/70" />
+                <div className="flex-1">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{question.question}</p>
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <span className="font-medium">Answer:</span> {question.correct_answer}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDeleteQuestion(index)}
+                  className="rounded-2xl p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Preview Mode */}
+      {showPreview && (
+        <div className="space-y-6">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            Assessment Preview ({questions.length} questions)
+          </h3>
+
+          {questions.length === 0 && (
+            <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
+              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+                No questions added yet. Add questions to create the assessment.
+              </p>
+            </div>
+          )}
+
+          {questions.map((question, index) => (
+            <div key={index} className="space-y-2 rounded-xl border border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-6">
+              <div className="flex items-start justify-between">
+                <div className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70">
+                  Question {index + 1} of {questions.length}
+                </div>
+                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                  Short Answer
+                </span>
+              </div>
+
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{question.question}</p>
+
+              <div className="my-4 rounded-2xl border border-lsc-border bg-white p-4 dark:border-earth-700 dark:bg-earth-800">
+                <input
+                  type="text"
+                  placeholder="Staff response would go here..."
+                  className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:text-lsc-cream/80"
+                  disabled
+                />
+              </div>
+
+              <details className="mt-4">
+                <summary className="cursor-pointer font-medium text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange dark:hover:text-lsc-orange300">
+                  Show Answer & Explanation
+                </summary>
+                <div className="mt-3 space-y-3 rounded-2xl bg-lsc-white dark:bg-earth-800 p-4">
+                  <div>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Correct Answer:</p>
+                    <p className="text-lsc-dark dark:text-lsc-cream">{question.correct_answer}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Explanation:</p>
+                    <p className="text-lsc-dark dark:text-lsc-cream">{question.explanation}</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="mt-8 flex gap-3 pt-6 border-t border-lsc-border dark:border-earth-700">
+        <button
+          onClick={onClose}
+          className="flex-1 rounded-xl border border-lsc-border px-4 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown transition-colors"
+        >
+          Close
+        </button>
+        <button
+          onClick={() => {
+            onSuccess();
+            onClose();
+          }}
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+        >
+          <Save aria-hidden="true" className="w-5 h-5" />
+          Done
+        </button>
+      </div>
+    </AccessibleModal>
+  );
+};

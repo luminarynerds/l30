@@ -1,0 +1,659 @@
+/**
+ * QuizPlayer - Interactive quiz experience
+ * Displays questions one at a time with progress, supports multiple choice and true/false
+ * Shows feedback and final score with pass/fail status
+ */
+import { useState, useCallback, useEffect } from "react";
+import {
+  ChevronLeft, ChevronRight, CheckCircle, XCircle,
+  Trophy, RefreshCw, ArrowLeft, Clock, Award
+} from "lucide-react";
+import clsx from "clsx";
+
+interface QuizOption {
+  text: string;
+}
+
+interface QuizQuestion {
+  id: number;
+  question_text: string;
+  question_type: string;
+  options: QuizOption[];
+  sort_order: number;
+}
+
+interface QuizFeedback {
+  question_id: number;
+  correct: boolean;
+  correct_option_index: number | null;
+  explanation: string | null;
+  selected_option_index: number;
+}
+
+interface QuizResult {
+  attempt_id: number;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  passed: boolean;
+  feedback: QuizFeedback[];
+  xp_earned: number;
+}
+
+interface QuizAttempt {
+  id: number;
+  score: number;
+  passed: boolean;
+  started_at: string;
+  completed_at: string | null;
+  total_questions: number;
+  percentage: number;
+}
+
+interface QuizPlayerProps {
+  lessonId: number;
+  lessonTitle: string;
+  onBack: () => void;
+  onComplete?: () => void;
+}
+
+const API_BASE = "/api/v1/learning";
+
+async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.detail || `API Error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+type QuizPhase = "loading" | "ready" | "in_progress" | "review" | "complete";
+
+export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPlayerProps) {
+  const [phase, setPhase] = useState<QuizPhase>("loading");
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [_attemptId, _setAttemptId] = useState<number | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Map<number, number>>(new Map());
+  const [result, setResult] = useState<QuizResult | null>(null);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [previousAttempts, setPreviousAttempts] = useState<QuizAttempt[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Load previous attempts on mount
+  useEffect(() => {
+    loadPreviousAttempts();
+  }, [lessonId]);
+
+  const loadPreviousAttempts = async () => {
+    try {
+      const attempts = await fetchApi<QuizAttempt[]>(`/lessons/${lessonId}/quiz/attempts`);
+      setPreviousAttempts(attempts);
+      setPhase("ready");
+    } catch (err) {
+      console.error("Failed to load attempts:", err);
+      setPhase("ready");
+    }
+  };
+
+  const startQuiz = useCallback(async () => {
+    setError(null);
+    setPhase("loading");
+    try {
+      const data = await fetchApi<{
+        attempt_id: number;
+        questions: QuizQuestion[];
+        total_questions: number;
+        passing_score: number;
+      }>(`/lessons/${lessonId}/quiz/start`, { method: "POST" });
+
+      _setAttemptId(data.attempt_id);
+      setQuestions(data.questions);
+      setCurrentIndex(0);
+      setAnswers(new Map());
+      setResult(null);
+      setPhase("in_progress");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to start quiz");
+      setPhase("ready");
+    }
+  }, [lessonId]);
+
+  const selectAnswer = (questionId: number, optionIndex: number) => {
+    setAnswers((prev) => {
+      const next = new Map(prev);
+      next.set(questionId, optionIndex);
+      return next;
+    });
+  };
+
+  const submitQuiz = useCallback(async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError(null);
+
+    const answerPayload = Array.from(answers.entries()).map(([question_id, selected_option_index]) => ({
+      question_id,
+      selected_option_index,
+    }));
+
+    try {
+      const data = await fetchApi<QuizResult>(`/lessons/${lessonId}/quiz/submit`, {
+        method: "POST",
+        body: JSON.stringify({ answers: answerPayload }),
+      });
+
+      setResult(data);
+      setReviewIndex(0);
+      setPhase("complete");
+
+      if (data.passed && onComplete) {
+        onComplete();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to submit quiz");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [lessonId, answers, isSubmitting, onComplete]);
+
+  const currentQuestion = questions[currentIndex];
+  const isAnswered = currentQuestion && answers.has(currentQuestion.id);
+  const allAnswered = questions.length > 0 && answers.size === questions.length;
+  const progress = questions.length > 0 ? ((currentIndex + 1) / questions.length) * 100 : 0;
+
+  // Loading state
+  if (phase === "loading") {
+    return (
+      <div className="min-h-[400px] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-4 border-lsc-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">Loading quiz...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Ready to start state
+  if (phase === "ready") {
+    const bestAttempt = previousAttempts.find((a) => a.passed) || previousAttempts[0];
+
+    return (
+      <div className="max-w-2xl mx-auto">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+        >
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+          Back to lesson
+        </button>
+
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-8 shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4">
+              <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              Quiz: {lessonTitle}
+            </h2>
+            <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              Test your understanding of this lesson. Score 70% or higher to pass.
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            </div>
+          )}
+
+          {bestAttempt && (
+            <div className="mb-8 p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
+              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70 mb-3">
+                Previous Attempts ({previousAttempts.length})
+              </h3>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {bestAttempt.passed ? (
+                    <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  ) : (
+                    <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-dark/50">
+                      Best: {bestAttempt.percentage}%
+                    </p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">
+                      {bestAttempt.score}/{bestAttempt.total_questions} correct
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={clsx(
+                    "px-3 py-1 rounded-full text-xs font-medium",
+                    bestAttempt.passed
+                      ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-dark/50"
+                      : "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange"
+                  )}
+                >
+                  {bestAttempt.passed ? "Passed" : "Not passed"}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={startQuiz}
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
+          >
+            {previousAttempts.length > 0 ? (
+              <>
+                <RefreshCw aria-hidden="true" className="w-5 h-5" />
+                Try Again
+              </>
+            ) : (
+              <>
+                <Clock aria-hidden="true" className="w-5 h-5" />
+                Start Quiz
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // In progress state - question view
+  if (phase === "in_progress" && currentQuestion) {
+    const isTrueFalse = currentQuestion.question_type === "true_false" ||
+                        (currentQuestion.options.length === 2 &&
+                         currentQuestion.options.some(o => o.text.toLowerCase() === "true") &&
+                         currentQuestion.options.some(o => o.text.toLowerCase() === "false"));
+
+    return (
+      <div className="max-w-2xl mx-auto">
+        {/* Progress bar */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+              Question {currentIndex + 1} of {questions.length}
+            </span>
+            <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange">
+              {Math.round(progress)}% complete
+            </span>
+          </div>
+          <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+            <div
+              className="h-full bg-lsc-cream0 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Question card */}
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-8 shadow-sm border border-lsc-border dark:border-earth-700">
+          <h2 className="text-xl font-medium text-lsc-dark dark:text-lsc-cream mb-6">
+            {currentQuestion.question_text}
+          </h2>
+
+          {/* Options */}
+          <div className={clsx(
+            "space-y-3",
+            isTrueFalse && "grid grid-cols-2 gap-4 space-y-0"
+          )}>
+            {currentQuestion.options.map((option, idx) => {
+              const isSelected = answers.get(currentQuestion.id) === idx;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => selectAnswer(currentQuestion.id, idx)}
+                  className={clsx(
+                    "w-full p-4 rounded-xl text-left transition-all border-2",
+                    isSelected
+                      ? "border-lsc-500 bg-lsc-cream dark:bg-lsc-dark/20"
+                      : "border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown hover:border-lsc-border dark:hover:border-lsc-600",
+                    isTrueFalse && "text-center"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={clsx(
+                        "flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center",
+                        isSelected
+                          ? "border-lsc-500 bg-lsc-cream0"
+                          : "border-lsc-border dark:border-earth-500"
+                      )}
+                    >
+                      {isSelected && (
+                        <span className="w-2 h-2 bg-white rounded-full" />
+                      )}
+                    </span>
+                    <span
+                      className={clsx(
+                        "text-base",
+                        isSelected
+                          ? "text-lsc-orange dark:text-lsc-orange font-medium"
+                          : "text-lsc-dark dark:text-lsc-dark/50"
+                      )}
+                    >
+                      {option.text}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex items-center justify-between mt-6">
+          <button
+            onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+            disabled={currentIndex === 0}
+            className={clsx(
+              "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
+              currentIndex === 0
+                ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+                : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
+            )}
+          >
+            <ChevronLeft aria-hidden="true" className="w-5 h-5" />
+            Previous
+          </button>
+
+          {currentIndex < questions.length - 1 ? (
+            <button
+              onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+              disabled={!isAnswered}
+              className={clsx(
+                "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
+                isAnswered
+                  ? "bg-lsc-orange hover:bg-lsc-orange text-white"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+              )}
+            >
+              Next
+              <ChevronRight aria-hidden="true" className="w-5 h-5" />
+            </button>
+          ) : (
+            <button
+              onClick={submitQuiz}
+              disabled={!allAnswered || isSubmitting}
+              className={clsx(
+                "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
+                allAnswered && !isSubmitting
+                  ? "bg-lsc-orange hover:bg-lsc-orange text-white"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+              )}
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <CheckCircle aria-hidden="true" className="w-5 h-5" />
+                  Submit Quiz
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Question dots */}
+        <div className="flex justify-center gap-2 mt-6">
+          {questions.map((q, idx) => (
+            <button
+              key={q.id}
+              onClick={() => setCurrentIndex(idx)}
+              className={clsx(
+                "w-3 h-3 rounded-full transition-all",
+                idx === currentIndex
+                  ? "bg-lsc-cream0 scale-125"
+                  : answers.has(q.id)
+                  ? "bg-lsc-cream0"
+                  : "bg-lsc-border dark:bg-lsc-brown"
+              )}
+              aria-label={`Go to question ${idx + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Complete state - results
+  if (phase === "complete" && result) {
+    const currentFeedback = result.feedback[reviewIndex];
+    const currentQ = questions.find((q) => q.id === currentFeedback?.question_id);
+
+    return (
+      <div className="max-w-2xl mx-auto">
+        {/* Score card */}
+        <div
+          className={clsx(
+            "rounded-2xl p-8 text-center mb-8 border-2",
+            result.passed
+              ? "bg-lsc-cream dark:bg-lsc-brown/20 border-lsc-border dark:border-lsc-700"
+              : "bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-200 dark:border-lsc-700"
+          )}
+        >
+          <div
+            className={clsx(
+              "inline-flex items-center justify-center w-20 h-20 rounded-full mb-4",
+              result.passed
+                ? "bg-lsc-cream dark:bg-lsc-dark/50"
+                : "bg-lsc-cream dark:bg-lsc-dark/50"
+            )}
+          >
+            {result.passed ? (
+              <Trophy aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange" />
+            ) : (
+              <RefreshCw aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange" />
+            )}
+          </div>
+
+          <h2
+            className={clsx(
+              "text-3xl font-serif font-bold mb-2",
+              result.passed
+                ? "text-lsc-orange dark:text-lsc-dark/50"
+                : "text-lsc-orange dark:text-lsc-orange"
+            )}
+          >
+            {result.passed ? "Congratulations!" : "Keep Learning!"}
+          </h2>
+
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-dark/70 mb-4">
+            You scored{" "}
+            <span className="font-bold">{result.percentage}%</span> ({result.score}/
+            {result.total_questions} correct)
+          </p>
+
+          {result.passed && result.xp_earned > 0 && (
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full">
+              <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+              <span className="font-medium text-lsc-orange dark:text-lsc-orange">
+                +{result.xp_earned} XP earned!
+              </span>
+            </div>
+          )}
+
+          {!result.passed && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-2">
+              You need 70% to pass. Review the answers below and try again.
+            </p>
+          )}
+        </div>
+
+        {/* Review section */}
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-8 shadow-sm border border-lsc-border dark:border-earth-700">
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-6">
+            Review Answers
+          </h3>
+
+          {currentQ && currentFeedback && (
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                {currentFeedback.correct ? (
+                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                ) : (
+                  <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
+                )}
+                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70">
+                  Question {reviewIndex + 1} of {result.feedback.length}
+                </span>
+              </div>
+
+              <p className="text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+                {currentQ.question_text}
+              </p>
+
+              <div className="space-y-2">
+                {currentQ.options.map((opt, idx) => {
+                  const isSelected = currentFeedback.selected_option_index === idx;
+                  const isCorrect = currentFeedback.correct_option_index === idx;
+
+                  return (
+                    <div
+                      key={idx}
+                      className={clsx(
+                        "p-3 rounded-2xl border-2",
+                        isCorrect
+                          ? "border-lsc-cream0 bg-lsc-cream dark:bg-lsc-brown/20"
+                          : isSelected && !isCorrect
+                          ? "border-red-400 bg-red-50 dark:bg-red-900/20"
+                          : "border-lsc-border dark:border-earth-700"
+                      )}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={clsx(
+                            "text-sm",
+                            isCorrect
+                              ? "text-lsc-orange dark:text-lsc-dark/50 font-medium"
+                              : isSelected && !isCorrect
+                              ? "text-red-700 dark:text-red-300"
+                              : "text-lsc-dark/70 dark:text-lsc-dark/70"
+                          )}
+                        >
+                          {opt.text}
+                        </span>
+                        {isCorrect && (
+                          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange">
+                            Correct
+                          </span>
+                        )}
+                        {isSelected && !isCorrect && (
+                          <span className="text-xs font-medium text-red-600 dark:text-red-400">
+                            Your answer
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {currentFeedback.explanation && (
+                <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+                  <p className="text-sm text-lsc-dark dark:text-lsc-dark/50">
+                    <span className="font-medium">Explanation:</span>{" "}
+                    {currentFeedback.explanation}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Review navigation */}
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => setReviewIndex((i) => Math.max(0, i - 1))}
+              disabled={reviewIndex === 0}
+              className={clsx(
+                "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
+                reviewIndex === 0
+                  ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange"
+              )}
+            >
+              <ChevronLeft aria-hidden="true" className="w-5 h-5" />
+              Previous
+            </button>
+
+            <div className="flex gap-1">
+              {result.feedback.map((f, idx) => (
+                <button
+                  key={f.question_id}
+                  onClick={() => setReviewIndex(idx)}
+                  className={clsx(
+                    "w-8 h-8 rounded-2xl text-sm font-medium transition-all",
+                    idx === reviewIndex
+                      ? "bg-lsc-cream0 text-white"
+                      : f.correct
+                      ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-dark/50"
+                      : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                  )}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => setReviewIndex((i) => Math.min(result.feedback.length - 1, i + 1))}
+              disabled={reviewIndex === result.feedback.length - 1}
+              className={clsx(
+                "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
+                reviewIndex === result.feedback.length - 1
+                  ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange"
+              )}
+            >
+              Next
+              <ChevronRight aria-hidden="true" className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-center gap-4 mt-8">
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 px-6 py-2.5 border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-dark/50 rounded-2xl hover:border-lsc-orange hover:text-lsc-orange transition-colors"
+          >
+            <ArrowLeft aria-hidden="true" className="w-5 h-5" />
+            Back to Lesson
+          </button>
+          {!result.passed && (
+            <button
+              onClick={startQuiz}
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-2xl transition-colors"
+            >
+              <RefreshCw aria-hidden="true" className="w-5 h-5" />
+              Try Again
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export default QuizPlayer;

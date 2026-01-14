@@ -1,0 +1,308 @@
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
+from enum import Enum
+from ..core.database import Base
+
+
+class AccessLevel(str, Enum):
+    PATRON = "patron"
+    STAFF = "staff"
+    ADMIN = "admin"
+
+
+class LessonType(str, Enum):
+    ARTICLE = "article"
+    VIDEO = "video"
+    QUIZ = "quiz"
+    SANDBOX = "sandbox"
+    LAB = "lab"
+
+
+class ProgressStatus(str, Enum):
+    NOT_STARTED = "not_started"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+
+
+class FocusMode(str, Enum):
+    BALANCED = "balanced"
+    QUICK_SCAN = "quick_scan"
+    DEEP_DIVE = "deep_dive"
+
+
+class Difficulty(str, Enum):
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+
+
+class ResourceType(str, Enum):
+    PDF = "pdf"
+    CHECKLIST = "checklist"
+    SCRIPT = "script"
+    VIDEO = "video"
+    AUDIO = "audio"
+    LINK = "link"
+
+
+class Course(Base):
+    __tablename__ = "courses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False)
+    description = Column(Text)
+    thumbnail_url = Column(String(500))
+    access_level = Column(String(20), default="patron", nullable=False)
+    is_published = Column(Boolean, default=False)
+    estimated_minutes = Column(Integer)
+    difficulty = Column(String(20), default="beginner")  # beginner, intermediate, advanced
+    sensory_warning = Column(Text)
+    xp_reward = Column(Integer, default=100)  # XP earned for completing course
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    modules = relationship("Module", back_populates="course", cascade="all, delete-orphan", order_by="Module.sort_order")
+    enrollments = relationship("Enrollment", back_populates="course", cascade="all, delete-orphan")
+    certificates = relationship("Certificate", back_populates="course", cascade="all, delete-orphan")
+
+
+class Module(Base):
+    __tablename__ = "modules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text)
+    sort_order = Column(Integer, default=0)
+
+    # Relationships
+    course = relationship("Course", back_populates="modules")
+    lessons = relationship("Lesson", back_populates="module", cascade="all, delete-orphan", order_by="Lesson.sort_order")
+
+
+class Lesson(Base):
+    __tablename__ = "lessons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    module_id = Column(Integer, ForeignKey("modules.id", ondelete="CASCADE"), nullable=False)
+    title = Column(String(200), nullable=False)
+    lesson_type = Column(String(20), nullable=False)
+    content = Column(JSONB, nullable=False)
+    estimated_minutes = Column(Integer)
+    sensory_notes = Column(Text)
+    xp_reward = Column(Integer, default=10)  # XP earned for completing lesson
+    sort_order = Column(Integer, default=0)
+
+    # New accessibility and media fields
+    summary = Column(Text)
+    visual_aid_url = Column(String(500))
+    audio_narration_url = Column(String(500))
+    preferred_break_interval = Column(Integer)  # minutes between suggested breaks
+
+    # Relationships
+    module = relationship("Module", back_populates="lessons")
+    variants = relationship("LessonVariant", back_populates="lesson", cascade="all, delete-orphan")
+    quiz_questions = relationship("QuizQuestion", back_populates="lesson", cascade="all, delete-orphan", order_by="QuizQuestion.sort_order")
+    progress_records = relationship("LessonProgress", back_populates="lesson", cascade="all, delete-orphan")
+    resources = relationship("LessonResource", back_populates="lesson", cascade="all, delete-orphan", order_by="LessonResource.sort_order")
+
+
+class LessonResource(Base):
+    __tablename__ = "lesson_resources"
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text)
+    resource_type = Column(String(20), nullable=False)  # pdf, checklist, script, video, audio, link
+    url = Column(String(500), nullable=False)
+    sort_order = Column(Integer, default=0)
+
+    # Relationships
+    lesson = relationship("Lesson", back_populates="resources")
+
+
+class LessonVariant(Base):
+    __tablename__ = "lesson_variants"
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
+    variant_type = Column(String(20), nullable=False)  # audio, visual, text_only, summary, interactive
+    content = Column(JSONB, nullable=False)
+
+    # Relationships
+    lesson = relationship("Lesson", back_populates="variants")
+
+
+class QuizQuestion(Base):
+    __tablename__ = "quiz_questions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
+    question_text = Column(Text, nullable=False)
+    question_type = Column(String(20), default="multiple_choice")
+    options = Column(JSONB)  # [{"text": "...", "is_correct": true/false}]
+    explanation = Column(Text)
+    sort_order = Column(Integer, default=0)
+
+    # Relationships
+    lesson = relationship("Lesson", back_populates="quiz_questions")
+
+
+class Enrollment(Base):
+    __tablename__ = "enrollments"
+    __table_args__ = (UniqueConstraint("user_id", "course_id", name="uq_enrollment"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    completed_at = Column(DateTime(timezone=True))
+
+    # Relationships
+    course = relationship("Course", back_populates="enrollments")
+
+
+class LessonProgress(Base):
+    __tablename__ = "lesson_progress"
+    __table_args__ = (UniqueConstraint("user_id", "lesson_id", name="uq_lesson_progress"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
+    status = Column(String(20), default="not_started")
+    quiz_score = Column(Integer)
+    variants_viewed = Column(JSONB, default=[])  # track which variants user explored
+    started_at = Column(DateTime(timezone=True))
+    completed_at = Column(DateTime(timezone=True))
+
+    # Relationships
+    lesson = relationship("Lesson", back_populates="progress_records")
+
+
+class UserPreferences(Base):
+    __tablename__ = "user_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+
+    # Display preferences
+    theme = Column(String(20), default="system")  # light, dark, system
+    font_size = Column(String(10), default="medium")  # small, medium, large
+
+    # Neurodivergent-first accessibility
+    dyslexia_font = Column(Boolean, default=False)
+    reduced_motion = Column(Boolean, default=False)
+    high_contrast = Column(Boolean, default=False)
+    focus_mode = Column(String(20), default="balanced")  # balanced, quick_scan, deep_dive
+    hide_streaks = Column(Boolean, default=False)
+    hide_gamification = Column(Boolean, default=False)  # anxiety-free mode - hide XP, badges, leaderboards
+    preferred_content_variant = Column(String(20), default="default")
+
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+    __table_args__ = (UniqueConstraint("user_id", "course_id", name="uq_certificate"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
+    certificate_number = Column(String(50), nullable=False, unique=True)
+    issued_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    course = relationship("Course", back_populates="certificates")
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
+    score = Column(Integer, default=0)  # Number of correct answers
+    passed = Column(Boolean, default=False)
+    answers = Column(JSONB, default=[])  # [{question_id, selected_option_index, is_correct}]
+    started_at = Column(DateTime(timezone=True), server_default=func.now())
+    completed_at = Column(DateTime(timezone=True))
+
+    # Relationships
+    lesson = relationship("Lesson", backref="quiz_attempts")
+
+
+# ============ SKILLS MODELS ============
+
+class SkillCategory(str, Enum):
+    LIBRARY_SERVICES = "library_services"
+    TECHNOLOGY = "technology"
+    CUSTOMER_SERVICE = "customer_service"
+    COLLECTIONS = "collections"
+    PROGRAMMING = "programming"
+    ADMINISTRATION = "administration"
+
+
+class Skill(Base):
+    __tablename__ = "skills"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False, unique=True)
+    description = Column(Text)
+    category = Column(String(50), nullable=False, index=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user_skills = relationship("UserSkill", back_populates="skill", cascade="all, delete-orphan")
+    role_requirements = relationship("RoleRequiredSkill", back_populates="skill", cascade="all, delete-orphan")
+    questions = relationship("SkillAssessmentQuestion", back_populates="skill", cascade="all, delete-orphan")
+
+
+class UserSkill(Base):
+    __tablename__ = "user_skills"
+    __table_args__ = (UniqueConstraint("user_id", "skill_id", name="uq_user_skill"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill_id = Column(Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False)
+    current_level = Column(Integer, default=1)  # 1-5 proficiency
+    assessed_at = Column(DateTime(timezone=True))
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    # Relationships
+    skill = relationship("Skill", back_populates="user_skills")
+
+
+class RoleRequiredSkill(Base):
+    __tablename__ = "role_required_skills"
+    __table_args__ = (UniqueConstraint("role", "skill_id", name="uq_role_skill"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    role = Column(String(50), nullable=False, index=True)  # STAFF, ADMIN
+    skill_id = Column(Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False)
+    required_level = Column(Integer, default=3)  # 1-5 proficiency required
+    is_mandatory = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    skill = relationship("Skill", back_populates="role_requirements")
+
+
+class SkillAssessmentQuestion(Base):
+    __tablename__ = "skill_assessment_questions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    skill_id = Column(Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False)
+    question_text = Column(Text, nullable=False)
+    question_type = Column(String(20), default="multiple_choice")
+    options = Column(JSONB)  # [{"text": "...", "is_correct": true/false}]
+    difficulty_level = Column(Integer, default=1)  # 1-5 maps to skill levels
+    explanation = Column(Text)
+    sort_order = Column(Integer, default=0)
+
+    # Relationships
+    skill = relationship("Skill", back_populates="questions")

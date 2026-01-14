@@ -1,0 +1,456 @@
+from typing import Optional
+from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+import uuid
+
+from ...core.database import get_db
+from ...core.config import get_settings
+from ...core.security import (
+    verify_password, hash_password, create_access_token, decode_token,
+    create_refresh_token, create_reset_token, create_verification_token,
+    get_refresh_token_expiry, get_reset_token_expiry, validate_password, PasswordValidationError
+)
+from ...core.email import send_password_reset_email, send_verification_email
+from ...core.rate_limit import limiter
+from ...models.user import User, UserRole, RefreshToken
+from ...schemas.user import (
+    UserCreate, UserUpdate, UserResponse, Token, RefreshTokenRequest, RefreshTokenResponse,
+    ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest,
+    VerifyEmailRequest, ResendVerificationRequest, SessionInfo, SessionList, MessageResponse
+)
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+settings = get_settings()
+
+
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db)
+) -> User:
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    user_id = decode_token(token)
+    if user_id is None:
+        raise credentials_exception
+
+    result = await db.execute(select(User).where(User.id == int(user_id)))
+    user = result.scalar_one_or_none()
+
+    if user is None or not user.is_active:
+        raise credentials_exception
+
+    return user
+
+
+async def get_optional_user(
+    token: Optional[str] = Depends(OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)),
+    db: AsyncSession = Depends(get_db)
+) -> Optional[User]:
+    """Get current user if authenticated, otherwise return None (for optional auth endpoints)"""
+    if token is None:
+        return None
+
+    try:
+        user_id = decode_token(token)
+        if user_id is None:
+            return None
+
+        result = await db.execute(select(User).where(User.id == int(user_id)))
+        user = result.scalar_one_or_none()
+
+        if user is None or not user.is_active:
+            return None
+
+        return user
+    except Exception:
+        return None
+
+
+def generate_library_card() -> str:
+    """Generate a unique library card number."""
+    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
+
+
+@router.post("/register", response_model=UserResponse)
+@limiter.limit("10/minute")
+async def register(request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)):
+    """Register a new patron account."""
+    # Check if email exists
+    result = await db.execute(select(User).where(User.email == user_in.email))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Validate password
+    try:
+        validate_password(user_in.password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    
+    # Generate verification token
+    verification_token = create_verification_token()
+    
+    # Create user
+    user = User(
+        email=user_in.email,
+        password_hash=hash_password(user_in.password),
+        first_name=user_in.first_name,
+        last_name=user_in.last_name,
+        phone=user_in.phone,
+        address=user_in.address,
+        role=UserRole.PATRON,
+        library_card=generate_library_card(),
+        email_verified=False,
+        verification_token=verification_token,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    
+    # Send verification email (non-blocking)
+    await send_verification_email(user.email, verification_token, user.first_name)
+    
+    return user
+
+
+@router.post("/login", response_model=Token)
+@limiter.limit("5/minute")
+async def login(
+    request: Request,
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: AsyncSession = Depends(get_db)
+):
+    """Login and get JWT tokens."""
+    result = await db.execute(select(User).where(User.email == form_data.username))
+    user = result.scalar_one_or_none()
+    
+    # Check if account is locked
+    if user and user.is_locked():
+        raise HTTPException(
+            status_code=status.HTTP_423_LOCKED,
+            detail="Account is temporarily locked. Please try again later."
+        )
+    
+    # Verify credentials
+    if not user or not verify_password(form_data.password, user.password_hash):
+        # Increment failed login attempts
+        if user:
+            user.failed_login_attempts += 1
+            if user.failed_login_attempts >= settings.max_login_attempts:
+                user.locked_until = datetime.now(timezone.utc) + timedelta(
+                    minutes=settings.lockout_duration_minutes
+                )
+            await db.commit()
+        
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Account is inactive")
+    
+    # Reset failed login attempts on successful login
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    
+    # Create tokens
+    access_token = create_access_token(subject=user.id)
+    refresh_token_str = create_refresh_token()
+    
+    # Store refresh token in database
+    refresh_token = RefreshToken(
+        user_id=user.id,
+        token=refresh_token_str,
+        device_info=request.headers.get("User-Agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        expires_at=get_refresh_token_expiry(),
+    )
+    db.add(refresh_token)
+    await db.commit()
+    
+    return Token(access_token=access_token, refresh_token=refresh_token_str)
+
+
+@router.post("/logout", response_model=MessageResponse)
+async def logout(
+    refresh_request: RefreshTokenRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Logout and revoke refresh token."""
+    result = await db.execute(
+        select(RefreshToken).where(
+            RefreshToken.token == refresh_request.refresh_token,
+            RefreshToken.user_id == current_user.id
+        )
+    )
+    token = result.scalar_one_or_none()
+    
+    if token:
+        token.revoked_at = datetime.now(timezone.utc)
+        await db.commit()
+    
+    return MessageResponse(message="Successfully logged out")
+
+
+@router.post("/refresh", response_model=RefreshTokenResponse)
+async def refresh_token(
+    refresh_request: RefreshTokenRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Exchange refresh token for new access token."""
+    result = await db.execute(
+        select(RefreshToken).where(RefreshToken.token == refresh_request.refresh_token)
+    )
+    token = result.scalar_one_or_none()
+    
+    if not token or not token.is_valid():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token"
+        )
+    
+    # Get user
+    result = await db.execute(select(User).where(User.id == token.user_id))
+    user = result.scalar_one_or_none()
+    
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found or inactive"
+        )
+    
+    # Create new access token
+    access_token = create_access_token(subject=user.id)
+    
+    return RefreshTokenResponse(access_token=access_token)
+
+
+@router.post("/forgot-password", response_model=MessageResponse)
+@limiter.limit("3/minute")
+async def forgot_password(
+    request: Request,
+    forgot_request: ForgotPasswordRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Request a password reset email."""
+    result = await db.execute(select(User).where(User.email == forgot_request.email))
+    user = result.scalar_one_or_none()
+    
+    # Always return success to prevent email enumeration
+    if user:
+        reset_token = create_reset_token()
+        user.reset_token = reset_token
+        user.reset_token_expires = get_reset_token_expiry()
+        await db.commit()
+        
+        await send_password_reset_email(user.email, reset_token, user.first_name)
+    
+    return MessageResponse(message="If an account exists with that email, a reset link has been sent.")
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+async def reset_password(
+    reset_request: ResetPasswordRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Reset password using token from email."""
+    result = await db.execute(select(User).where(User.reset_token == reset_request.token))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid reset token")
+    
+    if user.reset_token_expires and datetime.now(timezone.utc) > user.reset_token_expires:
+        raise HTTPException(status_code=400, detail="Reset token has expired")
+    
+    # Validate new password
+    try:
+        validate_password(reset_request.new_password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    
+    # Update password and clear reset token
+    user.password_hash = hash_password(reset_request.new_password)
+    user.reset_token = None
+    user.reset_token_expires = None
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    await db.commit()
+    
+    return MessageResponse(message="Password has been reset successfully")
+
+
+@router.post("/verify-email", response_model=MessageResponse)
+async def verify_email(
+    verify_request: VerifyEmailRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Verify email address using token."""
+    result = await db.execute(select(User).where(User.verification_token == verify_request.token))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid verification token")
+    
+    user.email_verified = True
+    user.verification_token = None
+    await db.commit()
+    
+    return MessageResponse(message="Email verified successfully")
+
+
+@router.post("/resend-verification", response_model=MessageResponse)
+@limiter.limit("5/minute")
+async def resend_verification(
+    request: Request,
+    resend_request: ResendVerificationRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Resend email verification link."""
+    result = await db.execute(select(User).where(User.email == resend_request.email))
+    user = result.scalar_one_or_none()
+    
+    if user and not user.email_verified:
+        verification_token = create_verification_token()
+        user.verification_token = verification_token
+        await db.commit()
+        await send_verification_email(user.email, verification_token, user.first_name)
+    
+    return MessageResponse(message="If an unverified account exists, a verification email has been sent.")
+
+
+@router.get("/sessions", response_model=SessionList)
+async def list_sessions(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """List all active sessions for current user."""
+    result = await db.execute(
+        select(RefreshToken).where(
+            RefreshToken.user_id == current_user.id,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.expires_at > datetime.now(timezone.utc)
+        ).order_by(RefreshToken.created_at.desc())
+    )
+    tokens = result.scalars().all()
+    
+    # Try to identify current session
+    current_ip = request.client.host if request.client else None
+    current_ua = request.headers.get("User-Agent", "")
+    
+    sessions = []
+    for t in tokens:
+        is_current = (t.ip_address == current_ip and t.device_info and current_ua.startswith(t.device_info[:50]))
+        sessions.append(SessionInfo(
+            id=t.id,
+            device_info=t.device_info,
+            ip_address=t.ip_address,
+            created_at=t.created_at,
+            is_current=is_current
+        ))
+    
+    return SessionList(sessions=sessions)
+
+
+@router.delete("/sessions/{session_id}", response_model=MessageResponse)
+async def revoke_session(
+    session_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Revoke a specific session."""
+    result = await db.execute(
+        select(RefreshToken).where(
+            RefreshToken.id == session_id,
+            RefreshToken.user_id == current_user.id
+        )
+    )
+    token = result.scalar_one_or_none()
+    
+    if not token:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    token.revoked_at = datetime.now(timezone.utc)
+    await db.commit()
+    
+    return MessageResponse(message="Session revoked successfully")
+
+
+@router.post("/change-password", response_model=MessageResponse)
+async def change_password(
+    change_request: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Change password for authenticated user."""
+    if not verify_password(change_request.current_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    
+    # Validate new password
+    try:
+        validate_password(change_request.new_password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    
+    current_user.password_hash = hash_password(change_request.new_password)
+    await db.commit()
+    
+    return MessageResponse(message="Password changed successfully")
+
+
+@router.get("/me", response_model=UserResponse)
+async def get_me(current_user: User = Depends(get_current_user)):
+    """Get current user profile."""
+    return current_user
+
+
+@router.put("/me", response_model=UserResponse)
+async def update_me(
+    user_update: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Update current user profile."""
+    update_data = user_update.model_dump(exclude_unset=True)
+    
+    for field, value in update_data.items():
+        setattr(current_user, field, value)
+    
+    await db.commit()
+    await db.refresh(current_user)
+    return current_user
+
+
+# Optional authentication - returns None if not authenticated
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)
+
+async def get_current_user_optional(
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    db: AsyncSession = Depends(get_db)
+) -> Optional[User]:
+    """Get current user if authenticated, otherwise return None."""
+    if token is None:
+        return None
+    
+    user_id = decode_token(token)
+    if user_id is None:
+        return None
+    
+    result = await db.execute(select(User).where(User.id == int(user_id)))
+    user = result.scalar_one_or_none()
+    
+    if user is None or not user.is_active:
+        return None
+    
+    return user

@@ -1,0 +1,130 @@
+"""
+Pydantic schemas for inventory module.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
+from pydantic import BaseModel, Field
+
+from ..models.inventory import ItemCondition, DamageType, AcquisitionSource
+
+
+# ============ ItemCopy Schemas ============
+
+class ItemCopyBase(BaseModel):
+    barcode: str = Field(..., max_length=50)
+    copy_number: int = 1
+    condition: ItemCondition = ItemCondition.GOOD
+    acquisition_date: date | None = None
+    acquisition_source: AcquisitionSource = AcquisitionSource.PURCHASE
+    location: str | None = Field(None, max_length=100)
+    replacement_cost: Decimal | None = None
+    notes: str | None = None
+
+
+class ItemCopyCreate(ItemCopyBase):
+    catalog_item_id: int
+    purchase_order_item_id: int | None = None
+
+
+class ItemCopyUpdate(BaseModel):
+    barcode: str | None = Field(None, max_length=50)
+    copy_number: int | None = None
+    condition: ItemCondition | None = None
+    location: str | None = Field(None, max_length=100)
+    replacement_cost: Decimal | None = None
+    notes: str | None = None
+
+
+class ItemCopyResponse(ItemCopyBase):
+    id: int
+    catalog_item_id: int
+    purchase_order_item_id: int | None
+    catalog_title: str | None = None
+    catalog_author: str | None = None
+    is_available: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ ConditionChange Schemas ============
+
+class ConditionChangeCreate(BaseModel):
+    new_condition: ItemCondition
+    damage_type: DamageType | None = None
+    damage_description: str | None = None
+    photo_url: str | None = None
+    repair_cost: Decimal | None = None
+    repair_notes: str | None = None
+
+
+class ConditionChangeResponse(BaseModel):
+    id: int
+    item_copy_id: int
+    previous_condition: ItemCondition
+    new_condition: ItemCondition
+    damage_type: DamageType | None
+    damage_description: str | None
+    photo_url: str | None
+    repair_cost: Decimal | None
+    repair_notes: str | None
+    repaired_at: datetime | None
+    reported_by_id: int
+    reported_by_name: str | None = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Inventory Audit Schemas ============
+
+class AuditCreate(BaseModel):
+    name: str = Field(..., max_length=255)
+    description: str | None = None
+    location_filter: str | None = Field(None, max_length=100)
+
+
+class AuditResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    location_filter: str | None
+    started_at: datetime
+    completed_at: datetime | None
+    items_expected: int
+    items_found: int
+    items_missing: int
+    items_misplaced: int
+    created_by_id: int
+    created_by_name: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AuditScanCreate(BaseModel):
+    barcode: str
+    found_at_location: str | None = None
+
+
+class AuditScanResponse(BaseModel):
+    id: int
+    audit_id: int
+    item_copy_id: int
+    barcode: str | None = None
+    catalog_title: str | None = None
+    found_at_location: str | None
+    is_misplaced: bool
+    scanned_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Withdraw Schema ============
+
+class WithdrawRequest(BaseModel):
+    reason: str = Field(..., min_length=1)

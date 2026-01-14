@@ -1,0 +1,335 @@
+"""Announcements API - Library-wide notifications for patrons"""
+from datetime import datetime
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import select, and_, or_
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.database import get_db
+from ...models.announcements import Announcement, AnnouncementPriority
+from ...models.user import User
+from .auth import get_current_user, get_optional_user
+
+router = APIRouter(prefix="/announcements", tags=["announcements"])
+
+
+# ============================================================================
+# Schemas
+# ============================================================================
+
+class AnnouncementResponse(BaseModel):
+    """Public view of an announcement"""
+    id: int
+    title: str
+    content: str
+    priority: AnnouncementPriority
+    active: bool
+    starts_at: Optional[datetime] = None
+    ends_at: Optional[datetime] = None
+    show_on_homepage: bool
+    show_banner: bool
+    dismissible: bool
+    target_audience: Optional[str] = None
+    created_at: datetime
+    created_by_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class AnnouncementCreate(BaseModel):
+    """Create a new announcement"""
+    title: str = Field(..., min_length=1, max_length=200)
+    content: str = Field(..., min_length=1)
+    priority: AnnouncementPriority = AnnouncementPriority.NORMAL
+    active: bool = True
+    starts_at: Optional[datetime] = None
+    ends_at: Optional[datetime] = None
+    show_on_homepage: bool = True
+    show_banner: bool = False
+    dismissible: bool = True
+    target_audience: Optional[str] = Field(default=None, max_length=50)
+
+
+class AnnouncementUpdate(BaseModel):
+    """Update an announcement"""
+    title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    content: Optional[str] = Field(default=None, min_length=1)
+    priority: Optional[AnnouncementPriority] = None
+    active: Optional[bool] = None
+    starts_at: Optional[datetime] = None
+    ends_at: Optional[datetime] = None
+    show_on_homepage: Optional[bool] = None
+    show_banner: Optional[bool] = None
+    dismissible: Optional[bool] = None
+    target_audience: Optional[str] = Field(default=None, max_length=50)
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def require_admin(user: User) -> User:
+    """Require admin or super admin role"""
+    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+    return user
+
+
+def is_announcement_active(announcement: Announcement, now: datetime) -> bool:
+    """Check if announcement should be displayed now"""
+    if not announcement.active:
+        return False
+
+    # Check start date
+    if announcement.starts_at and now < announcement.starts_at:
+        return False
+
+    # Check end date
+    if announcement.ends_at and now > announcement.ends_at:
+        return False
+
+    return True
+
+
+# ============================================================================
+# Public Endpoints
+# ============================================================================
+
+@router.get("", response_model=List[AnnouncementResponse])
+async def list_announcements(
+    active_only: bool = Query(default=True, description="Only return currently active announcements"),
+    priority: Optional[AnnouncementPriority] = Query(default=None, description="Filter by priority"),
+    target_audience: Optional[str] = Query(default=None, description="Filter by target audience"),
+    homepage_only: bool = Query(default=False, description="Only return homepage announcements"),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user)
+) -> List[AnnouncementResponse]:
+    """
+    List announcements.
+
+    - **active_only**: Only show currently active announcements (default: true)
+    - **priority**: Filter by priority (normal, important, urgent)
+    - **target_audience**: Filter by target audience (all, staff, patrons, students)
+    - **homepage_only**: Only show announcements marked for homepage
+    """
+    query = select(Announcement)
+
+    # Filter by active status and dates
+    if active_only:
+        now = datetime.utcnow()
+        query = query.where(Announcement.active == True)
+
+        # Filter by start/end dates
+        query = query.where(
+            or_(
+                Announcement.starts_at == None,
+                Announcement.starts_at <= now
+            )
+        ).where(
+            or_(
+                Announcement.ends_at == None,
+                Announcement.ends_at > now
+            )
+        )
+
+    # Filter by priority
+    if priority:
+        query = query.where(Announcement.priority == priority)
+
+    # Filter by target audience
+    if target_audience:
+        query = query.where(
+            or_(
+                Announcement.target_audience == None,
+                Announcement.target_audience == target_audience,
+                Announcement.target_audience == "all"
+            )
+        )
+
+    # Filter by homepage
+    if homepage_only:
+        query = query.where(Announcement.show_on_homepage == True)
+
+    # Order by priority (urgent first), then created date
+    priority_order = {
+        AnnouncementPriority.URGENT: 0,
+        AnnouncementPriority.IMPORTANT: 1,
+        AnnouncementPriority.NORMAL: 2
+    }
+
+    query = query.order_by(Announcement.created_at.desc())
+
+    result = await db.execute(query)
+    announcements = result.scalars().all()
+
+    # Sort by priority
+    announcements = sorted(announcements, key=lambda a: (priority_order.get(a.priority, 3), -a.id))
+
+    return announcements
+
+
+@router.get("/{announcement_id}", response_model=AnnouncementResponse)
+async def get_announcement(
+    announcement_id: int,
+    db: AsyncSession = Depends(get_db)
+) -> AnnouncementResponse:
+    """Get a single announcement by ID"""
+    result = await db.execute(
+        select(Announcement).where(Announcement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Announcement not found"
+        )
+
+    return announcement
+
+
+# ============================================================================
+# Admin Endpoints
+# ============================================================================
+
+@router.post("/admin/announcements", response_model=AnnouncementResponse, status_code=status.HTTP_201_CREATED)
+async def create_announcement(
+    announcement_data: AnnouncementCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> AnnouncementResponse:
+    """
+    Create a new announcement (admin only).
+
+    Announcements can be scheduled with start/end dates and targeted to specific audiences.
+    """
+    require_admin(current_user)
+
+    # Create announcement
+    announcement = Announcement(
+        **announcement_data.model_dump(),
+        created_by_id=current_user.id,
+        created_by_name=f"{current_user.first_name} {current_user.last_name}"
+    )
+
+    db.add(announcement)
+    await db.commit()
+    await db.refresh(announcement)
+
+    return announcement
+
+
+@router.put("/admin/announcements/{announcement_id}", response_model=AnnouncementResponse)
+async def update_announcement(
+    announcement_id: int,
+    update_data: AnnouncementUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> AnnouncementResponse:
+    """Update an announcement (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(Announcement).where(Announcement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Announcement not found"
+        )
+
+    # Update fields
+    update_dict = update_data.model_dump(exclude_unset=True)
+    for field, value in update_dict.items():
+        setattr(announcement, field, value)
+
+    await db.commit()
+    await db.refresh(announcement)
+
+    return announcement
+
+
+@router.delete("/admin/announcements/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_announcement(
+    announcement_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> None:
+    """Delete an announcement (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(Announcement).where(Announcement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Announcement not found"
+        )
+
+    await db.delete(announcement)
+    await db.commit()
+
+
+@router.patch("/admin/announcements/{announcement_id}/toggle", response_model=AnnouncementResponse)
+async def toggle_announcement(
+    announcement_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> AnnouncementResponse:
+    """Toggle announcement active status (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(Announcement).where(Announcement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Announcement not found"
+        )
+
+    announcement.active = not announcement.active
+
+    await db.commit()
+    await db.refresh(announcement)
+
+    return announcement
+
+
+@router.get("/admin/announcements/stats/summary")
+async def get_announcement_stats(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> dict:
+    """Get announcement statistics (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(select(Announcement))
+    announcements = result.scalars().all()
+
+    now = datetime.utcnow()
+    active_count = sum(1 for a in announcements if is_announcement_active(a, now))
+    scheduled_count = sum(1 for a in announcements if a.starts_at and a.starts_at > now)
+
+    by_priority = {}
+    for priority in AnnouncementPriority:
+        by_priority[priority.value] = sum(1 for a in announcements if a.priority == priority)
+
+    return {
+        "total_announcements": len(announcements),
+        "active_now": active_count,
+        "scheduled_future": scheduled_count,
+        "by_priority": by_priority
+    }
