@@ -3,16 +3,25 @@
 Comprehensive LSC Library Data Seeder - 2026 Edition
 Seeds high-impact data for immediate visual impact
 """
-import sys
+import sys, os
 from pathlib import Path
 from datetime import datetime, timedelta, timezone, date
+import asyncio
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker
 
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-from app.core.database import SessionLocal
-from app.models.catalog import CatalogItem, ItemType, ItemStatus
-from app.models.models import Event
+from app.models.event import Event
+from app.models.announcements import Announcement
+from app.models.ai_tools import AITool
+from app.models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@database:5432/lsc_library")
+engine = create_async_engine(DATABASE_URL)
+async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 # 2026 Diverse Catalog - Showcasing variety
 CATALOG_ITEMS = [
@@ -191,23 +200,6 @@ ANNOUNCEMENTS = [
      "end_date": datetime.now(timezone.utc) + timedelta(days=14)},
 ]
 
-LEARNING_LABS = [
-    {"title": "Introduction to AI Tools", "difficulty": "beginner", "estimated_duration": 45,
-     "description": "Learn about ChatGPT, Claude, and other AI assistants. Understand capabilities, limitations, and ethical use.",
-     "objectives": "Understand AI basics, Use AI tools safely, Identify misinformation risks", "is_published": True,
-     "category": "technology"},
-
-    {"title": "Digital Privacy Basics", "difficulty": "beginner", "estimated_duration": 30,
-     "description": "Protect yourself online: passwords, two-factor auth, recognizing scams.",
-     "objectives": "Create strong passwords, Enable 2FA, Spot phishing attempts", "is_published": True,
-     "category": "technology"},
-
-    {"title": "Reader's Advisory Fundamentals", "difficulty": "intermediate", "estimated_duration": 60,
-     "description": "For staff: matching patrons with their perfect book through effective reference interviews.",
-     "objectives": "Conduct reference interviews, Use read-alike databases, Understand appeal factors", "is_published": True,
-     "category": "professional"},
-]
-
 AI_TOOLS = [
     {"tool_id": "ernie", "name": "Ask Ernie", "description": "Chat with Ernie, the library cat",
      "system_prompt": "You are Ernie, the orange library cat at Little Schitt Creek Regional Library. You're helpful but aloof. Use cat mannerisms. Know basic library info but suggest asking staff for complex questions.",
@@ -234,123 +226,174 @@ STAFF_BIOS = [
      "fun_fact": "Her snickerdoodle recipe won the county fair three years running", "favorite_book": "The Guernsey Literary and Potato Peel Pie Society"},
 ]
 
-def seed_all():
+async def seed_all():
     print("=" * 70)
     print("🌱 LSC Library Comprehensive Seeder - 2026 Edition")
     print("=" * 70)
 
-    db = SessionLocal()
     try:
         # Catalog Items
         print("\n📚 Seeding Catalog Items...")
-        added = 0
-        for idx, item in enumerate(CATALOG_ITEMS, 1):
-            existing = db.query(CatalogItem).filter(CatalogItem.title == item['title']).first()
-            if existing:
-                continue
+        async with async_session() as session:
+            added = 0
+            for idx, item in enumerate(CATALOG_ITEMS, 1):
+                r = await session.execute(text("SELECT id FROM catalog_items WHERE title = :t"), {"t": item["title"]})
+                if r.fetchone():
+                    continue
 
-            catalog_item = CatalogItem(
-                title=item['title'],
-                author=item.get('author'),
-                item_type=ItemType[item['item_type']],
-                status=ItemStatus.available,
-                isbn=item.get('isbn'),
-                publisher=item.get('publisher'),
-                publication_year=item.get('publication_year'),
-                description=item.get('description'),
-                subjects=item.get('subjects'),
-                page_count=item.get('page_count'),
-                dewey_decimal=item.get('dewey_decimal'),
-                location="Main Branch",
-                barcode=f"LSC{1000 + idx:06d}"
-            )
-            db.add(catalog_item)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} catalog items")
+                await session.execute(text(
+                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode) "
+                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b)"
+                ), {
+                    "t": item["title"],
+                    "a": item.get("author"),
+                    "it": item["item_type"],
+                    "i": item.get("isbn"),
+                    "pb": item.get("publisher"),
+                    "y": item.get("publication_year"),
+                    "d": item.get("description"),
+                    "s": item.get("subjects"),
+                    "p": item.get("page_count"),
+                    "dw": item.get("dewey_decimal"),
+                    "b": f"LSC{1000 + idx:06d}"
+                })
+                added += 1
+            await session.commit()
+            print(f"  ✅ Added {added} catalog items")
 
         # Events
         print("\n📅 Seeding Events...")
-        added = 0
-        for event_data in EVENTS:
-            existing = db.query(Event).filter(Event.title == event_data['title']).first()
-            if existing:
-                continue
-            event = Event(**event_data)
-            db.add(event)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} events")
+        async with async_session() as session:
+            added = 0
+            for event_data in EVENTS:
+                r = await session.execute(text("SELECT id FROM events WHERE title = :t"), {"t": event_data["title"]})
+                if r.fetchone():
+                    continue
+
+                await session.execute(text(
+                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published) "
+                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true)"
+                ), {
+                    "t": event_data["title"],
+                    "d": event_data["description"],
+                    "st": event_data["start_time"],
+                    "et": event_data["end_time"],
+                    "l": event_data["location"],
+                    "a": event_data["audience"],
+                    "c": event_data["event_type"],
+                    "m": event_data["max_participants"],
+                    "r": event_data["requires_registration"]
+                })
+                added += 1
+            await session.commit()
+            print(f"  ✅ Added {added} events")
 
         # Announcements
         print("\n📢 Seeding Announcements...")
-        added = 0
-        for ann_data in ANNOUNCEMENTS:
-            existing = db.query(Announcement).filter(Announcement.title == ann_data['title']).first()
-            if existing:
-                continue
-            announcement = Announcement(**ann_data)
-            db.add(announcement)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} announcements")
+        async with async_session() as session:
+            added = 0
+            for ann_data in ANNOUNCEMENTS:
+                r = await session.execute(text("SELECT id FROM announcements WHERE title = :t"), {"t": ann_data["title"]})
+                if r.fetchone():
+                    continue
 
-        # Learning Labs
-        print("\n🔬 Seeding Learning Labs...")
-        added = 0
-        for lab_data in LEARNING_LABS:
-            existing = db.query(LearningLab).filter(LearningLab.title == lab_data['title']).first()
-            if existing:
-                continue
-            lab = LearningLab(**lab_data)
-            db.add(lab)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} learning labs")
+                await session.execute(text(
+                    "INSERT INTO announcements (title, content, priority, is_published, start_date, end_date) "
+                    "VALUES (:t, :c, :p, true, :sd, :ed)"
+                ), {
+                    "t": ann_data["title"],
+                    "c": ann_data["content"],
+                    "p": ann_data["priority"],
+                    "sd": ann_data["start_date"],
+                    "ed": ann_data["end_date"]
+                })
+                added += 1
+            await session.commit()
+            print(f"  ✅ Added {added} announcements")
 
         # AI Tools
         print("\n🤖 Seeding AI Tools...")
-        added = 0
-        for tool_data in AI_TOOLS:
-            existing = db.query(AITool).filter(AITool.tool_id == tool_data['tool_id']).first()
-            if existing:
-                continue
-            tool = AITool(**tool_data)
-            db.add(tool)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} AI tools")
+        async with async_session() as session:
+            added = 0
+            for tool_data in AI_TOOLS:
+                r = await session.execute(text("SELECT id FROM ai_tools WHERE tool_id = :tid"), {"tid": tool_data["tool_id"]})
+                if r.fetchone():
+                    continue
+
+                await session.execute(text(
+                    "INSERT INTO ai_tools (tool_id, name, description, system_prompt, temperature, max_tokens, enabled, in_library_only, icon, category, sort_order) "
+                    "VALUES (:tid, :n, :d, :sp, :t, :mt, true, :ilo, :i, :c, :so)"
+                ), {
+                    "tid": tool_data["tool_id"],
+                    "n": tool_data["name"],
+                    "d": tool_data["description"],
+                    "sp": tool_data["system_prompt"],
+                    "t": tool_data["temperature"],
+                    "mt": tool_data["max_tokens"],
+                    "ilo": tool_data["in_library_only"],
+                    "i": tool_data["icon"],
+                    "c": tool_data["category"],
+                    "so": tool_data["sort_order"]
+                })
+                added += 1
+            await session.commit()
+            print(f"  ✅ Added {added} AI tools")
 
         # Staff Bios
         print("\n👥 Seeding Staff Bios...")
-        added = 0
-        for bio_data in STAFF_BIOS:
-            existing = db.query(StaffBio).filter(StaffBio.staff_name == bio_data['staff_name']).first()
-            if existing:
-                continue
-            bio = StaffBio(**bio_data)
-            db.add(bio)
-            added += 1
-        db.commit()
-        print(f"  ✅ Added {added} staff bios")
+        async with async_session() as session:
+            added = 0
+            for bio_data in STAFF_BIOS:
+                r = await session.execute(text("SELECT id FROM staff_bios WHERE staff_name = :sn"), {"sn": bio_data["staff_name"]})
+                if r.fetchone():
+                    continue
+
+                await session.execute(text(
+                    "INSERT INTO staff_bios (staff_name, role, bio, fun_fact, favorite_book, years_of_service, is_visible, sort_order) "
+                    "VALUES (:sn, :r, :b, :ff, :fb, :ys, true, :so)"
+                ), {
+                    "sn": bio_data["staff_name"],
+                    "r": bio_data["role"],
+                    "b": bio_data["bio"],
+                    "ff": bio_data["fun_fact"],
+                    "fb": bio_data["favorite_book"],
+                    "ys": bio_data["years_of_service"],
+                    "so": bio_data["sort_order"]
+                })
+                added += 1
+            await session.commit()
+            print(f"  ✅ Added {added} staff bios")
 
         # Ernie & Cookie
         print("\n🐱🍪 Seeding Community Features...")
-        ernie = db.query(ErnieSighting).first()
-        if not ernie:
-            sighting = ErnieSighting(location="Circulation desk", activity="Judging late returns",
-                                    spotted_at=datetime.now(timezone.utc), reported_by="Thel")
-            db.add(sighting)
+        async with async_session() as session:
+            r = await session.execute(text("SELECT id FROM ernie_sightings LIMIT 1"))
+            if not r.fetchone():
+                await session.execute(text(
+                    "INSERT INTO ernie_sightings (location, activity, spotted_at, reported_by) "
+                    "VALUES (:l, :a, :sa, :rb)"
+                ), {
+                    "l": "Circulation desk",
+                    "a": "Judging late returns",
+                    "sa": datetime.now(timezone.utc),
+                    "rb": "Thel"
+                })
 
-        cookie = db.query(CookieOfTheWeek).first()
-        if not cookie:
-            cookie_entry = CookieOfTheWeek(flavor="Double Chocolate Chip",
-                                          description="Donna Fay's newest recipe - extra gooey!",
-                                          week_of=date.today(), next_friday=date.today() + timedelta(days=4),
-                                          set_by="Donna Fay", is_classic_recipe=False)
-            db.add(cookie_entry)
-        db.commit()
-        print("  ✅ Added Ernie sighting & cookie of the week")
+            r = await session.execute(text("SELECT id FROM cookie_of_week LIMIT 1"))
+            if not r.fetchone():
+                await session.execute(text(
+                    "INSERT INTO cookie_of_week (flavor, description, week_of, next_friday, set_by, is_classic_recipe) "
+                    "VALUES (:f, :d, :wo, :nf, :sb, false)"
+                ), {
+                    "f": "Double Chocolate Chip",
+                    "d": "Donna Fay's newest recipe - extra gooey!",
+                    "wo": date.today(),
+                    "nf": date.today() + timedelta(days=4),
+                    "sb": "Donna Fay"
+                })
+
+            await session.commit()
+            print("  ✅ Added Ernie sighting & cookie of the week")
 
         print("\n" + "=" * 70)
         print("✅ Seeding Complete!")
@@ -360,7 +403,6 @@ Summary:
   📚 {len(CATALOG_ITEMS)} catalog items (books, audiobooks, DVDs, games)
   📅 {len(EVENTS)} upcoming events
   📢 {len(ANNOUNCEMENTS)} announcements
-  🔬 {len(LEARNING_LABS)} learning labs
   🤖 {len(AI_TOOLS)} AI tools
   👥 {len(STAFF_BIOS)} staff bios
   🐱 Ernie sighting & cookie of the week
@@ -372,10 +414,7 @@ Your library is now populated! 🎉
         print(f"\n❌ Error: {e}")
         import traceback
         traceback.print_exc()
-        db.rollback()
         raise
-    finally:
-        db.close()
 
 if __name__ == "__main__":
-    seed_all()
+    asyncio.run(seed_all())
