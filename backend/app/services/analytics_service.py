@@ -115,7 +115,7 @@ class CirculationAnalytics:
         try:
             result = await self.db.execute(
                 select(func.count(Checkout.id)).where(
-                    Checkout.status == CheckoutStatus.ACTIVE
+                    Checkout.status == CheckoutStatus.active
                 )
             )
             active_checkouts = result.scalar() or 0
@@ -153,7 +153,7 @@ class CirculationAnalytics:
             result = await self.db.execute(
                 select(func.count(Checkout.id)).where(
                     and_(
-                        Checkout.status == CheckoutStatus.ACTIVE,
+                        Checkout.status == CheckoutStatus.active,
                         Checkout.due_date < datetime.utcnow()
                     )
                 )
@@ -172,7 +172,7 @@ class CirculationAnalytics:
                         Checkout.checked_out_at < start_date,
                         Checkout.due_date < previous_end,
                         or_(
-                            Checkout.status == CheckoutStatus.ACTIVE,
+                            Checkout.status == CheckoutStatus.active,
                             and_(
                                 Checkout.returned_at.isnot(None),
                                 Checkout.returned_at > Checkout.due_date
@@ -762,7 +762,7 @@ class FineAnalytics:
         try:
             result = await self.db.execute(
                 select(func.sum(Fine.amount)).where(
-                    Fine.status == FineStatus.OUTSTANDING
+                    Fine.status == FineStatus.unpaid
                 )
             )
             outstanding = result.scalar() or 0
@@ -777,7 +777,7 @@ class FineAnalytics:
                 select(func.sum(Fine.amount)).where(
                     and_(
                         Fine.created_at < start_date,
-                        Fine.status == FineStatus.OUTSTANDING
+                        Fine.status == FineStatus.unpaid
                     )
                 )
             )
@@ -791,7 +791,7 @@ class FineAnalytics:
         try:
             result = await self.db.execute(
                 select(func.count(func.distinct(Fine.user_id))).where(
-                    Fine.status == FineStatus.OUTSTANDING
+                    Fine.status == FineStatus.unpaid
                 )
             )
             patrons_with_fines = result.scalar() or 0
@@ -804,7 +804,7 @@ class FineAnalytics:
             result = await self.db.execute(
                 select(func.sum(Fine.amount)).where(
                     and_(
-                        Fine.status == FineStatus.PAID,
+                        Fine.status == FineStatus.paid,
                         func.date(Fine.paid_at) >= month_start
                     )
                 )
@@ -820,7 +820,7 @@ class FineAnalytics:
             result = await self.db.execute(
                 select(func.sum(Fine.amount)).where(
                     and_(
-                        Fine.status == FineStatus.WAIVED,
+                        Fine.status == FineStatus.waived,
                         func.date(Fine.waived_at) >= month_start
                     )
                 )
@@ -845,7 +845,7 @@ class FineAnalytics:
                 select(func.sum(Fine.amount)).where(
                     and_(
                         Fine.created_at >= start_date,
-                        Fine.status == FineStatus.PAID
+                        Fine.status == FineStatus.paid
                     )
                 )
             )
