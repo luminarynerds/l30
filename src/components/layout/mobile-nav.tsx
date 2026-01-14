@@ -109,7 +109,7 @@ export function MobileNav({ user }: MobileNavProps) {
           ))}
         </nav>
 
-        {(user?.role === "admin" || true) && (
+        {user?.role === "admin" && (
           <div className="p-4 border-t">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 mb-2">
               Admin

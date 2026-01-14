@@ -63,11 +63,13 @@ const defaultGoals: LearningGoals = {
 export function Sidebar({ user, currentCourse, learningGoals, hideStreak = false }: SidebarProps) {
   const pathname = usePathname();
   const [tiredModeOpen, setTiredModeOpen] = useState(false);
+  const [showProgressSection, setShowProgressSection] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const goals = learningGoals ?? defaultGoals;
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const dailyPercent = goals.dailyGoal > 0 ? Math.round((goals.dailyProgress / goals.dailyGoal) * 100) : 0;
-  const showProgressSection = !hideStreak;
 
   return (
     <aside className="sidebar w-64 border-r bg-card flex flex-col h-screen sticky top-0 overflow-y-auto">
@@ -84,9 +86,31 @@ export function Sidebar({ user, currentCourse, learningGoals, hideStreak = false
         </div>
       </div>
 
-      {/* Progress Section - Hidden when hideStreak is enabled */}
-      {showProgressSection && (
+      {/* Progress Section - Toggle via button */}
+      {!hideStreak && (
         <div className="p-4 border-b space-y-3">
+          <button
+            onClick={() => setShowProgressSection(!showProgressSection)}
+            className="flex items-center gap-2 w-full px-0 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={showProgressSection ? 'Hide progress section' : 'Show progress section'}
+            aria-expanded={showProgressSection}
+          >
+            <Flame
+              className={cn(
+                "h-4 w-4",
+                goals.streakDays > 0 ? "text-orange-500" : "text-muted-foreground/30"
+              )}
+            />
+            <span className="uppercase tracking-wider">Goal & Streak</span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 ml-auto transition-transform",
+                showProgressSection && "rotate-180"
+              )}
+            />
+          </button>
+          {showProgressSection && (
+            <div className="space-y-3 mt-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Flame
@@ -170,6 +194,8 @@ export function Sidebar({ user, currentCourse, learningGoals, hideStreak = false
               </div>
             )}
           </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -286,31 +312,49 @@ export function Sidebar({ user, currentCourse, learningGoals, hideStreak = false
           Projects
         </Link>
 
-        <Link
-          href="/workshop"
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-            isActive("/workshop")
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          )}
+        <button
+          onClick={() => setToolsOpen(!toolsOpen)}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors w-full text-muted-foreground hover:text-foreground hover:bg-muted"
+          aria-expanded={toolsOpen}
         >
           <Sparkles className="h-5 w-5" />
-          Workshop Mode
-        </Link>
+          Tools
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 ml-auto transition-transform",
+              toolsOpen && "rotate-180"
+            )}
+          />
+        </button>
+        {toolsOpen && (
+          <div className="space-y-1 pl-2">
+            <Link
+              href="/workshop"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                isActive("/workshop")
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              <Sparkles className="h-4 w-4" />
+              Workshop Mode
+            </Link>
 
-        <Link
-          href="/learning-labs"
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-            isActive("/learning-labs")
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          )}
-        >
-          <Sparkles className="h-5 w-5" />
-          Learning Labs
-        </Link>
+            <Link
+              href="/learning-labs"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                isActive("/learning-labs")
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              <Sparkles className="h-4 w-4" />
+              Learning Labs
+            </Link>
+          </div>
+        )}
 
         <Link
           href="/settings"
@@ -328,60 +372,75 @@ export function Sidebar({ user, currentCourse, learningGoals, hideStreak = false
 
       <div className="flex-1" />
 
-      {/* Admin Links - Auth disabled for dev, showing to all */}
+      {/* Admin Links - Collapsible */}
       {(user?.role === "admin" || true) && (
         <div className="p-4 border-t space-y-1">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 mb-2">
-            Admin
-          </p>
-          <Link
-            href="/admin/courses"
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-              isActive("/admin/courses")
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
+          <button
+            onClick={() => setAdminOpen(!adminOpen)}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors w-full text-muted-foreground hover:text-foreground hover:bg-muted"
+            aria-expanded={adminOpen}
           >
             <Wrench className="h-4 w-4" />
-            Manage Courses
-          </Link>
-          <Link
-            href="/admin/learning-paths"
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-              isActive("/admin/learning-paths")
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
-          >
-            <Route className="h-4 w-4" />
-            Learning Paths
-          </Link>
-          <Link
-            href="/admin/users"
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-              isActive("/admin/users")
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
-          >
-            <Users className="h-4 w-4" />
-            Manage Users
-          </Link>
-          <Link
-            href="/admin/reports"
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-              isActive("/admin/reports")
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            )}
-          >
-            <BarChart3 className="h-4 w-4" />
-            Reports
-          </Link>
+            <span className="text-xs font-semibold uppercase tracking-wider">Admin</span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 ml-auto transition-transform",
+                adminOpen && "rotate-180"
+              )}
+            />
+          </button>
+          {adminOpen && (
+            <div className="space-y-1 pl-2">
+              <Link
+                href="/admin/courses"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  isActive("/admin/courses")
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <Wrench className="h-4 w-4" />
+                Manage Courses
+              </Link>
+              <Link
+                href="/admin/learning-paths"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  isActive("/admin/learning-paths")
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <Route className="h-4 w-4" />
+                Learning Paths
+              </Link>
+              <Link
+                href="/admin/users"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  isActive("/admin/users")
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <Users className="h-4 w-4" />
+                Manage Users
+              </Link>
+              <Link
+                href="/admin/reports"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  isActive("/admin/reports")
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <BarChart3 className="h-4 w-4" />
+                Reports
+              </Link>
+            </div>
+          )}
         </div>
       )}
 
