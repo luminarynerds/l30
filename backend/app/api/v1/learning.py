@@ -107,7 +107,7 @@ async def get_course(
     result = await db.execute(
         select(Course)
         .options(
-            selectinload(Course.modules).selectinload(Module.lessons)
+            selectinload(Course.modules).selectinload(Module.lessons).selectinload(Lesson.variants)
         )
         .where(Course.id == course_id)
     )
@@ -125,13 +125,6 @@ async def get_course(
     # For anonymous or patron users viewing a course, require patron access level
     if not current_user and course.access_level != "patron":
         raise HTTPException(status_code=403, detail="You don't have access to this course")
-
-    # Clear variants since the table doesn't exist yet
-    if course.modules:
-        for module in course.modules:
-            if module.lessons:
-                for lesson in module.lessons:
-                    lesson.variants = []
 
     return course
 

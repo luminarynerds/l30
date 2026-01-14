@@ -89,7 +89,7 @@ export default function LoginPage(): React.ReactElement {
             {loginMethod === 'email' && (
               <div className="space-y-5">
                 <div>
-                  <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Email Address
                   </label>
                   <input
@@ -106,7 +106,7 @@ export default function LoginPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Password
                   </label>
                   <div className="relative">
@@ -137,7 +137,7 @@ export default function LoginPage(): React.ReactElement {
             {loginMethod === 'card' && (
               <div className="space-y-5">
                 <div>
-                  <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Library Card Number
                   </label>
                   <input
@@ -156,7 +156,7 @@ export default function LoginPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     PIN
                   </label>
                   <div className="relative">
