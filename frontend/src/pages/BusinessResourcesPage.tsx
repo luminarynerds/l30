@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   Building2,
   ExternalLink,
@@ -29,7 +30,10 @@ import {
   Calculator,
   Lightbulb,
   Users2,
+  Loader2,
 } from 'lucide-react'
+import { getEvents, type Event } from '@/services/api'
+import RegistrationModal from '@/components/RegistrationModal'
 
 type TabId = 'databases' | 'career' | 'smallbiz' | 'financial' | 'facilities'
 
@@ -379,48 +383,7 @@ const localPartners = [
   },
 ]
 
-const upcomingWorkshops = [
-  {
-    title: 'Starting Your Small Business',
-    date: 'January 15, 2026',
-    time: '6:00 PM - 8:00 PM',
-    location: 'Library Meeting Room A',
-    presenter: 'SBDC',
-    description: 'Learn the basics of starting a business including legal structure, licensing, and funding options.',
-  },
-  {
-    title: 'Social Media Marketing 101',
-    date: 'January 22, 2026',
-    time: '2:00 PM - 4:00 PM',
-    location: 'Library Computer Lab',
-    presenter: 'Chamber of Commerce',
-    description: 'Hands-on workshop covering Facebook, Instagram, and LinkedIn for business.',
-  },
-  {
-    title: 'QuickBooks Basics',
-    date: 'January 29, 2026',
-    time: '6:00 PM - 8:00 PM',
-    location: 'Library Meeting Room B',
-    presenter: 'SCORE Mentor',
-    description: 'Introduction to QuickBooks for small business bookkeeping and invoicing.',
-  },
-  {
-    title: 'Resume Writing Workshop',
-    date: 'February 5, 2026',
-    time: '10:00 AM - 12:00 PM',
-    location: 'Library Meeting Room A',
-    presenter: 'Workforce Development Board',
-    description: 'Create a standout resume and learn tips for applicant tracking systems.',
-  },
-  {
-    title: 'Tax Prep for Self-Employed',
-    date: 'February 12, 2026',
-    time: '6:00 PM - 8:00 PM',
-    location: 'Library Meeting Room A',
-    presenter: 'VITA Program',
-    description: 'Tax preparation basics for freelancers and small business owners.',
-  },
-]
+// Workshops are now fetched dynamically from the events API
 
 function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
   switch (access) {
@@ -448,6 +411,13 @@ function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
 export default function BusinessResourcesPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('databases')
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+
+  // Fetch business workshops from the events API
+  const { data: eventsData, isLoading: eventsLoading } = useQuery({
+    queryKey: ['events', 'business'],
+    queryFn: () => getEvents({ category: 'Business', upcoming: true, per_page: 10 }),
+  })
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'databases', label: 'Research Databases', icon: <Database aria-hidden="true" className="w-4 h-4" /> },
@@ -800,44 +770,107 @@ export default function BusinessResourcesPage(): React.ReactElement {
             Upcoming Business Workshops
           </h3>
           <div className="space-y-4">
-            {upcomingWorkshops.map((workshop) => (
-              <div
-                key={workshop.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange uppercase tracking-wide">
-                        {workshop.presenter}
-                      </span>
-                    </div>
-                    <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{workshop.title}</h4>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{workshop.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
-                      <span className="flex items-center gap-1">
-                        <Calendar aria-hidden="true" className="w-4 h-4" />
-                        {workshop.date}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock aria-hidden="true" className="w-4 h-4" />
-                        {workshop.time}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MapPin aria-hidden="true" className="w-4 h-4" />
-                        {workshop.location}
-                      </span>
-                    </div>
-                  </div>
-                  <button className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors whitespace-nowrap">
-                    Register
-                  </button>
-                </div>
+            {eventsLoading ? (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto text-lsc-orange mb-2" />
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
-            ))}
+            ) : eventsData?.items && eventsData.items.length > 0 ? (
+              eventsData.items.map((event) => (
+                <div
+                  key={event.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                >
+                  <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        {event.audience && (
+                          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange uppercase tracking-wide">
+                            {event.audience}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{event.title}</h4>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{event.description}</p>
+                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        <span className="flex items-center gap-1">
+                          <Calendar aria-hidden="true" className="w-4 h-4" />
+                          {new Date(event.start_time).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock aria-hidden="true" className="w-4 h-4" />
+                          {new Date(event.start_time).toLocaleTimeString('en-US', {
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })}
+                          {event.end_time && (
+                            <>
+                              {' - '}
+                              {new Date(event.end_time).toLocaleTimeString('en-US', {
+                                hour: 'numeric',
+                                minute: '2-digit',
+                              })}
+                            </>
+                          )}
+                        </span>
+                        {event.location && (
+                          <span className="flex items-center gap-1">
+                            <MapPin aria-hidden="true" className="w-4 h-4" />
+                            {event.location}
+                          </span>
+                        )}
+                        {event.spots_remaining !== null && (
+                          <span className="flex items-center gap-1">
+                            <Users aria-hidden="true" className="w-4 h-4" />
+                            {event.spots_remaining > 0
+                              ? `${event.spots_remaining} spots left`
+                              : 'Waitlist available'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {event.registration_required ? (
+                      <button
+                        onClick={() => setSelectedEvent(event)}
+                        className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors whitespace-nowrap"
+                      >
+                        {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
+                      </button>
+                    ) : (
+                      <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-2xl text-sm font-medium whitespace-nowrap">
+                        No Registration Required
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-3" />
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                  No upcoming business workshops scheduled.
+                </p>
+                <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">
+                  Check back soon or contact us at (613) 555-1234 for more information.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Registration Modal */}
+      {selectedEvent && (
+        <RegistrationModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+        />
+      )}
     </div>
   )
 }
