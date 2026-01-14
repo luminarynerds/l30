@@ -8,21 +8,27 @@ interface EventFiltersProps {
 
 const CATEGORIES = [
   { value: '', label: 'All Categories' },
+  { value: 'Business', label: 'Business' },
+  { value: 'Makerspace', label: 'Makerspace' },
   { value: 'Workshop', label: 'Workshop' },
   { value: 'Storytime', label: 'Storytime' },
   { value: 'Book Club', label: 'Book Club' },
   { value: 'Tech Class', label: 'Tech Class' },
-  { value: 'Community Event', label: 'Community Event' },
-  { value: 'Author Visit', label: 'Author Visit' },
+  { value: 'Community', label: 'Community' },
+  { value: 'Reading', label: 'Reading' },
+  { value: 'Other', label: 'Other' },
 ]
 
 const AUDIENCES = [
-  { value: '', label: 'All Ages' },
+  { value: '', label: 'All Audiences' },
   { value: 'Children', label: 'Children' },
   { value: 'Teens', label: 'Teens' },
   { value: 'Adults', label: 'Adults' },
   { value: 'Seniors', label: 'Seniors' },
   { value: 'Families', label: 'Families' },
+  { value: 'Beginner', label: 'Beginner' },
+  { value: 'All Levels', label: 'All Levels' },
+  { value: 'All Ages', label: 'All Ages' },
 ]
 
 export default function EventFilters({ filters, onChange }: EventFiltersProps): React.ReactElement {
