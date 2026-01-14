@@ -14,13 +14,17 @@ async def search_catalog(
     q: str | None = Query(None, description="Search query"),
     item_type: ItemType | None = Query(None),
     status: ItemStatus | None = Query(None),
+    year_min: int | None = Query(None, description="Minimum publication year"),
+    year_max: int | None = Query(None, description="Maximum publication year"),
+    location: str | None = Query(None, description="Filter by location"),
+    is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
 ):
     query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
-    
+
     # Search filter
     if q:
         search = f"%{q}%"
@@ -32,28 +36,48 @@ async def search_catalog(
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
-    
+
     # Type filter
     if item_type:
         query = query.where(CatalogItem.item_type == item_type)
         count_query = count_query.where(CatalogItem.item_type == item_type)
-    
+
     # Status filter
     if status:
         query = query.where(CatalogItem.status == status)
         count_query = count_query.where(CatalogItem.status == status)
-    
+
+    # Publication year range filter
+    if year_min is not None:
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+    if year_max is not None:
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    # Location filter
+    if location:
+        query = query.where(CatalogItem.location.ilike(f"%{location}%"))
+        count_query = count_query.where(CatalogItem.location.ilike(f"%{location}%"))
+
+    # New arrivals filter (last 30 days)
+    if is_new:
+        from datetime import datetime, timedelta
+        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+
     # Get total count
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
-    
+
     # Pagination
     offset = (page - 1) * per_page
     query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
-    
+
     result = await db.execute(query)
     items = result.scalars().all()
-    
+
     return {
         "items": [CatalogItemResponse.model_validate(item) for item in items],
         "total": total,
@@ -110,7 +134,44 @@ async def delete_catalog_item(item_id: int, db: AsyncSession = Depends(get_db)):
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    
+
     await db.delete(item)
     await db.commit()
     return {"ok": True}
+
+
+@router.get("/special/new-arrivals", response_model=dict)
+async def get_new_arrivals(
+    days: int = Query(30, ge=1, le=90, description="Days back to look"),
+    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(1, ge=1),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get items added in the last N days, sorted by newest first"""
+    from datetime import datetime, timedelta
+    cutoff_date = datetime.utcnow() - timedelta(days=days)
+
+    count_query = select(func.count(CatalogItem.id)).where(CatalogItem.created_at >= cutoff_date)
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = (
+        select(CatalogItem)
+        .where(CatalogItem.created_at >= cutoff_date)
+        .order_by(CatalogItem.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return {
+        "items": [CatalogItemResponse.model_validate(item) for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+        "days": days,
+    }
