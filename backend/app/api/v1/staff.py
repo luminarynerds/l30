@@ -1268,8 +1268,11 @@ async def get_dashboard_stats(
     # Returns today
     returns_today_result = await db.execute(
         select(func.count(Checkout.id)).where(
-            Checkout.returned_at >= today_start,
-            Checkout.returned_at <= today_end
+            and_(
+                Checkout.returned_at.isnot(None),
+                Checkout.returned_at >= today_start,
+                Checkout.returned_at <= today_end
+            )
         )
     )
     returns_today = returns_today_result.scalar() or 0
