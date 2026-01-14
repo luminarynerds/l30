@@ -234,15 +234,24 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           >
             Category
           </label>
-          <input
-            type="text"
+          <select
             id="category"
             name="category"
             value={formData.category}
             onChange={handleChange}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="Workshop, Reading, etc."
-          />
+          >
+            <option value="">Select a category...</option>
+            <option value="Business">Business</option>
+            <option value="Makerspace">Makerspace</option>
+            <option value="Storytime">Storytime</option>
+            <option value="Book Club">Book Club</option>
+            <option value="Tech Class">Tech Class</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Reading">Reading</option>
+            <option value="Community">Community</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
 
         <div>
@@ -252,15 +261,23 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           >
             Audience
           </label>
-          <input
-            type="text"
+          <select
             id="audience"
             name="audience"
             value={formData.audience}
             onChange={handleChange}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="Children, Adults, All Ages"
-          />
+          >
+            <option value="">Select an audience...</option>
+            <option value="Children">Children</option>
+            <option value="Teens">Teens</option>
+            <option value="Adults">Adults</option>
+            <option value="Seniors">Seniors</option>
+            <option value="Families">Families</option>
+            <option value="Beginner">Beginner</option>
+            <option value="All Levels">All Levels</option>
+            <option value="All Ages">All Ages</option>
+          </select>
         </div>
       </div>
 
