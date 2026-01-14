@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Clock, ChevronRight, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle, Briefcase, Eye } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Clock, ChevronRight, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle, Briefcase } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import AuthModals from './AuthModals'
@@ -37,24 +37,12 @@ export default function Layout(): React.ReactElement {
   const { isAuthenticated, user } = useAuth()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
-  const [sensoryQuietMode, setSensoryQuietMode] = useState(false)
 
   const isDark = preferences.theme === 'dark' ||
     (preferences.theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   const toggleTheme = () => {
     updatePreferences({ theme: isDark ? 'light' : 'dark' })
-  }
-
-  const toggleSensoryQuietMode = () => {
-    setSensoryQuietMode(!sensoryQuietMode)
-    if (typeof document !== 'undefined') {
-      if (!sensoryQuietMode) {
-        document.body.classList.add('sensory-quiet-mode')
-      } else {
-        document.body.classList.remove('sensory-quiet-mode')
-      }
-    }
   }
 
   const isActive = (path: string, exact = false): boolean => {
@@ -125,19 +113,6 @@ export default function Layout(): React.ReactElement {
               >
                 {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
               </button>
-              <button
-                onClick={toggleSensoryQuietMode}
-                className={clsx(
-                  'ml-2 p-2 rounded-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream',
-                  sensoryQuietMode
-                    ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                    : 'bg-lsc-brown/80 hover:bg-lsc-brown text-lsc-cream dark:text-lsc-cream'
-                )}
-                title="Toggle Quiet Mode (High Contrast)"
-                aria-label="Toggle Sensory Quiet Mode (High Contrast)"
-              >
-                <Eye aria-hidden="true" className="w-5 h-5 transition-colors" />
-              </button>
               <Link
                 to="/accessibility"
                 className="ml-2 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
@@ -154,19 +129,6 @@ export default function Layout(): React.ReactElement {
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               >
                 {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
-              </button>
-              <button
-                onClick={toggleSensoryQuietMode}
-                className={clsx(
-                  'p-2 rounded-2xl transition-colors',
-                  sensoryQuietMode
-                    ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                    : 'bg-lsc-brown/80 hover:bg-lsc-brown text-lsc-cream dark:text-lsc-cream'
-                )}
-                title="Toggle Quiet Mode (High Contrast)"
-                aria-label="Toggle Sensory Quiet Mode (High Contrast)"
-              >
-                <Eye aria-hidden="true" className="w-5 h-5 transition-colors" />
               </button>
               <Link
                 to="/accessibility"
