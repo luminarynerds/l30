@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Award, Lock, Star, Trophy, Flame, Beaker, Sparkles, ArrowLeft } from 'lucide-react';
 import { learningApi } from '../components/training';
+import { AUTH_TOKEN_KEY } from '../constants/auth';
 import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
 
@@ -38,7 +39,7 @@ export default function AchievementsPage() {
   const { data: allAchievements, isLoading: loadingAll } = useQuery({
     queryKey: ['all-achievements'],
     queryFn: async () => {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const res = await fetch('/api/v1/learning/achievements', {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

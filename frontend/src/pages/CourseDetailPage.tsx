@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { AUTH_TOKEN_KEY } from '../constants/auth';
 import api from '../services/api';
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
@@ -39,7 +40,7 @@ export default function CourseDetailPage() {
   };
 
   const handleDownloadCertificate = () => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
     window.open(`/api/v1/learning/certificates/${id}/download?token=${token}`, '_blank');
   };
 

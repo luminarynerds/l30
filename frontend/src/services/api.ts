@@ -1,3 +1,5 @@
+import { AUTH_TOKEN_KEY } from '../constants/auth'
+
 const API_BASE = '/api/v1'
 
 // ==================== Auth Types ====================
@@ -736,7 +738,7 @@ export async function deleteCatalogItem(token: string, itemId: number): Promise<
 
 const api = {
   async get(url: string) {
-    const token = localStorage.getItem('lsc-token')
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
     const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Request failed' }))
@@ -745,7 +747,7 @@ const api = {
     return res.json()
   },
   async post(url: string, data?: any) {
-    const token = localStorage.getItem('lsc-token')
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -758,7 +760,7 @@ const api = {
     return res.json()
   },
   async put(url: string, data: any) {
-    const token = localStorage.getItem('lsc-token')
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
     const res = await fetch(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -771,7 +773,7 @@ const api = {
     return res.json()
   },
   async delete(url: string) {
-    const token = localStorage.getItem("lsc-token")
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
     const res = await fetch(url, {
       method: "DELETE",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
