@@ -3,8 +3,9 @@ import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
   PenTool, BookOpen, Cat, Sprout, Music, Mic, Briefcase,
   Brain, ChevronDown, ChevronUp, Send, Headphones, Globe, MapPin, Palette,
-  Film, TrendingUp, Lock, Eye
+  Film, TrendingUp, Lock, Eye, Loader
 } from 'lucide-react'
+import { sendChatMessage, ChatMessage } from '../services/api'
 
 interface AITool {
   name: string
@@ -201,6 +202,9 @@ function clsx(...classes: (string | boolean | undefined)[]): string {
 export default function AIToolsPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
   const [ernieQuestion, setErnieQuestion] = useState('')
+  const [ernieMessages, setErnieMessages] = useState<ChatMessage[]>([])
+  const [ernieLoading, setErnieLoading] = useState(false)
+  const [ernieError, setErnieError] = useState<string | null>(null)
 
   const toggleItem = (name: string): void => {
     setExpandedItems(prev => {
@@ -212,6 +216,35 @@ export default function AIToolsPage(): React.ReactElement {
       }
       return next
     })
+  }
+
+  const handleErnieSubmit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    if (!ernieQuestion.trim()) return
+
+    setErnieError(null)
+    const userMessage: ChatMessage = { role: 'user', content: ernieQuestion }
+    const updatedMessages = [...ernieMessages, userMessage]
+    setErnieMessages(updatedMessages)
+    setErnieQuestion('')
+    setErnieLoading(true)
+
+    try {
+      const response = await sendChatMessage('ernie', ernieQuestion, ernieMessages)
+      if (response.success && response.response) {
+        const assistantMessage: ChatMessage = { role: 'assistant', content: response.response }
+        setErnieMessages(prev => [...prev, assistantMessage])
+      } else {
+        setErnieError(response.error || 'Failed to get response from Ernie')
+        setErnieMessages(prev => prev.slice(0, -1))
+      }
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to connect to Ernie'
+      setErnieError(errorMsg)
+      setErnieMessages(prev => prev.slice(0, -1))
+    } finally {
+      setErnieLoading(false)
+    }
   }
 
   return (
@@ -535,35 +568,81 @@ export default function AIToolsPage(): React.ReactElement {
         </p>
         <div className="grid md:grid-cols-2 gap-6">
           {/* Ask Ernie Demo */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex flex-col h-96">
             <div className="flex items-center gap-2 mb-4">
               <Cat aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Ask Ernie
               </h3>
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">• Demo</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">• Live Demo</span>
             </div>
-            <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-6 mb-4 text-center">
-              <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange mx-auto mb-3" />
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                Ask me about library hours, events, getting a card, or the wifi password.
-              </p>
-              <p className="text-xs text-lsc-dark/50 mt-2 italic">
-                I judge silently regardless of the question.
-              </p>
+
+            {/* Chat Messages */}
+            <div className="flex-1 overflow-y-auto mb-4 space-y-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-4">
+              {ernieMessages.length === 0 ? (
+                <div className="text-center py-8">
+                  <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange mx-auto mb-3 opacity-50" />
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    Ask me about library hours, events, getting a card, or the wifi password.
+                  </p>
+                  <p className="text-xs text-lsc-dark/50 mt-2 italic">
+                    I judge silently regardless of the question.
+                  </p>
+                </div>
+              ) : (
+                ernieMessages.map((msg, idx) => (
+                  <div key={idx} className={clsx('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                    <div className={clsx(
+                      'max-w-xs px-4 py-2 rounded-2xl text-sm',
+                      msg.role === 'user'
+                        ? 'bg-lsc-orange text-lsc-white rounded-br-none'
+                        : 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none'
+                    )}>
+                      {msg.content}
+                    </div>
+                  </div>
+                ))
+              )}
+              {ernieLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-2xl rounded-bl-none flex items-center gap-2">
+                    <Loader aria-hidden="true" className="w-4 h-4 animate-spin" />
+                    <span className="text-sm">Ernie is thinking...</span>
+                  </div>
+                </div>
+              )}
+              {ernieError && (
+                <div className="flex justify-start">
+                  <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 rounded-2xl text-sm">
+                    {ernieError}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="flex gap-2">
+
+            {/* Input Form */}
+            <form onSubmit={handleErnieSubmit} className="flex gap-2">
               <input
                 type="text"
                 value={ernieQuestion}
                 onChange={(e) => setErnieQuestion(e.target.value)}
-                placeholder="Ask Ernie something..." aria-label="Ask Ernie AI a question"
-                className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60"
+                disabled={ernieLoading}
+                placeholder="Ask Ernie something..."
+                aria-label="Ask Ernie AI a question"
+                className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 disabled:opacity-50"
               />
-              <button className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-dark/50 transition-colors">
-                <Send aria-hidden="true" className="w-5 h-5" />
+              <button
+                type="submit"
+                disabled={ernieLoading || !ernieQuestion.trim()}
+                className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              >
+                {ernieLoading ? (
+                  <Loader aria-hidden="true" className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Send aria-hidden="true" className="w-5 h-5" />
+                )}
               </button>
-            </div>
+            </form>
           </div>
 
           {/* Reading Recommendations Demo */}
