@@ -129,7 +129,7 @@ export default function LearnPage() {
                             {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
                           </div>
                           <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-                            <div className="h-full bg-lsc-cream0 rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />
+                            <div className="h-full bg-lsc-orange rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />
                           </div>
                         </div>
                       </div>
@@ -143,7 +143,7 @@ export default function LearnPage() {
             {completed.length > 0 && (
               <div>
                 <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-cream0" />
+                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Completed
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-4">
