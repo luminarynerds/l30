@@ -6,6 +6,7 @@ Quick reference guides for common operational tasks.
 
 ## Table of Contents
 - [Service Health Checks](#service-health-checks)
+- [Monitoring & Alerting](#monitoring--alerting)
 - [Emergency Procedures](#emergency-procedures)
 - [Database Operations](#database-operations)
 - [Performance Troubleshooting](#performance-troubleshooting)
@@ -59,6 +60,118 @@ docker-compose exec database psql -U lsc -d lsc_library -c \
 # 5. Check application logs
 docker-compose logs --since=1h backend | grep -c ERROR
 # Should be low (0-5 errors in last hour)
+```
+
+---
+
+## Monitoring & Alerting
+
+### Sentry Error Tracking
+
+```bash
+# Access Sentry dashboard
+# URL: https://sentry.io -> Your Organization -> Project
+
+# Key metrics to monitor:
+# - Issue frequency (should be low)
+# - Error types (categorize by feature/endpoint)
+# - User impact (how many users affected)
+# - Performance issues (slow transactions)
+
+# Programmatic access (if API token configured):
+# Get recent errors
+curl -H "Authorization: Bearer YOUR_SENTRY_AUTH_TOKEN" \
+  https://sentry.io/api/0/projects/YOUR_ORG/YOUR_PROJECT/issues/
+
+# Set up Sentry alerts:
+# 1. Critical errors: Alert immediately (PagerDuty/Slack)
+# 2. Error spike: Alert if >100 errors/hour
+# 3. Performance: Alert if avg response time >1s
+```
+
+### Structured Log Monitoring
+
+```bash
+# View real-time JSON logs
+docker-compose logs -f backend | grep '"level": "ERROR"'
+
+# Count errors by type in last hour
+docker-compose logs --since=1h backend | grep '"level": "ERROR"' | wc -l
+
+# Track request performance
+docker-compose logs --since=10m backend | grep '"request.completed"' | \
+  jq '.duration_ms | select(. > 1000)'  # Requests slower than 1 second
+
+# Monitor specific endpoints
+docker-compose logs --since=1h backend | grep '/api/v1/circulation' | wc -l
+
+# Identify slow queries
+docker-compose logs --since=1h backend | jq 'select(.duration_ms > 500)'
+
+# Search for specific user activity
+docker-compose logs --since=1h backend | grep 'user_id.*12345'
+```
+
+### Performance Metrics
+
+```bash
+# Monitor key performance indicators:
+
+# 1. Response time (from logs)
+# Target: <100ms median, <500ms p95
+docker-compose logs --since=10m backend | jq '.duration_ms' | sort | tail -100
+
+# 2. Error rate (from logs + Sentry)
+# Target: <0.1% (less than 1 error per 1000 requests)
+TOTAL_REQS=$(docker-compose logs --since=1h backend | grep '"request.completed"' | wc -l)
+ERROR_REQS=$(docker-compose logs --since=1h backend | grep '"request.failed"' | wc -l)
+echo "Error rate: $(( ERROR_REQS * 100 / TOTAL_REQS ))%"
+
+# 3. Request volume
+# Track requests per minute
+docker-compose logs --since=1m backend | grep '"request.completed"' | wc -l
+
+# 4. Database connection pool
+# Monitor in logs: connection timeouts, pool exhaustion
+docker-compose logs --since=1h backend | grep -i "pool\|connection"
+```
+
+### Alert Setup (Manual Checks)
+
+```bash
+# Create a monitoring script (cron job)
+cat > /opt/lsc/monitor.sh << 'EOF'
+#!/bin/bash
+set -e
+
+# Check services
+SERVICES=$(docker-compose ps --services | wc -l)
+if [ $SERVICES -ne 5 ]; then
+  echo "WARNING: Not all services running" | mail -s "LSC Alert: Service down" ops@littleschitt.com
+fi
+
+# Check error rate
+ERRORS=$(docker-compose logs --since=10m backend | grep '"level": "ERROR"' | wc -l)
+if [ $ERRORS -gt 10 ]; then
+  echo "WARNING: High error rate detected ($ERRORS errors in 10 min)" | mail -s "LSC Alert: High errors" ops@littleschitt.com
+fi
+
+# Check disk space
+DISK=$(df / | awk 'NR==2 {print $5}' | sed 's/%//')
+if [ $DISK -gt 80 ]; then
+  echo "WARNING: Disk usage at ${DISK}%" | mail -s "LSC Alert: Disk full" ops@littleschitt.com
+fi
+
+# Check database size growth
+SIZE=$(docker-compose exec database psql -U lsc -d lsc_library -t -c \
+  "SELECT pg_size_pretty(pg_database_size('lsc_library'))")
+echo "Database size: $SIZE"
+EOF
+
+chmod +x /opt/lsc/monitor.sh
+
+# Schedule as cron job (check every 10 minutes)
+*/10 * * * * /opt/lsc/monitor.sh
 ```
 
 ---

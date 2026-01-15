@@ -32,8 +32,12 @@ class Settings(BaseSettings):
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
 
-    # Monitoring
+    # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
+    sentry_environment: str = Field(default="development", alias="SENTRY_ENVIRONMENT")
+    sentry_traces_sample_rate: float = Field(default=1.0, alias="SENTRY_TRACES_SAMPLE_RATE")
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    log_format: str = Field(default="json", alias="LOG_FORMAT")  # "json" or "text"
 
     # CORS
     cors_origins: str = Field(
