@@ -1,5 +1,11 @@
 """
 Pytest configuration and fixtures for LSC Library tests.
+
+IMPORTANT: Tests require a running PostgreSQL database named 'lsc_test'
+or modify the TEST_DATABASE_URL to match your test database.
+
+To set up test database:
+  createdb -U lsc -h localhost lsc_test
 """
 import pytest
 import asyncio
@@ -7,23 +13,30 @@ import os
 from decimal import Decimal
 from datetime import datetime, timedelta
 
+# Set test environment variables BEFORE importing app modules
+TEST_DATABASE_URL = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test"
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
+os.environ.setdefault("DEBUG", "false")
+os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("CORS_ORIGINS", "http://localhost")
+
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from fastapi.testclient import TestClient
 
-from app.core.database import Base, get_db
-from app.core.config import get_settings
 from app.core.security import hash_password
-from app.main import app
 from app.models.user import User, UserRole
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
-from app.models.inventory import ItemCopy
-from app.models.organization import Organization
+from app.core.database import Base
 
+# Import app AFTER all env vars are set
+from app.main import app
 
-# Use in-memory SQLite for tests
-TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
+# Create test-specific engine (uses env var set above)
+_test_engine = None
+_SessionLocal = None
 
 
 @pytest.fixture(scope="session")
@@ -67,6 +80,8 @@ async def test_db():
 @pytest.fixture
 def client(test_db):
     """Create a test client with overridden database dependency."""
+    from app.core.database import get_db
+
     async def override_get_db():
         yield test_db
 
@@ -76,23 +91,6 @@ def client(test_db):
         yield test_client
 
     app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def test_org(test_db):
-    """Create a test organization."""
-    async def _create_org():
-        org = Organization(
-            name="Test Library",
-            description="Test Library System",
-            is_active=True,
-        )
-        test_db.add(org)
-        await test_db.commit()
-        await test_db.refresh(org)
-        return org
-
-    return _create_org
 
 
 @pytest.fixture
@@ -205,6 +203,8 @@ async def test_catalog_item(test_db):
 @pytest.fixture
 async def test_item_copy(test_db, test_catalog_item):
     """Create a test item copy."""
+    from app.models.inventory import ItemCopy
+
     copy = ItemCopy(
         catalog_item_id=test_catalog_item.id,
         barcode="COPY-001",
