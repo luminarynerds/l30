@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
+import toast from 'react-hot-toast';
 
 interface QuizQuestion {
   id: number;
@@ -110,7 +111,7 @@ export default function LessonViewerPage() {
         setCompleted(true);
       }
     } catch {
-      alert('Unable to submit quiz. Please try again.');
+      toast.error('Unable to submit quiz. Please try again.');
     }
   };
 
@@ -173,14 +174,14 @@ export default function LessonViewerPage() {
           </Link>
           
           {completed ? (
-            <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 dark:text-green-400 text-sm">
+            <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 text-sm">
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Completed
             </span>
           ) : (
             <button
               onClick={handleComplete}
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-4 py-2 rounded-2xl text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-2xl text-sm font-medium transition-colors"
             >
               <CheckCircle aria-hidden="true" className="w-4 h-4" />
               Mark Complete
@@ -332,12 +333,12 @@ export default function LessonViewerPage() {
                             >
                               <span className="flex items-center gap-3">
                                 <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm ${
-                                  isSelected ? 'border-lsc-500 bg-lsc-cream0 text-white' : 'border-lsc-border dark:border-earth-500'
+                                  isSelected ? 'border-lsc-orange bg-lsc-orange text-white' : 'border-lsc-border dark:border-earth-500'
                                 }`}>
                                   {String.fromCharCode(65 + oIndex)}
                                 </span>
                                 <span className="text-lsc-dark dark:text-lsc-border">{option.text}</span>
-                                {showCorrect && <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-500 dark:text-green-400 dark:text-green-400 ml-auto" />}
+                                {showCorrect && <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-500 dark:text-green-400 ml-auto" />}
                               </span>
                             </button>
                           );

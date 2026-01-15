@@ -76,7 +76,7 @@ export default function StaffStrategicPage() {
       const res = await api.get("/api/v1/strategic/staff/my-goals");
       setData(res);
     } catch (err) {
-      console.error(err);
+      toast.error("Failed to load strategic goals");
     } finally {
       setLoading(false);
     }
@@ -171,7 +171,7 @@ export default function StaffStrategicPage() {
       {data.mission && (
         <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-lsc-100 dark:border-lsc-900/30">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-lsc-cream0 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center shrink-0">
               <Lightbulb className="h-6 w-6 text-white" />
             </div>
             <div>
@@ -276,7 +276,7 @@ export default function StaffStrategicPage() {
                               : goal.progress >= 75
                               ? "bg-green-500"
                               : goal.progress >= 50
-                              ? "bg-lsc-cream0"
+                              ? "bg-lsc-orange"
                               : "bg-earth-400"
                           }`}
                           style={{ width: `${goal.progress}%` }}
@@ -351,7 +351,7 @@ export default function StaffStrategicPage() {
                     <div className="flex items-center gap-4">
                       <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-lsc-cream0"
+                          className="h-full bg-lsc-orange"
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>

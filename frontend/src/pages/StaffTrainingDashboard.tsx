@@ -322,7 +322,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 </div>
               </div>
               <div className="mt-3 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-                <div className="h-full bg-lsc-cream0 dark:bg-sage-400 rounded-full transition-all duration-500" style={{ width: `${kpis.completionRate}%` }} />
+                <div className="h-full bg-lsc-orange dark:bg-sage-400 rounded-full transition-all duration-500" style={{ width: `${kpis.completionRate}%` }} />
               </div>
             </div>
 
@@ -447,7 +447,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden max-w-[100px]">
-                                <div className={clsx('h-full rounded-full transition-all', isCompleted ? 'bg-lsc-cream0 dark:bg-sage-400' : 'bg-lsc-cream0 dark:bg-lsc-orange')} style={{ width: `${course.progress_percentage}%` }} />
+                                <div className={clsx('h-full rounded-full transition-all', isCompleted ? 'bg-lsc-orange dark:bg-sage-400' : 'bg-lsc-orange dark:bg-lsc-orange')} style={{ width: `${course.progress_percentage}%` }} />
                               </div>
                               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-10">{course.progress_percentage}%</span>
                             </div>
@@ -480,7 +480,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <div className="flex items-end justify-between gap-2 h-32">
                 {completionTimeline.map((month, index) => (
                   <div key={index} className="flex-1 flex flex-col items-center">
-                    <div className="w-full max-w-[40px] bg-lsc-cream0 dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300" style={{ height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px', minHeight: month.count > 0 ? '20px' : '4px' }} title={`${month.count} completed`} />
+                    <div className="w-full max-w-[40px] bg-lsc-orange dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300" style={{ height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px', minHeight: month.count > 0 ? '20px' : '4px' }} title={`${month.count} completed`} />
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 text-center">{month.label}</p>
                     {month.count > 0 && <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange">{month.count}</p>}
                   </div>

@@ -229,7 +229,7 @@ export default function StaffPatronsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Patron Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Search and manage library patrons
               </p>
             </div>
