@@ -82,13 +82,27 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
-      onClose()
+      // Only close if form is empty
+      const hasContent = mode === 'login'
+        ? loginData.email || loginData.password || loginData.card || loginData.pin
+        : Object.values(registerData).some(v => v)
+
+      if (!hasContent || window.confirm('Close without saving?')) {
+        onClose()
+      }
     }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
-      onClose()
+      // Check for unsaved content before closing
+      const hasContent = mode === 'login'
+        ? loginData.email || loginData.password || loginData.card || loginData.pin
+        : Object.values(registerData).some(v => v)
+
+      if (!hasContent || window.confirm('Close without saving?')) {
+        onClose()
+      }
     }
   }
 
@@ -293,7 +307,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
@@ -464,7 +478,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
