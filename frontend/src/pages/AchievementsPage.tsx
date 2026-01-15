@@ -28,7 +28,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function AchievementsPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, token } = useAuth();
   
   const { data: myAchievements, isLoading: loadingMine } = useQuery({
     queryKey: ['my-achievements'],
@@ -39,7 +39,6 @@ export default function AchievementsPage() {
   const { data: allAchievements, isLoading: loadingAll } = useQuery({
     queryKey: ['all-achievements'],
     queryFn: async () => {
-      const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const res = await fetch('/api/v1/learning/achievements', {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
