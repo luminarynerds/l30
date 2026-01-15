@@ -22,6 +22,6 @@ export const languages: Record<Language, LanguageInfo> = {
 
 export const LANGUAGES = languages
 
-export function getTranslation(key: string, lang: string = 'en'): string {
+export function getTranslation(key: string, _lang: string = 'en'): string {
   return key
 }

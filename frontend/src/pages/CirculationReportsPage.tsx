@@ -1,12 +1,14 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { 
-  Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign, 
+import {
+  Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
   TrendingUp, Package, BarChart3, Download
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+
+// Lazy load the chart component to reduce initial bundle size
+const CheckoutTrendsChart = lazy(() => import("../components/charts/CheckoutTrendsChart"))
 
 interface DailyStats {
   date: string
@@ -263,29 +265,13 @@ export default function CirculationReportsPage(): React.ReactElement {
               </h2>
             </div>
             {trendData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={trendData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-                  <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    stroke="#8B7B6A"
-                    fontSize={12}
-                  />
-                  <YAxis stroke="#8B7B6A" fontSize={12} />
-                  <Tooltip 
-                    labelFormatter={(v) => formatDate(v as string)}
-                    contentStyle={{ backgroundColor: "#FFFFFF", border: "1px solid #F0EDE8", borderRadius: "8px" }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="checkouts" 
-                    stroke="#4A6B5D" 
-                    strokeWidth={2}
-                    dot={{ fill: "#4A6B5D", strokeWidth: 2 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              <Suspense fallback={
+                <div className="h-[250px] flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                </div>
+              }>
+                <CheckoutTrendsChart data={trendData} formatDate={formatDate} />
+              </Suspense>
             ) : (
               <div className="h-[250px] flex items-center justify-center text-lsc-dark/70">
                 No trend data available

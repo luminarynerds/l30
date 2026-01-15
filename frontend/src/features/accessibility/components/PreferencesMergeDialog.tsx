@@ -3,7 +3,7 @@
  * Shows when logging in with existing anonymous preferences
  */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { saveMergedSettings } from '../hooks/useAccessibilitySync';
 

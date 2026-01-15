@@ -9,7 +9,7 @@ interface FocusTrapOptions {
   restoreFocus?: boolean
 }
 
-export function useFocusTrap<T extends HTMLElement = HTMLElement>(options?: FocusTrapOptions) {
+export function useFocusTrap<T extends HTMLElement = HTMLElement>(_options?: FocusTrapOptions) {
   const ref = useRef<T>(null)
   return ref
 }

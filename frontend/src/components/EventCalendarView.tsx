@@ -11,7 +11,7 @@ interface EventCalendarViewProps {
 export default function EventCalendarView({
   events,
   onEventClick,
-  onRegister
+  onRegister: _onRegister
 }: EventCalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
 
