@@ -832,7 +832,7 @@ export default function AIToolsPage(): React.ReactElement {
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
-            href="/digital-resources"
+            href="/digital"
             className="inline-flex items-center justify-center px-6 py-3 bg-lsc-orange text-lsc-white rounded-2xl font-semibold hover:bg-lsc-orange/90 transition-colors"
           >
             All Digital Resources
