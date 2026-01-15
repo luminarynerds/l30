@@ -535,7 +535,7 @@ export default function AIToolsPage(): React.ReactElement {
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>Library hours: Mon-Thu 9-7, Fri-Sat 9-5</li>
                 <li>WiFi password: SCLibrary2019!</li>
-                <li>Staff names: Marlene (director), Derek (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay (Elmdale branch)</li>
+                <li>Staff names: Marlene (director), Derek (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay Paquette (Elmdale branch), Twyla Sands (storytime & sensory programming)</li>
                 <li>You live at the Main Branch on the circulation desk</li>
               </ul>
             </div>
