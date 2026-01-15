@@ -2,9 +2,13 @@
 import logging
 import logging.config
 import sys
+import os
 from logging.handlers import RotatingFileHandler
 
 from pythonjsonlogger import jsonlogger
+
+# Create logs directory first (before any logging setup)
+os.makedirs("logs", exist_ok=True)
 
 from .config import get_settings
 
@@ -86,10 +90,6 @@ def setup_logging() -> None:
 
     # Apply configuration
     logging.config.dictConfig(logging_config)
-
-    # Create logs directory if it doesn't exist
-    import os
-    os.makedirs("logs", exist_ok=True)
 
 
 def get_logger(name: str) -> logging.Logger:
