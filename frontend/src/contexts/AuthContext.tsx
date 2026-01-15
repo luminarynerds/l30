@@ -10,6 +10,7 @@ import {
   RegisterData, 
   UpdateProfileData 
 } from '../services/api'
+import { AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY } from '../constants/auth'
 
 interface AuthContextType {
   user: User | null
@@ -25,9 +26,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
-const TOKEN_KEY = 'lsc_auth_token'
-const REFRESH_TOKEN_KEY = 'lsc_refresh_token'
-
 // Refresh token 5 minutes before it expires (access tokens are 15 min)
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000 // 10 minutes
 
@@ -38,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const refreshTimerRef = useRef<number | null>(null)
 
   const clearTokens = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(AUTH_TOKEN_KEY)
     localStorage.removeItem(REFRESH_TOKEN_KEY)
     setUser(null)
     setToken(null)
@@ -58,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     try {
       const response = await refreshAccessToken(refreshToken)
       const newToken = response.access_token
-      localStorage.setItem(TOKEN_KEY, newToken)
+      localStorage.setItem(AUTH_TOKEN_KEY, newToken)
       setToken(newToken)
       return true
     } catch (error) {
@@ -81,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [doRefreshToken])
 
   const refreshUser = useCallback(async () => {
-    const storedToken = localStorage.getItem(TOKEN_KEY)
+    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY)
     const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
     
     if (!storedToken) {
@@ -104,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       if (storedRefreshToken) {
         const refreshed = await doRefreshToken()
         if (refreshed) {
-          const newToken = localStorage.getItem(TOKEN_KEY)
+          const newToken = localStorage.getItem(AUTH_TOKEN_KEY)
           if (newToken) {
             try {
               const userData = await getMe(newToken)
@@ -137,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
 
   const login = async (email: string, password: string) => {
     const response = await apiLogin(email, password)
-    localStorage.setItem(TOKEN_KEY, response.access_token)
+    localStorage.setItem(AUTH_TOKEN_KEY, response.access_token)
     localStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token)
     setToken(response.access_token)
     
@@ -154,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }
 
   const logout = async () => {
-    const currentToken = localStorage.getItem(TOKEN_KEY)
+    const currentToken = localStorage.getItem(AUTH_TOKEN_KEY)
     const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
     
     // Try to logout on server (revoke refresh token)
@@ -170,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }
 
   const updateProfile = async (data: UpdateProfileData) => {
-    const storedToken = localStorage.getItem(TOKEN_KEY)
+    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY)
     if (!storedToken) throw new Error('Not authenticated')
     const updatedUser = await updateMe(storedToken, data)
     setUser(updatedUser)
