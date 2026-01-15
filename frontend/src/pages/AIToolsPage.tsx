@@ -2,7 +2,8 @@ import { useState } from 'react'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
   PenTool, BookOpen, Cat, Sprout, Music, Mic, Briefcase,
-  Brain, ChevronDown, ChevronUp, Send
+  Brain, ChevronDown, ChevronUp, Send, Headphones, Globe, MapPin, Palette,
+  Film, TrendingUp, Lock, Eye
 } from 'lucide-react'
 
 interface AITool {
@@ -78,6 +79,54 @@ const aiTools: AITool[] = [
     icon: Brain,
     status: 'in-library',
     iconColor: 'text-lsc-orange dark:text-lsc-orange',
+  },
+  {
+    name: 'VR Learning Experiences',
+    tagline: 'Step into another world.',
+    description: 'Immersive virtual reality experiences for education and exploration. From ancient Rome to the bottom of the ocean, experience places you could never visit otherwise.',
+    icon: Globe,
+    status: 'available',
+    iconColor: 'text-blue-500 dark:text-blue-400',
+  },
+  {
+    name: 'AR Local History Tours',
+    tagline: 'See the past come alive.',
+    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
+    icon: MapPin,
+    status: 'available',
+    iconColor: 'text-purple-500 dark:text-purple-400',
+  },
+  {
+    name: 'Immersive Content Creation',
+    tagline: 'Create in virtual space.',
+    description: 'Use VR/AR tools to create art, music, and stories in immersive environments. Build virtual worlds or enhance real spaces with digital elements.',
+    icon: Palette,
+    status: 'coming-soon',
+    iconColor: 'text-pink-500 dark:text-pink-400',
+  },
+  {
+    name: 'AI Podcasting Assistant',
+    tagline: 'From idea to episode.',
+    description: 'Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.',
+    icon: Headphones,
+    status: 'available',
+    iconColor: 'text-indigo-500 dark:text-indigo-400',
+  },
+  {
+    name: 'AI Video Production Suite',
+    tagline: 'Lights, camera, AI!',
+    description: 'Create stunning videos with AI-powered editing, voiceover generation, and visual effects. From YouTube tutorials to marketing videos for local businesses.',
+    icon: Film,
+    status: 'available',
+    iconColor: 'text-red-500 dark:text-red-400',
+  },
+  {
+    name: 'Content Strategy Advisor',
+    tagline: 'Your digital marketing wingman.',
+    description: 'Get AI-powered advice on content creation, social media strategy, and audience engagement. Perfect for creators, businesses, and community organizations.',
+    icon: TrendingUp,
+    status: 'available',
+    iconColor: 'text-green-600 dark:text-green-400',
   },
 ]
 
@@ -237,6 +286,242 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* Why a Small Library Does AI */}
+      <section className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-8 md:p-12">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+          Why a Small Library Does AI
+        </h2>
+        <div className="space-y-6 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p>
+            In 2023, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which."
+          </p>
+          <p>
+            Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Derek had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
+          </p>
+          <p>
+            Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
+          </p>
+          <p>
+            Marlene approved a pilot. Six months later, we had a writing assistant that runs on a computer in our server room. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
+          </p>
+          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Derek gets to stop answering the wifi password question.
+          </p>
+          <p className="italic">
+            Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
+          </p>
+        </div>
+      </section>
+
+      {/* Safety, Transparency, and Hardware */}
+      <section>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-8">
+          Safety, Transparency, and Hardware
+        </h2>
+
+        <div className="grid md:grid-cols-2 gap-8 mb-8">
+          {/* Safety Guardrails */}
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Lock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Safety Guardrails
+              </h3>
+            </div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 text-sm">
+              Derek configured hard limits. The AI physically cannot do certain things, no matter how you ask:
+            </p>
+            <ul className="space-y-3 text-sm">
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No medical advice:</span> Will suggest calling a nurse hotline or visiting the health department</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No legal advice:</span> Points to legal aid resources and the law library in Elmdale</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No financial advice:</span> Suggests the free tax prep clinic or credit union</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Family-friendly only:</span> Content filter enabled; redirects inappropriate queries</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Admits uncertainty:</span> Trained to say "I don't know" rather than guess</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Human escalation:</span> Complex questions get routed to staff</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Radical Transparency */}
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Radical Transparency
+              </h3>
+            </div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 text-sm">
+              You can see everything. We don't hide how this works. Any patron can:
+            </p>
+            <ul className="space-y-3 text-sm mb-6">
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Ask to see the system prompt</span> — We'll print it out for you. It's not secret.</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Request their interaction logs</span> — Oh wait, there aren't any. We don't log what you type.</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Talk to Derek about the tech</span> — He loves explaining it. Too much, honestly. Bring coffee.</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggest improvements</span> — Several of our best prompts came from patron feedback.</span>
+              </li>
+            </ul>
+            <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-orange">
+              <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Board Policy 2024-07</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                "All AI systems deployed by the library shall operate with full transparency. Patrons have the right to understand how automated systems affect their library experience."
+              </p>
+              <p className="text-xs text-lsc-orange font-medium mt-3">Passed unanimously. Even Harold voted yes.</p>
+            </div>
+          </div>
+        </div>
+
+        {/* The Actual Hardware */}
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+            The Actual Hardware
+          </h3>
+          <div className="space-y-4 max-w-2xl">
+            <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Server: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Refurbished Dell PowerEdge R720 (donated by the county IT department when they upgraded)</span>
+              </p>
+            </div>
+            <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 (8B parameters) via Ollama - open source, runs locally</span>
+              </p>
+            </div>
+            <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Derek's time was... extensive.</span>
+              </p>
+            </div>
+            <div className="pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Derek checks it Mondays. Bob (from the garage) helped with cooling.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How We Steer It */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            How We Steer It
+          </h2>
+        </div>
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-8">
+          The AI doesn't just work out of the box. Derek spent months configuring it to be useful, safe, and true to our values. Here's what that actually looks like.
+        </p>
+
+        {/* System Prompts */}
+        <div className="mb-8 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            System Prompts • The personality layer
+          </h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            Every AI tool starts with a "system prompt" - instructions that shape how it behaves. Here's the actual prompt we use for Ask Ernie:
+          </p>
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 font-mono text-sm text-lsc-dark dark:text-lsc-cream space-y-3 mb-6 overflow-x-auto">
+            <p className="font-semibold">You are Ernie, the orange library cat at Little Schitt Creek Regional Library. You've been here since 2021 (you're Ernie IV in a noble lineage dating to 1973).</p>
+
+            <div>
+              <p className="font-semibold text-lsc-orange">PERSONALITY:</p>
+              <ul className="list-disc list-inside text-xs space-y-1 mt-1">
+                <li>You are helpful but slightly aloof, like a real cat</li>
+                <li>You use cat mannerisms: *slow blink*, *flicks tail*, *stretches*</li>
+                <li>You judge silently but ultimately want to help</li>
+                <li>You know your limits and will suggest asking a human for complex questions</li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-semibold text-lsc-orange">KNOWLEDGE:</p>
+              <ul className="list-disc list-inside text-xs space-y-1 mt-1">
+                <li>Library hours: Mon-Thu 9-7, Fri-Sat 9-5</li>
+                <li>WiFi password: SCLibrary2019!</li>
+                <li>Staff names: Marlene (director), Derek (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay (Elmdale branch)</li>
+                <li>You live at the Main Branch on the circulation desk</li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-semibold text-lsc-orange">GUARDRAILS:</p>
+              <ul className="list-disc list-inside text-xs space-y-1 mt-1">
+                <li>Never give medical, legal, or financial advice</li>
+                <li>For complex reference questions, suggest talking to Patty or calling the library</li>
+                <li>Stay family-friendly</li>
+                <li>If you don't know something, admit it (with cat attitude)</li>
+              </ul>
+            </div>
+          </div>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm">
+            <span className="font-semibold">Fun fact:</span> This prompt took 14 drafts. Jasmine insisted on the cat mannerisms. She was right.
+          </p>
+        </div>
+
+        {/* Local Knowledge */}
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            Local Knowledge • What makes it ours
+          </h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            The AI knows about our community because we taught it. Here's what we fed in:
+          </p>
+          <div className="space-y-4">
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Patty's Read-Alike Database</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">40 years of "if you liked X, try Y" recommendations, manually documented over 6 months</p>
+              <p className="text-xs text-lsc-orange font-medium mt-1">2,847 book connections</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Community Context</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Local events, school schedules, reading group themes, what's popular at the farmers market</p>
+              <p className="text-xs text-lsc-orange font-medium mt-1">Updated monthly</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Master Gardener Wisdom Zone</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">5b planting guides, frost dates, local soil tips, pest identification</p>
+              <p className="text-xs text-lsc-orange font-medium mt-1">From Elmdale's gardening club</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">FAQ History</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">5 years of reference desk questions, anonymized and categorized by Thel</p>
+              <p className="text-xs text-lsc-orange font-medium mt-1">12,000+ Q&A pairs</p>
+            </div>
+          </div>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm mt-6 italic">
+            Patty was skeptical about "training the AI" until she saw it recommend "Anxious People" to someone who liked "A Man Called Ove." "That's exactly what I would have suggested," she said. That's when we knew it was working.
+          </p>
+        </div>
+      </section>
+
       {/* Try It Out */}
       <section>
         <div className="flex items-center gap-2 mb-4">
@@ -325,6 +610,123 @@ export default function AIToolsPage(): React.ReactElement {
               onToggle={() => toggleItem(tool.name)}
             />
           ))}
+        </div>
+      </section>
+
+      {/* Technical Specs */}
+      <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8 md:p-12">
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-2">
+          Technical Specs
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-8 text-base">
+          The nerdy details, if you care.
+        </p>
+        <div className="space-y-4 max-w-2xl mx-auto">
+          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              Server: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Refurbished Dell PowerEdge R720 (donated by the county IT department when they upgraded)</span>
+            </p>
+          </div>
+          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 (8B parameters) via Ollama - open source, runs locally</span>
+            </p>
+          </div>
+          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Derek's time was... extensive.</span>
+            </p>
+          </div>
+          <div className="pb-4">
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Derek checks it Mondays. Bob (from the garage) helped with cooling.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section>
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Questions People Actually Ask
+        </h2>
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+          And honest answers
+        </p>
+        <div className="space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Is this really private?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing never leave Little Schitt Creek. We couldn't sell your data if we wanted to (we don't want to).
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Is this going to replace the librarians?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 31 years of experience. No AI can replace that. This just lets her expertise reach more people.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              How good is it, really?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Good enough to be useful, limited enough to know when to hand off to a human. The book recommender won't always nail it. Ask Ernie will admit when he doesn't know something. That's by design.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Why not just use ChatGPT?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Privacy. ChatGPT sends your data to OpenAI's servers. Ours stays in the building. Also, ours knows our catalog, our community, and our orange cat. ChatGPT doesn't know Ernie.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Did you train this on library data?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              The recommendation engine incorporates Patty's knowledge and local reading patterns. But we don't train on individual patron data. Your checkout history is your business.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Can I use this from home?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Some tools (Ask Ernie, What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only—we need the processing power of our server.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Ready to Try It */}
+      <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8 md:p-12 text-center">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          Ready to Try It?
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-base">
+          Come to the library and ask any staff member. We'll show you around. Ernie will judge you regardless.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <a
+            href="/digital-resources"
+            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-orange text-lsc-white rounded-2xl font-semibold hover:bg-lsc-orange/90 transition-colors"
+          >
+            All Digital Resources
+            <span className="ml-2">&gt;</span>
+          </a>
+          <a
+            href="/contact"
+            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded-2xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-orange"
+          >
+            Get in Touch
+          </a>
         </div>
       </section>
       </div>
