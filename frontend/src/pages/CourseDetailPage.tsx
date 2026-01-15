@@ -11,7 +11,7 @@ interface Course { id: number; title: string; description: string | null; estima
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, token } = useAuth();
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,9 @@ export default function CourseDetailPage() {
   };
 
   const handleDownloadCertificate = () => {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (!token) {
+      return;
+    }
     window.open(`/api/v1/learning/certificates/${id}/download?token=${token}`, '_blank');
   };
 
