@@ -1,0 +1,267 @@
+"""
+Pytest configuration and fixtures for LSC Library tests.
+"""
+import pytest
+import asyncio
+import os
+from decimal import Decimal
+from datetime import datetime, timedelta
+
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from fastapi.testclient import TestClient
+
+from app.core.database import Base, get_db
+from app.core.config import get_settings
+from app.core.security import hash_password
+from app.main import app
+from app.models.user import User, UserRole
+from app.models.catalog import CatalogItem, ItemStatus
+from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from app.models.fine import Fine, FineStatus, FineType
+from app.models.inventory import ItemCopy
+from app.models.organization import Organization
+
+
+# Use in-memory SQLite for tests
+TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
+
+
+@pytest.fixture(scope="session")
+def event_loop():
+    """Create an event loop for the entire test session."""
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    yield loop
+    loop.close()
+
+
+@pytest.fixture
+async def test_db():
+    """Create a test database and return an async session."""
+    engine = create_async_engine(
+        TEST_DATABASE_URL,
+        echo=False,
+        future=True,
+        connect_args={"check_same_thread": False},
+    )
+
+    # Create all tables
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    # Create session factory
+    SessionLocal = async_sessionmaker(
+        engine, class_=AsyncSession, expire_on_commit=False
+    )
+
+    async with SessionLocal() as session:
+        yield session
+
+    # Drop all tables after test
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+
+    await engine.dispose()
+
+
+@pytest.fixture
+def client(test_db):
+    """Create a test client with overridden database dependency."""
+    async def override_get_db():
+        yield test_db
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def test_org(test_db):
+    """Create a test organization."""
+    async def _create_org():
+        org = Organization(
+            name="Test Library",
+            description="Test Library System",
+            is_active=True,
+        )
+        test_db.add(org)
+        await test_db.commit()
+        await test_db.refresh(org)
+        return org
+
+    return _create_org
+
+
+@pytest.fixture
+def test_user_data():
+    """Standard test user data."""
+    return {
+        "email": "testuser@example.com",
+        "password": "TestPassword123!",
+        "first_name": "Test",
+        "last_name": "User",
+    }
+
+
+@pytest.fixture
+def test_staff_data():
+    """Test staff user data."""
+    return {
+        "email": "staff@example.com",
+        "password": "StaffPassword123!",
+        "first_name": "Staff",
+        "last_name": "Member",
+    }
+
+
+@pytest.fixture
+def test_admin_data():
+    """Test admin user data."""
+    return {
+        "email": "admin@example.com",
+        "password": "AdminPassword123!",
+        "first_name": "Admin",
+        "last_name": "User",
+    }
+
+
+@pytest.fixture
+async def test_patron(test_db, test_user_data):
+    """Create a test patron user."""
+    user = User(
+        email=test_user_data["email"],
+        password_hash=hash_password(test_user_data["password"]),
+        first_name=test_user_data["first_name"],
+        last_name=test_user_data["last_name"],
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def test_staff(test_db, test_staff_data):
+    """Create a test staff user."""
+    user = User(
+        email=test_staff_data["email"],
+        password_hash=hash_password(test_staff_data["password"]),
+        first_name=test_staff_data["first_name"],
+        last_name=test_staff_data["last_name"],
+        role=UserRole.STAFF,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def test_admin(test_db, test_admin_data):
+    """Create a test admin user."""
+    user = User(
+        email=test_admin_data["email"],
+        password_hash=hash_password(test_admin_data["password"]),
+        first_name=test_admin_data["first_name"],
+        last_name=test_admin_data["last_name"],
+        role=UserRole.ADMIN,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def test_catalog_item(test_db):
+    """Create a test catalog item."""
+    item = CatalogItem(
+        title="Test Book",
+        author="Test Author",
+        isbn="978-0-123456-78-9",
+        description="A test book for unit testing",
+        status=ItemStatus.available,
+        call_number="TEST-001",
+        language="en",
+        published_year=2024,
+        total_copies=1,
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
+@pytest.fixture
+async def test_item_copy(test_db, test_catalog_item):
+    """Create a test item copy."""
+    copy = ItemCopy(
+        catalog_item_id=test_catalog_item.id,
+        barcode="COPY-001",
+        condition="excellent",
+        status="available",
+    )
+    test_db.add(copy)
+    await test_db.commit()
+    await test_db.refresh(copy)
+    return copy
+
+
+@pytest.fixture
+async def test_checkout(test_db, test_patron, test_catalog_item):
+    """Create a test checkout."""
+    checkout = Checkout(
+        user_id=test_patron.id,
+        item_id=test_catalog_item.id,
+        status=CheckoutStatus.active,
+        checked_out_at=datetime.now(),
+        due_date=datetime.now() + timedelta(days=21),
+    )
+    test_db.add(checkout)
+    await test_db.commit()
+    await test_db.refresh(checkout)
+    return checkout
+
+
+@pytest.fixture
+async def test_hold(test_db, test_patron, test_catalog_item):
+    """Create a test hold."""
+    hold = Hold(
+        user_id=test_patron.id,
+        item_id=test_catalog_item.id,
+        status=HoldStatus.pending,
+        position=1,
+        created_at=datetime.now(),
+    )
+    test_db.add(hold)
+    await test_db.commit()
+    await test_db.refresh(hold)
+    return hold
+
+
+@pytest.fixture
+async def test_fine(test_db, test_patron):
+    """Create a test fine."""
+    fine = Fine(
+        user_id=test_patron.id,
+        fine_type=FineType.overdue,
+        status=FineStatus.unpaid,
+        amount=Decimal("10.00"),
+        amount_paid=Decimal("0.00"),
+        description="Late return fine",
+        created_at=datetime.now(),
+    )
+    test_db.add(fine)
+    await test_db.commit()
+    await test_db.refresh(fine)
+    return fine
