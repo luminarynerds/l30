@@ -10,12 +10,20 @@ import { AuthProvider } from "../contexts/AuthContext"
 vi.mock("../services/api", () => ({
   getMyCheckouts: vi.fn().mockResolvedValue([]),
   getMyHolds: vi.fn().mockResolvedValue([]),
+  getMyHistory: vi.fn().mockResolvedValue([]),
+  getMyFinesSummary: vi.fn().mockResolvedValue({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 }),
+  getMyFavorites: vi.fn().mockResolvedValue([]),
+  getMyLists: vi.fn().mockResolvedValue([]),
   renewCheckout: vi.fn(),
   cancelHold: vi.fn(),
+  removeFavorite: vi.fn(),
+  deleteList: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
-  getMe: vi.fn(),
+  logout: vi.fn(),
+  getMe: vi.fn().mockResolvedValue(null),
   updateMe: vi.fn(),
+  refreshAccessToken: vi.fn(),
 }))
 
 // Mock react-hot-toast
@@ -47,31 +55,28 @@ describe("AccountPage", () => {
   })
 
   describe("When not authenticated", () => {
-    it("should render page title", async () => {
+    it("should render Sign In heading", async () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        expect(screen.getByRole("heading", { name: /my account/i })).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument()
       })
     })
 
-    it("should render sign in buttons", async () => {
+    it("should render sign in button in form", async () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        // There are two Sign In buttons - one tab toggle and one submit
-        const signInButtons = screen.getAllByRole("button", { name: /sign in/i })
-        expect(signInButtons.length).toBe(2)
+        const submitButton = screen.getByRole("button", { name: /sign in/i })
+        expect(submitButton).toBeInTheDocument()
       })
     })
 
-    it("should render register tab button", async () => {
+    it("should render sign up link", async () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        // Register button is the tab toggle
-        const registerButtons = screen.getAllByRole("button", { name: /register/i })
-        expect(registerButtons.length).toBeGreaterThanOrEqual(1)
+        expect(screen.getByText(/don't have an account\? sign up/i)).toBeInTheDocument()
       })
     })
 
@@ -89,47 +94,40 @@ describe("AccountPage", () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        // Get password input by type since label is not properly associated
         const passwordInputs = document.querySelectorAll("input[type=password]")
         expect(passwordInputs.length).toBeGreaterThan(0)
       })
     })
 
-    it("should switch to register form when clicking register button", async () => {
+    it("should switch to register form when clicking sign up link", async () => {
       const user = userEvent.setup()
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        const registerButtons = screen.getAllByRole("button", { name: /register/i })
-        expect(registerButtons.length).toBeGreaterThanOrEqual(1)
+        expect(screen.getByText(/don't have an account\? sign up/i)).toBeInTheDocument()
       })
 
-      // Click the first register button (tab toggle)
-      const registerButtons = screen.getAllByRole("button", { name: /register/i })
-      await user.click(registerButtons[0]!)
+      const signUpLink = screen.getByText(/don't have an account\? sign up/i)
+      await user.click(signUpLink)
 
       await waitFor(() => {
-        // Register form should have First Name label
-        expect(screen.getByText(/first name/i)).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: /create account/i })).toBeInTheDocument()
       })
     })
 
-    it("should show additional fields in register form", async () => {
+    it("should show name field in register form", async () => {
       const user = userEvent.setup()
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        const registerButtons = screen.getAllByRole("button", { name: /register/i })
-        expect(registerButtons.length).toBeGreaterThanOrEqual(1)
+        expect(screen.getByText(/don't have an account\? sign up/i)).toBeInTheDocument()
       })
 
-      const registerButtons = screen.getAllByRole("button", { name: /register/i })
-      await user.click(registerButtons[0]!)
+      const signUpLink = screen.getByText(/don't have an account\? sign up/i)
+      await user.click(signUpLink)
 
       await waitFor(() => {
-        expect(screen.getByText(/first name/i)).toBeInTheDocument()
-        expect(screen.getByText(/last name/i)).toBeInTheDocument()
-        expect(screen.getByText(/confirm password/i)).toBeInTheDocument()
+        expect(screen.getByText(/^name$/i)).toBeInTheDocument()
       })
     })
 
@@ -157,7 +155,6 @@ describe("AccountPage", () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        // The submit button has type="submit"
         const submitButtons = document.querySelectorAll("button[type=submit]")
         expect(submitButtons.length).toBe(1)
       })
@@ -165,60 +162,49 @@ describe("AccountPage", () => {
   })
 
   describe("UI Elements", () => {
-    it("should render the page heading", async () => {
+    it("should render a heading", async () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument()
+        expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument()
       })
     })
 
-    it("should show sign in and register toggle buttons", async () => {
+    it("should show toggle link to switch between login and register", async () => {
       renderWithProviders(<AccountPage />)
 
       await waitFor(() => {
-        const signInButtons = screen.getAllByRole("button", { name: /sign in/i })
-        const registerButtons = screen.getAllByRole("button", { name: /register/i })
-        expect(signInButtons.length).toBeGreaterThanOrEqual(1)
-        expect(registerButtons.length).toBeGreaterThanOrEqual(1)
-      })
-    })
-
-    it("should show descriptive text for sign in", async () => {
-      renderWithProviders(<AccountPage />)
-
-      await waitFor(() => {
-        expect(screen.getByText(/sign in to access your account/i)).toBeInTheDocument()
+        expect(screen.getByText(/don't have an account\? sign up/i)).toBeInTheDocument()
       })
     })
   })
 
-  describe("Tab switching", () => {
+  describe("Mode switching", () => {
     it("should switch between login and register modes", async () => {
       const user = userEvent.setup()
       renderWithProviders(<AccountPage />)
 
-      // Initially should show login description
+      // Initially should show Sign In
       await waitFor(() => {
-        expect(screen.getByText(/sign in to access your account/i)).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument()
       })
 
-      // Click register button (first one is the tab toggle)
-      const registerButtons = screen.getAllByRole("button", { name: /register/i })
-      await user.click(registerButtons[0]!)
+      // Click sign up link
+      const signUpLink = screen.getByText(/don't have an account\? sign up/i)
+      await user.click(signUpLink)
 
-      // Should now show register description
+      // Should now show Create Account
       await waitFor(() => {
-        expect(screen.getByText(/create a new library account/i)).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: /create account/i })).toBeInTheDocument()
       })
 
-      // Click sign in button to go back (first one is the tab toggle)
-      const signInButtons = screen.getAllByRole("button", { name: /sign in/i })
-      await user.click(signInButtons[0]!)
+      // Click sign in link to go back
+      const signInLink = screen.getByText(/already have an account\? sign in/i)
+      await user.click(signInLink)
 
-      // Should be back to login description
+      // Should be back to Sign In
       await waitFor(() => {
-        expect(screen.getByText(/sign in to access your account/i)).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument()
       })
     })
   })
