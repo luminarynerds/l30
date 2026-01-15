@@ -170,18 +170,18 @@ function AIToolCard({ tool, expanded, onToggle }: {
           <tool.icon className={clsx('w-6 h-6', tool.iconColor || 'text-lsc-orange')} />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-              {tool.name}
-            </h3>
-            <StatusBadge status={tool.status} />
-          </div>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            {tool.name}
+          </h3>
           <p className="text-sm text-lsc-orange dark:text-lsc-orange italic mt-0.5">
             {tool.tagline}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
-          {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <StatusBadge status={tool.status} />
+          <div className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
+          </div>
         </div>
       </button>
       {expanded && (
