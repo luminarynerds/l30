@@ -86,8 +86,14 @@ REDIS_URL=redis://redis:6379/0
 SENDGRID_API_KEY=SG.YOUR_SENDGRID_API_KEY
 FROM_EMAIL=noreply@yourdomain.com
 
-# --- ERROR TRACKING ---
+# --- ERROR TRACKING & MONITORING ---
 SENTRY_DSN=https://YOUR_KEY@sentry.io/YOUR_PROJECT_ID
+SENTRY_ENVIRONMENT=production
+SENTRY_TRACES_SAMPLE_RATE=0.1
+
+# --- LOGGING & STRUCTURED JSON LOGS ---
+LOG_LEVEL=INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+LOG_FORMAT=json  # "json" for structured logs (recommended), "text" for human-readable
 
 # --- CORS (comma-separated HTTPS URLs only) ---
 CORS_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
@@ -256,14 +262,87 @@ docker-compose exec database psql -U lsc -d lsc_library -c "\dt"
 docker-compose exec database pg_dump -U lsc lsc_library | head -50
 ```
 
-### 4. Monitoring Verification
+### 4. Monitoring & Logging Verification
+
+#### Sentry Setup (Error Tracking)
 
 ```bash
-# Verify Sentry is receiving events
-# (Log in to Sentry dashboard, check project)
+# 1. Create Sentry account at https://sentry.io
+# 2. Create new project for "FastAPI" platform
+# 3. Copy the DSN (Data Source Name) to .env.production
+SENTRY_DSN=https://YOUR_KEY@sentry.io/YOUR_PROJECT_ID
+SENTRY_ENVIRONMENT=production
+SENTRY_TRACES_SAMPLE_RATE=0.1  # 10% of transactions for performance monitoring
 
-# Verify error logging
-docker-compose logs backend | grep -i error
+# 4. Restart backend to enable Sentry
+docker-compose restart backend
+
+# 5. Verify Sentry is receiving events
+# Trigger an error to test:
+curl -X GET http://localhost:8000/api/v1/nonexistent-endpoint
+
+# 6. Check Sentry dashboard for the error (may take 1-2 minutes)
+# Visit: https://sentry.io/ -> Your Project -> Issues
+```
+
+#### Structured JSON Logging
+
+```bash
+# Logs are written to three locations:
+# 1. Console (STDOUT) - for docker-compose logs
+# 2. logs/app.log - application logs
+# 3. logs/error.log - error-only logs
+
+# View live logs:
+docker-compose logs -f backend
+
+# Example structured log output (JSON format):
+# {"timestamp": "2024-01-15 10:30:45", "level": "INFO", "name": "app", "message": "request.completed", ...}
+
+# Configure logging format and level in .env:
+LOG_LEVEL=INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+LOG_FORMAT=json  # or "text" for human-readable format
+
+# Search logs for specific events:
+docker-compose logs backend | grep '"request.completed"'
+
+# Monitor error logs:
+docker-compose logs backend | grep '"level": "ERROR"'
+```
+
+#### Health Checks & Monitoring
+
+```bash
+# Check application health:
+curl http://localhost:8000/health
+# Expected: {"status": "healthy", "service": "lsc-library"}
+
+# Detailed API health:
+curl http://localhost:8000/api/v1/health
+# Expected: {"status": "ok", "version": "0.1.0", "environment": "production"}
+
+# Monitor performance metrics:
+# - Request duration: Logged in "duration_ms" field
+# - Error rate: Track errors in Sentry
+# - Database performance: Monitor in PostgreSQL logs
+```
+
+#### Setting Up External Monitoring (Optional)
+
+```bash
+# Integrate with cloud monitoring services:
+
+# AWS CloudWatch (if running on AWS):
+# - Log group: /aws/ecs/lsc-library
+# - Metrics: CPU, memory, request count, error rate
+
+# Datadog (if using Datadog):
+# - Agent forwards logs to Datadog
+# - Dashboards for performance monitoring
+
+# New Relic (if using New Relic):
+# - APM agent tracks transactions
+# - Performance metrics and slow queries
 ```
 
 ---
