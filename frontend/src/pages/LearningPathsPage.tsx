@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LearningPathList } from "../components/learning-paths/LearningPathList";
-import { api } from "../lib/api";
+import { api } from "../services/api";
 
 export default function LearningPathsPage() {
   const [paths, setPaths] = useState([]);
