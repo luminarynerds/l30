@@ -3,9 +3,9 @@ services:
     image: pgvector/pgvector:pg16
     container_name: lsc-database
     environment:
-      POSTGRES_USER: lsc
-      POSTGRES_PASSWORD: lsc_dev_pwd
-      POSTGRES_DB: lsc_library
+      POSTGRES_USER: ${DB_USER:-lsc}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-lsc_library}
     volumes:
       - lsc_postgres_data:/var/lib/postgresql/data
     ports:
@@ -41,9 +41,15 @@ services:
       dockerfile: Dockerfile
     container_name: lsc-backend
     environment:
-      - DATABASE_URL=postgresql+asyncpg://lsc:lsc_dev_pwd@lsc-database:5432/lsc_library
-      - REDIS_URL=redis://redis:6379/0
-      - DEBUG=false
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - DEBUG=${DEBUG:-false}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
+      - CORS_ORIGINS=${CORS_ORIGINS}
     depends_on:
       database:
         condition: service_healthy

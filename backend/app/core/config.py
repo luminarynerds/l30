@@ -1,40 +1,54 @@
 from pydantic_settings import BaseSettings
+from pydantic import Field
 from functools import lru_cache
 
 
 class Settings(BaseSettings):
     # App
     app_name: str = "LSC Library"
-    debug: bool = False
-    frontend_url: str = "https://littleschitt.com"
-    
-    # Database
-    database_url: str = "postgresql+asyncpg://lsc:lsc_dev_pwd@database:5432/lsc_library"
-    
+    debug: bool = Field(default=False, alias="DEBUG")
+    frontend_url: str = Field(default="https://littleschitt.com", alias="FRONTEND_URL")
+    environment: str = Field(default="development", alias="ENVIRONMENT")
+    app_version: str = Field(default="0.1.0", alias="APP_VERSION")
+
+    # Database (REQUIRED - no default for security)
+    database_url: str = Field(alias="DATABASE_URL")
+
     # Redis
-    redis_url: str = "redis://redis:6379/0"
-    
-    # Auth
-    secret_key: str = "dev-secret-key-change-in-production"
-    algorithm: str = "HS256"
-    access_token_expire_minutes: int = 15  # Short-lived access tokens
-    refresh_token_expire_days: int = 7
-    
+    redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+
+    # Auth (REQUIRED - no default for security)
+    secret_key: str = Field(alias="SECRET_KEY")
+    algorithm: str = Field(default="HS256", alias="ALGORITHM")
+    access_token_expire_minutes: int = Field(default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
+    refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+
     # Account security
-    max_login_attempts: int = 5
-    lockout_duration_minutes: int = 15
-    password_min_length: int = 8
-    
+    max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
+    lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
+    password_min_length: int = Field(default=8, alias="PASSWORD_MIN_LENGTH")
+
     # Email (SendGrid)
-    sendgrid_api_key: str = ""
-    from_email: str = "noreply@littleschitt.com"
-    
+    sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
+    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+
+    # Monitoring
+    sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
+
     # CORS
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000", "https://littleschitt.com"]
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://localhost:3000,https://littleschitt.com",
+        alias="CORS_ORIGINS"
+    )
 
     class Config:
         env_file = ".env"
         extra = "ignore"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Parse comma-separated CORS origins into a list"""
+        return [origin.strip() for origin in self.cors_origins.split(",")]
 
 
 @lru_cache
