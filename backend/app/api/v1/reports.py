@@ -3,8 +3,11 @@ Reports API for Little Schitt Creek Library.
 Circulation statistics and analytics.
 """
 
+import logging
 from datetime import datetime, date, timedelta
 from decimal import Decimal
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -608,12 +611,48 @@ async def get_top_readers(
             user_result = await db.execute(select(User).where(User.id == user_id))
             user = user_result.scalar_one_or_none()
             if user:
+                # Calculate reading streak (consecutive days with reading activity)
+                reading_streak = 0
+                try:
+                    # Get all reading log dates for this user, ordered by date
+                    streak_query = select(
+                        func.date(ReadingLogEntry.logged_at).label("log_date")
+                    ).join(
+                        ReadingRegistration, ReadingLogEntry.registration_id == ReadingRegistration.id
+                    ).where(
+                        ReadingRegistration.user_id == user_id
+                    ).distinct().order_by(
+                        func.date(ReadingLogEntry.logged_at).desc()
+                    )
+
+                    streak_result = await db.execute(streak_query)
+                    log_dates = [row[0] for row in streak_result.all()]
+
+                    # Calculate longest consecutive streak
+                    if log_dates:
+                        current_streak = 1
+                        max_streak = 1
+
+                        for i in range(1, len(log_dates)):
+                            # Check if dates are consecutive (1 day apart)
+                            date_diff = (log_dates[i-1] - log_dates[i]).days
+                            if date_diff == 1:
+                                current_streak += 1
+                                max_streak = max(max_streak, current_streak)
+                            else:
+                                current_streak = 1
+
+                        reading_streak = max_streak
+                except Exception as e:
+                    logger.warning(f"Failed to calculate reading streak for user {user_id}: {e}")
+                    reading_streak = 0
+
                 readers.append(TopReader(
                     user_id=user_id,
                     user_name=user.full_name or user.email,
                     total_minutes=int(total_minutes or 0),
                     total_books=int(total_books or 0),
-                    reading_streak=None,  # TODO: Implement streak calculation
+                    reading_streak=reading_streak,
                 ))
     
     # Get total number of readers in period
