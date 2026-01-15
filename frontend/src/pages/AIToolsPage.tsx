@@ -132,9 +132,9 @@ const aiTools: AITool[] = [
 ]
 
 const readingMoods = [
-  { emoji: '☕', label: 'Something cozy' },
-  { emoji: '😱', label: "Can't put it down" },
-  { emoji: '😂', label: 'Make me laugh' },
+  { emoji: '☕', label: 'Something cozy', prompt: 'Recommend a cozy book for me - something warm and comforting' },
+  { emoji: '😱', label: "Can't put it down", prompt: "I need a page-turner - a book I can't put down. What would you recommend?" },
+  { emoji: '😂', label: 'Make me laugh', prompt: 'I want to laugh - give me a funny book recommendation' },
 ]
 
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
@@ -218,19 +218,18 @@ export default function AIToolsPage(): React.ReactElement {
     })
   }
 
-  const handleErnieSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    if (!ernieQuestion.trim()) return
+  const sendMessage = async (message: string): Promise<void> => {
+    if (!message.trim()) return
 
     setErnieError(null)
-    const userMessage: ChatMessage = { role: 'user', content: ernieQuestion }
+    const userMessage: ChatMessage = { role: 'user', content: message }
     const updatedMessages = [...ernieMessages, userMessage]
     setErnieMessages(updatedMessages)
     setErnieQuestion('')
     setErnieLoading(true)
 
     try {
-      const response = await sendChatMessage('ernie', ernieQuestion, ernieMessages)
+      const response = await sendChatMessage('ernie', message, ernieMessages)
       if (response.success && response.response) {
         const assistantMessage: ChatMessage = { role: 'assistant', content: response.response }
         setErnieMessages(prev => [...prev, assistantMessage])
@@ -245,6 +244,15 @@ export default function AIToolsPage(): React.ReactElement {
     } finally {
       setErnieLoading(false)
     }
+  }
+
+  const handleErnieSubmit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    await sendMessage(ernieQuestion)
+  }
+
+  const handleMoodClick = async (prompt: string): Promise<void> => {
+    await sendMessage(prompt)
   }
 
   return (
@@ -661,7 +669,9 @@ export default function AIToolsPage(): React.ReactElement {
               {readingMoods.map(mood => (
                 <button
                   key={mood.label}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border rounded-2xl hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors"
+                  onClick={() => handleMoodClick(mood.prompt)}
+                  disabled={ernieLoading}
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border rounded-2xl hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>{mood.emoji}</span>
                   <span className="text-sm">{mood.label}</span>
