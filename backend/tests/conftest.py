@@ -24,22 +24,6 @@ os.environ.setdefault("LOG_LEVEL", "WARNING")  # Reduce noise in tests
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")  # Disable Sentry in tests
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from fastapi.testclient import TestClient
-
-from app.core.security import hash_password
-from app.models.user import User, UserRole
-from app.models.catalog import CatalogItem, ItemStatus
-from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from app.models.fine import Fine, FineStatus, FineType
-from app.core.database import Base
-
-# Import app AFTER all env vars are set
-from app.main import app
-
-# Create test-specific engine (uses env var set above)
-_test_engine = None
-_SessionLocal = None
 
 
 @pytest.fixture(scope="session")
@@ -54,6 +38,9 @@ def event_loop():
 @pytest.fixture
 async def test_db():
     """Create a test database and return an async session."""
+    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+    from app.core.database import Base
+
     engine = create_async_engine(
         TEST_DATABASE_URL,
         echo=False,
@@ -83,7 +70,9 @@ async def test_db():
 @pytest.fixture
 def client(test_db):
     """Create a test client with overridden database dependency."""
+    from fastapi.testclient import TestClient
     from app.core.database import get_db
+    from app.main import app
 
     async def override_get_db():
         yield test_db
@@ -132,6 +121,9 @@ def test_admin_data():
 @pytest.fixture
 async def test_patron(test_db, test_user_data):
     """Create a test patron user."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
     user = User(
         email=test_user_data["email"],
         password_hash=hash_password(test_user_data["password"]),
@@ -150,6 +142,9 @@ async def test_patron(test_db, test_user_data):
 @pytest.fixture
 async def test_staff(test_db, test_staff_data):
     """Create a test staff user."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
     user = User(
         email=test_staff_data["email"],
         password_hash=hash_password(test_staff_data["password"]),
@@ -168,6 +163,9 @@ async def test_staff(test_db, test_staff_data):
 @pytest.fixture
 async def test_admin(test_db, test_admin_data):
     """Create a test admin user."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
     user = User(
         email=test_admin_data["email"],
         password_hash=hash_password(test_admin_data["password"]),
@@ -186,6 +184,8 @@ async def test_admin(test_db, test_admin_data):
 @pytest.fixture
 async def test_catalog_item(test_db):
     """Create a test catalog item."""
+    from app.models.catalog import CatalogItem, ItemStatus
+
     item = CatalogItem(
         title="Test Book",
         author="Test Author",
@@ -223,6 +223,8 @@ async def test_item_copy(test_db, test_catalog_item):
 @pytest.fixture
 async def test_checkout(test_db, test_patron, test_catalog_item):
     """Create a test checkout."""
+    from app.models.circulation import Checkout, CheckoutStatus
+
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=test_catalog_item.id,
@@ -239,6 +241,8 @@ async def test_checkout(test_db, test_patron, test_catalog_item):
 @pytest.fixture
 async def test_hold(test_db, test_patron, test_catalog_item):
     """Create a test hold."""
+    from app.models.circulation import Hold, HoldStatus
+
     hold = Hold(
         user_id=test_patron.id,
         item_id=test_catalog_item.id,
@@ -255,6 +259,8 @@ async def test_hold(test_db, test_patron, test_catalog_item):
 @pytest.fixture
 async def test_fine(test_db, test_patron):
     """Create a test fine."""
+    from app.models.fine import Fine, FineStatus, FineType
+
     fine = Fine(
         user_id=test_patron.id,
         fine_type=FineType.overdue,
