@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
-import { api } from "../services/api";
+import api from "../services/api";
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
