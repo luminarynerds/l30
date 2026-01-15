@@ -236,7 +236,7 @@ export default function AIToolsPage(): React.ReactElement {
       return "*judges silently but approves* 😹\n\n\"Remarkably Bright\" or \"Daisy Jones & The Six\" by Taylor Jenkins Reid will have you laughing. For something drier, try Christopher Moore's novels.\n\nWe've got a whole humor section. I may judge your taste, but I respect it."
     }
     if (lower.includes('library hours') || lower.includes('hour')) {
-      return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 7 PM\nFriday-Saturday: 9 AM - 5 PM\nClosed Sundays\n\nWe're here to help!"
+      return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday-Saturday: 10 AM - 6 PM\nSunday: 1 PM - 5 PM\n\nWe're here to help!"
     }
     if (lower.includes('wifi') || lower.includes('password')) {
       return "*tail swish* 🔐\n\nThe WiFi password is: SCLibrary2019!\n\nI could tell you I judge people who ask me this, but honestly... I do."
@@ -289,7 +289,7 @@ export default function AIToolsPage(): React.ReactElement {
       <div className="absolute top-0 right-0 mb-6">
         <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-          Open until 8 PM
+          Open until 6 PM today
         </div>
       </div>
 
@@ -533,7 +533,7 @@ export default function AIToolsPage(): React.ReactElement {
             <div>
               <p className="font-semibold text-lsc-orange">KNOWLEDGE:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
-                <li>Library hours: Mon-Thu 9-7, Fri-Sat 9-5</li>
+                <li>Library hours: Mon-Thu 9-8, Fri-Sat 10-6, Sun 1-5</li>
                 <li>WiFi password: SCLibrary2019!</li>
                 <li>Staff names: Marlene (director), Derek (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay Paquette (Elmdale branch), Twyla Sands (storytime & sensory programming)</li>
                 <li>You live at the Main Branch on the circulation desk</li>
