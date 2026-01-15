@@ -466,7 +466,7 @@ async def convert_to_purchase_order(
             total += sel_item.estimated_price or Decimal("0.00")
 
             # Remove from selection list
-            await db.delete(sel_item)
+            db.delete(sel_item)
 
         po.total_amount = total
         await db.commit()
