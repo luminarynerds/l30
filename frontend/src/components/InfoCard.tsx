@@ -74,10 +74,10 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           </p>
           <p>
             <a
-              href="mailto:info@littleschitt.com"
+              href="mailto:howdy@littleschitt.com"
               className="text-lsc-orange dark:text-lsc-orange font-bold hover:underline decoration-2"
             >
-              info@littleschitt.com
+              howdy@littleschitt.com
             </a>
           </p>
         </address>

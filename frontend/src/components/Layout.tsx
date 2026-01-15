@@ -174,7 +174,7 @@ export default function Layout(): React.ReactElement {
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange flex-shrink-0" />
-                  <a href="mailto:info@lscpl.ca" className="text-sm hover:text-lsc-orange transition-colors">info@lscpl.ca</a>
+                  <a href="mailto:howdy@littleschitt.com" className="text-sm hover:text-lsc-orange transition-colors">howdy@littleschitt.com</a>
                 </div>
               </div>
             </div>

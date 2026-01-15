@@ -135,10 +135,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
-            href="mailto:info@littleschitt.com"
+            href="mailto:howdy@littleschitt.com"
             className="text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            info@littleschitt.com
+            howdy@littleschitt.com
           </a>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
             We typically respond within 1-2 business days
