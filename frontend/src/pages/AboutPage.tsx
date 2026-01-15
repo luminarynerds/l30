@@ -397,7 +397,7 @@ export default function AboutPage(): React.ReactElement {
                 </li>
                 <li className="flex items-center">
                   <Mail aria-hidden="true" className="w-5 h-5 text-lsc-cream0 dark:text-lsc-orange mr-3 flex-shrink-0" />
-                  <span>info@littleschitt.com</span>
+                  <span>howdy@littleschitt.com</span>
                 </li>
               </ul>
             </div>

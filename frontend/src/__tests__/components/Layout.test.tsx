@@ -114,8 +114,8 @@ describe("Layout Component", () => {
       // Check for phone number (actual: (613) 555-1234)
       expect(within(footer).getByText(/555-1234/i)).toBeInTheDocument()
 
-      // Check for email (actual: info@lscpl.ca)
-      expect(within(footer).getByText(/info@lscpl.ca/i)).toBeInTheDocument()
+      // Check for email (actual: howdy@littleschitt.com)
+      expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
     })
 
     it("should render footer quick links section", () => {

@@ -18,6 +18,7 @@ import BusinessResourcesPage from './pages/BusinessResourcesPage'
 import LegalResourcesPage from './pages/LegalResourcesPage'
 import CommunityResourcesPage from './pages/CommunityResourcesPage'
 import AboutUsPage from './pages/AboutUsPage'
+import AccessibilityPage from './pages/AccessibilityPage'
 import TechSupportPage from './pages/TechSupportPage'
 import MakerspacePage from './pages/MakerspacePage'
 import AboutPage from './pages/AboutPage'
@@ -107,7 +108,7 @@ export default function App(): React.ReactElement {
                     <Route path="releases" element={<ReleaseRadarPage />} />
                     <Route path="digital" element={<DigitalResourcesPage />} />
                     <Route path="ai" element={<AIToolsPage />} />
-                    <Route path="accessibility" element={<HomePage />} />
+                    <Route path="accessibility" element={<AccessibilityPage />} />
                     <Route path="account" element={<AccountPage />} />
                     <Route path="business" element={<BusinessResourcesPage />} />
                     <Route path="legal" element={<LegalResourcesPage />} />
