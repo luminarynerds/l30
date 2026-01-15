@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Calendar, Clock, MapPin } from 'lucide-react'
-import { getEvents, type Event } from '@/services/api'
+import { getEvents } from '@/services/api'
 
 export default function UpcomingEventCard(): React.ReactElement | null {
   const { data } = useQuery({

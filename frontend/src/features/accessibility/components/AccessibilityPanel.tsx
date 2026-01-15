@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Sparkles, ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
 import { useFocusTrap } from "../../../hooks/useFocusTrap";
 import PanelHeader from "./PanelHeader";

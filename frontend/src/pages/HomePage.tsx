@@ -1,15 +1,12 @@
-import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/services/api'
 import {
-  Search, BookOpen, Calendar, Monitor, Briefcase,
-  CreditCard, Clock, MapPin, Phone, Mail, ArrowRight,
+  BookOpen, Calendar, Monitor, Briefcase,
+  CreditCard, ArrowRight,
   Cpu, Building2, Scale, Users, Laptop
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
-import DestinationsGrid from '../components/DestinationsGrid'
-import BookCarousel from '../components/BookCarousel'
 import InfoCard from '../components/InfoCard'
 
 const quickLinks = [
@@ -83,7 +80,6 @@ const resourceCenters = [
 ]
 
 export default function HomePage(): React.ReactElement {
-  const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
 
   // Fetch upcoming events for homepage
@@ -94,19 +90,11 @@ export default function HomePage(): React.ReactElement {
 
   const upcomingEvent = eventsData?.items?.[0]
 
-  const handleSearch = (e: React.FormEvent): void => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/catalog?q=${encodeURIComponent(searchQuery)}`)
-    }
-  }
-
   return (
     <div className="space-y-10">
       {/* Welcome Section - Modern Heritage Hero */}
       <HeroSection
         onSearch={(query) => {
-          setSearchQuery(query)
           navigate(`/catalog?q=${encodeURIComponent(query)}`)
         }}
       />

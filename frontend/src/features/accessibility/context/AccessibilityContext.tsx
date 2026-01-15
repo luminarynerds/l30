@@ -6,7 +6,7 @@
  * Side effects (persistence, CSS application) are handled by hooks.
  */
 
-import React, {
+import {
   createContext,
   useState,
   useCallback,
@@ -45,7 +45,7 @@ function AccessibilityErrorBoundary({
   onError?: (error: Error) => void;
 }) {
   const [hasError, setHasError] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [_error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     const handleError = (event: ErrorEvent) => {
@@ -123,8 +123,8 @@ interface AccessibilityProviderProps {
 export function AccessibilityProvider({
   children,
 }: AccessibilityProviderProps) {
-  const [error, setError] = useState<Error | null>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [_error, setError] = useState<Error | null>(null);
+  const [_isInitialized, setIsInitialized] = useState(false);
 
   // Load initial settings from localStorage with error handling
   const [settings, setSettings] = useState<AccessibilitySettings>(() => {
@@ -180,7 +180,7 @@ export function AccessibilityProvider({
     useThemeApplication(settings); // Apply CSS classes and theme
   } catch (err) {
     logger.error('Accessibility side effects failed:', err);
-    if (!error) setError(err as Error);
+    if (!_error) setError(err as Error);
   }
 
   // Memoize context value to prevent unnecessary re-renders
@@ -197,7 +197,7 @@ export function AccessibilityProvider({
     <AccessibilityErrorBoundary onError={setError}>
       <AccessibilityContext.Provider value={contextValue}>
         {children}
-        {error && (
+        {_error && (
           <div
             role="alert"
             className="fixed top-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"

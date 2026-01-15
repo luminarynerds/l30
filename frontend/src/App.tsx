@@ -61,7 +61,6 @@ import MeetingDetailPage from "./pages/board/MeetingDetailPage"
 import AdminAISettingsPage from "./pages/AdminAISettingsPage"
 import AdminUsersPage from "./pages/AdminUsersPage"
 import EventManagementPage from "./pages/EventManagementPage"
-import AdminOrganizationFeaturesPage from './pages/AdminOrganizationFeaturesPage'
 import LearningPathsPage from "./pages/LearningPathsPage"
 import LearningPathDetailPage from "./pages/LearningPathDetailPage"
 import AdminLearningPathsPage from "./pages/AdminLearningPathsPage"

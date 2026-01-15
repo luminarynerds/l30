@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Search, BookOpen, Loader2, Filter, X, Sparkles } from 'lucide-react'
-import { searchCatalog, type CatalogItem } from '@/services/api'
+import { type CatalogItem } from '@/services/api'
 
 function clsx(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
