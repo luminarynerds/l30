@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { LearningPathList } from "../components/learning-paths/LearningPathList";
 import { api } from "../lib/api";
 
