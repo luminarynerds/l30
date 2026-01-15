@@ -1,8 +1,0 @@
-/* Local stylesheet to satisfy Vite build and allow custom overrides.
-   Tailwind is still loaded via CDN in index.html; add any project-specific
-   global styles or overrides here as needed. */
-
-body {
-  margin: 0;
-}
-
