@@ -20,6 +20,9 @@ os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
 os.environ.setdefault("DEBUG", "false")
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost")
+os.environ.setdefault("LOG_LEVEL", "WARNING")  # Reduce noise in tests
+os.environ.setdefault("LOG_FORMAT", "text")
+os.environ.setdefault("SENTRY_DSN", "")  # Disable Sentry in tests
 
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from fastapi.testclient import TestClient
