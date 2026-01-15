@@ -19,6 +19,7 @@ A comprehensive Integrated Library System (ILS) for managing library operations 
 - **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Step-by-step production deployment guide
 - **[SECURITY.md](./SECURITY.md)** - Security practices, incident response, compliance
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)** - System design, database schema, API documentation
+- **[MONITORING.md](./MONITORING.md)** - Error tracking, structured logging, performance monitoring
 - **[RUNBOOKS.md](./RUNBOOKS.md)** - Operational quick reference, troubleshooting, emergency procedures
 
 ## 🚀 Quick Start (Development)
