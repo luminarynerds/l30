@@ -17,10 +17,13 @@ class UserCreate(UserBase):
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        if not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one number")
+        from ..core.security import validate_password as core_validate_password
+        from ..core.security import PasswordValidationError
+
+        try:
+            core_validate_password(v)
+        except PasswordValidationError as exc:
+            raise ValueError(str(exc)) from exc
         return v
 
 
@@ -84,10 +87,13 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        if not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one number")
+        from ..core.security import validate_password as core_validate_password
+        from ..core.security import PasswordValidationError
+
+        try:
+            core_validate_password(v)
+        except PasswordValidationError as exc:
+            raise ValueError(str(exc)) from exc
         return v
 
 
@@ -98,10 +104,13 @@ class ChangePasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        if not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one number")
+        from ..core.security import validate_password as core_validate_password
+        from ..core.security import PasswordValidationError
+
+        try:
+            core_validate_password(v)
+        except PasswordValidationError as exc:
+            raise ValueError(str(exc)) from exc
         return v
 
 

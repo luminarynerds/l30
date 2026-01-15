@@ -36,6 +36,17 @@ class TestUserValidation:
         with pytest.raises(ValidationError):
             UserCreate(**data)
 
+    def test_user_create_common_password_rejected(self):
+        """Test common passwords are rejected."""
+        data = {
+            "email": "test@example.com",
+            "password": "password123",
+            "first_name": "Test",
+            "last_name": "User",
+        }
+        with pytest.raises(ValidationError):
+            UserCreate(**data)
+
     def test_user_create_missing_required(self):
         """Test missing required fields."""
         data = {
@@ -98,6 +109,24 @@ class TestFineValidation:
         assert response.user_id == test_fine.user_id
         assert str(response.amount) == str(test_fine.amount)
 
+
+@pytest.mark.unit
+class TestSettingsValidation:
+    """Test settings helpers."""
+
+    def test_cors_origins_list_strips_empty(self):
+        """Test CORS origins list filters blank entries."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="http://example.com, ,http://localhost:3000,",
+        )
+        assert settings.cors_origins_list == [
+            "http://example.com",
+            "http://localhost:3000",
+        ]
 
 @pytest.mark.unit
 class TestPasswordValidationRules:
