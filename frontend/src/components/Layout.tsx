@@ -34,7 +34,7 @@ function clsx(...classes: (string | boolean | undefined)[]): string {
 export default function Layout(): React.ReactElement {
   const location = useLocation()
   const { preferences, updatePreferences } = usePreferences()
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated } = useAuth()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { CourseInPathCard } from "./CourseInPathCard";
-import { Clock, BookOpen, TrendingUp, CheckCircle } from "lucide-react";
+import { Clock, BookOpen, CheckCircle } from "lucide-react";
 
 interface Course {
   id: number;
@@ -34,7 +34,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   estimated_hours,
   total_courses,
   required_courses,
-  optional_courses,
+  optional_courses: _optional_courses,
   courses,
   is_enrolled,
   enrollment_progress,

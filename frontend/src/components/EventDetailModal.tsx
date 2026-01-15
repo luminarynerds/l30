@@ -1,4 +1,4 @@
-import { X, Calendar, MapPin, Users, Clock, Download, UserPlus } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus } from 'lucide-react'
 import type { Event } from '@/services/api'
 
 interface EventDetailModalProps {

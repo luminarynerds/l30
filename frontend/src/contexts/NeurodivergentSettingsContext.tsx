@@ -3,7 +3,7 @@
  * Temporary implementation to unblock PresetSwitcher feature
  */
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import type {
   NeurodivergentSettings,
   NeurodivergentSettingsContextType,
