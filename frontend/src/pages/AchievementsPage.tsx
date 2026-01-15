@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Award, Lock, Star, Trophy, Flame, Beaker, Sparkles, ArrowLeft } from 'lucide-react';
 import { learningApi } from '../components/training';
-import { AUTH_TOKEN_KEY } from '../constants/auth';
 import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
 
