@@ -678,11 +678,43 @@ class CollectionHealthAnalytics:
             logger.warning(f"Failed to get never checked out: {e}")
             never_checked_out = 0
 
-        # Damaged items
-        damaged_items = 0  # TODO: Add when condition field is available
+        # Damaged items (items in DAMAGED condition)
+        try:
+            from ..models.inventory import ItemCondition
+            result = await self.db.execute(
+                select(func.count(ItemCopy.id)).where(
+                    ItemCopy.condition == ItemCondition.DAMAGED
+                )
+            )
+            damaged_items = result.scalar() or 0
+        except Exception as e:
+            logger.warning(f"Failed to get damaged items: {e}")
+            damaged_items = 0
 
-        # Missing items
-        missing_items = 0  # TODO: Add when status tracking is available
+        # Missing items (items in WITHDRAWN condition or lost checkouts)
+        try:
+            from ..models.inventory import ItemCondition
+            # Count withdrawn items (marked as withdrawn from collection)
+            withdrawn_result = await self.db.execute(
+                select(func.count(ItemCopy.id)).where(
+                    ItemCopy.condition == ItemCondition.WITHDRAWN
+                )
+            )
+            withdrawn_count = withdrawn_result.scalar() or 0
+
+            # Count lost checkouts (items marked as lost)
+            lost_result = await self.db.execute(
+                select(func.count(Checkout.id)).where(
+                    Checkout.status == CheckoutStatus.lost
+                )
+            )
+            lost_count = lost_result.scalar() or 0
+
+            # Combine both counts for total missing items
+            missing_items = withdrawn_count + lost_count
+        except Exception as e:
+            logger.warning(f"Failed to get missing items: {e}")
+            missing_items = 0
 
         # Utilization rate
         in_use = total_items - total_available
