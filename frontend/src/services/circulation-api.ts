@@ -1,0 +1,120 @@
+import { API_BASE } from './types'
+
+// ==================== Circulation Types ====================
+
+export interface Checkout {
+  id: number
+  user_id: number
+  item_id: number
+  status: 'active' | 'returned' | 'overdue' | 'lost'
+  checked_out_at: string
+  due_date: string
+  returned_at: string | null
+  item_title: string | null
+  item_author: string | null
+}
+
+export interface Hold {
+  id: number
+  user_id: number
+  item_id: number
+  status: 'pending' | 'ready' | 'fulfilled' | 'cancelled' | 'expired'
+  position: number
+  created_at: string
+  notified_at: string | null
+  expires_at: string | null
+  item_title: string | null
+  item_author: string | null
+}
+
+export interface Fine {
+  id: number
+  amount: string
+  reason: string
+  description?: string
+  created_at: string
+  paid_at?: string
+  waived_at?: string
+  item_title?: string
+}
+
+export interface FinesSummary {
+  total_outstanding: number
+  total_paid: number
+  outstanding_count: number
+  paid_count: number
+}
+
+export interface HoldResponse {
+  message: string
+  item_id: number
+}
+
+// ==================== Circulation Functions ====================
+
+export async function getMyCheckouts(token: string): Promise<Checkout[]> {
+  const res = await fetch(`${API_BASE}/circulation/checkouts`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('Failed to fetch checkouts')
+  return res.json()
+}
+
+export async function getMyHolds(token: string): Promise<Hold[]> {
+  const res = await fetch(`${API_BASE}/circulation/holds`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('Failed to fetch holds')
+  return res.json()
+}
+
+export async function renewCheckout(token: string, checkoutId: number): Promise<Checkout> {
+  const res = await fetch(`${API_BASE}/circulation/renew/${checkoutId}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Renewal failed' }))
+    throw new Error(err.detail || 'Renewal failed')
+  }
+  return res.json()
+}
+
+export async function cancelHold(token: string, holdId: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/circulation/holds/${holdId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Failed to cancel hold' }))
+    throw new Error(err.detail || 'Failed to cancel hold')
+  }
+}
+
+export async function getMyHistory(token: string): Promise<Checkout[]> {
+  const res = await fetch(`${API_BASE}/circulation/history`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('Failed to fetch history')
+  return res.json()
+}
+
+export async function getMyFines(token: string): Promise<Fine[]> {
+  const res = await fetch(`${API_BASE}/circulation/fines`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('Failed to fetch fines')
+  return res.json()
+}
+
+export async function getMyFinesSummary(token: string): Promise<FinesSummary> {
+  const res = await fetch(`${API_BASE}/circulation/fines/summary`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('Failed to fetch fines summary')
+  return res.json()
+}
+
+// placeHold moved from catalog-api (uses /circulation/holds endpoint)
+export async function placeHold(itemId: number): Promise<HoldResponse> {
+  const res = await fetch(`${API_BASE}/circulation/holds`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: itemId })
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Failed to place hold' }))
+    throw new Error(err.detail || 'Failed to place hold')
+  }
+  return res.json()
+}
