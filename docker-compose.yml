@@ -97,22 +97,6 @@ services:
     restart: unless-stopped
     networks:
       - lsc_network
-
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: lsc-watchtower
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      - WATCHTOWER_POLL_INTERVAL=300
-      - WATCHTOWER_CLEANUP=true
-      - WATCHTOWER_INCLUDE_STOPPED=false
-    restart: unless-stopped
-    networks:
-      - lsc_network
-    # Only rebuild lsc-library services, ignore other projects
-    command: lsc-backend lsc-frontend lsc-nginx --cleanup
-
 volumes:
   lsc_postgres_data:
   lsc_redis_data:

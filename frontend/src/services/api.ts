@@ -266,9 +266,10 @@ export async function getCatalogItem(id: number): Promise<CatalogItem> {
 }
 
 export async function placeHold(itemId: number): Promise<HoldResponse> {
-  const res = await fetch(`${API_BASE}/catalog/${itemId}/hold`, {
+  const res = await fetch(`${API_BASE}/circulation/holds`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: itemId })
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Failed to place hold' }))
