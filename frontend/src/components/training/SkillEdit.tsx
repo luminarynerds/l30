@@ -26,14 +26,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [proficiencyChanged, setProficiencyChanged] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && skill) {
-      setInitialLoading(true);
-      loadSkillData();
-    }
-  }, [isOpen, skill]);
-
-  const loadSkillData = async () => {
+  const loadSkillData = React.useCallback(async () => {
     try {
       if (!skill) return;
       const fullSkill = await skillsApi.getSkill(skill.id);
@@ -51,7 +44,14 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
     } finally {
       setInitialLoading(false);
     }
-  };
+  }, [skill, onShowToast]);
+
+  useEffect(() => {
+    if (isOpen && skill) {
+      setInitialLoading(true);
+      loadSkillData();
+    }
+  }, [isOpen, skill, loadSkillData]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};

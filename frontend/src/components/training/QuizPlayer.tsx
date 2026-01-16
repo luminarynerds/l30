@@ -84,7 +84,6 @@ type QuizPhase = "loading" | "ready" | "in_progress" | "review" | "complete";
 export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPlayerProps) {
   const [phase, setPhase] = useState<QuizPhase>("loading");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const [_attemptId, _setAttemptId] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Map<number, number>>(new Map());
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -94,11 +93,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Load previous attempts on mount
-  useEffect(() => {
-    loadPreviousAttempts();
-  }, [lessonId]);
-
-  const loadPreviousAttempts = async () => {
+  const loadPreviousAttempts = useCallback(async () => {
     try {
       const attempts = await fetchApi<QuizAttempt[]>(`/lessons/${lessonId}/quiz/attempts`);
       setPreviousAttempts(attempts);
@@ -107,7 +102,11 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       console.error("Failed to load attempts:", err);
       setPhase("ready");
     }
-  };
+  }, [lessonId]);
+
+  useEffect(() => {
+    loadPreviousAttempts();
+  }, [loadPreviousAttempts]);
 
   const startQuiz = useCallback(async () => {
     setError(null);
@@ -120,7 +119,6 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
         passing_score: number;
       }>(`/lessons/${lessonId}/quiz/start`, { method: "POST" });
 
-      _setAttemptId(data.attempt_id);
       setQuestions(data.questions);
       setCurrentIndex(0);
       setAnswers(new Map());

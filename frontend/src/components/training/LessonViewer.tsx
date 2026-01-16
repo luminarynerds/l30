@@ -89,7 +89,7 @@ export function LessonViewer({
         completed: false,
       })));
     }
-  }, [lesson.id]);
+  }, [lesson.id, lesson.content.sections]);
 
   // Break reminder timer
   useEffect(() => {
@@ -128,7 +128,7 @@ export function LessonViewer({
   const content = getContent();
   const textContent = typeof content === "string"
     ? content
-    : (content as any)?.body || "";
+    : (typeof (content as Record<string, unknown>)?.body === "string" ? (content as Record<string, unknown>).body : "") as string;
 
   // Extract first paragraph for Quick Scan
   const getQuickScanContent = () => {
@@ -294,39 +294,44 @@ export function LessonViewer({
         );
 
       case "deep-dive":
-      default:
+      default: {
+        const contentAsRecord = content as Record<string, unknown>;
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
-            {(content as any)?.body && (
-              <div dangerouslySetInnerHTML={{ __html: (content as any).body }} />
+            {typeof contentAsRecord.body === "string" && (
+              <div dangerouslySetInnerHTML={{ __html: contentAsRecord.body }} />
             )}
 
-            {(content as any)?.sections?.map((section: any, i: number) => (
-              <section key={i} className="mb-8">
-                <h2>{section.title}</h2>
-                <div dangerouslySetInnerHTML={{ __html: section.content }} />
-              </section>
-            ))}
+            {Array.isArray(contentAsRecord.sections) && contentAsRecord.sections.map((section: unknown, i: number) => {
+              const sec = section as Record<string, unknown>;
+              return (
+                <section key={i} className="mb-8">
+                  <h2>{String(sec.title)}</h2>
+                  <div dangerouslySetInnerHTML={{ __html: String(sec.content) }} />
+                </section>
+              );
+            })}
 
-            {(content as any)?.video_url && activeFormat === "video" && (
+            {typeof contentAsRecord.video_url === "string" && activeFormat === "video" && (
               <div className="aspect-video rounded-xl overflow-hidden bg-black">
                 <video
-                  src={(content as any).video_url}
+                  src={contentAsRecord.video_url}
                   controls
                   className="w-full h-full"
                 />
               </div>
             )}
 
-            {(content as any)?.audio_url && activeFormat === "audio" && (
+            {typeof contentAsRecord.audio_url === "string" && activeFormat === "audio" && (
               <audio
-                src={(content as any).audio_url}
+                src={contentAsRecord.audio_url}
                 controls
                 className="w-full"
               />
             )}
           </div>
         );
+      }
     }
   };
 

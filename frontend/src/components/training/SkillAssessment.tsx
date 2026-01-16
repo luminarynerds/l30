@@ -33,13 +33,7 @@ export const SkillAssessment: React.FC<Props> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (isOpen && skillId) {
-      loadQuestions();
-    }
-  }, [isOpen, skillId]);
-
-  const loadQuestions = async () => {
+  const loadQuestions = React.useCallback(async () => {
     try {
       setInitialLoading(true);
       const data = await skillsApi.getQuestions(skillId!);
@@ -51,7 +45,13 @@ export const SkillAssessment: React.FC<Props> = ({
     } finally {
       setInitialLoading(false);
     }
-  };
+  }, [skillId, onShowToast]);
+
+  useEffect(() => {
+    if (isOpen && skillId) {
+      loadQuestions();
+    }
+  }, [isOpen, skillId, loadQuestions]);
 
   const validateQuestion = () => {
     const newErrors: Record<string, string> = {};

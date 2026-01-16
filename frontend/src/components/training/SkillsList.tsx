@@ -26,11 +26,7 @@ export const SkillsList: React.FC<{
   const [categories, setCategories] = useState<string[]>([]);
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadSkills();
-  }, [filters.category, filters.search]);
-
-  const loadSkills = async () => {
+  const loadSkills = React.useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -46,7 +42,11 @@ export const SkillsList: React.FC<{
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters.category, filters.search]);
+
+  useEffect(() => {
+    loadSkills();
+  }, [loadSkills]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this skill? This action cannot be undone.')) {
