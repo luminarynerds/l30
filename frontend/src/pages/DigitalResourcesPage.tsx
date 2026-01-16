@@ -89,6 +89,10 @@ const faqs = [
     question: "Why can't I use Ancestry from home?",
     answer: 'Ancestry Library Edition is licensed for in-library use only. This is a publisher restriction, not ours. The home version (Ancestry.com) requires a personal subscription.',
   },
+  {
+    question: 'Is the library using AI to pick my books?',
+    answer: 'We aren\'t. But Libby is. OverDrive (the company that runs the Libby app) recently launched an AI tool called "Inspire Me" and has started allowing AI-narrated audiobooks into the collection. If you use the "Inspire Me" feature in Libby, you\'re chatting with an AI, not a librarian. It\'s okay for ideas, but it doesn\'t know what you actually like. Some audiobooks are now read by "Digital Voices." We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
+  },
 ]
 
 function ResourceCard({ resource, expanded, onToggle }: { 
