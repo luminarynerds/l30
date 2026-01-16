@@ -53,8 +53,9 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         onClose()
         setSuccess(false)
       }, 1500)
-    } catch (err: any) {
-      setError(err.message || 'Login failed. Please check your information and try again.')
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Login failed. Please check your information and try again.'
+      setError(errorMessage)
     } finally {
       setIsLoading(false)
     }
@@ -73,8 +74,9 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         onClose()
         setSuccess(false)
       }, 2500)
-    } catch (err: any) {
-      setError(err.message || 'Registration failed. Please try again.')
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Registration failed. Please try again.'
+      setError(errorMessage)
     } finally {
       setIsLoading(false)
     }

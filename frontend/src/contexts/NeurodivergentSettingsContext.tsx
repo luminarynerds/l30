@@ -97,14 +97,15 @@ export function NeurodivergentSettingsProvider({ children }: NeurodivergentSetti
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNeurodivergentSettings(): NeurodivergentSettingsContextType {
   const context = useContext(NeurodivergentSettingsContext);
-  
+
   if (!context) {
     throw new Error(
       'useNeurodivergentSettings must be used within NeurodivergentSettingsProvider'
     );
   }
-  
+
   return context;
 }

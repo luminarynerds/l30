@@ -43,13 +43,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
     proficiency: '',
   });
 
-  useEffect(() => {
-    if (isOpen && skillId) {
-      loadUserProgress();
-    }
-  }, [isOpen, skillId]);
-
-  const loadUserProgress = async () => {
+  const loadUserProgress = React.useCallback(async () => {
     try {
       setLoading(true);
       const data = await skillsApi.getUserProgress(skillId!);
@@ -60,7 +54,13 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
     } finally {
       setLoading(false);
     }
-  };
+  }, [skillId, onShowToast]);
+
+  useEffect(() => {
+    if (isOpen && skillId) {
+      loadUserProgress();
+    }
+  }, [isOpen, skillId, loadUserProgress]);
 
   const filteredUsers = users
     .filter((user) => {

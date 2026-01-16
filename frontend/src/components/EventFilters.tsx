@@ -75,7 +75,7 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
             type="text"
             placeholder="Search events..."
             value={filters.search || ''}
-            onChange={(e) => { const { search, ...rest } = filters; onChange(e.target.value ? { ...rest, search: e.target.value } : rest); }}
+            onChange={(e) => { const rest = { ...filters }; delete rest.search; onChange(e.target.value ? { ...rest, search: e.target.value } : rest); }}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:text-lsc-dark/70 dark:placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
@@ -84,7 +84,7 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
         <div>
           <select
             value={filters.category || ''}
-            onChange={(e) => { const { category, ...rest } = filters; onChange(e.target.value ? { ...rest, category: e.target.value } : rest); }}
+            onChange={(e) => { const rest = { ...filters }; delete rest.category; onChange(e.target.value ? { ...rest, category: e.target.value } : rest); }}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           >
             {CATEGORIES.map((cat) => (
@@ -99,7 +99,7 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
         <div>
           <select
             value={filters.audience || ''}
-            onChange={(e) => { const { audience, ...rest } = filters; onChange(e.target.value ? { ...rest, audience: e.target.value } : rest); }}
+            onChange={(e) => { const rest = { ...filters }; delete rest.audience; onChange(e.target.value ? { ...rest, audience: e.target.value } : rest); }}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           >
             {AUDIENCES.map((aud) => (
