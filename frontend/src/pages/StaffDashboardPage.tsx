@@ -27,6 +27,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   const adminMenuItems = [
     { id: "users", label: "User Management", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/users" },
     { id: "events", label: "Manage Events", icon: <Calendar aria-hidden="true" className="w-5 h-5" />, path: "/admin/events" },
+    { id: "reading-programs", label: "Reading Programs", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/admin/reading-programs" },
     { id: "about", label: "About Us", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/about-us" },
   ]
   return (
