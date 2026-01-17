@@ -28,11 +28,14 @@ export function getAuthErrorMessage(error: unknown): {
 } {
   // Handle AuthError specifically
   if (error instanceof AuthError) {
-    return {
+    const result: { message: string; isRetryable: boolean; code?: number } = {
       message: error.message,
       isRetryable: error.isRetryable,
-      code: error.code,
     }
+    if (error.code !== undefined) {
+      result.code = error.code
+    }
+    return result
   }
 
   // Handle generic Error
