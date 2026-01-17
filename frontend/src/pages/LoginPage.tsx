@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CreditCard, Mail } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { validateEmailLogin, validateCardLogin } from '../utils/authValidation'
+import { normalizeAuthError } from '../utils/authErrors'
 
 export default function LoginPage(): React.ReactElement {
   const navigate = useNavigate()
@@ -21,6 +23,20 @@ export default function LoginPage(): React.ReactElement {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Validate form before submission
+    let validationResult
+    if (loginMethod === 'email') {
+      validationResult = validateEmailLogin(formData.email, formData.password)
+    } else {
+      validationResult = validateCardLogin(formData.card, formData.pin)
+    }
+
+    if (!validationResult.isValid) {
+      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -30,8 +46,9 @@ export default function LoginPage(): React.ReactElement {
         await login(formData.card, formData.pin)
       }
       navigate('/account')
-    } catch (err: any) {
-      setError(err.message || 'Login failed. Please check your information and try again.')
+    } catch (err) {
+      const authError = normalizeAuthError(err)
+      setError(authError.message)
     } finally {
       setIsLoading(false)
     }

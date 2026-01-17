@@ -1,0 +1,110 @@
+/**
+ * Authentication error handling utilities
+ */
+
+import { AUTH_CONFIG } from '../constants/authConfig'
+
+/**
+ * Custom authentication error class
+ */
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    public code?: number,
+    public isRetryable: boolean = false
+  ) {
+    super(message)
+    this.name = 'AuthError'
+  }
+}
+
+/**
+ * Parse API error response and return user-friendly message
+ */
+export function getAuthErrorMessage(error: unknown): {
+  message: string
+  isRetryable: boolean
+  code?: number
+} {
+  // Handle AuthError specifically
+  if (error instanceof AuthError) {
+    return {
+      message: error.message,
+      isRetryable: error.isRetryable,
+      code: error.code,
+    }
+  }
+
+  // Handle generic Error
+  if (error instanceof Error) {
+    return {
+      message: error.message,
+      isRetryable: false,
+    }
+  }
+
+  // Handle object with message property
+  if (error && typeof error === 'object' && 'message' in error) {
+    const errorMessage = (error as any).message
+    if (typeof errorMessage === 'string') {
+      return {
+        message: errorMessage,
+        isRetryable: false,
+      }
+    }
+  }
+
+  // Default fallback
+  return {
+    message: AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED,
+    isRetryable: false,
+  }
+}
+
+/**
+ * Handle specific HTTP error codes
+ */
+export function getErrorMessageByCode(code: number | undefined): {
+  message: string
+  isRetryable: boolean
+} {
+  switch (code) {
+    case AUTH_CONFIG.ERROR_CODES.RATE_LIMITED:
+      return {
+        message: AUTH_CONFIG.ERROR_MESSAGES.RATE_LIMITED,
+        isRetryable: true,
+      }
+    case AUTH_CONFIG.ERROR_CODES.ACCOUNT_LOCKED:
+      return {
+        message: AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED,
+        isRetryable: false,
+      }
+    case AUTH_CONFIG.ERROR_CODES.INVALID_CREDENTIALS:
+      return {
+        message: AUTH_CONFIG.ERROR_MESSAGES.INVALID_CREDENTIALS,
+        isRetryable: false,
+      }
+    case AUTH_CONFIG.ERROR_CODES.SERVER_ERROR:
+      return {
+        message: AUTH_CONFIG.ERROR_MESSAGES.SERVER_ERROR,
+        isRetryable: true,
+      }
+    default:
+      return {
+        message: AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED,
+        isRetryable: false,
+      }
+  }
+}
+
+/**
+ * Normalize error handling across auth flows
+ */
+export function normalizeAuthError(error: unknown): AuthError {
+  if (error instanceof AuthError) {
+    return error
+  }
+
+  const { message, isRetryable, code } = getAuthErrorMessage(error)
+  return new AuthError(message, code, isRetryable)
+}

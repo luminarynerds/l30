@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { validateRegistration } from '../utils/authValidation'
+import { normalizeAuthError } from '../utils/authErrors'
+import { AUTH_CONFIG } from '../constants/authConfig'
 
 export default function RegisterPage(): React.ReactElement {
   const navigate = useNavigate()
@@ -24,6 +27,14 @@ export default function RegisterPage(): React.ReactElement {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Validate form before submission
+    const validationResult = validateRegistration(formData)
+    if (!validationResult.isValid) {
+      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -32,9 +43,10 @@ export default function RegisterPage(): React.ReactElement {
       setSuccess(true)
       setTimeout(() => {
         navigate('/account')
-      }, 2500)
-    } catch (err: any) {
-      setError(err.message || 'Registration failed. Please try again.')
+      }, AUTH_CONFIG.TIMEOUTS.PAGE_SUCCESS)
+    } catch (err) {
+      const authError = normalizeAuthError(err)
+      setError(authError.message)
     } finally {
       setIsLoading(false)
     }
@@ -213,7 +225,7 @@ export default function RegisterPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
               >
                 {isLoading ? (
                   <>

@@ -1,0 +1,210 @@
+/**
+ * Authentication form validation utilities
+ */
+
+import { AUTH_CONFIG } from '../constants/authConfig'
+
+/**
+ * Validate email format
+ */
+export function validateEmail(email: string): { isValid: boolean; error?: string } {
+  if (!email) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_REQUIRED }
+  }
+
+  // RFC 5322 simplified regex for email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email)) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_INVALID }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate password strength
+ */
+export function validatePassword(password: string): { isValid: boolean; error?: string } {
+  if (!password) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_REQUIRED }
+  }
+
+  if (password.length < AUTH_CONFIG.PASSWORD.MIN_LENGTH) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_TOO_SHORT }
+  }
+
+  if (AUTH_CONFIG.PASSWORD.REQUIRE_DIGIT && !/\d/.test(password)) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_DIGIT }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate password confirmation matches
+ */
+export function validatePasswordMatch(
+  password: string,
+  confirmPassword: string
+): { isValid: boolean; error?: string } {
+  if (password !== confirmPassword) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate library card format
+ */
+export function validateLibraryCard(card: string): { isValid: boolean; error?: string } {
+  if (!card) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.CARD_REQUIRED }
+  }
+
+  const cardRegex = /^LSC\d{6}$/
+  if (!cardRegex.test(card.toUpperCase())) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.CARD_INVALID }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate PIN (4-6 digits)
+ */
+export function validatePin(pin: string): { isValid: boolean; error?: string } {
+  if (!pin) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PIN_REQUIRED }
+  }
+
+  const pinRegex = /^\d{4,6}$/
+  if (!pinRegex.test(pin)) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PIN_INVALID }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate phone number (basic validation)
+ */
+export function validatePhone(phone: string): { isValid: boolean; error?: string } {
+  if (!phone) {
+    // Phone is optional, so empty is valid
+    return { isValid: true }
+  }
+
+  // Accept various phone formats: (123) 456-7890, 123-456-7890, 1234567890, etc.
+  const phoneRegex = /^[\d\s\-\+\(\)]{10,}$/
+  if (!phoneRegex.test(phone)) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PHONE_INVALID }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate required name field
+ */
+export function validateName(name: string, fieldName: 'first' | 'last'): { isValid: boolean; error?: string } {
+  if (!name || name.trim() === '') {
+    const message =
+      fieldName === 'first'
+        ? AUTH_CONFIG.VALIDATION_MESSAGES.FIRST_NAME_REQUIRED
+        : AUTH_CONFIG.VALIDATION_MESSAGES.LAST_NAME_REQUIRED
+    return { isValid: false, error: message }
+  }
+
+  return { isValid: true }
+}
+
+/**
+ * Validate login form data (email/password method)
+ */
+export function validateEmailLogin(email: string, password: string): { isValid: boolean; errors: Record<string, string> } {
+  const errors: Record<string, string> = {}
+
+  const emailValidation = validateEmail(email)
+  if (!emailValidation.isValid && emailValidation.error) {
+    errors.email = emailValidation.error
+  }
+
+  const passwordValidation = validatePassword(password)
+  if (!passwordValidation.isValid && passwordValidation.error) {
+    errors.password = passwordValidation.error
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  }
+}
+
+/**
+ * Validate login form data (card/PIN method)
+ */
+export function validateCardLogin(card: string, pin: string): { isValid: boolean; errors: Record<string, string> } {
+  const errors: Record<string, string> = {}
+
+  const cardValidation = validateLibraryCard(card)
+  if (!cardValidation.isValid && cardValidation.error) {
+    errors.card = cardValidation.error
+  }
+
+  const pinValidation = validatePin(pin)
+  if (!pinValidation.isValid && pinValidation.error) {
+    errors.pin = pinValidation.error
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  }
+}
+
+/**
+ * Validate registration form data
+ */
+export function validateRegistration(data: {
+  first_name: string
+  last_name: string
+  email: string
+  password: string
+  phone?: string
+  address?: string
+}): { isValid: boolean; errors: Record<string, string> } {
+  const errors: Record<string, string> = {}
+
+  const firstNameValidation = validateName(data.first_name, 'first')
+  if (!firstNameValidation.isValid && firstNameValidation.error) {
+    errors.first_name = firstNameValidation.error
+  }
+
+  const lastNameValidation = validateName(data.last_name, 'last')
+  if (!lastNameValidation.isValid && lastNameValidation.error) {
+    errors.last_name = lastNameValidation.error
+  }
+
+  const emailValidation = validateEmail(data.email)
+  if (!emailValidation.isValid && emailValidation.error) {
+    errors.email = emailValidation.error
+  }
+
+  const passwordValidation = validatePassword(data.password)
+  if (!passwordValidation.isValid && passwordValidation.error) {
+    errors.password = passwordValidation.error
+  }
+
+  if (data.phone) {
+    const phoneValidation = validatePhone(data.phone)
+    if (!phoneValidation.isValid && phoneValidation.error) {
+      errors.phone = phoneValidation.error
+    }
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  }
+}

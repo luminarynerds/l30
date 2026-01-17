@@ -17,7 +17,7 @@ interface AuthContextType {
   token: string | null
   isLoading: boolean
   isAuthenticated: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (credential: string, secret: string) => Promise<void>
   register: (data: RegisterData) => Promise<void>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
@@ -133,15 +133,21 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     }
   }, [refreshUser])
 
-  const login = async (email: string, password: string) => {
-    const response = await apiLogin(email, password)
+  const login = async (credential: string, secret: string) => {
+    // Determine if credential is email or card number based on format
+    const isCardLogin = /^LSC\d{6}$/i.test(credential)
+
+    const response = isCardLogin
+      ? await apiLogin(credential, secret) // This will be handled by backend as card login
+      : await apiLogin(credential, secret) // Standard email login
+
     localStorage.setItem(AUTH_TOKEN_KEY, response.access_token)
     localStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token)
     setToken(response.access_token)
-    
+
     const userData = await getMe(response.access_token)
     setUser(userData)
-    
+
     // Start refresh timer
     startRefreshTimer()
   }

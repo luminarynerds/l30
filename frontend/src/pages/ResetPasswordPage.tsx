@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { resetPassword } from '../services/api'
+import { validatePassword, validatePasswordMatch } from '../utils/authValidation'
+import { normalizeAuthError } from '../utils/authErrors'
+import { AUTH_CONFIG } from '../constants/authConfig'
 
 export default function ResetPasswordPage(): React.ReactElement {
   const [searchParams] = useSearchParams()
@@ -24,18 +27,16 @@ export default function ResetPasswordPage(): React.ReactElement {
     setError('')
 
     // Validate password
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters')
+    const passwordValidation = validatePassword(password)
+    if (!passwordValidation.isValid && passwordValidation.error) {
+      setError(passwordValidation.error)
       return
     }
 
-    if (!/\d/.test(password)) {
-      setError('Password must contain at least one number')
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match')
+    // Validate password match
+    const matchValidation = validatePasswordMatch(password, confirmPassword)
+    if (!matchValidation.isValid && matchValidation.error) {
+      setError(matchValidation.error)
       return
     }
 
@@ -49,10 +50,11 @@ export default function ResetPasswordPage(): React.ReactElement {
     try {
       await resetPassword(token, password)
       setIsSuccess(true)
-      // Redirect to login after 3 seconds
-      setTimeout(() => navigate('/login'), 3000)
+      // Redirect to login after configured timeout
+      setTimeout(() => navigate('/login'), AUTH_CONFIG.TIMEOUTS.PASSWORD_RESET_SUCCESS)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to reset password')
+      const authError = normalizeAuthError(err)
+      setError(authError.message)
     } finally {
       setIsSubmitting(false)
     }
@@ -60,20 +62,20 @@ export default function ResetPasswordPage(): React.ReactElement {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 px-4">
-        <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-2xl shadow-lg p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+        <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">Password Reset!</h2>
-          <p className="text-stone-600 dark:text-stone-400 mb-6">
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Password Reset!</h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-border mb-6">
             Your password has been successfully reset. Redirecting to login...
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg transition-colors"
           >
             Sign In Now
           </Link>
@@ -83,24 +85,24 @@ export default function ResetPasswordPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 px-4">
-      <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-2xl shadow-lg p-8">
-        <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+      <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
+        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
           Reset Password
         </h2>
-        <p className="text-stone-600 dark:text-stone-400 mb-6 text-center">
+        <p className="text-lsc-dark/70 dark:text-lsc-border mb-6 text-center">
           Enter your new password below.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-2xl text-red-700 dark:text-red-400 text-sm">
+            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               New Password
             </label>
             <input
@@ -108,7 +110,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border border-stone-300 dark:border-stone-600 rounded-2xl bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="Min 8 characters, 1 number"
               required
               minLength={8}
@@ -116,7 +118,7 @@ export default function ResetPasswordPage(): React.ReactElement {
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Confirm Password
             </label>
             <input
@@ -124,7 +126,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-2 border border-stone-300 dark:border-stone-600 rounded-2xl bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="Confirm your password"
               required
             />
@@ -133,13 +135,13 @@ export default function ResetPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting || !token}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white font-medium rounded-2xl transition-colors"
+            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? 'Resetting...' : 'Reset Password'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-stone-600 dark:text-stone-400">
+        <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange">
             Back to Login
           </Link>
