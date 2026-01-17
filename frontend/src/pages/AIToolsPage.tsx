@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
-  PenTool, BookOpen, Cat, Sprout, Music, Mic, Briefcase,
-  Brain, ChevronDown, ChevronUp, Send, Headphones, Globe, MapPin, Palette,
-  Film, TrendingUp, Lock, Eye, Loader
+  PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
+  MapPin, Palette, Lock, Eye, Loader
 } from 'lucide-react'
 
 interface ChatMessage {
@@ -54,46 +53,6 @@ const aiTools: AITool[] = [
     iconColor: 'text-green-500 dark:text-green-400',
   },
   {
-    name: 'AI Music Composer',
-    tagline: 'Create your own soundtrack.',
-    description: 'Compose original music using AI. Perfect for silent disco playlists, personal soundtracks, or just experimenting with music creation.',
-    icon: Music,
-    status: 'available',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange',
-  },
-  {
-    name: 'Audiobook Creator',
-    tagline: 'Turn your story into sound.',
-    description: 'Convert text to speech with natural-sounding voices. Great for personal audiobooks, accessibility, or just hearing your writing aloud.',
-    icon: Mic,
-    status: 'available',
-    iconColor: 'text-red-500 dark:text-red-400',
-  },
-  {
-    name: 'AI Business Consulting',
-    tagline: 'AI for your bottom line.',
-    description: 'Free AI strategy sessions for local businesses. Learn how AI can automate tasks, improve customer service, or create new revenue streams.',
-    icon: Briefcase,
-    status: 'available',
-    iconColor: 'text-lsc-dark/70',
-  },
-  {
-    name: 'LLM Fine-Tuning Workshop',
-    tagline: 'Train your own AI assistant.',
-    description: 'Learn to fine-tune large language models. Bring your business data or personal project and create a custom AI that understands your needs.',
-    icon: Brain,
-    status: 'in-library',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange',
-  },
-  {
-    name: 'VR Learning Experiences',
-    tagline: 'Step into another world.',
-    description: 'Immersive virtual reality experiences for education and exploration. From ancient Rome to the bottom of the ocean, experience places you could never visit otherwise.',
-    icon: Globe,
-    status: 'available',
-    iconColor: 'text-blue-500 dark:text-blue-400',
-  },
-  {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
     description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
@@ -116,22 +75,6 @@ const aiTools: AITool[] = [
     icon: Headphones,
     status: 'available',
     iconColor: 'text-indigo-500 dark:text-indigo-400',
-  },
-  {
-    name: 'AI Video Production Suite',
-    tagline: 'Lights, camera, AI!',
-    description: 'Create stunning videos with AI-powered editing, voiceover generation, and visual effects. From YouTube tutorials to marketing videos for local businesses.',
-    icon: Film,
-    status: 'available',
-    iconColor: 'text-red-500 dark:text-red-400',
-  },
-  {
-    name: 'Content Strategy Advisor',
-    tagline: 'Your digital marketing wingman.',
-    description: 'Get AI-powered advice on content creation, social media strategy, and audience engagement. Perfect for creators, businesses, and community organizations.',
-    icon: TrendingUp,
-    status: 'available',
-    iconColor: 'text-green-600 dark:text-green-400',
   },
 ]
 
