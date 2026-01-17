@@ -3,7 +3,7 @@
 Comprehensive LSC Library Data Seeder - 2026 Edition
 Seeds high-impact data for immediate visual impact
 """
-import sys, os
+import sys, os, json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone, date
 import asyncio
@@ -551,6 +551,91 @@ async def seed_all():
             else:
                 print(f"  ℹ️  {existing_count} courses already exist, skipping")
 
+        # Import Atlas Training Courses (if export file exists)
+        atlas_courses_added = 0
+        atlas_path = Path(__file__).parent.parent.parent / "atlas_training_courses_export.json"
+        if atlas_path.exists():
+            print("\n📚 Importing Atlas Training Courses...")
+            with open(atlas_path, "r") as f:
+                atlas_data = json.load(f)
+
+            atlas_courses = atlas_data.get("courses", [])
+            async with async_session() as session:
+                for course_data in atlas_courses:
+                    # Check if course already exists
+                    r = await session.execute(
+                        text("SELECT id FROM courses WHERE title = :title"),
+                        {"title": course_data["title"]}
+                    )
+                    if r.scalar_one_or_none():
+                        continue
+
+                    # Create course
+                    await session.execute(text("""
+                        INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                        VALUES (:title, :description, :access_level, true, :estimated_minutes, :difficulty, :sensory_warning, :xp_reward)
+                    """), {
+                        "title": course_data["title"],
+                        "description": course_data.get("description", ""),
+                        "access_level": course_data.get("access_level", "staff"),
+                        "estimated_minutes": course_data.get("estimated_minutes", 60),
+                        "difficulty": course_data.get("difficulty", "beginner"),
+                        "sensory_warning": "Text-based content. Self-paced - take breaks as needed.",
+                        "xp_reward": course_data.get("estimated_minutes", 60) * 2
+                    })
+
+                    r = await session.execute(
+                        text("SELECT id FROM courses WHERE title = :title"),
+                        {"title": course_data["title"]}
+                    )
+                    course_id = r.scalar()
+
+                    # Create modules and lessons
+                    for mod_idx, module_data in enumerate(course_data.get("modules", []), 1):
+                        await session.execute(text("""
+                            INSERT INTO modules (course_id, title, description, sort_order)
+                            VALUES (:course_id, :title, :description, :sort_order)
+                        """), {
+                            "course_id": course_id,
+                            "title": module_data["title"],
+                            "description": module_data.get("description", ""),
+                            "sort_order": mod_idx
+                        })
+
+                        r = await session.execute(
+                            text("SELECT id FROM modules WHERE course_id = :cid AND sort_order = :so"),
+                            {"cid": course_id, "so": mod_idx}
+                        )
+                        module_id = r.scalar()
+
+                        for lesson_data in module_data.get("lessons", []):
+                            content_json = json.dumps({"markdown": lesson_data.get("content", "")})
+                            await session.execute(text("""
+                                INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                                VALUES (:module_id, :title, :lesson_type, :content::jsonb, :estimated_minutes, :sensory_notes, :xp_reward, :sort_order)
+                            """), {
+                                "module_id": module_id,
+                                "title": lesson_data["title"],
+                                "lesson_type": lesson_data.get("lesson_type", "article"),
+                                "content": content_json,
+                                "estimated_minutes": lesson_data.get("estimated_minutes", 10),
+                                "sensory_notes": lesson_data.get("sensory_notes", ""),
+                                "xp_reward": lesson_data.get("xp_reward", 10),
+                                "sort_order": lesson_data.get("sort_order", 1)
+                            })
+
+                    atlas_courses_added += 1
+                    print(f"    ✅ {course_data['title']}")
+
+                await session.commit()
+
+            if atlas_courses_added > 0:
+                print(f"  ✅ Added {atlas_courses_added} Atlas training courses")
+            else:
+                print(f"  ℹ️  Atlas courses already imported")
+        else:
+            print("\n  ℹ️  Atlas export file not found, skipping")
+
         print("\n" + "=" * 70)
         print("✅ Seeding Complete!")
         print("=" * 70)
@@ -562,7 +647,7 @@ Summary:
   🤖 {len(AI_TOOLS)} AI tools
   👥 {len(STAFF_BIOS)} staff bios
   🐱 Ernie sighting & cookie of the week
-  📖 {learning_courses_added} learning courses (staff & patron training)
+  📖 {learning_courses_added + atlas_courses_added} learning courses ({learning_courses_added} basic + {atlas_courses_added} Atlas)
 
 Your library is now populated! 🎉
         """)
