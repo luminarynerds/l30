@@ -12,6 +12,7 @@ import CatalogPage from './pages/CatalogPage'
 import CatalogItemPage from './pages/CatalogItemPage'
 import EventsPage from './pages/EventsPage'
 import ReadingProgramsPage from './pages/ReadingProgramsPage'
+import ReadingLogsPage from './pages/ReadingLogsPage'
 import DigitalResourcesPage from './pages/DigitalResourcesPage'
 import AIToolsPage from './pages/AIToolsPage'
 import AccountPage from './pages/AccountPage'
@@ -107,6 +108,7 @@ export default function App(): React.ReactElement {
                     <Route path="catalog/:id" element={<CatalogItemPage />} />
                     <Route path="events" element={<EventsPage />} />
                     <Route path="programs" element={<ReadingProgramsPage />} />
+                    <Route path="reading-logs" element={<ReadingLogsPage />} />
                     <Route path="releases" element={<ReleaseRadarPage />} />
                     <Route path="digital" element={<DigitalResourcesPage />} />
                     <Route path="ai" element={<AIToolsPage />} />
