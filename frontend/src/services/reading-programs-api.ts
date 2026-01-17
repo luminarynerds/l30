@@ -171,3 +171,71 @@ export async function getProgramProgress(token: string, registrationId: number):
   if (!res.ok) throw new Error('Failed to fetch progress')
   return res.json()
 }
+
+// ==================== Admin Functions ====================
+
+export interface ReadingProgramCreateData {
+  name: string
+  description?: string
+  program_type?: 'summer' | 'winter' | 'year_round' | 'special'
+  age_group?: string
+  target_age_min?: number
+  target_age_max?: number
+  start_date: string // ISO date string
+  end_date: string // ISO date string
+  reading_goal_type?: 'minutes' | 'books' | 'pages'
+  reading_goal_value?: number
+  is_active?: boolean
+}
+
+export async function createReadingProgram(
+  token: string,
+  data: ReadingProgramCreateData
+): Promise<ReadingProgram> {
+  const res = await fetch(`${API_BASE}/reading-programs/programs`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: 'Failed to create program' }))
+    throw new Error(error.detail || 'Failed to create program')
+  }
+  return res.json()
+}
+
+export async function updateReadingProgram(
+  token: string,
+  programId: number,
+  data: ReadingProgramCreateData
+): Promise<ReadingProgram> {
+  const res = await fetch(`${API_BASE}/reading-programs/programs/${programId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: 'Failed to update program' }))
+    throw new Error(error.detail || 'Failed to update program')
+  }
+  return res.json()
+}
+
+export async function deleteReadingProgram(token: string, programId: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/reading-programs/programs/${programId}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: 'Failed to delete program' }))
+    throw new Error(error.detail || 'Failed to delete program')
+  }
+}
