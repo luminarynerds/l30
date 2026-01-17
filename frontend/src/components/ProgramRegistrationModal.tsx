@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle } from 'lucide-react'
-import { registerForProgram, type ReadingProgram } from '@/services/api'
+import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 
 interface ProgramRegistrationModalProps {
@@ -19,11 +19,8 @@ export default function ProgramRegistrationModal({
   const [goalTarget, setGoalTarget] = useState<string>('')
 
   const mutation = useMutation({
-    mutationFn: (goal: number | undefined) =>
-      registerForProgram(token!, {
-        program_id: program.id,
-        goal_target: goal,
-      }),
+    mutationFn: (data: ReadingRegistrationCreate) =>
+      registerForProgram(token!, data),
     onSuccess: () => {
       setSuccess(true)
       queryClient.invalidateQueries({ queryKey: ['reading-programs'] })
@@ -33,8 +30,13 @@ export default function ProgramRegistrationModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const goal = goalTarget ? parseInt(goalTarget, 10) : undefined
-    mutation.mutate(goal)
+    const data: ReadingRegistrationCreate = {
+      program_id: program.id,
+    }
+    if (goalTarget) {
+      data.goal_target = parseInt(goalTarget, 10)
+    }
+    mutation.mutate(data)
   }
 
   return (

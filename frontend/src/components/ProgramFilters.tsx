@@ -15,10 +15,15 @@ const PROGRAM_TYPES = [
 
 export default function ProgramFilters({ filters, onChange }: ProgramFiltersProps): React.ReactElement {
   const handleTypeChange = (type: string | null) => {
-    onChange({
+    const newFilters: ReadingProgramFilters = {
       ...filters,
-      program_type: type as ReadingProgramFilters['program_type'] | undefined,
-    })
+    }
+    if (type === null) {
+      delete newFilters.program_type
+    } else {
+      newFilters.program_type = type as 'summer' | 'winter' | 'year_round' | 'special'
+    }
+    onChange(newFilters)
   }
 
   const handleActiveChange = (activeOnly: boolean) => {

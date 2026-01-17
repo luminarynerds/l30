@@ -29,12 +29,12 @@ export interface ReadingProgramsResult {
 
 export interface ReadingProgramFilters {
   active_only?: boolean
-  program_type?: 'summer' | 'winter' | 'year_round' | 'special'
+  program_type?: 'summer' | 'winter' | 'year_round' | 'special' | undefined
 }
 
 export interface ReadingRegistrationCreate {
   program_id: number
-  goal_target?: number
+  goal_target?: number | undefined
 }
 
 export interface ReadingRegistration {
