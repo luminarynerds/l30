@@ -23,6 +23,12 @@ const quickLinks = [
     link: '/events',
   },
   {
+    icon: BookOpen,
+    title: 'Reading Programs',
+    description: 'Summer reading, challenges, goals',
+    link: '/programs',
+  },
+  {
     icon: Monitor,
     title: 'Digital Resources',
     description: 'Stream, read, learn from home',
