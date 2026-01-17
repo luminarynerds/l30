@@ -15,6 +15,9 @@ export * from './circulation-api'
 // Events domain
 export * from './events-api'
 
+// Reading Programs domain
+export * from './reading-programs-api'
+
 // Staff domain
 export * from './staff-api'
 
