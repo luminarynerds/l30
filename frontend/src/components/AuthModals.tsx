@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { X, Eye, EyeOff, Loader2, CheckCircle, CreditCard, Mail } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { validateEmailLogin, validateCardLogin, validateRegistration } from '../utils/authValidation'
+import { normalizeAuthError } from '../utils/authErrors'
+import { AUTH_CONFIG } from '../constants/authConfig'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -40,6 +43,20 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Validate form before submission
+    let validationResult
+    if (loginMethod === 'email') {
+      validationResult = validateEmailLogin(loginData.email, loginData.password)
+    } else {
+      validationResult = validateCardLogin(loginData.card, loginData.pin)
+    }
+
+    if (!validationResult.isValid) {
+      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -52,10 +69,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
       setTimeout(() => {
         onClose()
         setSuccess(false)
-      }, 1500)
+      }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Login failed. Please check your information and try again.'
-      setError(errorMessage)
+      const authError = normalizeAuthError(err)
+      setError(authError.message)
     } finally {
       setIsLoading(false)
     }
@@ -64,19 +81,29 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Validate form before submission
+    const validationResult = validateRegistration(registerData)
+    if (!validationResult.isValid) {
+      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      return
+    }
+
     setIsLoading(true)
 
     try {
       await register(registerData)
       setSuccess(true)
-      setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000)) // Mock - backend generates real one
+      // Library card should come from backend response, using mock for now
+      // TODO: Get library card from register API response
+      setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setTimeout(() => {
         onClose()
         setSuccess(false)
-      }, 2500)
+      }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Registration failed. Please try again.'
-      setError(errorMessage)
+      const authError = normalizeAuthError(err)
+      setError(authError.message)
     } finally {
       setIsLoading(false)
     }
@@ -309,7 +336,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
@@ -480,7 +507,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
