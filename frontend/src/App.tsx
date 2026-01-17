@@ -13,6 +13,7 @@ import CatalogItemPage from './pages/CatalogItemPage'
 import EventsPage from './pages/EventsPage'
 import ReadingProgramsPage from './pages/ReadingProgramsPage'
 import ReadingLogsPage from './pages/ReadingLogsPage'
+import AdminReadingProgramsPage from './pages/AdminReadingProgramsPage'
 import DigitalResourcesPage from './pages/DigitalResourcesPage'
 import AIToolsPage from './pages/AIToolsPage'
 import AccountPage from './pages/AccountPage'
@@ -147,6 +148,7 @@ export default function App(): React.ReactElement {
                     <Route path="staff/reports" element={<CirculationReportsPage />} />
                     <Route path="read-to-reduce" element={<ReadToReducePage />} />
                     <Route path="staff/reading-review" element={<ReadingLogsReviewPage />} />
+                    <Route path="admin/reading-programs" element={<AdminReadingProgramsPage />} />
                     <Route path="staff/patrons" element={<StaffPatronsPage />} />
                     <Route path="staff/training" element={<StaffTrainingDashboard />} />
                     <Route path="staff/strategic" element={<StaffStrategicPage />} />

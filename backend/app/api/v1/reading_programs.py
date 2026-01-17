@@ -176,6 +176,100 @@ async def get_reading_program(
     return response
 
 
+@router.put("/programs/{program_id}", response_model=ReadingProgramResponse)
+async def update_reading_program(
+    program_id: int,
+    program_update: ReadingProgramCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a reading program (staff only)."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == program_id)
+    )
+    program = result.scalar_one_or_none()
+
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+
+    # Validate dates
+    if program_update.end_date <= program_update.start_date:
+        raise HTTPException(status_code=400, detail="End date must be after start date")
+
+    # Update fields
+    for field, value in program_update.model_dump().items():
+        setattr(program, field, value)
+
+    await db.commit()
+    await db.refresh(program)
+
+    # Get stats
+    reg_result = await db.execute(
+        select(func.count(ReadingRegistration.id)).where(
+            ReadingRegistration.program_id == program.id
+        )
+    )
+    registration_count = reg_result.scalar() or 0
+
+    stats_result = await db.execute(
+        select(
+            func.sum(ReadingLogEntry.minutes_read),
+            func.sum(ReadingLogEntry.books_read)
+        ).select_from(ReadingLogEntry)
+        .join(ReadingRegistration)
+        .where(ReadingRegistration.program_id == program.id)
+    )
+    stats = stats_result.first()
+    total_minutes = int(stats[0]) if stats and stats[0] else 0
+    total_books = int(stats[1]) if stats and stats[1] else 0
+
+    response = ReadingProgramResponse.model_validate(program)
+    response.registration_count = registration_count
+    response.total_minutes_read = total_minutes
+    response.total_books_read = total_books
+
+    return response
+
+
+@router.delete("/programs/{program_id}")
+async def delete_reading_program(
+    program_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a reading program (staff only)."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == program_id)
+    )
+    program = result.scalar_one_or_none()
+
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+
+    # Check if program has registrations
+    reg_count_result = await db.execute(
+        select(func.count(ReadingRegistration.id)).where(
+            ReadingRegistration.program_id == program_id
+        )
+    )
+    reg_count = reg_count_result.scalar() or 0
+
+    if reg_count > 0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot delete program with {reg_count} active registration(s). Mark as inactive instead."
+        )
+
+    await db.delete(program)
+    await db.commit()
+
+    return {"message": "Program deleted successfully"}
+
+
 # ============================================================================
 # Registrations
 # ============================================================================
