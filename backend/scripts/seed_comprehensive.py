@@ -395,6 +395,162 @@ async def seed_all():
             await session.commit()
             print("  ✅ Added Ernie sighting & cookie of the week")
 
+        # Learning/Training Courses
+        print("\n📖 Seeding Learning Courses...")
+        learning_courses_added = 0
+        async with async_session() as session:
+            # Check if courses already exist
+            r = await session.execute(text("SELECT COUNT(*) FROM courses"))
+            existing_count = r.scalar() or 0
+
+            if existing_count == 0:
+                # Seed Staff Training Course - Library Essentials
+                await session.execute(text("""
+                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    VALUES (
+                        'Library Essentials',
+                        'A comprehensive introduction to working at Little Schitt Creek Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
+                        'staff',
+                        true,
+                        90,
+                        'beginner',
+                        'This course contains text-based content only. No flashing images, auto-playing videos, or sudden sounds. Take breaks as needed.',
+                        250
+                    )
+                """))
+
+                # Get course id
+                r = await session.execute(text("SELECT id FROM courses WHERE title = 'Library Essentials'"))
+                staff_course_id = r.scalar()
+
+                # Module 1
+                await session.execute(text("""
+                    INSERT INTO modules (course_id, title, description, sort_order)
+                    VALUES (:cid, 'Welcome to Little Schitt Creek Library', 'Learn about our library''s mission, values, and commitment to neurodivergent-friendly service.', 1)
+                """), {"cid": staff_course_id})
+
+                r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid AND sort_order = 1"), {"cid": staff_course_id})
+                mod1_id = r.scalar()
+
+                # Module 1 Lessons
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Our Library Values', 'article', '{"markdown": "# Our Library Values\\n\\nWelcome to the Little Schitt Creek Library team. We are glad you are here.\\n\\n## Our Core Values\\n\\n### 1. Accessibility First\\nEvery decision we make considers accessibility.\\n\\n### 2. Patience is a Practice\\nWe do not rush patrons. Everyone processes information differently.\\n\\n### 3. Sensory Awareness\\nOur library considers sensory needs.\\n\\n### 4. Celebrating Different Minds\\nNeurodivergence is not a problem to solve - it is a valuable perspective we welcome."}'::jsonb, 10, 'Text only. Clear structure with headings.', 15, 1)
+                """), {"mid": mod1_id})
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Neurodivergent-Friendly Service', 'article', '{"markdown": "# Neurodivergent-Friendly Service\\n\\nPractical guidance for serving all patrons well.\\n\\n## Communication Best Practices\\n\\n### Be Clear and Direct\\nSay what you mean. Avoid idioms when possible.\\n\\n### Offer Choices, Not Open Questions\\nInstead of: How can I help you?\\nTry: Are you looking for a book, a computer, or something else?\\n\\n### Give Processing Time\\nPause after speaking. Do not fill silence immediately."}'::jsonb, 15, 'Text only. Structured format.', 20, 2)
+                """), {"mid": mod1_id})
+
+                # Module 2
+                await session.execute(text("""
+                    INSERT INTO modules (course_id, title, description, sort_order)
+                    VALUES (:cid, 'Managing Your Workday', 'Practical strategies for time management, task prioritization, and maintaining your energy throughout shifts.', 2)
+                """), {"cid": staff_course_id})
+
+                r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid AND sort_order = 2"), {"cid": staff_course_id})
+                mod2_id = r.scalar()
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Time Management Strategies', 'article', '{"markdown": "# Time Management Strategies\\n\\nManaging time at work can be challenging. Here are concrete strategies.\\n\\n## The Two-Minute Rule\\nIf a task takes less than two minutes, do it now.\\n\\n## Task Batching\\nGroup similar tasks together for efficiency."}'::jsonb, 12, 'Text-based with clear structure.', 15, 1)
+                """), {"mid": mod2_id})
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Taking Effective Breaks', 'article', '{"markdown": "# Taking Effective Breaks\\n\\nBreaks are not optional. They make you better at your job.\\n\\n## Types of Breaks\\n\\n### Micro-breaks (30 seconds - 2 minutes)\\nLook away from the screen, stretch your hands.\\n\\n### Short breaks (5-15 minutes)\\nLeave your desk area. Go outside if possible.\\n\\n## Sensory Reset Breaks\\nIf feeling overwhelmed, find a quiet space and reduce input."}'::jsonb, 12, 'Calm, supportive tone.', 15, 2)
+                """), {"mid": mod2_id})
+
+                learning_courses_added += 1
+
+                # Seed Patron Course - Digital Literacy Basics
+                await session.execute(text("""
+                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    VALUES (
+                        'Digital Literacy Basics',
+                        'Learn essential digital skills for navigating the internet, using email, and staying safe online. Perfect for beginners or anyone wanting to refresh their knowledge.',
+                        'patron',
+                        true,
+                        60,
+                        'beginner',
+                        'This course contains text-based content with some example screenshots. No auto-playing media or flashing content.',
+                        150
+                    )
+                """))
+
+                r = await session.execute(text("SELECT id FROM courses WHERE title = 'Digital Literacy Basics'"))
+                patron_course1_id = r.scalar()
+
+                # Module
+                await session.execute(text("""
+                    INSERT INTO modules (course_id, title, description, sort_order)
+                    VALUES (:cid, 'Getting Started with Computers', 'Basic computer skills including using a mouse, keyboard, and understanding the desktop.', 1)
+                """), {"cid": patron_course1_id})
+
+                r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid"), {"cid": patron_course1_id})
+                patron_mod1_id = r.scalar()
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Understanding Your Computer', 'article', '{"markdown": "# Understanding Your Computer\\n\\nWelcome! This lesson introduces you to basic computer concepts.\\n\\n## Parts of a Computer\\n\\n### The Screen (Monitor)\\nThis is where you see everything.\\n\\n### The Keyboard\\nUsed for typing text.\\n\\n### The Mouse\\nA device you move with your hand to control a pointer."}'::jsonb, 10, 'Text only. Clear structure.', 10, 1)
+                """), {"mid": patron_mod1_id})
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Using the Internet', 'article', '{"markdown": "# Using the Internet\\n\\nThe internet is a network that connects computers around the world.\\n\\n## What Are Websites?\\nWebsites are pages of information stored on the internet.\\n\\n## How to Search\\n1. Go to a search engine (like google.com)\\n2. Type what you are looking for\\n3. Press Enter\\n4. Look through the results"}'::jsonb, 15, 'Informational content. Calm tone.', 15, 2)
+                """), {"mid": patron_mod1_id})
+
+                learning_courses_added += 1
+
+                # Seed Patron Course - Library Tour
+                await session.execute(text("""
+                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    VALUES (
+                        'Library Tour: Getting Started',
+                        'A gentle introduction to using the Little Schitt Creek Library. Learn about our services, how to find books, and what resources are available to you.',
+                        'patron',
+                        true,
+                        30,
+                        'beginner',
+                        'Text-based course with calm pacing. No multimedia. Self-paced - take breaks as needed.',
+                        100
+                    )
+                """))
+
+                r = await session.execute(text("SELECT id FROM courses WHERE title = 'Library Tour: Getting Started'"))
+                patron_course2_id = r.scalar()
+
+                await session.execute(text("""
+                    INSERT INTO modules (course_id, title, description, sort_order)
+                    VALUES (:cid, 'Welcome to the Library', 'Learn about library services and how to get a library card.', 1)
+                """), {"cid": patron_course2_id})
+
+                r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid"), {"cid": patron_course2_id})
+                patron_mod2_id = r.scalar()
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Welcome to Little Schitt Creek Library', 'article', '{"markdown": "# Welcome to Little Schitt Creek Library\\n\\nWelcome! We are glad you are here.\\n\\n## What Is a Library?\\n\\nA library is:\\n- A place to borrow books, audiobooks, movies, and more\\n- A quiet space to read or work\\n- A source of free programs and resources\\n- A welcoming community space\\n\\n**Everything is free.** You do not pay to borrow materials or use our services."}'::jsonb, 8, 'Welcoming, calm tone.', 10, 1)
+                """), {"mid": patron_mod2_id})
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Getting Your Library Card', 'article', '{"markdown": "# Getting Your Library Card\\n\\nYour library card is your key to using library services.\\n\\n## How to Get a Library Card\\n\\n### What You Need:\\n1. Proof of identity (drivers license, ID, passport)\\n2. Proof of address (utility bill, bank statement)\\n\\n### Steps:\\n1. Come to the library\\n2. Go to the front desk\\n3. Tell staff you want a library card\\n4. Show your ID and proof of address\\n5. You get your card right away!"}'::jsonb, 10, 'Step-by-step process.', 10, 2)
+                """), {"mid": patron_mod2_id})
+
+                await session.execute(text("""
+                    INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
+                    VALUES (:mid, 'Finding and Borrowing Books', 'article', '{"markdown": "# Finding and Borrowing Books\\n\\n## How Books Are Organized\\n\\n### Fiction Books (Made-up Stories)\\nOrganized alphabetically by authors last name.\\n\\n### Non-Fiction Books (True Information)\\nOrganized by topic using the Dewey Decimal System.\\n\\n## Checking Out Books\\n\\n1. Bring your books and library card to the front desk\\n2. Staff will scan your card and the books\\n3. You will be told when they are due back\\n4. Take your books and enjoy!"}'::jsonb, 12, 'Practical instructions.', 15, 3)
+                """), {"mid": patron_mod2_id})
+
+                learning_courses_added += 1
+
+                await session.commit()
+                print(f"  ✅ Added {learning_courses_added} learning courses (1 staff, 2 patron)")
+            else:
+                print(f"  ℹ️  {existing_count} courses already exist, skipping")
+
         print("\n" + "=" * 70)
         print("✅ Seeding Complete!")
         print("=" * 70)
@@ -406,6 +562,7 @@ Summary:
   🤖 {len(AI_TOOLS)} AI tools
   👥 {len(STAFF_BIOS)} staff bios
   🐱 Ernie sighting & cookie of the week
+  📖 {learning_courses_added} learning courses (staff & patron training)
 
 Your library is now populated! 🎉
         """)
