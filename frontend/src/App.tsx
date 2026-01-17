@@ -11,6 +11,9 @@ import HomePage from './pages/HomePage'
 import CatalogPage from './pages/CatalogPage'
 import CatalogItemPage from './pages/CatalogItemPage'
 import EventsPage from './pages/EventsPage'
+import ReadingProgramsPage from './pages/ReadingProgramsPage'
+import ReadingLogsPage from './pages/ReadingLogsPage'
+import AdminReadingProgramsPage from './pages/AdminReadingProgramsPage'
 import DigitalResourcesPage from './pages/DigitalResourcesPage'
 import AIToolsPage from './pages/AIToolsPage'
 import AccountPage from './pages/AccountPage'
@@ -105,6 +108,8 @@ export default function App(): React.ReactElement {
                     <Route path="catalog" element={<CatalogPage />} />
                     <Route path="catalog/:id" element={<CatalogItemPage />} />
                     <Route path="events" element={<EventsPage />} />
+                    <Route path="programs" element={<ReadingProgramsPage />} />
+                    <Route path="reading-logs" element={<ReadingLogsPage />} />
                     <Route path="releases" element={<ReleaseRadarPage />} />
                     <Route path="digital" element={<DigitalResourcesPage />} />
                     <Route path="ai" element={<AIToolsPage />} />
@@ -143,6 +148,7 @@ export default function App(): React.ReactElement {
                     <Route path="staff/reports" element={<CirculationReportsPage />} />
                     <Route path="read-to-reduce" element={<ReadToReducePage />} />
                     <Route path="staff/reading-review" element={<ReadingLogsReviewPage />} />
+                    <Route path="admin/reading-programs" element={<AdminReadingProgramsPage />} />
                     <Route path="staff/patrons" element={<StaffPatronsPage />} />
                     <Route path="staff/training" element={<StaffTrainingDashboard />} />
                     <Route path="staff/strategic" element={<StaffStrategicPage />} />
