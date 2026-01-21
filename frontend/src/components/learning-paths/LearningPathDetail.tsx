@@ -41,20 +41,20 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   onEnroll,
 }) => {
   const difficultyColors = {
-    beginner: "bg-green-100 text-green-800",
-    intermediate: "bg-yellow-100 text-yellow-800",
-    advanced: "bg-red-100 text-red-800",
+    beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
+    intermediate: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+    advanced: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
   };
 
-  const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || "bg-gray-100 text-gray-800";
+  const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream";
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-md p-8 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8 mb-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">{title}</h1>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{title}</h1>
             {difficulty && (
               <span className={`${colorClass} px-3 py-1 rounded-full text-sm font-semibold capitalize`}>
                 {difficulty}
@@ -64,20 +64,20 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {!is_enrolled && onEnroll && (
             <button
               onClick={onEnroll}
-              className="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+              className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
             >
               Enroll Now
             </button>
           )}
           {is_enrolled && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-indigo-600">{enrollment_progress}%</div>
-              <div className="text-sm text-gray-500">Complete</div>
+              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">{enrollment_progress}%</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Complete</div>
             </div>
           )}
         </div>
 
-        {description && <p className="text-gray-600 mb-6">{description}</p>}
+        {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{description}</p>}
 
         <div className="flex items-center gap-6 text-sm text-gray-600">
           {estimated_hours !== null && (
