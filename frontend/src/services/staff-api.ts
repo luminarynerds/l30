@@ -79,7 +79,9 @@ export async function getStaffDashboardStats(token: string): Promise<StaffDashbo
 export async function getStaffActivityFeed(token: string, limit = 10): Promise<ActivityItem[]> {
   const res = await fetch(`${API_BASE}/staff/dashboard/activity?limit=${limit}`, { headers: { Authorization: `Bearer ${token}` } })
   if (!res.ok) return []
-  return res.json()
+  const data = await res.json()
+  // Handle both array and wrapped responses
+  return Array.isArray(data) ? data : (data.data ? (Array.isArray(data.data) ? data.data : []) : [])
 }
 
 export async function searchPatrons(token: string, query: string, page = 1): Promise<PatronSearchResult> {

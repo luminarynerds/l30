@@ -47,7 +47,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
       setLoading(true);
       setError(null);
       const response = await api.get('/api/v1/organization-features');
-      setFeatures(response.data);
+      setFeatures(response.data || response);
     } catch (err) {
       console.error('Failed to fetch organization features', err);
       setError(err as Error);
