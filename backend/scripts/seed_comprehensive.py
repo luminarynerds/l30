@@ -188,15 +188,15 @@ EVENTS = [
 
 ANNOUNCEMENTS = [
     {"title": "New Hours Starting February 1st", "content": "We're expanding! Main branch now open Sundays 12-5pm. Elmdale branch adding Thursday evening hours 6-8pm.",
-     "priority": "high", "is_published": True, "start_date": datetime.now(timezone.utc),
+     "priority": "URGENT", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=30)},
 
     {"title": "Seed Library Now Open at Elmdale", "content": "Spring planting season! Borrow seeds, grow plants, save seeds, return. Zone 5b varieties available now.",
-     "priority": "medium", "is_published": True, "start_date": datetime.now(timezone.utc),
+     "priority": "IMPORTANT", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=90)},
 
     {"title": "Wi-Fi Upgrade Complete", "content": "Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (SCLibrary2019!).",
-     "priority": "low", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
+     "priority": "NORMAL", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
      "end_date": datetime.now(timezone.utc) + timedelta(days=14)},
 ]
 
@@ -242,8 +242,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode) "
-                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b)"
+                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status) "
+                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED')"
                 ), {
                     "t": item["title"],
                     "a": item.get("author"),
@@ -279,7 +279,7 @@ async def seed_all():
                     "st": event_data["start_time"],
                     "et": event_data["end_time"],
                     "l": event_data["location"],
-                    "a": event_data["audience"],
+                    "a": event_data.get("audience", "all"),
                     "c": event_data["event_type"],
                     "m": event_data["max_participants"],
                     "r": event_data["requires_registration"]
@@ -298,102 +298,23 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO announcements (title, content, priority, is_published, start_date, end_date) "
-                    "VALUES (:t, :c, :p, true, :sd, :ed)"
+                    "INSERT INTO announcements (title, content, priority, active, starts_at, ends_at, show_on_homepage, show_banner, dismissible) "
+                    "VALUES (:t, :c, :p, true, :sd, :ed, true, :sb, true)"
                 ), {
                     "t": ann_data["title"],
                     "c": ann_data["content"],
                     "p": ann_data["priority"],
-                    "sd": ann_data["start_date"],
-                    "ed": ann_data["end_date"]
+                    "sd": ann_data.get("start_date"),
+                    "ed": ann_data.get("end_date"),
+                    "sb": ann_data["priority"] in ["URGENT", "IMPORTANT"]
                 })
                 added += 1
             await session.commit()
             print(f"  ✅ Added {added} announcements")
 
-        # AI Tools
-        print("\n🤖 Seeding AI Tools...")
-        async with async_session() as session:
-            added = 0
-            for tool_data in AI_TOOLS:
-                r = await session.execute(text("SELECT id FROM ai_tools WHERE tool_id = :tid"), {"tid": tool_data["tool_id"]})
-                if r.fetchone():
-                    continue
-
-                await session.execute(text(
-                    "INSERT INTO ai_tools (tool_id, name, description, system_prompt, temperature, max_tokens, enabled, in_library_only, icon, category, sort_order) "
-                    "VALUES (:tid, :n, :d, :sp, :t, :mt, true, :ilo, :i, :c, :so)"
-                ), {
-                    "tid": tool_data["tool_id"],
-                    "n": tool_data["name"],
-                    "d": tool_data["description"],
-                    "sp": tool_data["system_prompt"],
-                    "t": tool_data["temperature"],
-                    "mt": tool_data["max_tokens"],
-                    "ilo": tool_data["in_library_only"],
-                    "i": tool_data["icon"],
-                    "c": tool_data["category"],
-                    "so": tool_data["sort_order"]
-                })
-                added += 1
-            await session.commit()
-            print(f"  ✅ Added {added} AI tools")
-
-        # Staff Bios
-        print("\n👥 Seeding Staff Bios...")
-        async with async_session() as session:
-            added = 0
-            for bio_data in STAFF_BIOS:
-                r = await session.execute(text("SELECT id FROM staff_bios WHERE staff_name = :sn"), {"sn": bio_data["staff_name"]})
-                if r.fetchone():
-                    continue
-
-                await session.execute(text(
-                    "INSERT INTO staff_bios (staff_name, role, bio, fun_fact, favorite_book, years_of_service, is_visible, sort_order) "
-                    "VALUES (:sn, :r, :b, :ff, :fb, :ys, true, :so)"
-                ), {
-                    "sn": bio_data["staff_name"],
-                    "r": bio_data["role"],
-                    "b": bio_data["bio"],
-                    "ff": bio_data["fun_fact"],
-                    "fb": bio_data["favorite_book"],
-                    "ys": bio_data["years_of_service"],
-                    "so": bio_data["sort_order"]
-                })
-                added += 1
-            await session.commit()
-            print(f"  ✅ Added {added} staff bios")
-
-        # Ernie & Cookie
-        print("\n🐱🍪 Seeding Community Features...")
-        async with async_session() as session:
-            r = await session.execute(text("SELECT id FROM ernie_sightings LIMIT 1"))
-            if not r.fetchone():
-                await session.execute(text(
-                    "INSERT INTO ernie_sightings (location, activity, spotted_at, reported_by) "
-                    "VALUES (:l, :a, :sa, :rb)"
-                ), {
-                    "l": "Circulation desk",
-                    "a": "Judging late returns",
-                    "sa": datetime.now(timezone.utc),
-                    "rb": "Thel"
-                })
-
-            r = await session.execute(text("SELECT id FROM cookie_of_week LIMIT 1"))
-            if not r.fetchone():
-                await session.execute(text(
-                    "INSERT INTO cookie_of_week (flavor, description, week_of, next_friday, set_by, is_classic_recipe) "
-                    "VALUES (:f, :d, :wo, :nf, :sb, false)"
-                ), {
-                    "f": "Double Chocolate Chip",
-                    "d": "Donna Fay's newest recipe - extra gooey!",
-                    "wo": date.today(),
-                    "nf": date.today() + timedelta(days=4),
-                    "sb": "Donna Fay"
-                })
-
-            await session.commit()
-            print("  ✅ Added Ernie sighting & cookie of the week")
+        # AI Tools, Staff Bios, and Community Features
+        # Skipped here - will be seeded by seed_lsc_features.py
+        print("\n⏭️ Skipping AI Tools, Staff Bios, and Community Features (use seed_lsc_features.py)")
 
         # Learning/Training Courses
         print("\n📖 Seeding Learning Courses...")
@@ -644,12 +565,12 @@ Summary:
   📚 {len(CATALOG_ITEMS)} catalog items (books, audiobooks, DVDs, games)
   📅 {len(EVENTS)} upcoming events
   📢 {len(ANNOUNCEMENTS)} announcements
-  🤖 {len(AI_TOOLS)} AI tools
-  👥 {len(STAFF_BIOS)} staff bios
-  🐱 Ernie sighting & cookie of the week
   📖 {learning_courses_added + atlas_courses_added} learning courses ({learning_courses_added} basic + {atlas_courses_added} Atlas)
 
-Your library is now populated! 🎉
+Note: AI tools, staff bios, and community features will be seeded by seed_lsc_features.py
+      Patron courses will be seeded by seed_patron_courses.py
+
+Your library catalog and events are now populated! 🎉
         """)
 
     except Exception as e:

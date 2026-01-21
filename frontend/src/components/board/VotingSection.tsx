@@ -1,0 +1,394 @@
+import React, { useState, useEffect, useCallback } from 'react'
+import {
+  Plus,
+  Trash2,
+  Vote,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import ConfirmDialog from '../ConfirmDialog'
+import VotingForm from './VotingForm'
+import VotingDetailModal from './VotingDetailModal'
+import api from '../../services/api'
+
+export interface VoteItem {
+  id: number
+  title: string
+  description?: string
+  status: 'OPEN' | 'CLOSED' | 'PENDING'
+  created_date: string
+  due_date?: string
+  votes_for?: number
+  votes_against?: number
+  votes_abstain?: number
+  user_vote?: 'FOR' | 'AGAINST' | 'ABSTAIN' | null
+}
+
+interface VotingSectionProps {
+  token: string | null
+  userRole: string
+}
+
+export default function VotingSection({
+  token,
+  userRole,
+}: VotingSectionProps): React.ReactElement {
+  const [votes, setVotes] = useState<VoteItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingVote, setEditingVote] = useState<VoteItem | null>(null)
+  const [selectedVote, setSelectedVote] = useState<VoteItem | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [filterStatus, setFilterStatus] = useState<VoteItem['status'] | 'ALL'>('ALL')
+
+  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+
+  const fetchVotes = useCallback(async () => {
+    if (!token) return
+
+    try {
+      setLoading(true)
+      setError(null)
+      const data = await api.get(`/api/v1/board/votes`)
+      if (data && typeof data === 'object') {
+        const votes = Array.isArray(data) ? data : (data.votes || [])
+        votes.sort((a: any, b: any) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
+        setVotes(votes)
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch votes'
+      setError(message)
+      toast.error(message)
+      setVotes([])
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    fetchVotes()
+  }, [fetchVotes])
+
+  const handleAddVote = async (formData: any) => {
+    if (!token) return
+
+    try {
+      setSubmitting(true)
+      await api.post(`/api/v1/board/votes`, formData)
+      toast.success('Vote item created successfully')
+      setShowForm(false)
+      await fetchVotes()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to create vote'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDeleteVote = async () => {
+    if (!token || !deleteConfirm) return
+
+    try {
+      setSubmitting(true)
+      await api.delete(`/api/v1/board/votes/${deleteConfirm.id}`)
+      toast.success('Vote deleted successfully')
+      setDeleteConfirm(null)
+      await fetchVotes()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to delete vote'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleRecordVote = async (voteId: number, voteType: 'FOR' | 'AGAINST' | 'ABSTAIN') => {
+    if (!token) return
+
+    try {
+      await api.post(`/api/v1/board/votes/${voteId}/record`, { vote_type: voteType })
+      toast.success('Your vote has been recorded')
+      await fetchVotes()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to record vote'
+      toast.error(message)
+    }
+  }
+
+  const getStatusColor = (status: VoteItem['status']) => {
+    switch (status) {
+      case 'OPEN':
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+      case 'CLOSED':
+        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      case 'PENDING':
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+      default:
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+    }
+  }
+
+  const filteredVotes = filterStatus === 'ALL' ? votes : votes.filter((v) => v.status === filterStatus)
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header and Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+            Board Voting
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {votes.length} vote items on record
+          </p>
+        </div>
+
+        {isAdmin && (
+          <button
+            onClick={() => {
+              setEditingVote(null)
+              setShowForm(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Create Vote
+          </button>
+        )}
+      </div>
+
+      {/* Status Filter */}
+      <div className="flex flex-wrap gap-2">
+        {(['ALL', 'OPEN', 'CLOSED', 'PENDING'] as const).map((status) => (
+          <button
+            key={status}
+            onClick={() => setFilterStatus(status)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              filterStatus === status
+                ? 'bg-lsc-orange text-white'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+            }`}
+          >
+            {status.replace('_', ' ')}
+          </button>
+        ))}
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        </div>
+      )}
+
+      {/* Votes List */}
+      <div className="space-y-4">
+        {filteredVotes.length === 0 ? (
+          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <Vote className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              {filterStatus !== 'ALL'
+                ? `No ${filterStatus.toLowerCase()} votes`
+                : 'No voting items'}
+            </p>
+          </div>
+        ) : (
+          filteredVotes.map((vote) => {
+            const totalVotes = (vote.votes_for || 0) + (vote.votes_against || 0) + (vote.votes_abstain || 0)
+            const forPercent = totalVotes > 0 ? ((vote.votes_for || 0) / totalVotes) * 100 : 0
+            const againstPercent = totalVotes > 0 ? ((vote.votes_against || 0) / totalVotes) * 100 : 0
+            const abstainPercent = totalVotes > 0 ? ((vote.votes_abstain || 0) / totalVotes) * 100 : 0
+
+            return (
+              <div
+                key={vote.id}
+                className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        {vote.title}
+                      </h3>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                          vote.status
+                        )}`}
+                      >
+                        {vote.status}
+                      </span>
+                    </div>
+                    {vote.description && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+                        {vote.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {isAdmin && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setSelectedVote(vote)}
+                        className="px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                      >
+                        Details
+                      </button>
+                      <button
+                        onClick={() =>
+                          setDeleteConfirm({
+                            id: vote.id,
+                            title: vote.title,
+                          })
+                        }
+                        className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        title="Delete vote"
+                      >
+                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Vote Results */}
+                <div className="space-y-3 mb-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                        For ({vote.votes_for || 0})
+                      </span>
+                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {forPercent.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                      <div
+                        className="bg-green-600 h-2 rounded-full"
+                        style={{ width: `${forPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-red-700 dark:text-red-300">
+                        Against ({vote.votes_against || 0})
+                      </span>
+                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {againstPercent.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                      <div
+                        className="bg-red-600 h-2 rounded-full"
+                        style={{ width: `${againstPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                        Abstain ({vote.votes_abstain || 0})
+                      </span>
+                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {abstainPercent.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                      <div
+                        className="bg-amber-600 h-2 rounded-full"
+                        style={{ width: `${abstainPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Vote Buttons */}
+                {vote.status === 'OPEN' && !vote.user_vote && (
+                  <div className="flex gap-2 pt-4 border-t border-lsc-200 dark:border-earth-700">
+                    <button
+                      onClick={() => handleRecordVote(vote.id, 'FOR')}
+                      className="flex-1 px-3 py-2 bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-800 dark:text-green-300 rounded-lg font-medium transition-colors"
+                    >
+                      Vote For
+                    </button>
+                    <button
+                      onClick={() => handleRecordVote(vote.id, 'AGAINST')}
+                      className="flex-1 px-3 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 rounded-lg font-medium transition-colors"
+                    >
+                      Vote Against
+                    </button>
+                    <button
+                      onClick={() => handleRecordVote(vote.id, 'ABSTAIN')}
+                      className="flex-1 px-3 py-2 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 rounded-lg font-medium transition-colors"
+                    >
+                      Abstain
+                    </button>
+                  </div>
+                )}
+
+                {vote.user_vote && (
+                  <div className="flex items-center gap-2 pt-4 border-t border-lsc-200 dark:border-earth-700 text-sm">
+                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                      You voted: <span className="font-medium">{vote.user_vote}</span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      {/* Voting Detail Modal */}
+      {selectedVote && (
+        <VotingDetailModal
+          vote={selectedVote}
+          onClose={() => setSelectedVote(null)}
+          userRole={userRole}
+        />
+      )}
+
+      {/* Voting Form */}
+      {showForm && isAdmin && (
+        <VotingForm
+          vote={editingVote}
+          onSubmit={handleAddVote}
+          onCancel={() => {
+            setShowForm(false)
+            setEditingVote(null)
+          }}
+          loading={submitting}
+        />
+      )}
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        title="Delete Vote?"
+        message={`Are you sure you want to delete the vote "${deleteConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={handleDeleteVote}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={submitting}
+      />
+    </div>
+  )
+}

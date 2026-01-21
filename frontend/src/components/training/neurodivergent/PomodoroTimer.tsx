@@ -92,7 +92,7 @@ export function PomodoroTimer({
       </div>
 
       <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-3">
-        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-lsc-cream0' : 'bg-lsc-cream0'}`} style={{ width: `${progress}%` }} />
+        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-lsc-orange' : 'bg-lsc-orange'}`} style={{ width: `${progress}%` }} />
       </div>
 
       <button

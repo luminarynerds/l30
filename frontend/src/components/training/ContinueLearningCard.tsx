@@ -28,9 +28,9 @@ export function ContinueLearningCard() {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <div className="text-center py-8">
-          <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-dark/70 mb-3" />
+          <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" />
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">No courses yet</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mb-4">Start learning something new!</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Start learning something new!</p>
           <Link
             to="/learn/catalog"
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
@@ -64,7 +64,7 @@ export function ContinueLearningCard() {
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                     {cp.course.title}
                   </h3>
-                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     <span>{cp.completed_lessons}/{cp.total_lessons} lessons</span>
                     {cp.course.estimated_minutes && (
                       <span className="flex items-center gap-1">
@@ -75,7 +75,7 @@ export function ContinueLearningCard() {
                   </div>
                   <div className="mt-2 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-lsc-cream0 rounded-full transition-all"
+                      className="h-full bg-lsc-orange rounded-full transition-all"
                       style={{ width: `${cp.progress_percentage}%` }}
                     />
                   </div>
@@ -89,8 +89,8 @@ export function ContinueLearningCard() {
 
       {completed.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70 mb-2 flex items-center gap-2">
-            <CheckCircle aria-hidden="true" className="w-4 h-4 text-lsc-cream0" />
+          <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 flex items-center gap-2">
+            <CheckCircle aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
             Completed ({completed.length})
           </h3>
           <div className="space-y-2">

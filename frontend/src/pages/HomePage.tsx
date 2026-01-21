@@ -175,7 +175,7 @@ export default function HomePage(): React.ReactElement {
       {/* Featured / What's New */}
       <section className="grid md:grid-cols-2 gap-6">
         {/* Upcoming Event */}
-        <div className="bg-lsc-white dark:from-earth-800 dark:to-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Coming Up
           </h2>
@@ -212,7 +212,7 @@ export default function HomePage(): React.ReactElement {
         </div>
 
         {/* New in Catalog */}
-        <div className="bg-lsc-white dark:from-earth-800 dark:to-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Just Added to the Catalog
           </h2>

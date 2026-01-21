@@ -20,18 +20,18 @@ interface FiltersState {
 const PROFICIENCY_COLORS: Record<ProficiencyLevel, { bg: string; text: string; dot: string }> = {
   beginner: {
     bg: 'bg-lsc-cream dark:bg-lsc-brown',
-    text: 'text-lsc-dark dark:text-lsc-border',
-    dot: 'bg-lsc-cream0',
+    text: 'text-lsc-dark dark:text-lsc-cream',
+    dot: 'bg-lsc-orange',
   },
   intermediate: {
     bg: 'bg-lsc-cream dark:bg-lsc-dark/30',
     text: 'text-lsc-orange dark:text-lsc-orange',
-    dot: 'bg-lsc-cream0',
+    dot: 'bg-lsc-orange',
   },
   advanced: {
     bg: 'bg-lsc-cream dark:bg-lsc-brown/30',
-    text: 'text-lsc-orange dark:text-lsc-dark/50',
-    dot: 'bg-lsc-cream0',
+    text: 'text-lsc-orange dark:text-lsc-orange',
+    dot: 'bg-lsc-orange',
   },
 };
 
@@ -95,7 +95,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
     >
       {/* Subtitle */}
       <div className="mb-6 pb-4 border-b border-lsc-border dark:border-earth-700">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{skillName}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{skillName}</p>
       </div>
 
       {/* Filters */}
@@ -143,15 +143,15 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       {/* Empty state */}
       {!loading && users.length === 0 && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
-          <Users aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">No staff have started this skill yet.</p>
+          <Users aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff have started this skill yet.</p>
         </div>
       )}
 
       {/* No results */}
       {!loading && users.length > 0 && filteredUsers.length === 0 && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">No staff match your filters.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff match your filters.</p>
         </div>
       )}
 
@@ -161,19 +161,19 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
           <table className="w-full">
             <thead className="border-b border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-dark/70">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
                   Staff Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-dark/70">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
                   Proficiency Level
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-dark/70">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
                   Assessments Passed
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-dark/70">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
                   Score
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-dark/70">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
                   Last Assessed
                 </th>
               </tr>
@@ -207,9 +207,9 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                             <div
                               className={`h-full ${
                                 progressPercent >= 80
-                                  ? 'bg-lsc-cream0'
+                                  ? 'bg-lsc-orange'
                                   : progressPercent >= 50
-                                    ? 'bg-lsc-cream0'
+                                    ? 'bg-lsc-orange'
                                     : 'bg-red-500'
                               }`}
                               style={{ width: `${progressPercent}%` }}
@@ -224,9 +224,9 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                           <div
                             className={`h-full ${
                               user.score >= 80
-                                ? 'bg-lsc-cream0'
+                                ? 'bg-lsc-orange'
                                 : user.score >= 50
-                                  ? 'bg-lsc-cream0'
+                                  ? 'bg-lsc-orange'
                                   : 'bg-red-500'
                             }`}
                             style={{ width: `${Math.min(user.score, 100)}%` }}
@@ -235,11 +235,11 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{user.score.toFixed(1)}%</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       {lastAssessedDate ? (
                         <>
                           <div>{lastAssessedDate.toLocaleDateString()}</div>
-                          <div className="text-xs text-lsc-dark/70">
+                          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                             {lastAssessedDate.toLocaleTimeString([], {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -247,7 +247,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                           </div>
                         </>
                       ) : (
-                        <span className="text-lsc-dark/70">Not yet assessed</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Not yet assessed</span>
                       )}
                     </td>
                   </tr>
@@ -260,7 +260,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
 
       {/* Footer */}
       <div className="mt-6 flex items-center justify-between pt-6 border-t border-lsc-border dark:border-earth-700">
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           Showing {filteredUsers.length} of {users.length} staff
         </div>
         <button
