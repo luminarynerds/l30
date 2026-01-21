@@ -33,7 +33,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif">
         {title}
       </h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 text-lg">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg">
         {subtitle}
       </p>
 
@@ -43,12 +43,12 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-gray-400 dark:text-gray-500" />
+            <Search className="h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/60" />
           </div>
           <input
             type="search"
             id="search"
-            className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-gray-900 dark:text-lsc-cream placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+            className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
             placeholder="Try searching for a book title, author, or topic..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

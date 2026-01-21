@@ -26,20 +26,20 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
   is_enrolled = false,
 }) => {
   const difficultyColors = {
-    beginner: "bg-green-100 text-green-800",
-    intermediate: "bg-yellow-100 text-yellow-800",
-    advanced: "bg-red-100 text-red-800",
+    beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
+    intermediate: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+    advanced: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
   };
 
-  const defaultColor = "bg-gray-100 text-gray-800";
+  const defaultColor = "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream";
   const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || defaultColor;
 
   return (
     <Link
       to={`/learning-paths/${id}`}
-      className="block bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-200 overflow-hidden"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-200 overflow-hidden border border-lsc-border dark:border-earth-700"
     >
-      <div className="relative h-48 bg-gradient-to-br from-indigo-500 to-purple-600">
+      <div className="relative h-48 bg-gradient-to-br from-lsc-orange/30 to-lsc-brown/30 dark:from-lsc-orange/20 dark:to-lsc-brown/40">
         {thumbnail_url ? (
           <img src={thumbnail_url} alt={title} className="w-full h-full object-cover" />
         ) : (
@@ -60,10 +60,10 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
       </div>
 
       <div className="p-6">
-        <h3 className="text-xl font-bold mb-2 text-gray-900">{title}</h3>
-        <p className="text-gray-600 mb-4 line-clamp-2">{description || "No description available"}</p>
+        <h3 className="text-xl font-bold mb-2 text-lsc-dark dark:text-lsc-cream">{title}</h3>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">{description || "No description available"}</p>
 
-        <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
           {estimated_hours !== null && (
             <div className="flex items-center gap-1">
               <Clock className="w-4 h-4" />
@@ -81,12 +81,12 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
         {is_enrolled && progress !== undefined && (
           <div>
             <div className="flex items-center justify-between text-sm mb-1">
-              <span className="text-gray-600">Progress</span>
-              <span className="font-semibold text-indigo-600">{progress}%</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Progress</span>
+              <span className="font-semibold text-lsc-orange dark:text-lsc-orange">{progress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div
-                className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>

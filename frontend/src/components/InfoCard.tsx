@@ -81,7 +81,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
             </a>
           </p>
         </address>
-        <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
           Parking in back. Accessible entrance on Main St.
         </p>
       </div>

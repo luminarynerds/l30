@@ -1,0 +1,330 @@
+import React, { useState, useEffect, useCallback } from 'react'
+import { Plus, Edit2, Trash2, Search, Loader2, AlertCircle, Mail, Phone, UserCheck } from 'lucide-react'
+import toast from 'react-hot-toast'
+import ConfirmDialog from '../ConfirmDialog'
+import BoardMemberForm from './BoardMemberForm'
+import api from '../../services/api'
+
+export interface BoardMember {
+  id: number
+  first_name: string
+  last_name: string
+  email: string
+  phone?: string
+  role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'TREASURER' | 'MEMBER'
+  position?: string
+  department?: string
+  joined_date: string
+  is_active: boolean
+}
+
+interface BoardMembersSectionProps {
+  token: string | null
+  userRole: string
+}
+
+const ROLE_COLORS: Record<BoardMember['role'], string> = {
+  CHAIR: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  VICE_CHAIR: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  SECRETARY: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  TREASURER: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  MEMBER: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+}
+
+export default function BoardMembersSection({
+  token,
+  userRole,
+}: BoardMembersSectionProps): React.ReactElement {
+  const [members, setMembers] = useState<BoardMember[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [editingMember, setEditingMember] = useState<BoardMember | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+
+  const fetchMembers = useCallback(async () => {
+    if (!token) return
+
+    try {
+      setLoading(true)
+      setError(null)
+      const data = await api.get(`/api/v1/board/members`)
+      if (data && typeof data === 'object') {
+        const members = Array.isArray(data) ? data : (data.members || [])
+        setMembers(members)
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch board members'
+      setError(message)
+      toast.error(message)
+      setMembers([])
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    fetchMembers()
+  }, [fetchMembers])
+
+  const handleAddMember = async (formData: any) => {
+    if (!token) return
+
+    try {
+      setSubmitting(true)
+      await api.post(`/api/v1/board/members`, formData)
+      toast.success('Board member added successfully')
+      setShowForm(false)
+      await fetchMembers()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to add board member'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleUpdateMember = async (formData: any) => {
+    if (!token || !editingMember) return
+
+    try {
+      setSubmitting(true)
+      await api.put(`/api/v1/board/members/${editingMember.id}`, formData)
+      toast.success('Board member updated successfully')
+      setEditingMember(null)
+      await fetchMembers()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update board member'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDeleteMember = async () => {
+    if (!token || !deleteConfirm) return
+
+    try {
+      setSubmitting(true)
+      await api.delete(`/api/v1/board/members/${deleteConfirm.id}`)
+      toast.success('Board member removed successfully')
+      setDeleteConfirm(null)
+      await fetchMembers()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to delete board member'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const filteredMembers = members.filter((member) => {
+    const query = searchQuery.toLowerCase()
+    return (
+      member.first_name.toLowerCase().includes(query) ||
+      member.last_name.toLowerCase().includes(query) ||
+      member.email.toLowerCase().includes(query)
+    )
+  })
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header and Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+            Board Members
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {members.length} members registered
+          </p>
+        </div>
+
+        {isAdmin && (
+          <button
+            onClick={() => {
+              setEditingMember(null)
+              setShowForm(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Member
+          </button>
+        )}
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+        <input
+          type="text"
+          placeholder="Search by name or email..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        />
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        </div>
+      )}
+
+      {/* Members List */}
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 overflow-hidden">
+        {filteredMembers.length === 0 ? (
+          <div className="p-8 text-center">
+            <UserCheck className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              {searchQuery ? 'No members found matching your search' : 'No board members yet'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-lsc-200 dark:border-earth-700">
+                <tr>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Name
+                  </th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Role
+                  </th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Position
+                  </th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Contact
+                  </th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Joined
+                  </th>
+                  {isAdmin && (
+                    <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      Actions
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-lsc-200 dark:divide-earth-700">
+                {filteredMembers.map((member) => (
+                  <tr
+                    key={member.id}
+                    className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                  >
+                    <td className="px-6 py-4">
+                      <div>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          {member.first_name} {member.last_name}
+                        </p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          {member.department}
+                        </p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                          ROLE_COLORS[member.role]
+                        }`}
+                      >
+                        {member.role.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                      {member.position || '—'}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                          <Mail className="w-4 h-4" />
+                          {member.email}
+                        </div>
+                        {member.phone && (
+                          <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <Phone className="w-4 h-4" />
+                            {member.phone}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                      {new Date(member.joined_date).toLocaleDateString()}
+                    </td>
+                    {isAdmin && (
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setEditingMember(member)}
+                            className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                            title="Edit member"
+                          >
+                            <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                          </button>
+                          <button
+                            onClick={() =>
+                              setDeleteConfirm({
+                                id: member.id,
+                                name: `${member.first_name} ${member.last_name}`,
+                              })
+                            }
+                            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            title="Remove member"
+                          >
+                            <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Forms */}
+      {(showForm || editingMember) && isAdmin && (
+        <BoardMemberForm
+          member={editingMember}
+          onSubmit={editingMember ? handleUpdateMember : handleAddMember}
+          onCancel={() => {
+            setShowForm(false)
+            setEditingMember(null)
+          }}
+          loading={submitting}
+        />
+      )}
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        title="Remove Board Member?"
+        message={`Are you sure you want to remove ${deleteConfirm?.name} from the board? This action cannot be undone.`}
+        confirmText="Remove"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={handleDeleteMember}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={submitting}
+      />
+    </div>
+  )
+}

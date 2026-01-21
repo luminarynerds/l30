@@ -1,0 +1,285 @@
+import React, { useState } from 'react'
+import { X, Loader2 } from 'lucide-react'
+import type { BoardMeeting } from './MeetingsSection'
+
+interface MeetingFormProps {
+  meeting?: BoardMeeting | null
+  onSubmit: (data: any) => Promise<void>
+  onCancel: () => void
+  loading?: boolean
+}
+
+export default function MeetingForm({
+  meeting,
+  onSubmit,
+  onCancel,
+  loading = false,
+}: MeetingFormProps): React.ReactElement {
+  const [formData, setFormData] = useState({
+    title: meeting?.title || '',
+    description: meeting?.description || '',
+    scheduled_date: meeting
+      ? new Date(meeting.scheduled_date).toISOString().split('T')[0]
+      : new Date().toISOString().split('T')[0],
+    start_time: meeting?.start_time || '09:00',
+    end_time: meeting?.end_time || '10:00',
+    location: meeting?.location || '',
+    agenda: meeting?.agenda || '',
+    status: meeting?.status || ('SCHEDULED' as const),
+  })
+
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+
+    if (!formData.title.trim()) {
+      newErrors.title = 'Meeting title is required'
+    }
+    if (!formData.scheduled_date) {
+      newErrors.scheduled_date = 'Date is required'
+    }
+    if (!formData.start_time) {
+      newErrors.start_time = 'Start time is required'
+    }
+    if (formData.end_time && formData.start_time >= formData.end_time) {
+      newErrors.end_time = 'End time must be after start time'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+    if (errors[name]) {
+      setErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[name]
+        return newErrors
+      })
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!validate()) return
+
+    try {
+      setSubmitting(true)
+      await onSubmit(formData)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const isLoading = submitting || loading
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            {meeting ? 'Edit Meeting' : 'Schedule Meeting'}
+          </h2>
+          <button
+            onClick={onCancel}
+            disabled={isLoading}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+          >
+            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Title */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Meeting Title *
+            </label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              disabled={isLoading}
+              className={`w-full px-4 py-2 rounded-lg border ${
+                errors.title
+                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                  : 'border-lsc-200 dark:border-earth-700'
+              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              placeholder="Board Meeting - January 2026"
+            />
+            {errors.title && (
+              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+            )}
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Description
+            </label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              disabled={isLoading}
+              rows={3}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="Brief description of the meeting..."
+            />
+          </div>
+
+          {/* Date and Time */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Date *
+              </label>
+              <input
+                type="date"
+                name="scheduled_date"
+                value={formData.scheduled_date}
+                onChange={handleChange}
+                disabled={isLoading}
+                className={`w-full px-4 py-2 rounded-lg border ${
+                  errors.scheduled_date
+                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    : 'border-lsc-200 dark:border-earth-700'
+                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              />
+              {errors.scheduled_date && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                  {errors.scheduled_date}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Start Time *
+              </label>
+              <input
+                type="time"
+                name="start_time"
+                value={formData.start_time}
+                onChange={handleChange}
+                disabled={isLoading}
+                className={`w-full px-4 py-2 rounded-lg border ${
+                  errors.start_time
+                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    : 'border-lsc-200 dark:border-earth-700'
+                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              />
+              {errors.start_time && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.start_time}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                End Time
+              </label>
+              <input
+                type="time"
+                name="end_time"
+                value={formData.end_time}
+                onChange={handleChange}
+                disabled={isLoading}
+                className={`w-full px-4 py-2 rounded-lg border ${
+                  errors.end_time
+                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    : 'border-lsc-200 dark:border-earth-700'
+                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              />
+              {errors.end_time && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.end_time}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Location */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Location
+            </label>
+            <input
+              type="text"
+              name="location"
+              value={formData.location}
+              onChange={handleChange}
+              disabled={isLoading}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="Conference Room, Virtual Meeting Link, etc."
+            />
+          </div>
+
+          {/* Agenda */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Agenda
+            </label>
+            <textarea
+              name="agenda"
+              value={formData.agenda}
+              onChange={handleChange}
+              disabled={isLoading}
+              rows={3}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports..."
+            />
+          </div>
+
+          {/* Status */}
+          {meeting && (
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Status
+              </label>
+              <select
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                disabled={isLoading}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              >
+                <option value="SCHEDULED">Scheduled</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+          )}
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isLoading}
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+            >
+              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {meeting ? 'Update Meeting' : 'Schedule Meeting'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

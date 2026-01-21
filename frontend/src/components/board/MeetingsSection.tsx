@@ -1,0 +1,356 @@
+import React, { useState, useEffect, useCallback } from 'react'
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import ConfirmDialog from '../ConfirmDialog'
+import MeetingForm from './MeetingForm'
+import MeetingDetailModal from './MeetingDetailModal'
+import api from '../../services/api'
+
+export interface BoardMeeting {
+  id: number
+  title: string
+  description?: string
+  scheduled_date: string
+  start_time: string
+  end_time?: string
+  location?: string
+  agenda?: string
+  attendees?: number
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+  meeting_minutes_id?: number
+}
+
+interface MeetingsSectionProps {
+  token: string | null
+  userRole: string
+}
+
+export default function MeetingsSection({
+  token,
+  userRole,
+}: MeetingsSectionProps): React.ReactElement {
+  const [meetings, setMeetings] = useState<BoardMeeting[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingMeeting, setEditingMeeting] = useState<BoardMeeting | null>(null)
+  const [selectedMeeting, setSelectedMeeting] = useState<BoardMeeting | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [filterStatus, setFilterStatus] = useState<BoardMeeting['status'] | 'ALL'>('ALL')
+
+  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+
+  const fetchMeetings = useCallback(async () => {
+    if (!token) return
+
+    try {
+      setLoading(true)
+      setError(null)
+      const data = await api.get(`/api/v1/board/meetings`)
+      if (data && typeof data === 'object') {
+        const meetings = Array.isArray(data) ? data : (data.meetings || [])
+        // Sort by scheduled_date descending
+        meetings.sort(
+          (a: any, b: any) =>
+            new Date(b.scheduled_date).getTime() - new Date(a.scheduled_date).getTime()
+        )
+        setMeetings(meetings)
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch meetings'
+      setError(message)
+      toast.error(message)
+      setMeetings([])
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    fetchMeetings()
+  }, [fetchMeetings])
+
+  const handleAddMeeting = async (formData: any) => {
+    if (!token) return
+
+    try {
+      setSubmitting(true)
+      await api.post(`/api/v1/board/meetings`, formData)
+      toast.success('Meeting scheduled successfully')
+      setShowForm(false)
+      await fetchMeetings()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to schedule meeting'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleUpdateMeeting = async (formData: any) => {
+    if (!token || !editingMeeting) return
+
+    try {
+      setSubmitting(true)
+      await api.put(`/api/v1/board/meetings/${editingMeeting.id}`, formData)
+      toast.success('Meeting updated successfully')
+      setEditingMeeting(null)
+      await fetchMeetings()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update meeting'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDeleteMeeting = async () => {
+    if (!token || !deleteConfirm) return
+
+    try {
+      setSubmitting(true)
+      await api.delete(`/api/v1/board/meetings/${deleteConfirm.id}`)
+      toast.success('Meeting deleted successfully')
+      setDeleteConfirm(null)
+      await fetchMeetings()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to delete meeting'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const getStatusColor = (status: BoardMeeting['status']) => {
+    switch (status) {
+      case 'COMPLETED':
+        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      case 'IN_PROGRESS':
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+      case 'SCHEDULED':
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+      case 'CANCELLED':
+        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+      default:
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+    }
+  }
+
+  const filteredMeetings =
+    filterStatus === 'ALL' ? meetings : meetings.filter((m) => m.status === filterStatus)
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header and Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+            Board Meetings
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {meetings.length} meetings on record
+          </p>
+        </div>
+
+        {isAdmin && (
+          <button
+            onClick={() => {
+              setEditingMeeting(null)
+              setShowForm(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Schedule Meeting
+          </button>
+        )}
+      </div>
+
+      {/* Status Filter */}
+      <div className="flex flex-wrap gap-2">
+        {(['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const).map(
+          (status) => (
+            <button
+              key={status}
+              onClick={() => setFilterStatus(status)}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                filterStatus === status
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+              }`}
+            >
+              {status.replace('_', ' ')}
+            </button>
+          )
+        )}
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        </div>
+      )}
+
+      {/* Meetings List */}
+      <div className="space-y-4">
+        {filteredMeetings.length === 0 ? (
+          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              {filterStatus !== 'ALL'
+                ? `No ${filterStatus.toLowerCase().replace('_', ' ')} meetings`
+                : 'No meetings scheduled'}
+            </p>
+          </div>
+        ) : (
+          filteredMeetings.map((meeting) => (
+            <div
+              key={meeting.id}
+              className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      {meeting.title}
+                    </h3>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                        meeting.status
+                      )}`}
+                    >
+                      {meeting.status.replace('_', ' ')}
+                    </span>
+                  </div>
+
+                  {meeting.description && (
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
+                      {meeting.description}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      {new Date(meeting.scheduled_date).toLocaleDateString()}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      {meeting.start_time}
+                      {meeting.end_time && ` - ${meeting.end_time}`}
+                    </div>
+                    {meeting.location && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4" />
+                        {meeting.location}
+                      </div>
+                    )}
+                    {meeting.attendees && (
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        {meeting.attendees} attendees
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setSelectedMeeting(meeting)}
+                    className="px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                  >
+                    Details
+                  </button>
+
+                  {isAdmin && (
+                    <>
+                      <button
+                        onClick={() => setEditingMeeting(meeting)}
+                        className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                        title="Edit meeting"
+                      >
+                        <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setDeleteConfirm({
+                            id: meeting.id,
+                            title: meeting.title,
+                          })
+                        }
+                        className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        title="Delete meeting"
+                      >
+                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Meeting Detail Modal */}
+      {selectedMeeting && (
+        <MeetingDetailModal
+          meeting={selectedMeeting}
+          onClose={() => setSelectedMeeting(null)}
+          onEdit={() => {
+            setEditingMeeting(selectedMeeting)
+            setSelectedMeeting(null)
+          }}
+          userRole={userRole}
+        />
+      )}
+
+      {/* Meeting Form */}
+      {(showForm || editingMeeting) && isAdmin && (
+        <MeetingForm
+          meeting={editingMeeting}
+          onSubmit={editingMeeting ? handleUpdateMeeting : handleAddMeeting}
+          onCancel={() => {
+            setShowForm(false)
+            setEditingMeeting(null)
+          }}
+          loading={submitting}
+        />
+      )}
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        title="Delete Meeting?"
+        message={`Are you sure you want to delete the meeting "${deleteConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={handleDeleteMeeting}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={submitting}
+      />
+    </div>
+  )
+}

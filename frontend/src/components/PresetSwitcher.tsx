@@ -56,7 +56,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                 p-4 rounded-lg border-2 transition-all text-left
                 ${isSelected
                   ? 'border-lsc-600 bg-lsc-cream dark:bg-lsc-brown/30'
-                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-400 dark:hover:border-lsc-cream0'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-400 dark:hover:border-lsc-orange'
                 }
               `}
             >

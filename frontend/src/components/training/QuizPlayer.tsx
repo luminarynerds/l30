@@ -179,7 +179,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       <div className="min-h-[400px] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-4 border-lsc-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">Loading quiz...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading quiz...</p>
         </div>
       </div>
     );
@@ -193,7 +193,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       <div className="max-w-2xl mx-auto">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to lesson
@@ -207,7 +207,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Quiz: {lessonTitle}
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
               Test your understanding of this lesson. Score 70% or higher to pass.
             </p>
           </div>
@@ -220,7 +220,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
 
           {bestAttempt && (
             <div className="mb-8 p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70 mb-3">
+              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
                 Previous Attempts ({previousAttempts.length})
               </h3>
               <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-dark/50">
                       Best: {bestAttempt.percentage}%
                     </p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                       {bestAttempt.score}/{bestAttempt.total_questions} correct
                     </p>
                   </div>
@@ -286,7 +286,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
         {/* Progress bar */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               Question {currentIndex + 1} of {questions.length}
             </span>
             <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange">
@@ -295,7 +295,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           </div>
           <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
             <div
-              className="h-full bg-lsc-cream0 transition-all duration-300"
+              className="h-full bg-lsc-orange transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -331,7 +331,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                       className={clsx(
                         "flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center",
                         isSelected
-                          ? "border-lsc-500 bg-lsc-cream0"
+                          ? "border-lsc-500 bg-lsc-orange"
                           : "border-lsc-border dark:border-earth-500"
                       )}
                     >
@@ -364,8 +364,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             className={clsx(
               "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
               currentIndex === 0
-                ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
-                : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
+                ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
+                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange"
             )}
           >
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
@@ -380,7 +380,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
                 isAnswered
                   ? "bg-lsc-orange hover:bg-lsc-orange text-white"
-                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
               )}
             >
               Next
@@ -394,7 +394,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
                 allAnswered && !isSubmitting
                   ? "bg-lsc-orange hover:bg-lsc-orange text-white"
-                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
               )}
             >
               {isSubmitting ? (
@@ -421,9 +421,9 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "w-3 h-3 rounded-full transition-all",
                 idx === currentIndex
-                  ? "bg-lsc-cream0 scale-125"
+                  ? "bg-lsc-orange scale-125"
                   : answers.has(q.id)
-                  ? "bg-lsc-cream0"
+                  ? "bg-lsc-orange"
                   : "bg-lsc-border dark:bg-lsc-brown"
               )}
               aria-label={`Go to question ${idx + 1}`}
@@ -476,7 +476,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             {result.passed ? "Congratulations!" : "Keep Learning!"}
           </h2>
 
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-dark/70 mb-4">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
             You scored{" "}
             <span className="font-bold">{result.percentage}%</span> ({result.score}/
             {result.total_questions} correct)
@@ -492,7 +492,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           )}
 
           {!result.passed && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
               You need 70% to pass. Review the answers below and try again.
             </p>
           )}
@@ -512,7 +512,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 ) : (
                   <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
                 )}
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70">
+                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
                   Question {reviewIndex + 1} of {result.feedback.length}
                 </span>
               </div>
@@ -532,7 +532,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                       className={clsx(
                         "p-3 rounded-2xl border-2",
                         isCorrect
-                          ? "border-lsc-cream0 bg-lsc-cream dark:bg-lsc-brown/20"
+                          ? "border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/20"
                           : isSelected && !isCorrect
                           ? "border-red-400 bg-red-50 dark:bg-red-900/20"
                           : "border-lsc-border dark:border-earth-700"
@@ -543,10 +543,10 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                           className={clsx(
                             "text-sm",
                             isCorrect
-                              ? "text-lsc-orange dark:text-lsc-dark/50 font-medium"
+                              ? "text-lsc-orange dark:text-lsc-orange font-medium"
                               : isSelected && !isCorrect
                               ? "text-red-700 dark:text-red-300"
-                              : "text-lsc-dark/70 dark:text-lsc-dark/70"
+                              : "text-lsc-dark/70 dark:text-lsc-cream/80"
                           )}
                         >
                           {opt.text}
@@ -569,7 +569,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
 
               {currentFeedback.explanation && (
                 <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
-                  <p className="text-sm text-lsc-dark dark:text-lsc-dark/50">
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     <span className="font-medium">Explanation:</span>{" "}
                     {currentFeedback.explanation}
                   </p>
@@ -586,8 +586,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
                 reviewIndex === 0
-                  ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
-                  : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange"
+                  ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange"
               )}
             >
               <ChevronLeft aria-hidden="true" className="w-5 h-5" />
@@ -602,9 +602,9 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                   className={clsx(
                     "w-8 h-8 rounded-2xl text-sm font-medium transition-all",
                     idx === reviewIndex
-                      ? "bg-lsc-cream0 text-white"
+                      ? "bg-lsc-orange text-white"
                       : f.correct
-                      ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-dark/50"
+                      ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange"
                       : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
                   )}
                 >
@@ -619,8 +619,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-4 py-2 rounded-2xl transition-colors",
                 reviewIndex === result.feedback.length - 1
-                  ? "text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed"
-                  : "text-lsc-dark/70 dark:text-lsc-dark/70 hover:text-lsc-orange"
+                  ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange"
               )}
             >
               Next
