@@ -1,0 +1,410 @@
+import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+interface Vendor {
+  id: number
+  name: string
+  email: string
+  phone?: string
+  address?: string
+  status: 'active' | 'inactive'
+}
+
+interface PurchaseOrder {
+  id: number
+  po_number: string
+  vendor_id: number
+  vendor_name?: string
+  total_amount: number
+  status: 'draft' | 'pending' | 'approved' | 'received'
+  order_date: string
+}
+
+interface AcquisitionFund {
+  id: number
+  name: string
+  balance: number
+  allocated: number
+}
+
+const API_BASE = '/api/v1/acquisition'
+
+export default function AcquisitionManagementPage(): React.ReactElement {
+  const { user, token, isAuthenticated } = useAuth()
+  const [activeTab, setActiveTab] = useState<'vendors' | 'orders' | 'funds'>('vendors')
+  const [isLoading, setIsLoading] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Vendors
+  const [vendors, setVendors] = useState<Vendor[]>([])
+  const [vendorSearch, setVendorSearch] = useState('')
+  const [editingVendor, setEditingVendor] = useState<number | null>(null)
+  const [vendorForm, setVendorForm] = useState<{ name: string; email: string; phone: string; address: string; status: 'active' | 'inactive' }>({ name: '', email: '', phone: '', address: '', status: 'active' })
+
+  // Orders
+  const [orders, setOrders] = useState<PurchaseOrder[]>([])
+  const [editingOrder, setEditingOrder] = useState<number | null>(null)
+  const [orderForm, setOrderForm] = useState<{ po_number: string; vendor_id: number; total_amount: number; status: 'draft' | 'pending' | 'approved' | 'received' }>({ po_number: '', vendor_id: 0, total_amount: 0, status: 'draft' })
+
+  // Funds
+  const [funds, setFunds] = useState<AcquisitionFund[]>([])
+  const [editingFund, setEditingFund] = useState<number | null>(null)
+  const [fundForm, setFundForm] = useState({ name: '', balance: 0, allocated: 0 })
+
+  useEffect(() => {
+    if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+      toast.error('Staff access required')
+      return
+    }
+    loadData()
+  }, [isAuthenticated, user, activeTab])
+
+  const loadData = async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      if (activeTab === 'vendors') {
+        const res = await fetch(`${API_BASE}/vendors?search=${vendorSearch}`, { headers: { Authorization: `Bearer ${token}` } })
+        if (res.ok) setVendors(await res.json())
+      } else if (activeTab === 'orders') {
+        const res = await fetch(`${API_BASE}/purchase-orders`, { headers: { Authorization: `Bearer ${token}` } })
+        if (res.ok) setOrders(await res.json())
+      } else if (activeTab === 'funds') {
+        const res = await fetch(`${API_BASE}/funds`, { headers: { Authorization: `Bearer ${token}` } })
+        if (res.ok) setFunds(await res.json())
+      }
+    } catch (err) {
+      toast.error('Failed to load data')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Vendor handlers
+  const openVendorForm = (vendor?: Vendor) => {
+    if (vendor) {
+      setVendorForm({ name: vendor.name, email: vendor.email, phone: vendor.phone || '', address: vendor.address || '', status: vendor.status })
+      setEditingVendor(vendor.id)
+    } else {
+      setVendorForm({ name: '', email: '', phone: '', address: '', status: 'active' })
+      setEditingVendor(null)
+    }
+    setActiveTab('vendors')
+    setShowForm(true)
+  }
+
+  const saveVendor = async () => {
+    if (!token || !vendorForm.name || !vendorForm.email) return
+    setIsSubmitting(true)
+    try {
+      const method = editingVendor ? 'PUT' : 'POST'
+      const url = editingVendor ? `${API_BASE}/vendors/${editingVendor}` : `${API_BASE}/vendors`
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(vendorForm) })
+      if (res.ok) {
+        toast.success(editingVendor ? 'Vendor updated' : 'Vendor added')
+        setShowForm(false)
+        loadData()
+      }
+    } catch (err) {
+      toast.error('Failed to save vendor')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const deleteVendor = async (id: number) => {
+    if (!token || !confirm('Delete this vendor?')) return
+    try {
+      await fetch(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      toast.success('Vendor deleted')
+      loadData()
+    } catch {
+      toast.error('Failed to delete vendor')
+    }
+  }
+
+  // Order handlers
+  const openOrderForm = (order?: PurchaseOrder) => {
+    if (order) {
+      setOrderForm({ po_number: order.po_number, vendor_id: order.vendor_id, total_amount: order.total_amount, status: order.status })
+      setEditingOrder(order.id)
+    } else {
+      setOrderForm({ po_number: '', vendor_id: 0, total_amount: 0, status: 'draft' })
+      setEditingOrder(null)
+    }
+    setActiveTab('orders')
+    setShowForm(true)
+  }
+
+  const saveOrder = async () => {
+    if (!token || !orderForm.po_number || orderForm.vendor_id === 0) return
+    setIsSubmitting(true)
+    try {
+      const method = editingOrder ? 'PUT' : 'POST'
+      const url = editingOrder ? `${API_BASE}/purchase-orders/${editingOrder}` : `${API_BASE}/purchase-orders`
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(orderForm) })
+      if (res.ok) {
+        toast.success(editingOrder ? 'Order updated' : 'Order created')
+        setShowForm(false)
+        loadData()
+      }
+    } catch (err) {
+      toast.error('Failed to save order')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const deleteOrder = async (id: number) => {
+    if (!token || !confirm('Delete this order?')) return
+    try {
+      await fetch(`${API_BASE}/purchase-orders/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      toast.success('Order deleted')
+      loadData()
+    } catch {
+      toast.error('Failed to delete order')
+    }
+  }
+
+  // Fund handlers
+  const openFundForm = (fund?: AcquisitionFund) => {
+    if (fund) {
+      setFundForm({ name: fund.name, balance: fund.balance, allocated: fund.allocated })
+      setEditingFund(fund.id)
+    } else {
+      setFundForm({ name: '', balance: 0, allocated: 0 })
+      setEditingFund(null)
+    }
+    setActiveTab('funds')
+    setShowForm(true)
+  }
+
+  const saveFund = async () => {
+    if (!token || !fundForm.name) return
+    setIsSubmitting(true)
+    try {
+      const method = editingFund ? 'PUT' : 'POST'
+      const url = editingFund ? `${API_BASE}/funds/${editingFund}` : `${API_BASE}/funds`
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(fundForm) })
+      if (res.ok) {
+        toast.success(editingFund ? 'Fund updated' : 'Fund created')
+        setShowForm(false)
+        loadData()
+      }
+    } catch (err) {
+      toast.error('Failed to save fund')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <p className="text-lsc-dark dark:text-lsc-cream">Staff access required</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Acquisition Management</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage vendors, purchase orders, and acquisition funds</p>
+          </div>
+          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors">
+            <Plus className="w-5 h-5" />
+            Add New
+          </button>
+        </div>
+
+        <div className="flex gap-2 mb-6 border-b border-lsc-border dark:border-earth-700">
+          {(['vendors', 'orders', 'funds'] as const).map((tab) => (
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-lsc-600 text-lsc-orange' : 'border-transparent text-lsc-dark/70'}`}>
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          </div>
+        ) : activeTab === 'vendors' ? (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+              <input type="text" placeholder="Search vendors..." value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Name</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Email</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Phone</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {vendors.map((v) => (
+                    <tr key={v.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                      <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{v.name}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{v.email}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{v.phone || '-'}</td>
+                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{v.status}</span></td>
+                      <td className="px-4 py-3 text-right flex gap-2 justify-end">
+                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => deleteVendor(v.id)} className="p-2 text-red-600 hover:text-red-700 rounded-2xl">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : activeTab === 'orders' ? (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">PO Number</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Vendor</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Amount</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Date</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {orders.map((o) => (
+                    <tr key={o.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                      <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{o.po_number}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{o.vendor_name || 'N/A'}</td>
+                      <td className="px-4 py-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">${o.total_amount.toLocaleString()}</td>
+                      <td className="px-4 py-3"><span className="px-2 py-1 text-xs rounded bg-lsc-cream text-lsc-dark">{o.status}</span></td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{new Date(o.order_date).toLocaleDateString()}</td>
+                      <td className="px-4 py-3 text-right flex gap-2 justify-end">
+                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => deleteOrder(o.id)} className="p-2 text-red-600 hover:text-red-700 rounded-2xl">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : activeTab === 'funds' ? (
+          <div className="grid gap-4">
+            {funds.map((f) => (
+              <div key={f.id} className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+                <div className="flex justify-between items-start mb-4">
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
+                  <div className="flex gap-2">
+                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-lsc-dark/60">Balance</p>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">${f.balance.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-lsc-dark/60">Allocated</p>
+                    <p className="text-2xl font-bold text-lsc-orange">${f.allocated.toLocaleString()}</p>
+                  </div>
+                </div>
+                <div className="mt-4 w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
+                  <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((f.allocated / (f.balance + f.allocated)) * 100, 100)}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {showForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+            <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                {activeTab === 'vendors' ? `${editingVendor ? 'Edit' : 'Add'} Vendor` : activeTab === 'orders' ? `${editingOrder ? 'Edit' : 'Create'} Order` : `${editingFund ? 'Edit' : 'Create'} Fund`}
+              </h2>
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); activeTab === 'vendors' ? saveVendor() : activeTab === 'orders' ? saveOrder() : saveFund(); }} className="p-6 space-y-4">
+              {activeTab === 'vendors' && (
+                <>
+                  <input type="text" placeholder="Name *" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="email" placeholder="Email *" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <select value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </>
+              )}
+              {activeTab === 'orders' && (
+                <>
+                  <input type="text" placeholder="PO Number *" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value={0}>Select Vendor</option>
+                    {vendors.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input type="number" placeholder="Total Amount *" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value="draft">Draft</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="received">Received</option>
+                  </select>
+                </>
+              )}
+              {activeTab === 'funds' && (
+                <>
+                  <input type="text" placeholder="Fund Name *" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="number" placeholder="Balance" value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="number" placeholder="Allocated" value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                </>
+              )}
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">
+                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl disabled:opacity-50">
+                  Cancel
+                </button>
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 disabled:opacity-50">
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                  {isSubmitting ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -74,6 +74,11 @@ import StrategicAdminPage from "./pages/StrategicAdminPage"
 // Public pages
 import OurStoryPage from "./pages/OurStoryPage"
 import ReleaseRadarPage from "./pages/ReleaseRadarPage"
+// Admin management pages
+import BoardManagementPage from "./pages/BoardManagementPage"
+import StaffManagementPage from "./pages/StaffManagementPage"
+import FinancialReportsPage from "./pages/FinancialReportsPage"
+import AcquisitionManagementPage from "./pages/AcquisitionManagementPage"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -164,6 +169,10 @@ export default function App(): React.ReactElement {
                     <Route path="admin/users" element={<AdminUsersPage />} />
                     <Route path="admin/events" element={<EventManagementPage />} />
                     <Route path="strategic-plan" element={<StrategicPlanPage />} />
+                    <Route path="admin/board" element={<BoardManagementPage />} />
+                    <Route path="admin/staff" element={<StaffManagementPage />} />
+                    <Route path="admin/financial" element={<FinancialReportsPage />} />
+                    <Route path="admin/acquisition" element={<AcquisitionManagementPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
                 </Routes>

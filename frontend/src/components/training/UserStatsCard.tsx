@@ -42,13 +42,13 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
         </div>
         <div className="flex-1">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70">Level {stats.level}</span>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{stats.total_xp} XP</span>
+            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Level {stats.level}</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stats.total_xp} XP</span>
           </div>
           <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-            <div className="h-full bg-lsc-cream0 rounded-full transition-all" style={{ width: `${xpProgress}%` }} />
+            <div className="h-full bg-lsc-orange rounded-full transition-all" style={{ width: `${xpProgress}%` }} />
           </div>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {nextLevelXp - currentLevelXp} XP to level {stats.level + 1}
           </p>
         </div>
@@ -60,15 +60,15 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           <Flame aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.current_streak}</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">day streak</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">day streak</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
-          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-cream0" />
+          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">lessons</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">lessons</p>
           </div>
         </div>
 
@@ -76,7 +76,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.courses_completed}</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">courses</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">courses</p>
           </div>
         </div>
 
@@ -84,15 +84,15 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           <Beaker aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.labs_completed}</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70">labs</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">labs</p>
           </div>
         </div>
       </div>
 
       {stats.current_streak > 0 && (
-        <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-4">
-          {stats.current_streak === stats.longest_streak 
-            ? "You're on your longest streak! Keep it up!" 
+        <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">
+          {stats.current_streak === stats.longest_streak
+            ? "You're on your longest streak! Keep it up!"
             : `Your best: ${stats.longest_streak} days`}
         </p>
       )}

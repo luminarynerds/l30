@@ -27,8 +27,8 @@ export default function LearningPathsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">Learning Paths</h1>
-        <p className="text-gray-600">Discover guided learning paths to explore new skills at your own pace</p>
+        <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Discover guided learning paths to explore new skills at your own pace</p>
       </div>
 
       {error && (
