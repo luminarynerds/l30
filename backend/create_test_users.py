@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 import sys
-sys.path.insert(0, '/opt/lsc-library/backend')
+sys.path.insert(0, '/opt/lsc/backend')
+import os
 
 from passlib.context import CryptContext
 from sqlalchemy import create_engine, text
 from app.models.user import User, UserRole
 from app.core.database import Base
 
-# Database connection
-DATABASE_URL = "postgresql://lsc:lsc_password@db:5432/lsc_library"
+# Database connection - use psycopg2 for sync access
+DATABASE_URL = "postgresql://lsc:[REMOVED-ROTATED-SECRET]@database:5432/lsc_library"
 engine = create_engine(DATABASE_URL)
 
 # Password hashing
