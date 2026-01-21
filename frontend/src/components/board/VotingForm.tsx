@@ -1,0 +1,182 @@
+import React, { useState } from 'react'
+import { X, Loader2 } from 'lucide-react'
+import type { VoteItem } from './VotingSection'
+
+interface VotingFormProps {
+  vote?: VoteItem | null
+  onSubmit: (data: any) => Promise<void>
+  onCancel: () => void
+  loading?: boolean
+}
+
+export default function VotingForm({
+  vote,
+  onSubmit,
+  onCancel,
+  loading = false,
+}: VotingFormProps): React.ReactElement {
+  const [formData, setFormData] = useState({
+    title: vote?.title || '',
+    description: vote?.description || '',
+    status: vote?.status || ('PENDING' as const),
+    due_date: vote?.due_date ? new Date(vote.due_date).toISOString().split('T')[0] : '',
+  })
+
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+
+    if (!formData.title.trim()) {
+      newErrors.title = 'Vote title is required'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+    if (errors[name]) {
+      setErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[name]
+        return newErrors
+      })
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!validate()) return
+
+    try {
+      setSubmitting(true)
+      await onSubmit(formData)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const isLoading = submitting || loading
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            Create Vote Item
+          </h2>
+          <button
+            onClick={onCancel}
+            disabled={isLoading}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+          >
+            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Title */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Vote Title *
+            </label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              disabled={isLoading}
+              className={`w-full px-4 py-2 rounded-lg border ${
+                errors.title
+                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                  : 'border-lsc-200 dark:border-earth-700'
+              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              placeholder="e.g., Approve 2026 Budget"
+            />
+            {errors.title && (
+              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+            )}
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Description
+            </label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              disabled={isLoading}
+              rows={4}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="Provide details about what board members are voting on..."
+            />
+          </div>
+
+          {/* Status */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Status
+            </label>
+            <select
+              name="status"
+              value={formData.status}
+              onChange={handleChange}
+              disabled={isLoading}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            >
+              <option value="PENDING">Pending</option>
+              <option value="OPEN">Open for Voting</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+
+          {/* Due Date */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Due Date
+            </label>
+            <input
+              type="date"
+              name="due_date"
+              value={formData.due_date}
+              onChange={handleChange}
+              disabled={isLoading}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            />
+          </div>
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isLoading}
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+            >
+              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              Create Vote
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

@@ -35,7 +35,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       {showProgress && (
         <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-4">
           <div
-            className="bg-lsc-cream0 h-2 rounded-full transition-all duration-300"
+            className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
