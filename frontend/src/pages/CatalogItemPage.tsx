@@ -9,6 +9,7 @@ import {
   Gamepad2,
   Newspaper,
   Package,
+  Smartphone,
   ArrowLeft,
   Clock,
   MapPin,
@@ -18,13 +19,19 @@ import {
   Loader2,
   Check,
   AlertCircle,
+  AlertTriangle,
   Plus,
   List,
+  Volume2,
+  VolumeX,
+  BookText,
+  Eye,
+  Keyboard,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { 
-  getCatalogItem, 
-  placeHold, 
+import {
+  getCatalogItem,
+  placeHold,
   getMyFavorites,
   addFavorite,
   removeFavorite,
@@ -35,83 +42,137 @@ import {
   type ReadingList,
 } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 function clsx(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
 }
 
+// Format icons mapping
+const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
+  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Book' },
+  ebook: { icon: <Smartphone className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
+  audiobook: { icon: <Headphones className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
+  dvd: { icon: <Film className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
+  cd: { icon: <Disc className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
+  magazine: { icon: <Newspaper className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
+  game: { icon: <Gamepad2 className="w-16 h-16" aria-hidden="true" />, label: 'Game' },
+  other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
+}
+
+// Sensory warnings for different media types
+const SENSORY_WARNINGS: Record<string, string[]> = {
+  dvd: ['May contain flashing lights or strobing effects', 'May contain loud or sudden sounds'],
+  game: ['May contain flashing lights or rapid visual changes', 'May require quick reactions or time pressure'],
+  cd: ['Audio content - headphones recommended'],
+  audiobook: ['Audio content - duration varies'],
+}
+
 function getItemIcon(itemType: string): React.ReactNode {
-  const iconClass = 'w-16 h-16 text-lsc-orange'
-  switch (itemType) {
-    case 'book':
-    case 'ebook':
-      return <BookOpen className={iconClass} aria-hidden="true" />
-    case 'audiobook':
-      return <Headphones className={iconClass} aria-hidden="true" />
-    case 'dvd':
-      return <Film className={iconClass} aria-hidden="true" />
-    case 'cd':
-      return <Disc className={iconClass} aria-hidden="true" />
-    case 'magazine':
-      return <Newspaper className={iconClass} aria-hidden="true" />
-    case 'game':
-      return <Gamepad2 className={iconClass} aria-hidden="true" />
-    default:
-      return <Package className={iconClass} aria-hidden="true" />
-  }
+  const format = FORMAT_ICONS[itemType] ?? FORMAT_ICONS.other
+  return <span className="text-lsc-orange">{format?.icon}</span>
 }
 
 function formatItemType(itemType: string): string {
-  const typeLabels: Record<string, string> = {
-    book: 'Book',
-    audiobook: 'Audiobook',
-    ebook: 'E-Book',
-    dvd: 'DVD',
-    cd: 'CD',
-    magazine: 'Magazine',
-    game: 'Game',
-    other: 'Other',
-  }
-  return typeLabels[itemType] || itemType
+  return FORMAT_ICONS[itemType]?.label || itemType
 }
 
-function getStatusConfig(status: string): { label: string; className: string } {
+function getStatusConfig(status: string): { label: string; className: string; description: string } {
   switch (status) {
     case 'available':
       return {
         label: 'Available',
         className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
+        description: 'This item is available for checkout right now.',
       }
     case 'checked_out':
       return {
         label: 'Checked Out',
         className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange/50',
+        description: 'This item is currently checked out. You can place a hold to be notified when it returns.',
       }
     case 'on_hold':
       return {
         label: 'On Hold',
         className: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+        description: 'This item is on hold for another patron.',
       }
     case 'in_transit':
       return {
         label: 'In Transit',
         className: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
+        description: 'This item is being transferred between locations.',
       }
     case 'lost':
       return {
         label: 'Lost',
         className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+        description: 'This item has been reported lost.',
       }
     case 'damaged':
       return {
         label: 'Damaged',
         className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600',
+        description: 'This item is damaged and may not be available.',
       }
     default:
       return {
         label: status,
         className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border',
+        description: 'Status information unavailable.',
       }
+  }
+}
+
+// Calculate reading time estimate
+function getReadingTimeEstimate(pageCount: number | null, itemType: string): string | null {
+  if (!pageCount) return null
+
+  const wordsPerPage = 250
+  const wordsPerMinute = itemType === 'magazine' ? 250 : 200
+  const totalMinutes = Math.ceil((pageCount * wordsPerPage) / wordsPerMinute)
+
+  if (totalMinutes < 60) {
+    return `About ${totalMinutes} minutes to read`
+  } else {
+    const hours = Math.floor(totalMinutes / 60)
+    const mins = totalMinutes % 60
+    return mins > 0 ? `About ${hours} hours ${mins} minutes to read` : `About ${hours} hours to read`
+  }
+}
+
+// Get complexity rating
+function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex'; description: string } | null {
+  if (!pageCount) return null
+
+  if (itemType === 'magazine') {
+    return { label: 'Quick Read', level: 'easy', description: 'Light reading, easy to pick up and put down' }
+  }
+
+  if (pageCount < 150) {
+    return { label: 'Easy Read', level: 'easy', description: 'Short and accessible, great for getting started' }
+  } else if (pageCount < 400) {
+    return { label: 'Standard', level: 'medium', description: 'Typical length, moderate time commitment' }
+  } else {
+    return { label: 'In-Depth', level: 'complex', description: 'Longer work, best read over multiple sessions' }
+  }
+}
+
+// Text-to-Speech utilities
+function speakText(text: string, onEnd?: () => void): void {
+  if (!('speechSynthesis' in window)) return
+
+  window.speechSynthesis.cancel()
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.rate = 0.9
+  utterance.pitch = 1
+  if (onEnd) utterance.onend = onEnd
+  window.speechSynthesis.speak(utterance)
+}
+
+function stopSpeaking(): void {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel()
   }
 }
 
@@ -124,31 +185,81 @@ function PlaceHoldModal({
   onClose: () => void
   onSuccess: () => void
 }): React.ReactElement {
+  const { explicitConfirmations, announceToScreenReader } = useAccessibility()
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  // Focus trap
+  useEffect(() => {
+    const modal = modalRef.current
+    if (!modal) return
+
+    const focusableElements = modal.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+
+    firstElement?.focus()
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      }
+      if (e.key === 'Tab') {
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault()
+          lastElement?.focus()
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault()
+          firstElement?.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
   const mutation = useMutation({
     mutationFn: () => placeHold(item.id),
     onSuccess: () => {
       toast.success('Hold placed successfully!')
+      announceToScreenReader('Hold placed successfully')
       onSuccess()
       onClose()
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Failed to place hold')
+      announceToScreenReader('Failed to place hold')
     },
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full p-6">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hold-modal-title"
+    >
+      <div
+        ref={modalRef}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full p-6"
+      >
+        <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Place Hold
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           Would you like to place a hold on "{item.title}"?
         </p>
         {item.status !== 'available' && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
             This item is currently {item.status.replace('_', ' ')}. You will be notified when it
-            becomes available.
+            becomes available. No pressure - take your time deciding.
+          </p>
+        )}
+        {explicitConfirmations && (
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+            You can cancel this hold at any time from your account page.
           </p>
         )}
         <div className="flex gap-3 justify-end">
@@ -161,11 +272,11 @@ function PlaceHoldModal({
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-2xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
           >
             {mutation.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 Placing Hold...
               </>
             ) : (
@@ -181,14 +292,107 @@ function PlaceHoldModal({
   )
 }
 
+// Similar Items Component
+function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
+  const { data: similarItems, isLoading } = useQuery({
+    queryKey: ['similar-items', item.id, item.subjects],
+    queryFn: async () => {
+      // Try to find similar items by subject or author
+      const params = new URLSearchParams()
+      if (item.subjects) {
+        const firstSubject = item.subjects.split(',')[0]?.trim()
+        if (firstSubject) params.append('q', firstSubject)
+      } else if (item.author) {
+        params.append('q', item.author)
+      }
+      params.append('per_page', '4')
+
+      const res = await fetch(`/api/v1/catalog?${params}`)
+      if (!res.ok) return { items: [] }
+      const data = await res.json()
+      // Filter out the current item
+      return {
+        items: data.items.filter((i: CatalogItem) => i.id !== item.id).slice(0, 3)
+      }
+    },
+    enabled: !!(item.subjects || item.author),
+  })
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" aria-label="Loading similar items" />
+      </div>
+    )
+  }
+
+  if (!similarItems?.items?.length) {
+    return (
+      <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">
+        No similar items found at this time.
+      </p>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {similarItems.items.map((similarItem: CatalogItem) => (
+        <Link
+          key={similarItem.id}
+          to={`/catalog/${similarItem.id}`}
+          className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
+              {FORMAT_ICONS[similarItem.item_type] ? (
+                <span className="text-lsc-orange scale-[0.4]">
+                  {FORMAT_ICONS[similarItem.item_type]?.icon}
+                </span>
+              ) : (
+                <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                {similarItem.title}
+              </h4>
+              {similarItem.author && (
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                  {similarItem.author}
+                </p>
+              )}
+              <span className={clsx(
+                'inline-block mt-1 text-xs px-2 py-0.5 rounded',
+                similarItem.status === 'available'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                  : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange'
+              )}>
+                {similarItem.status === 'available' ? 'Available' : similarItem.status.replace('_', ' ')}
+              </span>
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const { user, token } = useAuth()
+  const {
+    simplifiedView,
+    reduceMotion,
+    showImages,
+    announceToScreenReader,
+  } = useAccessibility()
+
   const [showHoldModal, setShowHoldModal] = useState(false)
   const [showListDropdown, setShowListDropdown] = useState(false)
   const [isFavorited, setIsFavorited] = useState(false)
   const [isLoadingFavorite, setIsLoadingFavorite] = useState(false)
   const [listsWithItem, setListsWithItem] = useState<Set<number>>(new Set())
+  const [isSpeaking, setIsSpeaking] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -236,18 +440,53 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [showListDropdown])
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return
+      }
+
+      switch (e.key) {
+        case 'Escape':
+          stopSpeaking()
+          setIsSpeaking(false)
+          setShowListDropdown(false)
+          break
+        case 'r':
+          if (!e.ctrlKey && !e.metaKey && item) {
+            e.preventDefault()
+            handleSpeak()
+          }
+          break
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [item, handleSpeak])
+
+  // Announce page load to screen reader
+  useEffect(() => {
+    if (item) {
+      announceToScreenReader(`Viewing ${item.title}${item.author ? ` by ${item.author}` : ''}`)
+    }
+  }, [item, announceToScreenReader])
+
   const handleToggleFavorite = async (): Promise<void> => {
     if (!token || !item) return
-    
+
     setIsLoadingFavorite(true)
     try {
       if (isFavorited) {
         await removeFavorite(token, item.id)
         toast.success('Removed from favorites')
+        announceToScreenReader('Removed from favorites')
         setIsFavorited(false)
       } else {
         await addFavorite(token, item.id)
         toast.success('Added to favorites')
+        announceToScreenReader('Added to favorites')
         setIsFavorited(true)
       }
       refetchFavorites()
@@ -264,6 +503,7 @@ export default function CatalogItemPage(): React.ReactElement {
     try {
       await addToList(token, listId, item.id)
       toast.success('Added to list')
+      announceToScreenReader('Added to list')
       setListsWithItem(new Set(listsWithItem).add(listId))
       refetchLists()
     } catch (error) {
@@ -276,10 +516,38 @@ export default function CatalogItemPage(): React.ReactElement {
     setShowListDropdown(false)
   }
 
+  const handleSpeak = (): void => {
+    if (!item) return
+
+    if (isSpeaking) {
+      stopSpeaking()
+      setIsSpeaking(false)
+      return
+    }
+
+    const statusConfig = getStatusConfig(item.status)
+    const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
+    const complexity = getComplexityRating(item.page_count, item.item_type)
+
+    const textToSpeak = [
+      item.title,
+      item.author ? `by ${item.author}` : '',
+      formatItemType(item.item_type),
+      statusConfig.label,
+      statusConfig.description,
+      readingTime || '',
+      complexity ? complexity.description : '',
+      item.description || '',
+    ].filter(Boolean).join('. ')
+
+    setIsSpeaking(true)
+    speakText(textToSpeak, () => setIsSpeaking(false))
+  }
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" aria-label="Loading" />
+      <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label="Loading item details">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
       </div>
     )
   }
@@ -307,38 +575,59 @@ export default function CatalogItemPage(): React.ReactElement {
 
   const statusConfig = getStatusConfig(item.status)
   const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
+  const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
+  const complexity = getComplexityRating(item.page_count, item.item_type)
+  const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
 
   return (
     <div className="space-y-8">
       {/* Back link */}
-      <Link
-        to="/catalog"
-        className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange hover:underline"
-      >
-        <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-        Back to Catalog
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          to="/catalog"
+          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange hover:underline"
+        >
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+          Back to Catalog
+        </Link>
+
+        {/* Keyboard hints */}
+        <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+          <Keyboard className="w-3 h-3" aria-hidden="true" />
+          <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">r</kbd> to read aloud</span>
+        </div>
+      </div>
 
       {/* Main content */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         <div className="p-6 md:p-8">
           <div className="flex flex-col md:flex-row gap-8">
             {/* Cover image placeholder */}
-            <div className="flex-shrink-0">
-              <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center shadow-md">
-                {getItemIcon(item.item_type)}
+            {showImages !== false && (
+              <div className="flex-shrink-0">
+                <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center shadow-md">
+                  {getItemIcon(item.item_type)}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Item details */}
             <div className="flex-1 min-w-0">
               {/* Title and badges */}
               <div className="mb-4">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium">
+                  <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex items-center gap-1">
+                    {FORMAT_ICONS[item.item_type] ? (
+                      <span className="scale-[0.3] -my-2 -mx-1">
+                        {FORMAT_ICONS[item.item_type]?.icon}
+                      </span>
+                    ) : null}
                     {formatItemType(item.item_type)}
                   </span>
-                  <span className={clsx('text-sm px-3 py-1 rounded-full font-medium', statusConfig.className)}>
+                  <span
+                    className={clsx('text-sm px-3 py-1 rounded-full font-medium', statusConfig.className)}
+                    title={statusConfig.description}
+                  >
                     {statusConfig.label}
                   </span>
                 </div>
@@ -353,7 +642,7 @@ export default function CatalogItemPage(): React.ReactElement {
               </div>
 
               {/* Quick info */}
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
                 {item.publication_year && (
                   <div className="flex items-center gap-1">
                     <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -368,14 +657,92 @@ export default function CatalogItemPage(): React.ReactElement {
                 )}
               </div>
 
+              {/* Reading time and complexity */}
+              {!simplifiedView && (readingTime || complexity) && (
+                <div className="flex flex-wrap gap-3 mb-4">
+                  {readingTime && (
+                    <span className="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300 rounded-lg flex items-center gap-2">
+                      <Clock className="w-4 h-4" aria-hidden="true" />
+                      {readingTime}
+                    </span>
+                  )}
+                  {complexity && (
+                    <span
+                      className={clsx(
+                        'text-sm px-3 py-1.5 rounded-lg flex items-center gap-2',
+                        complexity.level === 'easy' && 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-300',
+                        complexity.level === 'medium' && 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-300',
+                        complexity.level === 'complex' && 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300'
+                      )}
+                      title={complexity.description}
+                    >
+                      <BookText className="w-4 h-4" aria-hidden="true" />
+                      {complexity.label}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Sensory warnings */}
+              {sensoryWarnings && !simplifiedView && (
+                <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-amber-800 dark:text-amber-200 text-sm mb-1">Sensory Information</p>
+                      <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                        {sensoryWarnings.map((warning, idx) => (
+                          <li key={idx}>• {warning}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Status description */}
+              {!simplifiedView && (
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
+                  {statusConfig.description}
+                </p>
+              )}
+
               {/* Action buttons */}
               <div className="flex flex-wrap gap-3 mb-6">
                 <button
                   onClick={() => setShowHoldModal(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+                  className={clsx(
+                    'inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50',
+                    reduceMotion ? 'transition-none' : 'transition-colors'
+                  )}
                 >
                   <Clock aria-hidden="true" className="w-5 h-5" />
                   Place Hold
+                </button>
+
+                {/* Text-to-Speech Button */}
+                <button
+                  onClick={handleSpeak}
+                  className={clsx(
+                    'inline-flex items-center gap-2 px-4 py-3 rounded-2xl border font-medium',
+                    isSpeaking
+                      ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
+                      : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown',
+                    reduceMotion ? 'transition-none' : 'transition-colors'
+                  )}
+                  aria-label={isSpeaking ? 'Stop reading aloud' : 'Read page content aloud'}
+                >
+                  {isSpeaking ? (
+                    <>
+                      <VolumeX className="w-5 h-5" aria-hidden="true" />
+                      Stop
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-5 h-5" aria-hidden="true" />
+                      Read Aloud
+                    </>
+                  )}
                 </button>
 
                 {/* Favorite Button */}
@@ -384,18 +751,21 @@ export default function CatalogItemPage(): React.ReactElement {
                     onClick={handleToggleFavorite}
                     disabled={isLoadingFavorite}
                     className={clsx(
-                      'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border font-medium transition-colors',
+                      'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border font-medium',
                       isFavorited
                         ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/50 dark:text-lsc-dark/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/50 dark:text-lsc-dark/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
+                      reduceMotion ? 'transition-none' : 'transition-colors'
                     )}
+                    aria-pressed={isFavorited}
+                    aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
                   >
                     {isLoadingFavorite ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                     ) : (
-                      <Heart 
-                        aria-hidden="true" 
-                        className={clsx('w-5 h-5', isFavorited && 'fill-current')} 
+                      <Heart
+                        aria-hidden="true"
+                        className={clsx('w-5 h-5', isFavorited && 'fill-current')}
                       />
                     )}
                     {isFavorited ? 'Favorited' : 'Favorite'}
@@ -407,7 +777,12 @@ export default function CatalogItemPage(): React.ReactElement {
                   <div className="relative" ref={dropdownRef}>
                     <button
                       onClick={() => setShowListDropdown(!showListDropdown)}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium transition-colors"
+                      className={clsx(
+                        'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
+                        reduceMotion ? 'transition-none' : 'transition-colors'
+                      )}
+                      aria-expanded={showListDropdown}
+                      aria-haspopup="listbox"
                     >
                       <List aria-hidden="true" className="w-5 h-5" />
                       Add to List
@@ -415,7 +790,11 @@ export default function CatalogItemPage(): React.ReactElement {
 
                     {/* Dropdown Menu */}
                     {showListDropdown && (
-                      <div className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl shadow-lg z-10 max-h-80 overflow-y-auto">
+                      <div
+                        className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl shadow-lg z-10 max-h-80 overflow-y-auto"
+                        role="listbox"
+                        aria-label="Select a list"
+                      >
                         {lists.length === 0 ? (
                           <div className="p-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 text-center">
                             No lists yet
@@ -429,6 +808,8 @@ export default function CatalogItemPage(): React.ReactElement {
                                   key={list.id}
                                   onClick={() => handleAddToList(list.id)}
                                   disabled={isInList}
+                                  role="option"
+                                  aria-selected={isInList}
                                   className={clsx(
                                     'w-full px-4 py-2 text-left flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors',
                                     isInList && 'opacity-50 cursor-not-allowed'
@@ -445,7 +826,7 @@ export default function CatalogItemPage(): React.ReactElement {
                             })}
                           </div>
                         )}
-                        
+
                         {/* Create New List Option */}
                         <div className="border-t border-lsc-border dark:border-earth-700">
                           <button
@@ -465,7 +846,8 @@ export default function CatalogItemPage(): React.ReactElement {
               {/* Description */}
               {item.description && (
                 <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                    <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Description
                   </h2>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
@@ -482,12 +864,13 @@ export default function CatalogItemPage(): React.ReactElement {
                   </h2>
                   <div className="flex flex-wrap gap-2">
                     {subjects.map((subject, index) => (
-                      <span
+                      <Link
                         key={index}
-                        className="text-sm px-3 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full"
+                        to={`/catalog?q=${encodeURIComponent(subject)}`}
+                        className="text-sm px-3 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors"
                       >
                         {subject}
-                      </span>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -554,15 +937,13 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Similar items placeholder */}
+      {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
           Similar Items
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">
-          Similar item recommendations coming soon.
-        </p>
+        <SimilarItems item={item} />
       </div>
 
       {/* Hold modal */}
