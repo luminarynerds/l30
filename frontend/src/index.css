@@ -599,3 +599,133 @@ body.sensory-quiet-mode *:focus-visible {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* ===============================================
+   CATALOG ACCESSIBILITY ENHANCEMENTS
+   =============================================== */
+
+/* Filter chips - removable active filters */
+.filter-chip {
+  @apply inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm;
+}
+
+.dark .filter-chip {
+  @apply bg-amber-900/30 text-amber-200;
+}
+
+/* Complexity rating badges */
+.complexity-easy {
+  @apply bg-green-50 text-green-600;
+}
+.complexity-medium {
+  @apply bg-yellow-50 text-yellow-600;
+}
+.complexity-complex {
+  @apply bg-purple-50 text-purple-600;
+}
+
+.dark .complexity-easy {
+  @apply bg-green-900/30 text-green-300;
+}
+.dark .complexity-medium {
+  @apply bg-yellow-900/30 text-yellow-300;
+}
+.dark .complexity-complex {
+  @apply bg-purple-900/30 text-purple-300;
+}
+
+/* Sensory warning box */
+.sensory-info-box {
+  @apply p-3 bg-amber-50 border border-amber-200 rounded-lg;
+}
+
+.dark .sensory-info-box {
+  @apply bg-amber-900/20 border-amber-800;
+}
+
+/* Reading time badge */
+.reading-time-badge {
+  @apply text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded flex items-center gap-1;
+}
+
+.dark .reading-time-badge {
+  @apply bg-blue-900/30 text-blue-300;
+}
+
+/* Keyboard shortcut hints */
+kbd {
+  @apply px-1.5 py-0.5 bg-cream-200 rounded text-xs font-mono;
+}
+
+.dark kbd {
+  @apply bg-earth-700;
+}
+
+/* Text-to-speech button states */
+.tts-button {
+  @apply inline-flex items-center gap-2 text-xs hover:underline;
+}
+
+.tts-button.speaking {
+  @apply text-amber-600;
+}
+
+/* Quiet mode - hide FOMO elements */
+.quiet-mode .new-badge,
+.quiet-mode .trending-badge,
+.quiet-mode .popular-badge {
+  display: none !important;
+}
+
+/* Simplified view mode */
+.simplified-view .item-description,
+.simplified-view .item-cover,
+.simplified-view .reading-time,
+.simplified-view .complexity-badge,
+.simplified-view .sensory-warning {
+  display: none !important;
+}
+
+/* Focus mode - dim non-essential elements */
+.focus-mode .filter-panel {
+  @apply opacity-60 transition-opacity;
+}
+
+.focus-mode .filter-panel:hover,
+.focus-mode .filter-panel:focus-within {
+  @apply opacity-100;
+}
+
+/* Gentle progress indicator */
+.gentle-progress {
+  @apply relative overflow-hidden rounded-full bg-cream-200;
+}
+
+.gentle-progress-bar {
+  @apply h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500 ease-out;
+}
+
+.dark .gentle-progress {
+  @apply bg-earth-700;
+}
+
+/* Status descriptions - neurodivergent friendly */
+.status-description {
+  @apply text-sm p-3 rounded-lg;
+}
+
+.status-available .status-description {
+  @apply bg-green-50 text-green-700;
+}
+
+.status-unavailable .status-description {
+  @apply bg-amber-50 text-amber-700;
+}
+
+.dark .status-available .status-description {
+  @apply bg-green-900/20 text-green-300;
+}
+
+.dark .status-unavailable .status-description {
+  @apply bg-amber-900/20 text-amber-300;
+}
