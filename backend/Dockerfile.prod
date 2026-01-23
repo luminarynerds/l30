@@ -51,11 +51,11 @@ USER appuser
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost:8000/api/health || exit 1
+    CMD curl -f http://localhost:8000/health || exit 1
 
 EXPOSE 8000
 
 # Run with gunicorn in production for better performance
-CMD ["gunicorn", "-w", "${WORKERS:-4}", "-k", "uvicorn.workers.UvicornWorker", \
-     "-b", "0.0.0.0:8000", "--timeout", "60", "--access-logfile", "-", \
-     "--error-logfile", "-", "--log-level", "info", "app.main:app"]
+# Using shell form to enable environment variable expansion
+ENTRYPOINT ["/bin/sh", "-c"]
+CMD ["exec gunicorn -w ${WORKERS:-4} -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 --timeout 60 --access-logfile - --error-logfile - --log-level info app.main:app"]
