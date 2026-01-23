@@ -41,12 +41,24 @@ async def test_db():
     from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
     from app.core.database import Base
 
-    engine = create_async_engine(
-        TEST_DATABASE_URL,
-        echo=False,
-        future=True,
-        connect_args={"check_same_thread": False},
-    )
+    # Conditionally apply database-specific parameters
+    connect_args = {}
+    engine_kwargs = {
+        "echo": False,
+        "future": True,
+    }
+
+    if "sqlite" in TEST_DATABASE_URL.lower():
+        # SQLite-specific parameters
+        connect_args = {"check_same_thread": False}
+        engine_kwargs["connect_args"] = connect_args
+    elif "postgresql" in TEST_DATABASE_URL.lower():
+        # PostgreSQL-specific parameters for better connection handling
+        engine_kwargs["pool_pre_ping"] = True
+        engine_kwargs["pool_size"] = 5
+        engine_kwargs["max_overflow"] = 10
+
+    engine = create_async_engine(TEST_DATABASE_URL, **engine_kwargs)
 
     # Create all tables
     async with engine.begin() as conn:

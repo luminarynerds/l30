@@ -7,27 +7,27 @@ from ..models.fine import FineStatus, FineType
 class FineBase(BaseModel):
     fine_type: FineType = FineType.overdue
     amount: Decimal = Field(..., gt=0, description="Fine amount in dollars")
-    description: str | None = None
+    description: str | None = Field(None, max_length=1000)
 
 
 class FineCreate(FineBase):
     user_id: int
     checkout_id: int | None = None
-    notes: str | None = None
+    notes: str | None = Field(None, max_length=2000)
 
 
 class FineUpdate(BaseModel):
-    description: str | None = None
-    notes: str | None = None
+    description: str | None = Field(None, max_length=1000)
+    notes: str | None = Field(None, max_length=2000)
 
 
 class FinePayment(BaseModel):
     amount: Decimal = Field(..., gt=0, description="Payment amount")
-    notes: str | None = None
+    notes: str | None = Field(None, max_length=1000)
 
 
 class FineWaive(BaseModel):
-    reason: str = Field(..., min_length=1, description="Reason for waiving the fine")
+    reason: str = Field(..., min_length=1, max_length=2000, description="Reason for waiving the fine")
 
 
 class FineResponse(BaseModel):

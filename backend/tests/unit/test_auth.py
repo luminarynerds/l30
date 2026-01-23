@@ -3,6 +3,7 @@ Unit tests for authentication module.
 """
 import pytest
 from datetime import datetime, timedelta
+from jose import jwt
 
 from app.core.security import (
     hash_password,
@@ -10,8 +11,9 @@ from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
-    TokenExpired,
-    InvalidToken,
+    verify_token,
+    blacklist_token,
+    is_token_blacklisted,
 )
 from app.core.config import get_settings
 
