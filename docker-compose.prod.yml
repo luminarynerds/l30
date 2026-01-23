@@ -93,7 +93,6 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
-      - WORKERS=${WORKERS:-4}
     depends_on:
       database:
         condition: service_healthy
