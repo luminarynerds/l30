@@ -5,13 +5,15 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import uuid
+import logging
 
 from ...core.database import get_db
 from ...core.config import get_settings
 from ...core.security import (
     verify_password, hash_password, create_access_token, decode_token,
     create_refresh_token, create_reset_token, create_verification_token,
-    get_refresh_token_expiry, get_reset_token_expiry, validate_password, PasswordValidationError
+    get_refresh_token_expiry, get_reset_token_expiry, validate_password, PasswordValidationError,
+    blacklist_token, is_token_blacklisted, verify_token
 )
 from ...core.email import send_password_reset_email, send_verification_email
 from ...core.rate_limit import limiter
@@ -22,9 +24,48 @@ from ...schemas.user import (
     VerifyEmailRequest, ResendVerificationRequest, SessionInfo, SessionList, MessageResponse
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 settings = get_settings()
+
+
+def log_security_event(
+    event_type: str,
+    user_id: Optional[int] = None,
+    email: Optional[str] = None,
+    ip_address: Optional[str] = None,
+    severity: str = "INFO",
+    details: Optional[dict] = None
+) -> None:
+    """Log security-related events with structured information.
+
+    Args:
+        event_type: Type of security event (e.g., "LOGIN_SUCCESS", "LOGIN_FAILED", "TOKEN_VERIFICATION_FAILED")
+        user_id: User ID associated with event (if applicable)
+        email: User email associated with event (if applicable)
+        ip_address: IP address of the request
+        severity: Severity level (INFO, WARNING, ERROR, CRITICAL)
+        details: Additional event details as dict
+    """
+    log_data = {
+        "event_type": event_type,
+        "severity": severity,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    if user_id:
+        log_data["user_id"] = user_id
+    if email:
+        log_data["email"] = email
+    if ip_address:
+        log_data["ip_address"] = ip_address
+    if details:
+        log_data["details"] = details
+
+    log_level = getattr(logging, severity.upper(), logging.INFO)
+    logger.log(log_level, f"SECURITY_EVENT: {event_type}", extra=log_data)
 
 
 async def get_current_user(
@@ -37,14 +78,22 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    user_id = decode_token(token)
-    if user_id is None:
+    # Verify token using comprehensive validation including blacklist check
+    try:
+        payload = verify_token(token, check_blacklist=True)
+        user_id = payload.get("sub")
+        if user_id is None:
+            log_security_event("TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"reason": "missing_sub_claim"})
+            raise credentials_exception
+    except Exception as e:
+        log_security_event("TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"error": str(e)})
         raise credentials_exception
 
     result = await db.execute(select(User).where(User.id == int(user_id)))
     user = result.scalar_one_or_none()
 
     if user is None or not user.is_active:
+        log_security_event("USER_NOT_FOUND", user_id=int(user_id), severity="WARNING")
         raise credentials_exception
 
     return user
@@ -128,16 +177,25 @@ async def login(
     db: AsyncSession = Depends(get_db)
 ):
     """Login and get JWT tokens."""
+    ip_address = request.client.host if request.client else None
+
     result = await db.execute(select(User).where(User.email == form_data.username))
     user = result.scalar_one_or_none()
-    
+
     # Check if account is locked
     if user and user.is_locked():
+        log_security_event(
+            "LOGIN_ACCOUNT_LOCKED",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="WARNING"
+        )
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
             detail="Account is temporarily locked. Please try again later."
         )
-    
+
     # Verify credentials
     if not user or not verify_password(form_data.password, user.password_hash):
         # Increment failed login attempts
@@ -147,25 +205,49 @@ async def login(
                 user.locked_until = datetime.now(timezone.utc) + timedelta(
                     minutes=settings.lockout_duration_minutes
                 )
+                log_security_event(
+                    "LOGIN_ACCOUNT_LOCKED_DUE_TO_ATTEMPTS",
+                    user_id=user.id,
+                    email=user.email,
+                    ip_address=ip_address,
+                    severity="WARNING",
+                    details={"failed_attempts": user.failed_login_attempts}
+                )
             await db.commit()
-        
+
+        # Log failed login attempt
+        log_security_event(
+            "LOGIN_FAILED",
+            email=form_data.username,
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "invalid_credentials"}
+        )
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     if not user.is_active:
+        log_security_event(
+            "LOGIN_INACTIVE_USER",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="WARNING"
+        )
         raise HTTPException(status_code=400, detail="Account is inactive")
-    
+
     # Reset failed login attempts on successful login
     user.failed_login_attempts = 0
     user.locked_until = None
-    
+
     # Create tokens
-    access_token = create_access_token(subject=user.id)
+    access_token = create_access_token(subject=user.id, email=user.email)
     refresh_token_str = create_refresh_token()
-    
+
     # Store refresh token in database
     refresh_token = RefreshToken(
         user_id=user.id,
@@ -176,7 +258,17 @@ async def login(
     )
     db.add(refresh_token)
     await db.commit()
-    
+
+    # Log successful login
+    log_security_event(
+        "LOGIN_SUCCESS",
+        user_id=user.id,
+        email=user.email,
+        ip_address=ip_address,
+        severity="INFO",
+        details={"user_agent": request.headers.get("User-Agent", "")[:100]}
+    )
+
     return Token(access_token=access_token, refresh_token=refresh_token_str)
 
 
@@ -184,9 +276,12 @@ async def login(
 async def logout(
     refresh_request: RefreshTokenRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    request: Request = None
 ):
     """Logout and revoke refresh token."""
+    ip_address = request.client.host if request and request.client else None
+
     result = await db.execute(
         select(RefreshToken).where(
             RefreshToken.token == refresh_request.refresh_token,
@@ -194,11 +289,28 @@ async def logout(
         )
     )
     token = result.scalar_one_or_none()
-    
+
     if token:
         token.revoked_at = datetime.now(timezone.utc)
         await db.commit()
-    
+
+        # Blacklist the access token by adding it to Redis
+        # Calculate remaining time until token expiry
+        now = datetime.now(timezone.utc)
+        if token.expires_at > now:
+            expiry_seconds = int((token.expires_at - now).total_seconds())
+            # Note: We're blacklisting the refresh token info
+            # In practice, you may want to also blacklist any active access tokens
+            blacklist_token(refresh_request.refresh_token, min(expiry_seconds, 86400))  # Max 24 hours
+
+    log_security_event(
+        "LOGOUT_SUCCESS",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=ip_address,
+        severity="INFO"
+    )
+
     return MessageResponse(message="Successfully logged out")
 
 
@@ -243,18 +355,36 @@ async def forgot_password(
     db: AsyncSession = Depends(get_db)
 ):
     """Request a password reset email."""
+    ip_address = request.client.host if request.client else None
+
     result = await db.execute(select(User).where(User.email == forgot_request.email))
     user = result.scalar_one_or_none()
-    
+
     # Always return success to prevent email enumeration
     if user:
         reset_token = create_reset_token()
         user.reset_token = reset_token
         user.reset_token_expires = get_reset_token_expiry()
         await db.commit()
-        
+
+        log_security_event(
+            "PASSWORD_RESET_REQUESTED",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="INFO"
+        )
+
         await send_password_reset_email(user.email, reset_token, user.first_name)
-    
+    else:
+        # Log reset attempt for non-existent email (potential reconnaissance)
+        log_security_event(
+            "PASSWORD_RESET_NONEXISTENT_EMAIL",
+            email=forgot_request.email,
+            ip_address=ip_address,
+            severity="INFO"
+        )
+
     return MessageResponse(message="If an account exists with that email, a reset link has been sent.")
 
 
@@ -266,19 +396,37 @@ async def reset_password(
     """Reset password using token from email."""
     result = await db.execute(select(User).where(User.reset_token == reset_request.token))
     user = result.scalar_one_or_none()
-    
+
     if not user:
+        log_security_event(
+            "PASSWORD_RESET_INVALID_TOKEN",
+            severity="WARNING",
+            details={"reason": "token_not_found"}
+        )
         raise HTTPException(status_code=400, detail="Invalid reset token")
-    
+
     if user.reset_token_expires and datetime.now(timezone.utc) > user.reset_token_expires:
+        log_security_event(
+            "PASSWORD_RESET_EXPIRED_TOKEN",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING"
+        )
         raise HTTPException(status_code=400, detail="Reset token has expired")
-    
+
     # Validate new password
     try:
         validate_password(reset_request.new_password)
     except PasswordValidationError as e:
+        log_security_event(
+            "PASSWORD_RESET_INVALID_PASSWORD",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING",
+            details={"reason": str(e)}
+        )
         raise HTTPException(status_code=400, detail=str(e))
-    
+
     # Update password and clear reset token
     user.password_hash = hash_password(reset_request.new_password)
     user.reset_token = None
@@ -286,7 +434,14 @@ async def reset_password(
     user.failed_login_attempts = 0
     user.locked_until = None
     await db.commit()
-    
+
+    log_security_event(
+        "PASSWORD_RESET_SUCCESS",
+        user_id=user.id,
+        email=user.email,
+        severity="INFO"
+    )
+
     return MessageResponse(message="Password has been reset successfully")
 
 

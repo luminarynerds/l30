@@ -5,8 +5,10 @@ Security-first approach to handle untrusted data before AI processing
 
 import html
 import logging
+import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -58,10 +60,11 @@ class InputValidator:
         r"system\s*\(",  # system calls
         r"import\s+os",  # OS imports
         r"__import__",  # Dynamic imports
-        r"\.\./",  # Path traversal
         r"\\x[0-9a-fA-F]{2}",  # Hex encoding
         r"%[0-9a-fA-F]{2}",  # URL encoding of suspicious chars
     ]
+    # NOTE: Path traversal (CWE-22) is now handled by _is_path_traversal() method
+    # which provides comprehensive protection against both Unix and Windows variants
 
     # SQL injection patterns (more specific to avoid false positives)
     SQL_INJECTION_PATTERNS = [
@@ -83,6 +86,62 @@ class InputValidator:
         self.suspicious_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.SUSPICIOUS_PATTERNS]
         self.sql_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.SQL_INJECTION_PATTERNS]
         self.command_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.COMMAND_INJECTION_PATTERNS]
+
+    def _is_path_traversal(self, value: str) -> bool:
+        """
+        Detect path traversal attacks (CWE-22) with comprehensive protection.
+
+        This function detects both Unix and Windows path traversal attempts:
+        - Unix-style: ../, /, absolute paths
+        - Windows-style: ..\, C:\, drive letters
+        - Mixed slashes: ..\..\../, etc.
+
+        Security Notes:
+        - Normalizes paths to catch obfuscated attempts
+        - Checks for ".." in normalized path
+        - Detects absolute paths (/ or Windows drive letters)
+        - Prevents directory traversal in any form
+
+        Args:
+            value: Input string to validate
+
+        Returns:
+            True if path traversal is detected, False otherwise
+        """
+        # Normalize path: converts all backslashes to forward slashes
+        # and resolves . and .. patterns
+        normalized = os.path.normpath(value).replace("\\", "/")
+
+        # Check for ".." in normalized path (directory traversal)
+        if ".." in normalized:
+            logger.warning(f"Path traversal detected via '..' pattern: {value}")
+            return True
+
+        # Check for absolute paths (starting with / or Windows drive letters)
+        if normalized.startswith("/"):
+            logger.warning(f"Absolute Unix path detected: {value}")
+            return True
+
+        # Check for Windows absolute paths (e.g., C:\, D:\, etc.)
+        if re.match(r"^[a-zA-Z]:", normalized):
+            logger.warning(f"Absolute Windows path detected: {value}")
+            return True
+
+        # Check for alternative path traversal patterns using pathlib
+        try:
+            path_obj = Path(value)
+            # Check if the path contains parent references when resolved
+            # This catches cases like "....", "..\\..\\", etc.
+            parts = path_obj.parts
+            if ".." in parts:
+                logger.warning(f"Path traversal detected via path parts: {value}")
+                return True
+        except (ValueError, OSError):
+            # Invalid path syntax might indicate attack attempt
+            logger.warning(f"Invalid path syntax detected: {value}")
+            return True
+
+        return False
 
     def validate_challenge_input(self, challenge_data: dict[str, Any]) -> ValidationResult:
         """Validate and sanitize challenge input data"""
@@ -133,6 +192,11 @@ class InputValidator:
         # Check for null bytes
         if "\x00" in value:
             errors.append(f"Field '{field_name}' contains null bytes")
+            return ValidationResult(False, None, errors, warnings)
+
+        # Check for path traversal (CWE-22) - both Unix and Windows variants
+        if self._is_path_traversal(value):
+            errors.append(f"Field '{field_name}' contains potentially malicious path traversal")
             return ValidationResult(False, None, errors, warnings)
 
         # Check for suspicious patterns
