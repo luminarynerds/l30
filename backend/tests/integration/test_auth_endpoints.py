@@ -141,14 +141,56 @@ class TestAuthEndpoints:
         )
         assert response.status_code == 200
 
-    def test_forgot_password(self, client, test_patron, test_user_data):
-        """Test forgot password endpoint."""
+    def test_forgot_password_verified_email(self, client, test_patron, test_user_data, db):
+        """Test forgot password endpoint with verified email."""
+        # Mark user email as verified
+        from sqlalchemy import select
+        from ...models.user import User
+
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        user.email_verified = True
+        db.commit()
+
+        # Request password reset
         response = client.post(
             "/api/v1/auth/forgot-password",
             json={"email": test_user_data["email"]}
         )
         assert response.status_code == 200
-        assert "check" in response.json()["message"].lower()
+        assert "reset link" in response.json()["message"].lower() or "verified" in response.json()["message"].lower()
+
+        # Verify token was set
+        db.refresh(user)
+        assert user.reset_token is not None
+        assert user.reset_token_expires is not None
+
+    def test_forgot_password_unverified_email(self, client, test_user_data, db):
+        """Test forgot password endpoint with unverified email."""
+        from sqlalchemy import select
+        from ...models.user import User
+
+        # Create user with unverified email
+        user_response = client.post(
+            "/api/v1/auth/register",
+            json=test_user_data
+        )
+        assert user_response.status_code == 201
+
+        # Request password reset on unverified account
+        response = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": test_user_data["email"]}
+        )
+
+        # Should still return 200 to prevent email enumeration
+        assert response.status_code == 200
+
+        # But token should NOT be set (reset not allowed)
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        assert user.reset_token is None
+        assert user.reset_token_expires is None
 
     def test_forgot_password_nonexistent_email(self, client):
         """Test forgot password with non-existent email."""
@@ -158,6 +200,141 @@ class TestAuthEndpoints:
         )
         # Should return 200 for security (don't leak email existence)
         assert response.status_code == 200
+
+    def test_reset_password_valid_token(self, client, test_patron, test_user_data, db):
+        """Test reset password with valid token."""
+        from sqlalchemy import select
+        from ...models.user import User
+
+        # Mark user as verified and generate reset token
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        user.email_verified = True
+
+        from ...core.security import create_reset_token, get_reset_token_expiry
+        user.reset_token = create_reset_token()
+        user.reset_token_expires = get_reset_token_expiry()
+        db.commit()
+
+        reset_token = user.reset_token
+        new_password = "NewPassword123!"
+
+        # Reset password
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": reset_token, "new_password": new_password}
+        )
+        assert response.status_code == 200
+        assert "successfully" in response.json()["message"].lower()
+
+        # Verify token was cleared
+        db.refresh(user)
+        assert user.reset_token is None
+        assert user.reset_token_expires is None
+
+        # Verify new password works on login
+        login_response = client.post(
+            "/api/v1/auth/login",
+            data={"username": test_user_data["email"], "password": new_password}
+        )
+        assert login_response.status_code == 200
+        assert "access_token" in login_response.json()
+
+    def test_reset_password_expired_token(self, client, test_patron, test_user_data, db):
+        """Test reset password with expired token."""
+        from sqlalchemy import select
+        from ...models.user import User
+        from datetime import datetime, timezone, timedelta
+
+        # Mark user as verified and generate expired reset token
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        user.email_verified = True
+
+        from ...core.security import create_reset_token
+        user.reset_token = create_reset_token()
+        user.reset_token_expires = datetime.now(timezone.utc) - timedelta(hours=2)  # Expired
+        db.commit()
+
+        reset_token = user.reset_token
+        new_password = "NewPassword123!"
+
+        # Try to reset password with expired token
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": reset_token, "new_password": new_password}
+        )
+        assert response.status_code == 400
+        assert "expired" in response.json()["detail"].lower()
+
+    def test_reset_password_invalid_token(self, client):
+        """Test reset password with invalid token."""
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": "invalid-token-xyz", "new_password": "NewPassword123!"}
+        )
+        assert response.status_code == 400
+        assert "invalid" in response.json()["detail"].lower()
+
+    def test_reset_password_weak_password(self, client, test_patron, test_user_data, db):
+        """Test reset password with weak password."""
+        from sqlalchemy import select
+        from ...models.user import User
+
+        # Mark user as verified and generate reset token
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        user.email_verified = True
+
+        from ...core.security import create_reset_token, get_reset_token_expiry
+        user.reset_token = create_reset_token()
+        user.reset_token_expires = get_reset_token_expiry()
+        db.commit()
+
+        reset_token = user.reset_token
+
+        # Try to reset with weak password (no number)
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": reset_token, "new_password": "WeakPassword"}
+        )
+        assert response.status_code == 400
+        assert "password" in response.json()["detail"].lower()
+
+    def test_reset_password_clears_lockout(self, client, test_patron, test_user_data, db):
+        """Test that password reset clears account lockout."""
+        from sqlalchemy import select
+        from ...models.user import User
+        from datetime import datetime, timezone, timedelta
+
+        # Trigger account lockout by failed login
+        result = db.execute(select(User).where(User.email == test_user_data["email"]))
+        user = result.scalar_one_or_none()
+        user.email_verified = True
+        user.failed_login_attempts = 5
+        user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
+        db.commit()
+
+        # Generate reset token
+        from ...core.security import create_reset_token, get_reset_token_expiry
+        user.reset_token = create_reset_token()
+        user.reset_token_expires = get_reset_token_expiry()
+        db.commit()
+
+        reset_token = user.reset_token
+        new_password = "NewPassword123!"
+
+        # Reset password
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": reset_token, "new_password": new_password}
+        )
+        assert response.status_code == 200
+
+        # Verify lockout was cleared
+        db.refresh(user)
+        assert user.failed_login_attempts == 0
+        assert user.locked_until is None
 
     def test_protected_endpoint_without_token(self, client):
         """Test accessing protected endpoint without token."""
