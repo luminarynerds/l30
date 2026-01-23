@@ -354,14 +354,15 @@ async def forgot_password(
     forgot_request: ForgotPasswordRequest,
     db: AsyncSession = Depends(get_db)
 ):
-    """Request a password reset email."""
+    """Request a password reset email. Only works for verified email accounts."""
     ip_address = request.client.host if request.client else None
 
     result = await db.execute(select(User).where(User.email == forgot_request.email))
     user = result.scalar_one_or_none()
 
-    # Always return success to prevent email enumeration
-    if user:
+    # Only allow password reset for verified email accounts
+    # Always return generic success message to prevent email enumeration
+    if user and user.email_verified:
         reset_token = create_reset_token()
         user.reset_token = reset_token
         user.reset_token_expires = get_reset_token_expiry()
@@ -377,15 +378,25 @@ async def forgot_password(
 
         await send_password_reset_email(user.email, reset_token, user.first_name)
     else:
-        # Log reset attempt for non-existent email (potential reconnaissance)
-        log_security_event(
-            "PASSWORD_RESET_NONEXISTENT_EMAIL",
-            email=forgot_request.email,
-            ip_address=ip_address,
-            severity="INFO"
-        )
+        # Log different types of failed reset attempts
+        if user and not user.email_verified:
+            log_security_event(
+                "PASSWORD_RESET_UNVERIFIED_EMAIL",
+                user_id=user.id,
+                email=user.email,
+                ip_address=ip_address,
+                severity="INFO",
+                details={"reason": "email_not_verified"}
+            )
+        else:
+            log_security_event(
+                "PASSWORD_RESET_NONEXISTENT_EMAIL",
+                email=forgot_request.email,
+                ip_address=ip_address,
+                severity="INFO"
+            )
 
-    return MessageResponse(message="If an account exists with that email, a reset link has been sent.")
+    return MessageResponse(message="If a verified account exists with that email, a reset link has been sent.")
 
 
 @router.post("/reset-password", response_model=MessageResponse)
