@@ -1,20 +1,20 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
 class EventBase(BaseModel):
-    title: str
-    description: str | None = None
+    title: str = Field(..., min_length=1, max_length=500)
+    description: str | None = Field(None, max_length=10000)
     start_time: datetime
     end_time: datetime | None = None
-    location: str | None = None
+    location: str | None = Field(None, max_length=500)
     is_virtual: bool | None = False
-    virtual_link: str | None = None
-    audience: str | None = None
-    category: str | None = None
+    virtual_link: str | None = Field(None, max_length=2048)
+    audience: str | None = Field(None, max_length=255)
+    category: str | None = Field(None, max_length=100)
     max_attendees: int | None = None
     registration_required: bool = False
-    image_url: str | None = None
+    image_url: str | None = Field(None, max_length=2048)
 
 
 class EventCreate(EventBase):
