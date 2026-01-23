@@ -64,15 +64,19 @@ def is_token_blacklisted(token: str) -> bool:
     try:
         redis_client = get_redis_client()
         if redis_client is None:
-            return False
+            # SECURITY: Fail-closed principle - when Redis is unavailable,
+            # we cannot verify logout status, so reject the token.
+            # Returning True denies access and forces re-authentication.
+            return True
 
         blacklist_key = f"token_blacklist:{token}"
         return redis_client.exists(blacklist_key) > 0
     except Exception as e:
         logger.warning(f"Error checking token blacklist: {str(e)}")
-        # If Redis is unavailable, assume token is not blacklisted
-        # This maintains availability over strict security
-        return False
+        # SECURITY: Fail-closed principle - if blacklist check fails,
+        # deny token access to prevent logged-out users from accessing resources.
+        # This prioritizes security over availability (reject rather than accept).
+        return True
 
 
 def blacklist_token(token: str, expiry_seconds: int) -> bool:
@@ -126,11 +130,51 @@ def validate_password(password: str) -> None:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    """Verify a plain password against a hashed password.
+
+    Args:
+        plain_password: The plain text password to verify
+        hashed_password: The bcrypt hashed password to verify against
+
+    Returns:
+        bool: True if passwords match, False otherwise
+
+    Security:
+        - Catches bcrypt/passlib exceptions and returns False
+        - Does not expose implementation details in error messages
+    """
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except Exception as e:
+        # Log the real error for debugging but don't expose to caller
+        logger.warning(f"Password verification error: {type(e).__name__}: {str(e)}")
+        # Return False instead of raising - treats verification errors same as invalid password
+        return False
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    """Hash a password using bcrypt.
+
+    Args:
+        password: The plain text password to hash
+
+    Returns:
+        str: The bcrypt hashed password
+
+    Raises:
+        PasswordValidationError: If password cannot be hashed
+
+    Security:
+        - Wraps bcrypt hashing in error handling to prevent crashes
+        - Gracefully handles edge case characters including null bytes
+    """
+    try:
+        # Bcrypt can handle most characters including null bytes via binary encoding
+        return pwd_context.hash(password)
+    except Exception as e:
+        # Catch any hashing errors and convert to validation error
+        logger.warning(f"Password hashing error: {type(e).__name__}: {str(e)}")
+        raise PasswordValidationError("Password cannot be hashed: invalid characters")
 
 
 def create_access_token(subject: str | Any, expires_delta: timedelta | None = None, email: str | None = None, **kwargs) -> str:
@@ -253,14 +297,15 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
     if not token or not isinstance(token, str):
         raise JWTError("Token must be a non-empty string")
 
-    # Check if token is blacklisted (logout)
-    if check_blacklist and is_token_blacklisted(token):
-        raise JWTError("Token has been revoked (logged out)")
-
     # Validate token format (should be three parts: header.payload.signature)
     token_parts = token.split(".")
     if len(token_parts) != 3:
         raise JWTError("Invalid token format. Expected 3 parts separated by dots.")
+
+    # Check if token is blacklisted (logout)
+    # SECURITY: Check after format validation so malformed tokens fail first
+    if check_blacklist and is_token_blacklisted(token):
+        raise JWTError("Token has been revoked (logged out)")
 
     # Decode with strict algorithm validation
     # Only allow HS256 to prevent algorithm confusion attacks
@@ -269,6 +314,7 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
             token,
             settings.secret_key,
             algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256)
+            options={"verify_exp": True},  # SECURITY: Explicitly enforce expiry validation
         )
     except jwt.ExpiredSignatureError:
         # Re-raise expired signature errors explicitly
@@ -288,8 +334,9 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
     if "exp" not in payload:
         raise jwt.JWTClaimsError("Token missing required 'exp' (expiry) claim")
 
-    # Note: jwt.decode() automatically checks expiry, but we document it here
-    # If we reach here, the token has passed all validations
+    # SECURITY: At this point, token expiry has been verified by jwt.decode()
+    # with verify_exp=True option. Expired tokens will raise ExpiredSignatureError
+    # before reaching this code. All security validations have passed.
 
     return payload
 
