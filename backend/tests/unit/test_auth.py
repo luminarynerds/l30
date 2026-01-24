@@ -5,12 +5,13 @@ Unit tests for authentication module.
 from datetime import datetime, timedelta
 
 import pytest
-from jose import jwt
+from jose import jwt, JWTError
 
 from app.core.config import get_settings
-from app.core.security import (blacklist_token, create_access_token,
-                               create_refresh_token, decode_token,
-                               hash_password, is_token_blacklisted,
+from app.core.security import (PasswordValidationError, blacklist_token,
+                               create_access_token, create_refresh_token,
+                               decode_token, hash_password,
+                               is_token_blacklisted, validate_password,
                                verify_password, verify_token)
 
 
@@ -61,8 +62,7 @@ class TestTokenGeneration:
 
     def test_create_refresh_token(self):
         """Test creating a refresh token."""
-        subject = "test@example.com"
-        token = create_refresh_token(subject)
+        token = create_refresh_token()
         assert isinstance(token, str)
         assert len(token) > 0
 
@@ -70,24 +70,33 @@ class TestTokenGeneration:
         """Test decoding a valid access token."""
         subject = "test@example.com"
         token = create_access_token(subject)
+        # decode_token returns only the subject claim (backward compatibility)
         payload = decode_token(token)
-        assert payload["sub"] == subject
-        assert payload["type"] == "access"
+        assert payload == subject
 
     def test_decode_refresh_token(self):
-        """Test decoding a valid refresh token."""
-        subject = "test@example.com"
-        token = create_refresh_token(subject)
+        """Test decoding a valid refresh token returns None (not JWT)."""
+        # Refresh tokens are random strings, not JWTs, so decode_token returns None
+        token = create_refresh_token()
         payload = decode_token(token)
+        assert payload is None
+
+    def test_verify_access_token_returns_full_payload(self):
+        """Test verify_token returns full payload with all claims."""
+        subject = "test@example.com"
+        token = create_access_token(subject)
+        payload = verify_token(token)
         assert payload["sub"] == subject
-        assert payload["type"] == "refresh"
+        assert payload["type"] == "access"
+        assert "exp" in payload
+        assert "email" in payload
 
     def test_access_token_expiry(self):
         """Test that access tokens have correct expiry time."""
         settings = get_settings()
         subject = "test@example.com"
         token = create_access_token(subject)
-        payload = decode_token(token)
+        payload = verify_token(token)
 
         # Check that expiry is set approximately to the configured duration
         exp_time = datetime.fromtimestamp(payload["exp"])
@@ -102,32 +111,32 @@ class TestTokenGeneration:
         )
 
     def test_expired_token_raises_error(self):
-        """Test that expired tokens raise TokenExpired."""
+        """Test that expired tokens raise ExpiredSignatureError."""
         # Create an expired token by using negative expiry
         subject = "test@example.com"
         expired_token = create_access_token(
             subject, expires_delta=timedelta(seconds=-1)
         )
 
-        with pytest.raises(TokenExpired):
-            decode_token(expired_token)
+        with pytest.raises(jwt.ExpiredSignatureError):
+            verify_token(expired_token)
 
     def test_invalid_token_raises_error(self):
-        """Test that invalid tokens raise InvalidToken."""
+        """Test that invalid tokens raise JWTError."""
         invalid_token = "invalid.token.here"
 
-        with pytest.raises(InvalidToken):
-            decode_token(invalid_token)
+        with pytest.raises(JWTError):
+            verify_token(invalid_token)
 
     def test_tampered_token_raises_error(self):
-        """Test that tampered tokens raise InvalidToken."""
+        """Test that tampered tokens raise JWTError."""
         subject = "test@example.com"
         token = create_access_token(subject)
         # Tamper with the token
         tampered = token[:-10] + "tampered!!"
 
-        with pytest.raises(InvalidToken):
-            decode_token(tampered)
+        with pytest.raises(JWTError):
+            verify_token(tampered)
 
 
 @pytest.mark.unit
@@ -136,35 +145,24 @@ class TestPasswordValidation:
 
     def test_password_length_requirement(self):
         """Test that passwords must meet minimum length."""
-        from app.core.security import (PasswordValidationError,
-                                       validate_password_strength)
-
         short_password = "Short1!"
         with pytest.raises(PasswordValidationError):
-            validate_password_strength(short_password)
+            validate_password(short_password)
 
     def test_password_requires_number(self):
         """Test that passwords must contain at least one number."""
-        from app.core.security import (PasswordValidationError,
-                                       validate_password_strength)
-
         no_number = "ValidPassword!"
         with pytest.raises(PasswordValidationError):
-            validate_password_strength(no_number)
+            validate_password(no_number)
 
     def test_strong_password_passes(self):
         """Test that strong passwords pass validation."""
-        from app.core.security import validate_password_strength
-
         strong_password = "ValidPassword123!"
         # Should not raise
-        validate_password_strength(strong_password)
+        validate_password(strong_password)
 
     def test_common_password_rejected(self):
         """Test that common passwords are rejected."""
-        from app.core.security import (PasswordValidationError,
-                                       validate_password_strength)
-
         common_password = "password123"
         with pytest.raises(PasswordValidationError):
-            validate_password_strength(common_password)
+            validate_password(common_password)
