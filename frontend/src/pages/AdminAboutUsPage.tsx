@@ -41,7 +41,7 @@ export default function AdminAboutUsPage() {
 
     setIsLoading(true)
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_BASE || "http://localhost:8080/api/v1"}/community/admin/cookie`, {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE || "/api/v1"}/community/admin/cookie`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,7 +74,7 @@ export default function AdminAboutUsPage() {
 
     setIsLoading(true)
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_BASE || "http://localhost:8080/api/v1"}/community/ernie`, {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE || "/api/v1"}/community/ernie`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
