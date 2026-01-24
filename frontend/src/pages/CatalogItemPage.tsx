@@ -437,6 +437,33 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [showListDropdown])
 
+  const handleSpeak = (): void => {
+    if (!item) return
+
+    if (isSpeaking) {
+      stopSpeaking()
+      setIsSpeaking(false)
+      return
+    }
+
+    const statusConfig = getStatusConfig(item.status)
+    const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
+    const complexity = getComplexityRating(item.page_count, item.item_type)
+
+    const textToSpeak = [
+      item.title,
+      item.author ? `by ${item.author}` : '',
+      formatItemType(item.item_type),
+      statusConfig.label,
+      statusConfig.description,
+      readingTime || '',
+      complexity ? complexity.description : '',
+      item.description || '',
+    ].filter(Boolean).join('. ')
+
+    setIsSpeaking(true)
+    speakText(textToSpeak, () => setIsSpeaking(false))
+  }
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -513,33 +540,6 @@ export default function CatalogItemPage(): React.ReactElement {
     setShowListDropdown(false)
   }
 
-  const handleSpeak = (): void => {
-    if (!item) return
-
-    if (isSpeaking) {
-      stopSpeaking()
-      setIsSpeaking(false)
-      return
-    }
-
-    const statusConfig = getStatusConfig(item.status)
-    const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
-    const complexity = getComplexityRating(item.page_count, item.item_type)
-
-    const textToSpeak = [
-      item.title,
-      item.author ? `by ${item.author}` : '',
-      formatItemType(item.item_type),
-      statusConfig.label,
-      statusConfig.description,
-      readingTime || '',
-      complexity ? complexity.description : '',
-      item.description || '',
-    ].filter(Boolean).join('. ')
-
-    setIsSpeaking(true)
-    speakText(textToSpeak, () => setIsSpeaking(false))
-  }
 
   if (isLoading) {
     return (
