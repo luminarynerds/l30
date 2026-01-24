@@ -1,6 +1,8 @@
 """Strategic Planning API endpoints."""
+
 from datetime import datetime
 from typing import List, Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -8,15 +10,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from .auth import get_current_user, get_current_user_optional
+from ...models.strategic import (GoalStatus, PlanStatus, StrategicGoal,
+                                 StrategicMilestone, StrategicPlan)
 from ...models.user import User
-from ...models.strategic import StrategicPlan, StrategicGoal, StrategicMilestone, PlanStatus, GoalStatus
-
+from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
 
 
 # ============ Pydantic Schemas ============
+
 
 class MetricSchema(BaseModel):
     name: str
@@ -129,6 +132,7 @@ class ProgressUpdateRequest(BaseModel):
 
 # ============ Helper Functions ============
 
+
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
@@ -145,10 +149,9 @@ def require_admin(current_user: User):
 
 # ============ Public Endpoints ============
 
+
 @router.get("/plans/active", response_model=Optional[PlanResponse])
-async def get_active_plan(
-    db: AsyncSession = Depends(get_db)
-):
+async def get_active_plan(db: AsyncSession = Depends(get_db)):
     """Get the current active strategic plan (public)."""
     result = await db.execute(
         select(StrategicPlan)
@@ -165,7 +168,7 @@ async def get_active_plan(
 async def list_plans(
     status: Optional[str] = None,
     current_user: Optional[User] = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """List all strategic plans. Public sees only active, staff sees all."""
     query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
@@ -184,21 +187,20 @@ async def list_plans(
         PlanSummary(
             id=p.id,
             title=p.title,
-            status=p.status.value if hasattr(p.status, 'value') else p.status,
+            status=p.status.value if hasattr(p.status, "value") else p.status,
             period_start=p.period_start,
             period_end=p.period_end,
             goal_count=len(p.goals),
-            overall_progress=sum(g.progress for g in p.goals) // len(p.goals) if p.goals else 0
+            overall_progress=(
+                sum(g.progress for g in p.goals) // len(p.goals) if p.goals else 0
+            ),
         )
         for p in plans
     ]
 
 
 @router.get("/plans/{plan_id}", response_model=PlanResponse)
-async def get_plan(
-    plan_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific strategic plan with its goals."""
     result = await db.execute(
         select(StrategicPlan)
@@ -213,19 +215,17 @@ async def get_plan(
 
 # ============ Admin Endpoints - Plans ============
 
+
 @router.post("/plans", response_model=PlanResponse)
 async def create_plan(
     plan_data: PlanCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a new strategic plan (admin only)."""
     require_admin(current_user)
 
-    plan = StrategicPlan(
-        **plan_data.model_dump(),
-        created_by_id=current_user.id
-    )
+    plan = StrategicPlan(**plan_data.model_dump(), created_by_id=current_user.id)
     db.add(plan)
     await db.commit()
     await db.refresh(plan)
@@ -244,7 +244,7 @@ async def update_plan(
     plan_id: int,
     plan_data: PlanUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update a strategic plan (admin only)."""
     require_admin(current_user)
@@ -272,7 +272,7 @@ async def update_plan(
 async def activate_plan(
     plan_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Activate a plan (deactivates any currently active plan)."""
     require_admin(current_user)
@@ -301,7 +301,7 @@ async def activate_plan(
 async def delete_plan(
     plan_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Delete a strategic plan (admin only, cannot delete active plans)."""
     require_admin(current_user)
@@ -312,7 +312,9 @@ async def delete_plan(
         raise HTTPException(status_code=404, detail="Plan not found")
 
     if plan.status == PlanStatus.ACTIVE:
-        raise HTTPException(status_code=400, detail="Cannot delete active plan. Archive it first.")
+        raise HTTPException(
+            status_code=400, detail="Cannot delete active plan. Archive it first."
+        )
 
     await db.delete(plan)
     await db.commit()
@@ -321,12 +323,13 @@ async def delete_plan(
 
 # ============ Admin Endpoints - Goals ============
 
+
 @router.post("/plans/{plan_id}/goals", response_model=GoalResponse)
 async def create_goal(
     plan_id: int,
     goal_data: GoalCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Add a goal to a strategic plan (staff/admin)."""
     require_staff(current_user)
@@ -335,10 +338,7 @@ async def create_goal(
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Plan not found")
 
-    goal = StrategicGoal(
-        plan_id=plan_id,
-        **goal_data.model_dump()
-    )
+    goal = StrategicGoal(plan_id=plan_id, **goal_data.model_dump())
     db.add(goal)
     await db.commit()
     await db.refresh(goal)
@@ -350,7 +350,7 @@ async def update_goal(
     goal_id: int,
     goal_data: GoalUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update a strategic goal (staff/admin)."""
     require_staff(current_user)
@@ -381,7 +381,7 @@ async def update_goal_progress(
     goal_id: int,
     progress_data: ProgressUpdateRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Record a progress update for a goal (staff/admin)."""
     require_staff(current_user)
@@ -405,12 +405,14 @@ async def update_goal_progress(
 
     # Add to update history
     updates = goal.updates or []
-    updates.append({
-        "date": datetime.utcnow().isoformat(),
-        "progress": progress_data.progress,
-        "note": progress_data.note,
-        "updated_by": current_user.email
-    })
+    updates.append(
+        {
+            "date": datetime.utcnow().isoformat(),
+            "progress": progress_data.progress,
+            "note": progress_data.note,
+            "updated_by": current_user.email,
+        }
+    )
     goal.updates = updates
     goal.updated_at = datetime.utcnow()
 
@@ -423,7 +425,7 @@ async def update_goal_progress(
 async def delete_goal(
     goal_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Delete a strategic goal (admin only)."""
     require_admin(current_user)
@@ -440,10 +442,11 @@ async def delete_goal(
 
 # ============ Dashboard Endpoint ============
 
+
 @router.get("/dashboard")
 async def get_strategic_dashboard(
     current_user: Optional[User] = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get strategic planning dashboard summary."""
     # Get active plan
@@ -456,21 +459,28 @@ async def get_strategic_dashboard(
     plan = result.scalar_one_or_none()
 
     if not plan:
-        return {
-            "has_active_plan": False,
-            "message": "No active strategic plan"
-        }
+        return {"has_active_plan": False, "message": "No active strategic plan"}
 
     goals = plan.goals
     total_goals = len(goals)
 
     # Calculate stats
-    completed = sum(1 for g in goals if g.status == GoalStatus.COMPLETED or g.status == "completed")
-    on_track = sum(1 for g in goals if g.status == GoalStatus.ON_TRACK or g.status == "on_track")
-    at_risk = sum(1 for g in goals if g.status == GoalStatus.AT_RISK or g.status == "at_risk")
-    delayed = sum(1 for g in goals if g.status == GoalStatus.DELAYED or g.status == "delayed")
+    completed = sum(
+        1 for g in goals if g.status == GoalStatus.COMPLETED or g.status == "completed"
+    )
+    on_track = sum(
+        1 for g in goals if g.status == GoalStatus.ON_TRACK or g.status == "on_track"
+    )
+    at_risk = sum(
+        1 for g in goals if g.status == GoalStatus.AT_RISK or g.status == "at_risk"
+    )
+    delayed = sum(
+        1 for g in goals if g.status == GoalStatus.DELAYED or g.status == "delayed"
+    )
 
-    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
+    overall_progress = (
+        sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
+    )
 
     # Goals by category
     categories = {}
@@ -482,7 +492,9 @@ async def get_strategic_dashboard(
         categories[cat]["progress"] += g.progress
 
     for cat in categories:
-        categories[cat]["progress"] = categories[cat]["progress"] // categories[cat]["count"]
+        categories[cat]["progress"] = (
+            categories[cat]["progress"] // categories[cat]["count"]
+        )
 
     return {
         "has_active_plan": True,
@@ -492,7 +504,7 @@ async def get_strategic_dashboard(
             "period": f"{plan.period_start.year}-{plan.period_end.year}",
             "mission": plan.mission,
             "vision": plan.vision,
-            "values": plan.values or []
+            "values": plan.values or [],
         },
         "progress": {
             "overall": overall_progress,
@@ -501,13 +513,15 @@ async def get_strategic_dashboard(
             "on_track": on_track,
             "at_risk": at_risk,
             "delayed": delayed,
-            "not_started": total_goals - completed - on_track - at_risk - delayed
+            "not_started": total_goals - completed - on_track - at_risk - delayed,
         },
         "by_category": categories,
-        "next_review": plan.next_review.isoformat() if plan.next_review else None
+        "next_review": plan.next_review.isoformat() if plan.next_review else None,
     }
 
+
 # ============ Milestone Schemas ============
+
 
 class MilestoneBase(BaseModel):
     title: str
@@ -552,6 +566,7 @@ class MilestoneResponse(MilestoneBase):
 
 # ============ Public Our Story Schema ============
 
+
 class TimelineEvent(BaseModel):
     year: int
     title: str
@@ -594,21 +609,28 @@ class OurStoryResponse(BaseModel):
 
 # ============ Milestone Endpoints ============
 
+
 @router.get("/plans/{plan_id}/milestones", response_model=List[MilestoneResponse])
 async def list_milestones(
     plan_id: int,
     include_private: bool = False,
     current_user: Optional[User] = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """List milestones for a plan."""
     query = select(StrategicMilestone).where(StrategicMilestone.plan_id == plan_id)
 
     # Only staff/admin can see private milestones
-    if not include_private or not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if (
+        not include_private
+        or not current_user
+        or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]
+    ):
         query = query.where(StrategicMilestone.is_public == True)
 
-    query = query.order_by(StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc())
+    query = query.order_by(
+        StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc()
+    )
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -618,7 +640,7 @@ async def create_milestone(
     plan_id: int,
     milestone_data: MilestoneCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a milestone (staff/admin)."""
     require_staff(current_user)
@@ -629,9 +651,7 @@ async def create_milestone(
         raise HTTPException(status_code=404, detail="Plan not found")
 
     milestone = StrategicMilestone(
-        plan_id=plan_id,
-        created_by_id=current_user.id,
-        **milestone_data.model_dump()
+        plan_id=plan_id, created_by_id=current_user.id, **milestone_data.model_dump()
     )
     db.add(milestone)
     await db.commit()
@@ -644,12 +664,14 @@ async def update_milestone(
     milestone_id: int,
     milestone_data: MilestoneUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update a milestone (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(select(StrategicMilestone).where(StrategicMilestone.id == milestone_id))
+    result = await db.execute(
+        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
+    )
     milestone = result.scalar_one_or_none()
     if not milestone:
         raise HTTPException(status_code=404, detail="Milestone not found")
@@ -668,12 +690,14 @@ async def update_milestone(
 async def delete_milestone(
     milestone_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Delete a milestone (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(select(StrategicMilestone).where(StrategicMilestone.id == milestone_id))
+    result = await db.execute(
+        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
+    )
     milestone = result.scalar_one_or_none()
     if not milestone:
         raise HTTPException(status_code=404, detail="Milestone not found")
@@ -685,18 +709,16 @@ async def delete_milestone(
 
 # ============ Public "Our Story" Endpoint ============
 
+
 @router.get("/our-story", response_model=OurStoryResponse)
-async def get_our_story(
-    db: AsyncSession = Depends(get_db)
-):
+async def get_our_story(db: AsyncSession = Depends(get_db)):
     """Get public-facing strategic plan content for 'Our Story' page."""
     # Get active plan with goals and milestones
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == "active")
         .options(
-            selectinload(StrategicPlan.goals),
-            selectinload(StrategicPlan.milestones)
+            selectinload(StrategicPlan.goals), selectinload(StrategicPlan.milestones)
         )
         .limit(1)
     )
@@ -713,7 +735,7 @@ async def get_our_story(
             description=g.public_description or g.description,
             category=g.category,
             progress=g.progress,
-            status=g.status
+            status=g.status,
         )
         for g in plan.goals
         if g.is_public
@@ -728,7 +750,7 @@ async def get_our_story(
             impact_story=m.impact_story,
             photo_url=m.photo_url,
             achieved_date=m.achieved_date,
-            milestone_type=m.milestone_type
+            milestone_type=m.milestone_type,
         )
         for m in plan.milestones
         if m.is_public
@@ -738,12 +760,14 @@ async def get_our_story(
     history = []
     if plan.history_timeline:
         for event in plan.history_timeline:
-            history.append(TimelineEvent(
-                year=event.get("year", 0),
-                title=event.get("title", ""),
-                description=event.get("description"),
-                image_url=event.get("image_url")
-            ))
+            history.append(
+                TimelineEvent(
+                    year=event.get("year", 0),
+                    title=event.get("title", ""),
+                    description=event.get("description"),
+                    image_url=event.get("image_url"),
+                )
+            )
 
     return OurStoryResponse(
         has_plan=True,
@@ -755,17 +779,18 @@ async def get_our_story(
         history_timeline=history,
         goals=public_goals,
         milestones=public_milestones,
-        plan_period=f"{plan.period_start.year}-{plan.period_end.year}"
+        plan_period=f"{plan.period_start.year}-{plan.period_end.year}",
     )
 
 
 # ============ Import/Export Endpoints ============
 
+
 @router.get("/plans/{plan_id}/export")
 async def export_plan(
     plan_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Export a strategic plan as JSON (admin only)."""
     require_admin(current_user)
@@ -774,8 +799,7 @@ async def export_plan(
         select(StrategicPlan)
         .where(StrategicPlan.id == plan_id)
         .options(
-            selectinload(StrategicPlan.goals),
-            selectinload(StrategicPlan.milestones)
+            selectinload(StrategicPlan.goals), selectinload(StrategicPlan.milestones)
         )
     )
     plan = result.scalar_one_or_none()
@@ -806,7 +830,7 @@ async def export_plan(
                 "metrics": g.metrics,
                 "priority": g.priority,
                 "is_public": g.is_public,
-                "staff_can_update": g.staff_can_update
+                "staff_can_update": g.staff_can_update,
             }
             for g in plan.goals
         ],
@@ -814,17 +838,19 @@ async def export_plan(
             {
                 "title": m.title,
                 "description": m.description,
-                "achieved_date": m.achieved_date.isoformat() if m.achieved_date else None,
+                "achieved_date": (
+                    m.achieved_date.isoformat() if m.achieved_date else None
+                ),
                 "celebration_text": m.celebration_text,
                 "impact_story": m.impact_story,
                 "photo_url": m.photo_url,
                 "is_public": m.is_public,
                 "is_featured": m.is_featured,
                 "display_order": m.display_order,
-                "milestone_type": m.milestone_type
+                "milestone_type": m.milestone_type,
             }
             for m in plan.milestones
-        ]
+        ],
     }
 
 
@@ -847,7 +873,7 @@ class ImportPlanData(BaseModel):
 async def import_plan(
     plan_data: ImportPlanData,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Import a strategic plan from JSON (admin only)."""
     require_admin(current_user)
@@ -867,7 +893,7 @@ async def import_plan(
         hero_image_url=plan_data.hero_image_url,
         history_timeline=plan_data.history_timeline,
         status="draft",
-        created_by_id=current_user.id
+        created_by_id=current_user.id,
     )
     db.add(plan)
     await db.flush()  # Get the plan ID
@@ -881,13 +907,17 @@ async def import_plan(
             public_description=goal_data.get("public_description"),
             category=goal_data.get("category"),
             department=goal_data.get("department"),
-            target_date=parse_date(goal_data["target_date"]) if goal_data.get("target_date") else None,
+            target_date=(
+                parse_date(goal_data["target_date"])
+                if goal_data.get("target_date")
+                else None
+            ),
             progress=goal_data.get("progress", 0),
             status=goal_data.get("status", "not_started"),
             metrics=goal_data.get("metrics", []),
             priority=goal_data.get("priority", 3),
             is_public=goal_data.get("is_public", True),
-            staff_can_update=goal_data.get("staff_can_update", False)
+            staff_can_update=goal_data.get("staff_can_update", False),
         )
         db.add(goal)
 
@@ -897,7 +927,11 @@ async def import_plan(
             plan_id=plan.id,
             title=milestone_data.get("title", "Untitled Milestone"),
             description=milestone_data.get("description"),
-            achieved_date=parse_date(milestone_data["achieved_date"]) if milestone_data.get("achieved_date") else None,
+            achieved_date=(
+                parse_date(milestone_data["achieved_date"])
+                if milestone_data.get("achieved_date")
+                else None
+            ),
             celebration_text=milestone_data.get("celebration_text"),
             impact_story=milestone_data.get("impact_story"),
             photo_url=milestone_data.get("photo_url"),
@@ -905,7 +939,7 @@ async def import_plan(
             is_featured=milestone_data.get("is_featured", False),
             display_order=milestone_data.get("display_order", 0),
             milestone_type=milestone_data.get("milestone_type", "achievement"),
-            created_by_id=current_user.id
+            created_by_id=current_user.id,
         )
         db.add(milestone)
 
@@ -916,16 +950,16 @@ async def import_plan(
         "message": "Plan imported successfully",
         "plan_id": plan.id,
         "goals_imported": len(plan_data.goals or []),
-        "milestones_imported": len(plan_data.milestones or [])
+        "milestones_imported": len(plan_data.milestones or []),
     }
 
 
 # ============ Staff Department View ============
 
+
 @router.get("/staff/my-goals")
 async def get_staff_goals(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get goals relevant to the current staff member's department."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
@@ -956,7 +990,7 @@ async def get_staff_goals(
             "status": g.status,
             "can_update": g.staff_can_update,
             "target_date": g.target_date.isoformat() if g.target_date else None,
-            "metrics": g.metrics
+            "metrics": g.metrics,
         }
         for g in plan.goals
         if g.staff_can_update or g.department
@@ -966,5 +1000,5 @@ async def get_staff_goals(
         "has_plan": True,
         "plan_title": plan.title,
         "mission": plan.mission,
-        "goals": staff_goals
+        "goals": staff_goals,
     }

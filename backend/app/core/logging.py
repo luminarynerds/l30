@@ -1,8 +1,9 @@
 """Structured logging configuration with JSON and text formatters."""
+
 import logging
 import logging.config
-import sys
 import os
+import sys
 from logging.handlers import RotatingFileHandler
 
 from pythonjsonlogger import jsonlogger

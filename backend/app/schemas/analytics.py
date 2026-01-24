@@ -6,12 +6,14 @@ Ported from Atlas with improvements.
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Optional, List, Dict, Any
+from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
 
 class TrendDirection(str, Enum):
     """Direction of a metric's trend."""
+
     UP = "up"
     DOWN = "down"
     STABLE = "stable"
@@ -19,6 +21,7 @@ class TrendDirection(str, Enum):
 
 class TimeWindow(str, Enum):
     """Standard time windows for stats queries."""
+
     TODAY = "today"
     WEEK = "7d"
     MONTH = "30d"
@@ -29,8 +32,13 @@ class TimeWindow(str, Enum):
 
 class TrendData(BaseModel):
     """Trend information for a single metric."""
-    direction: TrendDirection = Field(..., description="Trend direction: up, down, or stable")
-    change_percentage: float = Field(..., description="Percentage change from previous period")
+
+    direction: TrendDirection = Field(
+        ..., description="Trend direction: up, down, or stable"
+    )
+    change_percentage: float = Field(
+        ..., description="Percentage change from previous period"
+    )
     previous_value: float = Field(..., description="Value from previous period")
     current_value: float = Field(..., description="Current period value")
 
@@ -83,8 +91,11 @@ class TrendData(BaseModel):
 
 class StatsMetadata(BaseModel):
     """Metadata included in all stats responses."""
+
     generated_at: datetime = Field(..., description="When the stats were generated")
-    cached: bool = Field(default=False, description="Whether this response was served from cache")
+    cached: bool = Field(
+        default=False, description="Whether this response was served from cache"
+    )
     cache_ttl: int = Field(default=300, description="Cache TTL in seconds")
     time_window: str = Field(..., description="Time window for the stats (e.g. 30d)")
 
@@ -93,8 +104,10 @@ class StatsMetadata(BaseModel):
 # Circulation Analytics Schemas
 # ============================================================================
 
+
 class CirculationStats(BaseModel):
     """Circulation statistics response."""
+
     # Counts
     total_checkouts: int = Field(..., description="Total checkouts in period")
     active_checkouts: int = Field(..., description="Currently checked out items")
@@ -103,8 +116,12 @@ class CirculationStats(BaseModel):
     overdue_count: int = Field(..., description="Overdue items")
 
     # Trends
-    checkout_trend: Optional[TrendData] = Field(None, description="Checkout trend vs previous period")
-    overdue_trend: Optional[TrendData] = Field(None, description="Overdue trend vs previous period")
+    checkout_trend: Optional[TrendData] = Field(
+        None, description="Checkout trend vs previous period"
+    )
+    overdue_trend: Optional[TrendData] = Field(
+        None, description="Overdue trend vs previous period"
+    )
 
     # Metrics
     unique_patrons: int = Field(..., description="Unique patrons who checked out items")
@@ -117,6 +134,7 @@ class CirculationStats(BaseModel):
 
 class PopularItem(BaseModel):
     """Popular item information."""
+
     catalog_item_id: int
     title: str
     author: Optional[str] = None
@@ -126,6 +144,7 @@ class PopularItem(BaseModel):
 
 class PopularItemsResponse(BaseModel):
     """Popular items response."""
+
     items: List[PopularItem]
     period_days: int
     total_unique_items: int
@@ -133,6 +152,7 @@ class PopularItemsResponse(BaseModel):
 
 class TrendDataPoint(BaseModel):
     """Single data point in a trend chart."""
+
     date: str
     checkouts: int
     returns: Optional[int] = None
@@ -140,6 +160,7 @@ class TrendDataPoint(BaseModel):
 
 class CirculationTrendsResponse(BaseModel):
     """Circulation trends over time."""
+
     data: List[TrendDataPoint]
     period_days: int
     avg_checkouts: float
@@ -151,16 +172,22 @@ class CirculationTrendsResponse(BaseModel):
 # Reading Analytics Schemas
 # ============================================================================
 
+
 class ReadingStats(BaseModel):
     """Reading activity statistics."""
+
     # Totals
-    total_minutes_read: int = Field(..., description="Total minutes read (all time or period)")
+    total_minutes_read: int = Field(
+        ..., description="Total minutes read (all time or period)"
+    )
     total_books_completed: int = Field(..., description="Total books completed")
     total_pages_read: int = Field(..., description="Total pages read")
     total_participants: int = Field(..., description="Number of active readers")
 
     # Averages
-    avg_minutes_per_session: float = Field(..., description="Average minutes per reading session")
+    avg_minutes_per_session: float = Field(
+        ..., description="Average minutes per reading session"
+    )
     avg_pages_per_session: float = Field(..., description="Average pages per session")
     avg_rating: Optional[float] = Field(None, description="Average book rating (1-5)")
 
@@ -174,6 +201,7 @@ class ReadingStats(BaseModel):
 
 class TopReader(BaseModel):
     """Top reader information."""
+
     user_id: int
     user_name: str
     total_minutes: int
@@ -183,6 +211,7 @@ class TopReader(BaseModel):
 
 class TopReadersResponse(BaseModel):
     """Top readers leaderboard."""
+
     readers: List[TopReader]
     period_days: int
     total_readers: int
@@ -192,8 +221,10 @@ class TopReadersResponse(BaseModel):
 # Patron Engagement Analytics Schemas
 # ============================================================================
 
+
 class PatronEngagementStats(BaseModel):
     """Patron engagement statistics."""
+
     # Counts
     total_patrons: int = Field(..., description="Total patron accounts")
     active_patrons: int = Field(..., description="Patrons active in period")
@@ -202,11 +233,17 @@ class PatronEngagementStats(BaseModel):
 
     # Engagement metrics
     engagement_rate: float = Field(..., description="% patrons active in period")
-    avg_checkouts_per_patron: float = Field(..., description="Average checkouts per active patron")
-    retention_rate: float = Field(..., description="% patrons returning from previous period")
+    avg_checkouts_per_patron: float = Field(
+        ..., description="Average checkouts per active patron"
+    )
+    retention_rate: float = Field(
+        ..., description="% patrons returning from previous period"
+    )
 
     # Trends
-    engagement_trend: Optional[TrendData] = Field(None, description="Engagement rate trend")
+    engagement_trend: Optional[TrendData] = Field(
+        None, description="Engagement rate trend"
+    )
     new_patrons_trend: Optional[TrendData] = Field(None, description="New patron trend")
 
     # Metadata
@@ -217,8 +254,10 @@ class PatronEngagementStats(BaseModel):
 # Collection Health Analytics Schemas
 # ============================================================================
 
+
 class DormancyBreakdown(BaseModel):
     """Breakdown of collection dormancy."""
+
     active_count: int = Field(..., description="Items with checkout < 90 days ago")
     active_percentage: float
     drifting_count: int = Field(..., description="Items with checkout 90-180 days ago")
@@ -229,6 +268,7 @@ class DormancyBreakdown(BaseModel):
 
 class CollectionHealthStats(BaseModel):
     """Collection health statistics."""
+
     # Total items
     total_items: int = Field(..., description="Total items in collection")
     total_available: int = Field(..., description="Items available for checkout")
@@ -251,16 +291,18 @@ class CollectionHealthStats(BaseModel):
 
 class DriftingItem(BaseModel):
     """Item entering dormancy (warning zone)."""
+
     catalog_item_id: int
     title: str
     author: Optional[str] = None
     days_since_checkout: int
-#         last_checkout_date: Optional[datetime] = None
+    #         last_checkout_date: Optional[datetime] = None
     copy_count: int
 
 
 class DriftingItemsResponse(BaseModel):
     """Items in the 'drifting' state (90-180 days)."""
+
     items: List[DriftingItem]
     total_drifting: int
 
@@ -269,11 +311,15 @@ class DriftingItemsResponse(BaseModel):
 # Fine Analytics Schemas
 # ============================================================================
 
+
 class FineStats(BaseModel):
     """Fine/fee statistics."""
+
     # Outstanding
     outstanding_total: float = Field(..., description="Total outstanding fines")
-    patrons_with_fines: int = Field(..., description="Number of patrons with outstanding fines")
+    patrons_with_fines: int = Field(
+        ..., description="Number of patrons with outstanding fines"
+    )
 
     # Collections
     paid_this_month: float = Field(..., description="Fines paid this month")
@@ -281,7 +327,9 @@ class FineStats(BaseModel):
     collection_rate: float = Field(..., description="% of fines collected vs issued")
 
     # Trends
-    outstanding_trend: Optional[TrendData] = Field(None, description="Outstanding fines trend")
+    outstanding_trend: Optional[TrendData] = Field(
+        None, description="Outstanding fines trend"
+    )
 
     # Metadata
     metadata: StatsMetadata
@@ -291,8 +339,10 @@ class FineStats(BaseModel):
 # Unified Dashboard Response
 # ============================================================================
 
+
 class AnalyticsDashboardResponse(BaseModel):
     """Unified analytics dashboard response."""
+
     circulation: CirculationStats
     reading: ReadingStats
     patron_engagement: PatronEngagementStats

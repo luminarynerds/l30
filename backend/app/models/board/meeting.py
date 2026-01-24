@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -43,10 +46,26 @@ class BoardMeeting(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships - specify foreign_keys to avoid ambiguity
-    documents = relationship("BoardDocument", back_populates="meeting", cascade="all, delete-orphan")
-    agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
-    minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
-    action_items = relationship("MeetingActionItem", foreign_keys="[MeetingActionItem.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
-    attendance_records = relationship("MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan")
+    documents = relationship(
+        "BoardDocument", back_populates="meeting", cascade="all, delete-orphan"
+    )
+    agenda_items = relationship(
+        "AgendaItem", back_populates="meeting", cascade="all, delete-orphan"
+    )
+    minutes = relationship(
+        "BoardMinutes",
+        back_populates="meeting",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    action_items = relationship(
+        "MeetingActionItem",
+        foreign_keys="[MeetingActionItem.meeting_id]",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+    )
+    attendance_records = relationship(
+        "MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan"
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
     minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])

@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -27,7 +30,9 @@ class BoardVote(Base):
     __tablename__ = "board_votes"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"), index=True)
+    meeting_id = Column(
+        Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"), index=True
+    )
 
     title = Column(String(500), nullable=False)
     description = Column(Text, nullable=False)
@@ -52,7 +57,9 @@ class BoardVote(Base):
 
     # Relationships
     meeting = relationship("BoardMeeting")
-    votes_cast = relationship("BoardVoteCast", back_populates="vote", cascade="all, delete-orphan")
+    votes_cast = relationship(
+        "BoardVoteCast", back_populates="vote", cascade="all, delete-orphan"
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
     closed_by = relationship("User", foreign_keys=[closed_by_id])
 
@@ -61,7 +68,12 @@ class BoardVoteCast(Base):
     __tablename__ = "board_votes_cast"
 
     id = Column(Integer, primary_key=True, index=True)
-    vote_id = Column(Integer, ForeignKey("board_votes.id", ondelete="CASCADE"), nullable=False, index=True)
+    vote_id = Column(
+        Integer,
+        ForeignKey("board_votes.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
     board_member_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     choice = Column(String(20), nullable=False)  # yes, no, abstain

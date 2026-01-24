@@ -1,26 +1,24 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.authorization import (get_checkout_duration, get_checkout_limit,
+                                   get_max_renewals, get_user_role_settings)
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
-from ...models.circulation import Checkout, Hold, CheckoutStatus, HoldStatus
+from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
-from ...schemas.circulation import (
-    CheckoutCreate, CheckoutResponse,
-    HoldCreate, HoldResponse
-)
-from ...schemas.fine import FineResponse, FineSummary
-from .auth import get_current_user
-from ...core.authorization import (
-    get_user_role_settings, get_checkout_limit, get_checkout_duration,
-    get_max_renewals
-)
+from ...models.lifecycle import LifecycleEventType
 from ...models.permission import RoleSettings
 from ...models.user import User
-from ...models.lifecycle import LifecycleEventType
+from ...schemas.circulation import (CheckoutCreate, CheckoutResponse,
+                                    HoldCreate, HoldResponse)
+from ...schemas.fine import FineResponse, FineSummary
+from .auth import get_current_user
 from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/circulation", tags=["circulation"])
@@ -28,6 +26,7 @@ router = APIRouter(prefix="/circulation", tags=["circulation"])
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
 OVERDUE_FINE_PER_DAY = Decimal("0.25")
+
 
 async def get_user_loan_period(user, db):
     """Get loan period in days for a user based on their role."""
@@ -44,19 +43,21 @@ async def get_user_hold_expiry(user, db):
 async def check_checkout_limit(user, db):
     """Raise exception if user has reached checkout limit."""
     max_checkouts = await get_checkout_limit(user, db)
-    
+
     result = await db.execute(
-        select(func.count()).select_from(Checkout).where(
+        select(func.count())
+        .select_from(Checkout)
+        .where(
             Checkout.user_id == user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
     current_count = result.scalar() or 0
-    
+
     if current_count >= max_checkouts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first."
+            detail=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
         )
 
 
@@ -64,34 +65,36 @@ async def check_hold_limit(user, db):
     """Raise exception if user has reached hold limit."""
     settings = await get_user_role_settings(user, db)
     max_holds = settings.max_holds if settings else 5
-    
+
     result = await db.execute(
-        select(func.count()).select_from(Hold).where(
+        select(func.count())
+        .select_from(Hold)
+        .where(
             Hold.user_id == user.id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     current_count = result.scalar() or 0
-    
+
     if current_count >= max_holds:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Hold limit reached ({current_count}/{max_holds}). Cancel some holds first."
+            detail=f"Hold limit reached ({current_count}/{max_holds}). Cancel some holds first.",
         )
 
 
-
-
 async def check_and_create_overdue_fine(
-    checkout: Checkout,
-    db: AsyncSession,
-    user: User | None = None
+    checkout: Checkout, db: AsyncSession, user: User | None = None
 ) -> Fine | None:
     """Check if checkout is overdue and create a fine or add reading minutes."""
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         return None
 
-    now = datetime.now(checkout.due_date.tzinfo) if checkout.due_date.tzinfo else datetime.now()
+    now = (
+        datetime.now(checkout.due_date.tzinfo)
+        if checkout.due_date.tzinfo
+        else datetime.now()
+    )
 
     if checkout.due_date >= now:
         return None
@@ -104,7 +107,7 @@ async def check_and_create_overdue_fine(
     if user is None:
         user_result = await db.execute(select(User).where(User.id == checkout.user_id))
         user = user_result.scalar_one_or_none()
-    
+
     if not user:
         return None
 
@@ -113,7 +116,7 @@ async def check_and_create_overdue_fine(
         select(RoleSettings).where(RoleSettings.role == user.role)
     )
     settings = settings_result.scalar_one_or_none()
-    
+
     if settings and settings.use_reading_minutes:
         # Add reading minutes instead of monetary fine
         minutes_to_add = overdue_days * settings.minutes_per_day_overdue
@@ -122,7 +125,7 @@ async def check_and_create_overdue_fine(
         user.reading_minutes_owed = min(new_total, settings.max_reading_minutes_owed)
         checkout.status = CheckoutStatus.overdue
         return None  # No monetary fine created
-    
+
     # Check if user is fine-exempt
     if settings and settings.fine_exempt:
         return None
@@ -130,8 +133,7 @@ async def check_and_create_overdue_fine(
     # Check if fine already exists for this checkout
     existing_fine = await db.execute(
         select(Fine).where(
-            Fine.checkout_id == checkout.id,
-            Fine.fine_type == FineType.overdue
+            Fine.checkout_id == checkout.id, Fine.fine_type == FineType.overdue
         )
     )
     if existing_fine.scalar_one_or_none():
@@ -146,7 +148,7 @@ async def check_and_create_overdue_fine(
         amount=amount,
         fine_type=FineType.overdue,
         status=FineStatus.unpaid,
-        description=f"Overdue by {overdue_days} day(s)"
+        description=f"Overdue by {overdue_days} day(s)",
     )
     db.add(fine)
     return fine
@@ -156,12 +158,12 @@ async def check_and_create_overdue_fine(
 async def checkout_item(
     checkout_in: CheckoutCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Checkout an item from the library."""
     # Check user checkout limit based on role settings
     await check_checkout_limit(current_user, db)
-    
+
     result = await db.execute(
         select(CatalogItem).where(CatalogItem.id == checkout_in.item_id)
     )
@@ -173,17 +175,20 @@ async def checkout_item(
     if item.status != ItemStatus.available:
         raise HTTPException(
             status_code=400,
-            detail=f"Item is not available for checkout (status: {item.status})")
+            detail=f"Item is not available for checkout (status: {item.status})",
+        )
 
     existing = await db.execute(
         select(Checkout).where(
             Checkout.user_id == current_user.id,
             Checkout.item_id == checkout_in.item_id,
-            Checkout.status == CheckoutStatus.active
+            Checkout.status == CheckoutStatus.active,
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You already have this item checked out")
+        raise HTTPException(
+            status_code=400, detail="You already have this item checked out"
+        )
 
     # Get loan period from role settings
     loan_period = await get_user_loan_period(current_user, db)
@@ -192,7 +197,7 @@ async def checkout_item(
         user_id=current_user.id,
         item_id=checkout_in.item_id,
         due_date=due_date,
-        status=CheckoutStatus.active
+        status=CheckoutStatus.active,
     )
     db.add(checkout)
     item.status = ItemStatus.checked_out
@@ -225,7 +230,7 @@ async def checkout_item(
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
         item_title=item.title,
-        item_author=item.author
+        item_author=item.author,
     )
 
 
@@ -233,13 +238,12 @@ async def checkout_item(
 async def return_item(
     checkout_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Return a checked out item."""
     result = await db.execute(
         select(Checkout).where(
-            Checkout.id == checkout_id,
-            Checkout.user_id == current_user.id
+            Checkout.id == checkout_id, Checkout.user_id == current_user.id
         )
     )
     checkout = result.scalar_one_or_none()
@@ -261,10 +265,9 @@ async def return_item(
     checkout.returned_at = datetime.now()
 
     hold_result = await db.execute(
-        select(Hold).where(
-            Hold.item_id == checkout.item_id,
-            Hold.status == HoldStatus.pending
-        ).order_by(Hold.position)
+        select(Hold)
+        .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
+        .order_by(Hold.position)
     )
     next_hold = hold_result.scalar_one_or_none()
 
@@ -283,7 +286,10 @@ async def return_item(
             item_copy_id=checkout.item_copy_id,
             event_type=LifecycleEventType.RETURNED,
             description=f"Returned by patron",
-            metadata={"patron_id": current_user.id, "was_overdue": checkout.status == CheckoutStatus.overdue},
+            metadata={
+                "patron_id": current_user.id,
+                "was_overdue": checkout.status == CheckoutStatus.overdue,
+            },
             performed_by_id=current_user.id,
             related_checkout_id=checkout.id,
         )
@@ -300,14 +306,13 @@ async def return_item(
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
         item_title=item.title if item else None,
-        item_author=item.author if item else None
+        item_author=item.author if item else None,
     )
 
 
 @router.get("/checkouts", response_model=List[CheckoutResponse])
 async def get_user_checkouts(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get current user's active checkouts."""
     result = await db.execute(
@@ -315,7 +320,7 @@ async def get_user_checkouts(
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
         .where(
             Checkout.user_id == current_user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
         .order_by(Checkout.due_date)
     )
@@ -336,7 +341,7 @@ async def get_user_checkouts(
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
             item_title=item.title,
-            item_author=item.author
+            item_author=item.author,
         )
         for checkout, item in rows
     ]
@@ -347,7 +352,7 @@ async def get_checkout_history(
     limit: int = 50,
     offset: int = 0,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get current user's checkout history (all past checkouts). Returns empty list if user has disabled history tracking."""
     # If user has disabled history tracking, return empty list
@@ -374,7 +379,7 @@ async def get_checkout_history(
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
             item_title=item.title,
-            item_author=item.author
+            item_author=item.author,
         )
         for checkout, item in rows
     ]
@@ -384,14 +389,14 @@ async def get_checkout_history(
 async def get_user_fines(
     include_paid: bool = True,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get current user's fines (unpaid and optionally paid)."""
     # First check active checkouts for overdue fines
     active_checkouts = await db.execute(
         select(Checkout).where(
             Checkout.user_id == current_user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
     for checkout in active_checkouts.scalars().all():
@@ -433,7 +438,7 @@ async def get_user_fines(
             waived_by_id=fine.waived_by_id,
             balance=fine.balance,
             item_title=item.title if item else None,
-            item_author=item.author if item else None
+            item_author=item.author if item else None,
         )
         for fine, checkout, item in rows
     ]
@@ -441,30 +446,22 @@ async def get_user_fines(
 
 @router.get("/fines/summary", response_model=FineSummary)
 async def get_fines_summary(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get summary of user's fines."""
     # Calculate outstanding (unpaid balance)
     outstanding_result = await db.execute(
         select(
             func.coalesce(func.sum(Fine.amount - Fine.amount_paid), 0),
-            func.count(Fine.id)
-        ).where(
-            Fine.user_id == current_user.id,
-            Fine.status == FineStatus.unpaid
-        )
+            func.count(Fine.id),
+        ).where(Fine.user_id == current_user.id, Fine.status == FineStatus.unpaid)
     )
     outstanding_row = outstanding_result.one()
 
     # Calculate paid
     paid_result = await db.execute(
-        select(
-            func.coalesce(func.sum(Fine.amount_paid), 0),
-            func.count(Fine.id)
-        ).where(
-            Fine.user_id == current_user.id,
-            Fine.status == FineStatus.paid
+        select(func.coalesce(func.sum(Fine.amount_paid), 0), func.count(Fine.id)).where(
+            Fine.user_id == current_user.id, Fine.status == FineStatus.paid
         )
     )
     paid_row = paid_result.one()
@@ -473,7 +470,7 @@ async def get_fines_summary(
         total_outstanding=Decimal(str(outstanding_row[0])),
         total_paid=Decimal(str(paid_row[0])),
         outstanding_count=outstanding_row[1],
-        paid_count=paid_row[1]
+        paid_count=paid_row[1],
     )
 
 
@@ -481,7 +478,7 @@ async def get_fines_summary(
 async def place_hold(
     hold_in: HoldCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Place a hold on an item."""
     result = await db.execute(
@@ -496,26 +493,30 @@ async def place_hold(
         select(Hold).where(
             Hold.user_id == current_user.id,
             Hold.item_id == hold_in.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You already have a hold on this item")
+        raise HTTPException(
+            status_code=400, detail="You already have a hold on this item"
+        )
 
     checkout_existing = await db.execute(
         select(Checkout).where(
             Checkout.user_id == current_user.id,
             Checkout.item_id == hold_in.item_id,
-            Checkout.status == CheckoutStatus.active
+            Checkout.status == CheckoutStatus.active,
         )
     )
     if checkout_existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You already have this item checked out")
+        raise HTTPException(
+            status_code=400, detail="You already have this item checked out"
+        )
 
     position_result = await db.execute(
         select(func.count(Hold.id)).where(
             Hold.item_id == hold_in.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     current_position = position_result.scalar() or 0
@@ -524,7 +525,7 @@ async def place_hold(
         user_id=current_user.id,
         item_id=hold_in.item_id,
         position=current_position + 1,
-        status=HoldStatus.pending
+        status=HoldStatus.pending,
     )
     db.add(hold)
 
@@ -547,14 +548,13 @@ async def place_hold(
         notified_at=hold.notified_at,
         expires_at=hold.expires_at,
         item_title=item.title,
-        item_author=item.author
+        item_author=item.author,
     )
 
 
 @router.get("/holds", response_model=List[HoldResponse])
 async def get_user_holds(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get current user's active holds."""
     result = await db.execute(
@@ -562,7 +562,7 @@ async def get_user_holds(
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
         .where(
             Hold.user_id == current_user.id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .order_by(Hold.created_at)
     )
@@ -579,7 +579,7 @@ async def get_user_holds(
             notified_at=hold.notified_at,
             expires_at=hold.expires_at,
             item_title=item.title,
-            item_author=item.author
+            item_author=item.author,
         )
         for hold, item in rows
     ]
@@ -589,14 +589,11 @@ async def get_user_holds(
 async def cancel_hold(
     hold_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Cancel a hold."""
     result = await db.execute(
-        select(Hold).where(
-            Hold.id == hold_id,
-            Hold.user_id == current_user.id
-        )
+        select(Hold).where(Hold.id == hold_id, Hold.user_id == current_user.id)
     )
     hold = result.scalar_one_or_none()
 
@@ -615,21 +612,22 @@ async def cancel_hold(
     hold.status = HoldStatus.cancelled
 
     remaining_holds = await db.execute(
-        select(Hold).where(
+        select(Hold)
+        .where(
             Hold.item_id == hold.item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-            Hold.position > hold.position
-        ).order_by(Hold.position)
+            Hold.position > hold.position,
+        )
+        .order_by(Hold.position)
     )
     for remaining_hold in remaining_holds.scalars().all():
         remaining_hold.position -= 1
 
     if was_ready:
         next_hold_result = await db.execute(
-            select(Hold).where(
-                Hold.item_id == hold.item_id,
-                Hold.status == HoldStatus.pending
-            ).order_by(Hold.position)
+            select(Hold)
+            .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
+            .order_by(Hold.position)
         )
         next_hold = next_hold_result.scalar_one_or_none()
 
@@ -648,13 +646,12 @@ async def cancel_hold(
 async def renew_checkout(
     checkout_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Renew a checkout, extending the due date."""
     result = await db.execute(
         select(Checkout).where(
-            Checkout.id == checkout_id,
-            Checkout.user_id == current_user.id
+            Checkout.id == checkout_id, Checkout.user_id == current_user.id
         )
     )
     checkout = result.scalar_one_or_none()
@@ -663,18 +660,20 @@ async def renew_checkout(
         raise HTTPException(status_code=404, detail="Checkout not found")
 
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(status_code=400, detail="Only active checkouts can be renewed")
+        raise HTTPException(
+            status_code=400, detail="Only active checkouts can be renewed"
+        )
 
     holds_result = await db.execute(
         select(Hold).where(
             Hold.item_id == checkout.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     if holds_result.scalar_one_or_none():
         raise HTTPException(
             status_code=400,
-            detail="Cannot renew: this item has holds from other patrons"
+            detail="Cannot renew: this item has holds from other patrons",
         )
 
     item_result = await db.execute(
@@ -716,5 +715,5 @@ async def renew_checkout(
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
         item_title=item.title if item else None,
-        item_author=item.author if item else None
+        item_author=item.author if item else None,
     )

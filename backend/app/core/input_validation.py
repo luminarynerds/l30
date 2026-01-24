@@ -83,9 +83,17 @@ class InputValidator:
 
     def __init__(self):
         # Compile patterns for performance
-        self.suspicious_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.SUSPICIOUS_PATTERNS]
-        self.sql_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.SQL_INJECTION_PATTERNS]
-        self.command_regex = [re.compile(pattern, re.IGNORECASE) for pattern in self.COMMAND_INJECTION_PATTERNS]
+        self.suspicious_regex = [
+            re.compile(pattern, re.IGNORECASE) for pattern in self.SUSPICIOUS_PATTERNS
+        ]
+        self.sql_regex = [
+            re.compile(pattern, re.IGNORECASE)
+            for pattern in self.SQL_INJECTION_PATTERNS
+        ]
+        self.command_regex = [
+            re.compile(pattern, re.IGNORECASE)
+            for pattern in self.COMMAND_INJECTION_PATTERNS
+        ]
 
     def _is_path_traversal(self, value: str) -> bool:
         """
@@ -143,7 +151,9 @@ class InputValidator:
 
         return False
 
-    def validate_challenge_input(self, challenge_data: dict[str, Any]) -> ValidationResult:
+    def validate_challenge_input(
+        self, challenge_data: dict[str, Any]
+    ) -> ValidationResult:
         """Validate and sanitize challenge input data"""
         errors = []
         warnings = []
@@ -186,7 +196,9 @@ class InputValidator:
         # Check length
         max_length = self.MAX_LENGTHS.get(field_name, 1000)
         if len(value) > max_length:
-            errors.append(f"Field '{field_name}' exceeds maximum length of {max_length} characters")
+            errors.append(
+                f"Field '{field_name}' exceeds maximum length of {max_length} characters"
+            )
             return ValidationResult(False, None, errors, warnings)
 
         # Check for null bytes
@@ -196,14 +208,20 @@ class InputValidator:
 
         # Check for path traversal (CWE-22) - both Unix and Windows variants
         if self._is_path_traversal(value):
-            errors.append(f"Field '{field_name}' contains potentially malicious path traversal")
+            errors.append(
+                f"Field '{field_name}' contains potentially malicious path traversal"
+            )
             return ValidationResult(False, None, errors, warnings)
 
         # Check for suspicious patterns
         for regex in self.suspicious_regex:
             if regex.search(value):
-                errors.append(f"Field '{field_name}' contains potentially malicious content")
-                logger.warning(f"Suspicious pattern detected in {field_name}: {regex.pattern}")
+                errors.append(
+                    f"Field '{field_name}' contains potentially malicious content"
+                )
+                logger.warning(
+                    f"Suspicious pattern detected in {field_name}: {regex.pattern}"
+                )
                 return ValidationResult(False, None, errors, warnings)
 
         # Check for SQL injection
@@ -216,13 +234,17 @@ class InputValidator:
         # Check for command injection
         for regex in self.command_regex:
             if regex.search(value):
-                warnings.append(f"Field '{field_name}' contains potential command injection patterns")
+                warnings.append(
+                    f"Field '{field_name}' contains potential command injection patterns"
+                )
                 logger.warning(f"Command injection pattern detected in {field_name}")
 
         # Sanitize the input
         sanitized = self._sanitize_string(value)
 
-        return ValidationResult(is_valid=True, sanitized_input=sanitized, errors=errors, warnings=warnings)
+        return ValidationResult(
+            is_valid=True, sanitized_input=sanitized, errors=errors, warnings=warnings
+        )
 
     def _sanitize_string(self, value: str) -> str:
         """Sanitize string input"""
@@ -264,16 +286,22 @@ class InputValidator:
                 # Type validation
                 if isinstance(expected_type, tuple):
                     if not isinstance(value, expected_type):
-                        warnings.append(f"AI response field '{field}' has unexpected type")
+                        warnings.append(
+                            f"AI response field '{field}' has unexpected type"
+                        )
                 else:
                     if not isinstance(value, expected_type):
-                        warnings.append(f"AI response field '{field}' has unexpected type")
+                        warnings.append(
+                            f"AI response field '{field}' has unexpected type"
+                        )
 
                 # Range validation for scores
                 if field.endswith("_score") or field.endswith("_likelihood"):
                     if isinstance(value, (int, float)):
                         if not 0 <= value <= 1:
-                            warnings.append(f"Score field '{field}' outside valid range [0,1]")
+                            warnings.append(
+                                f"Score field '{field}' outside valid range [0,1]"
+                            )
                             # Clamp to valid range
                             value = max(0, min(1, value))
 
@@ -284,7 +312,9 @@ class InputValidator:
                         sanitized_response[field] = result.sanitized_input
                     else:
                         warnings.extend(result.errors or [])
-                        sanitized_response[field] = "AI response contained invalid content"
+                        sanitized_response[field] = (
+                            "AI response contained invalid content"
+                        )
                 elif isinstance(value, list):
                     # Sanitize list items if they're strings
                     sanitized_list = []

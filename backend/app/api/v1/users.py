@@ -2,16 +2,19 @@
 User Management API Endpoints
 Includes current user profile and admin user management
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+
 from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, EmailStr
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.security import hash_password, generate_library_card
+from app.core.security import generate_library_card, hash_password
 from app.models.user import User, UserRole
 from app.schemas.user import UserResponse
+
 from .auth import get_current_user
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -20,6 +23,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 # =============================================================================
 # Pydantic Schemas
 # =============================================================================
+
 
 class UserCreateAdmin(BaseModel):
     email: EmailStr
@@ -52,6 +56,7 @@ class UserListResponse(BaseModel):
 # Authorization Helper
 # =============================================================================
 
+
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
@@ -61,6 +66,7 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
 # =============================================================================
 # Current User Endpoint
 # =============================================================================
+
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_profile(current_user: User = Depends(get_current_user)):
@@ -72,6 +78,7 @@ async def get_current_user_profile(current_user: User = Depends(get_current_user
 # Admin User Management Endpoints
 # =============================================================================
 
+
 @router.get("", response_model=UserListResponse)
 async def list_users(
     page: int = Query(1, ge=1),
@@ -79,7 +86,7 @@ async def list_users(
     role: UserRole | None = None,
     search: str | None = None,
     admin_user: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """List all users (paginated) with optional filtering"""
     offset = (page - 1) * limit
@@ -91,10 +98,10 @@ async def list_users(
     if search:
         search_filter = f"%{search}%"
         query = query.where(
-            (User.email.ilike(search_filter)) |
-            (User.first_name.ilike(search_filter)) |
-            (User.last_name.ilike(search_filter)) |
-            (User.library_card.ilike(search_filter))
+            (User.email.ilike(search_filter))
+            | (User.first_name.ilike(search_filter))
+            | (User.last_name.ilike(search_filter))
+            | (User.library_card.ilike(search_filter))
         )
 
     count_query = select(func.count()).select_from(query.subquery())
@@ -112,14 +119,16 @@ async def list_users(
 async def create_user(
     user_data: UserCreateAdmin,
     admin_user: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a new user with any role"""
     existing = await db.execute(select(User).where(User.email == user_data.email))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
 
-    library_card = generate_library_card() if user_data.role == UserRole.PATRON else None
+    library_card = (
+        generate_library_card() if user_data.role == UserRole.PATRON else None
+    )
 
     user = User(
         email=user_data.email,
@@ -131,7 +140,7 @@ async def create_user(
         address=user_data.address,
         library_card=library_card,
         is_active=user_data.is_active,
-        email_verified=True
+        email_verified=True,
     )
 
     db.add(user)
@@ -144,7 +153,7 @@ async def create_user(
 async def get_user(
     user_id: int,
     admin_user: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get user by ID"""
     result = await db.execute(select(User).where(User.id == user_id))
@@ -159,7 +168,7 @@ async def update_user(
     user_id: int,
     user_update: UserUpdateAdmin,
     admin_user: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update user information"""
     result = await db.execute(select(User).where(User.id == user_id))
@@ -180,7 +189,7 @@ async def update_user(
 async def deactivate_user(
     user_id: int,
     admin_user: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Deactivate user account"""
     result = await db.execute(select(User).where(User.id == user_id))
@@ -189,7 +198,9 @@ async def deactivate_user(
         raise HTTPException(status_code=404, detail="User not found")
 
     if user.id == admin_user.id:
-        raise HTTPException(status_code=400, detail="Cannot deactivate your own account")
+        raise HTTPException(
+            status_code=400, detail="Cannot deactivate your own account"
+        )
 
     user.is_active = False
     await db.commit()
