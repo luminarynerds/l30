@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 
 interface Book {
@@ -68,12 +69,18 @@ const BookCarousel: React.FC<BookCarouselProps> = ({
         <h2 className="text-2xl font-bold font-serif text-[#2C241B]">
           {title}
         </h2>
-        <a
-          href={viewAllLink}
-          className="text-sm font-bold text-[#C67C48] hover:underline decoration-2 flex items-center gap-1"
-        >
-          {subtitle} <ChevronRight className="w-4 h-4" />
-        </a>
+        {viewAllLink && viewAllLink !== '#' ? (
+          <Link
+            to={viewAllLink}
+            className="text-sm font-bold text-[#C67C48] hover:underline decoration-2 flex items-center gap-1"
+          >
+            {subtitle} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        ) : (
+          <span className="text-sm font-bold text-[#C67C48] flex items-center gap-1">
+            {subtitle} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </span>
+        )}
       </div>
 
       <div
@@ -81,13 +88,15 @@ const BookCarousel: React.FC<BookCarouselProps> = ({
         className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide scroll-snap-x"
       >
         {books.map((book) => (
-          <a
+          <Link
             key={book.id}
-            href="#"
-            className="snap-start shrink-0 w-32 group"
+            to={`/catalog/${book.id}`}
+            className="snap-start shrink-0 w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C67C48] focus-visible:ring-offset-2 rounded-lg"
+            aria-label={`${book.title} by ${book.author} - ${book.category}`}
           >
             <div
               className={`book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative ${book.color} flex flex-col justify-between p-2 book-spine`}
+              aria-hidden="true"
             >
               <div className="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
                 <div className="text-[10px] text-white/80 tracking-widest uppercase">
@@ -104,7 +113,7 @@ const BookCarousel: React.FC<BookCarouselProps> = ({
             <p className="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48] transition">
               {book.title}
             </p>
-          </a>
+          </Link>
         ))}
       </div>
     </section>
