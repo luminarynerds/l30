@@ -562,7 +562,7 @@ export default function AdminAISettingsPage() {
                   <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Ollama Base URL</label>
                   <input
                     type="text"
-                    value={ollamaConfig.base_url || "http://localhost:11434"}
+                    value={ollamaConfig.base_url || ""}
                     onChange={(e) => setOllamaConfig({ ...ollamaConfig, base_url: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono"
                   />
