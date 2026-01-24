@@ -1,16 +1,19 @@
-import secrets
+import logging
 import re
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
-import logging
+
 try:
     import redis
+
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
 
-from jose import jwt, JWTError
+from jose import JWTError, jwt
 from passlib.context import CryptContext
+
 from .config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -20,11 +23,36 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # Common weak passwords to block
 COMMON_PASSWORDS = {
-    "password", "password123", "123456", "12345678", "qwerty", "abc123",
-    "monkey", "1234567", "letmein", "trustno1", "dragon", "baseball",
-    "iloveyou", "master", "sunshine", "ashley", "foobar", "passw0rd",
-    "shadow", "123123", "654321", "superman", "qazwsx", "michael",
-    "football", "password1", "password12", "princess", "admin", "welcome"
+    "password",
+    "password123",
+    "123456",
+    "12345678",
+    "qwerty",
+    "abc123",
+    "monkey",
+    "1234567",
+    "letmein",
+    "trustno1",
+    "dragon",
+    "baseball",
+    "iloveyou",
+    "master",
+    "sunshine",
+    "ashley",
+    "foobar",
+    "passw0rd",
+    "shadow",
+    "123123",
+    "654321",
+    "superman",
+    "qazwsx",
+    "michael",
+    "football",
+    "password1",
+    "password12",
+    "princess",
+    "admin",
+    "welcome",
 }
 
 # Redis client for token blacklist
@@ -109,24 +137,27 @@ def blacklist_token(token: str, expiry_seconds: int) -> bool:
 
 class PasswordValidationError(Exception):
     """Raised when password doesn't meet requirements."""
+
     pass
 
 
 def validate_password(password: str) -> None:
     """Validate password meets security requirements.
-    
+
     Raises PasswordValidationError if password is invalid.
     """
     if len(password) < settings.password_min_length:
         raise PasswordValidationError(
             f"Password must be at least {settings.password_min_length} characters"
         )
-    
+
     if not re.search(r"\d", password):
         raise PasswordValidationError("Password must contain at least one number")
-    
+
     if password.lower() in COMMON_PASSWORDS:
-        raise PasswordValidationError("Password is too common, please choose a stronger one")
+        raise PasswordValidationError(
+            "Password is too common, please choose a stronger one"
+        )
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -177,7 +208,12 @@ def hash_password(password: str) -> str:
         raise PasswordValidationError("Password cannot be hashed: invalid characters")
 
 
-def create_access_token(subject: str | Any, expires_delta: timedelta | None = None, email: str | None = None, **kwargs) -> str:
+def create_access_token(
+    subject: str | Any,
+    expires_delta: timedelta | None = None,
+    email: str | None = None,
+    **kwargs,
+) -> str:
     """Create a JWT access token with required claims.
 
     Args:
@@ -201,7 +237,9 @@ def create_access_token(subject: str | Any, expires_delta: timedelta | None = No
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+        expire = datetime.now(timezone.utc) + timedelta(
+            minutes=settings.access_token_expire_minutes
+        )
 
     # Handle dictionary subject or extract claims
     if isinstance(subject, dict):
@@ -225,7 +263,7 @@ def create_access_token(subject: str | Any, expires_delta: timedelta | None = No
         "exp": expire,
         "email": email_value,
         "type": "access",
-        **kwargs  # Include any additional claims
+        **kwargs,  # Include any additional claims
     }
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
@@ -252,7 +290,9 @@ def decode_token(token: str) -> str | None:
     Use verify_token() for comprehensive validation.
     """
     try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+        payload = jwt.decode(
+            token, settings.secret_key, algorithms=[settings.algorithm]
+        )
         return payload.get("sub")
     except JWTError:
         return None
@@ -314,7 +354,9 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
             token,
             settings.secret_key,
             algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256)
-            options={"verify_exp": True},  # SECURITY: Explicitly enforce expiry validation
+            options={
+                "verify_exp": True
+            },  # SECURITY: Explicitly enforce expiry validation
         )
     except jwt.ExpiredSignatureError:
         # Re-raise expired signature errors explicitly
@@ -343,7 +385,9 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
 
 def get_refresh_token_expiry() -> datetime:
     """Get the expiry datetime for a new refresh token."""
-    return datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
+    return datetime.now(timezone.utc) + timedelta(
+        days=settings.refresh_token_expire_days
+    )
 
 
 def get_reset_token_expiry() -> datetime:

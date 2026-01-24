@@ -4,14 +4,17 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from .api.v1 import (acquisition, ai_settings, ai_tools, announcements, auth,
+                     board, catalog, circulation, cohorts, community, events,
+                     favorites, inventory, knowledge_base, learning,
+                     learning_paths, lifecycle, organization_features, reading,
+                     reading_minutes, reading_programs, releases, reports,
+                     staff, strategic, training)
 from .core.config import get_settings
-from .core.rate_limit import limiter
-from .core.logging import setup_logging, get_logger
+from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
+from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
-from .api.v1 import auth, catalog, releases, events, circulation, learning, staff, reading_minutes, cohorts, board, acquisition, inventory, reports, training, ai_settings, strategic
-from .api.v1 import reading, favorites, lifecycle, reading_programs
-from .api.v1 import ai_tools, knowledge_base, announcements, community, organization_features, learning_paths
 
 # Initialize logging and monitoring
 setup_logging()
@@ -76,11 +79,14 @@ app.include_router(learning_paths.router, prefix="/api/v1")
 @app.on_event("startup")
 async def startup_event():
     """Log application startup."""
-    logger.info("LSC Library API starting up", extra={
-        "version": settings.app_version,
-        "environment": settings.environment,
-        "debug": settings.debug,
-    })
+    logger.info(
+        "LSC Library API starting up",
+        extra={
+            "version": settings.app_version,
+            "environment": settings.environment,
+            "debug": settings.debug,
+        },
+    )
 
 
 @app.on_event("shutdown")
@@ -98,4 +104,8 @@ async def health_check():
 @app.get("/api/v1/health")
 async def api_health():
     """Detailed API health check endpoint."""
-    return {"status": "ok", "version": settings.app_version, "environment": settings.environment}
+    return {
+        "status": "ok",
+        "version": settings.app_version,
+        "environment": settings.environment,
+    }

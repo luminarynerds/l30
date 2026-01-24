@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List, Any
-from datetime import datetime, date
+from datetime import date, datetime
 from enum import Enum
+from typing import Any, List, Optional
+
+from pydantic import BaseModel, Field
 
 
 # Enums
@@ -51,6 +52,7 @@ class AchievementResponse(AchievementBase):
 
 class AchievementPublic(BaseModel):
     """Achievement visible to users (hides is_secret flag logic)"""
+
     id: int
     slug: str
     name: str
@@ -84,6 +86,7 @@ class UserAchievementResponse(BaseModel):
 
 class EarnedAchievement(BaseModel):
     """When a user earns an achievement"""
+
     achievement: AchievementPublic
     earned_at: datetime
     xp_earned: int
@@ -116,6 +119,7 @@ class UserStatsResponse(UserStatsBase):
 
 class UserStatsWithAchievements(UserStatsResponse):
     """Stats with recent achievements"""
+
     recent_achievements: List[EarnedAchievement] = []
     achievement_count: int = 0
 
@@ -177,6 +181,7 @@ class LearningLabResponse(LearningLabBase):
 
 class LearningLabWithProgress(LearningLabResponse):
     """Lab with user's completion status"""
+
     is_completed: bool = False
     completed_at: Optional[datetime] = None
 

@@ -1,7 +1,8 @@
 """Request/response logging middleware for tracking API calls."""
+
 import json
-import time
 import logging
+import time
 from typing import Callable
 
 from fastapi import Request
@@ -131,7 +132,10 @@ def mask_sensitive_data(data: dict) -> dict:
             elif isinstance(value, dict):
                 masked[key] = mask_dict(value)
             elif isinstance(value, list):
-                masked[key] = [mask_dict(item) if isinstance(item, dict) else item for item in value]
+                masked[key] = [
+                    mask_dict(item) if isinstance(item, dict) else item
+                    for item in value
+                ]
             else:
                 masked[key] = value
         return masked

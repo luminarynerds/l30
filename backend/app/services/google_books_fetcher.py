@@ -10,36 +10,45 @@ from typing import Any
 import httpx
 
 from ..models.release_tracker import AgeRating
-from ..schemas.release_tracker import ExternalBookResult, AuthorSearchResult
+from ..schemas.release_tracker import AuthorSearchResult, ExternalBookResult
 
 
 class GoogleBooksFetcher:
     """Service for fetching data from Google Books API"""
-    
+
     BASE_URL = "https://www.googleapis.com/books/v1/volumes"
     TIMEOUT = 10.0
-    
+
     # Keywords for age rating detection
-    CHILD_KEYWORDS = ["juvenile", "children", "picture book", "kids", "early reader", "board book"]
+    CHILD_KEYWORDS = [
+        "juvenile",
+        "children",
+        "picture book",
+        "kids",
+        "early reader",
+        "board book",
+    ]
     TEEN_KEYWORDS = ["young adult", "teen", "ya fiction", "teenage"]
-    
+
     def __init__(self, api_key: str | None = None):
         """
         Initialize fetcher.
-        
+
         Args:
             api_key: Optional Google Books API key for higher rate limits
         """
         self.api_key = api_key
-    
-    async def search_authors(self, query: str, max_results: int = 10) -> list[AuthorSearchResult]:
+
+    async def search_authors(
+        self, query: str, max_results: int = 10
+    ) -> list[AuthorSearchResult]:
         """
         Search for authors by name.
-        
+
         Args:
             query: Author name to search
             max_results: Maximum results to return
-            
+
         Returns:
             List of matching authors
         """
@@ -50,12 +59,12 @@ class GoogleBooksFetcher:
         }
         if self.api_key:
             params["key"] = self.api_key
-        
+
         async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
             response = await client.get(self.BASE_URL, params=params)
             response.raise_for_status()
             data = response.json()
-        
+
         # Extract unique authors from results
         authors_seen = {}
         for item in data.get("items", []):
@@ -72,9 +81,9 @@ class GoogleBooksFetcher:
                     )
                 else:
                     authors_seen[author.lower()].book_count += 1
-        
+
         return list(authors_seen.values())[:max_results]
-    
+
     async def fetch_author_books(
         self,
         author_name: str,
@@ -83,29 +92,29 @@ class GoogleBooksFetcher:
     ) -> list[ExternalBookResult]:
         """
         Fetch all books by an author.
-        
+
         Args:
             author_name: Author name to search
             max_results: Maximum books to return
             order_by: Sort order (newest, relevance)
-            
+
         Returns:
             List of books by this author
         """
         params = {
-            "q": f"inauthor:\"{author_name}\"",
+            "q": f'inauthor:"{author_name}"',
             "maxResults": min(max_results, 40),
             "orderBy": order_by,
             "printType": "books",
         }
         if self.api_key:
             params["key"] = self.api_key
-        
+
         async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
             response = await client.get(self.BASE_URL, params=params)
             response.raise_for_status()
             data = response.json()
-        
+
         books = []
         for item in data.get("items", []):
             try:
@@ -114,9 +123,9 @@ class GoogleBooksFetcher:
                     books.append(book)
             except Exception:
                 continue
-        
+
         return books
-    
+
     async def fetch_upcoming_releases(
         self,
         author_name: str,
@@ -124,21 +133,21 @@ class GoogleBooksFetcher:
     ) -> list[ExternalBookResult]:
         """
         Fetch upcoming/recent releases by author.
-        
+
         Args:
             author_name: Author name
             from_date: Only include books published after this date
-            
+
         Returns:
             List of upcoming/recent books
         """
         books = await self.fetch_author_books(author_name, order_by="newest")
-        
+
         if from_date:
             books = [b for b in books if b.release_date and b.release_date >= from_date]
-        
+
         return books
-    
+
     async def search_books(
         self,
         query: str,
@@ -146,11 +155,11 @@ class GoogleBooksFetcher:
     ) -> list[ExternalBookResult]:
         """
         General book search.
-        
+
         Args:
             query: Search query
             max_results: Maximum results
-            
+
         Returns:
             List of matching books
         """
@@ -161,12 +170,12 @@ class GoogleBooksFetcher:
         }
         if self.api_key:
             params["key"] = self.api_key
-        
+
         async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
             response = await client.get(self.BASE_URL, params=params)
             response.raise_for_status()
             data = response.json()
-        
+
         books = []
         for item in data.get("items", []):
             try:
@@ -175,40 +184,42 @@ class GoogleBooksFetcher:
                     books.append(book)
             except Exception:
                 continue
-        
+
         return books
-    
+
     def _parse_volume(self, item: dict[str, Any]) -> ExternalBookResult | None:
         """
         Parse a Google Books volume into ExternalBookResult.
-        
+
         Args:
             item: Raw API response item
-            
+
         Returns:
             Parsed book result or None if invalid
         """
         volume_info = item.get("volumeInfo", {})
         sale_info = item.get("saleInfo", {})
-        
+
         title = volume_info.get("title")
         if not title:
             return None
-        
+
         # Parse release date
-        release_date, is_exact = self._parse_release_date(volume_info.get("publishedDate", ""))
-        
+        release_date, is_exact = self._parse_release_date(
+            volume_info.get("publishedDate", "")
+        )
+
         # Parse ISBN
         isbn_13, isbn_10 = self._parse_isbns(volume_info.get("industryIdentifiers", []))
-        
+
         # Determine age rating
         age_rating = self._determine_age_rating(volume_info)
-        
+
         # Get price
         list_price = None
         if sale_info.get("listPrice"):
             list_price = sale_info["listPrice"].get("amount")
-        
+
         # Get cover image
         cover_url = None
         image_links = volume_info.get("imageLinks", {})
@@ -217,7 +228,7 @@ class GoogleBooksFetcher:
             # Convert to HTTPS and larger size
             cover_url = cover_url.replace("http://", "https://")
             cover_url = cover_url.replace("&zoom=1", "&zoom=2")
-        
+
         return ExternalBookResult(
             source="google_books",
             source_id=item.get("id", ""),
@@ -236,100 +247,100 @@ class GoogleBooksFetcher:
             cover_url=cover_url,
             description=volume_info.get("description"),
         )
-    
+
     def _parse_release_date(self, date_str: str) -> tuple[date | None, bool]:
         """
         Parse publication date from various formats.
-        
+
         Args:
             date_str: Date string ("2026", "2026-05", "2026-05-12")
-            
+
         Returns:
             Tuple of (parsed_date, is_exact)
         """
         if not date_str:
             return None, False
-        
+
         # Full date: 2026-05-12
         if re.match(r"^\d{4}-\d{2}-\d{2}$", date_str):
             try:
                 return date.fromisoformat(date_str), True
             except ValueError:
                 return None, False
-        
+
         # Year-month: 2026-05
         if re.match(r"^\d{4}-\d{2}$", date_str):
             try:
                 return date.fromisoformat(f"{date_str}-01"), False
             except ValueError:
                 return None, False
-        
+
         # Year only: 2026
         if re.match(r"^\d{4}$", date_str):
             try:
                 return date(int(date_str), 1, 1), False
             except ValueError:
                 return None, False
-        
+
         return None, False
-    
+
     def _parse_isbns(self, identifiers: list[dict]) -> tuple[str | None, str | None]:
         """
         Extract ISBN-13 and ISBN-10 from industry identifiers.
-        
+
         Args:
             identifiers: List of identifier dicts
-            
+
         Returns:
             Tuple of (isbn_13, isbn_10)
         """
         isbn_13 = None
         isbn_10 = None
-        
+
         for ident in identifiers:
             id_type = ident.get("type", "")
             id_value = ident.get("identifier", "")
-            
+
             if id_type == "ISBN_13":
                 isbn_13 = id_value
             elif id_type == "ISBN_10":
                 isbn_10 = id_value
-        
+
         return isbn_13, isbn_10
-    
+
     def _determine_age_rating(self, volume_info: dict) -> str:
         """
         Determine age rating based on categories and maturity rating.
-        
+
         Logic:
         - maturityRating == "MATURE" → adult
         - categories contain children keywords → child
         - categories contain teen keywords → teen
         - default → adult
-        
+
         Args:
             volume_info: Volume info dict from API
-            
+
         Returns:
             Age rating string
         """
         # Check maturity rating first
         if volume_info.get("maturityRating") == "MATURE":
             return AgeRating.ADULT.value
-        
+
         # Check categories
         categories = volume_info.get("categories", [])
         categories_lower = " ".join(categories).lower()
-        
+
         # Check for children's content
         for keyword in self.CHILD_KEYWORDS:
             if keyword in categories_lower:
                 return AgeRating.CHILD.value
-        
+
         # Check for teen/YA content
         for keyword in self.TEEN_KEYWORDS:
             if keyword in categories_lower:
                 return AgeRating.TEEN.value
-        
+
         # Default to adult
         return AgeRating.ADULT.value

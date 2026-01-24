@@ -1,8 +1,11 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
-from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -17,18 +20,28 @@ class BoardMinutes(Base):
     __tablename__ = "board_minutes"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    meeting_id = Column(
+        Integer,
+        ForeignKey("board_meetings.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
 
     status = Column(String(30), nullable=False, default="not_started", index=True)
 
     # Structured sections as JSON
-    sections = Column(JSONB, default=list)  # [{"title": "Call to Order", "content": "...", "order": 1}]
+    sections = Column(
+        JSONB, default=list
+    )  # [{"title": "Call to Order", "content": "...", "order": 1}]
 
     meeting_called_to_order_at = Column(DateTime(timezone=True))
     meeting_adjourned_at = Column(DateTime(timezone=True))
 
     # Attendance in minutes
-    members_present = Column(JSONB, default=list)  # [{"id": 1, "name": "John", "title": "President"}]
+    members_present = Column(
+        JSONB, default=list
+    )  # [{"id": 1, "name": "John", "title": "President"}]
     members_absent = Column(JSONB, default=list)
     members_excused = Column(JSONB, default=list)
     guests_present = Column(JSONB, default=list)

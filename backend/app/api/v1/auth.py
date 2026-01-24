@@ -1,28 +1,31 @@
-from typing import Optional
-from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, status, Request
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-import uuid
 import logging
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 
-from ...core.database import get_db
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from ...core.config import get_settings
-from ...core.security import (
-    verify_password, hash_password, create_access_token, decode_token,
-    create_refresh_token, create_reset_token, create_verification_token,
-    get_refresh_token_expiry, get_reset_token_expiry, validate_password, PasswordValidationError,
-    blacklist_token, is_token_blacklisted, verify_token
-)
+from ...core.database import get_db
 from ...core.email import send_password_reset_email, send_verification_email
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole, RefreshToken
-from ...schemas.user import (
-    UserCreate, UserUpdate, UserResponse, Token, RefreshTokenRequest, RefreshTokenResponse,
-    ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest,
-    VerifyEmailRequest, ResendVerificationRequest, SessionInfo, SessionList, MessageResponse
-)
+from ...core.security import (PasswordValidationError, blacklist_token,
+                              create_access_token, create_refresh_token,
+                              create_reset_token, create_verification_token,
+                              decode_token, get_refresh_token_expiry,
+                              get_reset_token_expiry, hash_password,
+                              is_token_blacklisted, validate_password,
+                              verify_password, verify_token)
+from ...models.user import RefreshToken, User, UserRole
+from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
+                             MessageResponse, RefreshTokenRequest,
+                             RefreshTokenResponse, ResendVerificationRequest,
+                             ResetPasswordRequest, SessionInfo, SessionList,
+                             Token, UserCreate, UserResponse, UserUpdate,
+                             VerifyEmailRequest)
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ def log_security_event(
     email: Optional[str] = None,
     ip_address: Optional[str] = None,
     severity: str = "INFO",
-    details: Optional[dict] = None
+    details: Optional[dict] = None,
 ) -> None:
     """Log security-related events with structured information.
 
@@ -69,8 +72,7 @@ def log_security_event(
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    db: AsyncSession = Depends(get_db)
+    token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
 ) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -83,10 +85,16 @@ async def get_current_user(
         payload = verify_token(token, check_blacklist=True)
         user_id = payload.get("sub")
         if user_id is None:
-            log_security_event("TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"reason": "missing_sub_claim"})
+            log_security_event(
+                "TOKEN_VERIFICATION_FAILED",
+                severity="WARNING",
+                details={"reason": "missing_sub_claim"},
+            )
             raise credentials_exception
     except Exception as e:
-        log_security_event("TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"error": str(e)})
+        log_security_event(
+            "TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"error": str(e)}
+        )
         raise credentials_exception
 
     result = await db.execute(select(User).where(User.id == int(user_id)))
@@ -100,8 +108,10 @@ async def get_current_user(
 
 
 async def get_optional_user(
-    token: Optional[str] = Depends(OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)),
-    db: AsyncSession = Depends(get_db)
+    token: Optional[str] = Depends(
+        OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+    ),
+    db: AsyncSession = Depends(get_db),
 ) -> Optional[User]:
     """Get current user if authenticated, otherwise return None (for optional auth endpoints)"""
     if token is None:
@@ -130,22 +140,24 @@ def generate_library_card() -> str:
 
 @router.post("/register", response_model=UserResponse)
 @limiter.limit("10/minute")
-async def register(request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)):
+async def register(
+    request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)
+):
     """Register a new patron account."""
     # Check if email exists
     result = await db.execute(select(User).where(User.email == user_in.email))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
-    
+
     # Validate password
     try:
         validate_password(user_in.password)
     except PasswordValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    
+
     # Generate verification token
     verification_token = create_verification_token()
-    
+
     # Create user
     user = User(
         email=user_in.email,
@@ -162,10 +174,10 @@ async def register(request: Request, user_in: UserCreate, db: AsyncSession = Dep
     db.add(user)
     await db.commit()
     await db.refresh(user)
-    
+
     # Send verification email (non-blocking)
     await send_verification_email(user.email, verification_token, user.first_name)
-    
+
     return user
 
 
@@ -174,7 +186,7 @@ async def register(request: Request, user_in: UserCreate, db: AsyncSession = Dep
 async def login(
     request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Login and get JWT tokens."""
     ip_address = request.client.host if request.client else None
@@ -189,11 +201,11 @@ async def login(
             user_id=user.id,
             email=user.email,
             ip_address=ip_address,
-            severity="WARNING"
+            severity="WARNING",
         )
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
-            detail="Account is temporarily locked. Please try again later."
+            detail="Account is temporarily locked. Please try again later.",
         )
 
     # Verify credentials
@@ -211,7 +223,7 @@ async def login(
                     email=user.email,
                     ip_address=ip_address,
                     severity="WARNING",
-                    details={"failed_attempts": user.failed_login_attempts}
+                    details={"failed_attempts": user.failed_login_attempts},
                 )
             await db.commit()
 
@@ -221,7 +233,7 @@ async def login(
             email=form_data.username,
             ip_address=ip_address,
             severity="WARNING",
-            details={"reason": "invalid_credentials"}
+            details={"reason": "invalid_credentials"},
         )
 
         raise HTTPException(
@@ -236,7 +248,7 @@ async def login(
             user_id=user.id,
             email=user.email,
             ip_address=ip_address,
-            severity="WARNING"
+            severity="WARNING",
         )
         raise HTTPException(status_code=400, detail="Account is inactive")
 
@@ -266,7 +278,7 @@ async def login(
         email=user.email,
         ip_address=ip_address,
         severity="INFO",
-        details={"user_agent": request.headers.get("User-Agent", "")[:100]}
+        details={"user_agent": request.headers.get("User-Agent", "")[:100]},
     )
 
     return Token(access_token=access_token, refresh_token=refresh_token_str)
@@ -277,7 +289,7 @@ async def logout(
     refresh_request: RefreshTokenRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-    request: Request = None
+    request: Request = None,
 ):
     """Logout and revoke refresh token."""
     ip_address = request.client.host if request and request.client else None
@@ -285,7 +297,7 @@ async def logout(
     result = await db.execute(
         select(RefreshToken).where(
             RefreshToken.token == refresh_request.refresh_token,
-            RefreshToken.user_id == current_user.id
+            RefreshToken.user_id == current_user.id,
         )
     )
     token = result.scalar_one_or_none()
@@ -301,14 +313,16 @@ async def logout(
             expiry_seconds = int((token.expires_at - now).total_seconds())
             # Note: We're blacklisting the refresh token info
             # In practice, you may want to also blacklist any active access tokens
-            blacklist_token(refresh_request.refresh_token, min(expiry_seconds, 86400))  # Max 24 hours
+            blacklist_token(
+                refresh_request.refresh_token, min(expiry_seconds, 86400)
+            )  # Max 24 hours
 
     log_security_event(
         "LOGOUT_SUCCESS",
         user_id=current_user.id,
         email=current_user.email,
         ip_address=ip_address,
-        severity="INFO"
+        severity="INFO",
     )
 
     return MessageResponse(message="Successfully logged out")
@@ -316,34 +330,33 @@ async def logout(
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
 async def refresh_token(
-    refresh_request: RefreshTokenRequest,
-    db: AsyncSession = Depends(get_db)
+    refresh_request: RefreshTokenRequest, db: AsyncSession = Depends(get_db)
 ):
     """Exchange refresh token for new access token."""
     result = await db.execute(
         select(RefreshToken).where(RefreshToken.token == refresh_request.refresh_token)
     )
     token = result.scalar_one_or_none()
-    
+
     if not token or not token.is_valid():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token"
+            detail="Invalid or expired refresh token",
         )
-    
+
     # Get user
     result = await db.execute(select(User).where(User.id == token.user_id))
     user = result.scalar_one_or_none()
-    
+
     if not user or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found or inactive"
+            detail="User not found or inactive",
         )
-    
+
     # Create new access token
     access_token = create_access_token(subject=user.id)
-    
+
     return RefreshTokenResponse(access_token=access_token)
 
 
@@ -352,7 +365,7 @@ async def refresh_token(
 async def forgot_password(
     request: Request,
     forgot_request: ForgotPasswordRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Request a password reset email. Only works for verified email accounts."""
     ip_address = request.client.host if request.client else None
@@ -373,7 +386,7 @@ async def forgot_password(
             user_id=user.id,
             email=user.email,
             ip_address=ip_address,
-            severity="INFO"
+            severity="INFO",
         )
 
         await send_password_reset_email(user.email, reset_token, user.first_name)
@@ -386,42 +399,48 @@ async def forgot_password(
                 email=user.email,
                 ip_address=ip_address,
                 severity="INFO",
-                details={"reason": "email_not_verified"}
+                details={"reason": "email_not_verified"},
             )
         else:
             log_security_event(
                 "PASSWORD_RESET_NONEXISTENT_EMAIL",
                 email=forgot_request.email,
                 ip_address=ip_address,
-                severity="INFO"
+                severity="INFO",
             )
 
-    return MessageResponse(message="If a verified account exists with that email, a reset link has been sent.")
+    return MessageResponse(
+        message="If a verified account exists with that email, a reset link has been sent."
+    )
 
 
 @router.post("/reset-password", response_model=MessageResponse)
 async def reset_password(
-    reset_request: ResetPasswordRequest,
-    db: AsyncSession = Depends(get_db)
+    reset_request: ResetPasswordRequest, db: AsyncSession = Depends(get_db)
 ):
     """Reset password using token from email."""
-    result = await db.execute(select(User).where(User.reset_token == reset_request.token))
+    result = await db.execute(
+        select(User).where(User.reset_token == reset_request.token)
+    )
     user = result.scalar_one_or_none()
 
     if not user:
         log_security_event(
             "PASSWORD_RESET_INVALID_TOKEN",
             severity="WARNING",
-            details={"reason": "token_not_found"}
+            details={"reason": "token_not_found"},
         )
         raise HTTPException(status_code=400, detail="Invalid reset token")
 
-    if user.reset_token_expires and datetime.now(timezone.utc) > user.reset_token_expires:
+    if (
+        user.reset_token_expires
+        and datetime.now(timezone.utc) > user.reset_token_expires
+    ):
         log_security_event(
             "PASSWORD_RESET_EXPIRED_TOKEN",
             user_id=user.id,
             email=user.email,
-            severity="WARNING"
+            severity="WARNING",
         )
         raise HTTPException(status_code=400, detail="Reset token has expired")
 
@@ -434,7 +453,7 @@ async def reset_password(
             user_id=user.id,
             email=user.email,
             severity="WARNING",
-            details={"reason": str(e)}
+            details={"reason": str(e)},
         )
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -447,10 +466,7 @@ async def reset_password(
     await db.commit()
 
     log_security_event(
-        "PASSWORD_RESET_SUCCESS",
-        user_id=user.id,
-        email=user.email,
-        severity="INFO"
+        "PASSWORD_RESET_SUCCESS", user_id=user.id, email=user.email, severity="INFO"
     )
 
     return MessageResponse(message="Password has been reset successfully")
@@ -458,20 +474,21 @@ async def reset_password(
 
 @router.post("/verify-email", response_model=MessageResponse)
 async def verify_email(
-    verify_request: VerifyEmailRequest,
-    db: AsyncSession = Depends(get_db)
+    verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
 ):
     """Verify email address using token."""
-    result = await db.execute(select(User).where(User.verification_token == verify_request.token))
+    result = await db.execute(
+        select(User).where(User.verification_token == verify_request.token)
+    )
     user = result.scalar_one_or_none()
-    
+
     if not user:
         raise HTTPException(status_code=400, detail="Invalid verification token")
-    
+
     user.email_verified = True
     user.verification_token = None
     await db.commit()
-    
+
     return MessageResponse(message="Email verified successfully")
 
 
@@ -480,52 +497,62 @@ async def verify_email(
 async def resend_verification(
     request: Request,
     resend_request: ResendVerificationRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Resend email verification link."""
     result = await db.execute(select(User).where(User.email == resend_request.email))
     user = result.scalar_one_or_none()
-    
+
     if user and not user.email_verified:
         verification_token = create_verification_token()
         user.verification_token = verification_token
         await db.commit()
         await send_verification_email(user.email, verification_token, user.first_name)
-    
-    return MessageResponse(message="If an unverified account exists, a verification email has been sent.")
+
+    return MessageResponse(
+        message="If an unverified account exists, a verification email has been sent."
+    )
 
 
 @router.get("/sessions", response_model=SessionList)
 async def list_sessions(
     request: Request,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """List all active sessions for current user."""
     result = await db.execute(
-        select(RefreshToken).where(
+        select(RefreshToken)
+        .where(
             RefreshToken.user_id == current_user.id,
             RefreshToken.revoked_at.is_(None),
-            RefreshToken.expires_at > datetime.now(timezone.utc)
-        ).order_by(RefreshToken.created_at.desc())
+            RefreshToken.expires_at > datetime.now(timezone.utc),
+        )
+        .order_by(RefreshToken.created_at.desc())
     )
     tokens = result.scalars().all()
-    
+
     # Try to identify current session
     current_ip = request.client.host if request.client else None
     current_ua = request.headers.get("User-Agent", "")
-    
+
     sessions = []
     for t in tokens:
-        is_current = (t.ip_address == current_ip and t.device_info and current_ua.startswith(t.device_info[:50]))
-        sessions.append(SessionInfo(
-            id=t.id,
-            device_info=t.device_info,
-            ip_address=t.ip_address,
-            created_at=t.created_at,
-            is_current=is_current
-        ))
-    
+        is_current = (
+            t.ip_address == current_ip
+            and t.device_info
+            and current_ua.startswith(t.device_info[:50])
+        )
+        sessions.append(
+            SessionInfo(
+                id=t.id,
+                device_info=t.device_info,
+                ip_address=t.ip_address,
+                created_at=t.created_at,
+                is_current=is_current,
+            )
+        )
+
     return SessionList(sessions=sessions)
 
 
@@ -533,23 +560,22 @@ async def list_sessions(
 async def revoke_session(
     session_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Revoke a specific session."""
     result = await db.execute(
         select(RefreshToken).where(
-            RefreshToken.id == session_id,
-            RefreshToken.user_id == current_user.id
+            RefreshToken.id == session_id, RefreshToken.user_id == current_user.id
         )
     )
     token = result.scalar_one_or_none()
-    
+
     if not token:
         raise HTTPException(status_code=404, detail="Session not found")
-    
+
     token.revoked_at = datetime.now(timezone.utc)
     await db.commit()
-    
+
     return MessageResponse(message="Session revoked successfully")
 
 
@@ -557,21 +583,21 @@ async def revoke_session(
 async def change_password(
     change_request: ChangePasswordRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Change password for authenticated user."""
     if not verify_password(change_request.current_password, current_user.password_hash):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
-    
+
     # Validate new password
     try:
         validate_password(change_request.new_password)
     except PasswordValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    
+
     current_user.password_hash = hash_password(change_request.new_password)
     await db.commit()
-    
+
     return MessageResponse(message="Password changed successfully")
 
 
@@ -585,14 +611,14 @@ async def get_me(current_user: User = Depends(get_current_user)):
 async def update_me(
     user_update: UserUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update current user profile."""
     update_data = user_update.model_dump(exclude_unset=True)
-    
+
     for field, value in update_data.items():
         setattr(current_user, field, value)
-    
+
     await db.commit()
     await db.refresh(current_user)
     return current_user
@@ -601,22 +627,23 @@ async def update_me(
 # Optional authentication - returns None if not authenticated
 oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)
 
+
 async def get_current_user_optional(
     token: Optional[str] = Depends(oauth2_scheme_optional),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> Optional[User]:
     """Get current user if authenticated, otherwise return None."""
     if token is None:
         return None
-    
+
     user_id = decode_token(token)
     if user_id is None:
         return None
-    
+
     result = await db.execute(select(User).where(User.id == int(user_id)))
     user = result.scalar_one_or_none()
-    
+
     if user is None or not user.is_active:
         return None
-    
+
     return user
