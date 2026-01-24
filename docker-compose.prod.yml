@@ -132,7 +132,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    container_name: lsc-frontend-prod
+    container_name: frontend
     environment:
       - NODE_ENV=production
     depends_on:
