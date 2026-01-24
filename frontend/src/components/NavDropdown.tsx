@@ -7,13 +7,13 @@ import { clsx } from '@/utils/helpers'
 interface NavItem {
   to: string
   label: string
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  icon: any
   exact?: boolean
 }
 
 interface NavDropdownProps {
   label: string
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  icon: any
   items: NavItem[]
   isActive: (path: string, exact?: boolean) => boolean
 }
