@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -437,6 +437,35 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [showListDropdown])
 
+  // Text-to-speech handler - defined with useCallback before the useEffect that uses it
+  const handleSpeak = useCallback((): void => {
+    if (!item) return
+
+    if (isSpeaking) {
+      stopSpeaking()
+      setIsSpeaking(false)
+      return
+    }
+
+    const statusConfig = getStatusConfig(item.status)
+    const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
+    const complexity = getComplexityRating(item.page_count, item.item_type)
+
+    const textToSpeak = [
+      item.title,
+      item.author ? `by ${item.author}` : '',
+      formatItemType(item.item_type),
+      statusConfig.label,
+      statusConfig.description,
+      readingTime || '',
+      complexity ? complexity.description : '',
+      item.description || '',
+    ].filter(Boolean).join('. ')
+
+    setIsSpeaking(true)
+    speakText(textToSpeak, () => setIsSpeaking(false))
+  }, [item, isSpeaking])
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -511,34 +540,6 @@ export default function CatalogItemPage(): React.ReactElement {
   const handleCreateNewList = (): void => {
     toast('Create new lists in your Account page', { icon: '📝' })
     setShowListDropdown(false)
-  }
-
-  const handleSpeak = (): void => {
-    if (!item) return
-
-    if (isSpeaking) {
-      stopSpeaking()
-      setIsSpeaking(false)
-      return
-    }
-
-    const statusConfig = getStatusConfig(item.status)
-    const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
-    const complexity = getComplexityRating(item.page_count, item.item_type)
-
-    const textToSpeak = [
-      item.title,
-      item.author ? `by ${item.author}` : '',
-      formatItemType(item.item_type),
-      statusConfig.label,
-      statusConfig.description,
-      readingTime || '',
-      complexity ? complexity.description : '',
-      item.description || '',
-    ].filter(Boolean).join('. ')
-
-    setIsSpeaking(true)
-    speakText(textToSpeak, () => setIsSpeaking(false))
   }
 
   if (isLoading) {
