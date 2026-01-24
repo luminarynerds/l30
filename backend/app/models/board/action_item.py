@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Date, Text, ForeignKey
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
+                        String, Text)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -24,7 +27,12 @@ class MeetingActionItem(Base):
     __tablename__ = "meeting_action_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, index=True)
+    meeting_id = Column(
+        Integer,
+        ForeignKey("board_meetings.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
     agenda_item_id = Column(Integer, ForeignKey("agenda_items.id", ondelete="SET NULL"))
 
     title = Column(String(500), nullable=False)
@@ -54,9 +62,13 @@ class MeetingActionItem(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", foreign_keys=[meeting_id], back_populates="action_items")
+    meeting = relationship(
+        "BoardMeeting", foreign_keys=[meeting_id], back_populates="action_items"
+    )
     agenda_item = relationship("AgendaItem")
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
     assigned_by = relationship("User", foreign_keys=[assigned_by_id])
-    board_update_meeting = relationship("BoardMeeting", foreign_keys=[board_update_meeting_id])
+    board_update_meeting = relationship(
+        "BoardMeeting", foreign_keys=[board_update_meeting_id]
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])

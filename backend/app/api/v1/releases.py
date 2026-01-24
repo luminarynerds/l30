@@ -7,53 +7,40 @@ from datetime import date, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_, exists
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from .auth import get_current_user
-from ...models.user import User, UserRole
+from ...models.acquisition import (PurchaseOrder, PurchaseOrderItem,
+                                   PurchaseOrderStatus)
 from ...models.catalog import CatalogItem
-from ...models.acquisition import PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus
 from ...models.inventory import ItemCopy
-from ...models.release_tracker import (
-    TrackerAuthor,
-    TrackerBook,
-    UserFollow,
-    AgeRating,
-    ReleaseStatus,
-    ProfileType,
-)
-from ...schemas.release_tracker import (
-    AuthorCreate,
-    AuthorUpdate,
-    AuthorResponse,
-    AuthorSearchResult,
-    BookCreate,
-    BookResponse,
-    BookWithLibraryStatus,
-    FollowCreate,
-    FollowUpdate,
-    FollowResponse,
-    ReleaseFeedItem,
-    ReleaseFeedResponse,
-    LibrarianReleaseItem,
-    LibrarianReleasesResponse,
-    CreatePOFromReleasesRequest,
-    CreatePOFromReleasesResponse,
-    RefreshAuthorRequest,
-    RefreshAllRequest,
-    IngestionStats,
-)
+from ...models.release_tracker import (AgeRating, ProfileType, ReleaseStatus,
+                                       TrackerAuthor, TrackerBook, UserFollow)
+from ...models.user import User, UserRole
+from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
+                                        AuthorSearchResult, AuthorUpdate,
+                                        BookCreate, BookResponse,
+                                        BookWithLibraryStatus,
+                                        CreatePOFromReleasesRequest,
+                                        CreatePOFromReleasesResponse,
+                                        FollowCreate, FollowResponse,
+                                        FollowUpdate, IngestionStats,
+                                        LibrarianReleaseItem,
+                                        LibrarianReleasesResponse,
+                                        RefreshAllRequest,
+                                        RefreshAuthorRequest, ReleaseFeedItem,
+                                        ReleaseFeedResponse)
 from ...services.google_books_fetcher import GoogleBooksFetcher
 from ...services.release_ingestion import ReleaseIngestionService
-
+from .auth import get_current_user
 
 router = APIRouter(prefix="/releases", tags=["releases"])
 
 
 # ============ Authorization Helpers ============
+
 
 def require_staff(user: User):
     """Require user to be staff or higher"""
@@ -69,6 +56,7 @@ def require_admin(user: User):
 
 # ============ Author Search & Discovery ============
 
+
 @router.get("/authors/search", response_model=dict)
 async def search_authors(
     q: str = Query(..., min_length=2),
@@ -80,23 +68,25 @@ async def search_authors(
     Searches both local database and external APIs.
     """
     results = []
-    
+
     # Search local authors first
-    local_query = select(TrackerAuthor).where(
-        TrackerAuthor.name.ilike(f"%{q}%")
-    ).limit(10)
+    local_query = (
+        select(TrackerAuthor).where(TrackerAuthor.name.ilike(f"%{q}%")).limit(10)
+    )
     local_result = await db.execute(local_query)
     local_authors = local_result.scalars().all()
-    
+
     for author in local_authors:
-        results.append({
-            "id": str(author.id),
-            "name": author.name,
-            "source": "local",
-            "follower_count": author.follower_count,
-            "image_url": author.image_url,
-        })
-    
+        results.append(
+            {
+                "id": str(author.id),
+                "name": author.name,
+                "source": "local",
+                "follower_count": author.follower_count,
+                "image_url": author.image_url,
+            }
+        )
+
     # Search Google Books for more
     if len(results) < 10:
         try:
@@ -104,18 +94,22 @@ async def search_authors(
             external = await fetcher.search_authors(q, max_results=10 - len(results))
             for ext_author in external:
                 # Check if already in results
-                if not any(r["name"].lower() == ext_author.name.lower() for r in results):
-                    results.append({
-                        "id": None,
-                        "name": ext_author.name,
-                        "source": "google_books",
-                        "source_id": ext_author.source_id,
-                        "follower_count": 0,
-                        "image_url": ext_author.image_url,
-                    })
+                if not any(
+                    r["name"].lower() == ext_author.name.lower() for r in results
+                ):
+                    results.append(
+                        {
+                            "id": None,
+                            "name": ext_author.name,
+                            "source": "google_books",
+                            "source_id": ext_author.source_id,
+                            "follower_count": 0,
+                            "image_url": ext_author.image_url,
+                        }
+                    )
         except Exception:
             pass  # Fail silently on external search
-    
+
     return {"results": results}
 
 
@@ -132,17 +126,21 @@ async def list_followed_authors(
     )
     result = await db.execute(query)
     follows = result.scalars().all()
-    
+
     items = []
     for follow in follows:
         if follow.author:
-            items.append({
-                "follow_id": follow.id,
-                "author": AuthorResponse.model_validate(follow.author),
-                "profile_type": follow.profile_type.value if follow.profile_type else "parent",
-                "notify_on_release": follow.notify_on_release,
-            })
-    
+            items.append(
+                {
+                    "follow_id": follow.id,
+                    "author": AuthorResponse.model_validate(follow.author),
+                    "profile_type": (
+                        follow.profile_type.value if follow.profile_type else "parent"
+                    ),
+                    "notify_on_release": follow.notify_on_release,
+                }
+            )
+
     return {"items": items, "total": len(items)}
 
 
@@ -159,10 +157,10 @@ async def follow_author(
         select(TrackerAuthor).where(TrackerAuthor.id == author_id)
     )
     author = result.scalar_one_or_none()
-    
+
     if not author:
         raise HTTPException(status_code=404, detail="Author not found")
-    
+
     # Check for existing follow
     existing = await db.execute(
         select(UserFollow).where(
@@ -172,7 +170,7 @@ async def follow_author(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Already following this author")
-    
+
     # Create follow
     follow_data = follow_in.model_dump() if follow_in else {}
     follow_data["author_id"] = author_id
@@ -180,7 +178,7 @@ async def follow_author(
     db.add(follow)
     await db.commit()
     await db.refresh(follow)
-    
+
     return follow
 
 
@@ -198,13 +196,13 @@ async def unfollow_author(
         )
     )
     follow = result.scalar_one_or_none()
-    
+
     if not follow:
         raise HTTPException(status_code=404, detail="Not following this author")
-    
+
     await db.delete(follow)
     await db.commit()
-    
+
     return {"status": "unfollowed"}
 
 
@@ -227,7 +225,7 @@ async def create_and_follow_author(
         )
     )
     author = existing.scalar_one_or_none()
-    
+
     if not author:
         # Create new author
         author = TrackerAuthor(
@@ -237,7 +235,7 @@ async def create_and_follow_author(
         db.add(author)
         await db.commit()
         await db.refresh(author)
-    
+
     # Follow the author
     check_follow = await db.execute(
         select(UserFollow).where(
@@ -253,7 +251,7 @@ async def create_and_follow_author(
         )
         db.add(follow)
         await db.commit()
-    
+
     return {
         "author": AuthorResponse.model_validate(author),
         "status": "following",
@@ -261,6 +259,7 @@ async def create_and_follow_author(
 
 
 # ============ Patron Release Feed ============
+
 
 @router.get("/my-releases", response_model=ReleaseFeedResponse)
 async def get_my_releases(
@@ -274,25 +273,25 @@ async def get_my_releases(
 ):
     """
     Get upcoming releases from followed authors.
-    
+
     If profile="child", filters out ADULT age_rating.
     """
     # Get followed author IDs
     follows_query = select(UserFollow.author_id).where(
         UserFollow.user_id == current_user.id
     )
-    
+
     # Build books query
     query = (
         select(TrackerBook)
         .where(TrackerBook.author_id.in_(follows_query))
         .options(selectinload(TrackerBook.author))
     )
-    
+
     # Filter by profile (child = no adult content)
     if profile == "child":
         query = query.where(TrackerBook.age_rating != AgeRating.ADULT)
-    
+
     # Filter by status
     if status:
         query = query.where(TrackerBook.status == ReleaseStatus(status))
@@ -306,10 +305,10 @@ async def get_my_releases(
                 and_(
                     TrackerBook.status == ReleaseStatus.RELEASED,
                     TrackerBook.release_date >= thirty_days_ago,
-                )
+                ),
             )
         )
-    
+
     # Filter by date range
     today = date.today()
     future_cutoff = today + timedelta(days=days_ahead)
@@ -319,39 +318,46 @@ async def get_my_releases(
             TrackerBook.release_date <= future_cutoff,
         )
     )
-    
+
     # Count total
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
-    
+
     # Paginate and sort
     offset = (page - 1) * per_page
-    query = query.order_by(
-        TrackerBook.release_date.asc().nullslast()
-    ).offset(offset).limit(per_page)
-    
+    query = (
+        query.order_by(TrackerBook.release_date.asc().nullslast())
+        .offset(offset)
+        .limit(per_page)
+    )
+
     result = await db.execute(query)
     books = result.scalars().all()
-    
+
     items = []
     for book in books:
         days_until = None
         if book.release_date:
             delta = (book.release_date - today).days
             days_until = delta if delta > 0 else 0
-        
-        items.append(ReleaseFeedItem(
-            book=BookResponse.model_validate(book),
-            author=AuthorResponse.model_validate(book.author) if book.author else None,
-            days_until_release=days_until,
-            is_followed=True,
-        ))
-    
+
+        items.append(
+            ReleaseFeedItem(
+                book=BookResponse.model_validate(book),
+                author=(
+                    AuthorResponse.model_validate(book.author) if book.author else None
+                ),
+                days_until_release=days_until,
+                is_followed=True,
+            )
+        )
+
     return ReleaseFeedResponse(items=items, total=total)
 
 
 # ============ Librarian Endpoints ============
+
 
 @router.get("/librarian/releases", response_model=LibrarianReleasesResponse)
 async def get_librarian_releases(
@@ -369,57 +375,60 @@ async def get_librarian_releases(
     Includes library status and demand scores.
     """
     require_staff(current_user)
-    
+
     # Base query for upcoming releases
-    query = (
-        select(TrackerBook)
-        .options(selectinload(TrackerBook.author))
-    )
-    
+    query = select(TrackerBook).options(selectinload(TrackerBook.author))
+
     if status:
         query = query.where(TrackerBook.status == ReleaseStatus(status))
     else:
         query = query.where(TrackerBook.status == ReleaseStatus.UPCOMING)
-    
+
     if age_rating:
         query = query.where(TrackerBook.age_rating == AgeRating(age_rating))
-    
+
     # Count total before pagination
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
-    
+
     # Paginate
     offset = (page - 1) * per_page
-    query = query.order_by(TrackerBook.release_date.asc().nullslast()).offset(offset).limit(per_page)
-    
+    query = (
+        query.order_by(TrackerBook.release_date.asc().nullslast())
+        .offset(offset)
+        .limit(per_page)
+    )
+
     result = await db.execute(query)
     books = result.scalars().all()
-    
+
     items = []
     for book in books:
         # Calculate library status
         lib_status = await _get_library_status(db, book.isbn_13)
-        
+
         # Calculate demand score (follower count for this author)
         demand = await _get_demand_score(db, book.author_id)
-        
+
         # Filter by library status if requested
         if library_status and lib_status != library_status:
             continue
-        
+
         # Filter by minimum demand
         if demand < min_demand:
             continue
-        
-        items.append(LibrarianReleaseItem(
-            book=BookResponse.model_validate(book),
-            author_name=book.author.name if book.author else "Unknown",
-            library_status=lib_status,
-            demand_score=demand,
-            catalog_item_id=await _get_catalog_id(db, book.isbn_13),
-        ))
-    
+
+        items.append(
+            LibrarianReleaseItem(
+                book=BookResponse.model_validate(book),
+                author_name=book.author.name if book.author else "Unknown",
+                library_status=lib_status,
+                demand_score=demand,
+                catalog_item_id=await _get_catalog_id(db, book.isbn_13),
+            )
+        )
+
     return LibrarianReleasesResponse(
         items=items,
         total=total,
@@ -436,14 +445,14 @@ async def create_po_from_releases(
 ):
     """
     Create a purchase order from tracked releases.
-    
+
     Promotion Logic:
     1. For each book, check if ISBN exists in CatalogItem
     2. If not, create CatalogItem from TrackerBook data
     3. Create/use PurchaseOrder and add items
     """
     require_staff(current_user)
-    
+
     # Find or create draft PO
     po = None
     if request.use_existing_draft:
@@ -456,7 +465,7 @@ async def create_po_from_releases(
             )
         )
         po = result.scalar_one_or_none()
-    
+
     if not po:
         # Generate PO number
         today = date.today()
@@ -467,7 +476,7 @@ async def create_po_from_releases(
         )
         count = (count_result.scalar() or 0) + 1
         po_number = f"PO-{today.strftime('%Y%m')}-{count:04d}"
-        
+
         po = PurchaseOrder(
             po_number=po_number,
             vendor_id=request.vendor_id,
@@ -477,10 +486,10 @@ async def create_po_from_releases(
         )
         db.add(po)
         await db.flush()
-    
+
     items_added = 0
     catalog_items_created = 0
-    
+
     for book_id in request.tracker_book_ids:
         # Get the tracker book
         result = await db.execute(
@@ -489,10 +498,10 @@ async def create_po_from_releases(
             .options(selectinload(TrackerBook.author))
         )
         book = result.scalar_one_or_none()
-        
+
         if not book:
             continue
-        
+
         # Promotion: Create catalog item if needed
         catalog_item = None
         if book.isbn_13:
@@ -500,7 +509,7 @@ async def create_po_from_releases(
                 select(CatalogItem).where(CatalogItem.isbn == book.isbn_13)
             )
             catalog_item = result.scalar_one_or_none()
-        
+
         if not catalog_item:
             catalog_item = CatalogItem(
                 title=book.title,
@@ -514,7 +523,7 @@ async def create_po_from_releases(
             db.add(catalog_item)
             await db.flush()
             catalog_items_created += 1
-        
+
         # Add PO item
         po_item = PurchaseOrderItem(
             purchase_order_id=po.id,
@@ -527,17 +536,18 @@ async def create_po_from_releases(
         )
         db.add(po_item)
         items_added += 1
-    
+
     # Update PO total
     await db.flush()
     result = await db.execute(
-        select(func.sum(PurchaseOrderItem.quantity * PurchaseOrderItem.unit_price))
-        .where(PurchaseOrderItem.purchase_order_id == po.id)
+        select(
+            func.sum(PurchaseOrderItem.quantity * PurchaseOrderItem.unit_price)
+        ).where(PurchaseOrderItem.purchase_order_id == po.id)
     )
     po.total_amount = result.scalar() or 0
-    
+
     await db.commit()
-    
+
     return CreatePOFromReleasesResponse(
         purchase_order_id=po.id,
         po_number=po.po_number,
@@ -555,11 +565,11 @@ async def refresh_author(
 ):
     """Manually refresh an author's books from external sources"""
     require_staff(current_user)
-    
+
     service = ReleaseIngestionService(db)
     stats = await service.process_author(author_id)
     await db.commit()
-    
+
     return stats
 
 
@@ -571,15 +581,16 @@ async def refresh_all_authors(
 ):
     """Refresh all tracked authors (admin only)"""
     require_admin(current_user)
-    
+
     force = request.force if request else False
     service = ReleaseIngestionService(db)
     stats = await service.process_all_authors(force=force)
-    
+
     return stats
 
 
 # ============ Staff Author Management ============
+
 
 @router.post("/staff/authors", response_model=AuthorResponse)
 async def create_author(
@@ -589,12 +600,12 @@ async def create_author(
 ):
     """Create a new author to track"""
     require_staff(current_user)
-    
+
     author = TrackerAuthor(**author_in.model_dump())
     db.add(author)
     await db.commit()
     await db.refresh(author)
-    
+
     return author
 
 
@@ -609,27 +620,27 @@ async def list_all_authors(
 ):
     """List all tracked authors (staff view)"""
     require_staff(current_user)
-    
+
     query = select(TrackerAuthor)
-    
+
     if active_only:
         query = query.where(TrackerAuthor.is_active == True)
-    
+
     if q:
         query = query.where(TrackerAuthor.name.ilike(f"%{q}%"))
-    
+
     # Count
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
-    
+
     # Paginate
     offset = (page - 1) * per_page
     query = query.order_by(TrackerAuthor.name).offset(offset).limit(per_page)
-    
+
     result = await db.execute(query)
     authors = result.scalars().all()
-    
+
     return {
         "items": [AuthorResponse.model_validate(a) for a in authors],
         "total": total,
@@ -640,45 +651,52 @@ async def list_all_authors(
 
 # ============ Helper Functions ============
 
+
 async def _get_library_status(db: AsyncSession, isbn: str | None) -> str:
     """
     Determine library status for a book by ISBN.
-    
+
     Returns: "new", "owned", or "on_order"
     """
     if not isbn:
         return "new"
-    
+
     # Check if in inventory
     result = await db.execute(
-        select(exists().where(
-            and_(
-                CatalogItem.isbn == isbn,
-                ItemCopy.catalog_item_id == CatalogItem.id,
+        select(
+            exists().where(
+                and_(
+                    CatalogItem.isbn == isbn,
+                    ItemCopy.catalog_item_id == CatalogItem.id,
+                )
             )
-        ))
+        )
     )
     if result.scalar():
         return "owned"
-    
+
     # Check if on order
     result = await db.execute(
-        select(exists().where(
-            and_(
-                PurchaseOrderItem.isbn == isbn,
-                PurchaseOrder.id == PurchaseOrderItem.purchase_order_id,
-                PurchaseOrder.status.in_([
-                    PurchaseOrderStatus.DRAFT,
-                    PurchaseOrderStatus.PENDING_APPROVAL,
-                    PurchaseOrderStatus.APPROVED,
-                    PurchaseOrderStatus.SUBMITTED,
-                ])
+        select(
+            exists().where(
+                and_(
+                    PurchaseOrderItem.isbn == isbn,
+                    PurchaseOrder.id == PurchaseOrderItem.purchase_order_id,
+                    PurchaseOrder.status.in_(
+                        [
+                            PurchaseOrderStatus.DRAFT,
+                            PurchaseOrderStatus.PENDING_APPROVAL,
+                            PurchaseOrderStatus.APPROVED,
+                            PurchaseOrderStatus.SUBMITTED,
+                        ]
+                    ),
+                )
             )
-        ))
+        )
     )
     if result.scalar():
         return "on_order"
-    
+
     return "new"
 
 
@@ -694,10 +712,8 @@ async def _get_catalog_id(db: AsyncSession, isbn: str | None) -> int | None:
     """Get catalog item ID by ISBN if it exists"""
     if not isbn:
         return None
-    
-    result = await db.execute(
-        select(CatalogItem.id).where(CatalogItem.isbn == isbn)
-    )
+
+    result = await db.execute(select(CatalogItem.id).where(CatalogItem.isbn == isbn))
     return result.scalar_one_or_none()
 
 

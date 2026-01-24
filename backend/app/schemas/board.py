@@ -3,11 +3,12 @@ Pydantic schemas for board governance module.
 """
 
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
-
 # ============ Board Member Schemas ============
+
 
 class BoardMemberBase(BaseModel):
     full_name: str = Field(..., max_length=200)
@@ -53,6 +54,7 @@ class BoardMemberResponse(BoardMemberBase):
 
 # ============ Board Meeting Schemas ============
 
+
 class BoardMeetingBase(BaseModel):
     meeting_type: str = Field("regular", max_length=30)
     title: str = Field(..., max_length=500)
@@ -97,6 +99,7 @@ class BoardMeetingResponse(BoardMeetingBase):
 
 # ============ Agenda Item Schemas ============
 
+
 class AgendaItemBase(BaseModel):
     item_number: str = Field(..., max_length=20)
     title: str = Field(..., max_length=500)
@@ -139,6 +142,7 @@ class AgendaItemResponse(AgendaItemBase):
 
 # ============ Board Minutes Schemas ============
 
+
 class BoardMinutesBase(BaseModel):
     status: str = Field("not_started", max_length=50)
     sections: Optional[List] = []
@@ -178,6 +182,7 @@ class BoardMinutesResponse(BoardMinutesBase):
 
 # ============ Board Document Schemas ============
 
+
 class BoardDocumentBase(BaseModel):
     document_type: str = Field(..., max_length=50)
     title: str = Field(..., max_length=500)
@@ -216,6 +221,7 @@ class BoardDocumentResponse(BoardDocumentBase):
 
 
 # ============ Board Vote Schemas ============
+
 
 class BoardVoteBase(BaseModel):
     title: str = Field(..., max_length=500)
@@ -259,6 +265,7 @@ class BoardVoteResponse(BoardVoteBase):
 
 # ============ Vote Cast Schemas ============
 
+
 class VoteCastCreate(BaseModel):
     choice: str = Field(..., pattern="^(yes|no|abstain)$")
     comment: Optional[str] = Field(None, max_length=1000)
@@ -278,6 +285,7 @@ class VoteCastResponse(BaseModel):
 
 # ============ Meeting Brief Schemas ============
 
+
 class BriefResponse(BaseModel):
     id: int
     meeting_id: int
@@ -290,6 +298,6 @@ class BriefResponse(BaseModel):
     generation_time_ms: Optional[int] = None
     error_message: Optional[str] = None
     created_at: datetime
-    
+
     class Config:
         from_attributes = True

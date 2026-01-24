@@ -7,24 +7,22 @@ from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from .auth import get_current_user
+from ...models.reading import (ReadingAchievement, ReadingLogEntry,
+                               ReadingProgram, ReadingProgramType,
+                               ReadingRegistration)
 from ...models.user import User, UserRole
-from ...models.reading import (
-    ReadingProgram, ReadingRegistration, ReadingLogEntry, ReadingAchievement,
-    ReadingProgramType
-)
-from ...schemas.reading import (
-    ReadingProgramCreate, ReadingProgramResponse,
-    ReadingRegistrationCreate, ReadingRegistrationResponse,
-    ReadingLogEntryCreate, ReadingLogEntryResponse,
-    ReadingAchievementResponse, ProgramProgressResponse
-)
-
+from ...schemas.reading import (ProgramProgressResponse,
+                                ReadingAchievementResponse,
+                                ReadingLogEntryCreate, ReadingLogEntryResponse,
+                                ReadingProgramCreate, ReadingProgramResponse,
+                                ReadingRegistrationCreate,
+                                ReadingRegistrationResponse)
+from .auth import get_current_user
 
 router = APIRouter(prefix="/reading-programs", tags=["reading-programs"])
 
@@ -39,6 +37,7 @@ def require_staff(user: User):
 # Reading Programs CRUD
 # ============================================================================
 
+
 @router.post("/programs", response_model=ReadingProgramResponse, status_code=201)
 async def create_reading_program(
     program: ReadingProgramCreate,
@@ -52,10 +51,7 @@ async def create_reading_program(
     if program.end_date <= program.start_date:
         raise HTTPException(status_code=400, detail="End date must be after start date")
 
-    db_program = ReadingProgram(
-        **program.model_dump(),
-        created_by_id=current_user.id
-    )
+    db_program = ReadingProgram(**program.model_dump(), created_by_id=current_user.id)
 
     db.add(db_program)
     await db.commit()
@@ -80,7 +76,9 @@ async def create_reading_program(
 @router.get("/programs", response_model=List[ReadingProgramResponse])
 async def list_reading_programs(
     active_only: bool = Query(False, description="Show only active programs"),
-    program_type: Optional[ReadingProgramType] = Query(None, description="Filter by program type"),
+    program_type: Optional[ReadingProgramType] = Query(
+        None, description="Filter by program type"
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -114,8 +112,9 @@ async def list_reading_programs(
         stats_result = await db.execute(
             select(
                 func.sum(ReadingLogEntry.minutes_read),
-                func.sum(ReadingLogEntry.books_read)
-            ).select_from(ReadingLogEntry)
+                func.sum(ReadingLogEntry.books_read),
+            )
+            .select_from(ReadingLogEntry)
             .join(ReadingRegistration)
             .where(ReadingRegistration.program_id == program.id)
         )
@@ -158,9 +157,9 @@ async def get_reading_program(
 
     stats_result = await db.execute(
         select(
-            func.sum(ReadingLogEntry.minutes_read),
-            func.sum(ReadingLogEntry.books_read)
-        ).select_from(ReadingLogEntry)
+            func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read)
+        )
+        .select_from(ReadingLogEntry)
         .join(ReadingRegistration)
         .where(ReadingRegistration.program_id == program.id)
     )
@@ -215,9 +214,9 @@ async def update_reading_program(
 
     stats_result = await db.execute(
         select(
-            func.sum(ReadingLogEntry.minutes_read),
-            func.sum(ReadingLogEntry.books_read)
-        ).select_from(ReadingLogEntry)
+            func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read)
+        )
+        .select_from(ReadingLogEntry)
         .join(ReadingRegistration)
         .where(ReadingRegistration.program_id == program.id)
     )
@@ -261,7 +260,7 @@ async def delete_reading_program(
     if reg_count > 0:
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot delete program with {reg_count} active registration(s). Mark as inactive instead."
+            detail=f"Cannot delete program with {reg_count} active registration(s). Mark as inactive instead.",
         )
 
     await db.delete(program)
@@ -274,7 +273,10 @@ async def delete_reading_program(
 # Registrations
 # ============================================================================
 
-@router.post("/registrations", response_model=ReadingRegistrationResponse, status_code=201)
+
+@router.post(
+    "/registrations", response_model=ReadingRegistrationResponse, status_code=201
+)
 async def register_for_program(
     registration: ReadingRegistrationCreate,
     db: AsyncSession = Depends(get_db),
@@ -299,19 +301,21 @@ async def register_for_program(
         select(ReadingRegistration).where(
             and_(
                 ReadingRegistration.user_id == current_user.id,
-                ReadingRegistration.program_id == registration.program_id
+                ReadingRegistration.program_id == registration.program_id,
             )
         )
     )
     existing = existing_result.scalar_one_or_none()
 
     if existing:
-        raise HTTPException(status_code=400, detail="Already registered for this program")
+        raise HTTPException(
+            status_code=400, detail="Already registered for this program"
+        )
 
     db_registration = ReadingRegistration(
         user_id=current_user.id,
         program_id=registration.program_id,
-        goal_target=registration.goal_target
+        goal_target=registration.goal_target,
     )
 
     db.add(db_registration)
@@ -348,7 +352,7 @@ async def get_my_registrations(
             select(
                 func.sum(ReadingLogEntry.minutes_read),
                 func.sum(ReadingLogEntry.books_read),
-                func.sum(ReadingLogEntry.pages_read)
+                func.sum(ReadingLogEntry.pages_read),
             ).where(ReadingLogEntry.registration_id == reg.id)
         )
         stats = stats_result.first()
@@ -388,6 +392,7 @@ async def get_my_registrations(
 # Reading Log Entries
 # ============================================================================
 
+
 @router.post("/log-entries", response_model=ReadingLogEntryResponse, status_code=201)
 async def create_log_entry(
     entry: ReadingLogEntryCreate,
@@ -398,7 +403,9 @@ async def create_log_entry(
 
     # Check if registration exists and belongs to user
     reg_result = await db.execute(
-        select(ReadingRegistration).where(ReadingRegistration.id == entry.registration_id)
+        select(ReadingRegistration).where(
+            ReadingRegistration.id == entry.registration_id
+        )
     )
     registration = reg_result.scalar_one_or_none()
 
@@ -406,9 +413,15 @@ async def create_log_entry(
         raise HTTPException(status_code=404, detail="Registration not found")
 
     # Staff can log for anyone, patrons can only log for themselves
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = current_user.role in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+    ]
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Can only log for your own registrations")
+        raise HTTPException(
+            status_code=403, detail="Can only log for your own registrations"
+        )
 
     db_entry = ReadingLogEntry(**entry.model_dump())
 
@@ -430,7 +443,9 @@ async def get_my_log_entries(
 
     # Get user's registrations
     reg_result = await db.execute(
-        select(ReadingRegistration.id).where(ReadingRegistration.user_id == current_user.id)
+        select(ReadingRegistration.id).where(
+            ReadingRegistration.user_id == current_user.id
+        )
     )
     user_registration_ids = [r[0] for r in reg_result.all()]
 
@@ -472,7 +487,11 @@ async def get_program_progress(
         raise HTTPException(status_code=404, detail="Registration not found")
 
     # Check access
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = current_user.role in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+    ]
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Cannot view other users' progress")
 
@@ -495,7 +514,7 @@ async def get_program_progress(
         select(ReadingAchievement).where(
             and_(
                 ReadingAchievement.user_id == registration.user_id,
-                ReadingAchievement.program_id == registration.program_id
+                ReadingAchievement.program_id == registration.program_id,
             )
         )
     )
@@ -521,10 +540,12 @@ async def get_program_progress(
         registration=ReadingRegistrationResponse.model_validate(registration),
         program=ReadingProgramResponse.model_validate(program),
         log_entries=[ReadingLogEntryResponse.model_validate(e) for e in log_entries],
-        achievements=[ReadingAchievementResponse.model_validate(a) for a in achievements],
+        achievements=[
+            ReadingAchievementResponse.model_validate(a) for a in achievements
+        ],
         total_minutes=total_minutes,
         total_books=total_books,
         total_pages=total_pages,
         days_participated=days_participated,
-        completion_percentage=min(round(completion, 2), 100.0)
+        completion_percentage=min(round(completion, 2), 100.0),
     )

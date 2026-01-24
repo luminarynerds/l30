@@ -1,2 +1,1 @@
-from . import organization_features
-from . import learning_paths
+from . import learning_paths, organization_features

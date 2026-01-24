@@ -1,12 +1,13 @@
-from .member import BoardMember, BoardPosition
-from .meeting import BoardMeeting, MeetingType
+from .action_item import (ActionItemPriority, ActionItemStatus,
+                          MeetingActionItem)
 from .agenda import AgendaItem
-from .minutes import BoardMinutes, MinutesStatus
-from .document import BoardDocument, DocumentType, DocumentStatus
-from .vote import BoardVote, BoardVoteCast, VoteType, VoteStatus, VoteChoice
-from .action_item import MeetingActionItem, ActionItemStatus, ActionItemPriority
+from .attendance import AttendanceStatus, MeetingAttendance, RSVPStatus
 from .brief import BoardMeetingBrief, BriefStatus
-from .attendance import MeetingAttendance, AttendanceStatus, RSVPStatus
+from .document import BoardDocument, DocumentStatus, DocumentType
+from .meeting import BoardMeeting, MeetingType
+from .member import BoardMember, BoardPosition
+from .minutes import BoardMinutes, MinutesStatus
+from .vote import BoardVote, BoardVoteCast, VoteChoice, VoteStatus, VoteType
 
 __all__ = [
     "BoardMember",

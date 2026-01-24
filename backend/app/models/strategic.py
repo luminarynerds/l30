@@ -1,15 +1,19 @@
 """Strategic Planning models for board governance."""
+
 import enum
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Boolean
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from ..core.database import Base
 
 
 class PlanStatus(str, enum.Enum):
     """Strategic plan status."""
+
     DRAFT = "draft"
     ACTIVE = "active"
     COMPLETED = "completed"
@@ -18,6 +22,7 @@ class PlanStatus(str, enum.Enum):
 
 class GoalStatus(str, enum.Enum):
     """Goal progress status."""
+
     NOT_STARTED = "not_started"
     ON_TRACK = "on_track"
     AT_RISK = "at_risk"
@@ -27,6 +32,7 @@ class GoalStatus(str, enum.Enum):
 
 class StrategicPlan(Base):
     """Library strategic plan with mission, vision, and goals."""
+
     __tablename__ = "strategic_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -41,7 +47,7 @@ class StrategicPlan(Base):
 
     # Strategic framework
     mission = Column(Text)  # Library's mission statement
-    vision = Column(Text)   # Future vision
+    vision = Column(Text)  # Future vision
     values = Column(JSONB, default=list)  # Core values as list of strings
 
     # Status - using String to avoid enum complexity
@@ -65,8 +71,12 @@ class StrategicPlan(Base):
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
-    goals = relationship("StrategicGoal", back_populates="plan", cascade="all, delete-orphan")
-    milestones = relationship("StrategicMilestone", back_populates="plan", cascade="all, delete-orphan")
+    goals = relationship(
+        "StrategicGoal", back_populates="plan", cascade="all, delete-orphan"
+    )
+    milestones = relationship(
+        "StrategicMilestone", back_populates="plan", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicPlan {self.title}>"
@@ -74,15 +84,20 @@ class StrategicPlan(Base):
 
 class StrategicGoal(Base):
     """Individual goal within a strategic plan."""
+
     __tablename__ = "strategic_goals"
 
     id = Column(Integer, primary_key=True, index=True)
-    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+    plan_id = Column(
+        Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Goal details
     title = Column(String(300), nullable=False)
     description = Column(Text)
-    category = Column(String(100))  # e.g., "Community Engagement", "Collections", "Technology"
+    category = Column(
+        String(100)
+    )  # e.g., "Community Engagement", "Collections", "Technology"
 
     # Timeline
     target_date = Column(DateTime(timezone=True))
@@ -109,8 +124,12 @@ class StrategicGoal(Base):
 
     # === NEW: Public and staff fields ===
     public_description = Column(Text)  # Simplified description for public view
-    department = Column(String(100))  # Which staff department owns this (e.g., "Youth Services", "Technical Services")
-    staff_can_update = Column(Boolean, default=False)  # Allow staff to contribute progress updates
+    department = Column(
+        String(100)
+    )  # Which staff department owns this (e.g., "Youth Services", "Technical Services")
+    staff_can_update = Column(
+        Boolean, default=False
+    )  # Allow staff to contribute progress updates
     is_public = Column(Boolean, default=True)  # Show on public page
 
     # Audit
@@ -128,11 +147,16 @@ class StrategicGoal(Base):
 
 class StrategicMilestone(Base):
     """Milestones and achievements to celebrate."""
+
     __tablename__ = "strategic_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
-    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
-    goal_id = Column(Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True)
+    plan_id = Column(
+        Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False
+    )
+    goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True
+    )
 
     # Milestone details
     title = Column(String(300), nullable=False)
@@ -140,7 +164,9 @@ class StrategicMilestone(Base):
     achieved_date = Column(DateTime(timezone=True))
 
     # Public celebration content
-    celebration_text = Column(Text)  # Public-facing celebration message (e.g., "We did it!")
+    celebration_text = Column(
+        Text
+    )  # Public-facing celebration message (e.g., "We did it!")
     impact_story = Column(Text)  # Community impact narrative
     photo_url = Column(String(500))  # Optional celebration image
 
@@ -150,7 +176,9 @@ class StrategicMilestone(Base):
     display_order = Column(Integer, default=0)  # Order in timeline
 
     # Type of milestone
-    milestone_type = Column(String(50), default="achievement")  # achievement, anniversary, event, launch
+    milestone_type = Column(
+        String(50), default="achievement"
+    )  # achievement, anniversary, event, launch
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id"))

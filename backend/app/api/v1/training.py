@@ -3,25 +3,26 @@ Training Skills & Gap Analysis API
 Handles skills catalog, user skills, assessments, and gap analysis
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
-from sqlalchemy.orm import selectinload
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...models.learning import (Course, RoleRequiredSkill, Skill,
+                                SkillAssessmentQuestion, UserSkill)
 from ...models.user import User, UserRole
-from ...models.learning import (
-    Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion, Course
-)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/training", tags=["training"])
 
 
 # ============ SCHEMAS ============
+
 
 class SkillBase(BaseModel):
     name: str
@@ -105,6 +106,7 @@ class QuestionResponse(BaseModel):
 
 # ============ HELPERS ============
 
+
 def is_admin(user: User) -> bool:
     return user.role == UserRole.ADMIN
 
@@ -115,13 +117,14 @@ def is_staff_or_admin(user: User) -> bool:
 
 # ============ SKILLS CATALOG ============
 
+
 @router.get("/skills", response_model=List[SkillResponse])
 async def list_skills(
     category: Optional[str] = None,
     search: Optional[str] = None,
     active_only: bool = True,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """List all available skills."""
     query = select(Skill)
@@ -143,7 +146,7 @@ async def list_skills(
 async def get_skill(
     skill_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Get skill details."""
     result = await db.execute(select(Skill).where(Skill.id == skill_id))
@@ -159,7 +162,7 @@ async def get_skill(
 async def create_skill(
     skill: SkillCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Create a new skill (admin only)."""
     if not is_admin(current_user):
@@ -167,7 +170,9 @@ async def create_skill(
 
     existing = await db.execute(select(Skill).where(Skill.name == skill.name))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Skill with this name already exists")
+        raise HTTPException(
+            status_code=400, detail="Skill with this name already exists"
+        )
 
     db_skill = Skill(**skill.model_dump())
     db.add(db_skill)
@@ -182,7 +187,7 @@ async def update_skill(
     skill_id: int,
     skill_update: SkillUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Update skill (admin only)."""
     if not is_admin(current_user):
@@ -208,7 +213,7 @@ async def update_skill(
 async def delete_skill(
     skill_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Soft delete skill (admin only)."""
     if not is_admin(current_user):
@@ -228,17 +233,19 @@ async def delete_skill(
 
 # ============ GAP ANALYSIS ============
 
+
 @router.get("/skills/gap-analysis", response_model=GapAnalysisResponse)
 async def get_skill_gap_analysis(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """
     Compare user current skill levels to role requirements.
     Returns skills with gaps and recommended courses.
     """
     if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=403, detail="Staff access required for gap analysis")
+        raise HTTPException(
+            status_code=403, detail="Staff access required for gap analysis"
+        )
 
     role_name = current_user.role.value
 
@@ -251,16 +258,15 @@ async def get_skill_gap_analysis(
 
     if not requirements:
         return GapAnalysisResponse(
-            total_skills_required=0,
-            skills_at_level=0,
-            skills_with_gaps=0,
-            gaps=[]
+            total_skills_required=0, skills_at_level=0, skills_with_gaps=0, gaps=[]
         )
 
     user_skills_result = await db.execute(
         select(UserSkill).where(UserSkill.user_id == current_user.id)
     )
-    user_skills = {us.skill_id: us.current_level for us in user_skills_result.scalars().all()}
+    user_skills = {
+        us.skill_id: us.current_level for us in user_skills_result.scalars().all()
+    }
 
     gaps = []
     skills_at_level = 0
@@ -280,17 +286,19 @@ async def get_skill_gap_analysis(
         else:
             priority = "low"
 
-        gaps.append(SkillGap(
-            skill_id=req.skill_id,
-            skill_name=req.skill.name,
-            skill_category=req.skill.category,
-            current_level=current_level,
-            required_level=req.required_level,
-            gap_size=gap_size,
-            is_mandatory=req.is_mandatory,
-            priority=priority,
-            recommended_courses=[]
-        ))
+        gaps.append(
+            SkillGap(
+                skill_id=req.skill_id,
+                skill_name=req.skill.name,
+                skill_category=req.skill.category,
+                current_level=current_level,
+                required_level=req.required_level,
+                gap_size=gap_size,
+                is_mandatory=req.is_mandatory,
+                priority=priority,
+                recommended_courses=[],
+            )
+        )
 
     priority_order = {"high": 0, "medium": 1, "low": 2}
     gaps.sort(key=lambda x: (priority_order[x.priority], -x.gap_size))
@@ -299,17 +307,18 @@ async def get_skill_gap_analysis(
         total_skills_required=len(requirements),
         skills_at_level=skills_at_level,
         skills_with_gaps=len(gaps),
-        gaps=gaps
+        gaps=gaps,
     )
 
 
 # ============ SKILL QUESTIONS ============
 
+
 @router.get("/skills/{skill_id}/questions", response_model=List[QuestionResponse])
 async def get_skill_questions(
     skill_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Get assessment questions for a skill."""
     result = await db.execute(
@@ -325,7 +334,7 @@ async def add_skill_question(
     skill_id: int,
     question: QuestionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Add assessment question to skill (admin only)."""
     if not is_admin(current_user):
@@ -348,7 +357,7 @@ async def delete_skill_question(
     skill_id: int,
     question_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Delete assessment question (admin only)."""
     if not is_admin(current_user):
@@ -357,7 +366,7 @@ async def delete_skill_question(
     result = await db.execute(
         select(SkillAssessmentQuestion).where(
             SkillAssessmentQuestion.id == question_id,
-            SkillAssessmentQuestion.skill_id == skill_id
+            SkillAssessmentQuestion.skill_id == skill_id,
         )
     )
     question = result.scalar_one_or_none()
@@ -376,7 +385,7 @@ async def reorder_skill_questions(
     skill_id: int,
     order_map: dict,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Reorder assessment questions (admin only)."""
     if not is_admin(current_user):
@@ -386,7 +395,7 @@ async def reorder_skill_questions(
         result = await db.execute(
             select(SkillAssessmentQuestion).where(
                 SkillAssessmentQuestion.id == int(question_id),
-                SkillAssessmentQuestion.skill_id == skill_id
+                SkillAssessmentQuestion.skill_id == skill_id,
             )
         )
         question = result.scalar_one_or_none()
@@ -399,11 +408,12 @@ async def reorder_skill_questions(
 
 # ============ USER SKILLS ============
 
+
 @router.get("/skills/{skill_id}/users")
 async def get_skill_users(
     skill_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Get users with this skill and their levels (staff/admin only)."""
     if not is_staff_or_admin(current_user):
@@ -426,9 +436,11 @@ async def get_skill_users(
     return [
         {
             "user_id": us.user_id,
-            "user_name": users[us.user_id].full_name if us.user_id in users else "Unknown",
+            "user_name": (
+                users[us.user_id].full_name if us.user_id in users else "Unknown"
+            ),
             "current_level": us.current_level,
-            "assessed_at": us.assessed_at
+            "assessed_at": us.assessed_at,
         }
         for us in user_skills
     ]

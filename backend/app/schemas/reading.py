@@ -1,13 +1,16 @@
 """Schemas for Reading Log endpoints and Reading Programs."""
 
+from datetime import date, datetime
+from typing import List, Optional
+
 from pydantic import BaseModel, Field
-from datetime import datetime, date
-from typing import Optional, List
+
 from ..models.reading import ReadingLogStatus, ReadingProgramType
 
 
 class ReadingLogCreate(BaseModel):
     """Schema for submitting a new reading log."""
+
     minutes: int = Field(..., ge=5, le=180, description="Reading minutes (5-180)")
     book_title: Optional[str] = Field(None, max_length=500)
     book_author: Optional[str] = Field(None, max_length=255)
@@ -17,6 +20,7 @@ class ReadingLogCreate(BaseModel):
 
 class ReadingLogResponse(BaseModel):
     """Schema for reading log response."""
+
     id: int
     user_id: int
     minutes: int
@@ -35,12 +39,14 @@ class ReadingLogResponse(BaseModel):
 
 class ReadingLogReview(BaseModel):
     """Schema for staff reviewing a reading log."""
+
     approved: bool
     rejection_reason: Optional[str] = Field(None, max_length=500)
 
 
 class ReadingBalanceResponse(BaseModel):
     """Schema for patron's reading balance."""
+
     minutes_owed: int
     minutes_logged: int
     minutes_pending: int
@@ -52,8 +58,10 @@ class ReadingBalanceResponse(BaseModel):
 # Reading Programs & Challenges
 # ============================================================================
 
+
 class ReadingProgramCreate(BaseModel):
     """Schema for creating a reading program."""
+
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
     program_type: ReadingProgramType = ReadingProgramType.year_round
@@ -62,13 +70,16 @@ class ReadingProgramCreate(BaseModel):
     target_age_max: Optional[int] = Field(None, ge=0, le=150)
     start_date: date
     end_date: date
-    reading_goal_type: Optional[str] = Field(None, max_length=20)  # "minutes", "books", "pages"
+    reading_goal_type: Optional[str] = Field(
+        None, max_length=20
+    )  # "minutes", "books", "pages"
     reading_goal_value: Optional[int] = Field(None, ge=1)
     is_active: bool = True
 
 
 class ReadingProgramResponse(BaseModel):
     """Schema for reading program response."""
+
     id: int
     name: str
     description: Optional[str]
@@ -95,12 +106,14 @@ class ReadingProgramResponse(BaseModel):
 
 class ReadingRegistrationCreate(BaseModel):
     """Schema for registering in a reading program."""
+
     program_id: int
     goal_target: Optional[int] = Field(None, ge=1, description="Personal goal override")
 
 
 class ReadingRegistrationResponse(BaseModel):
     """Schema for reading registration response."""
+
     id: int
     user_id: int
     program_id: int
@@ -119,6 +132,7 @@ class ReadingRegistrationResponse(BaseModel):
 
 class ReadingLogEntryCreate(BaseModel):
     """Schema for creating a reading log entry."""
+
     registration_id: int
     books_read: int = Field(0, ge=0, le=100)
     minutes_read: int = Field(0, ge=0, le=1440)  # Max 24 hours
@@ -132,6 +146,7 @@ class ReadingLogEntryCreate(BaseModel):
 
 class ReadingLogEntryResponse(BaseModel):
     """Schema for reading log entry response."""
+
     id: int
     registration_id: int
     logged_at: datetime
@@ -150,6 +165,7 @@ class ReadingLogEntryResponse(BaseModel):
 
 class ReadingAchievementResponse(BaseModel):
     """Schema for reading achievement response."""
+
     id: int
     user_id: int
     program_id: int
@@ -164,6 +180,7 @@ class ReadingAchievementResponse(BaseModel):
 
 class ProgramProgressResponse(BaseModel):
     """Schema for patron's progress in a program."""
+
     registration: ReadingRegistrationResponse
     program: ReadingProgramResponse
     log_entries: List[ReadingLogEntryResponse]

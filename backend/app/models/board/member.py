@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -17,11 +20,15 @@ class BoardMember(Base):
     __tablename__ = "board_members"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     full_name = Column(String(200), nullable=False)
     email = Column(String(255))
     phone = Column(String(50))
-    position = Column(String(50), default="member")  # president, vice_president, secretary, treasurer, member
+    position = Column(
+        String(50), default="member"
+    )  # president, vice_president, secretary, treasurer, member
 
     term_start_date = Column(DateTime(timezone=True), nullable=False)
     term_end_date = Column(DateTime(timezone=True))

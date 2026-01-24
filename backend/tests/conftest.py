@@ -7,11 +7,13 @@ or modify the TEST_DATABASE_URL to match your test database.
 To set up test database:
   createdb -U lsc -h localhost lsc_test
 """
-import pytest
+
 import asyncio
 import os
-from decimal import Decimal
 from datetime import datetime, timedelta
+from decimal import Decimal
+
+import pytest
 
 # Set test environment variables BEFORE importing app modules
 TEST_DATABASE_URL = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test"
@@ -23,7 +25,6 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost")
 os.environ.setdefault("LOG_LEVEL", "WARNING")  # Reduce noise in tests
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")  # Disable Sentry in tests
-
 
 
 @pytest.fixture(scope="session")
@@ -38,7 +39,9 @@ def event_loop():
 @pytest.fixture
 async def test_db():
     """Create a test database and return an async session."""
-    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+    from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
+                                        create_async_engine)
+
     from app.core.database import Base
 
     # Conditionally apply database-specific parameters
@@ -83,6 +86,7 @@ async def test_db():
 def client(test_db):
     """Create a test client with overridden database dependency."""
     from fastapi.testclient import TestClient
+
     from app.core.database import get_db
     from app.main import app
 

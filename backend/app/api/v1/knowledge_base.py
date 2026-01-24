@@ -1,9 +1,11 @@
 """Knowledge Base API - Staff-curated information for patrons"""
+
 from datetime import datetime
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, or_, func
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -18,8 +20,10 @@ router = APIRouter(prefix="/knowledge", tags=["knowledge-base"])
 # Schemas
 # ============================================================================
 
+
 class KnowledgeEntryResponse(BaseModel):
     """Public view of a knowledge entry"""
+
     id: int
     category: str
     title: str
@@ -38,6 +42,7 @@ class KnowledgeEntryResponse(BaseModel):
 
 class ReadAlikeResponse(BaseModel):
     """Read-alike recommendation"""
+
     id: int
     if_you_liked: str
     if_you_liked_author: Optional[str] = None
@@ -53,6 +58,7 @@ class ReadAlikeResponse(BaseModel):
 
 class KnowledgeEntryCreate(BaseModel):
     """Create a knowledge base entry"""
+
     category: str = Field(..., min_length=1, max_length=50)
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
@@ -69,6 +75,7 @@ class KnowledgeEntryCreate(BaseModel):
 
 class KnowledgeEntryUpdate(BaseModel):
     """Update a knowledge base entry"""
+
     category: Optional[str] = Field(default=None, min_length=1, max_length=50)
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     content: Optional[str] = Field(default=None, min_length=1)
@@ -87,12 +94,12 @@ class KnowledgeEntryUpdate(BaseModel):
 # Helper Functions
 # ============================================================================
 
+
 def require_staff(user: User) -> User:
     """Require staff, admin, or super admin role"""
     if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
         )
     return user
 
@@ -101,8 +108,7 @@ def require_admin(user: User) -> User:
     """Require admin or super admin role"""
     if user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
         )
     return user
 
@@ -111,13 +117,24 @@ def require_admin(user: User) -> User:
 # Public Endpoints
 # ============================================================================
 
+
 @router.get("", response_model=List[KnowledgeEntryResponse])
 async def search_knowledge_base(
-    category: Optional[str] = Query(default=None, description="Filter by category (read_alike, faq, community, gardening)"),
-    search: Optional[str] = Query(default=None, min_length=1, max_length=100, description="Search in title and content"),
-    featured_only: bool = Query(default=False, description="Only return featured entries"),
+    category: Optional[str] = Query(
+        default=None,
+        description="Filter by category (read_alike, faq, community, gardening)",
+    ),
+    search: Optional[str] = Query(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description="Search in title and content",
+    ),
+    featured_only: bool = Query(
+        default=False, description="Only return featured entries"
+    ),
     limit: int = Query(default=50, ge=1, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> List[KnowledgeEntryResponse]:
     """
     Search the knowledge base.
@@ -140,7 +157,7 @@ async def search_knowledge_base(
             or_(
                 KnowledgeEntry.title.ilike(search_pattern),
                 KnowledgeEntry.content.ilike(search_pattern),
-                KnowledgeEntry.tags.ilike(search_pattern)
+                KnowledgeEntry.tags.ilike(search_pattern),
             )
         )
 
@@ -152,7 +169,7 @@ async def search_knowledge_base(
     query = query.order_by(
         KnowledgeEntry.is_featured.desc(),
         KnowledgeEntry.helpful_count.desc(),
-        KnowledgeEntry.created_at.desc()
+        KnowledgeEntry.created_at.desc(),
     ).limit(limit)
 
     result = await db.execute(query)
@@ -161,9 +178,14 @@ async def search_knowledge_base(
 
 @router.get("/read-alikes", response_model=List[ReadAlikeResponse])
 async def get_read_alikes(
-    search: Optional[str] = Query(default=None, min_length=1, max_length=100, description="Search for book title or author"),
+    search: Optional[str] = Query(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description="Search for book title or author",
+    ),
     limit: int = Query(default=20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> List[ReadAlikeResponse]:
     """
     Get read-alike book recommendations from Patty's expertise.
@@ -181,13 +203,12 @@ async def get_read_alikes(
                 KnowledgeEntry.if_you_liked.ilike(search_pattern),
                 KnowledgeEntry.if_you_liked_author.ilike(search_pattern),
                 KnowledgeEntry.then_try.ilike(search_pattern),
-                KnowledgeEntry.then_try_author.ilike(search_pattern)
+                KnowledgeEntry.then_try_author.ilike(search_pattern),
             )
         )
 
     query = query.order_by(
-        KnowledgeEntry.is_featured.desc(),
-        KnowledgeEntry.helpful_count.desc()
+        KnowledgeEntry.is_featured.desc(), KnowledgeEntry.helpful_count.desc()
     ).limit(limit)
 
     result = await db.execute(query)
@@ -197,7 +218,7 @@ async def get_read_alikes(
 @router.get("/faqs", response_model=List[KnowledgeEntryResponse])
 async def get_faqs(
     search: Optional[str] = Query(default=None, min_length=1, max_length=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> List[KnowledgeEntryResponse]:
     """
     Get frequently asked questions.
@@ -211,13 +232,12 @@ async def get_faqs(
         query = query.where(
             or_(
                 KnowledgeEntry.title.ilike(search_pattern),
-                KnowledgeEntry.content.ilike(search_pattern)
+                KnowledgeEntry.content.ilike(search_pattern),
             )
         )
 
     query = query.order_by(
-        KnowledgeEntry.is_featured.desc(),
-        KnowledgeEntry.view_count.desc()
+        KnowledgeEntry.is_featured.desc(), KnowledgeEntry.view_count.desc()
     )
 
     result = await db.execute(query)
@@ -226,8 +246,7 @@ async def get_faqs(
 
 @router.get("/{entry_id}", response_model=KnowledgeEntryResponse)
 async def get_knowledge_entry(
-    entry_id: int,
-    db: AsyncSession = Depends(get_db)
+    entry_id: int, db: AsyncSession = Depends(get_db)
 ) -> KnowledgeEntryResponse:
     """Get a single knowledge base entry by ID"""
     result = await db.execute(
@@ -237,8 +256,7 @@ async def get_knowledge_entry(
 
     if not entry:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge entry not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
         )
 
     # Increment view count
@@ -249,10 +267,7 @@ async def get_knowledge_entry(
 
 
 @router.post("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
-async def mark_entry_helpful(
-    entry_id: int,
-    db: AsyncSession = Depends(get_db)
-) -> None:
+async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:
     """Mark a knowledge entry as helpful"""
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -261,8 +276,7 @@ async def mark_entry_helpful(
 
     if not entry:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge entry not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
         )
 
     entry.helpful_count += 1
@@ -273,11 +287,16 @@ async def mark_entry_helpful(
 # Admin/Staff Endpoints
 # ============================================================================
 
-@router.post("/admin/entries", response_model=KnowledgeEntryResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/admin/entries",
+    response_model=KnowledgeEntryResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_knowledge_entry(
     entry_data: KnowledgeEntryCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """
     Create a new knowledge base entry (staff/admin only).
@@ -290,7 +309,7 @@ async def create_knowledge_entry(
     entry = KnowledgeEntry(
         **entry_data.model_dump(),
         added_by_id=current_user.id,
-        added_by_name=f"{current_user.first_name} {current_user.last_name}"
+        added_by_name=f"{current_user.first_name} {current_user.last_name}",
     )
 
     db.add(entry)
@@ -305,7 +324,7 @@ async def update_knowledge_entry(
     entry_id: int,
     update_data: KnowledgeEntryUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """Update a knowledge base entry (staff/admin only)"""
     require_staff(current_user)
@@ -317,8 +336,7 @@ async def update_knowledge_entry(
 
     if not entry:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge entry not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
         )
 
     # Update fields
@@ -336,7 +354,7 @@ async def update_knowledge_entry(
 async def delete_knowledge_entry(
     entry_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete a knowledge base entry (admin only)"""
     require_admin(current_user)
@@ -348,8 +366,7 @@ async def delete_knowledge_entry(
 
     if not entry:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge entry not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
         )
 
     await db.delete(entry)
@@ -358,16 +375,16 @@ async def delete_knowledge_entry(
 
 @router.get("/admin/entries/stats/summary")
 async def get_knowledge_stats(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get knowledge base statistics (staff/admin only)"""
     require_staff(current_user)
 
     # Count by category
     result = await db.execute(
-        select(KnowledgeEntry.category, func.count(KnowledgeEntry.id))
-        .group_by(KnowledgeEntry.category)
+        select(KnowledgeEntry.category, func.count(KnowledgeEntry.id)).group_by(
+            KnowledgeEntry.category
+        )
     )
     category_counts = dict(result.all())
 
@@ -386,7 +403,7 @@ async def get_knowledge_stats(
             "id": e.id,
             "title": e.title,
             "category": e.category,
-            "view_count": e.view_count
+            "view_count": e.view_count,
         }
         for e in most_viewed
     ]
@@ -397,5 +414,5 @@ async def get_knowledge_stats(
         "featured_entries": featured_count,
         "total_views": total_views,
         "total_helpful_marks": total_helpful,
-        "most_viewed": most_viewed_list
+        "most_viewed": most_viewed_list,
     }
