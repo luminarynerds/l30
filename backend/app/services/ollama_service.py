@@ -1,10 +1,13 @@
 """Ollama AI provider for local LLM inference."""
 
 import logging
+import os
 import time
 from typing import Optional
 
 import httpx
+
+OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 logger = logging.getLogger(__name__)
 
@@ -12,9 +15,8 @@ logger = logging.getLogger(__name__)
 class OllamaService:
     """Service for interacting with local Ollama instance."""
 
-    def __init__(
-        self, base_url: str = "http://localhost:11434", model: str = "llama3.2"
-    ):
+    def __init__(self, base_url: str = None, model: str = "llama3.2"):
+        base_url = base_url or OLLAMA_DEFAULT_URL
         self.base_url = base_url
         self.model = model
         self.timeout = 120.0  # 2 minutes for generation
@@ -122,9 +124,7 @@ def get_ollama_service(base_url: str = None, model: str = None) -> OllamaService
     global _default_service
 
     # Use environment variables or defaults
-    import os
-
-    base_url = base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    base_url = base_url or OLLAMA_DEFAULT_URL
     model = model or os.getenv("OLLAMA_MODEL", "llama3.2")
 
     if (
