@@ -29,10 +29,7 @@ import {
 } from 'lucide-react'
 import { type CatalogItem } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
-
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
+import { clsx } from '@/utils/helpers'
 
 // Storage key for search preferences
 const SEARCH_PREFS_KEY = 'lsc-catalog-search-prefs'

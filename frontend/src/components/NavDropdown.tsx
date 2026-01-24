@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
 
 interface NavItem {
   to: string
@@ -16,9 +17,6 @@ interface NavDropdownProps {
   isActive: (path: string, exact?: boolean) => boolean
 }
 
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function NavDropdown({ label, icon: Icon, items, isActive }: NavDropdownProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)

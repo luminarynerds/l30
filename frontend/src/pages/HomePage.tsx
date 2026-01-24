@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
+import { clsx } from '@/utils/helpers'
 
 const quickLinks = [
   {
@@ -245,6 +246,3 @@ export default function HomePage(): React.ReactElement {
   )
 }
 
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
