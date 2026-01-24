@@ -10,11 +10,15 @@ import {
   Search,
   Phone,
   MapPin,
-  
   Clock,
+  Shield,
+  Globe,
+  Trash2,
+  AlertCircle,
+  CheckCircle,
 } from 'lucide-react'
 
-type TabId = 'resources' | 'clinics' | 'forms'
+type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
 interface QuickLink {
   name: string
@@ -129,6 +133,133 @@ const commonForms = [
   },
 ]
 
+interface RemovalResource {
+  name: string
+  description: string
+  url: string
+  type: 'official' | 'guide' | 'tool'
+}
+
+interface RemovalStep {
+  step: number
+  title: string
+  description: string
+}
+
+const googleRemovalResources: RemovalResource[] = [
+  {
+    name: 'Google Search Result Removal Request',
+    description: 'Official Google tool to request removal of personal information like phone numbers, email addresses, or physical addresses from Google Search results.',
+    url: 'https://support.google.com/websearch/troubleshooter/9685456',
+    type: 'official',
+  },
+  {
+    name: 'Remove Outdated Content from Google',
+    description: 'Request removal of content that has already been deleted from a website but still appears in Google search results.',
+    url: 'https://search.google.com/search-console/remove-outdated-content',
+    type: 'official',
+  },
+  {
+    name: 'Google Legal Removal Requests',
+    description: 'Submit legal requests for content removal including defamation, copyright, and court orders.',
+    url: 'https://support.google.com/legal/troubleshooter/1114905',
+    type: 'official',
+  },
+  {
+    name: 'Results About You Tool',
+    description: 'Monitor and request removal of search results containing your personal contact information directly from Google.',
+    url: 'https://support.google.com/websearch/answer/12719076',
+    type: 'official',
+  },
+]
+
+const otherRemovalResources: RemovalResource[] = [
+  {
+    name: 'Office of the Privacy Commissioner of Canada',
+    description: 'Learn about your privacy rights under Canadian law and how to file complaints about privacy violations.',
+    url: 'https://www.priv.gc.ca/en/',
+    type: 'official',
+  },
+  {
+    name: 'OptOutPrescreen.com',
+    description: 'Official opt-out service for pre-approved credit and insurance offers in the US and Canada.',
+    url: 'https://www.optoutprescreen.com/',
+    type: 'tool',
+  },
+  {
+    name: 'Canada\'s National Do Not Call List',
+    description: 'Register your phone number to reduce telemarketing calls.',
+    url: 'https://lnnte-dncl.gc.ca/',
+    type: 'official',
+  },
+  {
+    name: 'Have I Been Pwned',
+    description: 'Check if your email or phone number has been compromised in a data breach.',
+    url: 'https://haveibeenpwned.com/',
+    type: 'tool',
+  },
+]
+
+const dataBrokerOptOuts: RemovalResource[] = [
+  {
+    name: 'Canada411 Opt-Out',
+    description: 'Request removal from Canada\'s largest online directory.',
+    url: 'https://www.canada411.ca/',
+    type: 'tool',
+  },
+  {
+    name: 'Whitepages Opt-Out',
+    description: 'Remove your listing from Whitepages people search.',
+    url: 'https://www.whitepages.com/suppression-requests',
+    type: 'tool',
+  },
+  {
+    name: 'Spokeo Opt-Out',
+    description: 'Request removal of your profile from Spokeo.',
+    url: 'https://www.spokeo.com/optout',
+    type: 'tool',
+  },
+  {
+    name: 'BeenVerified Opt-Out',
+    description: 'Remove your information from BeenVerified searches.',
+    url: 'https://www.beenverified.com/faq/opt-out/',
+    type: 'tool',
+  },
+]
+
+const removalSteps: RemovalStep[] = [
+  {
+    step: 1,
+    title: 'Search for Yourself',
+    description: 'Google your name in quotes along with your city, phone number, or email to find what information is publicly available.',
+  },
+  {
+    step: 2,
+    title: 'Document What You Find',
+    description: 'Screenshot or save URLs of pages containing your personal information. Note which sites host the content.',
+  },
+  {
+    step: 3,
+    title: 'Contact the Source Website',
+    description: 'Request removal directly from the website hosting your information. Many sites have opt-out or removal request forms.',
+  },
+  {
+    step: 4,
+    title: 'Use Google\'s Removal Tools',
+    description: 'If the source removes the content but it still appears in Google, use Google\'s outdated content removal tool.',
+  },
+  {
+    step: 5,
+    title: 'Opt Out from Data Brokers',
+    description: 'Submit opt-out requests to people-search sites and data brokers. This may need to be repeated periodically.',
+  },
+  {
+    step: 6,
+    title: 'Set Up Monitoring',
+    description: 'Create Google Alerts for your name to be notified when new content appears. Consider using the "Results About You" feature.',
+  },
+]
+
 export default function LegalResourcesPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
@@ -138,6 +269,7 @@ export default function LegalResourcesPage(): React.ReactElement {
     { id: 'resources', label: 'Legal Resources', icon: <Scale aria-hidden="true" className="w-4 h-4" /> },
     { id: 'clinics', label: 'Free Legal Clinics', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
     { id: 'forms', label: 'Common Forms', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'privacy', label: 'Online Privacy & Removal', icon: <Shield aria-hidden="true" className="w-4 h-4" /> },
   ]
 
   return (
@@ -364,6 +496,213 @@ export default function LegalResourcesPage(): React.ReactElement {
                 </button>
               </div>
             ))}
+          </div>
+        )}
+
+        {activeTab === 'privacy' && (
+          <div className="space-y-8">
+            {/* Introduction */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+                  <Globe aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
+                    Removing Your Information from Google Search
+                  </h3>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    Concerned about personal information appearing in search results? You have options.
+                    Google provides tools to request removal of certain types of personal information,
+                    and there are steps you can take to reduce your online footprint.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Step-by-Step Guide */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                  Step-by-Step Removal Guide
+                </h2>
+              </div>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {removalSteps.map((item) => (
+                  <div
+                    key={item.step}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <span className="w-8 h-8 bg-lsc-orange text-white rounded-full flex items-center justify-center font-semibold text-sm">
+                        {item.step}
+                      </span>
+                      <h3 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h3>
+                    </div>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Google's Official Tools */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                  Google's Official Removal Tools
+                </h2>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                {googleRemovalResources.map((resource) => (
+                  <div
+                    key={resource.name}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">
+                            Official
+                          </span>
+                        </div>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                        >
+                          Visit Resource
+                          <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Data Broker Opt-Outs */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                  Data Broker Opt-Out Links
+                </h2>
+              </div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                People-search websites collect and display personal information. You can request removal from these sites directly.
+              </p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {dataBrokerOptOuts.map((resource) => (
+                  <a
+                    key={resource.name}
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+                  >
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+                      {resource.name}
+                    </h3>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{resource.description}</p>
+                    <span className="inline-flex items-center gap-1 text-xs text-lsc-orange mt-2">
+                      Opt Out <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Other Privacy Resources */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                  Privacy Rights & Additional Resources
+                </h2>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                {otherRemovalResources.map((resource) => (
+                  <div
+                    key={resource.name}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            resource.type === 'official'
+                              ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                              : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                          }`}>
+                            {resource.type === 'official' ? 'Official' : 'Tool'}
+                          </span>
+                        </div>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                        >
+                          Visit Resource
+                          <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Important Notice */}
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6">
+              <div className="flex items-start gap-4">
+                <AlertCircle aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
+                  <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-2">
+                    <li>
+                      <strong>Removal is not guaranteed.</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
+                    </li>
+                    <li>
+                      <strong>Removal from Google doesn't delete the source.</strong> Content must be removed from the original website to be fully deleted.
+                    </li>
+                    <li>
+                      <strong>Data broker opt-outs may need to be repeated.</strong> Some sites re-add information from public records over time.
+                    </li>
+                    <li>
+                      <strong>Consider your safety.</strong> If you're in danger, contact local authorities. Domestic violence organizations can help with privacy planning.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Library Help */}
+            <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
+              <div className="flex items-start gap-4">
+                <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">Need Help? Visit the Library</h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                    Our staff can help you navigate these resources and provide guidance on protecting your online privacy.
+                    We offer free one-on-one tech help sessions where we can walk you through the removal request process.
+                  </p>
+                  <a
+                    href="/contact"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors"
+                  >
+                    Book a Tech Help Session
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
