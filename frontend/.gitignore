@@ -35,3 +35,10 @@ dist-ssr
 
 # OS files
 Thumbs.db
+
+# Test outputs
+playwright-report/
+test-results/
+.lighthouseci/
+coverage/
+linkinator-report.json

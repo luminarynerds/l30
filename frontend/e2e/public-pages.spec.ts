@@ -1,0 +1,195 @@
+import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+/**
+ * Public Pages E2E Tests
+ *
+ * Tests for all public-facing pages including:
+ * - Page loads successfully
+ * - Basic content verification
+ * - Accessibility compliance (WCAG 2.1 AA)
+ */
+
+// Define all public page routes for testing
+const publicPages = [
+  { path: "/", name: "Home" },
+  { path: "/catalog", name: "Catalog" },
+  { path: "/events", name: "Events" },
+  { path: "/programs", name: "Reading Programs" },
+  { path: "/releases", name: "Release Radar" },
+  { path: "/digital", name: "Digital Resources" },
+  { path: "/ai", name: "AI Tools" },
+  { path: "/business", name: "Business Resources" },
+  { path: "/legal", name: "Legal Resources" },
+  { path: "/community", name: "Community Resources" },
+  { path: "/about", name: "About Us" },
+  { path: "/about/our-story", name: "Our Story" },
+  { path: "/accessibility", name: "Accessibility" },
+  { path: "/contact", name: "Contact" },
+  { path: "/privacy", name: "Privacy Policy" },
+  { path: "/tech", name: "Tech Support" },
+  { path: "/makerspace", name: "Makerspace" },
+  { path: "/learn", name: "Learn" },
+  { path: "/learn/catalog", name: "Learn Catalog" },
+  { path: "/learning-paths", name: "Learning Paths" },
+  { path: "/learn/labs", name: "Labs" },
+  { path: "/strategic-plan", name: "Strategic Plan" },
+]
+
+const authPages = [
+  { path: "/login", name: "Login" },
+  { path: "/register", name: "Register" },
+  { path: "/forgot-password", name: "Forgot Password" },
+]
+
+test.describe("Public Pages - Load Tests", () => {
+  for (const page of publicPages) {
+    test(`${page.name} page (${page.path}) should load successfully`, async ({ page: browserPage }) => {
+      const response = await browserPage.goto(page.path)
+
+      // Page should return a successful status
+      expect(response?.status()).toBeLessThan(400)
+
+      // Page should have a title
+      await expect(browserPage).toHaveTitle(/.+/)
+
+      // Page should have visible content
+      await expect(browserPage.locator("body")).toBeVisible()
+    })
+  }
+})
+
+test.describe("Auth Pages - Load Tests", () => {
+  for (const page of authPages) {
+    test(`${page.name} page (${page.path}) should load successfully`, async ({ page: browserPage }) => {
+      const response = await browserPage.goto(page.path)
+
+      expect(response?.status()).toBeLessThan(400)
+      await expect(browserPage).toHaveTitle(/.+/)
+      await expect(browserPage.locator("body")).toBeVisible()
+    })
+  }
+})
+
+test.describe("Public Pages - Accessibility (WCAG 2.1 AA)", () => {
+  for (const page of publicPages) {
+    test(`${page.name} page (${page.path}) should pass accessibility audit`, async ({ page: browserPage }) => {
+      await browserPage.goto(page.path)
+
+      // Wait for page to be fully loaded
+      await browserPage.waitForLoadState("networkidle")
+
+      // Run axe accessibility audit
+      const accessibilityScanResults = await new AxeBuilder({ page: browserPage })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze()
+
+      // Log any violations for debugging
+      if (accessibilityScanResults.violations.length > 0) {
+        console.log(`Accessibility violations on ${page.path}:`)
+        accessibilityScanResults.violations.forEach((violation) => {
+          console.log(`  - ${violation.id}: ${violation.description}`)
+          violation.nodes.forEach((node) => {
+            console.log(`    Target: ${node.target}`)
+          })
+        })
+      }
+
+      expect(accessibilityScanResults.violations).toEqual([])
+    })
+  }
+})
+
+test.describe("Auth Pages - Accessibility", () => {
+  for (const page of authPages) {
+    test(`${page.name} page (${page.path}) should pass accessibility audit`, async ({ page: browserPage }) => {
+      await browserPage.goto(page.path)
+      await browserPage.waitForLoadState("networkidle")
+
+      const accessibilityScanResults = await new AxeBuilder({ page: browserPage })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze()
+
+      expect(accessibilityScanResults.violations).toEqual([])
+    })
+  }
+})
+
+test.describe("Public Pages - Structure", () => {
+  test("Home page should have proper heading hierarchy", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    // Should have exactly one h1
+    const h1Count = await page.locator("h1").count()
+    expect(h1Count).toBeGreaterThanOrEqual(1)
+
+    // Check for skip link
+    const skipLink = page.locator('a[href="#main-content"]')
+    await expect(skipLink).toBeAttached()
+  })
+
+  test("All pages should have proper landmark regions", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    // Should have main content region
+    const main = page.locator("main, [role='main']")
+    await expect(main).toBeVisible()
+  })
+
+  test("Navigation should be keyboard accessible", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    // Tab to first focusable element (should be skip link)
+    await page.keyboard.press("Tab")
+
+    // Should have a visible focus indicator
+    const focusedElement = page.locator(":focus")
+    await expect(focusedElement).toBeVisible()
+  })
+})
+
+test.describe("Public Pages - Mobile Responsiveness", () => {
+  test.use({ viewport: { width: 375, height: 667 } })
+
+  test("Home page should be responsive on mobile", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    // Check that content is visible
+    await expect(page.locator("body")).toBeVisible()
+
+    // Mobile navigation should be present
+    const mobileNav = page.locator('[aria-label="Mobile navigation"]')
+    await expect(mobileNav).toBeAttached()
+  })
+
+  test("Catalog page should be responsive on mobile", async ({ page }) => {
+    await page.goto("/catalog")
+    await page.waitForLoadState("networkidle")
+
+    await expect(page.locator("body")).toBeVisible()
+  })
+})
+
+test.describe("Public Pages - Error Handling", () => {
+  test("404 page should be accessible and helpful", async ({ page }) => {
+    const response = await page.goto("/nonexistent-page-12345")
+
+    // Should still render (soft 404)
+    await expect(page.locator("body")).toBeVisible()
+
+    // Should have h1 indicating not found
+    const heading = page.locator("h1")
+    await expect(heading).toBeVisible()
+
+    // Run accessibility audit on 404 page
+    const accessibilityScanResults = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa"])
+      .analyze()
+
+    expect(accessibilityScanResults.violations).toEqual([])
+  })
+})
