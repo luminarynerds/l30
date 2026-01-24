@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 
 interface NavItem {
   to: string
