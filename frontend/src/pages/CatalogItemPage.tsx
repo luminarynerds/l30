@@ -43,10 +43,7 @@ import {
 } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
-
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
+import { clsx } from '@/utils/helpers'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {

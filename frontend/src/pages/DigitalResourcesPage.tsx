@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { 
-  Smartphone, Monitor, Newspaper, GraduationCap, Languages, 
+import {
+  Smartphone, Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles
 } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
 
 interface Resource {
   name: string
@@ -139,9 +140,6 @@ function ResourceCard({ resource, expanded, onToggle }: {
   )
 }
 
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
