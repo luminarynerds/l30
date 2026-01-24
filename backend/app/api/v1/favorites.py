@@ -1,18 +1,19 @@
 """Favorites and Reading Lists API endpoints."""
+
 from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func
-from sqlalchemy.orm import selectinload
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...models import CatalogItem, Favorite, ListItem, ReadingList, User
+from ...schemas.favorites import (FavoriteCreate, FavoriteResponse,
+                                  ListItemCreate, ListItemResponse,
+                                  ReadingListCreate, ReadingListResponse,
+                                  ReadingListUpdate, ReadingListWithItems)
 from .auth import get_current_user
-from ...models import User, Favorite, ReadingList, ListItem, CatalogItem
-from ...schemas.favorites import (
-    FavoriteCreate, FavoriteResponse,
-    ReadingListCreate, ReadingListUpdate, ReadingListResponse, ReadingListWithItems,
-    ListItemCreate, ListItemResponse
-)
 
 router = APIRouter(tags=["favorites"])
 
@@ -21,10 +22,10 @@ router = APIRouter(tags=["favorites"])
 # FAVORITES
 # ============================================================================
 
+
 @router.get("/favorites", response_model=List[FavoriteResponse])
 async def get_my_favorites(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """Get current user's favorites."""
     result = await db.execute(
@@ -36,33 +37,35 @@ async def get_my_favorites(
     return result.scalars().all()
 
 
-@router.post("/favorites", response_model=FavoriteResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/favorites", response_model=FavoriteResponse, status_code=status.HTTP_201_CREATED
+)
 async def add_favorite(
     data: FavoriteCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Add a catalog item to favorites."""
     # Check if catalog item exists
     item = await db.get(CatalogItem, data.catalog_item_id)
     if not item:
         raise HTTPException(status_code=404, detail="Catalog item not found")
-    
+
     # Check if already favorited
     existing = await db.execute(
         select(Favorite).where(
             Favorite.user_id == current_user.id,
-            Favorite.catalog_item_id == data.catalog_item_id
+            Favorite.catalog_item_id == data.catalog_item_id,
         )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Already in favorites")
-    
+
     favorite = Favorite(user_id=current_user.id, catalog_item_id=data.catalog_item_id)
     db.add(favorite)
     await db.commit()
     await db.refresh(favorite)
-    
+
     # Load the catalog item relationship
     result = await db.execute(
         select(Favorite)
@@ -76,19 +79,19 @@ async def add_favorite(
 async def remove_favorite(
     catalog_item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Remove a catalog item from favorites."""
     result = await db.execute(
         select(Favorite).where(
             Favorite.user_id == current_user.id,
-            Favorite.catalog_item_id == catalog_item_id
+            Favorite.catalog_item_id == catalog_item_id,
         )
     )
     favorite = result.scalar_one_or_none()
     if not favorite:
         raise HTTPException(status_code=404, detail="Favorite not found")
-    
+
     await db.delete(favorite)
     await db.commit()
 
@@ -97,17 +100,14 @@ async def remove_favorite(
 # READING LISTS
 # ============================================================================
 
+
 @router.get("/lists", response_model=List[ReadingListResponse])
 async def get_my_lists(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """Get current user's reading lists with item counts."""
     result = await db.execute(
-        select(
-            ReadingList,
-            func.count(ListItem.id).label("item_count")
-        )
+        select(ReadingList, func.count(ListItem.id).label("item_count"))
         .outerjoin(ListItem)
         .where(ReadingList.user_id == current_user.id)
         .group_by(ReadingList.id)
@@ -121,17 +121,17 @@ async def get_my_lists(
     return lists
 
 
-@router.post("/lists", response_model=ReadingListResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/lists", response_model=ReadingListResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_list(
     data: ReadingListCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Create a new reading list."""
     reading_list = ReadingList(
-        user_id=current_user.id,
-        name=data.name,
-        description=data.description
+        user_id=current_user.id, name=data.name, description=data.description
     )
     db.add(reading_list)
     await db.commit()
@@ -144,14 +144,12 @@ async def create_list(
 async def get_list(
     list_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Get a reading list with all items."""
     result = await db.execute(
         select(ReadingList)
-        .options(
-            selectinload(ReadingList.items).selectinload(ListItem.catalog_item)
-        )
+        .options(selectinload(ReadingList.items).selectinload(ListItem.catalog_item))
         .where(ReadingList.id == list_id, ReadingList.user_id == current_user.id)
     )
     reading_list = result.scalar_one_or_none()
@@ -166,24 +164,23 @@ async def update_list(
     list_id: int,
     data: ReadingListUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Update a reading list."""
     result = await db.execute(
         select(ReadingList).where(
-            ReadingList.id == list_id,
-            ReadingList.user_id == current_user.id
+            ReadingList.id == list_id, ReadingList.user_id == current_user.id
         )
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
         raise HTTPException(status_code=404, detail="List not found")
-    
+
     if data.name is not None:
         reading_list.name = data.name
     if data.description is not None:
         reading_list.description = data.description
-    
+
     await db.commit()
     await db.refresh(reading_list)
     return reading_list
@@ -193,19 +190,18 @@ async def update_list(
 async def delete_list(
     list_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Delete a reading list."""
     result = await db.execute(
         select(ReadingList).where(
-            ReadingList.id == list_id,
-            ReadingList.user_id == current_user.id
+            ReadingList.id == list_id, ReadingList.user_id == current_user.id
         )
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
         raise HTTPException(status_code=404, detail="List not found")
-    
+
     await db.delete(reading_list)
     await db.commit()
 
@@ -214,44 +210,48 @@ async def delete_list(
 # LIST ITEMS
 # ============================================================================
 
-@router.post("/lists/{list_id}/items", response_model=ListItemResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/lists/{list_id}/items",
+    response_model=ListItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_to_list(
     list_id: int,
     data: ListItemCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Add an item to a reading list."""
     # Check list ownership
     result = await db.execute(
         select(ReadingList).where(
-            ReadingList.id == list_id,
-            ReadingList.user_id == current_user.id
+            ReadingList.id == list_id, ReadingList.user_id == current_user.id
         )
     )
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="List not found")
-    
+
     # Check catalog item exists
     item = await db.get(CatalogItem, data.catalog_item_id)
     if not item:
         raise HTTPException(status_code=404, detail="Catalog item not found")
-    
+
     # Check if already in list
     existing = await db.execute(
         select(ListItem).where(
             ListItem.list_id == list_id,
-            ListItem.catalog_item_id == data.catalog_item_id
+            ListItem.catalog_item_id == data.catalog_item_id,
         )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Item already in list")
-    
+
     list_item = ListItem(list_id=list_id, catalog_item_id=data.catalog_item_id)
     db.add(list_item)
     await db.commit()
     await db.refresh(list_item)
-    
+
     # Load catalog item
     result = await db.execute(
         select(ListItem)
@@ -261,34 +261,34 @@ async def add_to_list(
     return result.scalar_one()
 
 
-@router.delete("/lists/{list_id}/items/{catalog_item_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/lists/{list_id}/items/{catalog_item_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 async def remove_from_list(
     list_id: int,
     catalog_item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Remove an item from a reading list."""
     # Check list ownership
     result = await db.execute(
         select(ReadingList).where(
-            ReadingList.id == list_id,
-            ReadingList.user_id == current_user.id
+            ReadingList.id == list_id, ReadingList.user_id == current_user.id
         )
     )
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="List not found")
-    
+
     # Find and delete the item
     result = await db.execute(
         select(ListItem).where(
-            ListItem.list_id == list_id,
-            ListItem.catalog_item_id == catalog_item_id
+            ListItem.list_id == list_id, ListItem.catalog_item_id == catalog_item_id
         )
     )
     list_item = result.scalar_one_or_none()
     if not list_item:
         raise HTTPException(status_code=404, detail="Item not in list")
-    
+
     await db.delete(list_item)
     await db.commit()

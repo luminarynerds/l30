@@ -4,21 +4,12 @@ Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """
 
 import enum
-from datetime import datetime, date
+from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import (
-    Boolean,
-    Column,
-    Date,
-    DateTime,
-    Enum as SQLEnum,
-    ForeignKey,
-    Integer,
-    Numeric,
-    String,
-    Text,
-)
+from sqlalchemy import Boolean, Column, Date, DateTime
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -72,13 +63,15 @@ class Fund(Base):
 
     # Settings
     status = Column(
-        SQLEnum(FundStatus, name='fund_status_enum', native_enum=False),
+        SQLEnum(FundStatus, name="fund_status_enum", native_enum=False),
         default=FundStatus.ACTIVE,
-        nullable=False
+        nullable=False,
     )
 
     # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
@@ -87,7 +80,11 @@ class Fund(Base):
     @property
     def available_amount(self) -> Decimal:
         """Amount available for new encumbrances"""
-        return Decimal(str(self.allocated_amount or 0)) - Decimal(str(self.encumbered_amount or 0)) - Decimal(str(self.spent_amount or 0))
+        return (
+            Decimal(str(self.allocated_amount or 0))
+            - Decimal(str(self.encumbered_amount or 0))
+            - Decimal(str(self.spent_amount or 0))
+        )
 
 
 class Vendor(Base):
@@ -106,7 +103,9 @@ class Vendor(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
@@ -127,21 +126,23 @@ class SelectionListItem(Base):
 
     # Source info
     source = Column(
-        SQLEnum(SelectionSource, name='selection_source_enum', native_enum=False),
-        default=SelectionSource.MANUAL
+        SQLEnum(SelectionSource, name="selection_source_enum", native_enum=False),
+        default=SelectionSource.MANUAL,
     )
     source_id = Column(String(100))  # Open Library key or Google Books ID
 
     # Priority and tracking
     priority = Column(
-        SQLEnum(SelectionPriority, name='selection_priority_enum', native_enum=False),
-        default=SelectionPriority.MEDIUM
+        SQLEnum(SelectionPriority, name="selection_priority_enum", native_enum=False),
+        default=SelectionPriority.MEDIUM,
     )
     requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     notes = Column(Text)
 
     # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     requested_by = relationship("User")
@@ -165,10 +166,12 @@ class PurchaseOrder(Base):
     actual_delivery = Column(Date)
 
     status = Column(
-        SQLEnum(PurchaseOrderStatus, name='purchase_order_status_enum', native_enum=False),
+        SQLEnum(
+            PurchaseOrderStatus, name="purchase_order_status_enum", native_enum=False
+        ),
         default=PurchaseOrderStatus.DRAFT,
         nullable=False,
-        index=True
+        index=True,
     )
 
     # Financial
@@ -184,13 +187,19 @@ class PurchaseOrder(Base):
 
     # Metadata
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
     fund = relationship("Fund", back_populates="purchase_orders")
-    items = relationship("PurchaseOrderItem", back_populates="purchase_order", cascade="all, delete-orphan")
+    items = relationship(
+        "PurchaseOrderItem",
+        back_populates="purchase_order",
+        cascade="all, delete-orphan",
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
 
@@ -215,7 +224,12 @@ class PurchaseOrderItem(Base):
     __tablename__ = "purchase_order_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    purchase_order_id = Column(Integer, ForeignKey("purchase_orders.id", ondelete="CASCADE"), nullable=False, index=True)
+    purchase_order_id = Column(
+        Integer,
+        ForeignKey("purchase_orders.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
 
     # Item Details
     title = Column(String(500), nullable=False)
@@ -232,7 +246,9 @@ class PurchaseOrderItem(Base):
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id"))
 
     # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     purchase_order = relationship("PurchaseOrder", back_populates="items")

@@ -1,22 +1,24 @@
 """AI Settings API endpoints for admin fine-tuning."""
+
 from datetime import datetime
-from typing import List, Optional, Any
+from typing import Any, List, Optional
+
+import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-import httpx
 
 from ...core.database import get_db
-from .auth import get_current_user
-from ...models.user import User
 from ...models.ai_config import AIConfiguration
-
+from ...models.user import User
+from .auth import get_current_user
 
 router = APIRouter(prefix="/admin/ai", tags=["admin-ai"])
 
 
 # ============ Pydantic Schemas ============
+
 
 class AIConfigResponse(BaseModel):
     id: int
@@ -65,6 +67,7 @@ class TestGenerationResponse(BaseModel):
 
 # ============ Helper Functions ============
 
+
 def require_admin(current_user: User):
     """Ensure user is an admin."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
@@ -74,15 +77,17 @@ def require_admin(current_user: User):
 
 # ============ Endpoints ============
 
+
 @router.get("/configs", response_model=List[AIConfigResponse])
 async def get_all_configs(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get all AI configurations (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(select(AIConfiguration).order_by(AIConfiguration.config_key))
+    result = await db.execute(
+        select(AIConfiguration).order_by(AIConfiguration.config_key)
+    )
     configs = result.scalars().all()
     return configs
 
@@ -91,7 +96,7 @@ async def get_all_configs(
 async def get_config(
     config_key: str,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get a specific AI configuration (admin only)."""
     require_admin(current_user)
@@ -110,7 +115,7 @@ async def update_config(
     config_key: str,
     update: AIConfigUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update an AI configuration (admin only)."""
     require_admin(current_user)
@@ -133,8 +138,7 @@ async def update_config(
 
 @router.get("/ollama/status", response_model=OllamaStatus)
 async def get_ollama_status(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Check Ollama server status and available models (admin only)."""
     require_admin(current_user)
@@ -158,7 +162,7 @@ async def get_ollama_status(
                         name=m.get("name", ""),
                         size=m.get("size"),
                         modified_at=m.get("modified_at"),
-                        digest=m.get("digest")
+                        digest=m.get("digest"),
                     )
                     for m in data.get("models", [])
                 ]
@@ -167,13 +171,13 @@ async def get_ollama_status(
                 return OllamaStatus(
                     connected=False,
                     base_url=base_url,
-                    error=f"HTTP {response.status_code}"
+                    error=f"HTTP {response.status_code}",
                 )
     except httpx.ConnectError:
         return OllamaStatus(
             connected=False,
             base_url=base_url,
-            error="Connection refused - Ollama may not be running"
+            error="Connection refused - Ollama may not be running",
         )
     except Exception as e:
         return OllamaStatus(connected=False, base_url=base_url, error=str(e))
@@ -183,7 +187,7 @@ async def get_ollama_status(
 async def test_generation(
     request: TestGenerationRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Test AI generation with custom prompt (admin only)."""
     require_admin(current_user)
@@ -210,6 +214,7 @@ async def test_generation(
         model = "llama3.2:3b"
 
     import time
+
     start_time = time.time()
 
     try:
@@ -220,8 +225,8 @@ async def test_generation(
                 "stream": False,
                 "options": {
                     "temperature": request.temperature,
-                    "num_predict": request.max_tokens
-                }
+                    "num_predict": request.max_tokens,
+                },
             }
             if request.system_prompt:
                 payload["system"] = request.system_prompt
@@ -235,17 +240,15 @@ async def test_generation(
                     success=True,
                     response=data.get("response", ""),
                     model=model,
-                    generation_time_ms=generation_time
+                    generation_time_ms=generation_time,
                 )
             else:
                 return TestGenerationResponse(
-                    success=False,
-                    error=f"HTTP {response.status_code}: {response.text}"
+                    success=False, error=f"HTTP {response.status_code}: {response.text}"
                 )
     except httpx.ConnectError:
         return TestGenerationResponse(
-            success=False,
-            error="Connection refused - Ollama may not be running"
+            success=False, error="Connection refused - Ollama may not be running"
         )
     except Exception as e:
         return TestGenerationResponse(success=False, error=str(e))
@@ -255,7 +258,7 @@ async def test_generation(
 async def pull_ollama_model(
     model_name: str,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Start pulling an Ollama model (admin only). Returns immediately, pull happens in background."""
     require_admin(current_user)
@@ -275,25 +278,26 @@ async def pull_ollama_model(
             response = await client.post(
                 f"{base_url}/api/pull",
                 json={"name": model_name, "stream": False},
-                timeout=300.0  # 5 minute timeout for pull
+                timeout=300.0,  # 5 minute timeout for pull
             )
             if response.status_code == 200:
                 return {"message": f"Model {model_name} pulled successfully"}
             else:
                 raise HTTPException(
                     status_code=response.status_code,
-                    detail=f"Failed to pull model: {response.text}"
+                    detail=f"Failed to pull model: {response.text}",
                 )
     except httpx.ConnectError:
         raise HTTPException(status_code=503, detail="Ollama server not reachable")
     except httpx.TimeoutException:
-        return {"message": f"Model {model_name} pull initiated - this may take several minutes"}
+        return {
+            "message": f"Model {model_name} pull initiated - this may take several minutes"
+        }
 
 
 @router.get("/stats")
 async def get_ai_stats(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get AI usage statistics (admin only)."""
     require_admin(current_user)
@@ -326,5 +330,5 @@ async def get_ai_stats(
         "generating": generating,
         "success_rate": (completed / total * 100) if total > 0 else 0,
         "average_generation_time_ms": int(avg_time),
-        "models_used": models
+        "models_used": models,
     }

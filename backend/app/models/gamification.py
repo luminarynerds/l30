@@ -1,8 +1,11 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, Date, UniqueConstraint
-from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
+                        String, Text, UniqueConstraint)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ..core.database import Base
 
 
@@ -37,20 +40,30 @@ class Achievement(Base):
     icon = Column(String(50))  # lucide icon name
     xp_value = Column(Integer, default=50)
     is_secret = Column(Boolean, default=False)
-    category = Column(String(50), index=True)  # course, exploration, streak, lab, secret
+    category = Column(
+        String(50), index=True
+    )  # course, exploration, streak, lab, secret
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
-    user_achievements = relationship("UserAchievement", back_populates="achievement", cascade="all, delete-orphan")
+    user_achievements = relationship(
+        "UserAchievement", back_populates="achievement", cascade="all, delete-orphan"
+    )
 
 
 class UserAchievement(Base):
     __tablename__ = "user_achievements"
-    __table_args__ = (UniqueConstraint("user_id", "achievement_id", name="uq_user_achievement"),)
+    __table_args__ = (
+        UniqueConstraint("user_id", "achievement_id", name="uq_user_achievement"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    achievement_id = Column(Integer, ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    achievement_id = Column(
+        Integer, ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False
+    )
     earned_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
@@ -61,7 +74,9 @@ class UserStats(Base):
     __tablename__ = "user_stats"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
     total_xp = Column(Integer, default=0)
     current_streak = Column(Integer, default=0)
     longest_streak = Column(Integer, default=0)
@@ -69,7 +84,9 @@ class UserStats(Base):
     lessons_completed = Column(Integer, default=0)
     courses_completed = Column(Integer, default=0)
     labs_completed = Column(Integer, default=0)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class LearningLab(Base):
@@ -88,7 +105,9 @@ class LearningLab(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
-    completions = relationship("LabCompletion", back_populates="lab", cascade="all, delete-orphan")
+    completions = relationship(
+        "LabCompletion", back_populates="lab", cascade="all, delete-orphan"
+    )
 
 
 class LabCompletion(Base):
@@ -96,8 +115,12 @@ class LabCompletion(Base):
     __table_args__ = (UniqueConstraint("user_id", "lab_id", name="uq_lab_completion"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    lab_id = Column(Integer, ForeignKey("learning_labs.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    lab_id = Column(
+        Integer, ForeignKey("learning_labs.id", ondelete="CASCADE"), nullable=False
+    )
     completed_at = Column(DateTime(timezone=True), server_default=func.now())
     results = Column(JSONB)  # store user's experiment results
 

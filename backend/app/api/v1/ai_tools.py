@@ -1,11 +1,13 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
+
 from datetime import datetime
 from typing import List, Optional
+
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-import httpx
 
 from ...core.database import get_db
 from ...models.ai_tools import AITool
@@ -19,8 +21,10 @@ router = APIRouter(prefix="/ai-tools", tags=["ai-tools"])
 # Schemas
 # ============================================================================
 
+
 class AIToolResponse(BaseModel):
     """Public view of an AI tool"""
+
     id: int
     tool_id: str
     name: str
@@ -39,6 +43,7 @@ class AIToolResponse(BaseModel):
 
 class AIToolDetailResponse(BaseModel):
     """Detailed view including system prompt (for transparency)"""
+
     id: int
     tool_id: str
     name: str
@@ -62,12 +67,14 @@ class AIToolDetailResponse(BaseModel):
 
 class ChatRequest(BaseModel):
     """Request to chat with an AI tool"""
+
     message: str = Field(..., min_length=1, max_length=2000)
     conversation_history: Optional[List[dict]] = Field(default=None, max_items=20)
 
 
 class ChatResponse(BaseModel):
     """Response from AI tool"""
+
     success: bool
     response: Optional[str] = None
     tool_id: str
@@ -78,6 +85,7 @@ class ChatResponse(BaseModel):
 
 class AIToolCreate(BaseModel):
     """Create a new AI tool (admin only)"""
+
     tool_id: str = Field(..., min_length=1, max_length=50)
     name: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
@@ -95,6 +103,7 @@ class AIToolCreate(BaseModel):
 
 class AIToolUpdate(BaseModel):
     """Update AI tool configuration (admin only)"""
+
     name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     description: Optional[str] = None
     system_prompt: Optional[str] = Field(default=None, min_length=10)
@@ -113,12 +122,12 @@ class AIToolUpdate(BaseModel):
 # Helper Functions
 # ============================================================================
 
+
 def require_admin(user: User) -> User:
     """Require admin role"""
     if user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
         )
     return user
 
@@ -128,6 +137,7 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
     # Try to get from ai_configurations table if it exists
     try:
         from ...models.ai_config import AIConfiguration
+
         result = await db.execute(
             select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
         )
@@ -144,11 +154,12 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
 # Public Endpoints
 # ============================================================================
 
+
 @router.get("", response_model=List[AIToolResponse])
 async def list_ai_tools(
     enabled_only: bool = True,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> List[AIToolResponse]:
     """
     List all available AI tools.
@@ -177,34 +188,32 @@ async def list_ai_tools(
 async def get_ai_tool(
     tool_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> AIToolDetailResponse:
     """
     Get detailed information about a specific AI tool.
 
     System prompts are shown for transparency - patrons can see how we configure the AI.
     """
-    result = await db.execute(
-        select(AITool).where(AITool.tool_id == tool_id)
-    )
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
 
     if not tool:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"AI tool '{tool_id}' not found"
+            detail=f"AI tool '{tool_id}' not found",
         )
 
     if not tool.enabled:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"AI tool '{tool_id}' is currently unavailable"
+            detail=f"AI tool '{tool_id}' is currently unavailable",
         )
 
     if tool.requires_auth and not current_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required for this AI tool"
+            detail="Authentication required for this AI tool",
         )
 
     return tool
@@ -215,7 +224,7 @@ async def chat_with_ai_tool(
     tool_id: str,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> ChatResponse:
     """
     Chat with an AI tool.
@@ -225,22 +234,20 @@ async def chat_with_ai_tool(
     - **conversation_history**: Optional previous messages for context
     """
     # Get the AI tool
-    result = await db.execute(
-        select(AITool).where(AITool.tool_id == tool_id)
-    )
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
 
     if not tool or not tool.enabled:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"AI tool '{tool_id}' not available"
+            detail=f"AI tool '{tool_id}' not available",
         )
 
     # Check authentication
     if tool.requires_auth and not current_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required for this AI tool"
+            detail="Authentication required for this AI tool",
         )
 
     # Get Ollama URL
@@ -259,6 +266,7 @@ async def chat_with_ai_tool(
 
     # Call Ollama
     import time
+
     start_time = time.time()
 
     try:
@@ -270,8 +278,8 @@ async def chat_with_ai_tool(
                 "stream": False,
                 "options": {
                     "temperature": tool.temperature,
-                    "num_predict": tool.max_tokens
-                }
+                    "num_predict": tool.max_tokens,
+                },
             }
 
             response = await client.post(f"{base_url}/api/generate", json=payload)
@@ -290,57 +298,56 @@ async def chat_with_ai_tool(
                     response=data.get("response", ""),
                     tool_id=tool_id,
                     model_used=tool.model,
-                    generation_time_ms=generation_time
+                    generation_time_ms=generation_time,
                 )
             else:
                 return ChatResponse(
                     success=False,
                     tool_id=tool_id,
-                    error=f"AI service error: HTTP {response.status_code}"
+                    error=f"AI service error: HTTP {response.status_code}",
                 )
 
     except httpx.ConnectError:
         return ChatResponse(
             success=False,
             tool_id=tool_id,
-            error="AI service unavailable - please try again later"
+            error="AI service unavailable - please try again later",
         )
     except Exception as e:
-        return ChatResponse(
-            success=False,
-            tool_id=tool_id,
-            error=f"Error: {str(e)}"
-        )
+        return ChatResponse(success=False, tool_id=tool_id, error=f"Error: {str(e)}")
 
 
 # ============================================================================
 # Admin Endpoints
 # ============================================================================
 
-@router.post("/admin/tools", response_model=AIToolDetailResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/admin/tools",
+    response_model=AIToolDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_ai_tool(
     tool_data: AIToolCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Create a new AI tool (admin only)"""
     require_admin(current_user)
 
     # Check if tool_id already exists
-    result = await db.execute(
-        select(AITool).where(AITool.tool_id == tool_data.tool_id)
-    )
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_data.tool_id))
     if result.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"AI tool with ID '{tool_data.tool_id}' already exists"
+            detail=f"AI tool with ID '{tool_data.tool_id}' already exists",
         )
 
     # Create tool
     tool = AITool(
         **tool_data.model_dump(),
         created_by_id=current_user.id,
-        updated_by_id=current_user.id
+        updated_by_id=current_user.id,
     )
 
     db.add(tool)
@@ -355,20 +362,18 @@ async def update_ai_tool(
     tool_id: str,
     update_data: AIToolUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Update an AI tool (admin only)"""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(AITool).where(AITool.tool_id == tool_id)
-    )
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
 
     if not tool:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"AI tool '{tool_id}' not found"
+            detail=f"AI tool '{tool_id}' not found",
         )
 
     # Update fields
@@ -388,20 +393,18 @@ async def update_ai_tool(
 async def delete_ai_tool(
     tool_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete an AI tool (admin only)"""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(AITool).where(AITool.tool_id == tool_id)
-    )
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
 
     if not tool:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"AI tool '{tool_id}' not found"
+            detail=f"AI tool '{tool_id}' not found",
         )
 
     await db.delete(tool)
@@ -410,8 +413,7 @@ async def delete_ai_tool(
 
 @router.get("/admin/tools/stats/summary")
 async def get_tools_stats(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get AI tools usage statistics (admin only)"""
     require_admin(current_user)
@@ -427,7 +429,7 @@ async def get_tools_stats(
             "tool_id": t.tool_id,
             "name": t.name,
             "usage_count": t.usage_count,
-            "last_used_at": t.last_used_at.isoformat() if t.last_used_at else None
+            "last_used_at": t.last_used_at.isoformat() if t.last_used_at else None,
         }
         for t in sorted(tools, key=lambda x: x.usage_count, reverse=True)
     ]
@@ -436,5 +438,5 @@ async def get_tools_stats(
         "total_tools": len(tools),
         "enabled_tools": enabled_count,
         "total_usage": total_usage,
-        "tools": tool_stats
+        "tools": tool_stats,
     }

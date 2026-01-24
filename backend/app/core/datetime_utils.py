@@ -114,7 +114,9 @@ def utc_from_timestamp(timestamp: int | float) -> datetime:
     return datetime.fromtimestamp(timestamp, tz=UTC)
 
 
-def time_ago_utc(hours: int = 0, days: int = 0, minutes: int = 0, seconds: int = 0) -> datetime:
+def time_ago_utc(
+    hours: int = 0, days: int = 0, minutes: int = 0, seconds: int = 0
+) -> datetime:
     """
     Get UTC datetime from specified time ago
 
@@ -131,7 +133,9 @@ def time_ago_utc(hours: int = 0, days: int = 0, minutes: int = 0, seconds: int =
     return utc_now() - delta
 
 
-def time_from_now_utc(hours: int = 0, days: int = 0, minutes: int = 0, seconds: int = 0) -> datetime:
+def time_from_now_utc(
+    hours: int = 0, days: int = 0, minutes: int = 0, seconds: int = 0
+) -> datetime:
     """
     Get UTC datetime from specified time in the future
 
@@ -276,12 +280,16 @@ def validate_datetime_range(
     end_utc = ensure_utc(end_dt) if end_dt else None
 
     if start_utc and end_utc and end_utc < start_utc:
-        raise ValueError(f"End datetime {end_utc} cannot be before start datetime {start_utc}")
+        raise ValueError(
+            f"End datetime {end_utc} cannot be before start datetime {start_utc}"
+        )
 
     return start_utc, end_utc
 
 
-def get_time_window_utc(hours_back: int = 24, hours_forward: int = 0) -> tuple[datetime, datetime]:
+def get_time_window_utc(
+    hours_back: int = 24, hours_forward: int = 0
+) -> tuple[datetime, datetime]:
     """
     Get a time window range in UTC
 

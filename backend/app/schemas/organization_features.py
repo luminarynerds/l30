@@ -1,13 +1,14 @@
 """Pydantic schemas for organization feature toggles."""
 
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
 
 class OrganizationFeaturesBase(BaseModel):
     """Base schema with all configurable fields."""
-    
+
     # Boolean toggles
     gamification_enabled: bool = True
     reading_programs_enabled: bool = True
@@ -19,35 +20,36 @@ class OrganizationFeaturesBase(BaseModel):
     cookie_of_week_enabled: bool = True
     banned_books_tracking_enabled: bool = True
     patron_portal_enabled: bool = True
-    
+
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
     enabled_themes: List[str] = Field(default_factory=list)
     enabled_fonts: List[str] = Field(default_factory=list)
-    
+
     # Numeric configurations
     default_daily_goal_minutes: int = Field(default=30, ge=0, le=480)
     max_holds_per_patron: int = Field(default=10, ge=1, le=50)
     max_checkouts_per_patron: int = Field(default=5, ge=1, le=20)
-    
+
     # Extensible configuration
     configuration: Optional[Dict[str, Any]] = None
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):
     """Response schema with metadata."""
+
     id: int
     created_at: datetime
     updated_at: Optional[datetime]
     updated_by_id: Optional[int]
-    
+
     class Config:
         from_attributes = True
 
 
 class OrganizationFeaturesUpdate(BaseModel):
     """Partial update schema - all fields optional."""
-    
+
     # Boolean toggles
     gamification_enabled: Optional[bool] = None
     reading_programs_enabled: Optional[bool] = None
@@ -59,19 +61,19 @@ class OrganizationFeaturesUpdate(BaseModel):
     cookie_of_week_enabled: Optional[bool] = None
     banned_books_tracking_enabled: Optional[bool] = None
     patron_portal_enabled: Optional[bool] = None
-    
+
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
     enabled_themes: Optional[List[str]] = None
     enabled_fonts: Optional[List[str]] = None
-    
+
     # Numeric configurations
     default_daily_goal_minutes: Optional[int] = Field(None, ge=0, le=480)
     max_holds_per_patron: Optional[int] = Field(None, ge=1, le=50)
     max_checkouts_per_patron: Optional[int] = Field(None, ge=1, le=20)
-    
+
     # Extensible configuration
     configuration: Optional[Dict[str, Any]] = None
-    
+
     # Audit reason
     reason: Optional[str] = Field(None, description="Reason for the change")
