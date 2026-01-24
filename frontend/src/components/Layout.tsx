@@ -1,34 +1,32 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Clock, ChevronRight, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle, Briefcase } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Clock, ChevronRight, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle, Briefcase, Search } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
+import NavDropdown from './NavDropdown'
 
-const navLinks = [
-  { to: '/', label: 'Home', icon: Home, exact: true },
+// Desktop navigation structure - grouped for clarity
+const browseItems = [
   { to: '/catalog', label: 'Catalog', icon: BookOpen },
-  { to: '/events', label: 'Events', icon: Calendar },
-  { to: '/programs', label: 'Reading Programs', icon: BookOpen },
   { to: '/digital', label: 'Digital Resources', icon: Monitor },
   { to: '/ai', label: 'AI Tools', icon: Sparkles },
   { to: '/learn', label: 'Learn', icon: GraduationCap },
-  { to: '/account', label: 'My Account', icon: User },
 ]
 
-const staffNavLinks = [
+const programsEventsItems = [
+  { to: '/events', label: 'Events', icon: Calendar },
+  { to: '/programs', label: 'Reading Programs', icon: BookOpen },
+]
+
+// Mobile bottom nav - keep flat for simplicity
+const bottomNavItems = [
   { to: '/', label: 'Home', icon: Home, exact: true },
   { to: '/catalog', label: 'Catalog', icon: BookOpen },
   { to: '/events', label: 'Events', icon: Calendar },
-  { to: '/programs', label: 'Reading Programs', icon: BookOpen },
-  { to: '/staff', label: 'Staff', icon: Briefcase },
-  { to: '/ai', label: 'AI Tools', icon: Sparkles },
-  { to: '/learn', label: 'Learn', icon: GraduationCap },
-  { to: '/account', label: 'My Account', icon: User },
+  { to: '/programs', label: 'Programs', icon: BookOpen },
 ]
-
-const bottomNavItems = navLinks.slice(0, 4)
 
 function clsx(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
@@ -78,22 +76,68 @@ export default function Layout(): React.ReactElement {
 
             <div className="hidden lg:flex items-center gap-2">
               <nav className="flex items-center gap-1" aria-label="Main navigation">
-                {(isAuthenticated ? staffNavLinks : navLinks).map(({ to, label, icon: Icon, exact }) => (
+                {/* Home - direct link */}
+                <Link
+                  to="/"
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+                    isActive('/', true)
+                      ? 'bg-lsc-orange text-white'
+                      : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
+                  )}
+                  aria-current={isActive('/', true) ? 'page' : undefined}
+                >
+                  <Home aria-hidden="true" className="w-4 h-4" />
+                  Home
+                </Link>
+
+                {/* Browse dropdown */}
+                <NavDropdown
+                  label="Browse"
+                  icon={Search}
+                  items={browseItems}
+                  isActive={isActive}
+                />
+
+                {/* Programs & Events dropdown */}
+                <NavDropdown
+                  label="Programs & Events"
+                  icon={Calendar}
+                  items={programsEventsItems}
+                  isActive={isActive}
+                />
+
+                {/* Staff link - only for authenticated users */}
+                {isAuthenticated && (
                   <Link
-                    key={to}
-                    to={to}
+                    to="/staff"
                     className={clsx(
                       'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
-                      isActive(to, exact)
+                      isActive('/staff')
                         ? 'bg-lsc-orange text-white'
                         : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
                     )}
-                    aria-current={isActive(to, exact) ? 'page' : undefined}
+                    aria-current={isActive('/staff') ? 'page' : undefined}
                   >
-                    <Icon aria-hidden="true" className="w-4 h-4" />
-                    {label}
+                    <Briefcase aria-hidden="true" className="w-4 h-4" />
+                    Staff
                   </Link>
-                ))}
+                )}
+
+                {/* My Account - direct link */}
+                <Link
+                  to="/account"
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+                    isActive('/account')
+                      ? 'bg-lsc-orange text-white'
+                      : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
+                  )}
+                  aria-current={isActive('/account') ? 'page' : undefined}
+                >
+                  <User aria-hidden="true" className="w-4 h-4" />
+                  My Account
+                </Link>
               </nav>
 
               {!isAuthenticated && (
