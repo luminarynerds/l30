@@ -1,21 +1,17 @@
 """
 Unit tests for authentication module.
 """
-import pytest
+
 from datetime import datetime, timedelta
+
+import pytest
 from jose import jwt
 
-from app.core.security import (
-    hash_password,
-    verify_password,
-    create_access_token,
-    create_refresh_token,
-    decode_token,
-    verify_token,
-    blacklist_token,
-    is_token_blacklisted,
-)
 from app.core.config import get_settings
+from app.core.security import (blacklist_token, create_access_token,
+                               create_refresh_token, decode_token,
+                               hash_password, is_token_blacklisted,
+                               verify_password, verify_token)
 
 
 @pytest.mark.unit
@@ -99,13 +95,19 @@ class TestTokenGeneration:
         duration = (exp_time - now).total_seconds() / 60
 
         # Should be approximately the configured duration (allow 5 minute variance)
-        assert settings.access_token_expire_minutes - 5 < duration < settings.access_token_expire_minutes + 1
+        assert (
+            settings.access_token_expire_minutes - 5
+            < duration
+            < settings.access_token_expire_minutes + 1
+        )
 
     def test_expired_token_raises_error(self):
         """Test that expired tokens raise TokenExpired."""
         # Create an expired token by using negative expiry
         subject = "test@example.com"
-        expired_token = create_access_token(subject, expires_delta=timedelta(seconds=-1))
+        expired_token = create_access_token(
+            subject, expires_delta=timedelta(seconds=-1)
+        )
 
         with pytest.raises(TokenExpired):
             decode_token(expired_token)
@@ -134,7 +136,8 @@ class TestPasswordValidation:
 
     def test_password_length_requirement(self):
         """Test that passwords must meet minimum length."""
-        from app.core.security import validate_password_strength, PasswordValidationError
+        from app.core.security import (PasswordValidationError,
+                                       validate_password_strength)
 
         short_password = "Short1!"
         with pytest.raises(PasswordValidationError):
@@ -142,7 +145,8 @@ class TestPasswordValidation:
 
     def test_password_requires_number(self):
         """Test that passwords must contain at least one number."""
-        from app.core.security import validate_password_strength, PasswordValidationError
+        from app.core.security import (PasswordValidationError,
+                                       validate_password_strength)
 
         no_number = "ValidPassword!"
         with pytest.raises(PasswordValidationError):
@@ -158,7 +162,8 @@ class TestPasswordValidation:
 
     def test_common_password_rejected(self):
         """Test that common passwords are rejected."""
-        from app.core.security import validate_password_strength, PasswordValidationError
+        from app.core.security import (PasswordValidationError,
+                                       validate_password_strength)
 
         common_password = "password123"
         with pytest.raises(PasswordValidationError):

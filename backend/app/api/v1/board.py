@@ -1,57 +1,58 @@
 """Board governance API endpoints."""
+
 from datetime import datetime
 from typing import List, Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, and_, or_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from .auth import get_current_user, get_current_user_optional
-from ...models.user import User
-from ...models.board import (
-    BoardMember, BoardMeeting, AgendaItem, BoardMinutes,
-    BoardDocument, BoardVote, BoardVoteCast, MeetingActionItem, MeetingAttendance
-)
+from ...models.board import (AgendaItem, BoardDocument, BoardMeeting,
+                             BoardMember, BoardMinutes, BoardVote,
+                             BoardVoteCast, MeetingActionItem,
+                             MeetingAttendance)
 from ...models.board.brief import BoardMeetingBrief
-from ...services.meeting_prep_service import MeetingPrepService, get_meeting_prep_service
-from ...schemas.board import (
-    BoardMemberCreate, BoardMemberUpdate, BoardMemberResponse,
-    BoardMeetingCreate, BoardMeetingUpdate, BoardMeetingResponse,
-    AgendaItemBase, AgendaItemCreate, AgendaItemUpdate, AgendaItemResponse,
-    BoardMinutesCreate, BoardMinutesUpdate, BoardMinutesResponse,
-    BoardDocumentCreate, BoardDocumentUpdate, BoardDocumentResponse,
-    BoardVoteCreate, BoardVoteUpdate, BoardVoteResponse,
-    VoteCastCreate, VoteCastResponse,
-    BriefResponse
-)
-
+from ...models.user import User
+from ...schemas.board import (AgendaItemBase, AgendaItemCreate,
+                              AgendaItemResponse, AgendaItemUpdate,
+                              BoardDocumentCreate, BoardDocumentResponse,
+                              BoardDocumentUpdate, BoardMeetingCreate,
+                              BoardMeetingResponse, BoardMeetingUpdate,
+                              BoardMemberCreate, BoardMemberResponse,
+                              BoardMemberUpdate, BoardMinutesCreate,
+                              BoardMinutesResponse, BoardMinutesUpdate,
+                              BoardVoteCreate, BoardVoteResponse,
+                              BoardVoteUpdate, BriefResponse, VoteCastCreate,
+                              VoteCastResponse)
+from ...services.meeting_prep_service import (MeetingPrepService,
+                                              get_meeting_prep_service)
+from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/board", tags=["board"])
 
 
 # ============ Public Endpoints ============
 
+
 @router.get("/members", response_model=List[BoardMemberResponse])
 async def get_board_members(
     current_only: bool = Query(True, description="Only return current board members"),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get public board member directory."""
     query = select(BoardMember)
     if current_only:
         query = query.where(BoardMember.is_current == True)
     query = query.order_by(BoardMember.position, BoardMember.full_name)
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
 
 @router.get("/members/{member_id}", response_model=BoardMemberResponse)
-async def get_board_member(
-    member_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_board_member(member_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific board member."""
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     member = result.scalar_one_or_none()
@@ -64,23 +65,20 @@ async def get_board_member(
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
     limit: int = Query(20, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get public meeting schedule."""
     query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.utcnow())
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
 
 @router.get("/meetings/{meeting_id}", response_model=BoardMeetingResponse)
-async def get_public_meeting(
-    meeting_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific meeting."""
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     meeting = result.scalar_one_or_none()
@@ -90,12 +88,13 @@ async def get_public_meeting(
 
 
 @router.get("/meetings/{meeting_id}/agenda", response_model=List[AgendaItemResponse])
-async def get_meeting_agenda(
-    meeting_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get agenda items for a meeting."""
-    query = select(AgendaItem).where(AgendaItem.meeting_id == meeting_id).order_by(AgendaItem.sort_order)
+    query = (
+        select(AgendaItem)
+        .where(AgendaItem.meeting_id == meeting_id)
+        .order_by(AgendaItem.sort_order)
+    )
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -104,7 +103,7 @@ async def get_meeting_agenda(
 async def get_public_documents(
     document_type: Optional[str] = None,
     limit: int = Query(50, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get public board documents."""
     query = select(BoardDocument).where(
@@ -113,34 +112,39 @@ async def get_public_documents(
     if document_type:
         query = query.where(BoardDocument.document_type == document_type)
     query = query.order_by(BoardDocument.published_date.desc()).limit(limit)
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
 
 @router.get("/minutes", response_model=List[BoardMinutesResponse])
 async def get_approved_minutes(
-    limit: int = Query(20, le=100),
-    db: AsyncSession = Depends(get_db)
+    limit: int = Query(20, le=100), db: AsyncSession = Depends(get_db)
 ):
     """Get approved meeting minutes."""
-    query = select(BoardMinutes).where(BoardMinutes.approved == True).order_by(BoardMinutes.approved_at.desc()).limit(limit)
+    query = (
+        select(BoardMinutes)
+        .where(BoardMinutes.approved == True)
+        .order_by(BoardMinutes.approved_at.desc())
+        .limit(limit)
+    )
     result = await db.execute(query)
     return result.scalars().all()
 
 
 # ============ Authenticated Endpoints (Board Members/Staff) ============
 
+
 @router.post("/members", response_model=BoardMemberResponse)
 async def create_board_member(
     member: BoardMemberCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a new board member (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
+
     db_member = BoardMember(**member.model_dump())
     db.add(db_member)
     await db.commit()
@@ -153,17 +157,17 @@ async def update_board_member(
     member_id: int,
     member: BoardMemberUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update a board member (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
+
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     db_member = result.scalar_one_or_none()
     if not db_member:
         raise HTTPException(status_code=404, detail="Board member not found")
-    
+
     for key, value in member.model_dump(exclude_unset=True).items():
         setattr(db_member, key, value)
     db_member.updated_at = datetime.utcnow()
@@ -176,12 +180,12 @@ async def update_board_member(
 async def create_meeting(
     meeting: BoardMeetingCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a new board meeting (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
+
     db_meeting = BoardMeeting(**meeting.model_dump(), created_by_id=current_user.id)
     db.add(db_meeting)
     await db.commit()
@@ -194,17 +198,17 @@ async def update_meeting(
     meeting_id: int,
     meeting: BoardMeetingUpdate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update a meeting (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
+
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
         raise HTTPException(status_code=404, detail="Meeting not found")
-    
+
     for key, value in meeting.model_dump(exclude_unset=True).items():
         setattr(db_meeting, key, value)
     db_meeting.updated_at = datetime.utcnow()
@@ -218,17 +222,17 @@ async def cancel_meeting(
     meeting_id: int,
     reason: str = Query(..., description="Cancellation reason"),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Cancel a meeting (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
+
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
         raise HTTPException(status_code=404, detail="Meeting not found")
-    
+
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
     db_meeting.updated_at = datetime.utcnow()
@@ -241,13 +245,15 @@ async def add_agenda_item(
     meeting_id: int,
     item: AgendaItemBase,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Add an agenda item to a meeting (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
-    db_item = AgendaItem(**item.model_dump(), meeting_id=meeting_id, created_by_id=current_user.id)
+
+    db_item = AgendaItem(
+        **item.model_dump(), meeting_id=meeting_id, created_by_id=current_user.id
+    )
     db.add(db_item)
     await db.commit()
     await db.refresh(db_item)
@@ -259,25 +265,27 @@ async def create_minutes(
     meeting_id: int,
     minutes: BoardMinutesCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create or update meeting minutes (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
+
     # Check if minutes already exist
-    result = await db.execute(select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id))
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
     existing = result.scalar_one_or_none()
-    
+
     if existing:
         for key, value in minutes.model_dump(exclude_unset=True).items():
-            if key != 'meeting_id':
+            if key != "meeting_id":
                 setattr(existing, key, value)
         existing.updated_at = datetime.utcnow()
         await db.commit()
         await db.refresh(existing)
         return existing
-    
+
     db_minutes = BoardMinutes(**minutes.model_dump(), created_by_id=current_user.id)
     db.add(db_minutes)
     await db.commit()
@@ -290,17 +298,19 @@ async def approve_minutes(
     meeting_id: int,
     vote_result: str = Query(..., description="Vote result (e.g., Approved 5-0)"),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Approve meeting minutes (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
-    result = await db.execute(select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id))
+
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
     db_minutes = result.scalar_one_or_none()
     if not db_minutes:
         raise HTTPException(status_code=404, detail="Minutes not found")
-    
+
     db_minutes.approved = True
     db_minutes.approved_at = datetime.utcnow()
     db_minutes.approved_by_id = current_user.id
@@ -312,17 +322,20 @@ async def approve_minutes(
 
 # ============ Voting Endpoints ============
 
+
 @router.post("/votes", response_model=BoardVoteResponse)
 async def create_vote(
     vote: BoardVoteCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create a new board vote (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
-    db_vote = BoardVote(**vote.model_dump(), status="upcoming", created_by_id=current_user.id)
+
+    db_vote = BoardVote(
+        **vote.model_dump(), status="upcoming", created_by_id=current_user.id
+    )
     db.add(db_vote)
     await db.commit()
     await db.refresh(db_vote)
@@ -333,14 +346,14 @@ async def create_vote(
 async def get_votes(
     status: Optional[str] = None,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get board votes (authenticated users)."""
     query = select(BoardVote)
     if status:
         query = query.where(BoardVote.status == status)
     query = query.order_by(BoardVote.closes_at.desc())
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -350,7 +363,7 @@ async def cast_vote(
     vote_id: int,
     vote_cast: VoteCastCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Cast a vote (board members only)."""
     # Check vote exists and is open
@@ -360,21 +373,24 @@ async def cast_vote(
         raise HTTPException(status_code=404, detail="Vote not found")
     if db_vote.status != "open":
         raise HTTPException(status_code=400, detail="Vote is not open")
-    
+
     # Check if already voted
     result = await db.execute(
         select(BoardVoteCast).where(
-            and_(BoardVoteCast.vote_id == vote_id, BoardVoteCast.board_member_id == current_user.id)
+            and_(
+                BoardVoteCast.vote_id == vote_id,
+                BoardVoteCast.board_member_id == current_user.id,
+            )
         )
     )
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="You have already voted")
-    
+
     db_cast = BoardVoteCast(
         vote_id=vote_id,
         board_member_id=current_user.id,
         choice=vote_cast.choice,
-        comment=vote_cast.comment
+        comment=vote_cast.comment,
     )
     db.add(db_cast)
     await db.commit()
@@ -386,17 +402,17 @@ async def cast_vote(
 async def open_vote(
     vote_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Open a vote for voting (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
+
     result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
     db_vote = result.scalar_one_or_none()
     if not db_vote:
         raise HTTPException(status_code=404, detail="Vote not found")
-    
+
     db_vote.status = "open"
     db_vote.updated_at = datetime.utcnow()
     await db.commit()
@@ -407,32 +423,34 @@ async def open_vote(
 async def close_vote(
     vote_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Close a vote and tally results (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
+
     result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
     db_vote = result.scalar_one_or_none()
     if not db_vote:
         raise HTTPException(status_code=404, detail="Vote not found")
-    
+
     # Tally votes
-    result = await db.execute(select(BoardVoteCast).where(BoardVoteCast.vote_id == vote_id))
+    result = await db.execute(
+        select(BoardVoteCast).where(BoardVoteCast.vote_id == vote_id)
+    )
     votes_cast = result.scalars().all()
-    
+
     yes_count = sum(1 for v in votes_cast if v.choice == "yes")
     no_count = sum(1 for v in votes_cast if v.choice == "no")
     abstain_count = sum(1 for v in votes_cast if v.choice == "abstain")
-    
+
     db_vote.status = "closed"
     db_vote.final_tally_yes = yes_count
     db_vote.final_tally_no = no_count
     db_vote.final_tally_abstain = abstain_count
     db_vote.closed_by_id = current_user.id
     db_vote.closed_at_actual = datetime.utcnow()
-    
+
     # Determine if passed based on vote type
     total_votes = yes_count + no_count  # abstains dont count
     if total_votes >= db_vote.quorum_required:
@@ -444,7 +462,7 @@ async def close_vote(
             db_vote.passed = no_count == 0 and yes_count > 0
     else:
         db_vote.passed = False  # Failed quorum
-    
+
     db_vote.updated_at = datetime.utcnow()
     await db.commit()
     return {
@@ -452,23 +470,26 @@ async def close_vote(
         "passed": db_vote.passed,
         "yes": yes_count,
         "no": no_count,
-        "abstain": abstain_count
+        "abstain": abstain_count,
     }
 
 
 # ============ Document Endpoints ============
 
+
 @router.post("/documents", response_model=BoardDocumentResponse)
 async def upload_document(
     document: BoardDocumentCreate,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Upload a board document (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
-    
-    db_doc = BoardDocument(**document.model_dump(), status="draft", created_by_id=current_user.id)
+
+    db_doc = BoardDocument(
+        **document.model_dump(), status="draft", created_by_id=current_user.id
+    )
     db.add(db_doc)
     await db.commit()
     await db.refresh(db_doc)
@@ -479,17 +500,19 @@ async def upload_document(
 async def publish_document(
     document_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Publish a document (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
-    result = await db.execute(select(BoardDocument).where(BoardDocument.id == document_id))
+
+    result = await db.execute(
+        select(BoardDocument).where(BoardDocument.id == document_id)
+    )
     db_doc = result.scalar_one_or_none()
     if not db_doc:
         raise HTTPException(status_code=404, detail="Document not found")
-    
+
     db_doc.status = "published"
     db_doc.published_date = datetime.utcnow()
     db_doc.published_by_id = current_user.id
@@ -500,41 +523,43 @@ async def publish_document(
 
 # ============ AI Meeting Prep Endpoints ============
 
+
 @router.post("/meetings/{meeting_id}/brief", response_model=BriefResponse)
 async def generate_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Generate an AI brief for a meeting (staff/admin/board members)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         # Check if user is a board member
         result = await db.execute(
             select(BoardMember).where(
-                BoardMember.user_id == current_user.id,
-                BoardMember.is_current == True
+                BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(status_code=403, detail="Board member or staff access required")
-    
+            raise HTTPException(
+                status_code=403, detail="Board member or staff access required"
+            )
+
     # Verify meeting exists
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     meeting = result.scalar_one_or_none()
     if not meeting:
         raise HTTPException(status_code=404, detail="Meeting not found")
-    
+
     # Check for existing brief
     result = await db.execute(
         select(BoardMeetingBrief).where(
             BoardMeetingBrief.meeting_id == meeting_id,
-            BoardMeetingBrief.status != "failed"
+            BoardMeetingBrief.status != "failed",
         )
     )
     existing = result.scalar_one_or_none()
     if existing and existing.status == "completed":
         return existing
-    
+
     # Generate new brief
     service = get_meeting_prep_service()
     brief = await service.generate_brief(db, meeting_id, current_user.id)
@@ -545,19 +570,20 @@ async def generate_meeting_brief(
 async def get_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get the AI brief for a meeting if one exists."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         result = await db.execute(
             select(BoardMember).where(
-                BoardMember.user_id == current_user.id,
-                BoardMember.is_current == True
+                BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(status_code=403, detail="Board member or staff access required")
-    
+            raise HTTPException(
+                status_code=403, detail="Board member or staff access required"
+            )
+
     service = get_meeting_prep_service()
     brief = await service.get_brief(db, meeting_id)
     return brief
@@ -567,19 +593,20 @@ async def get_meeting_brief(
 async def get_meeting_checklist(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get a pre-meeting checklist for board members."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         result = await db.execute(
             select(BoardMember).where(
-                BoardMember.user_id == current_user.id,
-                BoardMember.is_current == True
+                BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(status_code=403, detail="Board member or staff access required")
-    
+            raise HTTPException(
+                status_code=403, detail="Board member or staff access required"
+            )
+
     service = get_meeting_prep_service()
     checklist = await service.get_meeting_checklist(db, meeting_id)
     return checklist
@@ -589,19 +616,19 @@ async def get_meeting_checklist(
 async def delete_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Delete a meeting brief to allow regeneration (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
-    
+
     result = await db.execute(
         select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id)
     )
     brief = result.scalar_one_or_none()
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
-    
+
     await db.delete(brief)
     await db.commit()
     return {"message": "Brief deleted"}

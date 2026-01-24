@@ -4,45 +4,111 @@ Allows children to log reading minutes to reduce their overdue "fines",
 earn badges, track streaks, and export reports for teachers.
 """
 
-from datetime import datetime, date, timedelta
-from typing import List, Optional
-import secrets
 import json
+import secrets
+from datetime import date, datetime, timedelta
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, distinct
-from sqlalchemy.orm import selectinload
 from pydantic import BaseModel, Field
+from sqlalchemy import and_, distinct, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from .auth import get_current_user
-from ...models.user import User, UserRole
-from ...models.reading import ReadingLog, ReadingLogStatus, ReadingStats, ReadingExport
 from ...models.gamification import Achievement, UserAchievement
-from ...schemas.reading import (
-    ReadingLogCreate,
-    ReadingLogResponse,
-    ReadingLogReview,
-    ReadingBalanceResponse,
-)
-
+from ...models.reading import (ReadingExport, ReadingLog, ReadingLogStatus,
+                               ReadingStats)
+from ...models.user import User, UserRole
+from ...schemas.reading import (ReadingBalanceResponse, ReadingLogCreate,
+                                ReadingLogResponse, ReadingLogReview)
+from .auth import get_current_user
 
 router = APIRouter(prefix="/reading", tags=["reading"])
 
 
 # Reading badge definitions
 READING_BADGES = [
-    {"slug": "reading-first", "name": "First Steps", "description": "Log your first reading session", "icon": "BookOpen", "xp_value": 10, "category": "reading"},
-    {"slug": "reading-100", "name": "Bookworm", "description": "Read 100 total minutes", "icon": "BookMarked", "xp_value": 25, "category": "reading"},
-    {"slug": "reading-500", "name": "Dragon Slayer", "description": "Read 500 total minutes", "icon": "Sword", "xp_value": 50, "category": "reading"},
-    {"slug": "reading-1000", "name": "Reading Champion", "description": "Read 1000 total minutes", "icon": "Trophy", "xp_value": 100, "category": "reading"},
-    {"slug": "reading-streak-3", "name": "On Fire", "description": "3-day reading streak", "icon": "Flame", "xp_value": 15, "category": "streak"},
-    {"slug": "reading-streak-7", "name": "Unstoppable", "description": "7-day reading streak", "icon": "Zap", "xp_value": 30, "category": "streak"},
-    {"slug": "reading-streak-30", "name": "Legendary Reader", "description": "30-day reading streak", "icon": "Crown", "xp_value": 100, "category": "streak"},
-    {"slug": "reading-books-5", "name": "Genre Explorer", "description": "Read 5 different books", "icon": "Compass", "xp_value": 20, "category": "reading"},
-    {"slug": "reading-notes-10", "name": "Story Teller", "description": "Write 10 reading notes", "icon": "PenTool", "xp_value": 20, "category": "reading"},
-    {"slug": "reading-balance-clear", "name": "Debt Free", "description": "Clear your reading balance", "icon": "CheckCircle", "xp_value": 50, "category": "reading"},
+    {
+        "slug": "reading-first",
+        "name": "First Steps",
+        "description": "Log your first reading session",
+        "icon": "BookOpen",
+        "xp_value": 10,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-100",
+        "name": "Bookworm",
+        "description": "Read 100 total minutes",
+        "icon": "BookMarked",
+        "xp_value": 25,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-500",
+        "name": "Dragon Slayer",
+        "description": "Read 500 total minutes",
+        "icon": "Sword",
+        "xp_value": 50,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-1000",
+        "name": "Reading Champion",
+        "description": "Read 1000 total minutes",
+        "icon": "Trophy",
+        "xp_value": 100,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-streak-3",
+        "name": "On Fire",
+        "description": "3-day reading streak",
+        "icon": "Flame",
+        "xp_value": 15,
+        "category": "streak",
+    },
+    {
+        "slug": "reading-streak-7",
+        "name": "Unstoppable",
+        "description": "7-day reading streak",
+        "icon": "Zap",
+        "xp_value": 30,
+        "category": "streak",
+    },
+    {
+        "slug": "reading-streak-30",
+        "name": "Legendary Reader",
+        "description": "30-day reading streak",
+        "icon": "Crown",
+        "xp_value": 100,
+        "category": "streak",
+    },
+    {
+        "slug": "reading-books-5",
+        "name": "Genre Explorer",
+        "description": "Read 5 different books",
+        "icon": "Compass",
+        "xp_value": 20,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-notes-10",
+        "name": "Story Teller",
+        "description": "Write 10 reading notes",
+        "icon": "PenTool",
+        "xp_value": 20,
+        "category": "reading",
+    },
+    {
+        "slug": "reading-balance-clear",
+        "name": "Debt Free",
+        "description": "Clear your reading balance",
+        "icon": "CheckCircle",
+        "xp_value": 50,
+        "category": "reading",
+    },
 ]
 
 
@@ -55,7 +121,9 @@ def require_staff(user: User):
 async def ensure_badges_exist(db: AsyncSession):
     """Ensure all reading badges exist in database."""
     for badge in READING_BADGES:
-        result = await db.execute(select(Achievement).where(Achievement.slug == badge["slug"]))
+        result = await db.execute(
+            select(Achievement).where(Achievement.slug == badge["slug"])
+        )
         if not result.scalar_one_or_none():
             achievement = Achievement(**badge)
             db.add(achievement)
@@ -64,7 +132,9 @@ async def ensure_badges_exist(db: AsyncSession):
 
 async def get_or_create_stats(db: AsyncSession, user_id: int) -> ReadingStats:
     """Get or create reading stats for user."""
-    result = await db.execute(select(ReadingStats).where(ReadingStats.user_id == user_id))
+    result = await db.execute(
+        select(ReadingStats).where(ReadingStats.user_id == user_id)
+    )
     stats = result.scalar_one_or_none()
     if not stats:
         stats = ReadingStats(user_id=user_id)
@@ -78,7 +148,7 @@ async def update_streak(db: AsyncSession, user_id: int) -> ReadingStats:
     """Update reading streak on submission."""
     stats = await get_or_create_stats(db, user_id)
     today = date.today()
-    
+
     if stats.last_log_date == today:
         # Already logged today
         pass
@@ -90,7 +160,7 @@ async def update_streak(db: AsyncSession, user_id: int) -> ReadingStats:
     else:
         # Streak broken - reset to 1
         stats.current_streak = 1
-    
+
     stats.last_log_date = today
     stats.total_submissions += 1
     await db.commit()
@@ -99,80 +169,85 @@ async def update_streak(db: AsyncSession, user_id: int) -> ReadingStats:
 
 
 async def check_and_award_badges(
-    db: AsyncSession, 
-    user_id: int, 
-    stats: ReadingStats,
-    user: User
+    db: AsyncSession, user_id: int, stats: ReadingStats, user: User
 ) -> List[dict]:
     """Check if user qualifies for new badges and award them."""
     earned = []
-    
+
     # Get user's existing achievements
     existing_result = await db.execute(
         select(UserAchievement.achievement_id).where(UserAchievement.user_id == user_id)
     )
     existing_ids = set(row[0] for row in existing_result.all())
-    
+
     # Get all reading badges
     badges_result = await db.execute(
         select(Achievement).where(Achievement.category.in_(["reading", "streak"]))
     )
     badges = {b.slug: b for b in badges_result.scalars().all()}
-    
+
     def check_badge(slug: str) -> bool:
         badge = badges.get(slug)
         return badge and badge.id not in existing_ids
-    
+
     def award(slug: str):
         badge = badges.get(slug)
         if badge:
             ua = UserAchievement(user_id=user_id, achievement_id=badge.id)
             db.add(ua)
             stats.xp += badge.xp_value
-            earned.append({"slug": slug, "name": badge.name, "icon": badge.icon, "xp": badge.xp_value})
-    
+            earned.append(
+                {
+                    "slug": slug,
+                    "name": badge.name,
+                    "icon": badge.icon,
+                    "xp": badge.xp_value,
+                }
+            )
+
     # Check milestone badges
     if check_badge("reading-first") and stats.total_submissions >= 1:
         award("reading-first")
-    
+
     if check_badge("reading-100") and stats.total_approved_minutes >= 100:
         award("reading-100")
-    
+
     if check_badge("reading-500") and stats.total_approved_minutes >= 500:
         award("reading-500")
-    
+
     if check_badge("reading-1000") and stats.total_approved_minutes >= 1000:
         award("reading-1000")
-    
+
     # Check streak badges
     if check_badge("reading-streak-3") and stats.current_streak >= 3:
         award("reading-streak-3")
-    
+
     if check_badge("reading-streak-7") and stats.current_streak >= 7:
         award("reading-streak-7")
-    
+
     if check_badge("reading-streak-30") and stats.current_streak >= 30:
         award("reading-streak-30")
-    
+
     # Check unique books
     if check_badge("reading-books-5") and stats.unique_books >= 5:
         award("reading-books-5")
-    
+
     # Check notes written
     if check_badge("reading-notes-10") and stats.notes_written >= 10:
         award("reading-notes-10")
-    
+
     # Check balance cleared
     if check_badge("reading-balance-clear") and user.reading_minutes_balance == 0:
         award("reading-balance-clear")
-    
+
     if earned:
         await db.commit()
-    
+
     return earned
 
 
 # ============ Patron Endpoints ============
+
 
 @router.get("/balance", response_model=ReadingBalanceResponse)
 async def get_reading_balance(
@@ -183,19 +258,19 @@ async def get_reading_balance(
     pending_result = await db.execute(
         select(func.coalesce(func.sum(ReadingLog.minutes), 0)).where(
             ReadingLog.user_id == current_user.id,
-            ReadingLog.status == ReadingLogStatus.pending
+            ReadingLog.status == ReadingLogStatus.pending,
         )
     )
     pending_minutes = pending_result.scalar() or 0
-    
+
     pending_count_result = await db.execute(
         select(func.count(ReadingLog.id)).where(
             ReadingLog.user_id == current_user.id,
-            ReadingLog.status == ReadingLogStatus.pending
+            ReadingLog.status == ReadingLogStatus.pending,
         )
     )
     pending_count = pending_count_result.scalar() or 0
-    
+
     return ReadingBalanceResponse(
         minutes_owed=current_user.reading_minutes_owed,
         minutes_logged=current_user.reading_minutes_logged,
@@ -213,11 +288,15 @@ async def submit_reading_log(
 ):
     """Submit a new reading log entry. Updates streak immediately."""
     if log.reading_date > datetime.now(log.reading_date.tzinfo):
-        raise HTTPException(status_code=400, detail="Reading date cannot be in the future")
-    
+        raise HTTPException(
+            status_code=400, detail="Reading date cannot be in the future"
+        )
+
     if current_user.reading_minutes_owed <= 0:
-        raise HTTPException(status_code=400, detail="You don't have any reading minutes owed")
-    
+        raise HTTPException(
+            status_code=400, detail="You don't have any reading minutes owed"
+        )
+
     reading_log = ReadingLog(
         user_id=current_user.id,
         minutes=log.minutes,
@@ -227,31 +306,30 @@ async def submit_reading_log(
         reading_date=log.reading_date,
         status=ReadingLogStatus.pending,
     )
-    
+
     db.add(reading_log)
-    
+
     # Update streak immediately on submission
     stats = await update_streak(db, current_user.id)
-    
+
     # Track unique books and notes
     if log.book_title:
         existing_books = await db.execute(
             select(func.count(distinct(ReadingLog.book_title))).where(
-                ReadingLog.user_id == current_user.id,
-                ReadingLog.book_title.isnot(None)
+                ReadingLog.user_id == current_user.id, ReadingLog.book_title.isnot(None)
             )
         )
         stats.unique_books = existing_books.scalar() or 0
-    
+
     if log.notes:
         stats.notes_written += 1
-    
+
     await db.commit()
     await db.refresh(reading_log)
-    
+
     # Check for streak badges
     earned = await check_and_award_badges(db, current_user.id, stats, current_user)
-    
+
     return {
         "log": reading_log,
         "streak": stats.current_streak,
@@ -268,12 +346,12 @@ async def get_my_reading_logs(
 ):
     """Get current user's reading logs."""
     query = select(ReadingLog).where(ReadingLog.user_id == current_user.id)
-    
+
     if status:
         query = query.where(ReadingLog.status == status)
-    
+
     query = query.order_by(ReadingLog.created_at.desc()).limit(limit)
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -286,7 +364,7 @@ async def get_my_reading_stats(
     """Get current user's gamification stats."""
     await ensure_badges_exist(db)
     stats = await get_or_create_stats(db, current_user.id)
-    
+
     return {
         "streak": stats.current_streak,
         "longest_streak": stats.longest_streak,
@@ -297,7 +375,9 @@ async def get_my_reading_stats(
         "total_submissions": stats.total_submissions,
         "unique_books": stats.unique_books,
         "notes_written": stats.notes_written,
-        "last_log_date": stats.last_log_date.isoformat() if stats.last_log_date else None,
+        "last_log_date": (
+            stats.last_log_date.isoformat() if stats.last_log_date else None
+        ),
     }
 
 
@@ -308,19 +388,19 @@ async def get_achievements(
 ):
     """Get all reading badges with earned status."""
     await ensure_badges_exist(db)
-    
+
     # Get all reading badges
     badges_result = await db.execute(
         select(Achievement).where(Achievement.category.in_(["reading", "streak"]))
     )
     badges = badges_result.scalars().all()
-    
+
     # Get user's earned badges
     earned_result = await db.execute(
         select(UserAchievement).where(UserAchievement.user_id == current_user.id)
     )
     earned = {ua.achievement_id: ua.earned_at for ua in earned_result.scalars().all()}
-    
+
     return [
         {
             "id": b.id,
@@ -347,11 +427,12 @@ async def get_community_stats(
     monthly_result = await db.execute(
         select(func.coalesce(func.sum(ReadingLog.minutes), 0)).where(
             ReadingLog.status == ReadingLogStatus.approved,
-            ReadingLog.reviewed_at >= datetime.combine(first_of_month, datetime.min.time())
+            ReadingLog.reviewed_at
+            >= datetime.combine(first_of_month, datetime.min.time()),
         )
     )
     monthly_minutes = monthly_result.scalar() or 0
-    
+
     # Total all time
     total_result = await db.execute(
         select(func.coalesce(func.sum(ReadingLog.minutes), 0)).where(
@@ -359,16 +440,17 @@ async def get_community_stats(
         )
     )
     total_minutes = total_result.scalar() or 0
-    
+
     # Active readers this month
     readers_result = await db.execute(
         select(func.count(distinct(ReadingLog.user_id))).where(
             ReadingLog.status == ReadingLogStatus.approved,
-            ReadingLog.reviewed_at >= datetime.combine(first_of_month, datetime.min.time())
+            ReadingLog.reviewed_at
+            >= datetime.combine(first_of_month, datetime.min.time()),
         )
     )
     active_readers = readers_result.scalar() or 0
-    
+
     return {
         "monthly_minutes": monthly_minutes,
         "total_minutes": total_minutes,
@@ -378,6 +460,7 @@ async def get_community_stats(
 
 
 # ============ Export Endpoints ============
+
 
 class ExportRequest(BaseModel):
     date_from: Optional[date] = None
@@ -396,23 +479,29 @@ async def create_reading_export(
     # Get approved logs in date range
     query = select(ReadingLog).where(
         ReadingLog.user_id == current_user.id,
-        ReadingLog.status == ReadingLogStatus.approved
+        ReadingLog.status == ReadingLogStatus.approved,
     )
-    
+
     if request.date_from:
-        query = query.where(ReadingLog.reading_date >= datetime.combine(request.date_from, datetime.min.time()))
+        query = query.where(
+            ReadingLog.reading_date
+            >= datetime.combine(request.date_from, datetime.min.time())
+        )
     if request.date_to:
-        query = query.where(ReadingLog.reading_date <= datetime.combine(request.date_to, datetime.max.time()))
-    
+        query = query.where(
+            ReadingLog.reading_date
+            <= datetime.combine(request.date_to, datetime.max.time())
+        )
+
     result = await db.execute(query.order_by(ReadingLog.reading_date))
     logs = result.scalars().all()
-    
+
     total_minutes = sum(log.minutes for log in logs)
     books = list(set(log.book_title for log in logs if log.book_title))
-    
+
     # Generate verification code
     verification_code = secrets.token_urlsafe(12)[:16].upper()
-    
+
     # Create export record
     export = ReadingExport(
         user_id=current_user.id,
@@ -429,13 +518,13 @@ async def create_reading_export(
     db.add(export)
     await db.commit()
     await db.refresh(export)
-    
+
     # Get badges
     badges = await get_achievements(db, current_user)
     earned_badges = [b for b in badges if b["earned"]]
-    
+
     stats = await get_or_create_stats(db, current_user.id)
-    
+
     return {
         "verification_code": verification_code,
         "verification_url": f"/reading/verify/{verification_code}",
@@ -472,17 +561,17 @@ async def verify_reading_report(
         select(ReadingExport).where(ReadingExport.verification_code == code.upper())
     )
     export = result.scalar_one_or_none()
-    
+
     if not export:
         raise HTTPException(status_code=404, detail="Verification code not found")
-    
+
     if export.expires_at and export.expires_at < datetime.utcnow():
         raise HTTPException(status_code=410, detail="This report has expired")
-    
+
     # Get patron name
     user_result = await db.execute(select(User).where(User.id == export.user_id))
     user = user_result.scalar_one_or_none()
-    
+
     return {
         "valid": True,
         "patron_name": user.full_name if user else "Unknown",
@@ -500,6 +589,7 @@ async def verify_reading_report(
 
 # ============ Staff Endpoints ============
 
+
 @router.get("/pending", response_model=List[ReadingLogResponse])
 async def get_pending_logs(
     limit: int = Query(50, ge=1, le=100),
@@ -508,11 +598,14 @@ async def get_pending_logs(
 ):
     """Get all pending reading logs for staff review."""
     require_staff(current_user)
-    
-    query = select(ReadingLog).where(
-        ReadingLog.status == ReadingLogStatus.pending
-    ).order_by(ReadingLog.created_at.asc()).limit(limit)
-    
+
+    query = (
+        select(ReadingLog)
+        .where(ReadingLog.status == ReadingLogStatus.pending)
+        .order_by(ReadingLog.created_at.asc())
+        .limit(limit)
+    )
+
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -526,47 +619,47 @@ async def review_reading_log(
 ):
     """Approve or reject a reading log. Awards XP and checks badges on approval."""
     require_staff(current_user)
-    
+
     result = await db.execute(select(ReadingLog).where(ReadingLog.id == log_id))
     log = result.scalar_one_or_none()
-    
+
     if not log:
         raise HTTPException(status_code=404, detail="Reading log not found")
-    
+
     if log.status != ReadingLogStatus.pending:
         raise HTTPException(status_code=400, detail="Log has already been reviewed")
-    
+
     log.reviewed_by_id = current_user.id
     log.reviewed_at = datetime.utcnow()
-    
+
     earned_badges = []
-    
+
     if review.approved:
         log.status = ReadingLogStatus.approved
-        
+
         # Get patron
         user_result = await db.execute(select(User).where(User.id == log.user_id))
         user = user_result.scalar_one_or_none()
-        
+
         if user:
             user.reading_minutes_logged += log.minutes
-            
+
             # Update stats
             stats = await get_or_create_stats(db, user.id)
             stats.total_approved_minutes += log.minutes
             stats.xp += log.minutes  # 1 XP per minute
-            
+
             await db.commit()
-            
+
             # Check for badges
             earned_badges = await check_and_award_badges(db, user.id, stats, user)
     else:
         log.status = ReadingLogStatus.rejected
         log.rejection_reason = review.rejection_reason
-    
+
     await db.commit()
     await db.refresh(log)
-    
+
     return {
         "log": log,
         "badges_awarded": earned_badges,
@@ -580,28 +673,29 @@ async def get_program_stats(
 ):
     """Get Read to Reduce program statistics for staff."""
     require_staff(current_user)
-    
+
     pending_result = await db.execute(
         select(func.count(ReadingLog.id)).where(
             ReadingLog.status == ReadingLogStatus.pending
         )
     )
     pending_count = pending_result.scalar() or 0
-    
+
     first_of_month = date.today().replace(day=1)
     approved_result = await db.execute(
         select(func.coalesce(func.sum(ReadingLog.minutes), 0)).where(
             ReadingLog.status == ReadingLogStatus.approved,
-            ReadingLog.reviewed_at >= datetime.combine(first_of_month, datetime.min.time())
+            ReadingLog.reviewed_at
+            >= datetime.combine(first_of_month, datetime.min.time()),
         )
     )
     approved_minutes = approved_result.scalar() or 0
-    
+
     participants_result = await db.execute(
         select(func.count(User.id)).where(User.reading_minutes_owed > 0)
     )
     participants = participants_result.scalar() or 0
-    
+
     return {
         "pending_reviews": pending_count,
         "approved_minutes_this_month": approved_minutes,

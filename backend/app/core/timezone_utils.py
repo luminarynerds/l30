@@ -80,7 +80,9 @@ def local_to_utc(local_dt: datetime, timezone_str: str) -> datetime:
         return local_dt
 
 
-def format_datetime_local(utc_dt: datetime, timezone_str: str, format_str: str = "%Y-%m-%d %I:%M %p %Z") -> str:
+def format_datetime_local(
+    utc_dt: datetime, timezone_str: str, format_str: str = "%Y-%m-%d %I:%M %p %Z"
+) -> str:
     """
     Format UTC datetime in library's local timezone
 

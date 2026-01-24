@@ -1,6 +1,7 @@
 """
 Integration tests for circulation API endpoints.
 """
+
 import pytest
 
 

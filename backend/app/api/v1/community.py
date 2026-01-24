@@ -1,13 +1,15 @@
 """Community Features API - Staff bios, Ernie sightings, Cookie of the Week"""
-from datetime import datetime, date, timedelta
+
+from datetime import date, datetime, timedelta
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+from ...models.community import CookieOfTheWeek, ErnieSighting, StaffBio
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
 
@@ -18,8 +20,10 @@ router = APIRouter(prefix="/community", tags=["community"])
 # Schemas - Staff Bios
 # ============================================================================
 
+
 class StaffBioResponse(BaseModel):
     """Public view of staff bio"""
+
     id: int
     staff_name: str
     role: str
@@ -36,6 +40,7 @@ class StaffBioResponse(BaseModel):
 
 class StaffBioCreate(BaseModel):
     """Create a staff bio"""
+
     staff_name: str = Field(..., min_length=1, max_length=100)
     role: str = Field(..., min_length=1, max_length=100)
     bio: str = Field(..., min_length=1)
@@ -49,6 +54,7 @@ class StaffBioCreate(BaseModel):
 
 class StaffBioUpdate(BaseModel):
     """Update a staff bio"""
+
     staff_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     role: Optional[str] = Field(default=None, min_length=1, max_length=100)
     bio: Optional[str] = Field(default=None, min_length=1)
@@ -64,8 +70,10 @@ class StaffBioUpdate(BaseModel):
 # Schemas - Ernie Sightings
 # ============================================================================
 
+
 class ErnieSightingResponse(BaseModel):
     """Ernie the Cat sighting"""
+
     id: int
     location: str
     activity: str
@@ -80,6 +88,7 @@ class ErnieSightingResponse(BaseModel):
 
 class ErnieSightingCreate(BaseModel):
     """Report an Ernie sighting"""
+
     location: str = Field(..., min_length=1, max_length=100)
     activity: str = Field(..., min_length=1, max_length=200)
     photo_url: Optional[str] = Field(default=None, max_length=500)
@@ -89,8 +98,10 @@ class ErnieSightingCreate(BaseModel):
 # Schemas - Cookie of the Week
 # ============================================================================
 
+
 class CookieOfTheWeekResponse(BaseModel):
     """Cookie of the Week"""
+
     id: int
     flavor: str
     description: Optional[str] = None
@@ -107,6 +118,7 @@ class CookieOfTheWeekResponse(BaseModel):
 
 class CookieOfTheWeekCreate(BaseModel):
     """Set the cookie of the week"""
+
     flavor: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
     recipe_url: Optional[str] = Field(default=None, max_length=500)
@@ -117,12 +129,12 @@ class CookieOfTheWeekCreate(BaseModel):
 # Helper Functions
 # ============================================================================
 
+
 def require_admin(user: User) -> User:
     """Require admin or super admin role"""
     if user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
         )
     return user
 
@@ -131,8 +143,7 @@ def require_staff(user: User) -> User:
     """Require staff, admin, or super admin role"""
     if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
         )
     return user
 
@@ -165,10 +176,11 @@ def get_week_of(from_date: date = None) -> date:
 # Staff Bios Endpoints
 # ============================================================================
 
+
 @router.get("/staff", response_model=List[StaffBioResponse])
 async def list_staff_bios(
     visible_only: bool = Query(default=True, description="Only show visible staff"),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> List[StaffBioResponse]:
     """
     List all staff bios.
@@ -188,29 +200,27 @@ async def list_staff_bios(
 
 @router.get("/staff/{staff_id}", response_model=StaffBioResponse)
 async def get_staff_bio(
-    staff_id: int,
-    db: AsyncSession = Depends(get_db)
+    staff_id: int, db: AsyncSession = Depends(get_db)
 ) -> StaffBioResponse:
     """Get a single staff bio"""
-    result = await db.execute(
-        select(StaffBio).where(StaffBio.id == staff_id)
-    )
+    result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
 
     if not staff:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Staff bio not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Staff bio not found"
         )
 
     return staff
 
 
-@router.post("/admin/staff", response_model=StaffBioResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/admin/staff", response_model=StaffBioResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_staff_bio(
     staff_data: StaffBioCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> StaffBioResponse:
     """Create a staff bio (admin only)"""
     require_admin(current_user)
@@ -229,20 +239,17 @@ async def update_staff_bio(
     staff_id: int,
     update_data: StaffBioUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> StaffBioResponse:
     """Update a staff bio (admin only)"""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StaffBio).where(StaffBio.id == staff_id)
-    )
+    result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
 
     if not staff:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Staff bio not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Staff bio not found"
         )
 
     # Update fields
@@ -260,20 +267,17 @@ async def update_staff_bio(
 async def delete_staff_bio(
     staff_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete a staff bio (admin only)"""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StaffBio).where(StaffBio.id == staff_id)
-    )
+    result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
 
     if not staff:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Staff bio not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Staff bio not found"
         )
 
     await db.delete(staff)
@@ -284,9 +288,10 @@ async def delete_staff_bio(
 # Ernie Sightings Endpoints
 # ============================================================================
 
+
 @router.get("/ernie", response_model=ErnieSightingResponse)
 async def get_latest_ernie_sighting(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> ErnieSightingResponse:
     """
     Get the latest Ernie sighting.
@@ -294,16 +299,14 @@ async def get_latest_ernie_sighting(
     Ernie IV has been at the library since 2021, continuing a noble lineage dating to 1973.
     """
     result = await db.execute(
-        select(ErnieSighting)
-        .order_by(ErnieSighting.spotted_at.desc())
-        .limit(1)
+        select(ErnieSighting).order_by(ErnieSighting.spotted_at.desc()).limit(1)
     )
     sighting = result.scalar_one_or_none()
 
     if not sighting:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No Ernie sightings yet. Have you seen him?"
+            detail="No Ernie sightings yet. Have you seen him?",
         )
 
     return sighting
@@ -311,23 +314,24 @@ async def get_latest_ernie_sighting(
 
 @router.get("/ernie/history", response_model=List[ErnieSightingResponse])
 async def get_ernie_history(
-    limit: int = Query(default=10, ge=1, le=50),
-    db: AsyncSession = Depends(get_db)
+    limit: int = Query(default=10, ge=1, le=50), db: AsyncSession = Depends(get_db)
 ) -> List[ErnieSightingResponse]:
     """Get recent Ernie sightings"""
     result = await db.execute(
-        select(ErnieSighting)
-        .order_by(ErnieSighting.spotted_at.desc())
-        .limit(limit)
+        select(ErnieSighting).order_by(ErnieSighting.spotted_at.desc()).limit(limit)
     )
     return result.scalars().all()
 
 
-@router.post("/admin/ernie", response_model=ErnieSightingResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/admin/ernie",
+    response_model=ErnieSightingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def report_ernie_sighting(
     sighting_data: ErnieSightingCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> ErnieSightingResponse:
     """
     Report a new Ernie sighting (staff only).
@@ -339,7 +343,7 @@ async def report_ernie_sighting(
     sighting = ErnieSighting(
         **sighting_data.model_dump(),
         reported_by=f"{current_user.first_name} {current_user.last_name}",
-        reported_by_id=current_user.id
+        reported_by_id=current_user.id,
     )
 
     db.add(sighting)
@@ -353,9 +357,10 @@ async def report_ernie_sighting(
 # Cookie of the Week Endpoints
 # ============================================================================
 
+
 @router.get("/cookie", response_model=CookieOfTheWeekResponse)
 async def get_cookie_of_week(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ) -> CookieOfTheWeekResponse:
     """
     Get this week's cookie flavor.
@@ -366,25 +371,21 @@ async def get_cookie_of_week(
     week_of = get_week_of()
 
     result = await db.execute(
-        select(CookieOfTheWeek)
-        .where(CookieOfTheWeek.week_of == week_of)
-        .limit(1)
+        select(CookieOfTheWeek).where(CookieOfTheWeek.week_of == week_of).limit(1)
     )
     cookie = result.scalar_one_or_none()
 
     if not cookie:
         # Try to get most recent cookie
         result = await db.execute(
-            select(CookieOfTheWeek)
-            .order_by(CookieOfTheWeek.week_of.desc())
-            .limit(1)
+            select(CookieOfTheWeek).order_by(CookieOfTheWeek.week_of.desc()).limit(1)
         )
         cookie = result.scalar_one_or_none()
 
     if not cookie:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Cookie of the week not set yet"
+            detail="Cookie of the week not set yet",
         )
 
     return cookie
@@ -392,23 +393,24 @@ async def get_cookie_of_week(
 
 @router.get("/cookie/history", response_model=List[CookieOfTheWeekResponse])
 async def get_cookie_history(
-    limit: int = Query(default=10, ge=1, le=50),
-    db: AsyncSession = Depends(get_db)
+    limit: int = Query(default=10, ge=1, le=50), db: AsyncSession = Depends(get_db)
 ) -> List[CookieOfTheWeekResponse]:
     """Get past cookies of the week"""
     result = await db.execute(
-        select(CookieOfTheWeek)
-        .order_by(CookieOfTheWeek.week_of.desc())
-        .limit(limit)
+        select(CookieOfTheWeek).order_by(CookieOfTheWeek.week_of.desc()).limit(limit)
     )
     return result.scalars().all()
 
 
-@router.post("/admin/cookie", response_model=CookieOfTheWeekResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/admin/cookie",
+    response_model=CookieOfTheWeekResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def set_cookie_of_week(
     cookie_data: CookieOfTheWeekCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> CookieOfTheWeekResponse:
     """
     Set the cookie of the week (staff/admin only).
@@ -446,7 +448,7 @@ async def set_cookie_of_week(
             week_of=week_of,
             next_friday=next_friday,
             set_by=f"{current_user.first_name} {current_user.last_name}",
-            set_by_id=current_user.id
+            set_by_id=current_user.id,
         )
 
         db.add(cookie)

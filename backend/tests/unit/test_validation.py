@@ -1,12 +1,13 @@
 """
 Unit tests for input validation and schemas.
 """
-import pytest
-from pydantic import ValidationError, EmailStr
 
-from app.schemas.user import UserCreate, UserResponse
+import pytest
+from pydantic import EmailStr, ValidationError
+
 from app.schemas.circulation import CheckoutResponse, HoldResponse
 from app.schemas.fine import FineResponse
+from app.schemas.user import UserCreate, UserResponse
 
 
 @pytest.mark.unit
@@ -127,6 +128,7 @@ class TestSettingsValidation:
             "http://example.com",
             "http://localhost:3000",
         ]
+
 
 @pytest.mark.unit
 class TestPasswordValidationRules:

@@ -1,6 +1,7 @@
 """
 Integration tests for catalog API endpoints.
 """
+
 import pytest
 
 
@@ -42,8 +43,7 @@ class TestCatalogManagement:
         """Test updating catalog item requires staff role."""
         update_data = {"title": "Updated Title"}
         response = client.put(
-            f"/api/v1/staff/catalog/{test_catalog_item.id}",
-            json=update_data
+            f"/api/v1/staff/catalog/{test_catalog_item.id}", json=update_data
         )
         assert response.status_code == 401
 
