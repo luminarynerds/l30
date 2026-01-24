@@ -4,6 +4,7 @@ import {
   PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
   MapPin, Palette, Lock, Eye, Loader
 } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
 
 interface ChatMessage {
   role: 'user' | 'assistant'
@@ -142,9 +143,6 @@ function AIToolCard({ tool, expanded, onToggle }: {
   )
 }
 
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function AIToolsPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
