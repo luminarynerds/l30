@@ -465,7 +465,6 @@ export default function CatalogItemPage(): React.ReactElement {
     setIsSpeaking(true)
     speakText(textToSpeak, () => setIsSpeaking(false))
   }, [item, isSpeaking])
-
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
