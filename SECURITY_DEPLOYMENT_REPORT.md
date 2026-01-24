@@ -192,7 +192,7 @@ systemctl restart lsc-backend
 ### 3. Post-Deployment Verification
 ```bash
 # Test login endpoint
-curl -X POST http://localhost:8800/api/v1/auth/login \
+curl -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "username=test@example.com&password=TestPassword123!"
 
