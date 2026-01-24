@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Eye, EyeOff, Loader2, CheckCircle, CreditCard, Mail } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin, validateRegistration } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -19,8 +21,37 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [libraryCard, setLibraryCard] = useState('')
+  const previousActiveElement = useRef<HTMLElement | null>(null)
 
   const { login, register } = useAuth()
+
+  // Access accessibility settings for reduce motion
+  let reduceMotion = false
+  try {
+    const accessibility = useAccessibility()
+    reduceMotion = accessibility.reduceMotion
+  } catch {
+    // If not wrapped in AccessibilityProvider, use browser preference
+    reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
+  // Store the previously focused element and restore on close
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement
+    }
+  }, [isOpen])
+
+  // Restore focus when modal closes
+  const handleClose = useCallback(() => {
+    onClose()
+    // Restore focus after modal animation completes
+    setTimeout(() => {
+      if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
+        previousActiveElement.current.focus()
+      }
+    }, 0)
+  }, [onClose])
 
   const [loginData, setLoginData] = useState({
     email: '',
@@ -67,7 +98,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
       }
       setSuccess(true)
       setTimeout(() => {
-        onClose()
+        handleClose()
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (err) {
@@ -98,7 +129,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
       // TODO: Get library card from register API response
       setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setTimeout(() => {
-        onClose()
+        handleClose()
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (err) {
@@ -117,7 +148,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         : Object.values(registerData).some(v => v)
 
       if (!hasContent || window.confirm('Close without saving?')) {
-        onClose()
+        handleClose()
       }
     }
   }
@@ -130,21 +161,29 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         : Object.values(registerData).some(v => v)
 
       if (!hasContent || window.confirm('Close without saving?')) {
-        onClose()
+        handleClose()
       }
     }
   }
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-      onClick={handleBackdropClick}
-      onKeyDown={handleKeyDown}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auth-modal-title"
+    <FocusTrap
+      active={isOpen}
+      focusTrapOptions={{
+        initialFocus: false,
+        allowOutsideClick: false,
+        escapeDeactivates: false, // We handle Escape manually
+      }}
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        onClick={handleBackdropClick}
+        onKeyDown={handleKeyDown}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+      >
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 id="auth-modal-title" className="text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -153,7 +192,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
               : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
           </h2>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
             aria-label="Close"
           >
@@ -340,7 +379,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className={`w-5 h-5 ${reduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
                       Signing you in...
                     </>
                   ) : (
@@ -375,38 +414,45 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             ) : (
               // Register Form
               <form onSubmit={handleRegisterSubmit} className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="reg-first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      First Name
-                    </label>
-                    <input
-                      id="reg-first-name"
-                      type="text"
-                      required
-                      autoFocus
-                      value={registerData.first_name}
-                      onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
-                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Jane"
-                    />
-                  </div>
+                <fieldset className="border-0 p-0 m-0">
+                  <legend className="text-base font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                    Your Name
+                  </legend>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="reg-first-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
+                        First Name
+                      </label>
+                      <input
+                        id="reg-first-name"
+                        type="text"
+                        autoComplete="given-name"
+                        required
+                        autoFocus
+                        value={registerData.first_name}
+                        onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        placeholder="Jane"
+                      />
+                    </div>
 
-                  <div>
-                    <label htmlFor="reg-last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      Last Name
-                    </label>
-                    <input
-                      id="reg-last-name"
-                      type="text"
-                      required
-                      value={registerData.last_name}
-                      onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
-                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Doe"
-                    />
+                    <div>
+                      <label htmlFor="reg-last-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
+                        Last Name
+                      </label>
+                      <input
+                        id="reg-last-name"
+                        type="text"
+                        autoComplete="family-name"
+                        required
+                        value={registerData.last_name}
+                        onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        placeholder="Doe"
+                      />
+                    </div>
                   </div>
-                </div>
+                </fieldset>
 
                 <div>
                   <label htmlFor="reg-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -511,7 +557,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className={`w-5 h-5 ${reduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
                       Creating your account...
                     </>
                   ) : (
@@ -539,7 +585,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             )}
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

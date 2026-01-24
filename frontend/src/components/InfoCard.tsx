@@ -1,5 +1,6 @@
 import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -7,6 +8,16 @@ interface InfoCardProps {
 }
 
 const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
+  // Access accessibility settings for reduce motion
+  let reduceMotion = false
+  try {
+    const accessibility = useAccessibility()
+    reduceMotion = accessibility.reduceMotion
+  } catch {
+    // If not wrapped in AccessibilityProvider, use browser preference
+    reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
   if (type === 'hours') {
     return (
       <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 flex flex-col justify-between">
@@ -35,7 +46,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
         <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
           {isOpen ? (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 animate-pulse" />
+              <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'animate-pulse'}`} aria-hidden="true" />
               Open Now
             </span>
           ) : (

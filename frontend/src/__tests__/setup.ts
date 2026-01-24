@@ -1,5 +1,16 @@
 import "@testing-library/jest-dom"
-import { vi } from "vitest"
+import { vi, expect } from "vitest"
+import { toHaveNoViolations } from "jest-axe"
+
+// Extend Vitest expect with jest-axe matchers
+expect.extend(toHaveNoViolations)
+
+// Augment Vitest types to include jest-axe matchers
+declare module "vitest" {
+  interface Assertion {
+    toHaveNoViolations(): void
+  }
+}
 
 // Mock window.matchMedia
 Object.defineProperty(window, "matchMedia", {
