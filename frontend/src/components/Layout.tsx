@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
+import { clsx } from '../utils/helpers'
 
 // Desktop navigation structure - grouped for clarity
 const browseItems = [
@@ -27,10 +28,6 @@ const bottomNavItems = [
   { to: '/events', label: 'Events', icon: Calendar },
   { to: '/programs', label: 'Programs', icon: BookOpen },
 ]
-
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function Layout(): React.ReactElement {
   const location = useLocation()

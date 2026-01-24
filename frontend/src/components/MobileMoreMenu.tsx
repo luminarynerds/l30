@@ -3,14 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, User, LogIn, LogOut, Monitor } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
+import { clsx } from '@/utils/helpers'
 
 interface MobileMoreMenuProps {
   onOpenAuth: () => void
 }
 
-function clsx(...classes: (string | boolean | undefined)[]): string {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
