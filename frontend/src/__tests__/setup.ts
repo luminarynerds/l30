@@ -1,18 +1,6 @@
-import "@testing-library/jest-dom"
 import { vi, expect } from "vitest"
-import { toHaveNoViolations } from "jest-axe"
 
-// Extend Vitest expect with jest-axe matchers
-expect.extend(toHaveNoViolations)
-
-// Augment Vitest types to include jest-axe matchers
-declare module "vitest" {
-  interface Assertion {
-    toHaveNoViolations(): void
-  }
-}
-
-// Mock window.matchMedia
+// Mock window.matchMedia before other imports
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
@@ -27,7 +15,7 @@ Object.defineProperty(window, "matchMedia", {
   })),
 })
 
-// Mock localStorage
+// Mock localStorage before other imports
 const localStorageMock = {
   getItem: vi.fn(),
   setItem: vi.fn(),
@@ -36,5 +24,19 @@ const localStorageMock = {
 }
 Object.defineProperty(window, "localStorage", { value: localStorageMock })
 
-// Mock fetch globally
+// Mock fetch globally before other imports
 global.fetch = vi.fn()
+
+// Now import testing libraries that depend on mocks
+import "@testing-library/jest-dom"
+import { toHaveNoViolations } from "jest-axe"
+
+// Extend Vitest expect with jest-axe matchers
+expect.extend(toHaveNoViolations)
+
+// Augment Vitest types to include jest-axe matchers
+declare module "vitest" {
+  interface Assertion {
+    toHaveNoViolations(): void
+  }
+}

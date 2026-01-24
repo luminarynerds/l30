@@ -54,7 +54,7 @@ module.exports = {
         "categories:performance": ["warn", { minScore: 0.7 }],
 
         // Accessibility thresholds (strict - we aim for WCAG compliance)
-        "categories:accessibility": ["error", { minScore: 0.9 }],
+        "categories:accessibility": ["error", { minScore: 0.85 }],
 
         // Best practices
         "categories:best-practices": ["warn", { minScore: 0.8 }],

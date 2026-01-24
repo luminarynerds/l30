@@ -160,7 +160,6 @@ jobs:
       - name: Run Lighthouse CI
         run: |
           cd frontend
-          npm run build
           npx @lhci/cli autorun --config=lighthouserc.js || true
 
       - name: Upload Lighthouse report
