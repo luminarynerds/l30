@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import Layout from "../../components/Layout"
 import { AuthProvider } from "../../contexts/AuthContext"
@@ -39,19 +40,19 @@ const renderLayout = (initialRoute = "/") => {
 
 describe("Layout Component", () => {
   describe("Navigation Links", () => {
-    it("should render all main navigation links in desktop nav", () => {
+    it("should render direct navigation links and dropdown buttons in desktop nav", () => {
       renderLayout()
 
-      // Check desktop navigation has all required links
+      // Check desktop navigation has direct links and dropdown buttons
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      
+
+      // Direct links
       expect(within(desktopNav).getByRole("link", { name: /home/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /events/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /digital resources/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /ai tools/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /learn/i })).toBeInTheDocument()
       expect(within(desktopNav).getByRole("link", { name: /my account/i })).toBeInTheDocument()
+
+      // Dropdown buttons
+      expect(within(desktopNav).getByRole("button", { name: /browse/i })).toBeInTheDocument()
+      expect(within(desktopNav).getByRole("button", { name: /programs & events/i })).toBeInTheDocument()
     })
 
     it("should render Home link pointing to root path", () => {
@@ -62,19 +63,29 @@ describe("Layout Component", () => {
       expect(homeLink).toHaveAttribute("href", "/")
     })
 
-    it("should render Catalog link pointing to /catalog", () => {
+    it("should render Catalog link in Browse dropdown", async () => {
+      const user = userEvent.setup()
       renderLayout()
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const catalogLink = within(desktopNav).getByRole("link", { name: /catalog/i })
+      const browseButton = within(desktopNav).getByRole("button", { name: /browse/i })
+
+      await user.click(browseButton)
+
+      const catalogLink = screen.getByRole("menuitem", { name: /catalog/i })
       expect(catalogLink).toHaveAttribute("href", "/catalog")
     })
 
-    it("should render Events link pointing to /events", () => {
+    it("should render Events link in Programs & Events dropdown", async () => {
+      const user = userEvent.setup()
       renderLayout()
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const eventLink = within(desktopNav).getByRole("link", { name: /events/i })
+      const programsButton = within(desktopNav).getByRole("button", { name: /programs & events/i })
+
+      await user.click(programsButton)
+
+      const eventLink = screen.getByRole("menuitem", { name: /events/i })
       expect(eventLink).toHaveAttribute("href", "/events")
     })
 
@@ -174,11 +185,19 @@ describe("Layout Component", () => {
       expect(homeLink).toHaveAttribute("aria-current", "page")
     })
 
-    it("should mark Catalog link as current when on catalog page", () => {
+    it("should highlight Browse dropdown when on catalog page", async () => {
+      const user = userEvent.setup()
       renderLayout("/catalog")
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const catalogLink = within(desktopNav).getByRole("link", { name: /catalog/i })
+      const browseButton = within(desktopNav).getByRole("button", { name: /browse/i })
+
+      // Browse button should have active styling (contains bg-lsc-orange)
+      expect(browseButton).toHaveClass("bg-lsc-orange")
+
+      // Open dropdown and check catalog link is marked as current
+      await user.click(browseButton)
+      const catalogLink = screen.getByRole("menuitem", { name: /catalog/i })
       expect(catalogLink).toHaveAttribute("aria-current", "page")
     })
 
@@ -203,14 +222,19 @@ describe("Layout Component", () => {
       expect(mobileNav).toBeInTheDocument()
     })
 
-    it("should render limited links in mobile navigation", () => {
+    it("should render core links in mobile bottom navigation", () => {
       renderLayout()
 
       const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i })
-      const mobileLinks = within(mobileNav).getAllByRole("link")
 
-      // Mobile nav shows first 5 links
-      expect(mobileLinks.length).toBe(5)
+      // Check for core bottom nav links
+      expect(within(mobileNav).getByRole("link", { name: /home/i })).toBeInTheDocument()
+      expect(within(mobileNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
+      expect(within(mobileNav).getByRole("link", { name: /events/i })).toBeInTheDocument()
+      expect(within(mobileNav).getByRole("link", { name: /programs/i })).toBeInTheDocument()
+
+      // Check for More button
+      expect(within(mobileNav).getByRole("button", { name: /more options/i })).toBeInTheDocument()
     })
   })
 })
