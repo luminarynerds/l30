@@ -1,0 +1,146 @@
+/**
+ * Test Utilities
+ *
+ * Provides common test wrappers and utilities for rendering components
+ * with all required providers (Router, Auth, Preferences, etc.)
+ */
+
+import React, { ReactElement, ReactNode } from "react"
+import { render, RenderOptions } from "@testing-library/react"
+import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { vi } from "vitest"
+
+// Create a fresh QueryClient for each test
+function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        staleTime: 0,
+      },
+    },
+  })
+}
+
+// Mock providers to avoid complex context setup
+const MockAuthProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+const MockPreferencesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+const MockAccessibilityProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+const MockOrganizationFeaturesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+
+interface AllProvidersProps {
+  children: ReactNode
+  routerProps?: MemoryRouterProps
+}
+
+/**
+ * Wrapper component that provides all necessary providers for testing
+ */
+function AllProviders({ children, routerProps }: AllProvidersProps) {
+  const queryClient = createTestQueryClient()
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MockAuthProvider>
+        <MockOrganizationFeaturesProvider>
+          <MockAccessibilityProvider>
+            <MockPreferencesProvider>
+              <MemoryRouter {...routerProps}>
+                {children}
+              </MemoryRouter>
+            </MockPreferencesProvider>
+          </MockAccessibilityProvider>
+        </MockOrganizationFeaturesProvider>
+      </MockAuthProvider>
+    </QueryClientProvider>
+  )
+}
+
+interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
+  routerProps?: MemoryRouterProps
+}
+
+/**
+ * Custom render function that wraps components with all providers
+ */
+function customRender(
+  ui: ReactElement,
+  options?: CustomRenderOptions
+) {
+  const { routerProps, ...renderOptions } = options || {}
+
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <AllProviders routerProps={routerProps}>{children}</AllProviders>
+    ),
+    ...renderOptions,
+  })
+}
+
+// Re-export everything from testing-library
+export * from "@testing-library/react"
+export { customRender as render }
+
+/**
+ * Setup common mocks for page testing
+ */
+export function setupPageMocks() {
+  // Mock API module
+  vi.mock("../../services/api", () => ({
+    default: {
+      get: vi.fn().mockResolvedValue({ data: null }),
+      post: vi.fn().mockResolvedValue({ data: null }),
+      put: vi.fn().mockResolvedValue({ data: null }),
+      delete: vi.fn().mockResolvedValue({ data: null }),
+    },
+    getMe: vi.fn().mockResolvedValue(null),
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+    updateMe: vi.fn(),
+    refreshAccessToken: vi.fn(),
+  }))
+
+  // Mock localStorage
+  vi.mocked(window.localStorage.getItem).mockReturnValue(null)
+}
+
+/**
+ * List of public page routes for testing
+ */
+export const PUBLIC_PAGE_ROUTES = [
+  { path: "/", name: "HomePage" },
+  { path: "/catalog", name: "CatalogPage" },
+  { path: "/events", name: "EventsPage" },
+  { path: "/programs", name: "ReadingProgramsPage" },
+  { path: "/releases", name: "ReleaseRadarPage" },
+  { path: "/digital", name: "DigitalResourcesPage" },
+  { path: "/ai", name: "AIToolsPage" },
+  { path: "/business", name: "BusinessResourcesPage" },
+  { path: "/legal", name: "LegalResourcesPage" },
+  { path: "/community", name: "CommunityResourcesPage" },
+  { path: "/about", name: "AboutUsPage" },
+  { path: "/about/our-story", name: "OurStoryPage" },
+  { path: "/accessibility", name: "AccessibilityPage" },
+  { path: "/contact", name: "ContactPage" },
+  { path: "/privacy", name: "PrivacyPage" },
+  { path: "/tech", name: "TechSupportPage" },
+  { path: "/makerspace", name: "MakerspacePage" },
+  { path: "/learn", name: "LearnPage" },
+  { path: "/learn/catalog", name: "LearnCatalogPage" },
+  { path: "/learning-paths", name: "LearningPathsPage" },
+  { path: "/learn/labs", name: "LabsPage" },
+  { path: "/strategic-plan", name: "StrategicPlanPage" },
+] as const
+
+/**
+ * Auth page routes (no layout)
+ */
+export const AUTH_PAGE_ROUTES = [
+  { path: "/login", name: "LoginPage" },
+  { path: "/register", name: "RegisterPage" },
+  { path: "/forgot-password", name: "ForgotPasswordPage" },
+  { path: "/reset-password", name: "ResetPasswordPage" },
+  { path: "/verify-email", name: "VerifyEmailPage" },
+] as const
