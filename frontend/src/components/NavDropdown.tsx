@@ -3,16 +3,18 @@ import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 
+type IconComponent = any
+
 interface NavItem {
   to: string
   label: string
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  icon: IconComponent
   exact?: boolean
 }
 
 interface NavDropdownProps {
   label: string
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  icon: IconComponent
   items: NavItem[]
   isActive: (path: string, exact?: boolean) => boolean
 }
