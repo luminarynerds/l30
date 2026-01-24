@@ -1,2 +1,3 @@
-from .user import UserCreate, UserLogin, UserResponse, Token
-from .fine import FineCreate, FineResponse, FineListResponse, FinePayment, FineWaive
+from .fine import (FineCreate, FineListResponse, FinePayment, FineResponse,
+                   FineWaive)
+from .user import Token, UserCreate, UserLogin, UserResponse

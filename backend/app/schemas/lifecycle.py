@@ -1,11 +1,14 @@
-from pydantic import BaseModel
 from datetime import datetime
 from typing import Optional
+
+from pydantic import BaseModel
+
 from ..models.lifecycle import LifecycleEventType
 
 
 class LifecycleEventCreate(BaseModel):
     """Schema for creating a lifecycle event"""
+
     item_copy_id: int
     event_type: LifecycleEventType
     description: Optional[str] = None
@@ -18,6 +21,7 @@ class LifecycleEventCreate(BaseModel):
 
 class LifecycleEventResponse(BaseModel):
     """Schema for lifecycle event responses"""
+
     id: int
     item_copy_id: int
     event_type: LifecycleEventType
@@ -45,6 +49,7 @@ class LifecycleEventResponse(BaseModel):
 
 class LifecycleTimelineResponse(BaseModel):
     """Schema for complete lifecycle timeline"""
+
     item_copy_id: int
     item_copy_barcode: Optional[str] = None
     item_title: Optional[str] = None

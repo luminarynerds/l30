@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
 from datetime import datetime
 from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
 from ..models.fine import FineStatus, FineType
 
 
@@ -27,7 +29,9 @@ class FinePayment(BaseModel):
 
 
 class FineWaive(BaseModel):
-    reason: str = Field(..., min_length=1, max_length=2000, description="Reason for waiving the fine")
+    reason: str = Field(
+        ..., min_length=1, max_length=2000, description="Reason for waiving the fine"
+    )
 
 
 class FineResponse(BaseModel):
@@ -45,7 +49,7 @@ class FineResponse(BaseModel):
     paid_at: datetime | None
     waived_at: datetime | None
     waived_by_id: int | None
-    
+
     patron_name: str | None = None
     patron_email: str | None = None
     patron_library_card: str | None = None

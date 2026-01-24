@@ -5,21 +5,19 @@ Ported from Atlas with improvements and caching.
 """
 
 import logging
-from datetime import datetime, timedelta, date
-from typing import Optional, Dict, Any
-from sqlalchemy import func, and_, or_, select
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, Optional
+
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models import (
-    Checkout, Hold, Fine, CheckoutStatus, HoldStatus, FineStatus,
-    CatalogItem, ItemCopy,
-    User, UserRole,
-    ReadingLogEntry, ReadingRegistration
-)
-from ..schemas.analytics import (
-    CirculationStats, ReadingStats, PatronEngagementStats, CollectionHealthStats,
-    FineStats, StatsMetadata, TrendData, DormancyBreakdown
-)
+from ..models import (CatalogItem, Checkout, CheckoutStatus, Fine, FineStatus,
+                      Hold, HoldStatus, ItemCopy, ReadingLogEntry,
+                      ReadingRegistration, User, UserRole)
+from ..schemas.analytics import (CirculationStats, CollectionHealthStats,
+                                 DormancyBreakdown, FineStats,
+                                 PatronEngagementStats, ReadingStats,
+                                 StatsMetadata, TrendData)
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +58,9 @@ class CirculationAnalytics:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_stats(self, days: int = 30, use_cache: bool = True) -> CirculationStats:
+    async def get_stats(
+        self, days: int = 30, use_cache: bool = True
+    ) -> CirculationStats:
         """
         Get circulation statistics for the specified period.
 
@@ -102,7 +102,7 @@ class CirculationAnalytics:
                 select(func.count(Checkout.id)).where(
                     and_(
                         Checkout.checked_out_at >= previous_start,
-                        Checkout.checked_out_at < start_date
+                        Checkout.checked_out_at < start_date,
                     )
                 )
             )
@@ -154,7 +154,7 @@ class CirculationAnalytics:
                 select(func.count(Checkout.id)).where(
                     and_(
                         Checkout.status == CheckoutStatus.active,
-                        Checkout.due_date < datetime.utcnow()
+                        Checkout.due_date < datetime.utcnow(),
                     )
                 )
             )
@@ -175,9 +175,9 @@ class CirculationAnalytics:
                             Checkout.status == CheckoutStatus.active,
                             and_(
                                 Checkout.returned_at.isnot(None),
-                                Checkout.returned_at > Checkout.due_date
-                            )
-                        )
+                                Checkout.returned_at > Checkout.due_date,
+                            ),
+                        ),
                     )
                 )
             )
@@ -200,9 +200,7 @@ class CirculationAnalytics:
 
         # Total items for turnover calculation
         try:
-            result = await self.db.execute(
-                select(func.count(ItemCopy.id))
-            )
+            result = await self.db.execute(select(func.count(ItemCopy.id)))
             total_items = result.scalar() or 1  # Avoid division by zero
         except Exception as e:
             logger.warning(f"Failed to get total items: {e}")
@@ -210,7 +208,9 @@ class CirculationAnalytics:
 
         # Calculate metrics
         avg_daily = total_checkouts / max(days, 1)
-        turnover_rate = (total_checkouts / total_items) * 100 if total_items > 0 else 0.0
+        turnover_rate = (
+            (total_checkouts / total_items) * 100 if total_items > 0 else 0.0
+        )
 
         # Calculate trends
         checkout_trend = TrendData.calculate(total_checkouts, previous_checkouts)
@@ -231,8 +231,8 @@ class CirculationAnalytics:
                 generated_at=datetime.utcnow(),
                 cached=False,
                 cache_ttl=300,
-                time_window=f"{days}d"
-            )
+                time_window=f"{days}d",
+            ),
         )
 
         if use_cache:
@@ -272,7 +272,7 @@ class ReadingAnalytics:
             date_filter = ReadingLogEntry.logged_at >= start_date
             prev_date_filter = and_(
                 ReadingLogEntry.logged_at >= previous_start,
-                ReadingLogEntry.logged_at < start_date
+                ReadingLogEntry.logged_at < start_date,
             )
         else:
             date_filter = True  # All time
@@ -292,7 +292,9 @@ class ReadingAnalytics:
         try:
             if days > 0:
                 result = await self.db.execute(
-                    select(func.sum(ReadingLogEntry.minutes_read)).where(prev_date_filter)
+                    select(func.sum(ReadingLogEntry.minutes_read)).where(
+                        prev_date_filter
+                    )
                 )
                 previous_minutes = result.scalar() or 0
             else:
@@ -372,8 +374,12 @@ class ReadingAnalytics:
         avg_pages_per_session = total_pages / max(total_sessions, 1)
 
         # Calculate trends
-        minutes_trend = TrendData.calculate(total_minutes, previous_minutes) if days > 0 else None
-        books_trend = TrendData.calculate(total_books, previous_books) if days > 0 else None
+        minutes_trend = (
+            TrendData.calculate(total_minutes, previous_minutes) if days > 0 else None
+        )
+        books_trend = (
+            TrendData.calculate(total_books, previous_books) if days > 0 else None
+        )
 
         stats = ReadingStats(
             total_minutes_read=total_minutes,
@@ -389,8 +395,8 @@ class ReadingAnalytics:
                 generated_at=datetime.utcnow(),
                 cached=False,
                 cache_ttl=300,
-                time_window=f"{days}d" if days > 0 else "all"
-            )
+                time_window=f"{days}d" if days > 0 else "all",
+            ),
         )
 
         if use_cache:
@@ -405,7 +411,9 @@ class PatronEngagementAnalytics:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_stats(self, days: int = 30, use_cache: bool = True) -> PatronEngagementStats:
+    async def get_stats(
+        self, days: int = 30, use_cache: bool = True
+    ) -> PatronEngagementStats:
         """
         Get patron engagement statistics.
 
@@ -434,7 +442,9 @@ class PatronEngagementAnalytics:
                 select(func.count(User.id)).where(
                     and_(
                         User.is_active == True,
-                        User.role.in_([UserRole.PATRON, UserRole.ADMIN, UserRole.STAFF])
+                        User.role.in_(
+                            [UserRole.PATRON, UserRole.ADMIN, UserRole.STAFF]
+                        ),
                     )
                 )
             )
@@ -461,7 +471,7 @@ class PatronEngagementAnalytics:
                 select(func.count(func.distinct(Checkout.user_id))).where(
                     and_(
                         Checkout.checked_out_at >= previous_start,
-                        Checkout.checked_out_at < start_date
+                        Checkout.checked_out_at < start_date,
                     )
                 )
             )
@@ -476,7 +486,7 @@ class PatronEngagementAnalytics:
                 select(func.count(User.id)).where(
                     and_(
                         User.created_at >= start_date,
-                        User.role.in_([UserRole.PATRON, UserRole.CHILD])
+                        User.role.in_([UserRole.PATRON, UserRole.CHILD]),
                     )
                 )
             )
@@ -492,7 +502,7 @@ class PatronEngagementAnalytics:
                     and_(
                         User.created_at >= previous_start,
                         User.created_at < start_date,
-                        User.role.in_([UserRole.PATRON, UserRole.CHILD])
+                        User.role.in_([UserRole.PATRON, UserRole.CHILD]),
                     )
                 )
             )
@@ -513,7 +523,7 @@ class PatronEngagementAnalytics:
                             select(Checkout.user_id).where(
                                 Checkout.checked_out_at >= dormant_cutoff
                             )
-                        )
+                        ),
                     )
                 )
             )
@@ -539,7 +549,11 @@ class PatronEngagementAnalytics:
             logger.warning(f"Failed to calculate avg checkouts: {e}")
 
         # Retention rate (active this period who were active last period)
-        retention_rate = (previous_active / max(total_patrons, 1)) * 100 if previous_active > 0 else 0.0
+        retention_rate = (
+            (previous_active / max(total_patrons, 1)) * 100
+            if previous_active > 0
+            else 0.0
+        )
 
         # Calculate trends
         engagement_trend = TrendData.calculate(active_patrons, previous_active)
@@ -559,8 +573,8 @@ class PatronEngagementAnalytics:
                 generated_at=datetime.utcnow(),
                 cached=False,
                 cache_ttl=300,
-                time_window=f"{days}d"
-            )
+                time_window=f"{days}d",
+            ),
         )
 
         if use_cache:
@@ -598,9 +612,7 @@ class CollectionHealthAnalytics:
 
         # Total items
         try:
-            result = await self.db.execute(
-                select(func.count(ItemCopy.id))
-            )
+            result = await self.db.execute(select(func.count(ItemCopy.id)))
             total_items = result.scalar() or 0
         except Exception as e:
             logger.warning(f"Failed to get total items: {e}")
@@ -636,7 +648,7 @@ class CollectionHealthAnalytics:
                 select(func.count(ItemCopy.id)).where(
                     and_(
                         ItemCopy.last_checkout_date < active_cutoff,
-                        ItemCopy.last_checkout_date >= drifting_cutoff
+                        ItemCopy.last_checkout_date >= drifting_cutoff,
                     )
                 )
             )
@@ -651,7 +663,7 @@ class CollectionHealthAnalytics:
                 select(func.count(ItemCopy.id)).where(
                     or_(
                         ItemCopy.last_checkout_date < drifting_cutoff,
-                        ItemCopy.last_checkout_date.is_(None)
+                        ItemCopy.last_checkout_date.is_(None),
                     )
                 )
             )
@@ -681,6 +693,7 @@ class CollectionHealthAnalytics:
         # Damaged items (items in DAMAGED condition)
         try:
             from ..models.inventory import ItemCondition
+
             result = await self.db.execute(
                 select(func.count(ItemCopy.id)).where(
                     ItemCopy.condition == ItemCondition.DAMAGED
@@ -694,6 +707,7 @@ class CollectionHealthAnalytics:
         # Missing items (items in WITHDRAWN condition or lost checkouts)
         try:
             from ..models.inventory import ItemCondition
+
             # Count withdrawn items (marked as withdrawn from collection)
             withdrawn_result = await self.db.execute(
                 select(func.count(ItemCopy.id)).where(
@@ -722,9 +736,7 @@ class CollectionHealthAnalytics:
 
         # Average checkouts per item
         try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id))
-            )
+            result = await self.db.execute(select(func.count(Checkout.id)))
             total_checkouts = result.scalar() or 0
             avg_checkouts = total_checkouts / total_for_percentage
         except Exception as e:
@@ -751,8 +763,8 @@ class CollectionHealthAnalytics:
                 generated_at=datetime.utcnow(),
                 cached=False,
                 cache_ttl=300,
-                time_window="all"
-            )
+                time_window="all",
+            ),
         )
 
         if use_cache:
@@ -793,9 +805,7 @@ class FineAnalytics:
         # Outstanding fines
         try:
             result = await self.db.execute(
-                select(func.sum(Fine.amount)).where(
-                    Fine.status == FineStatus.unpaid
-                )
+                select(func.sum(Fine.amount)).where(Fine.status == FineStatus.unpaid)
             )
             outstanding = result.scalar() or 0
             outstanding_total = float(outstanding)
@@ -807,10 +817,7 @@ class FineAnalytics:
         try:
             result = await self.db.execute(
                 select(func.sum(Fine.amount)).where(
-                    and_(
-                        Fine.created_at < start_date,
-                        Fine.status == FineStatus.unpaid
-                    )
+                    and_(Fine.created_at < start_date, Fine.status == FineStatus.unpaid)
                 )
             )
             previous_outstanding = result.scalar() or 0
@@ -837,7 +844,7 @@ class FineAnalytics:
                 select(func.sum(Fine.amount)).where(
                     and_(
                         Fine.status == FineStatus.paid,
-                        func.date(Fine.paid_at) >= month_start
+                        func.date(Fine.paid_at) >= month_start,
                     )
                 )
             )
@@ -853,7 +860,7 @@ class FineAnalytics:
                 select(func.sum(Fine.amount)).where(
                     and_(
                         Fine.status == FineStatus.waived,
-                        func.date(Fine.waived_at) >= month_start
+                        func.date(Fine.waived_at) >= month_start,
                     )
                 )
             )
@@ -866,25 +873,22 @@ class FineAnalytics:
         # Collection rate (paid / total issued in period)
         try:
             result = await self.db.execute(
-                select(func.sum(Fine.amount)).where(
-                    Fine.created_at >= start_date
-                )
+                select(func.sum(Fine.amount)).where(Fine.created_at >= start_date)
             )
             issued = result.scalar() or 0
             issued_total = float(issued)
 
             result = await self.db.execute(
                 select(func.sum(Fine.amount)).where(
-                    and_(
-                        Fine.created_at >= start_date,
-                        Fine.status == FineStatus.paid
-                    )
+                    and_(Fine.created_at >= start_date, Fine.status == FineStatus.paid)
                 )
             )
             collected = result.scalar() or 0
             collected_total = float(collected)
 
-            collection_rate = (collected_total / issued_total * 100) if issued_total > 0 else 0.0
+            collection_rate = (
+                (collected_total / issued_total * 100) if issued_total > 0 else 0.0
+            )
         except Exception as e:
             logger.warning(f"Failed to calculate collection rate: {e}")
             collection_rate = 0.0
@@ -903,8 +907,8 @@ class FineAnalytics:
                 generated_at=datetime.utcnow(),
                 cached=False,
                 cache_ttl=300,
-                time_window=f"{days}d"
-            )
+                time_window=f"{days}d",
+            ),
         )
 
         if use_cache:

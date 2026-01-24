@@ -1,6 +1,7 @@
 """
 Integration tests for staff API endpoints.
 """
+
 import pytest
 
 
@@ -28,7 +29,9 @@ class TestStaffDashboard:
         response = client.get("/api/v1/staff/dashboard/activity")
         assert response.status_code == 401
 
-    async def test_dashboard_activity_with_limit(self, client, test_staff, test_checkout):
+    async def test_dashboard_activity_with_limit(
+        self, client, test_staff, test_checkout
+    ):
         """Test dashboard activity endpoint with limit parameter."""
         # TODO: Test with actual staff token
         pass
@@ -43,7 +46,9 @@ class TestStaffCheckouts:
         response = client.get("/api/v1/staff/checkouts")
         assert response.status_code == 401
 
-    async def test_process_checkout(self, client, test_staff, test_patron, test_catalog_item):
+    async def test_process_checkout(
+        self, client, test_staff, test_patron, test_catalog_item
+    ):
         """Test processing a checkout as staff."""
         # TODO: Test staff checkout operation
         pass

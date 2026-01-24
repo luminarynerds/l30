@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, or_, func
 from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from ...core.database import get_db
-from ...models.catalog import CatalogItem, ItemType, ItemStatus
-from ...schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
+from ...models.catalog import CatalogItem, ItemStatus, ItemType
+from ...schemas.catalog import (CatalogItemCreate, CatalogItemResponse,
+                                CatalogItemUpdate)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -20,7 +23,7 @@ async def search_catalog(
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
@@ -63,6 +66,7 @@ async def search_catalog(
     # New arrivals filter (last 30 days)
     if is_new:
         from datetime import datetime, timedelta
+
         thirty_days_ago = datetime.utcnow() - timedelta(days=30)
         query = query.where(CatalogItem.created_at >= thirty_days_ago)
         count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
@@ -98,8 +102,7 @@ async def get_catalog_item(item_id: int, db: AsyncSession = Depends(get_db)):
 
 @router.post("", response_model=CatalogItemResponse)
 async def create_catalog_item(
-    item_in: CatalogItemCreate,
-    db: AsyncSession = Depends(get_db)
+    item_in: CatalogItemCreate, db: AsyncSession = Depends(get_db)
 ):
     item = CatalogItem(**item_in.model_dump())
     db.add(item)
@@ -110,19 +113,17 @@ async def create_catalog_item(
 
 @router.patch("/{item_id}", response_model=CatalogItemResponse)
 async def update_catalog_item(
-    item_id: int,
-    item_in: CatalogItemUpdate,
-    db: AsyncSession = Depends(get_db)
+    item_id: int, item_in: CatalogItemUpdate, db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    
+
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(item, field, value)
-    
+
     await db.commit()
     await db.refresh(item)
     return item
@@ -145,13 +146,16 @@ async def get_new_arrivals(
     days: int = Query(30, ge=1, le=90, description="Days back to look"),
     per_page: int = Query(20, ge=1, le=100),
     page: int = Query(1, ge=1),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get items added in the last N days, sorted by newest first"""
     from datetime import datetime, timedelta
+
     cutoff_date = datetime.utcnow() - timedelta(days=days)
 
-    count_query = select(func.count(CatalogItem.id)).where(CatalogItem.created_at >= cutoff_date)
+    count_query = select(func.count(CatalogItem.id)).where(
+        CatalogItem.created_at >= cutoff_date
+    )
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 

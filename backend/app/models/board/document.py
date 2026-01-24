@@ -1,8 +1,11 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
-from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 from enum import Enum
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ...core.database import Base
 
 
@@ -29,7 +32,12 @@ class BoardDocument(Base):
     __tablename__ = "board_documents"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"), nullable=True, index=True)
+    meeting_id = Column(
+        Integer,
+        ForeignKey("board_meetings.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     document_type = Column(String(30), nullable=False, index=True)
 
     title = Column(String(500), nullable=False)

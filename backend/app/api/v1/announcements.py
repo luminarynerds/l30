@@ -1,9 +1,11 @@
 """Announcements API - Library-wide notifications for patrons"""
+
 from datetime import datetime
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, and_, or_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -18,8 +20,10 @@ router = APIRouter(prefix="/announcements", tags=["announcements"])
 # Schemas
 # ============================================================================
 
+
 class AnnouncementResponse(BaseModel):
     """Public view of an announcement"""
+
     id: int
     title: str
     content: str
@@ -40,6 +44,7 @@ class AnnouncementResponse(BaseModel):
 
 class AnnouncementCreate(BaseModel):
     """Create a new announcement"""
+
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
     priority: AnnouncementPriority = AnnouncementPriority.NORMAL
@@ -54,6 +59,7 @@ class AnnouncementCreate(BaseModel):
 
 class AnnouncementUpdate(BaseModel):
     """Update an announcement"""
+
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     content: Optional[str] = Field(default=None, min_length=1)
     priority: Optional[AnnouncementPriority] = None
@@ -70,12 +76,12 @@ class AnnouncementUpdate(BaseModel):
 # Helper Functions
 # ============================================================================
 
+
 def require_admin(user: User) -> User:
     """Require admin or super admin role"""
     if user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
         )
     return user
 
@@ -100,14 +106,23 @@ def is_announcement_active(announcement: Announcement, now: datetime) -> bool:
 # Public Endpoints
 # ============================================================================
 
+
 @router.get("", response_model=List[AnnouncementResponse])
 async def list_announcements(
-    active_only: bool = Query(default=True, description="Only return currently active announcements"),
-    priority: Optional[AnnouncementPriority] = Query(default=None, description="Filter by priority"),
-    target_audience: Optional[str] = Query(default=None, description="Filter by target audience"),
-    homepage_only: bool = Query(default=False, description="Only return homepage announcements"),
+    active_only: bool = Query(
+        default=True, description="Only return currently active announcements"
+    ),
+    priority: Optional[AnnouncementPriority] = Query(
+        default=None, description="Filter by priority"
+    ),
+    target_audience: Optional[str] = Query(
+        default=None, description="Filter by target audience"
+    ),
+    homepage_only: bool = Query(
+        default=False, description="Only return homepage announcements"
+    ),
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user)
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> List[AnnouncementResponse]:
     """
     List announcements.
@@ -126,16 +141,8 @@ async def list_announcements(
 
         # Filter by start/end dates
         query = query.where(
-            or_(
-                Announcement.starts_at == None,
-                Announcement.starts_at <= now
-            )
-        ).where(
-            or_(
-                Announcement.ends_at == None,
-                Announcement.ends_at > now
-            )
-        )
+            or_(Announcement.starts_at == None, Announcement.starts_at <= now)
+        ).where(or_(Announcement.ends_at == None, Announcement.ends_at > now))
 
     # Filter by priority
     if priority:
@@ -147,7 +154,7 @@ async def list_announcements(
             or_(
                 Announcement.target_audience == None,
                 Announcement.target_audience == target_audience,
-                Announcement.target_audience == "all"
+                Announcement.target_audience == "all",
             )
         )
 
@@ -159,7 +166,7 @@ async def list_announcements(
     priority_order = {
         AnnouncementPriority.URGENT: 0,
         AnnouncementPriority.IMPORTANT: 1,
-        AnnouncementPriority.NORMAL: 2
+        AnnouncementPriority.NORMAL: 2,
     }
 
     query = query.order_by(Announcement.created_at.desc())
@@ -168,15 +175,16 @@ async def list_announcements(
     announcements = result.scalars().all()
 
     # Sort by priority
-    announcements = sorted(announcements, key=lambda a: (priority_order.get(a.priority, 3), -a.id))
+    announcements = sorted(
+        announcements, key=lambda a: (priority_order.get(a.priority, 3), -a.id)
+    )
 
     return announcements
 
 
 @router.get("/{announcement_id}", response_model=AnnouncementResponse)
 async def get_announcement(
-    announcement_id: int,
-    db: AsyncSession = Depends(get_db)
+    announcement_id: int, db: AsyncSession = Depends(get_db)
 ) -> AnnouncementResponse:
     """Get a single announcement by ID"""
     result = await db.execute(
@@ -186,8 +194,7 @@ async def get_announcement(
 
     if not announcement:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Announcement not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
     return announcement
@@ -197,11 +204,16 @@ async def get_announcement(
 # Admin Endpoints
 # ============================================================================
 
-@router.post("/admin/announcements", response_model=AnnouncementResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/admin/announcements",
+    response_model=AnnouncementResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_announcement(
     announcement_data: AnnouncementCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """
     Create a new announcement (admin only).
@@ -214,7 +226,7 @@ async def create_announcement(
     announcement = Announcement(
         **announcement_data.model_dump(),
         created_by_id=current_user.id,
-        created_by_name=f"{current_user.first_name} {current_user.last_name}"
+        created_by_name=f"{current_user.first_name} {current_user.last_name}",
     )
 
     db.add(announcement)
@@ -224,12 +236,14 @@ async def create_announcement(
     return announcement
 
 
-@router.put("/admin/announcements/{announcement_id}", response_model=AnnouncementResponse)
+@router.put(
+    "/admin/announcements/{announcement_id}", response_model=AnnouncementResponse
+)
 async def update_announcement(
     announcement_id: int,
     update_data: AnnouncementUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """Update an announcement (admin only)"""
     require_admin(current_user)
@@ -241,8 +255,7 @@ async def update_announcement(
 
     if not announcement:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Announcement not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
     # Update fields
@@ -256,11 +269,13 @@ async def update_announcement(
     return announcement
 
 
-@router.delete("/admin/announcements/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/admin/announcements/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 async def delete_announcement(
     announcement_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete an announcement (admin only)"""
     require_admin(current_user)
@@ -272,19 +287,20 @@ async def delete_announcement(
 
     if not announcement:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Announcement not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
     await db.delete(announcement)
     await db.commit()
 
 
-@router.patch("/admin/announcements/{announcement_id}/toggle", response_model=AnnouncementResponse)
+@router.patch(
+    "/admin/announcements/{announcement_id}/toggle", response_model=AnnouncementResponse
+)
 async def toggle_announcement(
     announcement_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """Toggle announcement active status (admin only)"""
     require_admin(current_user)
@@ -296,8 +312,7 @@ async def toggle_announcement(
 
     if not announcement:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Announcement not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
     announcement.active = not announcement.active
@@ -310,8 +325,7 @@ async def toggle_announcement(
 
 @router.get("/admin/announcements/stats/summary")
 async def get_announcement_stats(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get announcement statistics (admin only)"""
     require_admin(current_user)
@@ -325,11 +339,13 @@ async def get_announcement_stats(
 
     by_priority = {}
     for priority in AnnouncementPriority:
-        by_priority[priority.value] = sum(1 for a in announcements if a.priority == priority)
+        by_priority[priority.value] = sum(
+            1 for a in announcements if a.priority == priority
+        )
 
     return {
         "total_announcements": len(announcements),
         "active_now": active_count,
         "scheduled_future": scheduled_count,
-        "by_priority": by_priority
+        "by_priority": by_priority,
     }

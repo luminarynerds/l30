@@ -1,7 +1,9 @@
 """Integration tests for monitoring and logging infrastructure."""
+
+from unittest.mock import MagicMock, patch
+
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch, MagicMock
 
 
 @pytest.mark.integration
@@ -17,6 +19,7 @@ class TestRequestLoggingMiddleware:
     def test_request_logging_skips_health_checks(self, client: TestClient, caplog):
         """Verify health checks are not logged to reduce noise."""
         import logging
+
         caplog.set_level(logging.INFO)
 
         response = client.get("/health")
@@ -45,7 +48,7 @@ class TestRequestLoggingMiddleware:
                 "email": "test@example.com",
                 "password": "SecurePassword123!",
                 "full_name": "Test User",
-            }
+            },
         )
         # Password should be masked in logs (tested via middleware)
         assert response.status_code in [200, 400, 422, 409]
@@ -58,7 +61,7 @@ class TestRequestLoggingMiddleware:
                 "email": "test@example.com",
                 "password": "SecurePassword123!",
                 "full_name": "Test User",
-            }
+            },
         )
         # Request body should be processed without errors
         assert response.status_code in [200, 400, 422, 409]
@@ -70,7 +73,7 @@ class TestLoggingConfiguration:
 
     def test_logging_module_initializes(self):
         """Verify logging module imports and initializes without error."""
-        from app.core.logging import setup_logging, get_logger
+        from app.core.logging import get_logger, setup_logging
 
         # Setup should not raise
         setup_logging()
@@ -81,8 +84,8 @@ class TestLoggingConfiguration:
 
     def test_logger_creates_log_files(self, tmp_path):
         """Verify logger creates log files."""
-        import os
         import logging.config
+        import os
 
         # Temporarily change to tmp directory
         original_cwd = os.getcwd()
@@ -90,6 +93,7 @@ class TestLoggingConfiguration:
             os.chdir(tmp_path)
 
             from app.core.logging import setup_logging
+
             setup_logging()
 
             # Check logs directory was created
@@ -101,8 +105,9 @@ class TestLoggingConfiguration:
         """Verify JSON formatter produces valid JSON output."""
         import json
         import logging
-        from pythonjsonlogger import jsonlogger
         from io import StringIO
+
+        from pythonjsonlogger import jsonlogger
 
         # Create logger with JSON formatter
         log_stream = StringIO()
@@ -184,10 +189,12 @@ class TestApplicationStartupShutdown:
     def test_startup_event_logs_app_info(self, caplog):
         """Verify startup event logs application information."""
         import logging
+
         caplog.set_level(logging.INFO)
 
         # Trigger startup
         from fastapi.testclient import TestClient
+
         from app.main import app
 
         with TestClient(app):

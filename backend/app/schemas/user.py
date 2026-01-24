@@ -1,5 +1,7 @@
-from pydantic import BaseModel, EmailStr, field_validator, Field
 from datetime import datetime
+
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
 from ..models.user import UserRole
 
 
@@ -13,12 +15,12 @@ class UserCreate(UserBase):
     password: str
     phone: str | None = None
     address: str | None = None
-    
+
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        from ..core.security import validate_password as core_validate_password
         from ..core.security import PasswordValidationError
+        from ..core.security import validate_password as core_validate_password
 
         try:
             core_validate_password(v)
@@ -83,12 +85,12 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str
     new_password: str
-    
+
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        from ..core.security import validate_password as core_validate_password
         from ..core.security import PasswordValidationError
+        from ..core.security import validate_password as core_validate_password
 
         try:
             core_validate_password(v)
@@ -100,12 +102,12 @@ class ResetPasswordRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
-    
+
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        from ..core.security import validate_password as core_validate_password
         from ..core.security import PasswordValidationError
+        from ..core.security import validate_password as core_validate_password
 
         try:
             core_validate_password(v)
@@ -130,7 +132,7 @@ class SessionInfo(BaseModel):
     ip_address: str | None
     created_at: datetime
     is_current: bool = False
-    
+
     class Config:
         from_attributes = True
 
