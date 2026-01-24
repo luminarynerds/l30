@@ -4,8 +4,10 @@ Aggressive input validation security tests for LSC Library Management System.
 These tests attempt SQL injection, XSS, path traversal, and command injection attacks
 against the backend's input validation mechanisms.
 """
+
 import pytest
 from pydantic import ValidationError
+
 from app.core.input_validation import InputValidator, ValidationResult
 from app.schemas.user import UserCreate
 
@@ -210,10 +212,7 @@ class TestNullByteInjection:
     def test_null_byte_in_challenge_data(self):
         """Test null byte detection in challenge data."""
         validator = InputValidator()
-        challenge_data = {
-            "challenger_name": "Test\x00User",
-            "reason": "Valid reason"
-        }
+        challenge_data = {"challenger_name": "Test\x00User", "reason": "Valid reason"}
         result = validator.validate_challenge_input(challenge_data)
         assert not result.is_valid
 
@@ -263,7 +262,7 @@ class TestUserSchemaValidation:
                 email="test@example.com'; DROP TABLE users--",
                 password="ValidPassword123!",
                 first_name="Test",
-                last_name="User"
+                last_name="User",
             )
 
     def test_password_validation_strength(self):
@@ -280,7 +279,7 @@ class TestUserSchemaValidation:
                     email="test@example.com",
                     password=pwd,
                     first_name="Test",
-                    last_name="User"
+                    last_name="User",
                 )
 
     def test_name_field_length_validation(self):
@@ -291,7 +290,7 @@ class TestUserSchemaValidation:
                 email="test@example.com",
                 password="ValidPassword123!",
                 first_name=long_name,
-                last_name="User"
+                last_name="User",
             )
 
 
@@ -304,7 +303,7 @@ class TestChallengeInputValidation:
         validator = InputValidator()
         challenge_data = {
             "challenger_name": "John Doe",
-            "reason": "Book is not age-appropriate"
+            "reason": "Book is not age-appropriate",
         }
         result = validator.validate_challenge_input(challenge_data)
         assert result.is_valid
@@ -312,9 +311,7 @@ class TestChallengeInputValidation:
     def test_missing_required_fields(self):
         """Test that missing required fields are detected."""
         validator = InputValidator()
-        challenge_data = {
-            "challenger_name": "John Doe"
-        }
+        challenge_data = {"challenger_name": "John Doe"}
         result = validator.validate_challenge_input(challenge_data)
         assert not result.is_valid
         assert any("reason" in error.lower() for error in (result.errors or []))
@@ -324,7 +321,7 @@ class TestChallengeInputValidation:
         validator = InputValidator()
         challenge_data = {
             "challenger_name": "Test'; DROP TABLE users--",
-            "reason": "Valid reason"
+            "reason": "Valid reason",
         }
         result = validator.validate_challenge_input(challenge_data)
         assert not result.is_valid
@@ -334,7 +331,7 @@ class TestChallengeInputValidation:
         validator = InputValidator()
         challenge_data = {
             "challenger_name": "Test User",
-            "reason": "<script>alert('XSS')</script>"
+            "reason": "<script>alert('XSS')</script>",
         }
         result = validator.validate_challenge_input(challenge_data)
         assert not result.is_valid

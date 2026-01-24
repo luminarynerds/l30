@@ -12,14 +12,16 @@ These tests simulate real-world failure scenarios to identify
 system weaknesses and validate resilience mechanisms.
 """
 
-import pytest
 import asyncio
 import time
-from unittest.mock import Mock, AsyncMock, patch, MagicMock
 from datetime import datetime, timedelta
 from decimal import Decimal
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
+
 import httpx
-from sqlalchemy.exc import OperationalError, TimeoutError as SQLAlchemyTimeout
+import pytest
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as SQLAlchemyTimeout
 
 
 class DatabaseFailureSimulator:
@@ -41,7 +43,7 @@ class DatabaseFailureSimulator:
         raise OperationalError(
             "could not connect to server",
             "connection refused",
-            "FATAL: connection refused"
+            "FATAL: connection refused",
         )
 
     async def simulate_connection_pool_exhaustion(self):
@@ -49,7 +51,7 @@ class DatabaseFailureSimulator:
         raise OperationalError(
             "QueuePool limit exceeded",
             "connection pool exhausted",
-            "Could not get database connection"
+            "Could not get database connection",
         )
 
 
@@ -110,6 +112,7 @@ class NetworkFailureSimulator:
 # DATABASE RESILIENCE TESTS
 # ============================================================================
 
+
 class TestDatabaseTimeoutHandling:
     """Tests database timeout handling and recovery."""
 
@@ -146,8 +149,8 @@ class TestDatabaseTimeoutHandling:
     @pytest.mark.asyncio
     async def test_transaction_rollback_on_timeout(self, test_db):
         """Test that transactions are rolled back on timeout."""
-        from app.models.user import User, UserRole
         from app.core.security import hash_password
+        from app.models.user import User, UserRole
 
         user = User(
             email="timeout_test@example.com",
@@ -247,6 +250,7 @@ class TestServiceDegradation:
 # NETWORK FAILURE TESTS
 # ============================================================================
 
+
 class TestNetworkFailures:
     """Tests handling of network-level failures."""
 
@@ -290,6 +294,7 @@ class TestNetworkFailures:
 # ============================================================================
 # RATE LIMITING TESTS
 # ============================================================================
+
 
 class TestRateLimitingResilience:
     """Tests rate limiting under high load and failure conditions."""
@@ -337,6 +342,7 @@ class TestRateLimitingResilience:
 # ============================================================================
 # CASCADING FAILURE TESTS
 # ============================================================================
+
 
 class TestCascadingFailures:
     """Tests system behavior during cascading failures."""
@@ -399,8 +405,10 @@ class TestCascadingFailures:
 
         for i in range(5):
             try:
+
                 async def failing_coro():
                     raise Exception("Service error")
+
                 await cb.call(failing_coro())
             except Exception:
                 pass
@@ -411,6 +419,7 @@ class TestCascadingFailures:
 # ============================================================================
 # GRACEFUL DEGRADATION TESTS
 # ============================================================================
+
 
 class TestGracefulDegradation:
     """Tests system's ability to gracefully degrade functionality."""
@@ -426,7 +435,7 @@ class TestGracefulDegradation:
                 return {
                     "recommendations": [],
                     "fallback": True,
-                    "reason": "AI service unavailable"
+                    "reason": "AI service unavailable",
                 }
 
         result = await get_recommendations(1)
@@ -478,6 +487,7 @@ class TestGracefulDegradation:
 # ============================================================================
 # RECOVERY TESTS
 # ============================================================================
+
 
 class TestRecoveryMechanisms:
     """Tests system recovery from various failure states."""
@@ -555,8 +565,7 @@ class TestRecoveryMechanisms:
 
             async def release_connection(self, conn):
                 self.available_connections = min(
-                    self.available_connections + 1,
-                    self.pool_size
+                    self.available_connections + 1, self.pool_size
                 )
 
         pool = ConnectionPoolRecovery()
@@ -576,6 +585,7 @@ class TestRecoveryMechanisms:
 # ============================================================================
 # LOAD AND STRESS TESTS
 # ============================================================================
+
 
 class TestLoadHandling:
     """Tests system behavior under load."""
@@ -633,7 +643,10 @@ class TestLoadHandling:
                 self.threshold = threshold
 
             def is_exhausted(self):
-                return self.memory_percent > self.threshold or self.cpu_percent > self.threshold
+                return (
+                    self.memory_percent > self.threshold
+                    or self.cpu_percent > self.threshold
+                )
 
             def set_resource_usage(self, memory, cpu):
                 self.memory_percent = memory
@@ -652,14 +665,15 @@ class TestLoadHandling:
 # INTEGRATION TESTS
 # ============================================================================
 
+
 class TestIntegrationResilience:
     """Integration tests for resilience across components."""
 
     @pytest.mark.asyncio
     async def test_full_request_flow_with_partial_failure(self, test_db):
         """Test complete request flow when some components fail."""
-        from app.models.user import User, UserRole
         from app.core.security import hash_password
+        from app.models.user import User, UserRole
 
         user = User(
             email="integration_test@example.com",
@@ -685,16 +699,14 @@ class TestIntegrationResilience:
                 self.degradations = []
 
             def record_failure(self, failure_type: str, timestamp=None):
-                self.failures.append({
-                    "type": failure_type,
-                    "timestamp": timestamp or time.time()
-                })
+                self.failures.append(
+                    {"type": failure_type, "timestamp": timestamp or time.time()}
+                )
 
             def record_recovery(self, service: str, timestamp=None):
-                self.recoveries.append({
-                    "service": service,
-                    "timestamp": timestamp or time.time()
-                })
+                self.recoveries.append(
+                    {"service": service, "timestamp": timestamp or time.time()}
+                )
 
             def get_mttf(self):
                 if not self.failures:
@@ -717,6 +729,7 @@ class TestIntegrationResilience:
 # ============================================================================
 # PERFORMANCE DEGRADATION TESTS
 # ============================================================================
+
 
 class TestPerformanceDegradation:
     """Tests system performance under degraded conditions."""

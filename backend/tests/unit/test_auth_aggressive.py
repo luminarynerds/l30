@@ -5,11 +5,12 @@ Location: tests/unit/test_auth_aggressive.py
 Tests password handling, JWT validation, role escalation attempts, and auth edge cases.
 """
 
-import pytest
+import asyncio
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
+
 import jwt
-import asyncio
+import pytest
 
 
 class TestPasswordHandlingAggressive:
@@ -138,9 +139,7 @@ class TestJWTTokenAggressive:
         from app.core.security import create_access_token, verify_token
 
         # Create token with 1 second expiry
-        token = create_access_token(
-            test_token_data, expires_delta=timedelta(seconds=1)
-        )
+        token = create_access_token(test_token_data, expires_delta=timedelta(seconds=1))
 
         # Should be valid immediately
         payload = verify_token(token)
@@ -155,8 +154,9 @@ class TestJWTTokenAggressive:
 
     def test_token_with_missing_claims(self):
         """Token missing critical claims should fail"""
-        from app.core.security import verify_token
         import os
+
+        from app.core.security import verify_token
 
         SECRET_KEY = os.getenv("SECRET_KEY", "test-secret-key")
 
@@ -172,9 +172,7 @@ class TestJWTTokenAggressive:
         from app.core.security import verify_token
 
         # JWT header with "alg": "none"
-        token = jwt.encode(
-            {"sub": "user123"}, "", algorithm="none"
-        )  # This is insecure
+        token = jwt.encode({"sub": "user123"}, "", algorithm="none")  # This is insecure
 
         # Should reject this token
         with pytest.raises(Exception):  # jwt.InvalidAlgorithmError or similar
@@ -182,16 +180,15 @@ class TestJWTTokenAggressive:
 
     def test_token_with_wrong_signature_key(self):
         """Token signed with different key should fail verification"""
-        from app.core.security import verify_token
         import os
+
+        from app.core.security import verify_token
 
         CORRECT_KEY = os.getenv("SECRET_KEY", "test-secret-key")
         WRONG_KEY = "completely_different_key"
 
         # Sign with wrong key
-        token = jwt.encode(
-            {"sub": "user123"}, WRONG_KEY, algorithm="HS256"
-        )
+        token = jwt.encode({"sub": "user123"}, WRONG_KEY, algorithm="HS256")
 
         # Verify with correct key should fail
         with pytest.raises(jwt.InvalidSignatureError):
@@ -199,15 +196,14 @@ class TestJWTTokenAggressive:
 
     def test_token_hs256_rs256_algorithm_confusion(self):
         """Confusing HS256/RS256 algorithms should fail"""
-        from app.core.security import verify_token
         import os
+
+        from app.core.security import verify_token
 
         SECRET_KEY = os.getenv("SECRET_KEY", "test-secret-key")
 
         # If app expects RS256, token signed with HS256 should fail
-        token_hs = jwt.encode(
-            {"sub": "user123"}, SECRET_KEY, algorithm="HS256"
-        )
+        token_hs = jwt.encode({"sub": "user123"}, SECRET_KEY, algorithm="HS256")
 
         # Depending on implementation, this should fail or succeed
         # But should be documented
@@ -237,8 +233,9 @@ class TestJWTTokenAggressive:
 
     def test_token_claim_injection(self):
         """Injected claims should not affect authorization"""
-        from app.core.security import verify_token
         import os
+
+        from app.core.security import verify_token
 
         SECRET_KEY = os.getenv("SECRET_KEY", "test-secret-key")
 
@@ -264,7 +261,9 @@ class TestJWTTokenAggressive:
 class TestAuthorizationRoleEscalation:
     """Tests for role escalation and RBAC bypass attempts"""
 
-    async def test_patron_cannot_access_staff_endpoints(self, client, test_patron_token):
+    async def test_patron_cannot_access_staff_endpoints(
+        self, client, test_patron_token
+    ):
         """Patron token should be rejected for staff endpoints"""
         response = await client.get(
             "/api/v1/staff/circulation/dashboard",
@@ -314,9 +313,7 @@ class TestAuthorizationRoleEscalation:
         roles = ["patron", "staff", "board", "admin", "patron"]
 
         # Fire concurrent role change requests
-        tasks = [
-            update_user_role(test_patron.id, role) for role in roles
-        ]
+        tasks = [update_user_role(test_patron.id, role) for role in roles]
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 

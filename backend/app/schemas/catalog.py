@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
 from datetime import datetime
-from ..models.catalog import ItemType, ItemStatus
+
+from pydantic import BaseModel, Field
+
+from ..models.catalog import ItemStatus, ItemType
 
 
 class CatalogItemBase(BaseModel):

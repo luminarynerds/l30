@@ -1,10 +1,11 @@
 """
 Integration tests for authentication API endpoints.
 """
-import pytest
+
 import json
 from datetime import datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -136,15 +137,17 @@ class TestAuthEndpoints:
 
         # Logout
         response = client.post(
-            "/api/v1/auth/logout",
-            headers={"Authorization": f"Bearer {access_token}"}
+            "/api/v1/auth/logout", headers={"Authorization": f"Bearer {access_token}"}
         )
         assert response.status_code == 200
 
-    def test_forgot_password_verified_email(self, client, test_patron, test_user_data, db):
+    def test_forgot_password_verified_email(
+        self, client, test_patron, test_user_data, db
+    ):
         """Test forgot password endpoint with verified email."""
         # Mark user email as verified
         from sqlalchemy import select
+
         from ...models.user import User
 
         result = db.execute(select(User).where(User.email == test_user_data["email"]))
@@ -154,11 +157,13 @@ class TestAuthEndpoints:
 
         # Request password reset
         response = client.post(
-            "/api/v1/auth/forgot-password",
-            json={"email": test_user_data["email"]}
+            "/api/v1/auth/forgot-password", json={"email": test_user_data["email"]}
         )
         assert response.status_code == 200
-        assert "reset link" in response.json()["message"].lower() or "verified" in response.json()["message"].lower()
+        assert (
+            "reset link" in response.json()["message"].lower()
+            or "verified" in response.json()["message"].lower()
+        )
 
         # Verify token was set
         db.refresh(user)
@@ -168,19 +173,16 @@ class TestAuthEndpoints:
     def test_forgot_password_unverified_email(self, client, test_user_data, db):
         """Test forgot password endpoint with unverified email."""
         from sqlalchemy import select
+
         from ...models.user import User
 
         # Create user with unverified email
-        user_response = client.post(
-            "/api/v1/auth/register",
-            json=test_user_data
-        )
+        user_response = client.post("/api/v1/auth/register", json=test_user_data)
         assert user_response.status_code == 201
 
         # Request password reset on unverified account
         response = client.post(
-            "/api/v1/auth/forgot-password",
-            json={"email": test_user_data["email"]}
+            "/api/v1/auth/forgot-password", json={"email": test_user_data["email"]}
         )
 
         # Should still return 200 to prevent email enumeration
@@ -195,8 +197,7 @@ class TestAuthEndpoints:
     def test_forgot_password_nonexistent_email(self, client):
         """Test forgot password with non-existent email."""
         response = client.post(
-            "/api/v1/auth/forgot-password",
-            json={"email": "nonexistent@example.com"}
+            "/api/v1/auth/forgot-password", json={"email": "nonexistent@example.com"}
         )
         # Should return 200 for security (don't leak email existence)
         assert response.status_code == 200
@@ -204,6 +205,7 @@ class TestAuthEndpoints:
     def test_reset_password_valid_token(self, client, test_patron, test_user_data, db):
         """Test reset password with valid token."""
         from sqlalchemy import select
+
         from ...models.user import User
 
         # Mark user as verified and generate reset token
@@ -212,6 +214,7 @@ class TestAuthEndpoints:
         user.email_verified = True
 
         from ...core.security import create_reset_token, get_reset_token_expiry
+
         user.reset_token = create_reset_token()
         user.reset_token_expires = get_reset_token_expiry()
         db.commit()
@@ -222,7 +225,7 @@ class TestAuthEndpoints:
         # Reset password
         response = client.post(
             "/api/v1/auth/reset-password",
-            json={"token": reset_token, "new_password": new_password}
+            json={"token": reset_token, "new_password": new_password},
         )
         assert response.status_code == 200
         assert "successfully" in response.json()["message"].lower()
@@ -235,16 +238,20 @@ class TestAuthEndpoints:
         # Verify new password works on login
         login_response = client.post(
             "/api/v1/auth/login",
-            data={"username": test_user_data["email"], "password": new_password}
+            data={"username": test_user_data["email"], "password": new_password},
         )
         assert login_response.status_code == 200
         assert "access_token" in login_response.json()
 
-    def test_reset_password_expired_token(self, client, test_patron, test_user_data, db):
+    def test_reset_password_expired_token(
+        self, client, test_patron, test_user_data, db
+    ):
         """Test reset password with expired token."""
+        from datetime import datetime, timedelta, timezone
+
         from sqlalchemy import select
+
         from ...models.user import User
-        from datetime import datetime, timezone, timedelta
 
         # Mark user as verified and generate expired reset token
         result = db.execute(select(User).where(User.email == test_user_data["email"]))
@@ -252,8 +259,11 @@ class TestAuthEndpoints:
         user.email_verified = True
 
         from ...core.security import create_reset_token
+
         user.reset_token = create_reset_token()
-        user.reset_token_expires = datetime.now(timezone.utc) - timedelta(hours=2)  # Expired
+        user.reset_token_expires = datetime.now(timezone.utc) - timedelta(
+            hours=2
+        )  # Expired
         db.commit()
 
         reset_token = user.reset_token
@@ -262,7 +272,7 @@ class TestAuthEndpoints:
         # Try to reset password with expired token
         response = client.post(
             "/api/v1/auth/reset-password",
-            json={"token": reset_token, "new_password": new_password}
+            json={"token": reset_token, "new_password": new_password},
         )
         assert response.status_code == 400
         assert "expired" in response.json()["detail"].lower()
@@ -271,14 +281,17 @@ class TestAuthEndpoints:
         """Test reset password with invalid token."""
         response = client.post(
             "/api/v1/auth/reset-password",
-            json={"token": "invalid-token-xyz", "new_password": "NewPassword123!"}
+            json={"token": "invalid-token-xyz", "new_password": "NewPassword123!"},
         )
         assert response.status_code == 400
         assert "invalid" in response.json()["detail"].lower()
 
-    def test_reset_password_weak_password(self, client, test_patron, test_user_data, db):
+    def test_reset_password_weak_password(
+        self, client, test_patron, test_user_data, db
+    ):
         """Test reset password with weak password."""
         from sqlalchemy import select
+
         from ...models.user import User
 
         # Mark user as verified and generate reset token
@@ -287,6 +300,7 @@ class TestAuthEndpoints:
         user.email_verified = True
 
         from ...core.security import create_reset_token, get_reset_token_expiry
+
         user.reset_token = create_reset_token()
         user.reset_token_expires = get_reset_token_expiry()
         db.commit()
@@ -296,16 +310,20 @@ class TestAuthEndpoints:
         # Try to reset with weak password (no number)
         response = client.post(
             "/api/v1/auth/reset-password",
-            json={"token": reset_token, "new_password": "WeakPassword"}
+            json={"token": reset_token, "new_password": "WeakPassword"},
         )
         assert response.status_code == 400
         assert "password" in response.json()["detail"].lower()
 
-    def test_reset_password_clears_lockout(self, client, test_patron, test_user_data, db):
+    def test_reset_password_clears_lockout(
+        self, client, test_patron, test_user_data, db
+    ):
         """Test that password reset clears account lockout."""
+        from datetime import datetime, timedelta, timezone
+
         from sqlalchemy import select
+
         from ...models.user import User
-        from datetime import datetime, timezone, timedelta
 
         # Trigger account lockout by failed login
         result = db.execute(select(User).where(User.email == test_user_data["email"]))
@@ -317,6 +335,7 @@ class TestAuthEndpoints:
 
         # Generate reset token
         from ...core.security import create_reset_token, get_reset_token_expiry
+
         user.reset_token = create_reset_token()
         user.reset_token_expires = get_reset_token_expiry()
         db.commit()
@@ -327,7 +346,7 @@ class TestAuthEndpoints:
         # Reset password
         response = client.post(
             "/api/v1/auth/reset-password",
-            json={"token": reset_token, "new_password": new_password}
+            json={"token": reset_token, "new_password": new_password},
         )
         assert response.status_code == 200
 
@@ -341,7 +360,9 @@ class TestAuthEndpoints:
         response = client.get("/api/v1/profile")
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_valid_token(self, client, test_patron, test_user_data):
+    def test_protected_endpoint_with_valid_token(
+        self, client, test_patron, test_user_data
+    ):
         """Test accessing protected endpoint with valid token."""
         # Login to get token
         login_data = {
@@ -353,8 +374,7 @@ class TestAuthEndpoints:
 
         # Access protected endpoint
         response = client.get(
-            "/api/v1/profile",
-            headers={"Authorization": f"Bearer {access_token}"}
+            "/api/v1/profile", headers={"Authorization": f"Bearer {access_token}"}
         )
         assert response.status_code == 200
         assert response.json()["email"] == test_user_data["email"]
@@ -362,7 +382,6 @@ class TestAuthEndpoints:
     def test_protected_endpoint_with_invalid_token(self, client):
         """Test accessing protected endpoint with invalid token."""
         response = client.get(
-            "/api/v1/profile",
-            headers={"Authorization": "Bearer invalid.token.here"}
+            "/api/v1/profile", headers={"Authorization": "Bearer invalid.token.here"}
         )
         assert response.status_code == 401

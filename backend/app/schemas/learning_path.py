@@ -1,14 +1,16 @@
 """Pydantic schemas for Learning Paths."""
 
 from datetime import datetime
-from typing import Optional, List
-from pydantic import BaseModel, Field
+from typing import List, Optional
 
+from pydantic import BaseModel, Field
 
 # ===== PathCourse Schemas =====
 
+
 class PathCourseBase(BaseModel):
     """Base schema for courses in a path."""
+
     course_id: int
     sort_order: int = 0
     is_required: bool = True
@@ -18,11 +20,13 @@ class PathCourseBase(BaseModel):
 
 class PathCourseCreate(PathCourseBase):
     """Schema for adding a course to a path."""
+
     pass
 
 
 class PathCourseUpdate(BaseModel):
     """Schema for updating a course in a path."""
+
     sort_order: Optional[int] = None
     is_required: Optional[bool] = None
     prerequisite_course_ids: Optional[List[int]] = None
@@ -31,16 +35,18 @@ class PathCourseUpdate(BaseModel):
 
 class PathCourseResponse(PathCourseBase):
     """Response schema for a course in a path."""
+
     id: int
     learning_path_id: int
     created_at: datetime
-    
+
     class Config:
         from_attributes = True
 
 
 class PathCourseWithDetails(PathCourseResponse):
     """Response with full course details."""
+
     course_title: Optional[str] = None
     course_thumbnail: Optional[str] = None
     course_estimated_minutes: Optional[int] = None
@@ -51,8 +57,10 @@ class PathCourseWithDetails(PathCourseResponse):
 
 # ===== LearningPath Schemas =====
 
+
 class LearningPathBase(BaseModel):
     """Base schema for learning paths."""
+
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
@@ -66,11 +74,13 @@ class LearningPathBase(BaseModel):
 
 class LearningPathCreate(LearningPathBase):
     """Schema for creating a new learning path."""
+
     courses: List[PathCourseCreate] = Field(default_factory=list)
 
 
 class LearningPathUpdate(BaseModel):
     """Schema for updating a learning path."""
+
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
@@ -84,17 +94,19 @@ class LearningPathUpdate(BaseModel):
 
 class LearningPathResponse(LearningPathBase):
     """Basic response schema for a learning path."""
+
     id: int
     created_at: datetime
     updated_at: Optional[datetime]
     created_by_id: Optional[int]
-    
+
     class Config:
         from_attributes = True
 
 
 class LearningPathDetail(LearningPathResponse):
     """Detailed response with courses and enrollment data."""
+
     courses: List[PathCourseWithDetails] = Field(default_factory=list)
     total_courses: int = 0
     required_courses: int = 0
@@ -105,18 +117,22 @@ class LearningPathDetail(LearningPathResponse):
 
 # ===== PathEnrollment Schemas =====
 
+
 class PathEnrollmentBase(BaseModel):
     """Base schema for path enrollments."""
+
     learning_path_id: int
 
 
 class PathEnrollmentCreate(PathEnrollmentBase):
     """Schema for enrolling in a path."""
+
     pass
 
 
 class PathEnrollmentResponse(PathEnrollmentBase):
     """Response schema for enrollment."""
+
     id: int
     user_id: int
     status: str
@@ -126,13 +142,14 @@ class PathEnrollmentResponse(PathEnrollmentBase):
     started_at: Optional[datetime]
     completed_at: Optional[datetime]
     last_accessed_at: Optional[datetime]
-    
+
     class Config:
         from_attributes = True
 
 
 class PathEnrollmentDetail(PathEnrollmentResponse):
     """Detailed enrollment with path info."""
+
     path_title: str
     path_thumbnail: Optional[str] = None
     path_description: Optional[str] = None
@@ -143,12 +160,15 @@ class PathEnrollmentDetail(PathEnrollmentResponse):
 
 # ===== Bulk Operations =====
 
+
 class BulkAddCoursesRequest(BaseModel):
     """Schema for adding multiple courses to a path."""
+
     courses: List[PathCourseCreate]
 
 
 class PathProgressUpdate(BaseModel):
     """Schema for updating enrollment progress."""
+
     course_id: int
     completed: bool = True

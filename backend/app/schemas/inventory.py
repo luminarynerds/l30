@@ -4,12 +4,13 @@ Pydantic schemas for inventory module.
 
 from datetime import date, datetime
 from decimal import Decimal
+
 from pydantic import BaseModel, Field
 
-from ..models.inventory import ItemCondition, DamageType, AcquisitionSource
-
+from ..models.inventory import AcquisitionSource, DamageType, ItemCondition
 
 # ============ ItemCopy Schemas ============
+
 
 class ItemCopyBase(BaseModel):
     barcode: str = Field(..., max_length=50)
@@ -51,6 +52,7 @@ class ItemCopyResponse(ItemCopyBase):
 
 # ============ ConditionChange Schemas ============
 
+
 class ConditionChangeCreate(BaseModel):
     new_condition: ItemCondition
     damage_type: DamageType | None = None
@@ -80,6 +82,7 @@ class ConditionChangeResponse(BaseModel):
 
 
 # ============ Inventory Audit Schemas ============
+
 
 class AuditCreate(BaseModel):
     name: str = Field(..., max_length=255)
@@ -125,6 +128,7 @@ class AuditScanResponse(BaseModel):
 
 
 # ============ Withdraw Schema ============
+
 
 class WithdrawRequest(BaseModel):
     reason: str = Field(..., min_length=1)
