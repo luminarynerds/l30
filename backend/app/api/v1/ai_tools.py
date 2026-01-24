@@ -1,5 +1,6 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
+import os
 from datetime import datetime
 from typing import List, Optional
 
@@ -8,6 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 from ...core.database import get_db
 from ...models.ai_tools import AITool
@@ -143,11 +146,11 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
         )
         config = result.scalar_one_or_none()
         if config and config.config_value:
-            return config.config_value.get("base_url", "http://localhost:11434")
+            return config.config_value.get("base_url", OLLAMA_DEFAULT_URL)
     except Exception:
         pass
 
-    return "http://localhost:11434"
+    return OLLAMA_DEFAULT_URL
 
 
 # ============================================================================
