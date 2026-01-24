@@ -428,6 +428,9 @@ export default function CatalogPage(): React.ReactElement {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [showFilters, simplifiedView, announceToScreenReader])
 
+  // Check if any filters are active (must be defined before useEffect that uses it)
+  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
+
   // Build query params
   const buildQueryParams = useCallback(() => {
     const params = new URLSearchParams()
@@ -474,8 +477,6 @@ export default function CatalogPage(): React.ReactElement {
       resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
     }, 100)
   }
-
-  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
 
   const handleClearFilters = () => {
     setFilters({
