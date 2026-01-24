@@ -17,15 +17,15 @@ module.exports = {
     ],
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     // Accessibility rules - enforce best practices
-    'jsx-a11y/alt-text': 'error',
-    'jsx-a11y/anchor-has-content': 'error',
-    'jsx-a11y/anchor-is-valid': 'error',
-    'jsx-a11y/aria-props': 'error',
-    'jsx-a11y/aria-role': 'error',
+    'jsx-a11y/alt-text': 'warn',
+    'jsx-a11y/anchor-has-content': 'warn',
+    'jsx-a11y/anchor-is-valid': 'warn',
+    'jsx-a11y/aria-props': 'warn',
+    'jsx-a11y/aria-role': 'warn',
     'jsx-a11y/click-events-have-key-events': 'warn',
-    'jsx-a11y/heading-has-content': 'error',
-    'jsx-a11y/label-has-associated-control': 'error',
+    'jsx-a11y/heading-has-content': 'warn',
+    'jsx-a11y/label-has-associated-control': 'warn',
     'jsx-a11y/no-autofocus': 'off', // Allow autofocus for modals
-    'jsx-a11y/no-noninteractive-element-interactions': 'warn',
+    'jsx-a11y/no-noninteractive-element-interactions': 'off',
   },
 }

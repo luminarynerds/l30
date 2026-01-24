@@ -1,5 +1,7 @@
 """Knowledge Base model for library staff to share expertise."""
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Boolean, Index
+
+from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,
+                        Integer, String, Text)
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -16,6 +18,7 @@ class KnowledgeEntry(Base):
     - gardening: Seed library and gardening tips
     - local_history: Community history and stories
     """
+
     __tablename__ = "knowledge_entries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -38,8 +41,15 @@ class KnowledgeEntry(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
 
     # Audit fields
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
     added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     added_by_name = Column(String(100), nullable=True)  # Display name like "Patty"
 
@@ -52,5 +62,9 @@ class KnowledgeEntry(Base):
 
 
 # Create indexes
-Index('idx_knowledge_category_featured', KnowledgeEntry.category, KnowledgeEntry.is_featured)
-Index('idx_knowledge_readalike', KnowledgeEntry.if_you_liked, KnowledgeEntry.then_try)
+Index(
+    "idx_knowledge_category_featured",
+    KnowledgeEntry.category,
+    KnowledgeEntry.is_featured,
+)
+Index("idx_knowledge_readalike", KnowledgeEntry.if_you_liked, KnowledgeEntry.then_try)

@@ -1,14 +1,16 @@
 """
 Unit tests for database models.
 """
-import pytest
+
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from app.models.user import User, UserRole
+import pytest
+
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
-from app.models.catalog import CatalogItem, ItemStatus
+from app.models.user import User, UserRole
 
 
 @pytest.mark.unit
@@ -28,6 +30,7 @@ class TestUserModel:
     async def test_user_role_types(self, test_db):
         """Test different user role types."""
         from app.models.user import UserRole
+
         assert hasattr(UserRole, "PATRON")
         assert hasattr(UserRole, "STAFF")
         assert hasattr(UserRole, "ADMIN")

@@ -4,14 +4,14 @@ Pydantic schemas for acquisition module.
 
 from datetime import date, datetime
 from decimal import Decimal
+
 from pydantic import BaseModel, Field
 
-from ..models.acquisition import (
-    FundStatus, PurchaseOrderStatus, SelectionPriority, SelectionSource
-)
-
+from ..models.acquisition import (FundStatus, PurchaseOrderStatus,
+                                  SelectionPriority, SelectionSource)
 
 # ============ Fund Schemas ============
+
 
 class FundBase(BaseModel):
     code: str = Field(..., max_length=50)
@@ -54,6 +54,7 @@ class FundRolloverRequest(BaseModel):
 
 # ============ Vendor Schemas ============
 
+
 class VendorBase(BaseModel):
     name: str = Field(..., max_length=255)
     contact_name: str | None = Field(None, max_length=255)
@@ -90,6 +91,7 @@ class VendorResponse(VendorBase):
 
 # ============ Selection List Schemas ============
 
+
 class SelectionItemBase(BaseModel):
     title: str = Field(..., max_length=500)
     author: str | None = Field(None, max_length=255)
@@ -124,6 +126,7 @@ class ConvertToPoRequest(BaseModel):
 
 
 # ============ Purchase Order Item Schemas ============
+
 
 class POItemBase(BaseModel):
     title: str = Field(..., max_length=500)
@@ -161,6 +164,7 @@ class POItemResponse(POItemBase):
 
 
 # ============ Purchase Order Schemas ============
+
 
 class PurchaseOrderBase(BaseModel):
     vendor_id: int | None = None
@@ -218,6 +222,7 @@ class ReceiveItemsRequest(BaseModel):
 
 
 # ============ External Search Schemas ============
+
 
 class ExternalSearchResult(BaseModel):
     source: SelectionSource

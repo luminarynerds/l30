@@ -1,6 +1,7 @@
 """
 Integration tests for reports API endpoints.
 """
+
 import pytest
 
 

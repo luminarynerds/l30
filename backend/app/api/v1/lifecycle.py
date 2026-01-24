@@ -1,20 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from sqlalchemy.orm import joinedload
 from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
 from ...core.database import get_db
-from ...models.lifecycle import ItemLifecycleEvent, LifecycleEventType
-from ...models.inventory import ItemCopy
 from ...models.catalog import CatalogItem
-from ...models.user import User
-from ...schemas.lifecycle import (
-    LifecycleEventCreate,
-    LifecycleEventResponse,
-    LifecycleTimelineResponse
-)
+from ...models.inventory import ItemCopy
+from ...models.lifecycle import ItemLifecycleEvent, LifecycleEventType
+from ...models.user import User, UserRole
+from ...schemas.lifecycle import (LifecycleEventCreate, LifecycleEventResponse,
+                                  LifecycleTimelineResponse)
 from .auth import get_current_user
-from ...models.user import UserRole
 
 router = APIRouter(prefix="/lifecycle", tags=["lifecycle"])
 
@@ -62,7 +60,7 @@ async def create_lifecycle_event(
 async def get_item_copy_lifecycle(
     copy_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Get complete lifecycle timeline for a specific item copy.
@@ -79,8 +77,7 @@ async def get_item_copy_lifecycle(
 
     if not copy:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Item copy not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Item copy not found"
         )
 
     # Fetch all lifecycle events for this copy
@@ -107,8 +104,14 @@ async def get_item_copy_lifecycle(
             "related_audit_id": event.related_audit_id,
             "related_weeding_id": event.related_weeding_id,
             "created_at": event.created_at,
-            "performed_by_name": f"{event.performed_by.first_name} {event.performed_by.last_name}" if event.performed_by else None,
-            "performed_by_email": event.performed_by.email if event.performed_by else None,
+            "performed_by_name": (
+                f"{event.performed_by.first_name} {event.performed_by.last_name}"
+                if event.performed_by
+                else None
+            ),
+            "performed_by_email": (
+                event.performed_by.email if event.performed_by else None
+            ),
             "item_copy_barcode": copy.barcode,
             "item_title": copy.catalog_item.title if copy.catalog_item else None,
             "item_author": copy.catalog_item.author if copy.catalog_item else None,
@@ -121,7 +124,7 @@ async def get_item_copy_lifecycle(
         item_title=copy.catalog_item.title if copy.catalog_item else None,
         item_author=copy.catalog_item.author if copy.catalog_item else None,
         events=event_responses,
-        total_events=len(event_responses)
+        total_events=len(event_responses),
     )
 
 
@@ -129,7 +132,7 @@ async def get_item_copy_lifecycle(
 async def get_catalog_item_lifecycle(
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Get lifecycle timelines for all copies of a catalog item.
@@ -138,15 +141,12 @@ async def get_catalog_item_lifecycle(
     """
     require_staff(current_user)
     # Verify item exists
-    result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == item_id)
-    )
+    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
 
     if not item:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Catalog item not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found"
         )
 
     # Get all copies for this item
@@ -166,11 +166,15 @@ async def get_catalog_item_lifecycle(
     return timelines
 
 
-@router.post("/events", response_model=LifecycleEventResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/events",
+    response_model=LifecycleEventResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_manual_lifecycle_event(
     event_data: LifecycleEventCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Manually create a lifecycle event (e.g., for notes or custom tracking).
@@ -187,8 +191,7 @@ async def create_manual_lifecycle_event(
 
     if not copy:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Item copy not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Item copy not found"
         )
 
     # Create the event
@@ -223,7 +226,11 @@ async def create_manual_lifecycle_event(
         related_audit_id=event.related_audit_id,
         related_weeding_id=event.related_weeding_id,
         created_at=event.created_at,
-        performed_by_name=f"{event.performed_by.first_name} {event.performed_by.last_name}" if event.performed_by else None,
+        performed_by_name=(
+            f"{event.performed_by.first_name} {event.performed_by.last_name}"
+            if event.performed_by
+            else None
+        ),
         performed_by_email=event.performed_by.email if event.performed_by else None,
         item_copy_barcode=copy.barcode,
         item_title=copy.catalog_item.title if copy.catalog_item else None,

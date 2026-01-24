@@ -1,5 +1,7 @@
-from pydantic import BaseModel
 from datetime import datetime
+
+from pydantic import BaseModel
+
 from ..models.circulation import CheckoutStatus, HoldStatus
 
 
@@ -15,7 +17,7 @@ class CheckoutResponse(BaseModel):
     checked_out_at: datetime
     due_date: datetime
     returned_at: datetime | None = None
-    
+
     # Include item details for convenience
     item_title: str | None = None
     item_author: str | None = None
@@ -41,7 +43,7 @@ class HoldResponse(BaseModel):
     created_at: datetime
     notified_at: datetime | None = None
     expires_at: datetime | None = None
-    
+
     # Include item details for convenience
     item_title: str | None = None
     item_author: str | None = None

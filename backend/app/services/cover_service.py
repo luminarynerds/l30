@@ -1,7 +1,9 @@
 """Service for fetching book cover images from Open Library API"""
-import httpx
+
 import logging
 from typing import Optional
+
+import httpx
 
 logger = logging.getLogger(__name__)
 

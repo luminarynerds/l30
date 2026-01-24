@@ -7,13 +7,16 @@ Tests for:
 - Fine calculation race conditions
 - Inventory count accuracy under concurrent access
 """
-import pytest
+
 import asyncio
 from datetime import datetime, timedelta
 from decimal import Decimal
+
+import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.catalog import CatalogItem, ItemStatus
-from app.models.circulation import Checkout, Hold, CheckoutStatus, HoldStatus
+from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User, UserRole
 
@@ -23,7 +26,9 @@ class TestConcurrentCheckout:
     """Test concurrent checkout operations."""
 
     @pytest.mark.asyncio
-    async def test_double_checkout_prevention(self, test_db: AsyncSession, test_patron, test_catalog_item):
+    async def test_double_checkout_prevention(
+        self, test_db: AsyncSession, test_patron, test_catalog_item
+    ):
         """Test that same user cannot checkout same item twice concurrently."""
         from app.api.v1.circulation import checkout_item
         from app.schemas.circulation import CheckoutCreate
@@ -36,7 +41,7 @@ class TestConcurrentCheckout:
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             due_date=datetime.now() + timedelta(days=21),
-            status=CheckoutStatus.active
+            status=CheckoutStatus.active,
         )
         test_db.add(checkout1)
         await test_db.commit()
@@ -46,7 +51,7 @@ class TestConcurrentCheckout:
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             due_date=datetime.now() + timedelta(days=21),
-            status=CheckoutStatus.active
+            status=CheckoutStatus.active,
         )
         test_db.add(checkout2)
 
@@ -93,18 +98,19 @@ class TestConcurrentCheckout:
                 user_id=test_patron.id,
                 item_id=item.id,
                 due_date=datetime.now() + timedelta(days=21),
-                status=CheckoutStatus.active
+                status=CheckoutStatus.active,
             )
             test_db.add(checkout)
 
         await test_db.commit()
 
         # Verify we have limit checkouts
-        from sqlalchemy import select, func
+        from sqlalchemy import func, select
+
         result = await test_db.execute(
             select(func.count(Checkout.id)).where(
                 Checkout.user_id == test_patron.id,
-                Checkout.status == CheckoutStatus.active
+                Checkout.status == CheckoutStatus.active,
             )
         )
         active_count = result.scalar() or 0
@@ -116,7 +122,9 @@ class TestConcurrentReturn:
     """Test concurrent return operations."""
 
     @pytest.mark.asyncio
-    async def test_concurrent_returns_same_item(self, test_db: AsyncSession, test_patron, test_catalog_item):
+    async def test_concurrent_returns_same_item(
+        self, test_db: AsyncSession, test_patron, test_catalog_item
+    ):
         """Test that item status is correctly updated when multiple returns occur."""
         from sqlalchemy import select
 
@@ -126,7 +134,7 @@ class TestConcurrentReturn:
             item_id=test_catalog_item.id,
             due_date=datetime.now() + timedelta(days=21),
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now()
+            checked_out_at=datetime.now(),
         )
         test_db.add(checkout1)
         await test_db.commit()
@@ -151,11 +159,14 @@ class TestConcurrentHolds:
     """Test concurrent hold operations."""
 
     @pytest.mark.asyncio
-    async def test_hold_position_accuracy(self, test_db: AsyncSession, test_catalog_item):
+    async def test_hold_position_accuracy(
+        self, test_db: AsyncSession, test_catalog_item
+    ):
         """Test that hold positions remain accurate under concurrent additions."""
-        from app.models.user import User, UserRole
+        from sqlalchemy import func, select
+
         from app.core.security import hash_password
-        from sqlalchemy import select, func
+        from app.models.user import User, UserRole
 
         # Create multiple patrons
         patrons = []
@@ -167,7 +178,7 @@ class TestConcurrentHolds:
                 last_name="Test",
                 role=UserRole.PATRON,
                 is_active=True,
-                email_verified=True
+                email_verified=True,
             )
             test_db.add(patron)
             patrons.append(patron)
@@ -181,7 +192,7 @@ class TestConcurrentHolds:
                 item_id=test_catalog_item.id,
                 position=i + 1,
                 status=HoldStatus.pending,
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
             test_db.add(hold)
 
@@ -196,7 +207,9 @@ class TestConcurrentHolds:
         holds = result.scalars().all()
 
         for i, hold in enumerate(holds):
-            assert hold.position == i + 1, f"Hold position mismatch: expected {i+1}, got {hold.position}"
+            assert (
+                hold.position == i + 1
+            ), f"Hold position mismatch: expected {i+1}, got {hold.position}"
 
 
 @pytest.mark.integration
@@ -204,10 +217,13 @@ class TestConcurrentFineCalculation:
     """Test concurrent fine calculation operations."""
 
     @pytest.mark.asyncio
-    async def test_overdue_fine_idempotency(self, test_db: AsyncSession, test_patron, test_catalog_item):
+    async def test_overdue_fine_idempotency(
+        self, test_db: AsyncSession, test_patron, test_catalog_item
+    ):
         """Test that overdue fine calculation is idempotent under concurrent access."""
+        from sqlalchemy import func, select
+
         from app.api.v1.circulation import check_and_create_overdue_fine
-        from sqlalchemy import select, func
 
         # Create overdue checkout
         checkout = Checkout(
@@ -215,7 +231,7 @@ class TestConcurrentFineCalculation:
             item_id=test_catalog_item.id,
             due_date=datetime.now() - timedelta(days=5),
             status=CheckoutStatus.overdue,
-            checked_out_at=datetime.now() - timedelta(days=26)
+            checked_out_at=datetime.now() - timedelta(days=26),
         )
         test_db.add(checkout)
         await test_db.commit()
@@ -228,8 +244,7 @@ class TestConcurrentFineCalculation:
         # Only one fine should be created (idempotency)
         result = await test_db.execute(
             select(func.count(Fine.id)).where(
-                Fine.checkout_id == checkout.id,
-                Fine.fine_type == FineType.overdue
+                Fine.checkout_id == checkout.id, Fine.fine_type == FineType.overdue
             )
         )
         fine_count = result.scalar() or 0
@@ -237,7 +252,9 @@ class TestConcurrentFineCalculation:
         assert fine_count <= 1
 
     @pytest.mark.asyncio
-    async def test_concurrent_fine_payment(self, test_db: AsyncSession, test_patron, test_fine):
+    async def test_concurrent_fine_payment(
+        self, test_db: AsyncSession, test_patron, test_fine
+    ):
         """Test concurrent payments on same fine."""
         from sqlalchemy import select
 
@@ -267,9 +284,11 @@ class TestInventoryConsistency:
     """Test inventory count consistency under concurrent access."""
 
     @pytest.mark.asyncio
-    async def test_item_availability_tracking(self, test_db: AsyncSession, test_catalog_item):
+    async def test_item_availability_tracking(
+        self, test_db: AsyncSession, test_catalog_item
+    ):
         """Test that item availability is correctly tracked."""
-        from sqlalchemy import select, func
+        from sqlalchemy import func, select
 
         # Get initial status
         await test_db.refresh(test_catalog_item)
@@ -292,7 +311,9 @@ class TestDeadlockPrevention:
     """Test for potential deadlock conditions."""
 
     @pytest.mark.asyncio
-    async def test_no_deadlock_on_hold_promotion(self, test_db: AsyncSession, test_patron, test_catalog_item):
+    async def test_no_deadlock_on_hold_promotion(
+        self, test_db: AsyncSession, test_patron, test_catalog_item
+    ):
         """Test that hold promotion doesn't cause deadlocks."""
         from sqlalchemy import select
 
@@ -302,14 +323,14 @@ class TestDeadlockPrevention:
             item_id=test_catalog_item.id,
             due_date=datetime.now() + timedelta(days=21),
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now()
+            checked_out_at=datetime.now(),
         )
         test_db.add(checkout)
 
         # Create multiple holds
         for i in range(3):
-            from app.models.user import User, UserRole
             from app.core.security import hash_password
+            from app.models.user import User, UserRole
 
             patron = User(
                 email=f"hold_patron{i}@example.com",
@@ -318,7 +339,7 @@ class TestDeadlockPrevention:
                 last_name="Test",
                 role=UserRole.PATRON,
                 is_active=True,
-                email_verified=True
+                email_verified=True,
             )
             test_db.add(patron)
             await test_db.flush()
@@ -328,7 +349,7 @@ class TestDeadlockPrevention:
                 item_id=test_catalog_item.id,
                 position=i + 1,
                 status=HoldStatus.pending,
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
             test_db.add(hold)
 
@@ -358,7 +379,9 @@ class TestTransactionIsolation:
     """Test transaction isolation levels."""
 
     @pytest.mark.asyncio
-    async def test_dirty_read_prevention(self, test_db: AsyncSession, test_patron, test_catalog_item):
+    async def test_dirty_read_prevention(
+        self, test_db: AsyncSession, test_patron, test_catalog_item
+    ):
         """Test that dirty reads are prevented."""
         from sqlalchemy import select
 
@@ -368,7 +391,7 @@ class TestTransactionIsolation:
             item_id=test_catalog_item.id,
             due_date=datetime.now() + timedelta(days=21),
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now()
+            checked_out_at=datetime.now(),
         )
         test_db.add(checkout)
         await test_db.commit()
@@ -385,13 +408,13 @@ class TestTransactionIsolation:
     @pytest.mark.asyncio
     async def test_phantom_read_prevention(self, test_db: AsyncSession, test_patron):
         """Test prevention of phantom reads in range queries."""
-        from sqlalchemy import select, func
+        from sqlalchemy import func, select
 
         # Count active checkouts
         result1 = await test_db.execute(
             select(func.count(Checkout.id)).where(
                 Checkout.user_id == test_patron.id,
-                Checkout.status == CheckoutStatus.active
+                Checkout.status == CheckoutStatus.active,
             )
         )
         count1 = result1.scalar() or 0
@@ -418,7 +441,7 @@ class TestTransactionIsolation:
             item_id=item.id,
             due_date=datetime.now() + timedelta(days=21),
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now()
+            checked_out_at=datetime.now(),
         )
         test_db.add(checkout)
         await test_db.commit()
@@ -427,7 +450,7 @@ class TestTransactionIsolation:
         result2 = await test_db.execute(
             select(func.count(Checkout.id)).where(
                 Checkout.user_id == test_patron.id,
-                Checkout.status == CheckoutStatus.active
+                Checkout.status == CheckoutStatus.active,
             )
         )
         count2 = result2.scalar() or 0

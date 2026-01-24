@@ -8,8 +8,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
-
 # ============ Enums (mirror model enums) ============
+
 
 class AgeRating(str):
     ADULT = "adult"
@@ -31,12 +31,14 @@ class ProfileType(str):
 
 class LibraryStatus(str):
     """Status relative to library inventory"""
-    NEW = "new"        # Not in catalog
-    OWNED = "owned"    # In inventory
+
+    NEW = "new"  # Not in catalog
+    OWNED = "owned"  # In inventory
     ON_ORDER = "on_order"  # In active PO
 
 
 # ============ Author Schemas ============
+
 
 class AuthorBase(BaseModel):
     name: str = Field(..., max_length=255)
@@ -71,6 +73,7 @@ class AuthorResponse(AuthorBase):
 
 class AuthorSearchResult(BaseModel):
     """Result from external author search"""
+
     source: str  # google_books, open_library
     source_id: str
     name: str
@@ -80,6 +83,7 @@ class AuthorSearchResult(BaseModel):
 
 
 # ============ Book Schemas ============
+
 
 class BookBase(BaseModel):
     title: str = Field(..., max_length=500)
@@ -129,12 +133,14 @@ class BookResponse(BookBase):
 
 class BookWithLibraryStatus(BookResponse):
     """Book with library ownership status"""
+
     library_status: str = "new"  # new, owned, on_order
     demand_score: int = 0  # Count of users following this author
 
 
 class ExternalBookResult(BaseModel):
     """Result from external book search/fetch"""
+
     source: str
     source_id: str
     title: str
@@ -154,6 +160,7 @@ class ExternalBookResult(BaseModel):
 
 
 # ============ Follow Schemas ============
+
 
 class FollowCreate(BaseModel):
     author_id: UUID
@@ -184,8 +191,10 @@ class FollowResponse(BaseModel):
 
 # ============ Release Feed Schemas ============
 
+
 class ReleaseFeedItem(BaseModel):
     """A book in the user's release feed"""
+
     book: BookResponse
     author: AuthorResponse
     days_until_release: int | None = None
@@ -199,8 +208,10 @@ class ReleaseFeedResponse(BaseModel):
 
 # ============ Librarian Schemas ============
 
+
 class LibrarianReleaseItem(BaseModel):
     """Release item for librarian acquisition view"""
+
     book: BookResponse
     author_name: str
     library_status: str  # new, owned, on_order
@@ -217,6 +228,7 @@ class LibrarianReleasesResponse(BaseModel):
 
 class CreatePOFromReleasesRequest(BaseModel):
     """Request to create PO from tracked releases"""
+
     tracker_book_ids: list[UUID]
     vendor_id: int
     fund_id: int
@@ -231,6 +243,7 @@ class CreatePOFromReleasesResponse(BaseModel):
 
 
 # ============ Ingestion Schemas ============
+
 
 class RefreshAuthorRequest(BaseModel):
     force: bool = False  # Force refresh even if recently scanned
