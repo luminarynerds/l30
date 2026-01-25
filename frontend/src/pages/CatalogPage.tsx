@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
@@ -336,6 +336,7 @@ export default function CatalogPage(): React.ReactElement {
     announceToScreenReader,
   } = useAccessibility()
 
+  const [searchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
@@ -355,6 +356,15 @@ export default function CatalogPage(): React.ReactElement {
     year_max: '',
     location: '',
   })
+
+  // Read search query from URL on mount
+  useEffect(() => {
+    const urlQuery = searchParams.get('q')
+    if (urlQuery) {
+      setSearchQuery(urlQuery)
+      setSubmittedQuery(urlQuery)
+    }
+  }, [searchParams])
 
   // Load saved search preferences
   useEffect(() => {
