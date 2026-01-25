@@ -5,7 +5,7 @@
  * with all required providers (Router, Auth, Preferences, etc.)
  */
 
-import React, { ReactElement, ReactNode } from "react"
+import { ReactElement, ReactNode } from "react"
 import { render, RenderOptions } from "@testing-library/react"
 import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -72,7 +72,7 @@ function customRender(
 
   return render(ui, {
     wrapper: ({ children }) => (
-      <AllProviders routerProps={routerProps}>{children}</AllProviders>
+      <AllProviders {...(routerProps ? { routerProps } : {})}>{children}</AllProviders>
     ),
     ...renderOptions,
   })
