@@ -305,9 +305,18 @@ export default function StaffTrainingDashboard(): React.ReactElement {
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="training" />
         <main className="flex-1 min-w-0 space-y-6">
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Dashboard</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track your training progress and compliance</p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Dashboard</h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track your training progress and compliance</p>
+            </div>
+            <button
+              onClick={() => navigate('/staff/training/skills')}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            >
+              <GraduationCap aria-hidden="true" className="w-4 h-4" />
+              Skills Training
+            </button>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
