@@ -1,11 +1,5 @@
 """
 Pytest configuration and fixtures for LSC Library tests.
-
-IMPORTANT: Tests require a running PostgreSQL database named 'lsc_test'
-or modify the TEST_DATABASE_URL to match your test database.
-
-To set up test database:
-  createdb -U lsc -h localhost lsc_test
 """
 
 import asyncio
@@ -16,15 +10,15 @@ from decimal import Decimal
 import pytest
 
 # Set test environment variables BEFORE importing app modules
-TEST_DATABASE_URL = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test"
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test")
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
 os.environ.setdefault("DEBUG", "false")
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost")
-os.environ.setdefault("LOG_LEVEL", "WARNING")  # Reduce noise in tests
+os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ.setdefault("LOG_FORMAT", "text")
-os.environ.setdefault("SENTRY_DSN", "")  # Disable Sentry in tests
+os.environ.setdefault("SENTRY_DSN", "")
 
 
 @pytest.fixture(scope="session")
@@ -36,57 +30,65 @@ def event_loop():
     loop.close()
 
 
+# Shared engine and session factory - created lazily
+_engine = None
+_session_factory = None
+_tables_created = False
+
+
+def get_engine():
+    global _engine
+    if _engine is None:
+        from sqlalchemy.ext.asyncio import create_async_engine
+        _engine = create_async_engine(
+            TEST_DATABASE_URL,
+            echo=False,
+            future=True,
+            pool_pre_ping=True,
+            pool_size=5,
+            max_overflow=10,
+        )
+    return _engine
+
+
+def get_session_factory():
+    global _session_factory
+    if _session_factory is None:
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+        _session_factory = async_sessionmaker(
+            get_engine(), class_=AsyncSession, expire_on_commit=False
+        )
+    return _session_factory
+
+
+async def ensure_tables_created():
+    global _tables_created
+    if not _tables_created:
+        # Import models to register them with Base
+        import app.models  # noqa: F401
+        from app.core.database import Base
+        
+        engine = get_engine()
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        _tables_created = True
+
+
 @pytest.fixture
 async def test_db():
-    """Create a test database and return an async session."""
-    from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
-                                        create_async_engine)
-
-    from app.core.database import Base
-
-    # Conditionally apply database-specific parameters
-    connect_args = {}
-    engine_kwargs = {
-        "echo": False,
-        "future": True,
-    }
-
-    if "sqlite" in TEST_DATABASE_URL.lower():
-        # SQLite-specific parameters
-        connect_args = {"check_same_thread": False}
-        engine_kwargs["connect_args"] = connect_args
-    elif "postgresql" in TEST_DATABASE_URL.lower():
-        # PostgreSQL-specific parameters for better connection handling
-        engine_kwargs["pool_pre_ping"] = True
-        engine_kwargs["pool_size"] = 5
-        engine_kwargs["max_overflow"] = 10
-
-    engine = create_async_engine(TEST_DATABASE_URL, **engine_kwargs)
-
-    # Create all tables
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    # Create session factory
-    SessionLocal = async_sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
-
+    """Create a test database session."""
+    await ensure_tables_created()
+    
+    SessionLocal = get_session_factory()
     async with SessionLocal() as session:
         yield session
-
-    # Drop all tables after test
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-
-    await engine.dispose()
+        await session.rollback()
 
 
 @pytest.fixture
 def client(test_db):
     """Create a test client with overridden database dependency."""
     from fastapi.testclient import TestClient
-
     from app.core.database import get_db
     from app.main import app
 
@@ -103,7 +105,6 @@ def client(test_db):
 
 @pytest.fixture
 def test_user_data():
-    """Standard test user data."""
     return {
         "email": "testuser@example.com",
         "password": "TestPassword123!",
@@ -114,7 +115,6 @@ def test_user_data():
 
 @pytest.fixture
 def test_staff_data():
-    """Test staff user data."""
     return {
         "email": "staff@example.com",
         "password": "StaffPassword123!",
@@ -125,7 +125,6 @@ def test_staff_data():
 
 @pytest.fixture
 def test_admin_data():
-    """Test admin user data."""
     return {
         "email": "admin@example.com",
         "password": "AdminPassword123!",
@@ -136,7 +135,6 @@ def test_admin_data():
 
 @pytest.fixture
 async def test_patron(test_db, test_user_data):
-    """Create a test patron user."""
     from app.core.security import hash_password
     from app.models.user import User, UserRole
 
@@ -157,7 +155,6 @@ async def test_patron(test_db, test_user_data):
 
 @pytest.fixture
 async def test_staff(test_db, test_staff_data):
-    """Create a test staff user."""
     from app.core.security import hash_password
     from app.models.user import User, UserRole
 
@@ -178,7 +175,6 @@ async def test_staff(test_db, test_staff_data):
 
 @pytest.fixture
 async def test_admin(test_db, test_admin_data):
-    """Create a test admin user."""
     from app.core.security import hash_password
     from app.models.user import User, UserRole
 
@@ -199,7 +195,6 @@ async def test_admin(test_db, test_admin_data):
 
 @pytest.fixture
 async def test_catalog_item(test_db):
-    """Create a test catalog item."""
     from app.models.catalog import CatalogItem, ItemStatus
 
     item = CatalogItem(
@@ -209,9 +204,7 @@ async def test_catalog_item(test_db):
         description="A test book for unit testing",
         status=ItemStatus.available,
         call_number="TEST-001",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()
@@ -221,7 +214,6 @@ async def test_catalog_item(test_db):
 
 @pytest.fixture
 async def test_item_copy(test_db, test_catalog_item):
-    """Create a test item copy."""
     from app.models.inventory import ItemCopy
 
     copy = ItemCopy(
@@ -238,7 +230,6 @@ async def test_item_copy(test_db, test_catalog_item):
 
 @pytest.fixture
 async def test_checkout(test_db, test_patron, test_catalog_item):
-    """Create a test checkout."""
     from app.models.circulation import Checkout, CheckoutStatus
 
     checkout = Checkout(
@@ -256,7 +247,6 @@ async def test_checkout(test_db, test_patron, test_catalog_item):
 
 @pytest.fixture
 async def test_hold(test_db, test_patron, test_catalog_item):
-    """Create a test hold."""
     from app.models.circulation import Hold, HoldStatus
 
     hold = Hold(
@@ -274,7 +264,6 @@ async def test_hold(test_db, test_patron, test_catalog_item):
 
 @pytest.fixture
 async def test_fine(test_db, test_patron):
-    """Create a test fine."""
     from app.models.fine import Fine, FineStatus, FineType
 
     fine = Fine(
