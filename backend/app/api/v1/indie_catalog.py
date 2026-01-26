@@ -4,6 +4,7 @@ Indie Author Public Catalog API Endpoints
 Provides endpoints for:
 - Public catalog browsing
 - Ebook details for patrons
+- Recommendations and trending
 """
 import logging
 from typing import Optional
@@ -21,6 +22,8 @@ from ...models.indie_author import (
 from ...schemas.indie_author import (
     IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
 )
+from ...services.recommendation_service import get_recommendation_service
+from ...services.trending_service import get_trending_service
 
 logger = logging.getLogger(__name__)
 
@@ -181,3 +184,104 @@ async def get_author_public_profile(
         raise HTTPException(status_code=404, detail="Author not found")
 
     return author
+
+
+# ============================================================================
+# Recommendations and Trending Endpoints
+# ============================================================================
+
+@router.get("/catalog/{ebook_id}/recommendations")
+async def get_ebook_recommendations(
+    ebook_id: int,
+    limit: int = Query(5, ge=1, le=20),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get recommendations for a specific ebook.
+
+    Returns similar books based on collaborative filtering (what other readers borrowed)
+    with a genre-based fallback for newer books with less data.
+    """
+    recommendation_service = get_recommendation_service()
+
+    recommendations, recommendation_type = await recommendation_service.get_recommendations_for_ebook(
+        ebook_id=ebook_id,
+        db=db,
+        limit=limit,
+        use_cache=True
+    )
+
+    return {
+        "ebook_id": ebook_id,
+        "recommendation_type": recommendation_type,
+        "count": len(recommendations),
+        "recommendations": [
+            {
+                "ebook_id": rec.ebook_id,
+                "title": rec.title,
+                "author_id": rec.author_id,
+                "author_pen_name": rec.author_pen_name,
+                "score": rec.score,
+                "borrow_count": rec.borrow_count,
+                "avg_rating": rec.avg_rating,
+                "genre": rec.genre,
+                "cover_url": rec.cover_url,
+                "available_copies": rec.available_copies,
+                "total_copies": rec.total_copies,
+                "content_rating": rec.content_rating
+            }
+            for rec in recommendations
+        ]
+    }
+
+
+@router.get("/trending")
+async def get_trending_ebooks(
+    genre: Optional[str] = Query(None, max_length=100),
+    period: str = Query("7d", regex="^(7d|30d|90d)$"),
+    limit: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get trending indie ebooks.
+
+    Trending is calculated based on recent borrow activity and ratings.
+    Use the period parameter to adjust the time window:
+    - 7d: Last 7 days (default, most dynamic)
+    - 30d: Last 30 days
+    - 90d: Last 90 days
+
+    Optionally filter by genre.
+    """
+    trending_service = get_trending_service()
+
+    trending_books = await trending_service.get_trending_books(
+        db=db,
+        limit=limit,
+        genre=genre,
+        period=period,
+        use_cache=True
+    )
+
+    return {
+        "genre": genre,
+        "period": period,
+        "count": len(trending_books),
+        "trending": trending_books
+    }
+
+
+@router.get("/cache/metrics")
+async def get_cache_metrics():
+    """
+    Get cache hit/miss metrics for recommendations and trending services.
+
+    This endpoint is useful for monitoring cache effectiveness.
+    """
+    recommendation_service = get_recommendation_service()
+    trending_service = get_trending_service()
+
+    return {
+        "recommendations": recommendation_service.get_cache_metrics(),
+        "trending": trending_service.get_cache_metrics()
+    }

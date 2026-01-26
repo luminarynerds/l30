@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -40,6 +40,18 @@ export default function CourseDetailPage() {
   const [ratingSummary, setRatingSummary] = useState<CourseRatingSummary | null>(null);
   const [reviews, setReviews] = useState<CourseReview[]>([]);
 
+  // Ref to track review submission timeout for cleanup
+  const reviewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (reviewTimeoutRef.current) {
+        clearTimeout(reviewTimeoutRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (id && isAuthenticated) {
       api.get(`/api/v1/learning/courses/${id}`).then(data => { setCourse(data); if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id])); }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
@@ -75,7 +87,8 @@ export default function CourseDetailPage() {
     }
     setSubmittingReview(true);
     // In production, this would be an API call
-    setTimeout(() => {
+    // Store timeout in ref for cleanup on unmount
+    reviewTimeoutRef.current = setTimeout(() => {
       const newReview: CourseReview = {
         id: Date.now(),
         user_name: 'You',

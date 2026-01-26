@@ -22,6 +22,16 @@ export default function ResetPasswordPage(): React.ReactElement {
     }
   }, [token])
 
+  // Navigate to login after successful password reset with cleanup
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => {
+        navigate('/login')
+      }, AUTH_CONFIG.TIMEOUTS.PASSWORD_RESET_SUCCESS)
+      return () => clearTimeout(timer)
+    }
+  }, [isSuccess, navigate])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -50,8 +60,6 @@ export default function ResetPasswordPage(): React.ReactElement {
     try {
       await resetPassword(token, password)
       setIsSuccess(true)
-      // Redirect to login after configured timeout
-      setTimeout(() => navigate('/login'), AUTH_CONFIG.TIMEOUTS.PASSWORD_RESET_SUCCESS)
     } catch (err) {
       const authError = normalizeAuthError(err)
       setError(authError.message)

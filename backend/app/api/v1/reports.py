@@ -162,19 +162,13 @@ async def get_popular_items(
     result = await db.execute(query)
     popular = result.all()
 
-    # Batch fetch all catalog items to avoid N+1 queries
-    item_ids = [item_id for item_id, count in popular if item_id]
-    cat_items = {}
-    if item_ids:
-        cat_result = await db.execute(
-            select(CatalogItem).where(CatalogItem.id.in_(item_ids))
-        )
-        cat_items = {item.id: item for item in cat_result.scalars().all()}
-
     items = []
     for item_id, count in popular:
         if item_id:
-            cat_item = cat_items.get(item_id)
+            cat_result = await db.execute(
+                select(CatalogItem).where(CatalogItem.id == item_id)
+            )
+            cat_item = cat_result.scalar_one_or_none()
             if cat_item:
                 items.append(
                     {
@@ -466,11 +460,18 @@ async def get_popular_items(
 
     since = datetime.utcnow() - timedelta(days=days)
 
-    # Get checkout counts by item
+    # Get checkout counts with catalog item details in a single query using JOIN
     query = (
-        select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
+        select(
+            CatalogItem.id,
+            CatalogItem.title,
+            CatalogItem.author,
+            CatalogItem.item_type,
+            func.count(Checkout.id).label("checkout_count"),
+        )
+        .join(CatalogItem, Checkout.item_id == CatalogItem.id)
         .where(Checkout.checked_out_at >= since)
-        .group_by(Checkout.item_id)
+        .group_by(CatalogItem.id, CatalogItem.title, CatalogItem.author, CatalogItem.item_type)
         .order_by(func.count(Checkout.id).desc())
         .limit(limit)
     )
@@ -478,29 +479,16 @@ async def get_popular_items(
     result = await db.execute(query)
     popular = result.all()
 
-    # Batch fetch all catalog items to avoid N+1 queries
-    item_ids = [item_id for item_id, count in popular if item_id]
-    cat_items = {}
-    if item_ids:
-        cat_result = await db.execute(
-            select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+    items = [
+        PopularItem(
+            catalog_item_id=item_id,
+            title=title,
+            author=author,
+            checkout_count=checkout_count,
+            item_type=item_type,
         )
-        cat_items = {item.id: item for item in cat_result.scalars().all()}
-
-    items = []
-    for item_id, count in popular:
-        if item_id:
-            cat_item = cat_items.get(item_id)
-            if cat_item:
-                items.append(
-                    PopularItem(
-                        catalog_item_id=item_id,
-                        title=cat_item.title,
-                        author=cat_item.author,
-                        checkout_count=count,
-                        item_type=cat_item.item_type,
-                    )
-                )
+        for item_id, title, author, item_type, checkout_count in popular
+    ]
 
     # Get total unique items checked out in period
     total_query = select(func.count(func.distinct(Checkout.item_id))).where(
@@ -607,19 +595,26 @@ async def get_top_readers(
     # Import reading models
     from ...models.reading import ReadingLogEntry, ReadingRegistration
 
-    # Build query with join to get user_id through registration
-    query = select(
-        ReadingRegistration.user_id,
-        func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
-        func.sum(ReadingLogEntry.books_read).label("total_books"),
-    ).join(ReadingLogEntry, ReadingLogEntry.registration_id == ReadingRegistration.id)
+    since = datetime.utcnow() - timedelta(days=days) if days > 0 else None
 
-    if days > 0:
-        since = datetime.utcnow() - timedelta(days=days)
+    # Build query with JOIN to get user info in a single query (eliminates N+1)
+    query = (
+        select(
+            ReadingRegistration.user_id,
+            User.full_name,
+            User.email,
+            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
+            func.sum(ReadingLogEntry.books_read).label("total_books"),
+        )
+        .join(ReadingLogEntry, ReadingLogEntry.registration_id == ReadingRegistration.id)
+        .join(User, ReadingRegistration.user_id == User.id)
+    )
+
+    if since:
         query = query.where(ReadingLogEntry.logged_at >= since)
 
     query = (
-        query.group_by(ReadingRegistration.user_id)
+        query.group_by(ReadingRegistration.user_id, User.full_name, User.email)
         .order_by(func.sum(ReadingLogEntry.minutes_read).desc())
         .limit(limit)
     )
@@ -627,60 +622,65 @@ async def get_top_readers(
     result = await db.execute(query)
     reader_stats = result.all()
 
-    readers = []
-    for user_id, total_minutes, total_books in reader_stats:
-        if user_id:
-            user_result = await db.execute(select(User).where(User.id == user_id))
-            user = user_result.scalar_one_or_none()
-            if user:
-                # Calculate reading streak (consecutive days with reading activity)
-                reading_streak = 0
-                try:
-                    # Get all reading log dates for this user, ordered by date
-                    streak_query = (
-                        select(func.date(ReadingLogEntry.logged_at).label("log_date"))
-                        .join(
-                            ReadingRegistration,
-                            ReadingLogEntry.registration_id == ReadingRegistration.id,
-                        )
-                        .where(ReadingRegistration.user_id == user_id)
-                        .distinct()
-                        .order_by(func.date(ReadingLogEntry.logged_at).desc())
-                    )
+    # Get user IDs for batch streak calculation
+    user_ids = [row[0] for row in reader_stats if row[0]]
 
-                    streak_result = await db.execute(streak_query)
-                    log_dates = [row[0] for row in streak_result.all()]
+    # Batch calculate reading streaks using SQL window functions
+    # This calculates the max consecutive day streak for each user in a single query
+    streaks_by_user = {}
+    if user_ids:
+        from sqlalchemy import text
 
-                    # Calculate longest consecutive streak
-                    if log_dates:
-                        current_streak = 1
-                        max_streak = 1
+        # Use raw SQL for window function-based streak calculation
+        # This identifies gaps between consecutive reading days and groups them
+        streak_sql = text("""
+            WITH user_dates AS (
+                SELECT DISTINCT
+                    rr.user_id,
+                    DATE(rle.logged_at) as log_date
+                FROM reading_log_entries rle
+                JOIN reading_registrations rr ON rle.registration_id = rr.id
+                WHERE rr.user_id = ANY(:user_ids)
+            ),
+            date_groups AS (
+                SELECT
+                    user_id,
+                    log_date,
+                    log_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY log_date))::int AS grp
+                FROM user_dates
+            ),
+            streak_lengths AS (
+                SELECT
+                    user_id,
+                    grp,
+                    COUNT(*) as streak_length
+                FROM date_groups
+                GROUP BY user_id, grp
+            )
+            SELECT user_id, MAX(streak_length) as max_streak
+            FROM streak_lengths
+            GROUP BY user_id
+        """)
 
-                        for i in range(1, len(log_dates)):
-                            # Check if dates are consecutive (1 day apart)
-                            date_diff = (log_dates[i - 1] - log_dates[i]).days
-                            if date_diff == 1:
-                                current_streak += 1
-                                max_streak = max(max_streak, current_streak)
-                            else:
-                                current_streak = 1
+        try:
+            streak_result = await db.execute(streak_sql, {"user_ids": user_ids})
+            for user_id, max_streak in streak_result.all():
+                streaks_by_user[user_id] = int(max_streak) if max_streak else 0
+        except Exception as e:
+            logger.warning(f"Failed to calculate reading streaks via SQL: {e}")
+            # Fallback: all streaks default to 0
 
-                        reading_streak = max_streak
-                except Exception as e:
-                    logger.warning(
-                        f"Failed to calculate reading streak for user {user_id}: {e}"
-                    )
-                    reading_streak = 0
-
-                readers.append(
-                    TopReader(
-                        user_id=user_id,
-                        user_name=user.full_name or user.email,
-                        total_minutes=int(total_minutes or 0),
-                        total_books=int(total_books or 0),
-                        reading_streak=reading_streak,
-                    )
-                )
+    readers = [
+        TopReader(
+            user_id=user_id,
+            user_name=full_name or email,
+            total_minutes=int(total_minutes or 0),
+            total_books=int(total_books or 0),
+            reading_streak=streaks_by_user.get(user_id, 0),
+        )
+        for user_id, full_name, email, total_minutes, total_books in reader_stats
+        if user_id
+    ]
 
     # Get total number of readers in period
     total_query = (
@@ -690,8 +690,7 @@ async def get_top_readers(
             ReadingLogEntry, ReadingLogEntry.registration_id == ReadingRegistration.id
         )
     )
-    if days > 0:
-        since = datetime.utcnow() - timedelta(days=days)
+    if since:
         total_query = total_query.where(ReadingLogEntry.logged_at >= since)
 
     total_result = await db.execute(total_query)
@@ -714,10 +713,10 @@ async def get_drifting_items(
     check_staff_access(current_user)
 
     # Calculate date thresholds
-    ninety_days_ago = datetime.utcnow() - timedelta(days=90)
-    one_eighty_days_ago = datetime.utcnow() - timedelta(days=180)
+    now = datetime.utcnow()
+    ninety_days_ago = now - timedelta(days=90)
+    one_eighty_days_ago = now - timedelta(days=180)
 
-    # Get items with last checkout in the drifting window
     # Subquery to get last checkout date per item
     last_checkout_subquery = (
         select(
@@ -727,16 +726,30 @@ async def get_drifting_items(
         .subquery()
     )
 
-    # Main query
+    # Subquery to get copy counts per catalog item (batch instead of N+1)
+    copy_count_subquery = (
+        select(
+            ItemCopy.catalog_item_id,
+            func.count(ItemCopy.id).label("copy_count")
+        )
+        .group_by(ItemCopy.catalog_item_id)
+        .subquery()
+    )
+
+    # Main query - join all data in a single query
     query = (
         select(
             CatalogItem.id,
             CatalogItem.title,
             CatalogItem.author,
             last_checkout_subquery.c.last_checkout,
+            func.coalesce(copy_count_subquery.c.copy_count, 0).label("copy_count"),
         )
         .join(
             last_checkout_subquery, CatalogItem.id == last_checkout_subquery.c.item_id
+        )
+        .outerjoin(
+            copy_count_subquery, CatalogItem.id == copy_count_subquery.c.catalog_item_id
         )
         .where(
             last_checkout_subquery.c.last_checkout >= one_eighty_days_ago,
@@ -749,28 +762,17 @@ async def get_drifting_items(
     result = await db.execute(query)
     drifting_data = result.all()
 
-    items = []
-    for item_id, title, author, last_checkout in drifting_data:
-        if last_checkout:
-            days_since = (datetime.utcnow() - last_checkout).days
-
-            # Get copy count
-            copy_result = await db.execute(
-                select(func.count(ItemCopy.id)).where(
-                    ItemCopy.catalog_item_id == item_id
-                )
-            )
-            copy_count = copy_result.scalar() or 0
-
-            items.append(
-                DriftingItem(
-                    catalog_item_id=item_id,
-                    title=title,
-                    author=author,
-                    days_since_checkout=days_since,
-                    copy_count=copy_count,
-                )
-            )
+    items = [
+        DriftingItem(
+            catalog_item_id=item_id,
+            title=title,
+            author=author,
+            days_since_checkout=(now - last_checkout).days,
+            copy_count=copy_count,
+        )
+        for item_id, title, author, last_checkout, copy_count in drifting_data
+        if last_checkout
+    ]
 
     # Get total drifting count
     total_query = (

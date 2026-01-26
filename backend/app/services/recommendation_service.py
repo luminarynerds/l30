@@ -15,6 +15,7 @@ Caching:
 - Cache key format: indie:recommendations:{ebook_id}:{limit}
 - Falls back to in-memory cache if Redis unavailable
 """
+import asyncio
 import json
 import logging
 from typing import Optional
@@ -87,6 +88,13 @@ class RecommendationService:
         # In-memory fallback cache
         self._cache = {}
         self._cache_ttl = 3600  # 1 hour
+        # Cache metrics
+        self._cache_hits = 0
+        self._cache_misses = 0
+        # Lock timeout for thundering herd protection
+        self._lock_timeout = 30  # seconds
+        self._lock_retry_delay = 0.1  # seconds
+        self._lock_max_retries = 50  # max retries while waiting for lock
 
     async def _get_redis_client(self) -> Optional[aioredis.Redis]:
         """Get or create async Redis client."""
@@ -107,6 +115,23 @@ class RecommendationService:
 
         return self._redis_client
 
+    def get_cache_metrics(self) -> dict:
+        """Get cache hit/miss metrics."""
+        total = self._cache_hits + self._cache_misses
+        hit_rate = (self._cache_hits / total * 100) if total > 0 else 0.0
+        return {
+            "cache_hits": self._cache_hits,
+            "cache_misses": self._cache_misses,
+            "total_requests": total,
+            "hit_rate_percent": round(hit_rate, 2)
+        }
+
+    def reset_cache_metrics(self) -> None:
+        """Reset cache metrics counters."""
+        self._cache_hits = 0
+        self._cache_misses = 0
+        logger.info("Recommendation cache metrics reset")
+
     async def get_recommendations_for_ebook(
         self,
         ebook_id: int,
@@ -119,53 +144,89 @@ class RecommendationService:
 
         Returns: (recommendations_list, recommendation_type)
         recommendation_type: "collaborative", "genre_fallback", or "hybrid"
+
+        Uses thundering herd protection via distributed locks to prevent
+        multiple concurrent requests from recalculating the same data.
         """
         # Check cache first (Redis or in-memory)
         if use_cache:
             cached = await self._get_from_cache(ebook_id, limit)
             if cached is not None:
-                logger.debug(f"Cache hit for ebook {ebook_id} recommendations")
                 return cached
 
-        # Get the target ebook
-        result = await db.execute(
-            select(IndieEbook)
-            .options(selectinload(IndieEbook.author))
-            .where(
-                IndieEbook.id == ebook_id,
-                IndieEbook.submission_status == EbookSubmissionStatus.approved
+        # Thundering herd protection: use distributed lock when populating cache
+        redis_client = await self._get_redis_client()
+        cache_key = f"{RECOMMENDATION_CACHE_KEY_PREFIX}:{ebook_id}:{limit}"
+        lock_key = f"{cache_key}:lock"
+        lock_acquired = False
+
+        if redis_client and use_cache:
+            try:
+                # Try to acquire a distributed lock
+                lock_acquired = await redis_client.set(
+                    lock_key, "1", nx=True, ex=self._lock_timeout
+                )
+
+                if not lock_acquired:
+                    # Another process is calculating; wait and retry from cache
+                    logger.debug(f"Lock not acquired for ebook {ebook_id}, waiting for cache population")
+                    for _ in range(self._lock_max_retries):
+                        await asyncio.sleep(self._lock_retry_delay)
+                        cached = await self._get_from_cache(ebook_id, limit)
+                        if cached is not None:
+                            return cached
+                    # If still no cache after retries, proceed to calculate anyway
+                    logger.warning(f"Cache still empty after waiting for ebook {ebook_id}, calculating")
+            except Exception as e:
+                logger.warning(f"Failed to acquire lock: {e}")
+
+        try:
+            # Get the target ebook
+            result = await db.execute(
+                select(IndieEbook)
+                .options(selectinload(IndieEbook.author))
+                .where(
+                    IndieEbook.id == ebook_id,
+                    IndieEbook.submission_status == EbookSubmissionStatus.approved
+                )
             )
-        )
-        target_ebook = result.scalar_one_or_none()
+            target_ebook = result.scalar_one_or_none()
 
-        if not target_ebook:
-            logger.warning(f"Ebook {ebook_id} not found or not approved")
-            return [], "none"
+            if not target_ebook:
+                logger.warning(f"Ebook {ebook_id} not found or not approved")
+                return [], "none"
 
-        # Try collaborative filtering first
-        recommendations = await self._get_collaborative_recommendations(
-            target_ebook, db, limit
-        )
-
-        recommendation_type = "collaborative"
-
-        # Fallback to genre-based if insufficient collaborative recommendations
-        if len(recommendations) < limit:
-            logger.info(
-                f"Collaborative filtering returned {len(recommendations)} recommendations "
-                f"for ebook {ebook_id}, using genre fallback"
+            # Try collaborative filtering first
+            recommendations = await self._get_collaborative_recommendations(
+                target_ebook, db, limit
             )
-            genre_recs = await self._get_genre_based_recommendations(
-                target_ebook, db, limit - len(recommendations)
-            )
-            recommendations.extend(genre_recs)
-            recommendation_type = "genre_fallback" if len(recommendations) == len(genre_recs) else "hybrid"
 
-        # Cache results
-        if use_cache:
-            await self._save_to_cache(ebook_id, limit, recommendations, recommendation_type)
+            recommendation_type = "collaborative"
 
-        return recommendations, recommendation_type
+            # Fallback to genre-based if insufficient collaborative recommendations
+            if len(recommendations) < limit:
+                logger.info(
+                    f"Collaborative filtering returned {len(recommendations)} recommendations "
+                    f"for ebook {ebook_id}, using genre fallback"
+                )
+                genre_recs = await self._get_genre_based_recommendations(
+                    target_ebook, db, limit - len(recommendations)
+                )
+                recommendations.extend(genre_recs)
+                recommendation_type = "genre_fallback" if len(recommendations) == len(genre_recs) else "hybrid"
+
+            # Cache results
+            if use_cache:
+                await self._save_to_cache(ebook_id, limit, recommendations, recommendation_type)
+
+            return recommendations, recommendation_type
+        finally:
+            # Release the lock if we acquired it
+            if lock_acquired and redis_client:
+                try:
+                    await redis_client.delete(lock_key)
+                except Exception as e:
+                    logger.warning(f"Failed to release lock: {e}")
 
     async def _get_collaborative_recommendations(
         self,
@@ -549,6 +610,9 @@ class RecommendationService:
                         )
                         for rec in data["recommendations"]
                     ]
+                    # Track cache hit
+                    self._cache_hits += 1
+                    logger.debug(f"Cache HIT (Redis) for ebook {ebook_id} recommendations")
                     return recommendations, data["recommendation_type"]
             except Exception as e:
                 logger.warning(f"Failed to get from Redis cache: {e}")
@@ -558,8 +622,14 @@ class RecommendationService:
         if cache_key in self._cache:
             cached_data, cached_time = self._cache[cache_key]
             if (datetime.now(timezone.utc) - cached_time).total_seconds() < self._cache_ttl:
+                # Track cache hit (in-memory)
+                self._cache_hits += 1
+                logger.debug(f"Cache HIT (in-memory) for ebook {ebook_id} recommendations")
                 return cached_data
 
+        # Track cache miss
+        self._cache_misses += 1
+        logger.debug(f"Cache MISS for ebook {ebook_id} recommendations")
         return None
 
     async def _save_to_cache(
