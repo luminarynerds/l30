@@ -143,7 +143,7 @@ export default function ContactPage(): React.ReactElement {
             howdy@littleschitt.com
           </a>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
-            We typically respond within 1-2 business days
+            We respond within 1-2 business days (Monday through Friday)
           </p>
         </div>
 
@@ -288,7 +288,7 @@ export default function ContactPage(): React.ReactElement {
           {submitStatus === 'error' && (
             <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
               <p className="text-red-700 dark:text-red-400 font-medium">
-                We couldn't send your message. Please try again or contact us by phone.
+                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (613) 555-1234.
               </p>
             </div>
           )}

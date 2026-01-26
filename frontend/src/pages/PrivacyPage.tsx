@@ -56,7 +56,7 @@ export default function PrivacyPage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange mt-1">•</span>
-              Computer and Wi-Fi usage statistics (anonymized)
+              Computer and Wi-Fi usage statistics (anonymized means we track how often and when people use these services, but we do not track who uses them or what websites are visited)
             </li>
           </ul>
         </div>
@@ -104,7 +104,7 @@ export default function PrivacyPage(): React.ReactElement {
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange mt-1">•</span>
-              Encrypted data transmission and storage
+              Encrypted data transmission and storage (your information is scrambled when sent to our servers and locked in secure storage, so others cannot read it)
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange mt-1">•</span>
@@ -116,7 +116,7 @@ export default function PrivacyPage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange mt-1">•</span>
-              Limited access to personal information
+              Limited access to personal information (only a small number of authorized staff members can view your personal details, and only when needed to help you)
             </li>
           </ul>
         </div>

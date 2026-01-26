@@ -114,7 +114,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 </div>
               ) : programsError ? (
                 <div className="text-center text-red-500 dark:text-red-400 py-12">
-                  Failed to load programs. Please try again.
+                  <p className="mb-2">Unable to load reading programs right now.</p>
+                  <p className="text-sm">Please refresh the page or try again in a few minutes.</p>
                 </div>
               ) : activePrograms.length > 0 ? (
                 <div className="grid gap-4 md:grid-cols-2">

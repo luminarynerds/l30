@@ -338,7 +338,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         placeholder="LSC123456"
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
-                        Your library card number starts with LSC
+                        Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
                       </p>
                     </div>
 
@@ -474,7 +474,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     placeholder="your.email@example.com"
                   />
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
-                    We'll use this to send you important updates
+                    We use this to send you important updates about your account and items you have on hold.
                   </p>
                 </div>
 
@@ -504,7 +504,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     </button>
                   </div>
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
-                    Use at least 8 characters
+                    Password requirements: at least 8 characters long, and must include at least one number (0-9).
                   </p>
                 </div>
 
@@ -517,7 +517,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <div className="mt-4 space-y-4">
                     <div>
                       <label htmlFor="reg-phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Phone Number <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                        Phone Number <span className="text-lsc-dark/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
                       </label>
                       <input
                         id="reg-phone"
@@ -532,7 +532,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                     <div>
                       <label htmlFor="reg-address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Address <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                        Address <span className="text-lsc-dark/70 text-sm">(optional - helps us verify you live in our service area)</span>
                       </label>
                       <input
                         id="reg-address"

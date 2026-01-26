@@ -63,7 +63,7 @@ export default function AccessibilityPage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange mt-1">•</span>
-              Braille materials and BARD access
+              Braille materials and BARD access (BARD is a free audiobook library from the Library of Congress for people with reading disabilities)
             </li>
           </ul>
         </div>
@@ -207,7 +207,7 @@ export default function AccessibilityPage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          We welcome your feedback on the accessibility of our services. If you encounter any barriers or have suggestions for improvement, please contact us:
+          We want to hear from you about accessibility. Please tell us if you encounter barriers such as: website difficult to read, confusing instructions, missing video captions, buttons too small to click, or staff not understanding your accessibility needs. Contact us:
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
@@ -220,7 +220,7 @@ export default function AccessibilityPage(): React.ReactElement {
           </div>
         </div>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-4">
-          We aim to respond to accessibility feedback within 2 business days.
+          We respond to accessibility feedback within 2 business days (Monday through Friday). If we cannot fix the issue immediately, we will explain what we are doing and when you can expect a solution.
         </p>
       </section>
     </div>

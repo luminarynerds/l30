@@ -251,7 +251,7 @@ async def login(
         )
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
-            detail="Account is temporarily locked. Please try again later.",
+            detail="Your account is locked for 30 minutes due to multiple failed login attempts. You can try again after 30 minutes, or call (613) 555-1234 for immediate help.",
         )
 
     # Verify credentials
@@ -559,7 +559,7 @@ async def reset_password(
         )
         raise HTTPException(
             status_code=400,
-            detail="Cannot reuse a recent password. Please choose a different password.",
+            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
         )
 
     # Check against password history
@@ -582,7 +582,7 @@ async def reset_password(
             )
             raise HTTPException(
                 status_code=400,
-                detail="Cannot reuse a recent password. Please choose a different password.",
+                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
             )
 
     # Save current password to history before updating
@@ -753,7 +753,7 @@ async def change_password(
     if verify_password(change_request.new_password, current_user.password_hash):
         raise HTTPException(
             status_code=400,
-            detail="Cannot reuse a recent password. Please choose a different password.",
+            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
         )
 
     # Check against password history
@@ -769,7 +769,7 @@ async def change_password(
         if verify_password(change_request.new_password, history_entry.password_hash):
             raise HTTPException(
                 status_code=400,
-                detail="Cannot reuse a recent password. Please choose a different password.",
+                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
             )
 
     # Save current password to history before updating

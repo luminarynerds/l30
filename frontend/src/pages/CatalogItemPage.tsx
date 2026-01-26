@@ -57,12 +57,12 @@ const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
   other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
 }
 
-// Sensory warnings for different media types
+// Sensory warnings for different media types - clear descriptions for neurodivergent users
 const SENSORY_WARNINGS: Record<string, string[]> = {
-  dvd: ['May contain flashing lights or strobing effects', 'May contain loud or sudden sounds'],
-  game: ['May contain flashing lights or rapid visual changes', 'May require quick reactions or time pressure'],
-  cd: ['Audio content - headphones recommended'],
-  audiobook: ['Audio content - duration varies'],
+  dvd: ['Visual warning: May contain flashing lights or rapid scene changes that could affect photosensitive viewers', 'Audio warning: May contain loud or sudden sounds - consider adjusting volume before starting'],
+  game: ['Visual warning: May contain flashing lights or rapid visual changes', 'Pacing warning: May require quick reactions or include timed challenges'],
+  cd: ['Audio content: Headphones recommended for best listening experience'],
+  audiobook: ['Audio content: Listening time varies by title - check the runtime in details below'],
 }
 
 function getItemIcon(itemType: string): React.ReactNode {
@@ -80,43 +80,43 @@ function getStatusConfig(status: string): { label: string; className: string; de
       return {
         label: 'Available',
         className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-        description: 'This item is available for checkout right now.',
+        description: 'This item is available for checkout right now. You can borrow it today.',
       }
     case 'checked_out':
       return {
         label: 'Checked Out',
         className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange/50',
-        description: 'This item is currently checked out. You can place a hold to be notified when it returns.',
+        description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
       return {
         label: 'On Hold',
         className: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
-        description: 'This item is on hold for another patron.',
+        description: 'This item is reserved for another patron who is waiting to pick it up. You can still place a hold to be next in line.',
       }
     case 'in_transit':
       return {
         label: 'In Transit',
         className: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
-        description: 'This item is being transferred between locations.',
+        description: 'This item is traveling between library locations. It should arrive within 3-5 business days. You can place a hold to reserve it.',
       }
     case 'lost':
       return {
         label: 'Lost',
         className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
-        description: 'This item has been reported lost.',
+        description: 'This copy was not returned and is marked as lost. We may order a replacement. Ask staff if you need this title, and they can help find alternatives.',
       }
     case 'damaged':
       return {
         label: 'Damaged',
         className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600',
-        description: 'This item is damaged and may not be available.',
+        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (613) 555-1234.',
       }
     default:
       return {
         label: status,
         className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border',
-        description: 'Status information unavailable.',
+        description: 'Status information is being updated. Please ask staff for current availability.',
       }
   }
 }
@@ -138,20 +138,20 @@ function getReadingTimeEstimate(pageCount: number | null, itemType: string): str
   }
 }
 
-// Get complexity rating
+// Get complexity rating - with concrete numbers for clarity
 function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex'; description: string } | null {
   if (!pageCount) return null
 
   if (itemType === 'magazine') {
-    return { label: 'Quick Read', level: 'easy', description: 'Light reading, easy to pick up and put down' }
+    return { label: 'Quick Read', level: 'easy', description: 'Can be read in one sitting (30-60 minutes)' }
   }
 
   if (pageCount < 150) {
-    return { label: 'Easy Read', level: 'easy', description: 'Short and accessible, great for getting started' }
+    return { label: `Short (${pageCount} pages)`, level: 'easy', description: `Under 150 pages. Most readers finish in 4-6 hours total.` }
   } else if (pageCount < 400) {
-    return { label: 'Standard', level: 'medium', description: 'Typical length, moderate time commitment' }
+    return { label: `Medium (${pageCount} pages)`, level: 'medium', description: `150-400 pages. Typically takes 1-2 weeks of regular reading.` }
   } else {
-    return { label: 'In-Depth', level: 'complex', description: 'Longer work, best read over multiple sessions' }
+    return { label: `Long (${pageCount} pages)`, level: 'complex', description: `Over 400 pages. Plan for 2-4 weeks of reading time.` }
   }
 }
 
