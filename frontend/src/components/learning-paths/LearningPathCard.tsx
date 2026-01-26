@@ -64,16 +64,16 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">{description || "No description available"}</p>
 
         <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
-          {estimated_hours !== null && (
-            <div className="flex items-center gap-1">
+          {estimated_hours !== null && estimated_hours > 0 && (
+            <div className="flex items-center gap-1" title="Estimated total time">
               <Clock className="w-4 h-4" />
-              <span>{estimated_hours}h</span>
+              <span>{estimated_hours < 1 ? `${Math.round(estimated_hours * 60)}m` : `${estimated_hours}h`}</span>
             </div>
           )}
           {total_courses > 0 && (
             <div className="flex items-center gap-1">
               <BookOpen className="w-4 h-4" />
-              <span>{total_courses} courses</span>
+              <span>{total_courses} {total_courses === 1 ? 'course' : 'courses'}</span>
             </div>
           )}
         </div>

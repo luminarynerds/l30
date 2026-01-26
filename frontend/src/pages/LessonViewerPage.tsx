@@ -1,15 +1,18 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
-import { 
+import {
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
-  ChevronLeft
+  ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
+  ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard,
+  ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import { addToRecentlyViewed } from './LearnPage';
 
 interface QuizQuestion {
   id: number;
@@ -37,6 +40,45 @@ interface Lesson {
   quiz_questions: QuizQuestion[];
 }
 
+interface CourseLesson {
+  id: number;
+  title: string;
+  module_id: number;
+}
+
+interface CourseModule {
+  id: number;
+  title: string;
+  lessons: CourseLesson[];
+}
+
+interface CourseStructure {
+  id: number;
+  title: string;
+  modules: CourseModule[];
+}
+
+// Bookmark storage helpers
+const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
+const getBookmarks = (): number[] => {
+  try {
+    const stored = localStorage.getItem(BOOKMARKS_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch { return []; }
+};
+
+const toggleBookmark = (lessonId: number): boolean => {
+  const bookmarks = getBookmarks();
+  const index = bookmarks.indexOf(lessonId);
+  if (index > -1) {
+    bookmarks.splice(index, 1);
+  } else {
+    bookmarks.push(lessonId);
+  }
+  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+  return index === -1; // returns true if added, false if removed
+};
+
 const VARIANT_ICONS: Record<string, any> = {
   audio: Volume2,
   visual: Eye,
@@ -44,27 +86,350 @@ const VARIANT_ICONS: Record<string, any> = {
   default: FileText,
 };
 
+// Interactive Sandbox Player Component
+interface SandboxContent {
+  sandbox_type?: 'code' | 'prompt' | 'drag_drop' | 'fill_blank' | 'matching';
+  instructions?: string;
+  initial_code?: string;
+  expected_output?: string;
+  hints?: string[];
+  prompt_template?: string;
+  items?: { id: string; text: string; correct_zone?: string }[];
+  zones?: { id: string; label: string }[];
+  blanks?: { id: string; answer: string; options?: string[] }[];
+  pairs?: { left: string; right: string }[];
+}
+
+function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null; onComplete: () => void }) {
+  const [userInput, setUserInput] = useState('');
+  const [output, setOutput] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(0);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [matchingSelections, setMatchingSelections] = useState<Record<string, string>>({});
+  const [fillBlankAnswers, setFillBlankAnswers] = useState<Record<string, string>>({});
+
+  if (!content) {
+    return (
+      <div className="p-6 md:p-8">
+        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl p-6 text-center">
+          <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            No sandbox content available.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const sandboxType = content.sandbox_type || 'code';
+
+  const checkAnswer = () => {
+    let correct = false;
+
+    switch (sandboxType) {
+      case 'code':
+        // Simple output matching - in production, this would run in a secure sandbox
+        correct = userInput.trim().toLowerCase().includes(content.expected_output?.toLowerCase() || '');
+        break;
+      case 'prompt':
+        // Check if prompt includes key elements
+        const promptLower = userInput.toLowerCase();
+        correct = content.expected_output?.split(',').every(keyword =>
+          promptLower.includes(keyword.trim().toLowerCase())
+        ) || false;
+        break;
+      case 'fill_blank':
+        correct = content.blanks?.every(blank =>
+          fillBlankAnswers[blank.id]?.toLowerCase() === blank.answer.toLowerCase()
+        ) || false;
+        break;
+      case 'matching':
+        correct = content.pairs?.every(pair =>
+          matchingSelections[pair.left] === pair.right
+        ) || false;
+        break;
+    }
+
+    setIsCorrect(correct);
+    if (correct) {
+      onComplete();
+    }
+  };
+
+  const resetSandbox = () => {
+    setUserInput(content.initial_code || '');
+    setOutput(null);
+    setIsCorrect(null);
+    setShowHint(0);
+    setMatchingSelections({});
+    setFillBlankAnswers({});
+  };
+
+  return (
+    <div className="p-6 md:p-8">
+      {/* Instructions */}
+      {content.instructions && (
+        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+          <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
+            <MessageSquare className="w-4 h-4" />
+            Instructions
+          </h4>
+          <p className="text-blue-700 dark:text-blue-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
+        </div>
+      )}
+
+      {/* Code Sandbox */}
+      {sandboxType === 'code' && (
+        <div className="space-y-4">
+          <div className="bg-earth-900 rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2 bg-earth-800 border-b border-earth-700">
+              <span className="text-sm text-earth-400">Code Editor</span>
+            </div>
+            <textarea
+              value={userInput || content.initial_code || ''}
+              onChange={e => setUserInput(e.target.value)}
+              className="w-full h-48 p-4 bg-transparent text-green-400 font-mono text-sm resize-none focus:outline-none"
+              placeholder="Write your code here..."
+              spellCheck={false}
+            />
+          </div>
+
+          {output !== null && (
+            <div className="bg-earth-800 rounded-xl p-4">
+              <span className="text-xs text-earth-400 block mb-2">Output:</span>
+              <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Prompt Sandbox */}
+      {sandboxType === 'prompt' && (
+        <div className="space-y-4">
+          {content.prompt_template && (
+            <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mb-2">Template:</span>
+              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-mono">{content.prompt_template}</p>
+            </div>
+          )}
+          <textarea
+            value={userInput}
+            onChange={e => setUserInput(e.target.value)}
+            className="w-full h-32 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream resize-none"
+            placeholder="Write your prompt here..."
+          />
+        </div>
+      )}
+
+      {/* Fill in the Blanks */}
+      {sandboxType === 'fill_blank' && content.blanks && (
+        <div className="space-y-4">
+          {content.blanks.map((blank, idx) => (
+            <div key={blank.id} className="flex items-center gap-3">
+              <span className="text-lsc-dark dark:text-lsc-cream">{idx + 1}.</span>
+              {blank.options ? (
+                <select
+                  value={fillBlankAnswers[blank.id] || ''}
+                  onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
+                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">Select an answer...</option>
+                  {blank.options.map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  value={fillBlankAnswers[blank.id] || ''}
+                  onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
+                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  placeholder="Type your answer..."
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Matching */}
+      {sandboxType === 'matching' && content.pairs && (
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Match these:</span>
+            {content.pairs.map(pair => (
+              <div key={pair.left} className="p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+                <span className="text-lsc-dark dark:text-lsc-cream">{pair.left}</span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">With:</span>
+            {content.pairs.map(pair => (
+              <select
+                key={pair.left}
+                value={matchingSelections[pair.left] || ''}
+                onChange={e => setMatchingSelections(prev => ({ ...prev, [pair.left]: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              >
+                <option value="">Select match...</option>
+                {content.pairs.map(p => (
+                  <option key={p.right} value={p.right}>{p.right}</option>
+                ))}
+              </select>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Hints */}
+      {content.hints && content.hints.length > 0 && (
+        <div className="mt-4">
+          {showHint > 0 && (
+            <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800 mb-3">
+              <span className="text-xs text-yellow-600 dark:text-yellow-400 block mb-1">Hint {showHint}:</span>
+              <p className="text-sm text-yellow-700 dark:text-yellow-300">{content.hints[showHint - 1]}</p>
+            </div>
+          )}
+          {showHint < content.hints.length && (
+            <button
+              onClick={() => setShowHint(prev => prev + 1)}
+              className="text-sm text-lsc-orange hover:underline"
+            >
+              {showHint === 0 ? 'Need a hint?' : 'Show another hint'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Result Feedback */}
+      {isCorrect !== null && (
+        <div className={`mt-4 p-4 rounded-xl ${
+          isCorrect
+            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+            : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+        }`}>
+          <p className={`font-medium ${isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+            {isCorrect ? 'Correct! Well done!' : 'Not quite right. Try again!'}
+          </p>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div className="mt-6 flex gap-3">
+        <button
+          onClick={checkAnswer}
+          className="flex-1 py-3 bg-lsc-orange text-white rounded-2xl font-medium hover:brightness-90 transition-colors"
+        >
+          Check Answer
+        </button>
+        <button
+          onClick={resetSandbox}
+          className="px-4 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function LessonViewerPage() {
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { preferences } = usePreferences();
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [courseStructure, setCourseStructure] = useState<CourseStructure | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [activeVariant, setActiveVariant] = useState<string>('default');
-  
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+  const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
+
   // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizResult, setQuizResult] = useState<any>(null);
 
+  // Calculate navigation
+  const allLessons = courseStructure?.modules.flatMap(m => m.lessons) || [];
+  const currentIndex = allLessons.findIndex(l => l.id === Number(lessonId));
+  const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
+  const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
+
+  // Navigate to lesson
+  const goToLesson = useCallback((lesson: CourseLesson | null) => {
+    if (lesson && courseId) {
+      navigate(`/learn/course/${courseId}/lesson/${lesson.id}`);
+    }
+  }, [courseId, navigate]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger if user is typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      switch (e.key) {
+        case 'ArrowLeft':
+        case 'j':
+          if (prevLesson) {
+            e.preventDefault();
+            goToLesson(prevLesson);
+          }
+          break;
+        case 'ArrowRight':
+        case 'k':
+          if (nextLesson) {
+            e.preventDefault();
+            goToLesson(nextLesson);
+          }
+          break;
+        case 'b':
+          e.preventDefault();
+          handleToggleBookmark();
+          break;
+        case 'm':
+          if (!completed) {
+            e.preventDefault();
+            handleComplete();
+          }
+          break;
+        case '?':
+          e.preventDefault();
+          setShowKeyboardHelp(prev => !prev);
+          break;
+        case 'Escape':
+          setShowKeyboardHelp(false);
+          setShowFeedback(false);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [prevLesson, nextLesson, goToLesson, completed]);
+
   useEffect(() => {
     if (lessonId && isAuthenticated) {
       fetchLesson();
+      setIsBookmarked(getBookmarks().includes(Number(lessonId)));
     }
   }, [lessonId, isAuthenticated]);
+
+  useEffect(() => {
+    if (courseId && isAuthenticated) {
+      api.get(`/api/v1/learning/courses/${courseId}`).then(data => {
+        setCourseStructure(data);
+        // Add to recently viewed
+        addToRecentlyViewed({ id: data.id, title: data.title });
+      }).catch(() => {});
+    }
+  }, [courseId, isAuthenticated]);
 
   const fetchLesson = async () => {
     try {
@@ -86,9 +451,24 @@ export default function LessonViewerPage() {
     try {
       await api.post(`/api/v1/learning/lessons/${lessonId}/complete`);
       setCompleted(true);
+      toast.success('Lesson marked as complete!');
     } catch {
       // Ignore errors
     }
+  };
+
+  const handleToggleBookmark = () => {
+    if (!lessonId) return;
+    const added = toggleBookmark(Number(lessonId));
+    setIsBookmarked(added);
+    toast.success(added ? 'Lesson bookmarked!' : 'Bookmark removed');
+  };
+
+  const handleFeedback = async (type: 'helpful' | 'not_helpful' | 'report') => {
+    // In a real app, this would send to the backend
+    setFeedbackSubmitted(true);
+    setShowFeedback(false);
+    toast.success(type === 'report' ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
   };
 
   const handleQuizAnswer = (questionId: number, optionIndex: number) => {
@@ -173,23 +553,102 @@ export default function LessonViewerPage() {
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
             Back to Course
           </Link>
-          
-          {completed ? (
-            <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 text-sm">
-              <CheckCircle aria-hidden="true" className="w-5 h-5" />
-              Completed
-            </span>
-          ) : (
+
+          <div className="flex items-center gap-2">
+            {/* Keyboard shortcuts help */}
             <button
-              onClick={handleComplete}
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-2xl text-sm font-medium transition-colors"
+              onClick={() => setShowKeyboardHelp(true)}
+              className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)"
             >
-              <CheckCircle aria-hidden="true" className="w-4 h-4" />
-              Mark Complete
+              <Keyboard aria-hidden="true" className="w-5 h-5" />
             </button>
-          )}
+
+            {/* Bookmark button */}
+            <button
+              onClick={handleToggleBookmark}
+              className={`p-2 rounded-lg transition-colors ${
+                isBookmarked
+                  ? 'text-lsc-orange'
+                  : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              }`}
+              aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
+              title={`Bookmark (B)`}
+            >
+              {isBookmarked ? (
+                <BookmarkCheck aria-hidden="true" className="w-5 h-5" />
+              ) : (
+                <Bookmark aria-hidden="true" className="w-5 h-5" />
+              )}
+            </button>
+
+            {completed ? (
+              <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 text-sm px-3 py-2">
+                <CheckCircle aria-hidden="true" className="w-5 h-5" />
+                Completed
+              </span>
+            ) : (
+              <button
+                onClick={handleComplete}
+                className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-2xl text-sm font-medium transition-colors"
+                title="Mark complete (M)"
+              >
+                <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                Mark Complete
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Keyboard Shortcuts Modal */}
+      {showKeyboardHelp && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Keyboard className="w-5 h-5" />
+              Keyboard Shortcuts
+            </h3>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Previous lesson</span>
+                <div className="flex gap-1">
+                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">←</kbd>
+                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">or</span>
+                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">J</kbd>
+                </div>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Next lesson</span>
+                <div className="flex gap-1">
+                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">→</kbd>
+                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">or</span>
+                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">K</kbd>
+                </div>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Toggle bookmark</span>
+                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">B</kbd>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Mark complete</span>
+                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">M</kbd>
+              </div>
+              <div className="flex justify-between items-center py-2">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Show/hide shortcuts</span>
+                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">?</kbd>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowKeyboardHelp(false)}
+              className="mt-6 w-full py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Lesson Title */}
@@ -393,32 +852,126 @@ export default function LessonViewerPage() {
 
           {/* Sandbox content */}
           {lesson.lesson_type === 'sandbox' && (
-            <div className="p-6 md:p-8">
-              <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl p-6 text-center">
-                <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Interactive sandbox activities coming soon!
-                </p>
-                {content?.instructions && (
-                  <div className="mt-4 text-left whitespace-pre-wrap text-sm">
-                    {content.instructions}
-                  </div>
-                )}
-              </div>
-            </div>
+            <SandboxPlayer content={content} onComplete={handleComplete} />
           )}
         </div>
 
+        {/* Feedback Section */}
+        {!feedbackSubmitted && (
+          <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            {!showFeedback ? (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Was this lesson helpful?</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleFeedback('helpful')}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
+                  >
+                    <ThumbsUp className="w-4 h-4" />
+                    Yes
+                  </button>
+                  <button
+                    onClick={() => handleFeedback('not_helpful')}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+                  >
+                    <ThumbsDown className="w-4 h-4" />
+                    No
+                  </button>
+                  <button
+                    onClick={() => setShowFeedback(true)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange transition-colors"
+                    title="Report an issue"
+                  >
+                    <Flag className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Report an issue</span>
+                  <button onClick={() => setShowFeedback(false)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                    ×
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                    Content error
+                  </button>
+                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                    Broken link/media
+                  </button>
+                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                    Accessibility issue
+                  </button>
+                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                    Other
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Navigation */}
-        <div className="mt-8 flex justify-between">
-          <Link
-            to={`/learn/course/${courseId}`}
-            className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange"
-          >
-            <ArrowLeft aria-hidden="true" className="w-5 h-5" />
-            Course Overview
-          </Link>
+        <div className="mt-8 flex flex-col sm:flex-row justify-between gap-4">
+          {/* Previous Lesson */}
+          {prevLesson ? (
+            <Link
+              to={`/learn/course/${courseId}/lesson/${prevLesson.id}`}
+              className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            >
+              <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 group-hover:text-lsc-orange" />
+              <div className="flex-1 min-w-0">
+                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Previous</span>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">{prevLesson.title}</p>
+              </div>
+            </Link>
+          ) : (
+            <Link
+              to={`/learn/course/${courseId}`}
+              className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            >
+              <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 group-hover:text-lsc-orange" />
+              <div className="flex-1 min-w-0">
+                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Back to</span>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">Course Overview</p>
+              </div>
+            </Link>
+          )}
+
+          {/* Next Lesson */}
+          {nextLesson ? (
+            <Link
+              to={`/learn/course/${courseId}/lesson/${nextLesson.id}`}
+              className="flex-1 flex items-center gap-3 p-4 bg-lsc-orange text-white rounded-xl hover:brightness-90 transition-all group"
+            >
+              <div className="flex-1 min-w-0 text-right">
+                <span className="text-xs text-white/70">Next</span>
+                <p className="text-sm font-medium truncate">{nextLesson.title}</p>
+              </div>
+              <ChevronRight aria-hidden="true" className="w-5 h-5" />
+            </Link>
+          ) : (
+            <Link
+              to={`/learn/course/${courseId}`}
+              className="flex-1 flex items-center gap-3 p-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors group"
+            >
+              <div className="flex-1 min-w-0 text-right">
+                <span className="text-xs text-white/70">Finished!</span>
+                <p className="text-sm font-medium">Back to Course</p>
+              </div>
+              <CheckCircle aria-hidden="true" className="w-5 h-5" />
+            </Link>
+          )}
         </div>
+
+        {/* Lesson Progress Indicator */}
+        {allLessons.length > 0 && (
+          <div className="mt-4 text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            Lesson {currentIndex + 1} of {allLessons.length}
+          </div>
+        )}
       </div>
     </div>
   );
