@@ -73,7 +73,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           {ebook.cover_url ? (
             <img
               src={ebook.cover_url}
-              alt=""
+              alt={`Cover of ${ebook.title}`}
               className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = 'none'

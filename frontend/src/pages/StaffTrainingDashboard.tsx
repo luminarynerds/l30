@@ -442,7 +442,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               {course.course.thumbnail_url ? (
-                                <img src={course.course.thumbnail_url} alt="" className="w-10 h-10 rounded-2xl object-cover" />
+                                <img src={course.course.thumbnail_url} alt={`Thumbnail for ${course.course.title}`} className="w-10 h-10 rounded-2xl object-cover" />
                               ) : (
                                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center"><BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" /></div>
                               )}

@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus } from 'lucide-react'
 import type { Event } from '@/services/api'
 
@@ -26,6 +28,7 @@ function formatTime(dateStr: string): string {
 }
 
 export default function EventDetailModal({ event, onClose, onRegister }: EventDetailModalProps): React.ReactElement {
+  const titleId = useId()
   const spotsInfo = event.max_attendees !== null
     ? event.spots_remaining === 0
       ? 'Event is full - Waitlist available'
@@ -42,18 +45,22 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={handleBackdropClick}
-    >
-      <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-lsc-orange to-lsc-orange p-6 rounded-t-2xl">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <h2 className="text-2xl font-serif font-bold text-white mb-2">
-                {event.title}
-              </h2>
+    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        onClick={handleBackdropClick}
+      >
+        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          {/* Header */}
+          <div className="sticky top-0 bg-gradient-to-r from-lsc-orange to-lsc-orange p-6 rounded-t-2xl">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h2 id={titleId} className="text-2xl font-serif font-bold text-white mb-2">
+                  {event.title}
+                </h2>
               <div className="flex flex-wrap gap-2">
                 {event.category && (
                   <span className="text-xs px-3 py-1 bg-white/20 text-white rounded-full">
@@ -164,5 +171,6 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }

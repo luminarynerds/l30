@@ -79,7 +79,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
       {/* Cover */}
       <div className="w-12 h-16 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
         {ebook.cover_url ? (
-          <img src={ebook.cover_url} alt="" className="w-full h-full object-cover" />
+          <img src={ebook.cover_url} alt={`Cover of ${ebook.title}`} className="w-full h-full object-cover" />
         ) : (
           <BookOpen className="w-6 h-6 text-lsc-orange/50" />
         )}

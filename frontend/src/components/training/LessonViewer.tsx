@@ -151,7 +151,10 @@ export function LessonViewer({
       <div className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl" role="tablist" aria-label="Focus mode options">
         <button
           role="tab"
+          id="focus-tab-quick-scan"
           aria-selected={activeFocusTab === "quick-scan"}
+          aria-controls="focus-panel-content"
+          tabIndex={activeFocusTab === "quick-scan" ? 0 : -1}
           onClick={() => setActiveFocusTab("quick-scan")}
           className={clsx(
             "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
@@ -166,7 +169,10 @@ export function LessonViewer({
 
         <button
           role="tab"
+          id="focus-tab-deep-dive"
           aria-selected={activeFocusTab === "deep-dive"}
+          aria-controls="focus-panel-content"
+          tabIndex={activeFocusTab === "deep-dive" ? 0 : -1}
           onClick={() => setActiveFocusTab("deep-dive")}
           className={clsx(
             "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
@@ -182,7 +188,10 @@ export function LessonViewer({
         {hasAudioNarration && (
           <button
             role="tab"
+            id="focus-tab-listen"
             aria-selected={activeFocusTab === "listen"}
+            aria-controls="focus-panel-content"
+            tabIndex={activeFocusTab === "listen" ? 0 : -1}
             onClick={() => setActiveFocusTab("listen")}
             className={clsx(
               "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
