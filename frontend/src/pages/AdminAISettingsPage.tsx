@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import {
@@ -73,6 +73,18 @@ export default function AdminAISettingsPage() {
 
   // Accordion state
   const [expandedSections, setExpandedSections] = useState<string[]>(["status", "config"]);
+
+  // Ref to track model pull refresh timeout for cleanup
+  const pullRefreshTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (pullRefreshTimeoutRef.current) {
+        clearTimeout(pullRefreshTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
@@ -149,8 +161,8 @@ export default function AdminAISettingsPage() {
       await api.post(`/api/v1/admin/ai/ollama/pull-model?model_name=${encodeURIComponent(pullModelName)}`);
       toast.success(`Model ${pullModelName} pull started`);
       setPullModelName("");
-      // Refresh status after a delay
-      setTimeout(fetchData, 5000);
+      // Refresh status after a delay - store in ref for cleanup on unmount
+      pullRefreshTimeoutRef.current = setTimeout(fetchData, 5000);
     } catch (err: any) {
       toast.error(err.response?.data?.detail || "Failed to pull model");
     } finally {

@@ -42,15 +42,21 @@ export default function ConfirmDialog({
 
   // Store the previously focused element and restore on close
   useEffect(() => {
+    let focusTimer: ReturnType<typeof setTimeout> | null = null
+
     if (isOpen) {
       previousActiveElement.current = document.activeElement as HTMLElement
       // Focus the confirm button when dialog opens
-      setTimeout(() => {
+      focusTimer = setTimeout(() => {
         confirmButtonRef.current?.focus()
       }, 0)
     }
 
     return () => {
+      // Clean up focus timer
+      if (focusTimer) {
+        clearTimeout(focusTimer)
+      }
       // Restore focus when dialog closes
       if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
         previousActiveElement.current.focus()

@@ -21,6 +21,18 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunk for React and related packages
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          // UI and state management libraries
+          'vendor-ui': ['@tanstack/react-query', 'react-hot-toast'],
+          // Date and utility libraries
+          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge'],
+        },
+      },
+    },
   },
 })

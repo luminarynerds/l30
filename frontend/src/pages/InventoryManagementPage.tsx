@@ -6,7 +6,7 @@ import {
   Plus,
   Edit,
   Trash2,
-  BarcodeScan,
+  ScanBarcode,
   ClipboardList,
   AlertTriangle,
   CheckCircle,
@@ -217,7 +217,7 @@ export default function InventoryManagementPage(): React.ReactElement {
           {[
             { id: 'copies' as const, label: 'Item Copies', icon: Package },
             { id: 'audits' as const, label: 'Audits', icon: ClipboardList },
-            { id: 'lookup' as const, label: 'Barcode Lookup', icon: BarcodeScan },
+            { id: 'lookup' as const, label: 'Barcode Lookup', icon: ScanBarcode },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -509,7 +509,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <form onSubmit={handleLookup} className="max-w-xl mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <BarcodeScan className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
                   <input
                     type="text"
                     value={barcode}

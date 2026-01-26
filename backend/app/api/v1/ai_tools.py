@@ -5,9 +5,9 @@ from datetime import datetime
 from typing import List, Optional
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -158,33 +158,64 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
 # ============================================================================
 
 
-@router.get("", response_model=List[AIToolResponse])
+class AIToolListResponse(BaseModel):
+    """Paginated list of AI tools"""
+
+    items: List[AIToolResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+@router.get("", response_model=AIToolListResponse)
 async def list_ai_tools(
     enabled_only: bool = True,
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of items to return"),
+    offset: int = Query(0, ge=0, description="Number of items to skip"),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
-) -> List[AIToolResponse]:
+) -> AIToolListResponse:
     """
-    List all available AI tools.
+    List all available AI tools with pagination.
 
     - **enabled_only**: Only return enabled tools (default: true)
+    - **limit**: Maximum number of items to return (default: 50, max: 100)
+    - **offset**: Number of items to skip for pagination (default: 0)
     - Returns tools sorted by sort_order
     """
-    query = select(AITool)
-
+    # Base query conditions
+    conditions = []
     if enabled_only:
-        query = query.where(AITool.enabled == True)
+        conditions.append(AITool.enabled == True)
 
-    query = query.order_by(AITool.sort_order, AITool.name)
+    # If user not logged in, exclude auth-required tools
+    if not current_user:
+        conditions.append(AITool.requires_auth == False)
+
+    # Build query with conditions
+    query = select(AITool)
+    if conditions:
+        query = query.where(*conditions)
+
+    # Get total count
+    count_query = select(func.count(AITool.id))
+    if conditions:
+        count_query = count_query.where(*conditions)
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply ordering and pagination
+    query = query.order_by(AITool.sort_order, AITool.name).offset(offset).limit(limit)
 
     result = await db.execute(query)
     tools = result.scalars().all()
 
-    # Filter out auth-required tools if user not logged in
-    if not current_user:
-        tools = [t for t in tools if not t.requires_auth]
-
-    return tools
+    return AIToolListResponse(
+        items=tools,
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/{tool_id}", response_model=AIToolDetailResponse)
