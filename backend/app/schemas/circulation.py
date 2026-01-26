@@ -17,6 +17,7 @@ class CheckoutResponse(BaseModel):
     checked_out_at: datetime
     due_date: datetime
     returned_at: datetime | None = None
+    renewal_count: int = 0
 
     # Include item details for convenience
     item_title: str | None = None
