@@ -614,6 +614,7 @@ async def get_pending_logs(
 
     query = (
         select(ReadingLog)
+        .options(selectinload(ReadingLog.user))
         .where(ReadingLog.status == ReadingLogStatus.pending)
         .order_by(ReadingLog.created_at.asc())
         .limit(limit)

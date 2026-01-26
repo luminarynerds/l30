@@ -79,7 +79,10 @@ async def get_learning_path_detail(
     """
     Get detailed learning path with courses and enrollment info.
     """
-    path = await LearningPathService.get_path(db, path_id, load_courses=True)
+    # Use load_course_details=True to eagerly load Course for each PathCourse
+    path = await LearningPathService.get_path(
+        db, path_id, load_courses=True, load_course_details=True
+    )
 
     if not path:
         raise HTTPException(
@@ -111,15 +114,24 @@ async def get_learning_path_detail(
     response.is_enrolled = enrollment is not None
     response.enrollment_progress = enrollment.progress_percentage if enrollment else 0
 
-    # Fetch course details
+    # Pre-compute can_access for all courses (avoids N+1 on can_access_course calls)
+    completed_course_ids = enrollment.completed_course_ids if enrollment else []
+    prerequisite_map = {pc.course_id: pc.prerequisite_course_ids or [] for pc in path.path_courses}
+
+    def can_access_course(course_id: int) -> bool:
+        if not current_user:
+            return True
+        if not path.enforce_prerequisites:
+            return True
+        prereqs = prerequisite_map.get(course_id, [])
+        if not prereqs:
+            return True
+        return all(prereq_id in completed_course_ids for prereq_id in prereqs)
+
+    # Build course details using eagerly loaded course relationship
     courses_with_details = []
     for path_course in path.path_courses:
-        # Get course info
-        result = await db.execute(
-            select(Course).where(Course.id == path_course.course_id)
-        )
-        course = result.scalar_one_or_none()
-
+        course = path_course.course
         if not course:
             continue
 
@@ -129,15 +141,8 @@ async def get_learning_path_detail(
             course_thumbnail=course.thumbnail_url,
             course_estimated_minutes=course.estimated_minutes,
             course_difficulty=course.difficulty,
-            is_completed=path_course.course_id
-            in (enrollment.completed_course_ids if enrollment else []),
-            can_access=(
-                await LearningPathService.can_access_course(
-                    db, current_user.id, path_id, path_course.course_id
-                )
-                if current_user
-                else True
-            )
+            is_completed=path_course.course_id in completed_course_ids,
+            can_access=can_access_course(path_course.course_id)
         )
         courses_with_details.append(course_detail)
 
@@ -185,19 +190,60 @@ async def get_my_enrollments(
     status: Optional[str] = Query(None),
 ):
     """Get current user enrollments."""
-    enrollments = await LearningPathService.get_user_enrollments(
-        db, current_user.id, status
+    # Get enrollments with learning_path eagerly loaded
+    query = (
+        select(PathEnrollment)
+        .options(
+            selectinload(PathEnrollment.learning_path)
+            .selectinload(LearningPath.path_courses)
+        )
+        .where(PathEnrollment.user_id == current_user.id)
     )
+    if status:
+        query = query.where(PathEnrollment.status == status)
+    query = query.order_by(PathEnrollment.enrolled_at.desc())
 
-    # Build detailed responses
+    result = await db.execute(query)
+    enrollments = result.scalars().all()
+
+    if not enrollments:
+        return []
+
+    # Build detailed responses using pre-loaded data
     detailed_enrollments = []
     for enrollment in enrollments:
-        path = await LearningPathService.get_path(
-            db, enrollment.learning_path_id, load_courses=True
-        )
-
+        path = enrollment.learning_path
         if not path:
             continue
+
+        # Calculate next course inline to avoid N+1 service calls
+        completed_ids = enrollment.completed_course_ids or []
+        next_course_id = None
+
+        if path.path_courses:
+            sorted_courses = sorted(path.path_courses, key=lambda x: x.sort_order)
+
+            # Build prerequisite map for can_access check
+            prerequisite_map = {pc.course_id: pc.prerequisite_course_ids or [] for pc in sorted_courses}
+
+            def can_access(course_id: int) -> bool:
+                if not path.enforce_prerequisites:
+                    return True
+                prereqs = prerequisite_map.get(course_id, [])
+                return not prereqs or all(p in completed_ids for p in prereqs)
+
+            # Find first incomplete required course user can access
+            for pc in sorted_courses:
+                if pc.is_required and pc.course_id not in completed_ids and can_access(pc.course_id):
+                    next_course_id = pc.course_id
+                    break
+
+            # If all required done, find first incomplete optional
+            if next_course_id is None:
+                for pc in sorted_courses:
+                    if not pc.is_required and pc.course_id not in completed_ids and can_access(pc.course_id):
+                        next_course_id = pc.course_id
+                        break
 
         detail = PathEnrollmentDetail(
             **PathEnrollmentResponse.from_orm(enrollment).dict(),
@@ -205,10 +251,8 @@ async def get_my_enrollments(
             path_thumbnail=path.thumbnail_url,
             path_description=path.description,
             total_courses=len(path.path_courses),
-            completed_courses=len(enrollment.completed_course_ids or []),
-            next_course_id=await LearningPathService.get_next_course(
-                db, current_user.id, enrollment.learning_path_id
-            )
+            completed_courses=len(completed_ids),
+            next_course_id=next_course_id
         )
         detailed_enrollments.append(detail)
 

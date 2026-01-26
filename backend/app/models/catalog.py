@@ -3,6 +3,7 @@ from enum import Enum
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -81,7 +82,15 @@ class CatalogItem(Base):
         index=True,
     )
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
-    cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    cataloged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships with cascade delete for related records
+    favorites = relationship(
+        "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
+    )
+    list_items = relationship(
+        "ListItem", back_populates="catalog_item", cascade="all, delete-orphan"
+    )

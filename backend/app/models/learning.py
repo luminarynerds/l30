@@ -88,7 +88,7 @@ class Module(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     course_id = Column(
-        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     title = Column(String(200), nullable=False)
     description = Column(Text)
@@ -109,7 +109,7 @@ class Lesson(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     module_id = Column(
-        Integer, ForeignKey("modules.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("modules.id", ondelete="CASCADE"), nullable=False, index=True
     )
     title = Column(String(200), nullable=False)
     lesson_type = Column(String(20), nullable=False)
@@ -152,7 +152,7 @@ class LessonResource(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     lesson_id = Column(
-        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
     )
     title = Column(String(200), nullable=False)
     description = Column(Text)
@@ -171,7 +171,7 @@ class LessonVariant(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     lesson_id = Column(
-        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
     )
     variant_type = Column(
         String(20), nullable=False
@@ -187,7 +187,7 @@ class QuizQuestion(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     lesson_id = Column(
-        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
     )
     question_text = Column(Text, nullable=False)
     question_type = Column(String(20), default="multiple_choice")
@@ -205,10 +205,10 @@ class Enrollment(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     course_id = Column(
-        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
     completed_at = Column(DateTime(timezone=True))
@@ -225,10 +225,10 @@ class LessonProgress(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     lesson_id = Column(
-        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
     )
     status = Column(String(20), default="not_started")
     quiz_score = Column(Integer)
@@ -276,10 +276,10 @@ class Certificate(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     course_id = Column(
-        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     certificate_number = Column(String(50), nullable=False, unique=True)
     issued_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -293,10 +293,10 @@ class QuizAttempt(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     lesson_id = Column(
-        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
     )
     score = Column(Integer, default=0)  # Number of correct answers
     passed = Column(Boolean, default=False)
@@ -353,7 +353,7 @@ class UserSkill(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     skill_id = Column(
-        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     current_level = Column(Integer, default=1)  # 1-5 proficiency
     assessed_at = Column(DateTime(timezone=True))
@@ -372,7 +372,7 @@ class RoleRequiredSkill(Base):
     id = Column(Integer, primary_key=True, index=True)
     role = Column(String(50), nullable=False, index=True)  # STAFF, ADMIN
     skill_id = Column(
-        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     required_level = Column(Integer, default=3)  # 1-5 proficiency required
     is_mandatory = Column(Boolean, default=True)
@@ -387,7 +387,7 @@ class SkillAssessmentQuestion(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     skill_id = Column(
-        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     question_text = Column(Text, nullable=False)
     question_type = Column(String(20), default="multiple_choice")

@@ -43,7 +43,7 @@ class ReadingLog(Base):
     )
 
     # Approval tracking
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     rejection_reason = Column(Text, nullable=True)
 
@@ -182,7 +182,7 @@ class ReadingProgram(Base):
 
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Relationships
     registrations = relationship(

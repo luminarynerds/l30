@@ -38,7 +38,7 @@ class StaffBio(Base):
     sort_order = Column(Integer, default=0, nullable=False)
 
     # Link to user account (optional)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Audit
     created_at = Column(
@@ -73,7 +73,7 @@ class ErnieSighting(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     reported_by = Column(String(100), nullable=False)
-    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Optional photo
     photo_url = Column(String(500), nullable=True)
@@ -108,7 +108,7 @@ class CookieOfTheWeek(Base):
 
     # Who made it
     set_by = Column(String(100), default="Donna Fay", nullable=False)
-    set_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Recipe (optional)
     recipe_url = Column(String(500), nullable=True)

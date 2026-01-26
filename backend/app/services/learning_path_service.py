@@ -44,13 +44,25 @@ class LearningPathService:
 
     @staticmethod
     async def get_path(
-        db: AsyncSession, path_id: int, load_courses: bool = False
+        db: AsyncSession, path_id: int, load_courses: bool = False, load_course_details: bool = False
     ) -> Optional[LearningPath]:
-        """Get a learning path by ID."""
+        """Get a learning path by ID.
+
+        Args:
+            db: Database session
+            path_id: ID of the learning path
+            load_courses: If True, eagerly load path_courses relationship
+            load_course_details: If True, also eagerly load the Course for each PathCourse
+        """
         query = select(LearningPath).where(LearningPath.id == path_id)
 
         if load_courses:
-            query = query.options(selectinload(LearningPath.path_courses))
+            if load_course_details:
+                query = query.options(
+                    selectinload(LearningPath.path_courses).selectinload(PathCourse.course)
+                )
+            else:
+                query = query.options(selectinload(LearningPath.path_courses))
 
         result = await db.execute(query)
         return result.scalar_one_or_none()
