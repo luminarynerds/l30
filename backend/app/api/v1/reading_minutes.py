@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.permission import RoleSettings
+from ...models.reading import ReadingLog, ReadingLogStatus
 from ...models.user import User, UserRole
 from .auth import get_current_user
 
@@ -28,7 +29,7 @@ class ReadingMinutesStatus(BaseModel):
 
 
 class LogReadingRequest(BaseModel):
-    minutes: int = Field(..., gt=0, le=120, description="Minutes read (1-120)")
+    minutes: int = Field(..., ge=5, le=120, description="Minutes read (5-120)")
     note: str | None = Field(None, max_length=200, description="Optional note")
 
 
@@ -95,7 +96,29 @@ async def log_reading_time(
             detail="Your account does not use reading minutes.",
         )
 
-    current_user.reading_minutes_logged += request.minutes
+    # Check if user has minutes owed
+    remaining = current_user.reading_minutes_owed - current_user.reading_minutes_logged
+    if remaining <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You don't have any reading minutes to pay off. You're all caught up!",
+        )
+
+    # Cap the logged minutes to what's actually owed
+    minutes_to_log = min(request.minutes, remaining)
+    current_user.reading_minutes_logged += minutes_to_log
+
+    # Create audit trail entry (auto-approved for honor system)
+    reading_log = ReadingLog(
+        user_id=current_user.id,
+        minutes=minutes_to_log,
+        notes=request.note,
+        reading_date=datetime.utcnow(),
+        status=ReadingLogStatus.approved,
+        reviewed_at=datetime.utcnow(),  # Auto-approved timestamp
+    )
+    db.add(reading_log)
+
     await db.commit()
     await db.refresh(current_user)
 
@@ -105,12 +128,12 @@ async def log_reading_time(
     is_clear = remaining == 0
 
     if is_clear:
-        msg = f"Amazing! You logged {request.minutes} minutes and you're all caught up!"
+        msg = f"Amazing! You logged {minutes_to_log} minutes and you're all caught up!"
     else:
-        msg = f"Great job! You logged {request.minutes} minutes. {remaining} minutes remaining."
+        msg = f"Great job! You logged {minutes_to_log} minutes. {remaining} minutes remaining."
 
     return LogReadingResponse(
-        minutes_logged=request.minutes,
+        minutes_logged=minutes_to_log,
         minutes_remaining=remaining,
         is_clear=is_clear,
         message=msg,

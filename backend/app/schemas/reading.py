@@ -11,7 +11,7 @@ from ..models.reading import ReadingLogStatus, ReadingProgramType
 class ReadingLogCreate(BaseModel):
     """Schema for submitting a new reading log."""
 
-    minutes: int = Field(..., ge=5, le=180, description="Reading minutes (5-180)")
+    minutes: int = Field(..., ge=5, le=120, description="Reading minutes (5-120)")
     book_title: Optional[str] = Field(None, max_length=500)
     book_author: Optional[str] = Field(None, max_length=255)
     notes: Optional[str] = Field(None, max_length=1000)
@@ -135,7 +135,7 @@ class ReadingLogEntryCreate(BaseModel):
 
     registration_id: int
     books_read: int = Field(0, ge=0, le=100)
-    minutes_read: int = Field(0, ge=0, le=1440)  # Max 24 hours
+    minutes_read: int = Field(0, ge=0, le=120)  # Max 120 minutes per entry
     pages_read: int = Field(0, ge=0, le=10000)
     title: Optional[str] = Field(None, max_length=500)
     author: Optional[str] = Field(None, max_length=200)
