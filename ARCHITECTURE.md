@@ -50,10 +50,10 @@ LSC Library is a full-stack Integrated Library System (ILS) that manages circula
 - **Server:** Uvicorn (ASGI)
 
 ### Frontend
-- **Framework:** React 18.3
-- **Build Tool:** Vite 5.4
+- **Framework:** React 18.2
+- **Build Tool:** Vite 7.3
 - **Routing:** React Router v6
-- **State Management:** Context API + React Query
+- **State Management:** Context API + TanStack Query
 - **UI Components:** Custom + Tailwind CSS 3.4
 - **HTTP Client:** Fetch API + custom wrapper
 - **Testing:** Vitest + React Testing Library
