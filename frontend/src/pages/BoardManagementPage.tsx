@@ -100,7 +100,7 @@ export default function BoardManagementPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         )}
 

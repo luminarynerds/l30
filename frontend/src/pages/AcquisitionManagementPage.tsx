@@ -242,7 +242,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         ) : activeTab === 'vendors' ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
@@ -404,7 +404,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   Cancel
                 </button>
                 <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 disabled:opacity-50">
-                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                  {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>
               </div>

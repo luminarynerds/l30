@@ -181,7 +181,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -243,7 +243,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       {/* Content */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : activeTab === "timeline" ? (
         <div className="space-y-4">
@@ -329,7 +329,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                 disabled={isSearching}
                 className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2"
               >
-                {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
+                {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                 Search
               </button>
             </div>

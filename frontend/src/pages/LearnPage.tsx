@@ -144,7 +144,7 @@ export default function LearnPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
-        <div className="max-w-6xl mx-auto animate-pulse">
+        <div className="max-w-6xl mx-auto motion-safe:animate-pulse">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-48 mb-6" />
         </div>
       </div>

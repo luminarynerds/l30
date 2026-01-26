@@ -133,7 +133,7 @@ export default function StaffStrategicPage() {
           <StaffSidebar activeTab="strategic" />
           <main className="flex-1 min-w-0">
             <div className="py-8 px-4">
-              <div className="animate-pulse space-y-4">
+              <div className="motion-safe:animate-pulse space-y-4">
                 <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
                 <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
               </div>
@@ -484,7 +484,7 @@ export default function StaffStrategicPage() {
                 >
                   {submitting ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full motion-safe:animate-spin" />
                       Saving...
                     </>
                   ) : (

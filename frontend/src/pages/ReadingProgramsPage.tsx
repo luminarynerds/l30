@@ -110,7 +110,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
 
               {isLoadingPrograms ? (
                 <div className="flex justify-center py-12">
-                  <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
                 </div>
               ) : programsError ? (
                 <div className="text-center text-red-500 dark:text-red-400 py-12">

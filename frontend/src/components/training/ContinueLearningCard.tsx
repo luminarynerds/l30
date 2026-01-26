@@ -16,7 +16,7 @@ export function ContinueLearningCard() {
   if (isLoading) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <div className="animate-pulse space-y-4">
+        <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-6 bg-lsc-cream dark:bg-lsc-brown rounded w-48" />
           <div className="h-24 bg-lsc-cream dark:bg-lsc-brown rounded" />
         </div>

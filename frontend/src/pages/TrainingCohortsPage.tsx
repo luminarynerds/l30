@@ -216,7 +216,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
           <div className="lg:col-span-1">
             {isLoading ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="space-y-3">
@@ -267,7 +267,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
                 {loadingDetail ? (
                   <div className="flex items-center justify-center h-64">
-                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
                   </div>
                 ) : cohortDetail ? (
                   <>
@@ -490,7 +490,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : editingCohort ? 'Update' : 'Create'}
                 </button>
               </div>
@@ -542,7 +542,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                   disabled={addMemberMutation.isPending || !newMemberUserId}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {addMemberMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Add'}
+                  {addMemberMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}
                 </button>
               </div>
             </div>

@@ -21,7 +21,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
   if (isLoading || !stats) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <div className="animate-pulse h-24 bg-lsc-cream dark:bg-lsc-brown rounded" />
+        <div className="motion-safe:animate-pulse h-24 bg-lsc-cream dark:bg-lsc-brown rounded" />
       </div>
     );
   }

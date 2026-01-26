@@ -76,7 +76,7 @@ export default function ProgramRegistrationModal({
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
               >
                 Done
               </button>
@@ -160,11 +160,11 @@ export default function ProgramRegistrationModal({
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                         Joining...
                       </>
                     ) : (

@@ -592,7 +592,7 @@ export default function CatalogPage(): React.ReactElement {
               reduceMotion && 'transition-none'
             )}
           >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" aria-label="Loading" /> : 'Search'}
+            {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label="Loading" /> : 'Search'}
           </button>
           <button
             type="button"

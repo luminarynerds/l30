@@ -299,7 +299,7 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Selection List Table */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -425,7 +425,7 @@ export default function SelectionListPage(): React.ReactElement {
                       disabled={isSearching}
                       className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                     >
-                      {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                      {isSearching ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
                     </button>
                   </div>
 
@@ -565,7 +565,7 @@ export default function SelectionListPage(): React.ReactElement {
                   disabled={addMutation.isPending || !formData.title}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {addMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Add Item'}
+                  {addMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add Item'}
                 </button>
               </div>
             </div>
@@ -625,7 +625,7 @@ export default function SelectionListPage(): React.ReactElement {
                   disabled={convertMutation.isPending || !selectedVendor || !selectedFund}
                   className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
                 >
-                  {convertMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Create PO'}
+                  {convertMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create PO'}
                 </button>
               </div>
             </div>

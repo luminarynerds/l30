@@ -186,7 +186,7 @@ export default function DocumentsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
       </div>
     )
   }
@@ -233,7 +233,7 @@ export default function DocumentsSection({
                 disabled={uploading || !selectedFiles || selectedFiles.length === 0}
                 className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
-                {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {uploading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 <Upload className="w-4 h-4" />
                 {uploading ? 'Uploading...' : 'Upload'}
               </button>

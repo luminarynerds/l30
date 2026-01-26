@@ -131,7 +131,10 @@ export default function NavDropdown({ label, icon: Icon, items, isActive }: NavD
         <ChevronDown
           aria-hidden
           className={clsx(
-            'w-3 h-3 transition-transform',
+            'w-3 h-3',
+            // Only animate the rotation when motion is safe
+            'motion-safe:transition-transform motion-safe:duration-200',
+            // Instant rotation when motion is reduced
             isOpen && 'rotate-180'
           )}
         />

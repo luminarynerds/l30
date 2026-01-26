@@ -301,7 +301,7 @@ export default function ContactPage(): React.ReactElement {
           >
             {isSubmitting ? (
               <>
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
                 Sending...
               </>
             ) : (
@@ -339,6 +339,8 @@ export default function ContactPage(): React.ReactElement {
             >
               <button
                 onClick={() => toggleFAQ(index)}
+                aria-expanded={openFAQ === index}
+                aria-label={`Toggle FAQ: ${item.question}`}
                 className="w-full flex items-center justify-between p-4 text-left bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors"
               >
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">

@@ -78,7 +78,7 @@ export const SkillsList: React.FC<{
   if (loading && skills.length === 0) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
       </div>
     );
   }

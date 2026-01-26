@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import type { BoardMeeting } from './MeetingsSection'
 
 interface MeetingFormProps {
@@ -30,6 +31,20 @@ export default function MeetingForm({
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const titleInputRef = useRef<HTMLInputElement>(null)
+
+  // Handle Escape key
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !loading && !submitting) {
+      onCancel()
+    }
+  }, [loading, submitting, onCancel])
+
+  // Focus title input when modal opens
+  useEffect(() => {
+    titleInputRef.current?.focus()
+  }, [])
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
@@ -80,36 +95,66 @@ export default function MeetingForm({
 
   const isLoading = submitting || loading
 
+  const dialogTitleId = 'meeting-form-title'
+
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {meeting ? 'Edit Meeting' : 'Schedule Meeting'}
-          </h2>
-          <button
-            onClick={onCancel}
-            disabled={isLoading}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
-          >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
-          </button>
-        </div>
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: () => titleInputRef.current,
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => closeButtonRef.current || document.body,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div
+        className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+        role="presentation"
+        onKeyDown={handleKeyDown}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dialogTitleId}
+          className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        >
+          {/* Header */}
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+            <h2
+              id={dialogTitleId}
+              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+            >
+              {meeting ? 'Edit Meeting' : 'Schedule Meeting'}
+            </h2>
+            <button
+              ref={closeButtonRef}
+              onClick={onCancel}
+              disabled={isLoading}
+              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              aria-label="Close meeting form"
+            >
+              <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+            </button>
+          </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Title */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Meeting Title *
+            <label htmlFor="meeting-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Meeting Title <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
+              ref={titleInputRef}
               type="text"
+              id="meeting-title"
               name="title"
               value={formData.title}
               onChange={handleChange}
               disabled={isLoading}
+              aria-required="true"
+              aria-invalid={!!errors.title}
+              aria-describedby={errors.title ? 'meeting-title-error' : undefined}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
@@ -118,7 +163,7 @@ export default function MeetingForm({
               placeholder="Board Meeting - January 2026"
             />
             {errors.title && (
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+              <p id="meeting-title-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
             )}
           </div>
 
@@ -274,12 +319,13 @@ export default function MeetingForm({
               disabled={isLoading}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {meeting ? 'Update Meeting' : 'Schedule Meeting'}
             </button>
           </div>
         </form>
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

@@ -529,7 +529,7 @@ export default function LessonViewerPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
-        <div className="max-w-4xl mx-auto animate-pulse">
+        <div className="max-w-4xl mx-auto motion-safe:animate-pulse">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-48 mb-6"></div>
           <div className="h-96 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
         </div>
@@ -750,6 +750,7 @@ export default function LessonViewerPage() {
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
+                    title={`Video: ${lesson?.title || 'Lesson video'}`}
                   />
                 </div>
               ) : (

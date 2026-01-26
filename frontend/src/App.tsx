@@ -9,6 +9,7 @@ import { AccessibilityProvider } from './features/accessibility'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ScrollToTop from './components/ScrollToTop'
+import RouteAnnouncer from './components/RouteAnnouncer'
 
 // Lazy-loaded page components for code splitting
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -139,6 +140,7 @@ export default function App(): React.ReactElement {
               <ErrorBoundary>
                 <BrowserRouter>
                   <ScrollToTop />
+                  <RouteAnnouncer />
                   <Suspense fallback={<PageLoadingFallback />}>
                     <Routes>
                     {/* Auth routes (no layout) */}

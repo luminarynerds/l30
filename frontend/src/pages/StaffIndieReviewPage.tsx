@@ -187,7 +187,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   if (isLoading) {
     return (
       <div className="p-6 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -397,7 +397,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
               className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {reviewMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               ) : (
                 <MessageSquare className="w-4 h-4" />
               )}
@@ -618,7 +618,7 @@ function MARCEditModal({ ebookId, onClose }: {
 
         {isLoading ? (
           <div className="p-8 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : marcData ? (
           <div className="p-6 space-y-6">
@@ -757,7 +757,7 @@ function MARCEditModal({ ebookId, onClose }: {
             className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
           >
             {updateMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
             ) : (
               <Save className="w-4 h-4" />
             )}
@@ -937,7 +937,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         <>
           {queueLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : queueData && queueData.items.length > 0 ? (
             <div className="space-y-4">
@@ -999,7 +999,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         <>
           {authorsLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : pendingAuthors && pendingAuthors.length > 0 ? (
             <div className="space-y-4">
@@ -1074,7 +1074,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
 
           {catalogingLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : catalogingData && catalogingData.items.length > 0 ? (
             <div className="space-y-4">

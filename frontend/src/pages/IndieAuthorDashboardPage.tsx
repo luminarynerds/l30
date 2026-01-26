@@ -34,7 +34,7 @@ import {
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: <Edit className="w-3 h-3" /> },
   submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200', icon: <Clock className="w-3 h-3" /> },
-  ai_review: { label: 'AI Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 animate-spin" /> },
+  ai_review: { label: 'AI Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> },
   staff_review: { label: 'Staff Review', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
   revision_requested: { label: 'Needs Work', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
   approved: { label: 'Published', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
@@ -163,7 +163,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
   if (profileLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -310,7 +310,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
 
         {ebooksLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : ebooks && ebooks.length > 0 ? (
           <div className="space-y-3">

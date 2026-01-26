@@ -238,7 +238,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     }
   }
 
-  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
   if (!isAuthenticated || !user || user.role === "PATRON") return <></>
 
   return (

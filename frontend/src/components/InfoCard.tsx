@@ -46,7 +46,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
         <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
           {isOpen ? (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
-              <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'animate-pulse'}`} aria-hidden="true" />
+              <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
               Open Now
             </span>
           ) : (
