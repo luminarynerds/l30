@@ -129,12 +129,12 @@ describe("Layout Component", () => {
       expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
     })
 
-    it("should render footer quick links section", () => {
+    it("should render footer explore links section", () => {
       renderLayout()
 
       const footer = screen.getByRole("contentinfo")
-      // Footer has its own catalog link (Browse Catalog)
-      expect(within(footer).getByRole("link", { name: /browse catalog/i })).toBeInTheDocument()
+      // Footer has catalog link in Explore section
+      expect(within(footer).getByRole("link", { name: /^catalog$/i })).toBeInTheDocument()
     })
 
     it("should render copyright notice", () => {
