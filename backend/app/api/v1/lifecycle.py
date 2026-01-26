@@ -160,7 +160,7 @@ async def get_catalog_item_lifecycle(
     # Get lifecycle for each copy
     timelines = []
     for copy in copies:
-        timeline = await get_item_copy_lifecycle(copy.id, current_user, db)
+        timeline = await get_item_copy_lifecycle(copy.id, db, current_user)
         timelines.append(timeline)
 
     return timelines
