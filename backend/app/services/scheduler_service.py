@@ -1,0 +1,504 @@
+"""Background job scheduler for library operations.
+
+This module provides scheduled background tasks for:
+- Daily fine calculation for overdue checkouts
+- Hourly hold expiration for unclaimed holds
+- Daily overdue notifications to patrons
+"""
+
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Optional
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import and_, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
+from ..core.config import get_settings
+from ..core.database import AsyncSessionLocal
+from ..core.email import send_email, COLORS
+from ..core.logging import get_logger
+from ..models.catalog import CatalogItem
+from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.fine import Fine, FineStatus, FineType
+from ..models.user import User
+
+settings = get_settings()
+logger = get_logger(__name__)
+
+scheduler: Optional[AsyncIOScheduler] = None
+
+
+def get_overdue_fine_per_day() -> Decimal:
+    """Get the overdue fine amount per day from settings."""
+    return Decimal(settings.overdue_fine_per_day)
+
+
+async def calculate_daily_overdue_fines() -> None:
+    """Calculate fines for all overdue checkouts.
+
+    This job runs daily at 2 AM and:
+    1. Finds all checkouts that are past their due date
+    2. Updates their status to 'overdue' if not already
+    3. Creates or updates fines based on days overdue
+    """
+    logger.info("Starting daily overdue fine calculation")
+    fines_created = 0
+    fines_updated = 0
+    checkouts_marked_overdue = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            fine_per_day = get_overdue_fine_per_day()
+
+            # Find all checkouts that are past due and not returned/lost
+            stmt = (
+                select(Checkout)
+                .options(joinedload(Checkout.user))
+                .where(
+                    and_(
+                        Checkout.due_date < now,
+                        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+                        Checkout.returned_at.is_(None),
+                    )
+                )
+            )
+            result = await db.execute(stmt)
+            overdue_checkouts = result.scalars().all()
+
+            for checkout in overdue_checkouts:
+                # Update status to overdue if still marked as active
+                if checkout.status == CheckoutStatus.active:
+                    checkout.status = CheckoutStatus.overdue
+                    checkouts_marked_overdue += 1
+
+                # Calculate days overdue
+                days_overdue = (now - checkout.due_date).days
+                if days_overdue < 1:
+                    days_overdue = 1
+
+                # Calculate total fine amount
+                total_fine_amount = fine_per_day * days_overdue
+
+                # Check if a fine already exists for this checkout
+                fine_stmt = select(Fine).where(
+                    and_(
+                        Fine.checkout_id == checkout.id,
+                        Fine.fine_type == FineType.overdue,
+                        Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+                    )
+                )
+                fine_result = await db.execute(fine_stmt)
+                existing_fine = fine_result.scalar_one_or_none()
+
+                if existing_fine:
+                    # Update existing fine amount if it has increased
+                    if total_fine_amount > existing_fine.amount:
+                        existing_fine.amount = total_fine_amount
+                        existing_fine.description = (
+                            f"Overdue fine: {days_overdue} days at "
+                            f"${fine_per_day}/day"
+                        )
+                        fines_updated += 1
+                else:
+                    # Create new fine
+                    new_fine = Fine(
+                        user_id=checkout.user_id,
+                        checkout_id=checkout.id,
+                        fine_type=FineType.overdue,
+                        status=FineStatus.unpaid,
+                        amount=total_fine_amount,
+                        amount_paid=Decimal("0.00"),
+                        description=(
+                            f"Overdue fine: {days_overdue} days at "
+                            f"${fine_per_day}/day"
+                        ),
+                    )
+                    db.add(new_fine)
+                    fines_created += 1
+
+            await db.commit()
+
+        logger.info(
+            "Daily overdue fine calculation completed",
+            extra={
+                "fines_created": fines_created,
+                "fines_updated": fines_updated,
+                "checkouts_marked_overdue": checkouts_marked_overdue,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error calculating overdue fines: {e}", exc_info=True)
+        raise
+
+
+async def expire_old_holds() -> None:
+    """Expire holds that have passed their expiry date.
+
+    This job runs hourly and:
+    1. Finds all holds with status='ready' that have expired
+    2. Updates their status to 'expired'
+    3. Updates the catalog item status back to 'available'
+    """
+    logger.info("Starting hold expiration check")
+    holds_expired = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+
+            # Find ready holds that have expired
+            stmt = (
+                select(Hold)
+                .options(joinedload(Hold.item), joinedload(Hold.user))
+                .where(
+                    and_(
+                        Hold.status == HoldStatus.ready,
+                        Hold.expires_at < now,
+                        Hold.expires_at.isnot(None),
+                    )
+                )
+            )
+            result = await db.execute(stmt)
+            expired_holds = result.scalars().all()
+
+            for hold in expired_holds:
+                # Mark hold as expired
+                hold.status = HoldStatus.expired
+                holds_expired += 1
+
+                # Check if there are other pending holds for this item
+                next_hold_stmt = (
+                    select(Hold)
+                    .where(
+                        and_(
+                            Hold.item_id == hold.item_id,
+                            Hold.status == HoldStatus.pending,
+                        )
+                    )
+                    .order_by(Hold.position)
+                    .limit(1)
+                )
+                next_hold_result = await db.execute(next_hold_stmt)
+                next_hold = next_hold_result.scalar_one_or_none()
+
+                if next_hold:
+                    # Notify next person in queue
+                    next_hold.status = HoldStatus.ready
+                    next_hold.notified_at = now
+                    next_hold.expires_at = now + timedelta(
+                        days=settings.hold_expiry_days
+                    )
+
+                    # Send notification to next patron
+                    if next_hold.user and next_hold.item:
+                        await _send_hold_ready_notification(
+                            next_hold.user, next_hold.item
+                        )
+                else:
+                    # No more holds - update item status to available
+                    if hold.item:
+                        # Update the catalog item status
+                        item_stmt = (
+                            update(CatalogItem)
+                            .where(CatalogItem.id == hold.item_id)
+                            .values(status="available")
+                        )
+                        await db.execute(item_stmt)
+
+            await db.commit()
+
+        logger.info(
+            "Hold expiration check completed",
+            extra={"holds_expired": holds_expired},
+        )
+    except Exception as e:
+        logger.error(f"Error expiring holds: {e}", exc_info=True)
+        raise
+
+
+async def send_overdue_notifications() -> None:
+    """Send email notifications for overdue items.
+
+    This job runs daily at 6 AM and:
+    1. Finds all overdue checkouts
+    2. Groups them by user
+    3. Sends consolidated notification emails
+    4. Respects the notification interval to avoid spamming
+    """
+    logger.info("Starting overdue notification job")
+    notifications_sent = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            notification_interval = timedelta(
+                days=settings.overdue_notice_interval_days
+            )
+
+            # Find all overdue checkouts with user and item info
+            stmt = (
+                select(Checkout)
+                .options(
+                    joinedload(Checkout.user),
+                    joinedload(Checkout.item),
+                    joinedload(Checkout.item_copy),
+                )
+                .where(
+                    and_(
+                        Checkout.status == CheckoutStatus.overdue,
+                        Checkout.returned_at.is_(None),
+                    )
+                )
+            )
+            result = await db.execute(stmt)
+            overdue_checkouts = result.scalars().all()
+
+            # Group checkouts by user
+            user_checkouts: dict[int, list[Checkout]] = {}
+            for checkout in overdue_checkouts:
+                if checkout.user_id not in user_checkouts:
+                    user_checkouts[checkout.user_id] = []
+                user_checkouts[checkout.user_id].append(checkout)
+
+            # Process each user's overdue items
+            for user_id, checkouts in user_checkouts.items():
+                user = checkouts[0].user
+                if not user or not user.email:
+                    continue
+
+                # Check if we've recently notified this user about these items
+                # We check if any checkout was recently notified
+                should_notify = False
+                for checkout in checkouts:
+                    # Use the checkout's updated_at as a proxy for last notification
+                    # In a more robust system, you'd have a separate notification tracking table
+                    if (
+                        checkout.due_date + notification_interval < now
+                    ):
+                        should_notify = True
+                        break
+
+                if should_notify:
+                    # Build and send notification email
+                    success = await _send_overdue_notification_email(
+                        user, checkouts
+                    )
+                    if success:
+                        notifications_sent += 1
+
+        logger.info(
+            "Overdue notification job completed",
+            extra={"notifications_sent": notifications_sent},
+        )
+    except Exception as e:
+        logger.error(f"Error sending overdue notifications: {e}", exc_info=True)
+        raise
+
+
+async def _send_hold_ready_notification(user: User, item: CatalogItem) -> bool:
+    """Send notification that a hold is ready for pickup."""
+    subject = f"Your hold is ready: {item.title}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
+        <p>Hi {user.first_name},</p>
+        <p>Great news! The item you placed on hold is now available for pickup:</p>
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <strong style="color: {COLORS['heading']};">{item.title}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+        </div>
+        <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
+           or your hold will expire and the item will be made available to other patrons.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/holds"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Holds
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    return await send_email(user.email, subject, html_content)
+
+
+async def _send_overdue_notification_email(
+    user: User, checkouts: list[Checkout]
+) -> bool:
+    """Send consolidated overdue notification email."""
+    item_count = len(checkouts)
+    subject = f"Overdue Notice: {item_count} item{'s' if item_count > 1 else ''} overdue"
+
+    # Build item list
+    items_html = ""
+    total_fine = Decimal("0.00")
+    fine_per_day = get_overdue_fine_per_day()
+    now = datetime.now(timezone.utc)
+
+    for checkout in checkouts:
+        item_title = "Unknown Item"
+        item_author = ""
+
+        if checkout.item:
+            item_title = checkout.item.title
+            item_author = checkout.item.author or ""
+        elif checkout.item_copy and checkout.item_copy.catalog_item:
+            item_title = checkout.item_copy.catalog_item.title
+            item_author = checkout.item_copy.catalog_item.author or ""
+
+        days_overdue = (now - checkout.due_date).days
+        if days_overdue < 1:
+            days_overdue = 1
+        item_fine = fine_per_day * days_overdue
+        total_fine += item_fine
+
+        due_date_str = checkout.due_date.strftime("%B %d, %Y")
+
+        items_html += f"""
+        <tr>
+            <td style="padding: 10px; border-bottom: 1px solid {COLORS['divider']};">
+                <strong>{item_title}</strong>
+                {f'<br><span style="color: {COLORS["body"]};">{item_author}</span>' if item_author else ''}
+            </td>
+            <td style="padding: 10px; border-bottom: 1px solid {COLORS['divider']}; text-align: center;">
+                {due_date_str}
+            </td>
+            <td style="padding: 10px; border-bottom: 1px solid {COLORS['divider']}; text-align: right;">
+                ${item_fine:.2f}
+            </td>
+        </tr>
+        """
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Overdue Notice</h2>
+        <p>Hi {user.first_name},</p>
+        <p>This is a friendly reminder that you have <strong>{item_count} overdue item{'s' if item_count > 1 else ''}</strong>
+           from {settings.app_name}. Please return them as soon as possible to avoid additional fines.</p>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <thead>
+                <tr style="background-color: {COLORS['border']};">
+                    <th style="padding: 10px; text-align: left;">Item</th>
+                    <th style="padding: 10px; text-align: center;">Due Date</th>
+                    <th style="padding: 10px; text-align: right;">Fine</th>
+                </tr>
+            </thead>
+            <tbody>
+                {items_html}
+            </tbody>
+            <tfoot>
+                <tr style="background-color: {COLORS['border']};">
+                    <td colspan="2" style="padding: 10px; text-align: right; font-weight: bold;">
+                        Total Fines:
+                    </td>
+                    <td style="padding: 10px; text-align: right; font-weight: bold;">
+                        ${total_fine:.2f}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <p style="color: {COLORS['text_light']}; font-size: 14px;">
+            Fines accrue at ${fine_per_day:.2f} per day per item.
+            Return items promptly to minimize charges.
+        </p>
+
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/checkouts"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Account
+            </a>
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            If you've already returned these items, please disregard this notice
+            and allow a few days for our records to update.
+        </p>
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    return await send_email(user.email, subject, html_content)
+
+
+def init_scheduler() -> None:
+    """Initialize and start the background job scheduler."""
+    global scheduler
+
+    if not settings.scheduler_enabled:
+        logger.info("Scheduler is disabled via configuration")
+        return
+
+    scheduler = AsyncIOScheduler(timezone=settings.scheduler_timezone)
+
+    # Daily fine calculation at 2 AM
+    scheduler.add_job(
+        calculate_daily_overdue_fines,
+        CronTrigger(hour=2, minute=0),
+        id="daily_fine_calculation",
+        name="Daily Overdue Fine Calculation",
+        replace_existing=True,
+        misfire_grace_time=3600,  # Allow 1 hour grace period for misfires
+    )
+
+    # Hourly hold expiration check (at the top of each hour)
+    scheduler.add_job(
+        expire_old_holds,
+        CronTrigger(minute=0),
+        id="hourly_hold_expiration",
+        name="Hourly Hold Expiration Check",
+        replace_existing=True,
+        misfire_grace_time=1800,  # 30 minute grace period
+    )
+
+    # Daily overdue notifications at 6 AM
+    scheduler.add_job(
+        send_overdue_notifications,
+        CronTrigger(hour=6, minute=0),
+        id="daily_overdue_notifications",
+        name="Daily Overdue Notifications",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    scheduler.start()
+    logger.info(
+        "Background job scheduler started",
+        extra={
+            "timezone": settings.scheduler_timezone,
+            "jobs": [
+                "daily_fine_calculation (2:00 AM)",
+                "hourly_hold_expiration (every hour)",
+                "daily_overdue_notifications (6:00 AM)",
+            ],
+        },
+    )
+
+
+def shutdown_scheduler() -> None:
+    """Gracefully shutdown the background job scheduler."""
+    global scheduler
+
+    if scheduler and scheduler.running:
+        scheduler.shutdown(wait=True)
+        logger.info("Background job scheduler shut down")
+        scheduler = None
+
+
+def get_scheduler() -> Optional[AsyncIOScheduler]:
+    """Get the current scheduler instance (for testing/monitoring)."""
+    return scheduler

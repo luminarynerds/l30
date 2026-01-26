@@ -25,6 +25,7 @@ from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
+from .services.scheduler_service import init_scheduler, shutdown_scheduler
 
 # Initialize logging and monitoring
 setup_logging()
@@ -211,7 +212,7 @@ app.include_router(permissions.router, prefix="/api/v1")
 
 @app.on_event("startup")
 async def startup_event():
-    """Log application startup."""
+    """Log application startup and initialize background scheduler."""
     logger.info(
         "LSC Library API starting up",
         extra={
@@ -220,11 +221,15 @@ async def startup_event():
             "debug": settings.debug,
         },
     )
+    # Initialize background job scheduler
+    init_scheduler()
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    """Log application shutdown."""
+    """Log application shutdown and stop background scheduler."""
+    # Shutdown background job scheduler
+    shutdown_scheduler()
     logger.info("LSC Library API shutting down")
 
 
