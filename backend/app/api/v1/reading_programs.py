@@ -80,9 +80,8 @@ async def list_reading_programs(
         None, description="Filter by program type"
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """List all reading programs."""
+    """List all reading programs (public endpoint)."""
 
     query = select(ReadingProgram)
 
@@ -135,9 +134,8 @@ async def list_reading_programs(
 async def get_reading_program(
     program_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get a specific reading program."""
+    """Get a specific reading program (public endpoint)."""
 
     result = await db.execute(
         select(ReadingProgram).where(ReadingProgram.id == program_id)
