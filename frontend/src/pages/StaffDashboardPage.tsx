@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, Calendar, PenTool } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, Calendar, PenTool, Settings, Bot, Route, Target } from "lucide-react"
 import toast from "react-hot-toast"
 
 type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review"
@@ -29,7 +29,11 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
     { id: "users", label: "User Management", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/users" },
     { id: "events", label: "Manage Events", icon: <Calendar aria-hidden="true" className="w-5 h-5" />, path: "/admin/events" },
     { id: "reading-programs", label: "Reading Programs", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/admin/reading-programs" },
-    { id: "about", label: "About Us", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/about-us" },
+    { id: "learning-paths", label: "Learning Paths", icon: <Route aria-hidden="true" className="w-5 h-5" />, path: "/admin/learning-paths" },
+    { id: "strategic", label: "Strategic Plan", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/admin/strategic" },
+    { id: "ai", label: "AI Settings", icon: <Bot aria-hidden="true" className="w-5 h-5" />, path: "/admin/ai" },
+    { id: "features", label: "Feature Flags", icon: <Settings aria-hidden="true" className="w-5 h-5" />, path: "/admin/features" },
+    { id: "about", label: "About Us", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/admin/about" },
   ]
   return (
     <aside className="w-64 flex-shrink-0">

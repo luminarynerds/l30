@@ -255,6 +255,10 @@ export default function Layout(): React.ReactElement {
                     <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     About Us
                   </Link>
+                  <Link to="/about/library" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
+                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
+                    Our Library
+                  </Link>
                   <Link to="/contact" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
                     <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     Contact

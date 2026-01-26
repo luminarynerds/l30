@@ -56,12 +56,17 @@ import ReadToReducePage from "./pages/ReadToReducePage"
 import ReadingLogsReviewPage from "./pages/ReadingLogsReview"
 import StaffPatronsPage from './pages/StaffPatronsPage'
 import StaffTrainingDashboard from './pages/StaffTrainingDashboard'
+import StaffTrainingPage from './pages/StaffTrainingPage'
 import StaffStrategicPage from './pages/StaffStrategicPage'
 // Board pages
 import BoardMembersPage from "./pages/board/BoardMembersPage"
 import BoardMeetingsPage from "./pages/board/BoardMeetingsPage"
 import MeetingDetailPage from "./pages/board/MeetingDetailPage"
+import BoardDocumentsPage from "./pages/board/BoardDocumentsPage"
+import BoardMinutesPage from "./pages/board/BoardMinutesPage"
 import AdminAISettingsPage from "./pages/AdminAISettingsPage"
+import AdminAboutUsPage from "./pages/AdminAboutUsPage"
+import AdminOrganizationFeaturesPage from "./pages/AdminOrganizationFeaturesPage"
 import AdminUsersPage from "./pages/AdminUsersPage"
 import EventManagementPage from "./pages/EventManagementPage"
 import LearningPathsPage from "./pages/LearningPathsPage"
@@ -71,6 +76,7 @@ import AdminLearningPathFormPage from "./pages/AdminLearningPathFormPage"
 import StrategicPlanPage from "./pages/StrategicPlanPage"
 import StrategicAdminPage from "./pages/StrategicAdminPage"
 // Public pages
+import AboutPage from "./pages/AboutPage"
 import OurStoryPage from "./pages/OurStoryPage"
 import ReleaseRadarPage from "./pages/ReleaseRadarPage"
 // Admin management pages
@@ -132,6 +138,7 @@ export default function App(): React.ReactElement {
                     <Route path="tech" element={<TechSupportPage />} />
                     <Route path="makerspace" element={<MakerspacePage />} />
                     <Route path="about/our-story" element={<OurStoryPage />} />
+                    <Route path="about/library" element={<AboutPage />} />
                     <Route path="contact" element={<ContactPage />} />
                     <Route path="privacy" element={<PrivacyPage />} />
                     {/* Learning routes */}
@@ -160,14 +167,20 @@ export default function App(): React.ReactElement {
                     <Route path="admin/reading-programs" element={<AdminReadingProgramsPage />} />
                     <Route path="staff/patrons" element={<StaffPatronsPage />} />
                     <Route path="staff/training" element={<StaffTrainingDashboard />} />
+                    <Route path="staff/training/skills" element={<StaffTrainingPage />} />
                     <Route path="staff/strategic" element={<StaffStrategicPage />} />
                     {/* Board routes */}
                     <Route path="board" element={<BoardMembersPage />} />
                     <Route path="board/members" element={<BoardMembersPage />} />
                     <Route path="board/meetings" element={<BoardMeetingsPage />} />
                     <Route path="board/meetings/:meetingId" element={<MeetingDetailPage />} />
+                    <Route path="board/documents" element={<BoardDocumentsPage />} />
+                    <Route path="board/minutes" element={<BoardMinutesPage />} />
                     <Route path="admin/ai" element={<AdminAISettingsPage />} />
+                    <Route path="admin/about" element={<AdminAboutUsPage />} />
+                    <Route path="admin/features" element={<AdminOrganizationFeaturesPage />} />
                     <Route path="admin/learning-paths" element={<AdminLearningPathsPage />} />
+                    <Route path="admin/learning-paths/new" element={<AdminLearningPathFormPage />} />
                     <Route path="admin/learning-paths/:id/edit" element={<AdminLearningPathFormPage />} />
                     <Route path="admin/strategic" element={<StrategicAdminPage />} />
                     <Route path="admin/users" element={<AdminUsersPage />} />
