@@ -35,11 +35,15 @@ export * from './ai-tools-api'
 
 // ==================== Default Export Helper ====================
 
-import { AUTH_TOKEN_KEY } from '../constants/auth'
+import { getAccessToken } from '../utils/tokenStore'
 
+/**
+ * Simple API helper that automatically includes the access token from memory.
+ * The token is stored in memory only (not localStorage) for XSS protection.
+ */
 const api = {
   async get(url: string) {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    const token = getAccessToken()
     const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Request failed' }))
@@ -48,7 +52,7 @@ const api = {
     return res.json()
   },
   async post(url: string, data?: any) {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    const token = getAccessToken()
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -61,7 +65,7 @@ const api = {
     return res.json()
   },
   async put(url: string, data: any) {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    const token = getAccessToken()
     const res = await fetch(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -74,7 +78,7 @@ const api = {
     return res.json()
   },
   async delete(url: string) {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    const token = getAccessToken()
     const res = await fetch(url, {
       method: "DELETE",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
