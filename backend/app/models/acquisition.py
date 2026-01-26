@@ -136,7 +136,7 @@ class SelectionListItem(Base):
         SQLEnum(SelectionPriority, name="selection_priority_enum", native_enum=False),
         default=SelectionPriority.MEDIUM,
     )
-    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     notes = Column(Text)
 
     # Metadata
@@ -181,12 +181,12 @@ class PurchaseOrder(Base):
     notes = Column(Text)
 
     # Approval Workflow
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     approved_at = Column(DateTime(timezone=True))
     rejection_notes = Column(Text)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -243,7 +243,7 @@ class PurchaseOrderItem(Base):
 
     notes = Column(Text)
     # Link to catalog on receipt
-    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id"))
+    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Metadata
     created_at = Column(

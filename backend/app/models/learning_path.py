@@ -69,10 +69,10 @@ class PathCourse(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     learning_path_id = Column(
-        Integer, ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False, index=True
     )
     course_id = Column(
-        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     sort_order = Column(Integer, default=0, nullable=False)
@@ -100,10 +100,10 @@ class PathEnrollment(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     learning_path_id = Column(
-        Integer, ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     status = Column(String(20), default="not_started", nullable=False)

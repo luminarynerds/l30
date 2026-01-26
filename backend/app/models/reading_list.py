@@ -54,4 +54,4 @@ class ListItem(Base):
 
     # Relationships
     reading_list = relationship("ReadingList", back_populates="items")
-    catalog_item = relationship("CatalogItem")
+    catalog_item = relationship("CatalogItem", back_populates="list_items")

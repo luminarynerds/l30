@@ -30,4 +30,4 @@ class Favorite(Base):
 
     # Relationships
     user = relationship("User", back_populates="favorites")
-    catalog_item = relationship("CatalogItem")
+    catalog_item = relationship("CatalogItem", back_populates="favorites")
