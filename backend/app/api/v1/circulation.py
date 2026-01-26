@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import (get_checkout_duration, get_checkout_limit,
@@ -26,6 +26,127 @@ router = APIRouter(prefix="/circulation", tags=["circulation"])
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
 OVERDUE_FINE_PER_DAY = Decimal("0.25")
+
+
+# ============ Hold Expiration Processing ============
+
+
+async def process_expired_holds(db: AsyncSession) -> int:
+    """
+    Process all expired holds: transition to expired status and advance queues.
+
+    Returns the number of holds that were expired.
+    """
+    now = datetime.now()
+
+    # Find all ready holds that have expired
+    expired_holds_result = await db.execute(
+        select(Hold).where(
+            Hold.status == HoldStatus.ready,
+            Hold.expires_at.isnot(None),
+            Hold.expires_at < now,
+        )
+    )
+    expired_holds = expired_holds_result.scalars().all()
+
+    expired_count = 0
+    for hold in expired_holds:
+        # Mark as expired
+        hold.status = HoldStatus.expired
+        expired_count += 1
+
+        # Get the item
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == hold.item_id)
+        )
+        item = item_result.scalar_one_or_none()
+
+        # Update positions for remaining holds
+        remaining_holds = await db.execute(
+            select(Hold)
+            .where(
+                Hold.item_id == hold.item_id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                Hold.position > hold.position,
+            )
+            .order_by(Hold.position)
+        )
+        for remaining_hold in remaining_holds.scalars().all():
+            remaining_hold.position -= 1
+
+        # Advance next hold in queue to ready
+        next_hold_result = await db.execute(
+            select(Hold)
+            .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
+            .order_by(Hold.position)
+        )
+        next_hold = next_hold_result.scalar_one_or_none()
+
+        if next_hold:
+            next_hold.status = HoldStatus.ready
+            next_hold.notified_at = now
+            next_hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
+        elif item and item.status == ItemStatus.on_hold:
+            # No more holds, make item available
+            item.status = ItemStatus.available
+
+    return expired_count
+
+
+async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
+    """
+    Check if a single hold is expired and process it if so.
+
+    Returns True if the hold was expired.
+    """
+    if hold.status != HoldStatus.ready:
+        return False
+
+    if hold.expires_at is None:
+        return False
+
+    now = datetime.now()
+    if hold.expires_at >= now:
+        return False
+
+    # Process this expired hold
+    hold.status = HoldStatus.expired
+
+    # Get the item
+    item_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == hold.item_id)
+    )
+    item = item_result.scalar_one_or_none()
+
+    # Update positions for remaining holds
+    remaining_holds = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == hold.item_id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            Hold.position > hold.position,
+        )
+        .order_by(Hold.position)
+    )
+    for remaining_hold in remaining_holds.scalars().all():
+        remaining_hold.position -= 1
+
+    # Advance next hold in queue
+    next_hold_result = await db.execute(
+        select(Hold)
+        .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
+        .order_by(Hold.position)
+    )
+    next_hold = next_hold_result.scalar_one_or_none()
+
+    if next_hold:
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = now
+        next_hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
+    elif item and item.status == ItemStatus.on_hold:
+        item.status = ItemStatus.available
+
+    return True
 
 
 async def get_user_loan_period(user, db):
@@ -154,6 +275,30 @@ async def check_and_create_overdue_fine(
     return fine
 
 
+@router.post("/holds/process-expired")
+async def process_expired_holds_endpoint(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Process all expired holds - staff/admin only.
+
+    This endpoint transitions expired holds to 'expired' status and
+    advances the hold queue for each affected item.
+    """
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    expired_count = await process_expired_holds(db)
+    await db.commit()
+
+    return {
+        "ok": True,
+        "message": f"Processed {expired_count} expired hold(s)",
+        "expired_count": expired_count,
+    }
+
+
 @router.post("/checkout", response_model=CheckoutResponse)
 async def checkout_item(
     checkout_in: CheckoutCreate,
@@ -164,8 +309,11 @@ async def checkout_item(
     # Check user checkout limit based on role settings
     await check_checkout_limit(current_user, db)
 
+    # Use FOR UPDATE to lock the row and prevent race conditions
     result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == checkout_in.item_id)
+        select(CatalogItem)
+        .where(CatalogItem.id == checkout_in.item_id)
+        .with_for_update()
     )
     item = result.scalar_one_or_none()
 
@@ -178,14 +326,29 @@ async def checkout_item(
             detail=f"Item is not available for checkout (status: {item.status})",
         )
 
+    # Check for existing active checkout (with lock to prevent race)
     existing = await db.execute(
+        select(Checkout)
+        .where(
+            Checkout.item_id == checkout_in.item_id,
+            Checkout.status == CheckoutStatus.active,
+        )
+        .with_for_update()
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=400, detail="This item is already checked out"
+        )
+
+    # Check if user already has this specific item
+    user_existing = await db.execute(
         select(Checkout).where(
             Checkout.user_id == current_user.id,
             Checkout.item_id == checkout_in.item_id,
             Checkout.status == CheckoutStatus.active,
         )
     )
-    if existing.scalar_one_or_none():
+    if user_existing.scalar_one_or_none():
         raise HTTPException(
             status_code=400, detail="You already have this item checked out"
         )
@@ -578,6 +741,26 @@ async def get_user_holds(
         .order_by(Hold.created_at)
     )
     rows = result.all()
+
+    # Check for and process any expired holds inline
+    modified = False
+    for hold, item in rows:
+        if await check_and_expire_hold(hold, db):
+            modified = True
+
+    if modified:
+        await db.commit()
+        # Re-fetch after processing expired holds
+        result = await db.execute(
+            select(Hold, CatalogItem)
+            .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .where(
+                Hold.user_id == current_user.id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+            .order_by(Hold.created_at)
+        )
+        rows = result.all()
 
     return [
         HoldResponse(
