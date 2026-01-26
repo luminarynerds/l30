@@ -8,9 +8,11 @@ import logging
 import os
 import re
 import secrets
+import shutil
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional, BinaryIO
+from dataclasses import dataclass, field
 
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,6 +30,8 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 UPLOAD_DIR = os.getenv("INDIE_EBOOK_UPLOAD_DIR", "/app/uploads/indie_ebooks")
+TRASH_DIR = os.getenv("INDIE_EBOOK_TRASH_DIR", "/app/uploads/indie_ebooks_trash")
+COVER_UPLOAD_DIR = os.getenv("INDIE_COVER_UPLOAD_DIR", "/app/uploads/indie_covers")
 MAX_FILE_SIZE = 100 * 1024 * 1024  # 100MB
 ALLOWED_EXTENSIONS = {".pdf", ".epub", ".mobi", ".azw3"}
 ALLOWED_MIME_TYPES = {
@@ -39,12 +43,32 @@ ALLOWED_MIME_TYPES = {
 }
 
 
+@dataclass
+class FileCleanupResult:
+    """Result of a file cleanup operation."""
+    success: bool
+    ebook_file_deleted: bool = False
+    cover_file_deleted: bool = False
+    version_files_deleted: int = 0
+    files_moved_to_trash: int = 0
+    errors: list[str] = field(default_factory=list)
+    deleted_paths: list[str] = field(default_factory=list)
+    trash_paths: list[str] = field(default_factory=list)
+
+
 class EbookFileService:
     """Service for handling ebook file uploads and validation."""
 
-    def __init__(self, upload_dir: str = UPLOAD_DIR):
+    def __init__(
+        self,
+        upload_dir: str = UPLOAD_DIR,
+        trash_dir: str = TRASH_DIR,
+        cover_dir: str = COVER_UPLOAD_DIR
+    ):
         self.upload_dir = Path(upload_dir)
         self.upload_dir.mkdir(parents=True, exist_ok=True)
+        self.trash_dir = Path(trash_dir)
+        self.cover_dir = Path(cover_dir)
 
     def validate_file(
         self,
@@ -125,6 +149,343 @@ class EbookFileService:
         except Exception as e:
             logger.error(f"Failed to delete file {file_path}: {e}")
         return False
+
+    def _is_local_file(self, path_or_url: Optional[str]) -> bool:
+        """
+        Check if a path/URL refers to a local file.
+        Returns False for external URLs or None values.
+        """
+        if not path_or_url:
+            return False
+        # External URLs start with http:// or https://
+        if path_or_url.startswith(('http://', 'https://')):
+            return False
+        # Check if the path exists or is within our upload directories
+        path = Path(path_or_url)
+        return (
+            path.exists() or
+            str(path_or_url).startswith(str(self.upload_dir)) or
+            str(path_or_url).startswith(str(self.cover_dir))
+        )
+
+    async def _move_to_trash(
+        self,
+        file_path: str,
+        ebook_id: int,
+        author_id: int
+    ) -> tuple[bool, Optional[str]]:
+        """
+        Move a file to the trash directory instead of permanently deleting.
+
+        Args:
+            file_path: Path to the file to move
+            ebook_id: ID of the ebook (for organizing trash)
+            author_id: ID of the author (for organizing trash)
+
+        Returns:
+            Tuple of (success, trash_path or None)
+        """
+        try:
+            source = Path(file_path)
+            if not source.exists():
+                logger.warning(f"File not found for trash move: {file_path}")
+                return False, None
+
+            # Create trash directory structure: trash_dir/author_id/ebook_id_timestamp/
+            timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            trash_subdir = self.trash_dir / str(author_id) / f"{ebook_id}_{timestamp}"
+            trash_subdir.mkdir(parents=True, exist_ok=True)
+
+            # Move file to trash with original filename
+            trash_path = trash_subdir / source.name
+            shutil.move(str(source), str(trash_path))
+
+            logger.info(
+                f"Moved file to trash: {file_path} -> {trash_path}",
+                extra={
+                    "action": "file_moved_to_trash",
+                    "original_path": file_path,
+                    "trash_path": str(trash_path),
+                    "ebook_id": ebook_id,
+                    "author_id": author_id
+                }
+            )
+            return True, str(trash_path)
+
+        except Exception as e:
+            logger.error(
+                f"Failed to move file to trash: {file_path}: {e}",
+                extra={
+                    "action": "file_trash_failed",
+                    "file_path": file_path,
+                    "error": str(e)
+                }
+            )
+            return False, None
+
+    async def cleanup_ebook_files(
+        self,
+        ebook_id: int,
+        author_id: int,
+        file_path: Optional[str] = None,
+        cover_url: Optional[str] = None,
+        version_file_paths: Optional[list[str]] = None,
+        soft_delete: bool = False
+    ) -> FileCleanupResult:
+        """
+        Clean up all files associated with an ebook.
+
+        This method handles:
+        - The main ebook file (file_path)
+        - The cover image if it's a local file (cover_url)
+        - Any version history files if they exist
+
+        Args:
+            ebook_id: ID of the ebook being deleted
+            author_id: ID of the author (for organizing trash)
+            file_path: Path to the main ebook file
+            cover_url: URL/path to the cover image
+            version_file_paths: List of file paths from version history
+            soft_delete: If True, move files to trash instead of permanent deletion
+
+        Returns:
+            FileCleanupResult with details of the cleanup operation
+        """
+        result = FileCleanupResult(success=True)
+
+        # Clean up main ebook file
+        if file_path and self._is_local_file(file_path):
+            if soft_delete:
+                success, trash_path = await self._move_to_trash(
+                    file_path, ebook_id, author_id
+                )
+                if success and trash_path:
+                    result.files_moved_to_trash += 1
+                    result.trash_paths.append(trash_path)
+                    result.ebook_file_deleted = True
+                elif not success and Path(file_path).exists():
+                    result.errors.append(f"Failed to move ebook file to trash: {file_path}")
+            else:
+                try:
+                    path = Path(file_path)
+                    if path.exists():
+                        path.unlink()
+                        result.ebook_file_deleted = True
+                        result.deleted_paths.append(file_path)
+                        logger.info(
+                            f"Deleted ebook file: {file_path}",
+                            extra={
+                                "action": "ebook_file_deleted",
+                                "file_path": file_path,
+                                "ebook_id": ebook_id,
+                                "author_id": author_id
+                            }
+                        )
+                    else:
+                        logger.warning(
+                            f"Ebook file not found (already deleted?): {file_path}",
+                            extra={
+                                "action": "ebook_file_not_found",
+                                "file_path": file_path,
+                                "ebook_id": ebook_id
+                            }
+                        )
+                except Exception as e:
+                    result.errors.append(f"Failed to delete ebook file: {e}")
+                    logger.error(
+                        f"Failed to delete ebook file {file_path}: {e}",
+                        extra={
+                            "action": "ebook_file_delete_failed",
+                            "file_path": file_path,
+                            "ebook_id": ebook_id,
+                            "error": str(e)
+                        }
+                    )
+
+        # Clean up cover image if it's a local file
+        if cover_url and self._is_local_file(cover_url):
+            if soft_delete:
+                success, trash_path = await self._move_to_trash(
+                    cover_url, ebook_id, author_id
+                )
+                if success and trash_path:
+                    result.files_moved_to_trash += 1
+                    result.trash_paths.append(trash_path)
+                    result.cover_file_deleted = True
+                elif not success and Path(cover_url).exists():
+                    result.errors.append(f"Failed to move cover to trash: {cover_url}")
+            else:
+                try:
+                    path = Path(cover_url)
+                    if path.exists():
+                        path.unlink()
+                        result.cover_file_deleted = True
+                        result.deleted_paths.append(cover_url)
+                        logger.info(
+                            f"Deleted cover file: {cover_url}",
+                            extra={
+                                "action": "cover_file_deleted",
+                                "file_path": cover_url,
+                                "ebook_id": ebook_id,
+                                "author_id": author_id
+                            }
+                        )
+                    else:
+                        logger.warning(
+                            f"Cover file not found (already deleted?): {cover_url}",
+                            extra={
+                                "action": "cover_file_not_found",
+                                "file_path": cover_url,
+                                "ebook_id": ebook_id
+                            }
+                        )
+                except Exception as e:
+                    result.errors.append(f"Failed to delete cover file: {e}")
+                    logger.error(
+                        f"Failed to delete cover file {cover_url}: {e}",
+                        extra={
+                            "action": "cover_file_delete_failed",
+                            "file_path": cover_url,
+                            "ebook_id": ebook_id,
+                            "error": str(e)
+                        }
+                    )
+
+        # Clean up version history files
+        if version_file_paths:
+            for version_path in version_file_paths:
+                if not version_path or not self._is_local_file(version_path):
+                    continue
+
+                if soft_delete:
+                    success, trash_path = await self._move_to_trash(
+                        version_path, ebook_id, author_id
+                    )
+                    if success and trash_path:
+                        result.files_moved_to_trash += 1
+                        result.trash_paths.append(trash_path)
+                        result.version_files_deleted += 1
+                    elif not success and Path(version_path).exists():
+                        result.errors.append(f"Failed to move version file to trash: {version_path}")
+                else:
+                    try:
+                        path = Path(version_path)
+                        if path.exists():
+                            path.unlink()
+                            result.version_files_deleted += 1
+                            result.deleted_paths.append(version_path)
+                            logger.info(
+                                f"Deleted version file: {version_path}",
+                                extra={
+                                    "action": "version_file_deleted",
+                                    "file_path": version_path,
+                                    "ebook_id": ebook_id
+                                }
+                            )
+                    except Exception as e:
+                        result.errors.append(f"Failed to delete version file {version_path}: {e}")
+                        logger.error(
+                            f"Failed to delete version file {version_path}: {e}",
+                            extra={
+                                "action": "version_file_delete_failed",
+                                "file_path": version_path,
+                                "ebook_id": ebook_id,
+                                "error": str(e)
+                            }
+                        )
+
+        # Set overall success based on whether there were critical errors
+        # (failing to delete a missing file is not critical)
+        result.success = len(result.errors) == 0
+
+        # Log summary
+        logger.info(
+            f"Ebook file cleanup completed for ebook_id={ebook_id}",
+            extra={
+                "action": "ebook_cleanup_completed",
+                "ebook_id": ebook_id,
+                "author_id": author_id,
+                "soft_delete": soft_delete,
+                "ebook_file_deleted": result.ebook_file_deleted,
+                "cover_file_deleted": result.cover_file_deleted,
+                "version_files_deleted": result.version_files_deleted,
+                "files_moved_to_trash": result.files_moved_to_trash,
+                "errors_count": len(result.errors),
+                "success": result.success
+            }
+        )
+
+        return result
+
+    async def empty_trash_older_than(self, days: int = 30) -> tuple[int, int]:
+        """
+        Permanently delete files in trash older than the specified number of days.
+
+        Args:
+            days: Delete files older than this many days
+
+        Returns:
+            Tuple of (files_deleted, bytes_freed)
+        """
+        if not self.trash_dir.exists():
+            return 0, 0
+
+        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+        files_deleted = 0
+        bytes_freed = 0
+
+        try:
+            for author_dir in self.trash_dir.iterdir():
+                if not author_dir.is_dir():
+                    continue
+
+                for ebook_trash_dir in author_dir.iterdir():
+                    if not ebook_trash_dir.is_dir():
+                        continue
+
+                    # Check directory modification time
+                    dir_mtime = datetime.fromtimestamp(
+                        ebook_trash_dir.stat().st_mtime,
+                        tz=timezone.utc
+                    )
+
+                    if dir_mtime < cutoff:
+                        # Count files and sizes before deletion
+                        for file_path in ebook_trash_dir.rglob("*"):
+                            if file_path.is_file():
+                                bytes_freed += file_path.stat().st_size
+                                files_deleted += 1
+
+                        # Remove the entire directory
+                        shutil.rmtree(ebook_trash_dir)
+                        logger.info(
+                            f"Emptied trash directory: {ebook_trash_dir}",
+                            extra={
+                                "action": "trash_emptied",
+                                "directory": str(ebook_trash_dir)
+                            }
+                        )
+
+            logger.info(
+                f"Trash cleanup completed: {files_deleted} files, {bytes_freed} bytes freed",
+                extra={
+                    "action": "trash_cleanup_completed",
+                    "files_deleted": files_deleted,
+                    "bytes_freed": bytes_freed,
+                    "days_threshold": days
+                }
+            )
+
+        except Exception as e:
+            logger.error(
+                f"Error during trash cleanup: {e}",
+                extra={
+                    "action": "trash_cleanup_failed",
+                    "error": str(e)
+                }
+            )
+
+        return files_deleted, bytes_freed
 
     def get_file_path(self, file_path: str) -> Optional[Path]:
         """Get file path if it exists."""

@@ -118,3 +118,47 @@ export async function placeHold(itemId: number): Promise<HoldResponse> {
   }
   return res.json()
 }
+
+// ==================== Self-Checkout Functions ====================
+
+export interface SelfCheckoutItem {
+  id: number
+  title: string
+  author: string | null
+  item_type: string
+  status: string
+  isbn: string | null
+  publisher: string | null
+  publication_year: number | null
+  description: string | null
+  location: string | null
+  barcode: string | null
+}
+
+export async function lookupItemByBarcode(barcode: string): Promise<SelfCheckoutItem> {
+  const res = await fetch(`${API_BASE}/catalog/barcode/${encodeURIComponent(barcode)}`)
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error('Item not found with that barcode')
+    }
+    const err = await res.json().catch(() => ({ detail: 'Failed to look up item' }))
+    throw new Error(err.detail || 'Failed to look up item')
+  }
+  return res.json()
+}
+
+export async function selfCheckoutItem(token: string, itemId: number): Promise<Checkout> {
+  const res = await fetch(`${API_BASE}/circulation/checkout`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ item_id: itemId }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Checkout failed' }))
+    throw new Error(err.detail || 'Checkout failed')
+  }
+  return res.json()
+}

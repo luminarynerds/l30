@@ -2,7 +2,7 @@
  * Indie Ebook Form Page
  * Create or edit an ebook, upload files, and submit for review
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
@@ -19,10 +19,14 @@ import {
   Plus,
   Info,
   Settings,
+  Cloud,
+  CloudOff,
+  RefreshCw,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import { useAutoSave, type BookDraftData } from '@/hooks/useAutoSave'
 import {
   getMyAuthorProfile,
   getMyEbook,
@@ -78,6 +82,229 @@ const COMMON_WARNINGS = [
 const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'revision_requested', 'rejected']
 const STATUS_CAN_SUBMIT: EbookSubmissionStatus[] = ['draft', 'revision_requested']
 
+// ==================== Helper Components ====================
+
+/**
+ * Auto-save status indicator
+ * Shows subtle feedback about auto-save status
+ */
+function AutoSaveIndicator({
+  lastSaved,
+  isSaving,
+  error,
+  onSaveNow,
+}: {
+  lastSaved: Date | null
+  isSaving: boolean
+  error: string | null
+  onSaveNow: () => void
+}): React.ReactElement {
+  const formatTime = (date: Date) => {
+    const now = new Date()
+    const diffMs = now.getTime() - date.getTime()
+    const diffMins = Math.floor(diffMs / 60000)
+
+    if (diffMins < 1) return 'just now'
+    if (diffMins === 1) return '1 min ago'
+    if (diffMins < 60) return `${diffMins} mins ago`
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
+
+  if (error) {
+    return (
+      <button
+        onClick={onSaveNow}
+        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+        title="Click to retry saving"
+      >
+        <CloudOff className="w-3.5 h-3.5" />
+        <span>Save failed</span>
+      </button>
+    )
+  }
+
+  if (isSaving) {
+    return (
+      <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        <span>Saving...</span>
+      </div>
+    )
+  }
+
+  if (lastSaved) {
+    return (
+      <button
+        onClick={onSaveNow}
+        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-full hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
+        title="Draft saved. Click to save now"
+      >
+        <Cloud className="w-3.5 h-3.5" />
+        <span>Saved {formatTime(lastSaved)}</span>
+      </button>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+      <Cloud className="w-3.5 h-3.5" />
+      <span>Auto-save enabled</span>
+    </div>
+  )
+}
+
+/**
+ * Draft restoration dialog
+ * Shown when an unsaved draft is detected on page load
+ */
+function DraftRestorationDialog({
+  draft,
+  onRestore,
+  onDiscard,
+}: {
+  draft: { title: string; description: string; savedAt: number }
+  onRestore: () => void
+  onDiscard: () => void
+}): React.ReactElement {
+  const savedDate = new Date(draft.savedAt)
+  const formattedDate = savedDate.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-xl border border-lsc-border dark:border-earth-700">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
+            <RefreshCw className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div>
+            <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+              Restore Your Draft?
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              We found an unsaved draft from {formattedDate}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-4">
+          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+            {draft.title || '(Untitled)'}
+          </p>
+          {draft.description && (
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 line-clamp-2">
+              {draft.description}
+            </p>
+          )}
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={onDiscard}
+            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+          >
+            Discard
+          </button>
+          <button
+            onClick={onRestore}
+            className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          >
+            Restore Draft
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Conflict resolution dialog
+ * Shown when local draft conflicts with server data
+ */
+function ConflictResolutionDialog({
+  localDraft,
+  onUseLocal,
+  onUseServer,
+}: {
+  localDraft: { title: string; savedAt: number }
+  onUseLocal: () => void
+  onUseServer: () => void
+}): React.ReactElement {
+  const savedDate = new Date(localDraft.savedAt)
+  const formattedDate = savedDate.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-xl border border-lsc-border dark:border-earth-700">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div>
+            <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+              Version Conflict
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              Your local draft differs from the server version
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3 mb-4">
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+            <p className="text-xs font-medium text-blue-700 dark:text-blue-300 mb-1">
+              Your Local Draft
+            </p>
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+              {localDraft.title || '(Untitled)'}
+            </p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              Saved {formattedDate}
+            </p>
+          </div>
+
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
+            <p className="text-xs font-medium text-green-700 dark:text-green-300 mb-1">
+              Server Version
+            </p>
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+              Most recently saved to server
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={onUseServer}
+            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+          >
+            Use Server
+          </button>
+          <button
+            onClick={onUseLocal}
+            className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          >
+            Use Local Draft
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ==================== Main Component ====================
+
 export default function IndieBookFormPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const isNew = !id || id === 'new'
@@ -110,6 +337,22 @@ export default function IndieBookFormPage(): React.ReactElement {
   // UI state
   const [showLendingSettings, setShowLendingSettings] = useState(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [showDraftDialog, setShowDraftDialog] = useState(false)
+  const [showConflictDialog, setShowConflictDialog] = useState(false)
+
+  // Auto-save data object
+  const autoSaveData = useMemo<BookDraftData>(() => ({
+    title,
+    description,
+    genre,
+    subjects,
+    language,
+    isbn,
+    publicationYear,
+    contentRating,
+    contentWarnings,
+    coverUrl,
+  }), [title, description, genre, subjects, language, isbn, publicationYear, contentRating, contentWarnings, coverUrl])
 
   // Fetch author profile to check verification
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -123,6 +366,100 @@ export default function IndieBookFormPage(): React.ReactElement {
     queryFn: () => getMyEbook(Number(id)),
     enabled: !isNew && !!id,
   })
+
+  // Determine if auto-save should be enabled
+  const canAutoSave = isNew || (ebook && ['draft', 'revision_requested'].includes(ebook.submission_status))
+
+  // Auto-save hook
+  const autoSave = useAutoSave(autoSaveData, {
+    ebookId: isNew ? null : (id || null),
+    enabled: !!user && !!profile && canAutoSave,
+    serverUpdatedAt: ebook?.updated_at || null,
+    onAutoSaveToServer: useCallback(() => {
+      // Only auto-save to server for existing drafts
+      if (!isNew && ebook?.submission_status === 'draft' && title.trim() && description.trim()) {
+        updateMutation.mutate({
+          title: title.trim(),
+          description: description.trim(),
+          content_rating: contentRating,
+          genre: genre || undefined,
+          subjects: subjects.length ? subjects : undefined,
+          language: language || undefined,
+          isbn: isbn || undefined,
+          publication_year: publicationYear || undefined,
+          content_warnings: contentWarnings.length ? contentWarnings : undefined,
+          cover_url: coverUrl || undefined,
+        })
+      }
+    }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl]),
+  })
+
+  // Show draft restoration dialog when pending draft is detected
+  useEffect(() => {
+    if (autoSave.state.hasPendingDraft && autoSave.state.pendingDraft) {
+      setShowDraftDialog(true)
+    }
+  }, [autoSave.state.hasPendingDraft, autoSave.state.pendingDraft])
+
+  // Show conflict dialog when conflict is detected
+  useEffect(() => {
+    if (autoSave.state.hasConflict && autoSave.state.conflictDraft) {
+      setShowConflictDialog(true)
+    }
+  }, [autoSave.state.hasConflict, autoSave.state.conflictDraft])
+
+  // Handle draft restoration
+  const handleRestoreDraft = useCallback(() => {
+    const draft = autoSave.restoreDraft()
+    if (draft) {
+      setTitle(draft.title)
+      setDescription(draft.description)
+      setGenre(draft.genre)
+      setSubjects(draft.subjects)
+      setLanguage(draft.language)
+      setIsbn(draft.isbn)
+      setPublicationYear(draft.publicationYear)
+      setContentRating(draft.contentRating)
+      setContentWarnings(draft.contentWarnings)
+      setCoverUrl(draft.coverUrl)
+      toast.success('Draft restored!')
+    }
+    autoSave.dismissPendingDraft(true)
+    setShowDraftDialog(false)
+  }, [autoSave])
+
+  // Handle draft discard
+  const handleDiscardDraft = useCallback(() => {
+    autoSave.dismissPendingDraft(false)
+    setShowDraftDialog(false)
+  }, [autoSave])
+
+  // Handle conflict resolution - use local version
+  const handleUseLocalVersion = useCallback(() => {
+    const draft = autoSave.state.conflictDraft
+    if (draft) {
+      setTitle(draft.title)
+      setDescription(draft.description)
+      setGenre(draft.genre)
+      setSubjects(draft.subjects)
+      setLanguage(draft.language)
+      setIsbn(draft.isbn)
+      setPublicationYear(draft.publicationYear)
+      setContentRating(draft.contentRating)
+      setContentWarnings(draft.contentWarnings)
+      setCoverUrl(draft.coverUrl)
+      toast.success('Local draft restored!')
+    }
+    autoSave.dismissConflict(true)
+    setShowConflictDialog(false)
+  }, [autoSave])
+
+  // Handle conflict resolution - use server version
+  const handleUseServerVersion = useCallback(() => {
+    autoSave.dismissConflict(false)
+    setShowConflictDialog(false)
+    toast.success('Using server version')
+  }, [autoSave])
 
   // Populate form when ebook loads
   useEffect(() => {
@@ -171,6 +508,8 @@ export default function IndieBookFormPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: createEbook,
     onSuccess: (newEbook) => {
+      // Clear the new book draft since it's now saved to server
+      autoSave.clearDraft()
       toast.success('Book created! Now upload your file.')
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       navigate(`/indie/book/edit/${newEbook.id}`, { replace: true })
@@ -217,6 +556,8 @@ export default function IndieBookFormPage(): React.ReactElement {
   const submitMutation = useMutation({
     mutationFn: () => submitEbookForReview(Number(id)),
     onSuccess: () => {
+      // Clear the draft since book is now submitted
+      autoSave.clearDraft()
       toast.success('Submitted for review! We\'ll be in touch.')
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
@@ -500,7 +841,7 @@ export default function IndieBookFormPage(): React.ReactElement {
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </Link>
-        <div>
+        <div className="flex-1">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {isNew ? 'Add New Book' : 'Edit Book'}
           </h1>
@@ -510,6 +851,15 @@ export default function IndieBookFormPage(): React.ReactElement {
             </p>
           )}
         </div>
+        {/* Auto-save status indicator */}
+        {canAutoSave && (
+          <AutoSaveIndicator
+            lastSaved={autoSave.state.lastSaved}
+            isSaving={autoSave.state.isSaving}
+            error={autoSave.state.error}
+            onSaveNow={autoSave.saveNow}
+          />
+        )}
       </div>
 
       {/* Can't edit warning */}
@@ -1001,6 +1351,24 @@ export default function IndieBookFormPage(): React.ReactElement {
             </p>
           )}
         </div>
+      )}
+
+      {/* Draft Restoration Dialog */}
+      {showDraftDialog && autoSave.state.pendingDraft && (
+        <DraftRestorationDialog
+          draft={autoSave.state.pendingDraft}
+          onRestore={handleRestoreDraft}
+          onDiscard={handleDiscardDraft}
+        />
+      )}
+
+      {/* Conflict Resolution Dialog */}
+      {showConflictDialog && autoSave.state.conflictDraft && (
+        <ConflictResolutionDialog
+          localDraft={autoSave.state.conflictDraft}
+          onUseLocal={handleUseLocalVersion}
+          onUseServer={handleUseServerVersion}
+        />
       )}
     </div>
   )

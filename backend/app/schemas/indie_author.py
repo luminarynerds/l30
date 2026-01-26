@@ -1,6 +1,7 @@
 """
 Pydantic schemas for the Indie Author Portal API.
 """
+import re
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 from datetime import datetime
 from typing import Optional
@@ -8,6 +9,110 @@ from ..models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
     ContentRating, ReviewDecision, ReviewType, BorrowStatus
 )
+
+
+# ============================================================================
+# ISBN Validation Utilities
+# ============================================================================
+
+def normalize_isbn(isbn: str) -> str:
+    """
+    Remove hyphens and spaces from ISBN, convert to uppercase.
+    Returns the normalized ISBN string (digits only, or digits + X for ISBN-10).
+    """
+    return re.sub(r'[\s\-]', '', isbn).upper()
+
+
+def validate_isbn10_check_digit(isbn: str) -> bool:
+    """
+    Validate ISBN-10 check digit.
+    ISBN-10 uses a modulo 11 checksum. The check digit can be 0-9 or X (representing 10).
+    Sum of (10-i) * digit[i] for i=0..9 must be divisible by 11.
+    """
+    if len(isbn) != 10:
+        return False
+
+    total = 0
+    for i, char in enumerate(isbn):
+        if char == 'X':
+            if i != 9:  # X is only valid as the last character
+                return False
+            value = 10
+        elif char.isdigit():
+            value = int(char)
+        else:
+            return False
+        total += (10 - i) * value
+
+    return total % 11 == 0
+
+
+def validate_isbn13_check_digit(isbn: str) -> bool:
+    """
+    Validate ISBN-13 check digit.
+    ISBN-13 uses a modulo 10 checksum with alternating weights of 1 and 3.
+    Sum of digit[i] * weight[i] for i=0..12 must be divisible by 10.
+    """
+    if len(isbn) != 13 or not isbn.isdigit():
+        return False
+
+    total = 0
+    for i, char in enumerate(isbn):
+        weight = 1 if i % 2 == 0 else 3
+        total += int(char) * weight
+
+    return total % 10 == 0
+
+
+def validate_isbn(isbn: Optional[str]) -> Optional[str]:
+    """
+    Validate and normalize an ISBN.
+
+    Accepts ISBN-10 and ISBN-13 formats with or without hyphens/spaces.
+    Returns the normalized ISBN (digits only, uppercase X for ISBN-10 if applicable).
+    Returns None if input is None or empty string.
+
+    Raises ValueError with a clear message if the ISBN is invalid.
+    """
+    if isbn is None or isbn.strip() == '':
+        return None
+
+    normalized = normalize_isbn(isbn)
+
+    if len(normalized) == 10:
+        # Validate ISBN-10 format (9 digits + check digit which can be X)
+        if not re.match(r'^[0-9]{9}[0-9X]$', normalized):
+            raise ValueError(
+                'Invalid ISBN-10 format. ISBN-10 must be 10 characters: '
+                '9 digits followed by a digit or X.'
+            )
+        if not validate_isbn10_check_digit(normalized):
+            raise ValueError(
+                'Invalid ISBN-10 check digit. Please verify the ISBN is correct.'
+            )
+        return normalized
+
+    elif len(normalized) == 13:
+        # Validate ISBN-13 format (must start with 978 or 979)
+        if not normalized.isdigit():
+            raise ValueError(
+                'Invalid ISBN-13 format. ISBN-13 must contain only digits.'
+            )
+        if not normalized.startswith(('978', '979')):
+            raise ValueError(
+                'Invalid ISBN-13 prefix. ISBN-13 must start with 978 or 979.'
+            )
+        if not validate_isbn13_check_digit(normalized):
+            raise ValueError(
+                'Invalid ISBN-13 check digit. Please verify the ISBN is correct.'
+            )
+        return normalized
+
+    else:
+        raise ValueError(
+            f'Invalid ISBN length ({len(normalized)} characters). '
+            'ISBN must be 10 or 13 characters (excluding hyphens and spaces).'
+        )
 
 
 # ============================================================================
@@ -105,10 +210,16 @@ class IndieEbookBase(BaseModel):
     genre: Optional[str] = Field(None, max_length=100)
     subjects: list[str] = Field(default_factory=list, max_length=10)
     language: str = Field(default="en", max_length=10)
-    isbn: Optional[str] = Field(None, max_length=20)
+    isbn: Optional[str] = Field(None, max_length=20, description="ISBN-10 or ISBN-13")
     publication_year: Optional[int] = Field(None, ge=1900, le=2100)
     content_rating: ContentRating = ContentRating.GENERAL
     content_warnings: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator('isbn')
+    @classmethod
+    def validate_isbn_field(cls, v: Optional[str]) -> Optional[str]:
+        """Validate and normalize the ISBN field."""
+        return validate_isbn(v)
 
 
 class IndieEbookCreate(IndieEbookBase):
@@ -124,10 +235,16 @@ class IndieEbookUpdate(BaseModel):
     genre: Optional[str] = Field(None, max_length=100)
     subjects: Optional[list[str]] = Field(None, max_length=10)
     language: Optional[str] = Field(None, max_length=10)
-    isbn: Optional[str] = Field(None, max_length=20)
+    isbn: Optional[str] = Field(None, max_length=20, description="ISBN-10 or ISBN-13")
     publication_year: Optional[int] = Field(None, ge=1900, le=2100)
     content_rating: Optional[ContentRating] = None
     content_warnings: Optional[list[str]] = Field(None, max_length=20)
+
+    @field_validator('isbn')
+    @classmethod
+    def validate_isbn_field(cls, v: Optional[str]) -> Optional[str]:
+        """Validate and normalize the ISBN field."""
+        return validate_isbn(v)
 
 
 class IndieEbookLendingConfig(BaseModel):
@@ -387,6 +504,48 @@ class FileValidationError(BaseModel):
 
 
 # ============================================================================
+# Version History Schemas
+# ============================================================================
+
+class IndieEbookVersionResponse(BaseModel):
+    """Response schema for a single version history entry"""
+    id: int
+    ebook_id: int
+    version_number: int
+    snapshot: dict  # Full state of versioned fields at that version
+    changed_fields: list[str]  # List of field names that were modified
+    changed_by_id: Optional[int] = None
+    changed_at: datetime
+    change_reason: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class IndieEbookVersionListResponse(BaseModel):
+    """Paginated list of version history entries"""
+    items: list[IndieEbookVersionResponse]
+    total: int
+    ebook_id: int
+    current_version: int  # Current version number of the ebook
+
+
+class IndieEbookRevertRequest(BaseModel):
+    """Request to revert an ebook to a previous version"""
+    version_id: int = Field(..., description="ID of the version to revert to")
+    reason: Optional[str] = Field(None, max_length=500, description="Reason for reverting")
+
+
+class IndieEbookRevertResponse(BaseModel):
+    """Response after reverting to a previous version"""
+    success: bool
+    reverted_to_version: int
+    new_version_number: int
+    restored_fields: list[str]
+    message: str
+
+
+# ============================================================================
 # MARC Cataloging Schemas
 # ============================================================================
 
@@ -434,3 +593,47 @@ class MARCExportResponse(BaseModel):
     record_count: int
     content_type: str
     filename: str
+
+
+# ============================================================================
+# Ebook Delete Schemas
+# ============================================================================
+
+class IndieEbookDeleteRequest(BaseModel):
+    """Request to delete an ebook"""
+    soft_delete: bool = Field(
+        default=False,
+        description="If true, move files to trash instead of permanent deletion"
+    )
+    confirm: bool = Field(
+        ...,
+        description="Must be true to confirm deletion"
+    )
+
+    @field_validator('confirm')
+    @classmethod
+    def must_confirm(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError('You must confirm the deletion by setting confirm=true')
+        return v
+
+
+class FileCleanupDetail(BaseModel):
+    """Details about file cleanup during ebook deletion"""
+    ebook_file_deleted: bool = False
+    cover_file_deleted: bool = False
+    version_files_deleted: int = 0
+    files_moved_to_trash: int = 0
+    deleted_paths: list[str] = Field(default_factory=list)
+    trash_paths: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
+
+
+class IndieEbookDeleteResponse(BaseModel):
+    """Response after deleting an ebook"""
+    success: bool
+    ebook_id: int
+    title: str
+    message: str
+    soft_delete: bool = False
+    file_cleanup: FileCleanupDetail

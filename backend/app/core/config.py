@@ -50,6 +50,21 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS",
     )
 
+    # Lost Item Detection
+    lost_item_threshold_days: int = Field(
+        default=30, alias="LOST_ITEM_THRESHOLD_DAYS"
+    )
+    lost_item_default_replacement_cost: float = Field(
+        default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST"
+    )
+
+    # Virus Scanning
+    virus_scan_enabled: bool = Field(default=True, alias="VIRUS_SCAN_ENABLED")
+    virus_scan_fail_on_error: bool = Field(default=True, alias="VIRUS_SCAN_FAIL_ON_ERROR")
+    clamav_socket: str = Field(default="/var/run/clamav/clamd.sock", alias="CLAMAV_SOCKET")
+    clamav_host: str = Field(default="", alias="CLAMAV_HOST")
+    clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
+
     class Config:
         env_file = ".env"
         extra = "ignore"

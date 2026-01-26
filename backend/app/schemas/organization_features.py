@@ -20,6 +20,7 @@ class OrganizationFeaturesBase(BaseModel):
     cookie_of_week_enabled: bool = True
     banned_books_tracking_enabled: bool = True
     patron_portal_enabled: bool = True
+    self_checkout_enabled: bool = True
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -61,6 +62,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     cookie_of_week_enabled: Optional[bool] = None
     banned_books_tracking_enabled: Optional[bool] = None
     patron_portal_enabled: Optional[bool] = None
+    self_checkout_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

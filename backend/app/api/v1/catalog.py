@@ -105,6 +105,21 @@ async def search_catalog(
     }
 
 
+@router.get("/barcode/{barcode}", response_model=CatalogItemResponse)
+@limiter.limit("120/minute")
+async def get_catalog_item_by_barcode(
+    request: Request, barcode: str, db: AsyncSession = Depends(get_db)
+):
+    """Look up a catalog item by its barcode. Used for self-checkout."""
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.barcode == barcode)
+    )
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+    return item
+
+
 @router.get("/{item_id}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
 async def get_catalog_item(request: Request, item_id: int, db: AsyncSession = Depends(get_db)):
