@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import api from "../services/api";
 
@@ -39,7 +40,7 @@ export default function LearningPathDetailPage() {
       setPath(response.data);
     } catch (err: any) {
       console.error("Error enrolling:", err);
-      alert(err.response?.data?.detail || "Failed to enroll");
+      toast.error(err.response?.data?.detail || "Failed to enroll");
     } finally {
       setEnrolling(false);
     }

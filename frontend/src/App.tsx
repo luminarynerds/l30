@@ -5,6 +5,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
 import { AccessibilityProvider } from './features/accessibility'
+import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ScrollToTop from './components/ScrollToTop'
 import HomePage from './pages/HomePage'
@@ -120,9 +121,10 @@ export default function App(): React.ReactElement {
         <OrganizationFeaturesProvider>
           <AccessibilityProvider>
             <PreferencesProvider>
-              <BrowserRouter>
-                <ScrollToTop />
-                <Routes>
+              <ErrorBoundary>
+                <BrowserRouter>
+                  <ScrollToTop />
+                  <Routes>
                   {/* Auth routes (no layout) */}
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
@@ -225,18 +227,19 @@ export default function App(): React.ReactElement {
                     <Route path="certificates/verify" element={<CertificateVerificationPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
-                </Routes>
-                <Toaster
-                  position="top-right"
-                  toastOptions={{
-                    duration: 4000,
-                    style: {
-                      background: "#2C2520",
-                      color: "#F9F7F4",
-                    },
-                  }}
-                />
-              </BrowserRouter>
+                  </Routes>
+                  <Toaster
+                    position="top-right"
+                    toastOptions={{
+                      duration: 4000,
+                      style: {
+                        background: "#2C2520",
+                        color: "#F9F7F4",
+                      },
+                    }}
+                  />
+                </BrowserRouter>
+              </ErrorBoundary>
             </PreferencesProvider>
           </AccessibilityProvider>
         </OrganizationFeaturesProvider>

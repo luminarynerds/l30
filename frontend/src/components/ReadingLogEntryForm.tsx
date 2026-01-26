@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
 import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
@@ -62,7 +63,7 @@ export default function ReadingLogEntryForm({
       parseInt(pagesRead || '0', 10) > 0
 
     if (!hasAnyReading) {
-      alert('Please enter at least one type of reading (minutes, books, or pages)')
+      toast.error('Please enter at least one type of reading (minutes, books, or pages)')
       return
     }
 

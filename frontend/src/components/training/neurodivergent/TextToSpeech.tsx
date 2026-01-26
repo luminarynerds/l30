@@ -3,6 +3,7 @@
  * Reads lesson content aloud for accessibility
  */
 import { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
 
 interface TextToSpeechProps {
@@ -22,7 +23,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
 
   const speak = () => {
     if (!('speechSynthesis' in window)) {
-      alert('Text-to-speech is not supported in your browser.');
+      toast.error('Text-to-speech is not supported in your browser.');
       return;
     }
     window.speechSynthesis.cancel();
