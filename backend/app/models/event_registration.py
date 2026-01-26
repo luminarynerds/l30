@@ -21,9 +21,9 @@ class EventRegistration(Base):
         Integer, ForeignKey("events.id", ondelete="CASCADE"), nullable=False, index=True
     )
     patron_name = Column(String(255), nullable=False)
-    patron_email = Column(String(255), nullable=False)
+    patron_email = Column(String(255), nullable=False, index=True)
     patron_phone = Column(String(50), nullable=True)
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
-    status = Column(String(20), default=RegistrationStatus.CONFIRMED.value)
+    status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
 
     event = relationship("Event", backref="registrations")
