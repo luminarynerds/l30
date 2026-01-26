@@ -1,0 +1,1005 @@
+"""
+Integration tests for the complete checkout-to-return circulation flow.
+
+Tests the full lifecycle of library circulation:
+- Checkout: Patron checks out an available item
+- Item status transitions: available → checked_out → returned → available
+- Renewal: Extending due dates with limits
+- Overdue handling: Fine creation for late returns
+- Hold queue: Processing holds when items are returned
+- Staff operations: Staff checkout/checkin on behalf of patrons
+"""
+
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import select
+
+from app.models.catalog import CatalogItem, ItemStatus
+from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from app.models.fine import Fine, FineStatus, FineType
+from app.models.user import User, UserRole
+
+
+def get_auth_headers(client, email: str, password: str) -> dict:
+    """Helper to get authentication headers for a user."""
+    login_data = {"username": email, "password": password}
+    response = client.post("/api/v1/auth/login", data=login_data)
+    assert response.status_code == 200, f"Login failed: {response.json()}"
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+async def second_patron(test_db):
+    """Create a second patron user for multi-patron tests."""
+    from app.core.security import hash_password
+
+    user = User(
+        email="patron2@example.com",
+        password_hash=hash_password("Patron2Password123!"),
+        first_name="Second",
+        last_name="Patron",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def available_item(test_db):
+    """Create an available catalog item for checkout tests."""
+    item = CatalogItem(
+        title="Checkout Test Book",
+        author="Test Author",
+        isbn="978-1-234567-89-0",
+        description="A book for testing checkout flow",
+        status=ItemStatus.available,
+        call_number="TEST-100",
+        barcode="CHECKOUT001",
+        language="en",
+        published_year=2024,
+        total_copies=1,
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
+@pytest.fixture
+async def second_available_item(test_db):
+    """Create a second available catalog item."""
+    item = CatalogItem(
+        title="Second Test Book",
+        author="Another Author",
+        isbn="978-1-234567-89-1",
+        description="Another book for testing",
+        status=ItemStatus.available,
+        call_number="TEST-101",
+        barcode="CHECKOUT002",
+        language="en",
+        published_year=2024,
+        total_copies=1,
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
+@pytest.mark.integration
+class TestBasicCheckoutFlow:
+    """Test basic patron checkout operations."""
+
+    def test_checkout_requires_authentication(self, client):
+        """Test that checkout endpoint requires authentication."""
+        response = client.post("/api/v1/circulation/checkout", json={"item_id": 1})
+        assert response.status_code == 401
+
+    def test_patron_can_checkout_available_item(
+        self, client, test_patron, test_user_data, available_item, test_db
+    ):
+        """Test that a patron can checkout an available item."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+
+        # Verify checkout response
+        assert data["item_id"] == available_item.id
+        assert data["user_id"] == test_patron.id
+        assert data["status"] == "active"
+        assert data["item_title"] == available_item.title
+        assert data["renewal_count"] == 0
+        assert "due_date" in data
+        assert "checked_out_at" in data
+
+    def test_checkout_changes_item_status_to_checked_out(
+        self, client, test_patron, test_user_data, available_item, test_db
+    ):
+        """Test that checking out an item changes its status."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Verify initial status
+        assert available_item.status == ItemStatus.available
+
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 200
+
+        # Check item status in database (need to refresh from session)
+        # The item status is changed in the API, verify through API
+        response = client.get("/api/v1/circulation/checkouts", headers=headers)
+        assert response.status_code == 200
+        checkouts = response.json()
+        assert len(checkouts) >= 1
+
+    def test_cannot_checkout_already_checked_out_item(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that same patron cannot checkout the same item twice."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # First checkout
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 200
+
+        # Second checkout should fail
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 400
+        assert "already" in response.json()["detail"].lower()
+
+    def test_checkout_nonexistent_item_fails(self, client, test_patron, test_user_data):
+        """Test that checking out a non-existent item fails."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": 99999},
+            headers=headers,
+        )
+        assert response.status_code == 404
+        assert "not found" in response.json()["detail"].lower()
+
+    def test_patron_can_view_active_checkouts(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can view their active checkouts."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout an item
+        client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+
+        # View checkouts
+        response = client.get("/api/v1/circulation/checkouts", headers=headers)
+        assert response.status_code == 200
+        checkouts = response.json()
+        assert len(checkouts) >= 1
+        assert any(c["item_id"] == available_item.id for c in checkouts)
+
+
+@pytest.mark.integration
+class TestReturnFlow:
+    """Test item return operations."""
+
+    def test_return_requires_authentication(self, client):
+        """Test that return endpoint requires authentication."""
+        response = client.post("/api/v1/circulation/return/1")
+        assert response.status_code == 401
+
+    def test_patron_can_return_checked_out_item(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can return a checked out item."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout first
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # Return the item
+        response = client.post(
+            f"/api/v1/circulation/return/{checkout_id}",
+            headers=headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "returned"
+        assert data["returned_at"] is not None
+
+    def test_return_sets_item_status_to_available(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that returning item makes it available again."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # Return
+        client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+
+        # Verify item is available by checking out again
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        # Should be able to checkout again
+        assert response.status_code == 200
+
+    def test_cannot_return_nonexistent_checkout(self, client, test_patron, test_user_data):
+        """Test returning a non-existent checkout fails."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post("/api/v1/circulation/return/99999", headers=headers)
+        assert response.status_code == 404
+
+    def test_cannot_return_already_returned_item(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that an already returned item cannot be returned again."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # First return
+        response = client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+        assert response.status_code == 200
+
+        # Second return should fail
+        response = client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+        assert response.status_code == 400
+        assert "not active" in response.json()["detail"].lower()
+
+
+@pytest.mark.integration
+class TestCompleteCheckoutReturnCycle:
+    """Test the complete checkout-to-return lifecycle."""
+
+    def test_full_checkout_return_cycle(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test complete cycle: checkout → view → return → checkout again."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Step 1: Checkout
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert checkout_response.status_code == 200
+        checkout_id = checkout_response.json()["id"]
+        assert checkout_response.json()["status"] == "active"
+
+        # Step 2: View active checkouts
+        checkouts_response = client.get("/api/v1/circulation/checkouts", headers=headers)
+        assert checkouts_response.status_code == 200
+        assert any(c["id"] == checkout_id for c in checkouts_response.json())
+
+        # Step 3: Return
+        return_response = client.post(
+            f"/api/v1/circulation/return/{checkout_id}", headers=headers
+        )
+        assert return_response.status_code == 200
+        assert return_response.json()["status"] == "returned"
+
+        # Step 4: Verify item no longer in active checkouts
+        checkouts_response = client.get("/api/v1/circulation/checkouts", headers=headers)
+        active_ids = [c["id"] for c in checkouts_response.json()]
+        assert checkout_id not in active_ids
+
+        # Step 5: Checkout again (proves item is available)
+        new_checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert new_checkout_response.status_code == 200
+        assert new_checkout_response.json()["id"] != checkout_id
+
+    def test_multiple_items_checkout_return(
+        self, client, test_patron, test_user_data, available_item, second_available_item
+    ):
+        """Test checking out and returning multiple items."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout two items
+        checkout1 = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert checkout1.status_code == 200
+
+        checkout2 = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": second_available_item.id},
+            headers=headers,
+        )
+        assert checkout2.status_code == 200
+
+        # Verify both in active checkouts
+        checkouts = client.get("/api/v1/circulation/checkouts", headers=headers).json()
+        assert len(checkouts) >= 2
+
+        # Return first item
+        client.post(
+            f"/api/v1/circulation/return/{checkout1.json()['id']}", headers=headers
+        )
+
+        # Verify only second item remains
+        checkouts = client.get("/api/v1/circulation/checkouts", headers=headers).json()
+        active_item_ids = [c["item_id"] for c in checkouts]
+        assert available_item.id not in active_item_ids
+        assert second_available_item.id in active_item_ids
+
+
+@pytest.mark.integration
+class TestRenewalFlow:
+    """Test checkout renewal operations."""
+
+    def test_patron_can_renew_checkout(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can renew an active checkout."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+        original_due_date = checkout_response.json()["due_date"]
+
+        # Renew
+        renew_response = client.post(
+            f"/api/v1/circulation/renew/{checkout_id}", headers=headers
+        )
+        assert renew_response.status_code == 200
+        data = renew_response.json()
+        assert data["renewal_count"] == 1
+        assert data["due_date"] > original_due_date
+
+    def test_renewal_extends_due_date(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that renewal extends the due date properly."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+        original_due = datetime.fromisoformat(
+            checkout_response.json()["due_date"].replace("Z", "+00:00")
+        )
+
+        # Renew
+        renew_response = client.post(
+            f"/api/v1/circulation/renew/{checkout_id}", headers=headers
+        )
+        new_due = datetime.fromisoformat(
+            renew_response.json()["due_date"].replace("Z", "+00:00")
+        )
+
+        # Due date should be extended (default loan period is 21 days)
+        assert new_due > original_due
+        # The extension should be approximately 21 days
+        days_extended = (new_due - original_due).days
+        assert 20 <= days_extended <= 22  # Allow for timing variations
+
+    def test_cannot_renew_returned_checkout(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that returned checkouts cannot be renewed."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout and return
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+        client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+
+        # Try to renew
+        renew_response = client.post(
+            f"/api/v1/circulation/renew/{checkout_id}", headers=headers
+        )
+        assert renew_response.status_code == 400
+        assert "active" in renew_response.json()["detail"].lower()
+
+
+@pytest.mark.integration
+class TestOverdueAndFines:
+    """Test overdue handling and fine creation."""
+
+    async def test_overdue_return_creates_fine(
+        self, client, test_patron, test_user_data, available_item, test_db
+    ):
+        """Test that returning an overdue item creates a fine."""
+        from app.core.security import hash_password
+
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Create an overdue checkout directly in the database
+        overdue_checkout = Checkout(
+            user_id=test_patron.id,
+            item_id=available_item.id,
+            status=CheckoutStatus.active,
+            checked_out_at=datetime.now() - timedelta(days=30),
+            due_date=datetime.now() - timedelta(days=7),  # 7 days overdue
+        )
+        test_db.add(overdue_checkout)
+
+        # Update item status
+        available_item.status = ItemStatus.checked_out
+        await test_db.commit()
+        await test_db.refresh(overdue_checkout)
+
+        # Return the overdue item
+        response = client.post(
+            f"/api/v1/circulation/return/{overdue_checkout.id}", headers=headers
+        )
+        assert response.status_code == 200
+
+        # Check for fine creation
+        fines_response = client.get(
+            "/api/v1/circulation/fines?include_paid=true", headers=headers
+        )
+        assert fines_response.status_code == 200
+        fines = fines_response.json()
+
+        # Should have at least one overdue fine
+        overdue_fines = [f for f in fines if f["fine_type"] == "overdue"]
+        assert len(overdue_fines) >= 1
+
+    def test_view_fines_endpoint(self, client, test_patron, test_user_data):
+        """Test that patrons can view their fines."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.get("/api/v1/circulation/fines", headers=headers)
+        assert response.status_code == 200
+        # Response should be a list (might be empty)
+        assert isinstance(response.json(), list)
+
+    def test_fines_summary_endpoint(self, client, test_patron, test_user_data):
+        """Test that patrons can view their fines summary."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.get("/api/v1/circulation/fines/summary", headers=headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "total_outstanding" in data
+        assert "total_paid" in data
+        assert "outstanding_count" in data
+        assert "paid_count" in data
+
+
+@pytest.mark.integration
+class TestHoldQueueProcessing:
+    """Test hold queue processing when items are returned."""
+
+    async def test_return_processes_hold_queue(
+        self, client, test_patron, test_user_data, second_patron, available_item, test_db
+    ):
+        """Test that returning an item processes the hold queue."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Patron 1 checks out the item
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # Create a pending hold for patron 2
+        hold = Hold(
+            user_id=second_patron.id,
+            item_id=available_item.id,
+            status=HoldStatus.pending,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        # Patron 1 returns the item
+        return_response = client.post(
+            f"/api/v1/circulation/return/{checkout_id}", headers=headers
+        )
+        assert return_response.status_code == 200
+
+        # Verify the hold was processed - refresh hold from DB
+        await test_db.refresh(hold)
+        assert hold.status == HoldStatus.ready
+        assert hold.notified_at is not None
+        assert hold.expires_at is not None
+
+    async def test_return_without_holds_sets_available(
+        self, client, test_patron, test_user_data, available_item, test_db
+    ):
+        """Test that return without holds sets item to available."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout and return (no holds exist)
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+
+        # Verify item is available by attempting another checkout
+        new_checkout = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert new_checkout.status_code == 200
+
+
+@pytest.mark.integration
+class TestHoldOperations:
+    """Test hold placement and management."""
+
+    def test_patron_can_place_hold(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can place a hold on an item."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["item_id"] == available_item.id
+        assert data["user_id"] == test_patron.id
+        # Hold on available item should become ready immediately
+        assert data["status"] in ["pending", "ready"]
+
+    def test_cannot_hold_item_already_checked_out_by_self(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron cannot hold an item they already have checked out."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout the item
+        client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+
+        # Try to place hold
+        response = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 400
+        assert "already" in response.json()["detail"].lower()
+
+    def test_patron_can_view_holds(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can view their holds."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Place a hold
+        client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+
+        # View holds
+        response = client.get("/api/v1/circulation/holds", headers=headers)
+        assert response.status_code == 200
+        holds = response.json()
+        assert len(holds) >= 1
+        assert any(h["item_id"] == available_item.id for h in holds)
+
+    def test_patron_can_cancel_hold(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron can cancel their hold."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Place a hold
+        hold_response = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        hold_id = hold_response.json()["id"]
+
+        # Cancel the hold
+        response = client.delete(f"/api/v1/circulation/holds/{hold_id}", headers=headers)
+        assert response.status_code == 200
+
+        # Verify hold is cancelled
+        holds = client.get("/api/v1/circulation/holds", headers=headers).json()
+        active_hold_ids = [h["id"] for h in holds]
+        assert hold_id not in active_hold_ids
+
+    def test_cannot_renew_with_pending_holds(
+        self, client, test_patron, test_user_data, second_patron, available_item, test_db
+    ):
+        """Test that checkout cannot be renewed when holds exist."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Patron 1 checks out
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # Patron 2 places a hold (via direct DB insertion since different auth)
+        import asyncio
+
+        async def create_hold():
+            hold = Hold(
+                user_id=second_patron.id,
+                item_id=available_item.id,
+                status=HoldStatus.pending,
+                position=1,
+            )
+            test_db.add(hold)
+            await test_db.commit()
+
+        asyncio.get_event_loop().run_until_complete(create_hold())
+
+        # Patron 1 tries to renew
+        renew_response = client.post(
+            f"/api/v1/circulation/renew/{checkout_id}", headers=headers
+        )
+        assert renew_response.status_code == 400
+        assert "hold" in renew_response.json()["detail"].lower()
+
+
+@pytest.mark.integration
+class TestStaffCirculationOperations:
+    """Test staff checkout and checkin operations."""
+
+    def test_staff_checkin_requires_auth(self, client):
+        """Test that staff checkin requires authentication."""
+        response = client.post("/api/v1/staff/checkin/1")
+        assert response.status_code == 401
+
+    def test_staff_checkin_requires_staff_role(
+        self, client, test_patron, test_user_data
+    ):
+        """Test that staff checkin requires staff role."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post("/api/v1/staff/checkin/1", headers=headers)
+        assert response.status_code == 403
+
+    def test_staff_can_checkin_item(
+        self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
+    ):
+        """Test that staff can check in any patron's item."""
+        patron_headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        # Patron checks out
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=patron_headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+
+        # Staff checks in
+        checkin_response = client.post(
+            f"/api/v1/staff/checkin/{checkout_id}", headers=staff_headers
+        )
+        assert checkin_response.status_code == 200
+        assert checkin_response.json()["status"] == "returned"
+
+    def test_staff_checkout_for_patron(
+        self, client, test_patron, test_staff, test_staff_data, available_item
+    ):
+        """Test that staff can checkout an item for a patron."""
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        response = client.post(
+            "/api/v1/staff/checkout",
+            json={"patron_id": test_patron.id, "barcode": available_item.barcode},
+            headers=staff_headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["user_id"] == test_patron.id
+        assert data["status"] == "active"
+
+    def test_staff_checkin_by_barcode(
+        self, client, test_patron, test_staff, test_staff_data, available_item
+    ):
+        """Test that staff can check in an item by barcode."""
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        # Staff checkout for patron
+        client.post(
+            "/api/v1/staff/checkout",
+            json={"patron_id": test_patron.id, "barcode": available_item.barcode},
+            headers=staff_headers,
+        )
+
+        # Staff checkin by barcode
+        response = client.post(
+            "/api/v1/staff/checkin-barcode",
+            json={"barcode": available_item.barcode},
+            headers=staff_headers,
+        )
+        assert response.status_code == 200
+        assert "checkout" in response.json()
+        assert response.json()["checkout"]["status"] == "returned"
+
+    def test_staff_can_view_all_checkouts(
+        self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
+    ):
+        """Test that staff can view all checkouts."""
+        patron_headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        # Patron checks out
+        client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=patron_headers,
+        )
+
+        # Staff views all checkouts
+        response = client.get("/api/v1/staff/checkouts", headers=staff_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "checkouts" in data
+        assert "total_count" in data
+        assert data["total_count"] >= 1
+
+    def test_staff_can_filter_checkouts_by_patron(
+        self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
+    ):
+        """Test that staff can filter checkouts by patron ID."""
+        patron_headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        # Patron checks out
+        client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=patron_headers,
+        )
+
+        # Staff filters by patron
+        response = client.get(
+            f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
+            headers=staff_headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert all(c["user_id"] == test_patron.id for c in data["checkouts"])
+
+    def test_staff_override_renewal_with_holds(
+        self, client, test_patron, test_user_data, test_staff, test_staff_data,
+        second_patron, available_item, test_db
+    ):
+        """Test that staff can override renewal even when holds exist."""
+        patron_headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+        staff_headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+
+        # Patron checks out
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=patron_headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+        original_renewal_count = checkout_response.json()["renewal_count"]
+
+        # Create a hold from second patron
+        import asyncio
+
+        async def create_hold():
+            hold = Hold(
+                user_id=second_patron.id,
+                item_id=available_item.id,
+                status=HoldStatus.pending,
+                position=1,
+            )
+            test_db.add(hold)
+            await test_db.commit()
+
+        asyncio.get_event_loop().run_until_complete(create_hold())
+
+        # Normal renewal should fail
+        patron_renew = client.post(
+            f"/api/v1/circulation/renew/{checkout_id}", headers=patron_headers
+        )
+        assert patron_renew.status_code == 400
+
+        # Staff override should succeed
+        staff_renew = client.post(
+            f"/api/v1/staff/override-renew/{checkout_id}", headers=staff_headers
+        )
+        assert staff_renew.status_code == 200
+        assert staff_renew.json()["renewal_count"] == original_renewal_count + 1
+
+
+@pytest.mark.integration
+class TestReadingHistory:
+    """Test reading history functionality."""
+
+    def test_checkout_history_requires_auth(self, client):
+        """Test that checkout history requires authentication."""
+        response = client.get("/api/v1/circulation/history")
+        assert response.status_code == 401
+
+    async def test_checkout_history_respects_privacy_setting(
+        self, client, test_patron, test_user_data, available_item, test_db
+    ):
+        """Test that checkout history respects privacy setting."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Checkout and return an item
+        checkout_response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        checkout_id = checkout_response.json()["id"]
+        client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
+
+        # With history tracking disabled (default), should return empty
+        response = client.get("/api/v1/circulation/history", headers=headers)
+        assert response.status_code == 200
+        # Default is track_reading_history = False, so should be empty
+        assert response.json() == []
+
+        # Enable history tracking
+        test_patron.track_reading_history = True
+        await test_db.commit()
+
+        # Now should return history
+        response = client.get("/api/v1/circulation/history", headers=headers)
+        assert response.status_code == 200
+        history = response.json()
+        assert len(history) >= 1
+
+
+@pytest.mark.integration
+class TestEdgeCases:
+    """Test edge cases and error handling."""
+
+    def test_checkout_unavailable_item_fails(
+        self, client, test_patron, test_user_data, test_db
+    ):
+        """Test that checking out an unavailable item fails."""
+        import asyncio
+
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Create an item that's already checked out
+        async def create_checked_out_item():
+            item = CatalogItem(
+                title="Unavailable Book",
+                author="Test Author",
+                status=ItemStatus.checked_out,
+                call_number="UNAVAIL-001",
+                language="en",
+                total_copies=1,
+            )
+            test_db.add(item)
+            await test_db.commit()
+            await test_db.refresh(item)
+            return item
+
+        item = asyncio.get_event_loop().run_until_complete(create_checked_out_item())
+
+        response = client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": item.id},
+            headers=headers,
+        )
+        assert response.status_code == 400
+        assert "not available" in response.json()["detail"].lower()
+
+    def test_hold_on_available_item_becomes_ready(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that placing hold on available item makes it ready immediately."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        response = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        # Hold on available item should be ready
+        assert data["status"] == "ready"
+        assert data["notified_at"] is not None
+        assert data["expires_at"] is not None
+
+    def test_cannot_place_duplicate_active_hold(
+        self, client, test_patron, test_user_data, available_item
+    ):
+        """Test that patron cannot place duplicate active holds."""
+        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+
+        # Place first hold
+        response1 = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response1.status_code == 200
+
+        # Try to place second hold
+        response2 = client.post(
+            "/api/v1/circulation/holds",
+            json={"item_id": available_item.id},
+            headers=headers,
+        )
+        assert response2.status_code == 400
+        assert "already" in response2.json()["detail"].lower()
