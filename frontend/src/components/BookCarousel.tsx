@@ -55,7 +55,7 @@ interface BookCarouselProps {
   viewAllLink?: string
 }
 
-const BookCarousel: React.FC<BookCarouselProps> = ({
+const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
   title = 'Fresh on the Shelves',
   subtitle = 'View All New Arrivals',
   books = defaultBooks,
@@ -118,6 +118,6 @@ const BookCarousel: React.FC<BookCarouselProps> = ({
       </div>
     </section>
   )
-}
+})
 
 export default BookCarousel

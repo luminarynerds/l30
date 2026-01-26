@@ -41,10 +41,11 @@ class Checkout(Base):
         SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False),
         default=CheckoutStatus.active,
         nullable=False,
+        index=True,
     )
 
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
-    due_date = Column(DateTime(timezone=True), nullable=False)
+    due_date = Column(DateTime(timezone=True), nullable=False, index=True)
     returned_at = Column(DateTime(timezone=True), nullable=True)
     renewal_count = Column(Integer, default=0, nullable=False)
 
@@ -86,6 +87,7 @@ class Hold(Base):
         SQLEnum(HoldStatus, name="holdstatus", create_type=False),
         default=HoldStatus.pending,
         nullable=False,
+        index=True,
     )
 
     position = Column(Integer, default=1)  # Position in hold queue

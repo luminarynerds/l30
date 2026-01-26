@@ -37,8 +37,14 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     try {
       const headers = { Authorization: `Bearer ${token}` }
       const [logsRes, statsRes] = await Promise.all([
-        fetch("/api/v1/reading/pending", { headers }).then(r => r.json()),
-        fetch("/api/v1/reading/stats", { headers }).then(r => r.json()),
+        fetch("/api/v1/reading/pending", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch pending logs');
+          return r.json();
+        }),
+        fetch("/api/v1/reading/stats", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch stats');
+          return r.json();
+        }),
       ])
       setLogs(logsRes)
       setStats(statsRes)

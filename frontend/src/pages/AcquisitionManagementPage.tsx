@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 interface Vendor {
   id: number
@@ -53,6 +54,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   const [funds, setFunds] = useState<AcquisitionFund[]>([])
   const [editingFund, setEditingFund] = useState<number | null>(null)
   const [fundForm, setFundForm] = useState({ name: '', balance: 0, allocated: 0 })
+
+  // Delete confirmations
+  const [deleteVendorConfirm, setDeleteVendorConfirm] = useState<{ id: number; name: string } | null>(null)
+  const [deleteOrderConfirm, setDeleteOrderConfirm] = useState<{ id: number; name: string } | null>(null)
 
   useEffect(() => {
     if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
@@ -116,10 +121,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   }
 
   const deleteVendor = async (id: number) => {
-    if (!token || !confirm('Delete this vendor?')) return
+    if (!token) return
     try {
       await fetch(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
       toast.success('Vendor deleted')
+      setDeleteVendorConfirm(null)
       loadData()
     } catch {
       toast.error('Failed to delete vendor')
@@ -159,10 +165,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   }
 
   const deleteOrder = async (id: number) => {
-    if (!token || !confirm('Delete this order?')) return
+    if (!token) return
     try {
       await fetch(`${API_BASE}/purchase-orders/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
       toast.success('Order deleted')
+      setDeleteOrderConfirm(null)
       loadData()
     } catch {
       toast.error('Failed to delete order')
@@ -261,11 +268,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3 text-sm text-lsc-dark/70">{v.phone || '-'}</td>
                       <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
-                          <Edit2 className="w-4 h-4" />
+                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit vendor ${v.name}`}>
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => deleteVendor(v.id)} className="p-2 text-red-600 hover:text-red-700 rounded-2xl">
-                          <Trash2 className="w-4 h-4" />
+                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 rounded-2xl" aria-label={`Delete vendor ${v.name}`}>
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -297,11 +304,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3"><span className="px-2 py-1 text-xs rounded bg-lsc-cream text-lsc-dark">{o.status}</span></td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70">{new Date(o.order_date).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
-                          <Edit2 className="w-4 h-4" />
+                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit order ${o.po_number}`}>
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => deleteOrder(o.id)} className="p-2 text-red-600 hover:text-red-700 rounded-2xl">
-                          <Trash2 className="w-4 h-4" />
+                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 rounded-2xl" aria-label={`Delete order ${o.po_number}`}>
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -405,6 +412,28 @@ export default function AcquisitionManagementPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={!!deleteVendorConfirm}
+        title="Delete Vendor?"
+        message={`Are you sure you want to delete "${deleteVendorConfirm?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteVendorConfirm) deleteVendor(deleteVendorConfirm.id) }}
+        onCancel={() => setDeleteVendorConfirm(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteOrderConfirm}
+        title="Delete Order?"
+        message={`Are you sure you want to delete order "${deleteOrderConfirm?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteOrderConfirm) deleteOrder(deleteOrderConfirm.id) }}
+        onCancel={() => setDeleteOrderConfirm(null)}
+      />
     </div>
   )
 }

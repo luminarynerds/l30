@@ -40,6 +40,7 @@ class Fine(Base):
         SQLEnum(FineStatus, name="finestatus", create_type=False),
         default=FineStatus.unpaid,
         nullable=False,
+        index=True,
     )
 
     amount = Column(Numeric(10, 2), nullable=False)

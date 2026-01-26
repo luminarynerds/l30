@@ -255,9 +255,9 @@ export default function VotingSection({
                           })
                         }
                         className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                        title="Delete vote"
+                        aria-label={`Delete vote ${vote.title}`}
                       >
-                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                       </button>
                     </div>
                   )}

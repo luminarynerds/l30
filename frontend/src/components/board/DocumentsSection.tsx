@@ -364,9 +364,9 @@ export default function DocumentsSection({
                         <button
                           onClick={() => handleDownloadDocument(doc)}
                           className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-                          title="Download document"
+                          aria-label={`Download document ${doc.filename}`}
                         >
-                          <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                          <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                         </button>
                         {isAdmin && (
                           <button
@@ -377,9 +377,9 @@ export default function DocumentsSection({
                               })
                             }
                             className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                            title="Delete document"
+                            aria-label={`Delete document ${doc.filename}`}
                           >
-                            <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                            <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                           </button>
                         )}
                       </div>

@@ -1,7 +1,16 @@
 /**
  * API utilities stub
+ *
+ * NOTE: These stub functions are deprecated and not in use.
+ * They were used during early development and can be removed once
+ * all API calls have been migrated to the domain-specific API modules
+ * in src/services/*.ts. Keeping them commented out for reference.
  */
 
+// Empty export to maintain module status
+export {}
+
+/*
 interface ApiResponse<T = any> {
   data: T
   ok: boolean
@@ -52,3 +61,4 @@ export const rawApi = {
     return mockResponse(null)
   },
 }
+*/

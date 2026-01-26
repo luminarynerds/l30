@@ -200,11 +200,26 @@ export default function ReadToReducePage(): React.ReactElement {
     try {
       const headers = { Authorization: `Bearer ${token}` }
       const [balanceRes, statsRes, achievementsRes, logsRes, communityRes] = await Promise.all([
-        fetch("/api/v1/reading/balance", { headers }).then(r => r.json()),
-        fetch("/api/v1/reading/my-stats", { headers }).then(r => r.json()),
-        fetch("/api/v1/reading/achievements", { headers }).then(r => r.json()),
-        fetch("/api/v1/reading/logs?limit=10", { headers }).then(r => r.json()),
-        fetch("/api/v1/reading/community", { headers }).then(r => r.json()),
+        fetch("/api/v1/reading/balance", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch balance');
+          return r.json();
+        }),
+        fetch("/api/v1/reading/my-stats", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch stats');
+          return r.json();
+        }),
+        fetch("/api/v1/reading/achievements", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch achievements');
+          return r.json();
+        }),
+        fetch("/api/v1/reading/logs?limit=10", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch logs');
+          return r.json();
+        }),
+        fetch("/api/v1/reading/community", { headers }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch community data');
+          return r.json();
+        }),
       ])
       setBalance(balanceRes)
       setStats(statsRes)

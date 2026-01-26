@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import toast from "react-hot-toast";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 interface TimelineEvent {
   year: number;
@@ -128,6 +129,10 @@ export default function StrategicAdminPage() {
 
   // Import
   const [importJson, setImportJson] = useState("");
+
+  // Delete confirmations
+  const [deleteGoalConfirm, setDeleteGoalConfirm] = useState<{ id: number; title: string } | null>(null);
+  const [deleteMilestoneConfirm, setDeleteMilestoneConfirm] = useState<{ id: number; title: string } | null>(null);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -268,10 +273,10 @@ export default function StrategicAdminPage() {
   };
 
   const deleteGoal = async (goalId: number) => {
-    if (!confirm("Delete this goal?")) return;
     try {
       await api.delete(`/api/v1/strategic/goals/${goalId}`);
       toast.success("Goal deleted");
+      setDeleteGoalConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (err) {
       toast.error("Failed to delete goal");
@@ -313,10 +318,10 @@ export default function StrategicAdminPage() {
   };
 
   const deleteMilestone = async (milestoneId: number) => {
-    if (!confirm("Delete this milestone?")) return;
     try {
       await api.delete(`/api/v1/strategic/milestones/${milestoneId}`);
       toast.success("Milestone deleted");
+      setDeleteMilestoneConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (err) {
       toast.error("Failed to delete milestone");
@@ -701,14 +706,16 @@ export default function StrategicAdminPage() {
                     <button
                       onClick={() => openGoalModal(goal)}
                       className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      aria-label={`Edit goal ${goal.title}`}
                     >
-                      <Edit2 className="h-4 w-4" />
+                      <Edit2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
-                      onClick={() => deleteGoal(goal.id!)}
+                      onClick={() => setDeleteGoalConfirm({ id: goal.id!, title: goal.title })}
                       className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                      aria-label={`Delete goal ${goal.title}`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -767,14 +774,16 @@ export default function StrategicAdminPage() {
                     <button
                       onClick={() => openMilestoneModal(milestone)}
                       className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      aria-label={`Edit milestone ${milestone.title}`}
                     >
-                      <Edit2 className="h-4 w-4" />
+                      <Edit2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
-                      onClick={() => deleteMilestone(milestone.id!)}
+                      onClick={() => setDeleteMilestoneConfirm({ id: milestone.id!, title: milestone.title })}
                       className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                      aria-label={`Delete milestone ${milestone.title}`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -1196,6 +1205,28 @@ export default function StrategicAdminPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={!!deleteGoalConfirm}
+        title="Delete Goal?"
+        message={`Are you sure you want to delete "${deleteGoalConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteGoalConfirm) deleteGoal(deleteGoalConfirm.id) }}
+        onCancel={() => setDeleteGoalConfirm(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteMilestoneConfirm}
+        title="Delete Milestone?"
+        message={`Are you sure you want to delete "${deleteMilestoneConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteMilestoneConfirm) deleteMilestone(deleteMilestoneConfirm.id) }}
+        onCancel={() => setDeleteMilestoneConfirm(null)}
+      />
     </div>
   );
 }

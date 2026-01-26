@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional, BinaryIO
 from dataclasses import dataclass, field
 
+from fastapi import HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -134,8 +135,12 @@ class EbookFileService:
         file_size = len(content)
 
         # Write file
-        with open(file_path, "wb") as f:
-            f.write(content)
+        try:
+            with open(file_path, "wb") as f:
+                f.write(content)
+        except OSError as e:
+            logger.error(f"Failed to write ebook file {file_path}: {e}")
+            raise HTTPException(status_code=500, detail="Failed to save ebook file")
 
         return str(file_path), file_hash, file_size
 

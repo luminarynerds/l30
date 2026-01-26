@@ -1,8 +1,11 @@
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
@@ -137,8 +140,13 @@ async def create_event(
     """Create a new event. Requires staff or admin role."""
     event = Event(**event_in.model_dump())
     db.add(event)
-    await db.commit()
-    await db.refresh(event)
+    try:
+        await db.commit()
+        await db.refresh(event)
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to create event: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create event")
     return event
 
 
