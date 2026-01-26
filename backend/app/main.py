@@ -6,10 +6,10 @@ from slowapi.errors import RateLimitExceeded
 
 from .api.v1 import (acquisition, ai_settings, ai_tools, announcements, auth,
                      board, catalog, circulation, cohorts, community, events,
-                     favorites, inventory, knowledge_base, learning,
-                     learning_paths, lifecycle, organization_features, reading,
-                     reading_minutes, reading_programs, releases, reports,
-                     staff, strategic, training)
+                     favorites, indie_authors, inventory, knowledge_base,
+                     learning, learning_paths, lifecycle, organization_features,
+                     reading, reading_minutes, reading_programs, releases,
+                     reports, staff, strategic, training)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -74,6 +74,7 @@ app.include_router(announcements.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
 app.include_router(learning_paths.router, prefix="/api/v1")
+app.include_router(indie_authors.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

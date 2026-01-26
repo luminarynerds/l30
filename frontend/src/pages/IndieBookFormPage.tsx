@@ -1,0 +1,936 @@
+/**
+ * Indie Ebook Form Page
+ * Create or edit an ebook, upload files, and submit for review
+ */
+import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import {
+  BookOpen,
+  Upload,
+  Save,
+  Send,
+  AlertCircle,
+  CheckCircle,
+  Loader2,
+  ArrowLeft,
+  FileText,
+  X,
+  Plus,
+  Info,
+  Settings,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { clsx } from '@/utils/helpers'
+import { useAuth } from '@/contexts/AuthContext'
+import {
+  getMyAuthorProfile,
+  getMyEbook,
+  createEbook,
+  updateMyEbook,
+  uploadEbookFile,
+  submitEbookForReview,
+  updateEbookLending,
+  type ContentRating,
+  type EbookSubmissionStatus,
+  type EbookFormat,
+} from '@/services/indie-api'
+
+const GENRES = [
+  'Fiction',
+  'Mystery/Thriller',
+  'Romance',
+  'Science Fiction',
+  'Fantasy',
+  'Horror',
+  'Literary Fiction',
+  'Historical Fiction',
+  'Non-Fiction',
+  'Biography/Memoir',
+  'Self-Help',
+  'Business',
+  'History',
+  'Science',
+  'Poetry',
+  'Humor',
+  'Children\'s',
+  'Young Adult',
+  'Other',
+]
+
+const CONTENT_RATINGS: { value: ContentRating; label: string; description: string }[] = [
+  { value: 'general', label: 'General Audiences', description: 'Suitable for all ages' },
+  { value: 'teen', label: 'Teen (13+)', description: 'May contain mild language, some violence, or coming-of-age themes' },
+  { value: 'mature', label: 'Mature (18+)', description: 'Adult content, explicit themes' },
+]
+
+const COMMON_WARNINGS = [
+  'Violence',
+  'Strong language',
+  'Sexual content',
+  'Drug/alcohol use',
+  'Mental health themes',
+  'Death/grief',
+  'Abuse',
+  'Self-harm',
+]
+
+const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'revision_requested', 'rejected']
+const STATUS_CAN_SUBMIT: EbookSubmissionStatus[] = ['draft', 'revision_requested']
+
+export default function IndieBookFormPage(): React.ReactElement {
+  const { id } = useParams<{ id: string }>()
+  const isNew = !id || id === 'new'
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+
+  // Form state
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [genre, setGenre] = useState('')
+  const [subjects, setSubjects] = useState<string[]>([])
+  const [subjectInput, setSubjectInput] = useState('')
+  const [language, setLanguage] = useState('en')
+  const [isbn, setIsbn] = useState('')
+  const [publicationYear, setPublicationYear] = useState<number | ''>('')
+  const [contentRating, setContentRating] = useState<ContentRating>('general')
+  const [contentWarnings, setContentWarnings] = useState<string[]>([])
+  const [coverUrl, setCoverUrl] = useState('')
+
+  // Lending settings
+  const [lendingEnabled, setLendingEnabled] = useState(true)
+  const [totalCopies, setTotalCopies] = useState(3)
+  const [borrowDays, setBorrowDays] = useState(14)
+
+  // File upload state
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [fileInfo, setFileInfo] = useState<{ format: EbookFormat; size: number; wordCount?: number } | null>(null)
+
+  // UI state
+  const [showLendingSettings, setShowLendingSettings] = useState(false)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+
+  // Fetch author profile to check verification
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['author-profile'],
+    queryFn: getMyAuthorProfile,
+  })
+
+  // Fetch existing ebook if editing
+  const { data: ebook, isLoading: ebookLoading, error: ebookError } = useQuery({
+    queryKey: ['my-ebook', id],
+    queryFn: () => getMyEbook(Number(id)),
+    enabled: !isNew && !!id,
+  })
+
+  // Populate form when ebook loads
+  useEffect(() => {
+    if (ebook) {
+      setTitle(ebook.title)
+      setDescription(ebook.description)
+      setGenre(ebook.genre || '')
+      setSubjects(ebook.subjects || [])
+      setLanguage(ebook.language)
+      setIsbn(ebook.isbn || '')
+      setPublicationYear(ebook.publication_year || '')
+      setContentRating(ebook.content_rating)
+      setContentWarnings(ebook.content_warnings || [])
+      setCoverUrl(ebook.cover_url || '')
+      setLendingEnabled(ebook.lending_enabled)
+      setTotalCopies(ebook.total_copies)
+      setBorrowDays(ebook.borrow_duration_days)
+      if (ebook.file_format) {
+        const info: { format: EbookFormat; size: number; wordCount?: number } = {
+          format: ebook.file_format,
+          size: ebook.file_size_bytes || 0,
+        }
+        if (ebook.word_count) info.wordCount = ebook.word_count
+        setFileInfo(info)
+      }
+    }
+  }, [ebook])
+
+  // Track unsaved changes
+  useEffect(() => {
+    if (ebook) {
+      const hasChanges =
+        title !== ebook.title ||
+        description !== ebook.description ||
+        genre !== (ebook.genre || '') ||
+        JSON.stringify(subjects) !== JSON.stringify(ebook.subjects || []) ||
+        contentRating !== ebook.content_rating ||
+        JSON.stringify(contentWarnings) !== JSON.stringify(ebook.content_warnings || [])
+      setHasUnsavedChanges(hasChanges || selectedFile !== null)
+    } else if (isNew) {
+      setHasUnsavedChanges(title.length > 0 || description.length > 0 || selectedFile !== null)
+    }
+  }, [title, description, genre, subjects, contentRating, contentWarnings, selectedFile, ebook, isNew])
+
+  // Create ebook mutation
+  const createMutation = useMutation({
+    mutationFn: createEbook,
+    onSuccess: (newEbook) => {
+      toast.success('Book created! Now upload your file.')
+      queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
+      navigate(`/indie/book/edit/${newEbook.id}`, { replace: true })
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to create book')
+    },
+  })
+
+  // Update ebook mutation
+  const updateMutation = useMutation({
+    mutationFn: (data: Parameters<typeof updateMyEbook>[1]) => updateMyEbook(Number(id), data),
+    onSuccess: () => {
+      toast.success('Changes saved!')
+      queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
+      setHasUnsavedChanges(false)
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to save changes')
+    },
+  })
+
+  // Upload file mutation
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) => uploadEbookFile(Number(id), file),
+    onSuccess: (result) => {
+      toast.success('File uploaded successfully!')
+      const info: { format: EbookFormat; size: number; wordCount?: number } = {
+        format: result.file_format,
+        size: result.file_size_bytes,
+      }
+      if (result.word_count) info.wordCount = result.word_count
+      setFileInfo(info)
+      setSelectedFile(null)
+      queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to upload file')
+    },
+  })
+
+  // Submit for review mutation
+  const submitMutation = useMutation({
+    mutationFn: () => submitEbookForReview(Number(id)),
+    onSuccess: () => {
+      toast.success('Submitted for review! We\'ll be in touch.')
+      queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
+      queryClient.invalidateQueries({ queryKey: ['author-dashboard'] })
+      navigate('/indie/dashboard')
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to submit for review')
+    },
+  })
+
+  // Update lending settings mutation
+  const lendingMutation = useMutation({
+    mutationFn: (data: { lending_enabled?: boolean; total_copies?: number; borrow_duration_days?: number }) =>
+      updateEbookLending(Number(id), data),
+    onSuccess: () => {
+      toast.success('Lending settings updated!')
+      queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to update lending settings')
+    },
+  })
+
+  // Handle file selection
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      // Validate file size (100MB max)
+      if (file.size > 100 * 1024 * 1024) {
+        toast.error('File too large. Maximum size is 100MB.')
+        return
+      }
+      // Validate file type
+      const ext = file.name.split('.').pop()?.toLowerCase()
+      if (!['pdf', 'epub', 'mobi', 'azw3'].includes(ext || '')) {
+        toast.error('Unsupported file format. Please use PDF, EPUB, or MOBI.')
+        return
+      }
+      setSelectedFile(file)
+    }
+  }, [])
+
+  // Handle subject add
+  const addSubject = () => {
+    const trimmed = subjectInput.trim()
+    if (trimmed && !subjects.includes(trimmed) && subjects.length < 5) {
+      setSubjects([...subjects, trimmed])
+      setSubjectInput('')
+    }
+  }
+
+  // Handle warning toggle
+  const toggleWarning = (warning: string) => {
+    if (contentWarnings.includes(warning)) {
+      setContentWarnings(contentWarnings.filter(w => w !== warning))
+    } else {
+      setContentWarnings([...contentWarnings, warning])
+    }
+  }
+
+  // Handle form submit
+  const handleSave = () => {
+    if (!title.trim()) {
+      toast.error('Please enter a title')
+      return
+    }
+    if (!description.trim()) {
+      toast.error('Please enter a description')
+      return
+    }
+
+    if (isNew) {
+      const data: Parameters<typeof createEbook>[0] = {
+        title: title.trim(),
+        description: description.trim(),
+        content_rating: contentRating,
+      }
+      if (genre) data.genre = genre
+      if (subjects.length) data.subjects = subjects
+      if (language !== 'en') data.language = language
+      if (isbn) data.isbn = isbn
+      if (publicationYear) data.publication_year = publicationYear
+      if (contentWarnings.length) data.content_warnings = contentWarnings
+      createMutation.mutate(data)
+    } else {
+      const data: Parameters<typeof updateMyEbook>[1] = {
+        title: title.trim(),
+        description: description.trim(),
+        content_rating: contentRating,
+      }
+      if (genre) data.genre = genre
+      if (subjects.length) data.subjects = subjects
+      if (language) data.language = language
+      if (isbn) data.isbn = isbn
+      if (publicationYear) data.publication_year = publicationYear
+      if (contentWarnings.length) data.content_warnings = contentWarnings
+      if (coverUrl) data.cover_url = coverUrl
+      updateMutation.mutate(data)
+    }
+  }
+
+  // Handle file upload
+  const handleUpload = () => {
+    if (selectedFile) {
+      uploadMutation.mutate(selectedFile)
+    }
+  }
+
+  // Handle submit for review
+  const handleSubmitForReview = () => {
+    if (!fileInfo) {
+      toast.error('Please upload your book file first')
+      return
+    }
+    if (hasUnsavedChanges) {
+      toast.error('Please save your changes first')
+      return
+    }
+    submitMutation.mutate()
+  }
+
+  // Handle lending settings save
+  const handleSaveLending = () => {
+    lendingMutation.mutate({
+      lending_enabled: lendingEnabled,
+      total_copies: totalCopies,
+      borrow_duration_days: borrowDays,
+    })
+  }
+
+  // Not logged in
+  if (!user) {
+    return (
+      <div className="max-w-lg mx-auto text-center py-12">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Sign In Required
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Sign in to manage your books.
+        </p>
+        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+          Sign In
+        </Link>
+      </div>
+    )
+  }
+
+  // Loading
+  if (profileLoading || (!isNew && ebookLoading)) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  // Not an author
+  if (!profile) {
+    return (
+      <div className="max-w-lg mx-auto text-center py-12">
+        <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-orange/50" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Become an Author First
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Register as an author before uploading books.
+        </p>
+        <Link
+          to="/indie/author/register"
+          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg"
+        >
+          Register as Author
+        </Link>
+      </div>
+    )
+  }
+
+  // Not verified
+  if (profile.verification_status !== 'verified') {
+    return (
+      <div className="max-w-lg mx-auto text-center py-12">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Verification Pending
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Your author profile is still being reviewed. Once approved, you can start uploading books.
+        </p>
+        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+          Back to Dashboard
+        </Link>
+      </div>
+    )
+  }
+
+  // Ebook not found
+  if (!isNew && ebookError) {
+    return (
+      <div className="max-w-lg mx-auto text-center py-12">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Book Not Found
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          We couldn't find that book. Maybe check your dashboard?
+        </p>
+        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+          Back to Dashboard
+        </Link>
+      </div>
+    )
+  }
+
+  const canEdit = isNew || (ebook && STATUS_CAN_EDIT.includes(ebook.submission_status))
+  const canSubmit = !isNew && ebook && STATUS_CAN_SUBMIT.includes(ebook.submission_status) && fileInfo
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-8">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Link
+          to="/indie/dashboard"
+          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+        </Link>
+        <div>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            {isNew ? 'Add New Book' : 'Edit Book'}
+          </h1>
+          {!isNew && ebook && (
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              Status: {ebook.submission_status.replace('_', ' ')}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Can't edit warning */}
+      {!canEdit && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 flex items-start gap-3">
+          <Info className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-semibold text-amber-800 dark:text-amber-200">
+              Book is in review
+            </h3>
+            <p className="text-sm text-amber-700 dark:text-amber-300">
+              You can't edit this book while it's being reviewed. We'll let you know when it's approved!
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Revision requested message */}
+      {ebook?.submission_status === 'revision_requested' && ebook.staff_review_notes && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+          <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            Revision Requested
+          </h3>
+          <p className="text-sm text-amber-700 dark:text-amber-300">
+            {ebook.staff_review_notes}
+          </p>
+        </div>
+      )}
+
+      {/* Main Form */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-6">
+        <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+          Book Details
+        </h2>
+
+        {/* Title */}
+        <div>
+          <label htmlFor="title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            Title <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            disabled={!canEdit}
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            placeholder="Your book's title"
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            Description <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            id="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            disabled={!canEdit}
+            rows={4}
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            placeholder="Tell potential readers what your book is about..."
+          />
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            A good description helps readers find and choose your book.
+          </p>
+        </div>
+
+        {/* Genre */}
+        <div>
+          <label htmlFor="genre" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            Genre
+          </label>
+          <select
+            id="genre"
+            value={genre}
+            onChange={(e) => setGenre(e.target.value)}
+            disabled={!canEdit}
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+          >
+            <option value="">Select a genre</option>
+            {GENRES.map(g => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Subjects/Tags */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            Tags (up to 5)
+          </label>
+          <div className="flex gap-2 mb-2 flex-wrap">
+            {subjects.map(subject => (
+              <span
+                key={subject}
+                className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded-full text-sm text-lsc-dark dark:text-lsc-cream flex items-center gap-1"
+              >
+                {subject}
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setSubjects(subjects.filter(s => s !== subject))}
+                    className="hover:text-red-500"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {canEdit && subjects.length < 5 && (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={subjectInput}
+                onChange={(e) => setSubjectInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
+                placeholder="Add a tag"
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+              <button
+                type="button"
+                onClick={addSubject}
+                className="px-3 py-2 bg-lsc-cream dark:bg-earth-600 rounded-lg hover:bg-lsc-cream/80"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Content Rating */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Content Rating <span className="text-red-500">*</span>
+          </label>
+          <div className="space-y-2">
+            {CONTENT_RATINGS.map(rating => (
+              <label
+                key={rating.value}
+                className={clsx(
+                  'flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors',
+                  contentRating === rating.value
+                    ? 'border-lsc-orange bg-lsc-orange/5'
+                    : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50',
+                  !canEdit && 'cursor-not-allowed opacity-50'
+                )}
+              >
+                <input
+                  type="radio"
+                  name="contentRating"
+                  value={rating.value}
+                  checked={contentRating === rating.value}
+                  onChange={(e) => setContentRating(e.target.value as ContentRating)}
+                  disabled={!canEdit}
+                  className="mt-1"
+                />
+                <div>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{rating.label}</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{rating.description}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {/* Content Warnings */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Content Warnings
+          </label>
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+            Help readers know what to expect. Honest warnings build trust.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {COMMON_WARNINGS.map(warning => (
+              <button
+                key={warning}
+                type="button"
+                onClick={() => canEdit && toggleWarning(warning)}
+                disabled={!canEdit}
+                className={clsx(
+                  'px-3 py-1 rounded-full text-sm transition-colors',
+                  contentWarnings.includes(warning)
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20',
+                  !canEdit && 'opacity-50 cursor-not-allowed'
+                )}
+              >
+                {warning}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Optional Fields */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="language" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Language
+            </label>
+            <select
+              id="language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              disabled={!canEdit}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            >
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="year" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Publication Year
+            </label>
+            <input
+              type="number"
+              id="year"
+              value={publicationYear}
+              onChange={(e) => setPublicationYear(e.target.value ? Number(e.target.value) : '')}
+              disabled={!canEdit}
+              min={1900}
+              max={new Date().getFullYear()}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              placeholder={String(new Date().getFullYear())}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="isbn" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              ISBN (optional)
+            </label>
+            <input
+              type="text"
+              id="isbn"
+              value={isbn}
+              onChange={(e) => setIsbn(e.target.value)}
+              disabled={!canEdit}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              placeholder="978-..."
+            />
+          </div>
+
+          <div>
+            <label htmlFor="cover" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Cover Image URL
+            </label>
+            <input
+              type="url"
+              id="cover"
+              value={coverUrl}
+              onChange={(e) => setCoverUrl(e.target.value)}
+              disabled={!canEdit}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              placeholder="https://..."
+            />
+          </div>
+        </div>
+
+        {/* Save Button */}
+        {canEdit && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={createMutation.isPending || updateMutation.isPending}
+              className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+            >
+              {(createMutation.isPending || updateMutation.isPending) ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {isNew ? 'Create Book' : 'Save Changes'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* File Upload Section - Only show after book is created */}
+      {!isNew && canEdit && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+            Book File
+          </h2>
+
+          {fileInfo ? (
+            <div className="flex items-center gap-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+              <CheckCircle className="w-8 h-8 text-green-500" />
+              <div>
+                <p className="font-medium text-green-800 dark:text-green-200">
+                  File uploaded: {fileInfo.format.toUpperCase()}
+                </p>
+                <p className="text-sm text-green-700 dark:text-green-300">
+                  {(fileInfo.size / 1024 / 1024).toFixed(2)} MB
+                  {fileInfo.wordCount && ` • ~${fileInfo.wordCount.toLocaleString()} words`}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-600 rounded-lg">
+              <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+              <p className="text-lsc-dark dark:text-lsc-cream mb-2">
+                No file uploaded yet
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Upload your PDF, EPUB, or MOBI file (max 100MB)
+              </p>
+            </div>
+          )}
+
+          <div className="flex items-center gap-4">
+            <input
+              type="file"
+              id="file-upload"
+              accept=".pdf,.epub,.mobi,.azw3"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+            <label
+              htmlFor="file-upload"
+              className="px-4 py-2 bg-lsc-cream dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg cursor-pointer hover:bg-lsc-cream/80 flex items-center gap-2"
+            >
+              <FileText className="w-4 h-4" />
+              {fileInfo ? 'Replace File' : 'Choose File'}
+            </label>
+            {selectedFile && (
+              <>
+                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleUpload}
+                  disabled={uploadMutation.isPending}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {uploadMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Upload className="w-4 h-4" />
+                  )}
+                  Upload
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Lending Settings - Only for approved/published books */}
+      {!isNew && ebook?.submission_status === 'approved' && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
+          <button
+            type="button"
+            onClick={() => setShowLendingSettings(!showLendingSettings)}
+            className="flex items-center justify-between w-full"
+          >
+            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Settings className="w-5 h-5" />
+              Lending Settings
+            </h2>
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+              {showLendingSettings ? '−' : '+'}
+            </span>
+          </button>
+
+          {showLendingSettings && (
+            <div className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-600">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  id="lending-enabled"
+                  checked={lendingEnabled}
+                  onChange={(e) => setLendingEnabled(e.target.checked)}
+                  className="rounded"
+                />
+                <label htmlFor="lending-enabled" className="text-lsc-dark dark:text-lsc-cream">
+                  Enable lending
+                </label>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="copies" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Total Copies Available
+                  </label>
+                  <input
+                    type="number"
+                    id="copies"
+                    value={totalCopies}
+                    onChange={(e) => setTotalCopies(Number(e.target.value))}
+                    min={1}
+                    max={20}
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  />
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    More copies = less waiting for readers
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="borrow-days" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Borrow Duration (days)
+                  </label>
+                  <input
+                    type="number"
+                    id="borrow-days"
+                    value={borrowDays}
+                    onChange={(e) => setBorrowDays(Number(e.target.value))}
+                    min={7}
+                    max={30}
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleSaveLending}
+                  disabled={lendingMutation.isPending}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {lendingMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  Save Lending Settings
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Submit for Review Button */}
+      {canSubmit && (
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30">
+          <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-2">
+            Ready to Share?
+          </h3>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            Submit your book for review. Our AI will check it first, then a real human will give it a look.
+            Most books are reviewed within 2-3 days.
+          </p>
+          <button
+            type="button"
+            onClick={handleSubmitForReview}
+            disabled={submitMutation.isPending || hasUnsavedChanges}
+            className="px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+          >
+            {submitMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+            Submit for Review
+          </button>
+          {hasUnsavedChanges && (
+            <p className="text-xs text-amber-600 mt-2">
+              Save your changes before submitting.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

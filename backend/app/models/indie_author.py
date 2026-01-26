@@ -1,0 +1,378 @@
+"""
+Indie Author Portal Models
+
+Models for indie ebook authors to upload and manage their content for library lending.
+"""
+from sqlalchemy import (
+    Column, Integer, String, Text, Boolean, DateTime,
+    ForeignKey, Enum as SQLEnum, JSON, Float, BigInteger
+)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+from enum import Enum
+from ..core.database import Base
+
+
+# ============================================================================
+# Enums
+# ============================================================================
+
+class AuthorVerificationStatus(str, Enum):
+    """Status of author verification process"""
+    PENDING = "pending"
+    UNDER_REVIEW = "under_review"
+    VERIFIED = "verified"
+    REJECTED = "rejected"
+    SUSPENDED = "suspended"
+
+
+class EbookSubmissionStatus(str, Enum):
+    """Status of ebook submission in review pipeline"""
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    AI_REVIEW = "ai_review"
+    STAFF_REVIEW = "staff_review"
+    REVISION_REQUESTED = "revision_requested"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    UNPUBLISHED = "unpublished"
+
+
+class EbookFormat(str, Enum):
+    """Supported ebook file formats"""
+    PDF = "pdf"
+    EPUB = "epub"
+    MOBI = "mobi"
+    AZW3 = "azw3"
+    OTHER = "other"
+
+
+class ContentRating(str, Enum):
+    """Content rating for age-appropriateness"""
+    GENERAL = "general"  # All ages
+    TEEN = "teen"  # 13+
+    MATURE = "mature"  # 18+ (separate section, age-gated)
+
+
+class ReviewDecision(str, Enum):
+    """Review decision types"""
+    APPROVE = "approve"
+    REJECT = "reject"
+    NEEDS_REVISION = "needs_revision"
+    ESCALATE = "escalate"
+
+
+class ReviewType(str, Enum):
+    """Type of review performed"""
+    AI_AUTO = "ai_auto"
+    STAFF_MANUAL = "staff_manual"
+    COMMUNITY_FLAG = "community_flag"
+
+
+class BorrowStatus(str, Enum):
+    """Status of an ebook borrow"""
+    ACTIVE = "active"
+    RETURNED = "returned"
+    EXPIRED = "expired"
+
+
+# ============================================================================
+# Models
+# ============================================================================
+
+class IndieAuthor(Base):
+    """
+    Indie author profile linked to a user account.
+    Authors must be verified before their books can be published.
+    """
+    __tablename__ = "indie_authors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+
+    # Author Profile
+    pen_name = Column(String(255), nullable=False, index=True)
+    bio = Column(Text, nullable=True)
+    profile_image_url = Column(String(500), nullable=True)
+
+    # External Links (for verification)
+    website_url = Column(String(500), nullable=True)
+    goodreads_url = Column(String(500), nullable=True)
+    amazon_author_url = Column(String(500), nullable=True)
+
+    # Verification
+    verification_status = Column(
+        SQLEnum(AuthorVerificationStatus, name="authorverificationstatus", create_type=False),
+        default=AuthorVerificationStatus.PENDING,
+        nullable=False,
+        index=True
+    )
+    verification_score = Column(Float, default=0.0)  # AI-computed 0-100
+    verification_notes = Column(Text, nullable=True)  # Internal notes
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Author Agreement
+    agreement_accepted = Column(Boolean, default=False, nullable=False)
+    agreement_accepted_at = Column(DateTime(timezone=True), nullable=True)
+    agreement_version = Column(String(20), nullable=True)  # e.g., "1.0"
+
+    # Stats (denormalized for performance)
+    total_submissions = Column(Integer, default=0, nullable=False)
+    approved_books = Column(Integer, default=0, nullable=False)
+    rejected_books = Column(Integer, default=0, nullable=False)
+    total_borrows = Column(Integer, default=0, nullable=False)
+
+    # Trust Level (increases with successful publications)
+    trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
+    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
+
+
+class IndieEbook(Base):
+    """
+    Indie ebook submission with full metadata and review tracking.
+    """
+    __tablename__ = "indie_ebooks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Basic Metadata
+    title = Column(String(500), nullable=False, index=True)
+    description = Column(Text, nullable=False)
+    cover_url = Column(String(500), nullable=True)
+
+    # File Information
+    file_path = Column(String(500), nullable=True)  # Storage path
+    file_format = Column(
+        SQLEnum(EbookFormat, name="ebookformat", create_type=False),
+        nullable=True
+    )
+    file_size_bytes = Column(BigInteger, nullable=True)
+    file_hash = Column(String(64), nullable=True, index=True)  # SHA-256 for deduplication
+    original_filename = Column(String(255), nullable=True)
+
+    # Book Metadata
+    isbn = Column(String(20), nullable=True, index=True)
+    language = Column(String(10), default="en", nullable=False)
+    genre = Column(String(100), nullable=True, index=True)
+    subjects = Column(JSON, default=list)  # List of subject tags
+    word_count = Column(Integer, nullable=True)
+    page_count_estimate = Column(Integer, nullable=True)
+    publication_year = Column(Integer, nullable=True)
+
+    # Content Rating
+    content_rating = Column(
+        SQLEnum(ContentRating, name="contentrating", create_type=False),
+        default=ContentRating.GENERAL,
+        nullable=False,
+        index=True
+    )
+    content_warnings = Column(JSON, default=list)  # List of content warnings
+
+    # Submission Pipeline
+    submission_status = Column(
+        SQLEnum(EbookSubmissionStatus, name="ebooksubmissionstatus", create_type=False),
+        default=EbookSubmissionStatus.DRAFT,
+        nullable=False,
+        index=True
+    )
+    submitted_at = Column(DateTime(timezone=True), nullable=True)
+
+    # AI Review Results
+    ai_quality_score = Column(Float, nullable=True)  # 0-100
+    ai_review_notes = Column(JSON, nullable=True)  # Detailed AI analysis
+    ai_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    ai_flagged_issues = Column(JSON, default=list)  # List of issues found
+
+    # Staff Review
+    staff_reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    staff_review_notes = Column(Text, nullable=True)
+    staff_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Final Decision
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    rejected_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+
+    # Lending Configuration
+    lending_enabled = Column(Boolean, default=True, nullable=False)
+    total_copies = Column(Integer, default=5, nullable=False)  # Virtual copies available
+    borrow_duration_days = Column(Integer, default=14, nullable=False)
+
+    # Stats (denormalized)
+    total_borrows = Column(Integer, default=0, nullable=False)
+    current_borrows = Column(Integer, default=0, nullable=False)
+    average_rating = Column(Float, nullable=True)
+    rating_count = Column(Integer, default=0, nullable=False)
+
+    # MARC Cataloging Fields (staff-enhanced)
+    marc_leader = Column(String(24), nullable=True)  # MARC leader field
+    marc_008 = Column(String(40), nullable=True)  # Fixed-length data elements
+    lcsh_subjects = Column(JSON, default=list)  # Library of Congress Subject Headings (650)
+    lc_call_number = Column(String(50), nullable=True)  # LC Call Number (050)
+    dewey_number = Column(String(20), nullable=True)  # Dewey Decimal (082)
+    marc_notes = Column(JSON, default=list)  # Additional MARC notes (5xx fields)
+    cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    cataloged_at = Column(DateTime(timezone=True), nullable=True)
+    marc_exported = Column(Boolean, default=False, nullable=False)
+    marc_exported_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor", back_populates="ebooks")
+    staff_reviewer = relationship("User", foreign_keys=[staff_reviewer_id])
+    cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
+    reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
+    borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
+
+    @property
+    def available_copies(self) -> int:
+        """Calculate available copies for borrowing"""
+        return max(0, self.total_copies - self.current_borrows)
+
+    @property
+    def is_available(self) -> bool:
+        """Check if book is available for borrowing"""
+        return (
+            self.submission_status == EbookSubmissionStatus.APPROVED and
+            self.lending_enabled and
+            self.available_copies > 0
+        )
+
+
+class EbookSubmissionReview(Base):
+    """
+    Track all reviews (AI and manual) for an ebook submission.
+    Provides audit trail for the review process.
+    """
+    __tablename__ = "ebook_submission_reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Review Details
+    review_type = Column(
+        SQLEnum(ReviewType, name="reviewtype", create_type=False),
+        nullable=False
+    )
+    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Null for AI reviews
+
+    # Decision
+    decision = Column(
+        SQLEnum(ReviewDecision, name="reviewdecision", create_type=False),
+        nullable=False
+    )
+
+    # Details
+    notes = Column(Text, nullable=True)
+    ai_analysis = Column(JSON, nullable=True)  # Structured AI analysis data
+    flagged_content = Column(JSON, nullable=True)  # Specific content flagged
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    ebook = relationship("IndieEbook", back_populates="reviews")
+    reviewer = relationship("User", foreign_keys=[reviewer_id])
+
+
+class IndieEbookBorrow(Base):
+    """
+    Track individual borrows of indie ebooks.
+    Implements the limited copies lending model.
+    """
+    __tablename__ = "indie_ebook_borrows"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Borrow Timeline
+    borrowed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    due_at = Column(DateTime(timezone=True), nullable=False)
+    returned_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Status
+    status = Column(
+        SQLEnum(BorrowStatus, name="borrowstatus", create_type=False),
+        default=BorrowStatus.ACTIVE,
+        nullable=False,
+        index=True
+    )
+
+    # Access Control (DRM-lite)
+    access_token = Column(String(64), unique=True, nullable=False, index=True)
+    download_count = Column(Integer, default=0, nullable=False)
+    max_downloads = Column(Integer, default=5, nullable=False)  # Limit re-downloads
+
+    # Rating (optional, after return)
+    rating = Column(Integer, nullable=True)  # 1-5 stars
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    ebook = relationship("IndieEbook", back_populates="borrows")
+    user = relationship("User", backref="indie_ebook_borrows")
+
+    def is_active(self) -> bool:
+        """Check if borrow is currently active"""
+        from datetime import datetime, timezone
+        if self.status != BorrowStatus.ACTIVE:
+            return False
+        if self.returned_at:
+            return False
+        return datetime.now(timezone.utc) < self.due_at
+
+
+class IndieEbookWaitlist(Base):
+    """
+    Waitlist for ebooks when all copies are borrowed.
+    """
+    __tablename__ = "indie_ebook_waitlist"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Queue Position
+    position = Column(Integer, nullable=False)
+
+    # Notification
+    notified_at = Column(DateTime(timezone=True), nullable=True)
+    notification_expires_at = Column(DateTime(timezone=True), nullable=True)  # Time to claim
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    ebook = relationship("IndieEbook")
+    user = relationship("User")
+
+
+class PublicDomainHash(Base):
+    """
+    Store hashes of known public domain works to prevent
+    people from uploading them as their own.
+    """
+    __tablename__ = "public_domain_hashes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    file_hash = Column(String(64), unique=True, nullable=False, index=True)
+    title = Column(String(500), nullable=False)
+    author = Column(String(255), nullable=True)
+    source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg"
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
