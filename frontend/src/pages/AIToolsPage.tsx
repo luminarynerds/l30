@@ -207,7 +207,7 @@ export default function AIToolsPage(): React.ReactElement {
       const assistantMessage: ChatMessage = { role: 'assistant', content: demoResponse }
       setErnieMessages(prev => [...prev, assistantMessage])
     } catch (err) {
-      const errorMsg = 'Something went wrong'
+      const errorMsg = 'Unable to get a response right now. Please wait a moment and try again. If this continues, the service may be temporarily unavailable.'
       setErnieError(errorMsg)
       setErnieMessages(prev => prev.slice(0, -1))
     } finally {
@@ -337,7 +337,7 @@ export default function AIToolsPage(): React.ReactElement {
               </h3>
             </div>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 text-sm">
-              Derek configured hard limits. The AI physically cannot do certain things, no matter how you ask:
+              Our IT staff configured hard limits. The AI has built-in restrictions that prevent it from doing certain things, no matter how you ask:
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex gap-2">
@@ -759,7 +759,7 @@ export default function AIToolsPage(): React.ReactElement {
               Is this really private?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing never leave Little Schitt Creek. We couldn't sell your data if we wanted to (we don't want to).
+              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave Little Schitt Creek. We do not sell your data.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
