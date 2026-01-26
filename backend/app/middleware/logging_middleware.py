@@ -3,13 +3,67 @@
 import json
 import logging
 import time
-from typing import Callable
+import uuid
+from typing import Any, Callable
 
+import sentry_sdk
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 logger = logging.getLogger("app")
+
+# Fields that should never be logged - covers common variations
+SENSITIVE_FIELDS = {
+    # Authentication & passwords
+    "password",
+    "new_password",
+    "current_password",
+    "old_password",
+    "password_hash",
+    "hashed_password",
+    # Tokens
+    "token",
+    "access_token",
+    "refresh_token",
+    "reset_token",
+    "verification_token",
+    "auth_token",
+    "bearer",
+    "jwt",
+    # API keys & secrets
+    "secret",
+    "secret_key",
+    "api_key",
+    "apikey",
+    "private_key",
+    # Headers that may contain auth
+    "authorization",
+    "x-api-key",
+    # Sensitive PII
+    "credit_card",
+    "card_number",
+    "cvv",
+    "ssn",
+    "social_security",
+    # Note: email intentionally excluded - useful for debugging
+    # and not as sensitive as passwords/tokens
+}
+
+# Query parameter names that might contain sensitive data
+SENSITIVE_QUERY_PARAMS = {
+    "token",
+    "access_token",
+    "refresh_token",
+    "reset_token",
+    "verification_token",
+    "key",
+    "api_key",
+    "apikey",
+    "secret",
+    "password",
+    "code",  # OAuth codes
+}
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
@@ -21,11 +75,21 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         if request.url.path in ["/health", "/api/v1/health"]:
             return await call_next(request)
 
-        # Extract request information
-        request_id = request.headers.get("x-request-id", "")
+        # Extract request information - generate request ID if not provided
+        request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
         method = request.method
         path = request.url.path
-        query_params = dict(request.query_params)
+
+        # Mask sensitive query parameters
+        query_params = mask_query_params(dict(request.query_params))
+
+        # Set Sentry context for correlation
+        sentry_sdk.set_tag("request_id", request_id)
+        sentry_sdk.set_context("request", {
+            "request_id": request_id,
+            "method": method,
+            "path": path,
+        })
 
         # Record start time
         start_time = time.time()
@@ -107,37 +171,39 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         return response
 
 
-def mask_sensitive_data(data: dict) -> dict:
-    """Mask sensitive fields in request/response data."""
-    sensitive_fields = {
-        "password",
-        "secret",
-        "token",
-        "api_key",
-        "authorization",
-        "credit_card",
-        "ssn",
-        "email",
-    }
+def mask_sensitive_data(data: Any) -> Any:
+    """Mask sensitive fields in request/response data.
 
-    def mask_dict(obj: dict) -> dict:
-        """Recursively mask sensitive values."""
-        if not isinstance(obj, dict):
-            return obj
-
+    Recursively processes dicts and lists to redact sensitive values
+    based on field names defined in SENSITIVE_FIELDS.
+    """
+    if isinstance(data, dict):
         masked = {}
-        for key, value in obj.items():
-            if key.lower() in sensitive_fields:
+        for key, value in data.items():
+            # Check if key matches any sensitive field (case-insensitive)
+            key_lower = key.lower().replace("-", "_").replace(" ", "_")
+            if key_lower in SENSITIVE_FIELDS:
                 masked[key] = "[REDACTED]"
-            elif isinstance(value, dict):
-                masked[key] = mask_dict(value)
-            elif isinstance(value, list):
-                masked[key] = [
-                    mask_dict(item) if isinstance(item, dict) else item
-                    for item in value
-                ]
             else:
-                masked[key] = value
+                masked[key] = mask_sensitive_data(value)
         return masked
+    elif isinstance(data, list):
+        return [mask_sensitive_data(item) for item in data]
+    else:
+        return data
 
-    return mask_dict(data)
+
+def mask_query_params(params: dict[str, Any]) -> dict[str, Any]:
+    """Mask sensitive query parameters.
+
+    Query params often contain tokens, verification codes, etc.
+    that should not be logged.
+    """
+    masked = {}
+    for key, value in params.items():
+        key_lower = key.lower().replace("-", "_").replace(" ", "_")
+        if key_lower in SENSITIVE_QUERY_PARAMS:
+            masked[key] = "[REDACTED]"
+        else:
+            masked[key] = value
+    return masked

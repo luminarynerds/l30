@@ -1,8 +1,11 @@
-from fastapi import FastAPI, Request
+import sentry_sdk
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, ai_settings,
@@ -41,6 +44,87 @@ app = FastAPI(
 # Rate limiting
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+# Global exception handlers for consistent error responses
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Handle HTTP exceptions with consistent response format."""
+    request_id = request.headers.get("x-request-id", "")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": f"HTTP_{exc.status_code}",
+                "message": exc.detail,
+                "request_id": request_id,
+            }
+        },
+        headers={"X-Request-ID": request_id} if request_id else None,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Handle validation errors with consistent response format."""
+    request_id = request.headers.get("x-request-id", "")
+    # Extract field errors without exposing internal details
+    errors = []
+    for error in exc.errors():
+        field = ".".join(str(loc) for loc in error.get("loc", []))
+        errors.append({
+            "field": field,
+            "message": error.get("msg", "Invalid value"),
+            "type": error.get("type", "validation_error"),
+        })
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request validation failed",
+                "details": errors,
+                "request_id": request_id,
+            }
+        },
+        headers={"X-Request-ID": request_id} if request_id else None,
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Handle unhandled exceptions - log and return generic error."""
+    request_id = request.headers.get("x-request-id", "")
+
+    # Log the full exception for debugging
+    logger.error(
+        "Unhandled exception",
+        exc_info=True,
+        extra={
+            "request_id": request_id,
+            "path": request.url.path,
+            "method": request.method,
+            "error_type": type(exc).__name__,
+        },
+    )
+
+    # Report to Sentry
+    sentry_sdk.capture_exception(exc)
+
+    # Return generic error to avoid leaking internal details
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "An unexpected error occurred",
+                "request_id": request_id,
+            }
+        },
+        headers={"X-Request-ID": request_id} if request_id else None,
+    )
+
 
 # Security headers middleware (runs last, added first)
 app.add_middleware(SecurityHeadersMiddleware)
