@@ -55,6 +55,20 @@ class Checkout(Base):
     )  # Legacy, kept for migration
     item_copy = relationship("ItemCopy", backref="checkouts")
 
+    # Partial unique index: prevent multiple active checkouts of the same item
+    # This enforces at the database level that an item can only be checked out once
+    # The actual index is created via migration with:
+    # CREATE UNIQUE INDEX ix_active_item_checkout ON checkouts (item_id)
+    # WHERE status = 'active'
+    __table_args__ = (
+        Index(
+            "ix_active_item_checkout",
+            "item_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
 
 class Hold(Base):
     __tablename__ = "holds"

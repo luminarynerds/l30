@@ -8,7 +8,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -18,6 +18,10 @@ from ...models.user import User, UserRole
 from .auth import get_current_user
 
 router = APIRouter(prefix="/reading-minutes", tags=["reading-minutes"])
+
+# Maximum total reading minutes that can be logged (prevents unbounded accumulation)
+# 10,000 minutes = ~167 hours - a reasonable lifetime cap for a child
+MAX_TOTAL_READING_MINUTES = 10000
 
 
 class ReadingMinutesStatus(BaseModel):
@@ -106,9 +110,30 @@ async def log_reading_time(
 
     # Cap the logged minutes to what's actually owed
     minutes_to_log = min(request.minutes, remaining)
-    current_user.reading_minutes_logged += minutes_to_log
 
-    # Create audit trail entry (auto-approved for honor system)
+    # Check if user would exceed the total cap (PR #69 validation)
+    if current_user.reading_minutes_logged + minutes_to_log > MAX_TOTAL_READING_MINUTES:
+        # Calculate how many minutes they can still log
+        available = MAX_TOTAL_READING_MINUTES - current_user.reading_minutes_logged
+        if available <= 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"You've reached the maximum of {MAX_TOTAL_READING_MINUTES:,} logged minutes.",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot log {minutes_to_log} minutes. You can only log up to {available} more minutes.",
+        )
+
+    # Use atomic increment to prevent race conditions (lost updates from PR #69)
+    # This ensures concurrent operations don't overwrite each other
+    await db.execute(
+        update(User)
+        .where(User.id == current_user.id)
+        .values(reading_minutes_logged=User.reading_minutes_logged + minutes_to_log)
+    )
+
+    # Create audit trail entry (auto-approved for honor system, from main)
     reading_log = ReadingLog(
         user_id=current_user.id,
         minutes=minutes_to_log,

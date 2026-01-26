@@ -126,6 +126,26 @@ async def create_purchase_order(
     """Create a new purchase order"""
     require_staff(current_user)
 
+    # Validate fund exists and is active
+    from ...models.acquisition import Fund, FundStatus
+    fund_result = await db.execute(select(Fund).where(Fund.id == po_in.fund_id))
+    fund = fund_result.scalar_one_or_none()
+    if not fund:
+        raise HTTPException(status_code=404, detail="Fund not found")
+    if fund.status != FundStatus.ACTIVE:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
+        )
+
+    # Validate order date matches fund fiscal year
+    order_date = po_in.order_date or date.today()
+    if order_date.year != fund.fiscal_year:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})"
+        )
+
     # Generate PO number
     count_result = await db.execute(select(func.count(PurchaseOrder.id)))
     po_count = count_result.scalar() or 0
@@ -145,7 +165,7 @@ async def create_purchase_order(
         po_number=po_number,
         vendor_id=po_in.vendor_id,
         fund_id=po_in.fund_id,
-        order_date=po_in.order_date or date.today(),
+        order_date=order_date,
         expected_delivery=po_in.expected_delivery,
         notes=sanitized_notes,
         created_by_id=current_user.id,
@@ -541,8 +561,16 @@ async def submit_to_vendor(
     if po.status != PurchaseOrderStatus.APPROVED:
         raise HTTPException(status_code=400, detail="Order must be approved first")
 
-    # Encumber budget
+    # Validate fund is active
+    from ...models.acquisition import FundStatus
     fund = po.fund
+    if fund.status != FundStatus.ACTIVE:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot submit PO - fund '{fund.code}' is {fund.status.value}"
+        )
+
+    # Encumber budget
     if fund.available_amount < po.total_amount:
         raise HTTPException(status_code=400, detail="Insufficient funds available")
 
@@ -588,6 +616,15 @@ async def receive_order(
     ]:
         raise HTTPException(
             status_code=400, detail="Order must be submitted to receive items"
+        )
+
+    # Validate fund is not closed
+    from ...models.acquisition import FundStatus
+    if po.fund and po.fund.status == FundStatus.CLOSED:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot receive items - fund '{po.fund.code}' is closed. "
+                   "Reopen the fund first or transfer the PO to an active fund."
         )
 
     try:
