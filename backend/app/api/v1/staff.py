@@ -7,6 +7,7 @@ from pydantic import BaseModel, EmailStr
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.authorization import get_checkout_duration, get_user_role_settings
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -174,6 +175,7 @@ async def get_patron_detail(
             checked_out_at=c.checked_out_at,
             due_date=c.due_date,
             returned_at=c.returned_at,
+            renewal_count=c.renewal_count,
             item_title=item.title,
             item_author=item.author,
         )
@@ -361,7 +363,9 @@ async def staff_checkout(
             status_code=400, detail="Patron already has this item checked out"
         )
 
-    due_date = datetime.now() + timedelta(days=LOAN_PERIOD_DAYS)
+    # Use patron's role-based checkout duration
+    loan_period = await get_checkout_duration(patron, db)
+    due_date = datetime.now() + timedelta(days=loan_period)
     checkout = Checkout(
         user_id=checkout_data.patron_id,
         item_id=item.id,
@@ -383,6 +387,7 @@ async def staff_checkout(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title,
         item_author=item.author,
     )
@@ -438,6 +443,7 @@ async def staff_checkin(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
@@ -498,6 +504,7 @@ async def list_all_checkouts(
             checked_out_at=checkout.checked_out_at,
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
             item_title=item.title,
             item_author=item.author,
         )
@@ -513,7 +520,11 @@ async def staff_override_renew(
     staff_user: User = Depends(require_staff_role),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff can renew a checkout even if there are holds on the item."""
+    """Staff can renew a checkout even if there are holds on the item.
+
+    Note: This bypasses the hold check but still respects the patron's
+    role-based loan period and increments the renewal count.
+    """
     result = await db.execute(select(Checkout).where(Checkout.id == checkout_id))
     checkout = result.scalar_one_or_none()
 
@@ -525,12 +536,20 @@ async def staff_override_renew(
             status_code=400, detail="Only active checkouts can be renewed"
         )
 
+    # Get the patron to determine their role-based loan period
+    patron_result = await db.execute(select(User).where(User.id == checkout.user_id))
+    patron = patron_result.scalar_one_or_none()
+
+    # Use role-based loan period for the patron
+    loan_period = await get_checkout_duration(patron, db) if patron else LOAN_PERIOD_DAYS
+
     item_result = await db.execute(
         select(CatalogItem).where(CatalogItem.id == checkout.item_id)
     )
     item = item_result.scalar_one_or_none()
 
-    checkout.due_date = checkout.due_date + timedelta(days=LOAN_PERIOD_DAYS)
+    checkout.due_date = checkout.due_date + timedelta(days=loan_period)
+    checkout.renewal_count += 1
     checkout.status = CheckoutStatus.active
 
     await db.commit()
@@ -544,6 +563,7 @@ async def staff_override_renew(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
@@ -608,6 +628,7 @@ async def staff_checkin_barcode(
             checked_out_at=checkout.checked_out_at,
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
             item_title=item.title,
             item_author=item.author,
         ),

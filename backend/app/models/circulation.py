@@ -1,8 +1,8 @@
 from enum import Enum
 
-from sqlalchemy import Column, DateTime
+from sqlalchemy import Column, DateTime, Index, text
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, UniqueConstraint
+from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -46,6 +46,7 @@ class Checkout(Base):
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
+    renewal_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
     user = relationship("User", backref="checkouts")
@@ -80,5 +81,17 @@ class Hold(Base):
     user = relationship("User", backref="holds")
     item = relationship("CatalogItem", backref="holds")
 
-    # Prevent duplicate active holds
-    __table_args__ = (UniqueConstraint("user_id", "item_id", name="uq_user_item_hold"),)
+    # Partial unique index: only prevent duplicate active holds (pending/ready)
+    # This allows users to place new holds on items they previously held
+    # The actual index is created via migration with:
+    # CREATE UNIQUE INDEX ix_active_user_item_hold ON holds (user_id, item_id)
+    # WHERE status IN ('pending', 'ready')
+    __table_args__ = (
+        Index(
+            "ix_active_user_item_hold",
+            "user_id",
+            "item_id",
+            unique=True,
+            postgresql_where=text("status IN ('pending', 'ready')"),
+        ),
+    )
