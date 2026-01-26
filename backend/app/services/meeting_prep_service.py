@@ -335,12 +335,6 @@ Format with clear headers."""
 
 
 # Factory function for dependency injection
-_meeting_prep_service: Optional[MeetingPrepService] = None
-
-
-def get_meeting_prep_service() -> MeetingPrepService:
-    """Get or create the meeting prep service singleton."""
-    global _meeting_prep_service
-    if _meeting_prep_service is None:
-        _meeting_prep_service = MeetingPrepService()
-    return _meeting_prep_service
+def get_meeting_prep_service(db: AsyncSession) -> MeetingPrepService:
+    """Create a meeting prep service instance with the given db session."""
+    return MeetingPrepService(db)
