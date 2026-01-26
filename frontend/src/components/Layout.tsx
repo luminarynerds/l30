@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Clock, ChevronRight, Mail, Phone, MapPin, Sun, Moon, LogIn, UserCircle, Briefcase, Search } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, UserCircle, Briefcase, Search } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import AuthModals from './AuthModals'
@@ -175,105 +175,68 @@ export default function Layout(): React.ReactElement {
         <Outlet />
       </main>
 
-      <footer className="bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream py-12">
+      <footer className="bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream py-10" role="contentinfo">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-8">
-            {/* Left Column - ~40% */}
-            <div className="lg:max-w-md">
-              <Link to="/" className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-2xl flex items-center justify-center">
-                  <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
-                </div>
-                <div>
-                  <span className="text-lg font-serif font-bold block">Little Schitt Creek</span>
-                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 block">Regional Library</span>
-                </div>
-              </Link>
-              <p className="text-sm mb-6">Serving our community since 1952. Free resources, programs, and services for all.</p>
-
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-                  <span className="text-sm">123 Main Street<br />Little Schitt Creek, ON K0A 1A0</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange flex-shrink-0" />
-                  <a href="tel:6135551234" className="text-sm hover:text-lsc-orange transition-colors">(613) 555-1234</a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange flex-shrink-0" />
-                  <a href="mailto:howdy@littleschitt.com" className="text-sm hover:text-lsc-orange transition-colors">howdy@littleschitt.com</a>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column - ~60% */}
-            <div className="space-y-8">
-              {/* Hours Section */}
-              <section aria-labelledby="footer-hours-heading">
-                <div className="flex items-center gap-2 mb-4">
-                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  <h2 id="footer-hours-heading" className="text-sm font-semibold uppercase tracking-wider">Hours</h2>
-                </div>
-                <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <dt>Mon-Thu</dt>
-                    <dd className="font-medium">9 AM - 8 PM</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt>Fri-Sat</dt>
-                    <dd className="font-medium">10 AM - 6 PM</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt>Sunday</dt>
-                    <dd className="font-medium">1 PM - 5 PM</dd>
-                  </div>
-                </dl>
-              </section>
-
-              {/* Quick Links */}
-              <nav aria-labelledby="footer-quicklinks-heading">
-                <h2 id="footer-quicklinks-heading" className="text-sm font-semibold uppercase tracking-wider mb-4">Quick Links</h2>
-                <div className="grid sm:grid-cols-2 gap-x-8 gap-y-2">
-                  <Link to="/catalog" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Browse Catalog
-                  </Link>
-                  <Link to="/events" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Events Calendar
-                  </Link>
-                  <Link to="/digital" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Digital Resources
-                  </Link>
-                  <Link to="/business" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Business Resources
-                  </Link>
-                  <Link to="/about" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    About Us
-                  </Link>
-                  <Link to="/about/library" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Our Library
-                  </Link>
-                  <Link to="/contact" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    Contact
-                  </Link>
-                  <Link to="/faq" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
-                    <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    FAQ
-                  </Link>
-                </div>
-              </nav>
-            </div>
+          {/* Logo and tagline */}
+          <div className="mb-8">
+            <Link to="/" className="inline-flex items-center gap-3 mb-2">
+              <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+              <span className="text-lg font-serif font-bold">Little Schitt Creek Regional Library</span>
+            </Link>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Serving our community since 1952</p>
           </div>
 
-          <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-8">
-            <p className="text-sm text-center text-lsc-dark dark:text-lsc-cream">&copy; 2026 Little Schitt Creek Regional Library</p>
+          {/* Three-column grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            {/* Contact */}
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider mb-3">Contact</h2>
+              <address className="not-italic space-y-2 text-sm">
+                <p>123 Main Street<br />Little Schitt Creek, ON K0A 1A0</p>
+                <p>
+                  <a href="tel:6135551234" className="hover:text-lsc-orange transition-colors">(613) 555-1234</a>
+                </p>
+                <p>
+                  <a href="mailto:howdy@littleschitt.com" className="hover:text-lsc-orange transition-colors">howdy@littleschitt.com</a>
+                </p>
+              </address>
+            </div>
+
+            {/* Hours */}
+            <section aria-labelledby="footer-hours-heading">
+              <h2 id="footer-hours-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">Hours</h2>
+              <dl className="space-y-1 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt>Mon–Thu</dt>
+                  <dd>9 AM – 8 PM</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt>Fri–Sat</dt>
+                  <dd>10 AM – 6 PM</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt>Sunday</dt>
+                  <dd>1 PM – 5 PM</dd>
+                </div>
+              </dl>
+            </section>
+
+            {/* Explore */}
+            <nav aria-labelledby="footer-explore-heading">
+              <h2 id="footer-explore-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">Explore</h2>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/catalog" className="hover:text-lsc-orange transition-colors">Catalog</Link></li>
+                <li><Link to="/events" className="hover:text-lsc-orange transition-colors">Events</Link></li>
+                <li><Link to="/digital" className="hover:text-lsc-orange transition-colors">Digital Resources</Link></li>
+                <li><Link to="/about" className="hover:text-lsc-orange transition-colors">About</Link></li>
+                <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">FAQ</Link></li>
+              </ul>
+            </nav>
+          </div>
+
+          {/* Copyright */}
+          <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
+            <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">&copy; 2026 Little Schitt Creek Regional Library</p>
           </div>
         </div>
       </footer>
