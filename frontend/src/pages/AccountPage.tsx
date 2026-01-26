@@ -257,7 +257,7 @@ export default function AccountPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-cream flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
       </div>
     )
   }
@@ -328,7 +328,7 @@ export default function AccountPage(): React.ReactElement {
                 className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                 ) : mode === 'login' ? (
                   <>
                     <LogIn className="w-5 h-5" />
@@ -455,7 +455,7 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
                       {checkoutsLoading ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70" />
                       ) : checkouts.length === 0 ? (
                         <p className="text-lsc-dark/70">No active checkouts</p>
                       ) : (
@@ -478,7 +478,7 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
                       {holdsLoading ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70" />
                       ) : holds.length === 0 ? (
                         <p className="text-lsc-dark/70">No active holds</p>
                       ) : (
@@ -550,7 +550,7 @@ export default function AccountPage(): React.ReactElement {
                         className="px-6 py-3 bg-lsc-orange text-white rounded-2xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                       >
                         {isLookingUp ? (
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                         ) : (
                           <>
                             <ScanBarcode className="w-5 h-5" />
@@ -644,7 +644,7 @@ export default function AccountPage(): React.ReactElement {
                               className="px-6 py-3 bg-green-600 text-white rounded-2xl font-medium hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {isCheckingOut ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                               ) : (
                                 <CheckCircle className="w-5 h-5" />
                               )}
@@ -746,14 +746,14 @@ export default function AccountPage(): React.ReactElement {
                       disabled={checkoutsLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${checkoutsLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${checkoutsLoading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
                   {checkoutsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
                   ) : checkouts.length === 0 ? (
                     <div className="text-center py-12">
@@ -795,7 +795,7 @@ export default function AccountPage(): React.ReactElement {
                               className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {renewingId === checkout.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                               ) : (
                                 <RefreshCw className="w-4 h-4" />
                               )}
@@ -818,14 +818,14 @@ export default function AccountPage(): React.ReactElement {
                       disabled={holdsLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
                   {holdsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
                   ) : holds.length === 0 ? (
                     <div className="text-center py-12">
@@ -876,7 +876,7 @@ export default function AccountPage(): React.ReactElement {
                                 className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                               >
                                 {cancellingId === hold.id ? (
-                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                                 ) : (
                                   'Cancel'
                                 )}
@@ -899,14 +899,14 @@ export default function AccountPage(): React.ReactElement {
                       disabled={favoritesLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
                   {favoritesLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
                   ) : favorites.length === 0 ? (
                     <div className="text-center py-12">
@@ -937,7 +937,7 @@ export default function AccountPage(): React.ReactElement {
                               className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {removingFavId === favorite.catalog_item_id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                               ) : (
                                 <>
                                   <Trash2 className="w-4 h-4" />
@@ -962,14 +962,14 @@ export default function AccountPage(): React.ReactElement {
                       disabled={listsLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${listsLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${listsLoading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
                   {listsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
                   ) : lists.length === 0 ? (
                     <div className="text-center py-12">
@@ -1003,7 +1003,7 @@ export default function AccountPage(): React.ReactElement {
                               className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {deletingListId === list.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                               ) : (
                                 <>
                                   <Trash2 className="w-4 h-4" />
@@ -1032,14 +1032,14 @@ export default function AccountPage(): React.ReactElement {
                       disabled={historyLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${historyLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${historyLoading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
                   {historyLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
                   ) : history.length === 0 ? (
                     <div className="text-center py-12">

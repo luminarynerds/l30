@@ -357,11 +357,11 @@ export default function AdminProgramForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+          className="flex-1 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               Saving...
             </>
           ) : program ? (

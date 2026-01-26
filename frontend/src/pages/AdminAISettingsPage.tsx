@@ -190,7 +190,7 @@ export default function AdminAISettingsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-lsc-dark/70" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70" />
         </div>
       </div>
     );
@@ -281,7 +281,7 @@ export default function AdminAISettingsPage() {
                     disabled={pulling || !pullModelName.trim()}
                     className="px-4 py-2 bg-lsc-brown text-white rounded-2xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
                   >
-                    {pulling ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                    {pulling ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Download className="h-4 w-4" />}
                     Pull
                   </button>
                 </div>
@@ -398,7 +398,7 @@ export default function AdminAISettingsPage() {
                 disabled={saving}
                 className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50 flex items-center gap-2"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Configuration
               </button>
             </div>
@@ -453,7 +453,7 @@ export default function AdminAISettingsPage() {
                 disabled={testing || !ollamaStatus?.connected}
                 className="px-4 py-2 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
               >
-                {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <TestTube className="h-4 w-4" />}
+                {testing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <TestTube className="h-4 w-4" />}
                 Run Test
               </button>
 
@@ -606,7 +606,7 @@ export default function AdminAISettingsPage() {
                 disabled={saving}
                 className="px-4 py-2 bg-lsc-brown text-white rounded-2xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Server Settings
               </button>
             </div>

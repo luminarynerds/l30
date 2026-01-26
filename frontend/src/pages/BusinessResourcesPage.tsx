@@ -772,7 +772,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
           <div className="space-y-4">
             {eventsLoading ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Loader2 className="w-8 h-8 animate-spin mx-auto text-lsc-orange mb-2" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
             ) : eventsData?.items && eventsData.items.length > 0 ? (

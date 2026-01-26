@@ -99,7 +99,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
               disabled={verifying || !certificateNumber.trim()}
               className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
             >
-              {verifying ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+              {verifying ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
               Verify
             </button>
           </form>
@@ -110,7 +110,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
           <div className="mb-8">
             {verifying ? (
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
-                <Loader2 className="w-12 h-12 animate-spin text-lsc-orange mx-auto mb-4" />
+                <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
                 <p className="text-earth-600 dark:text-earth-400">Verifying certificate...</p>
               </div>
             ) : verificationResult?.valid && verificationResult.certificate ? (
@@ -188,7 +188,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
             {loadingMyCerts ? (
               <div className="flex items-center justify-center h-32">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : myCertificates && myCertificates.length > 0 ? (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">

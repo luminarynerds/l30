@@ -283,7 +283,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             {/* Table */}
             {loadingCopies ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -442,7 +442,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                         disabled={scanAuditMutation.isPending}
                         className="px-6 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                       >
-                        {scanAuditMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Scan'}
+                        {scanAuditMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Scan'}
                       </button>
                     </div>
                   </form>
@@ -464,7 +464,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
                 {loadingAudits ? (
                   <div className="flex items-center justify-center h-64">
-                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
                   </div>
                 ) : (
                   <div className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -524,7 +524,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   disabled={lookupMutation.isPending}
                   className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {lookupMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                  {lookupMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
                 </button>
               </div>
             </form>
@@ -672,7 +672,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   disabled={conditionMutation.isPending || newCondition === selectedCopy.condition}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {conditionMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Update'}
+                  {conditionMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Update'}
                 </button>
               </div>
             </div>
@@ -720,7 +720,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   disabled={startAuditMutation.isPending || !newAuditName.trim()}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {startAuditMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Start Audit'}
+                  {startAuditMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Start Audit'}
                 </button>
               </div>
             </div>

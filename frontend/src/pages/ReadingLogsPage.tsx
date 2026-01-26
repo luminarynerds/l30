@@ -58,7 +58,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
             {isLoadingRegistrations ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : registrationsError ? (
               <div className="text-red-500 text-sm">Failed to load programs</div>
@@ -290,7 +290,7 @@ export default function ReadingLogsPage(): React.ReactElement {
             </>
           ) : selectedRegistrationId && isLoadingProgress ? (
             <div className="flex justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : (
             <div className="text-center py-20 text-lsc-dark/60 dark:text-lsc-cream/80">

@@ -284,7 +284,7 @@ export default function LearnCatalogPage() {
         )}
 
         {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">{[1,2,3].map(i => <div key={i} className="animate-pulse bg-lsc-white dark:bg-earth-800 rounded-xl h-72"></div>)}</div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">{[1,2,3].map(i => <div key={i} className="motion-safe:animate-pulse bg-lsc-white dark:bg-earth-800 rounded-xl h-72"></div>)}</div>
         ) : filteredCourses.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />

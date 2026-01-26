@@ -353,7 +353,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
       </div>
     );
   }
@@ -563,7 +563,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {isLoading ? (
-                    <tr><td colSpan={5} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange dark:text-lsc-orange mx-auto" /></td></tr>
+                    <tr><td colSpan={5} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange mx-auto" /></td></tr>
                   ) : filteredCourses.length === 0 ? (
                     <tr><td colSpan={5} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-dark/70"><BookOpen aria-hidden="true" className="w-8 h-8 mx-auto mb-2 opacity-50" /><p>No trainings found</p></td></tr>
                   ) : (
@@ -617,7 +617,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               Completion Timeline
             </h2>
             {isLoading ? (
-              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
             ) : (
               <div className="flex items-end justify-between gap-2 h-32">
                 {completionTimeline.map((month, index) => (
@@ -645,7 +645,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               Available Courses
             </h2>
             {allCoursesLoading ? (
-              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
             ) : availableCourses.length === 0 ? (
               <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">You are enrolled in all available courses!</p>
             ) : (

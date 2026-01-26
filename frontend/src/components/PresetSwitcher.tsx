@@ -88,7 +88,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
         <div className="mt-6 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-lsc-brown hover:bg-lsc-brown text-white rounded-lg transition-colors"
+            className="px-6 py-2 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-lg transition-colors"
           >
             Close
           </button>

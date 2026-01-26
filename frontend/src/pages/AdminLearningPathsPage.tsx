@@ -51,7 +51,7 @@ export default function AdminLearningPathsPage() {
 
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
         </div>
       ) : paths.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">No learning paths yet</div>

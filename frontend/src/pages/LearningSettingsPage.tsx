@@ -19,7 +19,7 @@ export default function LearningSettingsPage() {
   if (loading || !preferences) {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
-        <div className="max-w-2xl mx-auto animate-pulse">
+        <div className="max-w-2xl mx-auto motion-safe:animate-pulse">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-48 mb-6"></div>
           <div className="space-y-4">
             {[1, 2, 3, 4].map(i => (

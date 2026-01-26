@@ -177,7 +177,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Vendors Grid */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -362,7 +362,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : editingVendor ? 'Update' : 'Create'}
                 </button>
               </div>

@@ -164,7 +164,7 @@ export default function CourseDetailPage() {
   const toggleModule = (moduleId: number) => setExpandedModules(prev => { const next = new Set(prev); next.has(moduleId) ? next.delete(moduleId) : next.add(moduleId); return next; });
   const totalLessons = course?.modules.reduce((sum, m) => sum + m.lessons.length, 0) || 0;
 
-  if (loading) return <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4"><div className="max-w-4xl mx-auto animate-pulse"><div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div></div></div>;
+  if (loading) return <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4"><div className="max-w-4xl mx-auto motion-safe:animate-pulse"><div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div></div></div>;
 
   if (error || !course) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">

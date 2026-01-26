@@ -183,7 +183,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             {/* Articles Grid */}
             {loadingEntries ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -265,7 +265,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {loadingFaqs ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="space-y-3">
@@ -334,7 +334,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {loadingReadAlikes ? (
               <div className="flex items-center justify-center h-32">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : readAlikesData?.items && readAlikesData.items.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

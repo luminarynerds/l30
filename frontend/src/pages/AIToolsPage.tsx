@@ -112,6 +112,8 @@ function AIToolCard({ tool, expanded, onToggle }: {
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
+        aria-expanded={expanded}
+        aria-label={`Expand details for ${tool.name}`}
         className="w-full p-5 flex items-start gap-4 text-left"
       >
         <div className="w-12 h-12 rounded-2xl bg-lsc-white dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
@@ -625,7 +627,7 @@ export default function AIToolsPage(): React.ReactElement {
               {ernieLoading && (
                 <div className="flex justify-start">
                   <div className="bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-2xl rounded-bl-none flex items-center gap-2">
-                    <Loader aria-hidden="true" className="w-4 h-4 animate-spin" />
+                    <Loader aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
                     <span className="text-sm">Ernie is thinking...</span>
                   </div>
                 </div>
@@ -656,7 +658,7 @@ export default function AIToolsPage(): React.ReactElement {
                 className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               >
                 {ernieLoading ? (
-                  <Loader aria-hidden="true" className="w-5 h-5 animate-spin" />
+                  <Loader aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" />
                 ) : (
                   <Send aria-hidden="true" className="w-5 h-5" />
                 )}

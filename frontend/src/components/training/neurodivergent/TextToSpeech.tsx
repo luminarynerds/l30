@@ -63,7 +63,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
     return (
       <button
         onClick={() => onToggle?.(true)}
-        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-2xl transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/90 dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-2xl transition-colors"
         aria-label="Enable text-to-speech"
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />
