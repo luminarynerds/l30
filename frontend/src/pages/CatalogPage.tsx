@@ -186,7 +186,7 @@ function ItemCard({
             {item.cover_url ? (
               <img
                 src={item.cover_url}
-                alt=""
+                alt={`Cover of ${item.title}`}
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = 'none'

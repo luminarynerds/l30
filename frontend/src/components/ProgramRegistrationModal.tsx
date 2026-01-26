@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import FocusTrap from 'focus-trap-react'
 import { X, Loader2, CheckCircle } from 'lucide-react'
 import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
@@ -13,6 +14,7 @@ export default function ProgramRegistrationModal({
   program,
   onClose,
 }: ProgramRegistrationModalProps): React.ReactElement {
+  const titleId = useId()
   const { token } = useAuth()
   const queryClient = useQueryClient()
   const [success, setSuccess] = useState(false)
@@ -40,12 +42,18 @@ export default function ProgramRegistrationModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            {success ? 'Welcome to the Program!' : 'Join Program'}
-          </h2>
+    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      >
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
+          <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+            <h2 id={titleId} className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+              {success ? 'Welcome to the Program!' : 'Join Program'}
+            </h2>
           <button
             onClick={onClose}
             className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
@@ -170,5 +178,6 @@ export default function ProgramRegistrationModal({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }
