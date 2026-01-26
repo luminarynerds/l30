@@ -1,0 +1,648 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  ClipboardList,
+  Plus,
+  Trash2,
+  ShoppingCart,
+  Search,
+  Filter,
+  ChevronDown,
+  Loader2,
+  X,
+  BookOpen,
+  AlertTriangle,
+  CheckCircle,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getSelectionList,
+  addToSelectionList,
+  removeFromSelectionList,
+  convertSelectionToPO,
+  getVendors,
+  getFunds,
+  searchExternalCatalogs,
+  type SelectionListItem,
+  type SelectionListCreateData,
+  type ExternalSearchResult,
+} from '@/services/api'
+import ConfirmDialog from '@/components/ConfirmDialog'
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+  { value: 'urgent', label: 'Urgent' },
+]
+
+export default function SelectionListPage(): React.ReactElement {
+  const queryClient = useQueryClient()
+
+  const [showFilters, setShowFilters] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('')
+  const [priorityFilter, setPriorityFilter] = useState('')
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [showConvertModal, setShowConvertModal] = useState(false)
+  const [selectedItems, setSelectedItems] = useState<number[]>([])
+  const [deleteConfirm, setDeleteConfirm] = useState<SelectionListItem | null>(null)
+
+  // External search state
+  const [showExternalSearch, setShowExternalSearch] = useState(false)
+  const [externalQuery, setExternalQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<ExternalSearchResult[]>([])
+  const [isSearching, setIsSearching] = useState(false)
+
+  // Form state
+  const [formData, setFormData] = useState<SelectionListCreateData>({
+    title: '',
+    author: '',
+    isbn: '',
+    publisher: '',
+    publication_year: undefined,
+    price: undefined,
+    format: '',
+    notes: '',
+    priority: 'normal',
+    source: 'manual',
+  })
+
+  // Convert PO state
+  const [selectedVendor, setSelectedVendor] = useState<number | null>(null)
+  const [selectedFund, setSelectedFund] = useState<number | null>(null)
+
+  // Queries
+  const { data: selectionData, isLoading } = useQuery({
+    queryKey: ['acquisition', 'selection-list', statusFilter, priorityFilter],
+    queryFn: () => getSelectionList({
+      status: statusFilter || undefined,
+      priority: priorityFilter || undefined,
+    }),
+  })
+
+  const { data: vendorsData } = useQuery({
+    queryKey: ['acquisition', 'vendors', 'active'],
+    queryFn: () => getVendors({ status: 'active' }),
+    enabled: showConvertModal,
+  })
+
+  const { data: fundsData } = useQuery({
+    queryKey: ['acquisition', 'funds', 'active'],
+    queryFn: () => getFunds({ status: 'active' }),
+    enabled: showConvertModal,
+  })
+
+  // Mutations
+  const addMutation = useMutation({
+    mutationFn: addToSelectionList,
+    onSuccess: () => {
+      toast.success('Item added to selection list')
+      queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
+      setShowAddModal(false)
+      setShowExternalSearch(false)
+      resetForm()
+    },
+    onError: () => toast.error('Failed to add item'),
+  })
+
+  const removeMutation = useMutation({
+    mutationFn: removeFromSelectionList,
+    onSuccess: () => {
+      toast.success('Item removed')
+      queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
+      setDeleteConfirm(null)
+    },
+    onError: () => toast.error('Failed to remove item'),
+  })
+
+  const convertMutation = useMutation({
+    mutationFn: convertSelectionToPO,
+    onSuccess: (data) => {
+      toast.success(`Purchase order #${data.purchase_order_id} created with ${selectedItems.length} items`)
+      queryClient.invalidateQueries({ queryKey: ['acquisition'] })
+      setShowConvertModal(false)
+      setSelectedItems([])
+      setSelectedVendor(null)
+      setSelectedFund(null)
+    },
+    onError: () => toast.error('Failed to create purchase order'),
+  })
+
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      author: '',
+      isbn: '',
+      publisher: '',
+      publication_year: undefined,
+      price: undefined,
+      format: '',
+      notes: '',
+      priority: 'normal',
+      source: 'manual',
+    })
+    setSearchResults([])
+    setExternalQuery('')
+  }
+
+  const handleExternalSearch = async () => {
+    if (!externalQuery.trim()) return
+    setIsSearching(true)
+    try {
+      const results = await searchExternalCatalogs({ q: externalQuery })
+      setSearchResults(results.results)
+    } catch {
+      toast.error('Search failed')
+    } finally {
+      setIsSearching(false)
+    }
+  }
+
+  const selectFromSearch = (result: ExternalSearchResult) => {
+    setFormData({
+      title: result.title,
+      author: result.author || '',
+      isbn: result.isbn || '',
+      publisher: result.publisher || '',
+      publication_year: result.publication_year || undefined,
+      price: result.price || undefined,
+      format: result.format || '',
+      notes: '',
+      priority: 'normal',
+      source: result.source,
+    })
+    setShowExternalSearch(false)
+  }
+
+  const toggleSelectItem = (id: number) => {
+    setSelectedItems((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    )
+  }
+
+  const selectAllPending = () => {
+    const pendingIds = selectionData?.items.filter(i => i.status === 'pending').map(i => i.id) || []
+    setSelectedItems(pendingIds)
+  }
+
+  const handleConvert = () => {
+    if (!selectedVendor || !selectedFund) {
+      toast.error('Please select a vendor and fund')
+      return
+    }
+    convertMutation.mutate({
+      item_ids: selectedItems,
+      vendor_id: selectedVendor,
+      fund_id: selectedFund,
+    })
+  }
+
+  const getPriorityBadge = (priority: string) => {
+    const colors: Record<string, string> = {
+      low: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    }
+    return colors[priority] || colors.normal
+  }
+
+  const getStatusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      ordered: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    }
+    return colors[status] || colors.pending
+  }
+
+  const pendingCount = selectionData?.items.filter(i => i.status === 'pending').length ?? 0
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+              <ClipboardList className="w-8 h-8 text-lsc-orange" />
+              Selection List
+            </h1>
+            <p className="text-earth-600 dark:text-earth-400 mt-1">Wishlist items for acquisition consideration</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {selectedItems.length > 0 && (
+              <button
+                onClick={() => setShowConvertModal(true)}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                Convert to PO ({selectedItems.length})
+              </button>
+            )}
+            <button
+              onClick={() => { resetForm(); setShowAddModal(true) }}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+            >
+              <Plus className="w-4 h-4" />
+              Add Item
+            </button>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="mb-6">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100"
+          >
+            <Filter className="w-4 h-4" />
+            Filters
+            <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+          </button>
+          {showFilters && (
+            <div className="mt-4 flex flex-wrap gap-4">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              >
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="ordered">Ordered</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <select
+                value={priorityFilter}
+                onChange={(e) => setPriorityFilter(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              >
+                <option value="">All Priorities</option>
+                {PRIORITIES.map((p) => (
+                  <option key={p.value} value={p.value}>{p.label}</option>
+                ))}
+              </select>
+              {pendingCount > 0 && (
+                <button
+                  onClick={selectAllPending}
+                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                >
+                  Select All Pending ({pendingCount})
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Selection List Table */}
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+                    <th className="text-left py-3 px-4 w-10">
+                      <input
+                        type="checkbox"
+                        checked={selectedItems.length === pendingCount && pendingCount > 0}
+                        onChange={() => selectedItems.length === pendingCount ? setSelectedItems([]) : selectAllPending()}
+                        className="rounded border-earth-300"
+                      />
+                    </th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Author</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">ISBN</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Price</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Priority</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Status</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectionData?.items.map((item) => (
+                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
+                      <td className="py-3 px-4">
+                        {item.status === 'pending' && (
+                          <input
+                            type="checkbox"
+                            checked={selectedItems.includes(item.id)}
+                            onChange={() => toggleSelectItem(item.id)}
+                            className="rounded border-earth-300"
+                          />
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <p className="font-medium text-earth-900 dark:text-earth-100">{item.title}</p>
+                        {item.publisher && (
+                          <p className="text-xs text-earth-500 dark:text-earth-400">{item.publisher}</p>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-earth-600 dark:text-earth-400">{item.author || '-'}</td>
+                      <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-400">{item.isbn || '-'}</td>
+                      <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">
+                        {item.price ? `$${item.price.toFixed(2)}` : '-'}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(item.priority)}`}>
+                          {item.priority}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(item.status)}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          onClick={() => setDeleteConfirm(item)}
+                          className="p-1 text-red-500 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {selectionData?.items.length === 0 && (
+              <div className="p-8 text-center text-earth-500 dark:text-earth-400">
+                <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-600" />
+                <p>No items in selection list.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Add Item Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Add to Selection List</h3>
+                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-500 hover:text-earth-700">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Search or Manual Entry Toggle */}
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex gap-2">
+                <button
+                  onClick={() => setShowExternalSearch(false)}
+                  className={`px-4 py-2 rounded-lg font-medium ${!showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                >
+                  Manual Entry
+                </button>
+                <button
+                  onClick={() => setShowExternalSearch(true)}
+                  className={`px-4 py-2 rounded-lg font-medium ${showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                >
+                  Search External
+                </button>
+              </div>
+
+              {showExternalSearch ? (
+                /* External Search */
+                <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={externalQuery}
+                      onChange={(e) => setExternalQuery(e.target.value)}
+                      placeholder="Search by title, author, or ISBN"
+                      onKeyDown={(e) => e.key === 'Enter' && handleExternalSearch()}
+                      className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                    <button
+                      onClick={handleExternalSearch}
+                      disabled={isSearching}
+                      className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                    >
+                      {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                    </button>
+                  </div>
+
+                  {searchResults.length > 0 && (
+                    <div className="space-y-2">
+                      {searchResults.map((result, index) => (
+                        <div
+                          key={index}
+                          onClick={() => selectFromSearch(result)}
+                          className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
+                        >
+                          <div className="flex items-start gap-3">
+                            <BookOpen className="w-10 h-10 text-earth-400 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
+                              <p className="text-sm text-earth-600 dark:text-earth-400">{result.author}</p>
+                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-500 dark:text-earth-400">
+                                {result.isbn && <span>ISBN: {result.isbn}</span>}
+                                {result.publisher && <span>{result.publisher}</span>}
+                                {result.price && <span>${result.price.toFixed(2)}</span>}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Manual Entry Form */
+                <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Title *</label>
+                    <input
+                      type="text"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      required
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Author</label>
+                      <input
+                        type="text"
+                        value={formData.author}
+                        onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">ISBN</label>
+                      <input
+                        type="text"
+                        value={formData.isbn}
+                        onChange={(e) => setFormData({ ...formData, isbn: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Publisher</label>
+                      <input
+                        type="text"
+                        value={formData.publisher}
+                        onChange={(e) => setFormData({ ...formData, publisher: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Publication Year</label>
+                      <input
+                        type="number"
+                        value={formData.publication_year || ''}
+                        onChange={(e) => setFormData({ ...formData, publication_year: e.target.value ? parseInt(e.target.value) : undefined })}
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Price</label>
+                      <input
+                        type="number"
+                        value={formData.price || ''}
+                        onChange={(e) => setFormData({ ...formData, price: e.target.value ? parseFloat(e.target.value) : undefined })}
+                        step="0.01"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Format</label>
+                      <input
+                        type="text"
+                        value={formData.format}
+                        onChange={(e) => setFormData({ ...formData, format: e.target.value })}
+                        placeholder="Hardcover, Paperback..."
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
+                      <select
+                        value={formData.priority}
+                        onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      >
+                        {PRIORITIES.map((p) => (
+                          <option key={p.value} value={p.value}>{p.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
+                    <textarea
+                      value={formData.notes}
+                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                      rows={2}
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  onClick={() => { setShowAddModal(false); resetForm() }}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => addMutation.mutate(formData)}
+                  disabled={addMutation.isPending || !formData.title}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {addMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Add Item'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Convert to PO Modal */}
+        {showConvertModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Convert to Purchase Order</h3>
+              </div>
+              <div className="p-4 space-y-4">
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <p className="text-sm text-blue-700 dark:text-blue-400">
+                    <CheckCircle className="w-4 h-4 inline mr-1" />
+                    {selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''} selected
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor *</label>
+                  <select
+                    value={selectedVendor || ''}
+                    onChange={(e) => setSelectedVendor(e.target.value ? parseInt(e.target.value) : null)}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    <option value="">Select vendor...</option>
+                    {vendorsData?.items.map((vendor) => (
+                      <option key={vendor.id} value={vendor.id}>{vendor.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Fund *</label>
+                  <select
+                    value={selectedFund || ''}
+                    onChange={(e) => setSelectedFund(e.target.value ? parseInt(e.target.value) : null)}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    <option value="">Select fund...</option>
+                    {fundsData?.items.map((fund) => (
+                      <option key={fund.id} value={fund.id}>{fund.name} (${fund.current_balance.toLocaleString()} available)</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  onClick={() => setShowConvertModal(false)}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConvert}
+                  disabled={convertMutation.isPending || !selectedVendor || !selectedFund}
+                  className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                >
+                  {convertMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Create PO'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation */}
+        <ConfirmDialog
+          isOpen={!!deleteConfirm}
+          onClose={() => setDeleteConfirm(null)}
+          onConfirm={() => deleteConfirm && removeMutation.mutate(deleteConfirm.id)}
+          title="Remove Item"
+          message={`Are you sure you want to remove "${deleteConfirm?.title}" from the selection list?`}
+          confirmLabel="Remove"
+          confirmVariant="danger"
+        />
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,565 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Users,
+  Plus,
+  Edit,
+  Trash2,
+  UserPlus,
+  UserMinus,
+  BookOpen,
+  Calendar,
+  Loader2,
+  X,
+  ChevronRight,
+  GraduationCap,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getCohorts,
+  getCohort,
+  createCohort,
+  updateCohort,
+  deleteCohort,
+  addCohortMember,
+  removeCohortMember,
+  addCohortTraining,
+  removeCohortTraining,
+  type Cohort,
+  type CohortCreateData,
+  type CohortMember,
+  type CohortTraining,
+} from '@/services/api'
+import ConfirmDialog from '@/components/ConfirmDialog'
+
+export default function TrainingCohortsPage(): React.ReactElement {
+  const queryClient = useQueryClient()
+
+  const [statusFilter, setStatusFilter] = useState('')
+  const [showModal, setShowModal] = useState(false)
+  const [editingCohort, setEditingCohort] = useState<Cohort | null>(null)
+  const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<Cohort | null>(null)
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false)
+  const [newMemberUserId, setNewMemberUserId] = useState('')
+  const [newMemberRole, setNewMemberRole] = useState<'member' | 'facilitator'>('member')
+
+  // Form state
+  const [formData, setFormData] = useState<CohortCreateData>({
+    name: '',
+    description: '',
+    start_date: '',
+    end_date: '',
+    max_members: undefined,
+  })
+
+  // Queries
+  const { data: cohortsData, isLoading } = useQuery({
+    queryKey: ['cohorts', statusFilter],
+    queryFn: () => getCohorts({ status: statusFilter || undefined }),
+  })
+
+  const { data: cohortDetail, isLoading: loadingDetail } = useQuery({
+    queryKey: ['cohort', selectedCohort?.id],
+    queryFn: () => getCohort(selectedCohort!.id),
+    enabled: !!selectedCohort,
+  })
+
+  // Mutations
+  const createMutation = useMutation({
+    mutationFn: createCohort,
+    onSuccess: () => {
+      toast.success('Cohort created')
+      queryClient.invalidateQueries({ queryKey: ['cohorts'] })
+      setShowModal(false)
+      resetForm()
+    },
+    onError: () => toast.error('Failed to create cohort'),
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<CohortCreateData> }) => updateCohort(id, data),
+    onSuccess: () => {
+      toast.success('Cohort updated')
+      queryClient.invalidateQueries({ queryKey: ['cohorts'] })
+      queryClient.invalidateQueries({ queryKey: ['cohort'] })
+      setShowModal(false)
+      setEditingCohort(null)
+      resetForm()
+    },
+    onError: () => toast.error('Failed to update cohort'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteCohort,
+    onSuccess: () => {
+      toast.success('Cohort deleted')
+      queryClient.invalidateQueries({ queryKey: ['cohorts'] })
+      setDeleteConfirm(null)
+      setSelectedCohort(null)
+    },
+    onError: () => toast.error('Failed to delete cohort'),
+  })
+
+  const addMemberMutation = useMutation({
+    mutationFn: ({ cohortId, data }: { cohortId: number; data: { user_id: number; role?: string } }) =>
+      addCohortMember(cohortId, data),
+    onSuccess: () => {
+      toast.success('Member added')
+      queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
+      setShowAddMemberModal(false)
+      setNewMemberUserId('')
+      setNewMemberRole('member')
+    },
+    onError: () => toast.error('Failed to add member'),
+  })
+
+  const removeMemberMutation = useMutation({
+    mutationFn: ({ cohortId, userId }: { cohortId: number; userId: number }) =>
+      removeCohortMember(cohortId, userId),
+    onSuccess: () => {
+      toast.success('Member removed')
+      queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
+    },
+    onError: () => toast.error('Failed to remove member'),
+  })
+
+  const removeTrainingMutation = useMutation({
+    mutationFn: ({ cohortId, trainingId }: { cohortId: number; trainingId: number }) =>
+      removeCohortTraining(cohortId, trainingId),
+    onSuccess: () => {
+      toast.success('Training removed')
+      queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
+    },
+    onError: () => toast.error('Failed to remove training'),
+  })
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      description: '',
+      start_date: '',
+      end_date: '',
+      max_members: undefined,
+    })
+  }
+
+  const openEditModal = (cohort: Cohort) => {
+    setEditingCohort(cohort)
+    setFormData({
+      name: cohort.name,
+      description: cohort.description || '',
+      start_date: cohort.start_date.split('T')[0],
+      end_date: cohort.end_date?.split('T')[0] || '',
+      max_members: cohort.max_members || undefined,
+    })
+    setShowModal(true)
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (editingCohort) {
+      updateMutation.mutate({ id: editingCohort.id, data: formData })
+    } else {
+      createMutation.mutate(formData)
+    }
+  }
+
+  const getStatusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      planned: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      completed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    }
+    return colors[status] || colors.planned
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+              <Users className="w-8 h-8 text-lsc-orange" />
+              Training Cohorts
+            </h1>
+            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage staff training groups and assignments</p>
+          </div>
+          <button
+            onClick={() => { resetForm(); setEditingCohort(null); setShowModal(true) }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+          >
+            <Plus className="w-4 h-4" />
+            New Cohort
+          </button>
+        </div>
+
+        {/* Filters */}
+        <div className="mb-6">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+          >
+            <option value="">All Statuses</option>
+            <option value="planned">Planned</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Cohorts List */}
+          <div className="lg:col-span-1">
+            {isLoading ? (
+              <div className="flex items-center justify-center h-64">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {cohortsData?.items.map((cohort) => (
+                  <div
+                    key={cohort.id}
+                    onClick={() => setSelectedCohort(cohort)}
+                    className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border p-4 cursor-pointer transition-all ${
+                      selectedCohort?.id === cohort.id
+                        ? 'border-lsc-orange ring-2 ring-lsc-orange/20'
+                        : 'border-earth-200 dark:border-earth-700 hover:border-lsc-orange/50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="font-semibold text-earth-900 dark:text-earth-100">{cohort.name}</h3>
+                        <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(cohort.status)}`}>
+                          {cohort.status}
+                        </span>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-earth-400" />
+                    </div>
+                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-500 dark:text-earth-400">
+                      <span className="flex items-center gap-1">
+                        <Users className="w-4 h-4" />
+                        {cohort.member_count}{cohort.max_members ? `/${cohort.max_members}` : ''}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        {new Date(cohort.start_date).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+                {cohortsData?.items.length === 0 && (
+                  <div className="text-center py-8 text-earth-500 dark:text-earth-400">
+                    No cohorts found.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Cohort Detail */}
+          <div className="lg:col-span-2">
+            {selectedCohort ? (
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
+                {loadingDetail ? (
+                  <div className="flex items-center justify-center h-64">
+                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                  </div>
+                ) : cohortDetail ? (
+                  <>
+                    <div className="p-6 border-b border-earth-200 dark:border-earth-700">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-100">{cohortDetail.name}</h2>
+                          <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(cohortDetail.status)}`}>
+                            {cohortDetail.status}
+                          </span>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => openEditModal(cohortDetail)}
+                            className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
+                          >
+                            <Edit className="w-5 h-5" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirm(cohortDetail)}
+                            className="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        </div>
+                      </div>
+                      {cohortDetail.description && (
+                        <p className="mt-3 text-earth-600 dark:text-earth-400">{cohortDetail.description}</p>
+                      )}
+                      <div className="mt-4 flex items-center gap-6 text-sm text-earth-500 dark:text-earth-400">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(cohortDetail.start_date).toLocaleDateString()}
+                          {cohortDetail.end_date && ` - ${new Date(cohortDetail.end_date).toLocaleDateString()}`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Members Section */}
+                    <div className="p-6 border-b border-earth-200 dark:border-earth-700">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+                          <Users className="w-5 h-5 text-lsc-orange" />
+                          Members ({cohortDetail.members?.length || 0})
+                        </h3>
+                        <button
+                          onClick={() => setShowAddMemberModal(true)}
+                          className="flex items-center gap-1 px-3 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 text-sm"
+                        >
+                          <UserPlus className="w-4 h-4" />
+                          Add
+                        </button>
+                      </div>
+                      {cohortDetail.members && cohortDetail.members.length > 0 ? (
+                        <div className="space-y-2">
+                          {cohortDetail.members.map((member: CohortMember) => (
+                            <div key={member.user_id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                              <div>
+                                <p className="font-medium text-earth-900 dark:text-earth-100">{member.user_name}</p>
+                                <p className="text-sm text-earth-500 dark:text-earth-400">{member.email}</p>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                  member.role === 'facilitator'
+                                    ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
+                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+                                }`}>
+                                  {member.role}
+                                </span>
+                                <div className="w-16 bg-earth-200 dark:bg-earth-600 rounded-full h-2">
+                                  <div
+                                    className="bg-lsc-orange h-2 rounded-full"
+                                    style={{ width: `${member.progress_percentage}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs text-earth-500">{member.progress_percentage}%</span>
+                                <button
+                                  onClick={() => removeMemberMutation.mutate({ cohortId: cohortDetail.id, userId: member.user_id })}
+                                  className="p-1 text-red-500 hover:text-red-700"
+                                >
+                                  <UserMinus className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-earth-500 dark:text-earth-400 text-center py-4">No members yet.</p>
+                      )}
+                    </div>
+
+                    {/* Trainings Section */}
+                    <div className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+                          <GraduationCap className="w-5 h-5 text-lsc-orange" />
+                          Assigned Training ({cohortDetail.trainings?.length || 0})
+                        </h3>
+                      </div>
+                      {cohortDetail.trainings && cohortDetail.trainings.length > 0 ? (
+                        <div className="space-y-2">
+                          {cohortDetail.trainings.map((training: CohortTraining) => (
+                            <div key={training.id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                              <div className="flex items-center gap-3">
+                                <BookOpen className="w-5 h-5 text-earth-400" />
+                                <div>
+                                  <p className="font-medium text-earth-900 dark:text-earth-100">{training.training_name}</p>
+                                  {training.due_date && (
+                                    <p className="text-sm text-earth-500 dark:text-earth-400">Due: {new Date(training.due_date).toLocaleDateString()}</p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {training.required && (
+                                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                                    Required
+                                  </span>
+                                )}
+                                <button
+                                  onClick={() => removeTrainingMutation.mutate({ cohortId: cohortDetail.id, trainingId: training.training_id })}
+                                  className="p-1 text-red-500 hover:text-red-700"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-earth-500 dark:text-earth-400 text-center py-4">No training assigned yet.</p>
+                      )}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            ) : (
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
+                <Users className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                <p className="text-earth-500 dark:text-earth-400">Select a cohort to view details</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Create/Edit Modal */}
+        {showModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+                  {editingCohort ? 'Edit Cohort' : 'New Cohort'}
+                </h3>
+                <button onClick={() => { setShowModal(false); setEditingCohort(null) }} className="text-earth-500 hover:text-earth-700">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Cohort Name *</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Description</label>
+                  <textarea
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Start Date *</label>
+                    <input
+                      type="date"
+                      value={formData.start_date}
+                      onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
+                      required
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">End Date</label>
+                    <input
+                      type="date"
+                      value={formData.end_date}
+                      onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Max Members</label>
+                  <input
+                    type="number"
+                    value={formData.max_members || ''}
+                    onChange={(e) => setFormData({ ...formData, max_members: e.target.value ? parseInt(e.target.value) : undefined })}
+                    min="1"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+              </form>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowModal(false); setEditingCohort(null) }}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSubmit}
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : editingCohort ? 'Update' : 'Create'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Member Modal */}
+        {showAddMemberModal && selectedCohort && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-sm w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Add Member</h3>
+              </div>
+              <div className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">User ID *</label>
+                  <input
+                    type="number"
+                    value={newMemberUserId}
+                    onChange={(e) => setNewMemberUserId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Role</label>
+                  <select
+                    value={newMemberRole}
+                    onChange={(e) => setNewMemberRole(e.target.value as 'member' | 'facilitator')}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    <option value="member">Member</option>
+                    <option value="facilitator">Facilitator</option>
+                  </select>
+                </div>
+              </div>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  onClick={() => setShowAddMemberModal(false)}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => addMemberMutation.mutate({
+                    cohortId: selectedCohort.id,
+                    data: { user_id: parseInt(newMemberUserId), role: newMemberRole }
+                  })}
+                  disabled={addMemberMutation.isPending || !newMemberUserId}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {addMemberMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Add'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation */}
+        <ConfirmDialog
+          isOpen={!!deleteConfirm}
+          onClose={() => setDeleteConfirm(null)}
+          onConfirm={() => deleteConfirm && deleteMutation.mutate(deleteConfirm.id)}
+          title="Delete Cohort"
+          message={`Are you sure you want to delete "${deleteConfirm?.name}"? This will remove all member assignments.`}
+          confirmLabel="Delete"
+          confirmVariant="danger"
+        />
+      </div>
+    </div>
+  )
+}
