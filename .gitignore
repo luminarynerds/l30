@@ -70,3 +70,16 @@ htmlcov/
 # logs
 logs/
 *.log
+
+# Environment files with secrets
+.env.prod
+.env.production
+.env.production.secure
+.env.staging
+monitoring/.env.monitoring
+
+# AI agent working files
+.ralph/
+
+# Frontend build output (Vite)
+frontend/dist/

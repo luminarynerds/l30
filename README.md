@@ -93,10 +93,10 @@ npm run build
 - Pydantic v2 (validation)
 
 **Frontend:**
-- React 18.3
-- Vite 5.4 (build tool)
+- React 18.2
+- Vite 7.3 (build tool)
 - React Router v6 (routing)
-- React Query (data fetching)
+- TanStack Query (data fetching)
 - Tailwind CSS 3.4
 
 **Infrastructure:**
@@ -194,7 +194,7 @@ For common issues and solutions, see [RUNBOOKS.md](./RUNBOOKS.md):
 
 ## 📝 License
 
-[Your License Here]
+MIT License
 
 ## 👥 Contributing
 
@@ -209,7 +209,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines.
 
 ---
 
-**Version:** 1.0.0
+**Version:** 0.1.0
 **Last Updated:** January 15, 2026
 **Status:** Production Ready ✅
 
