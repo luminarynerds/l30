@@ -90,6 +90,17 @@ import IndieAuthorRegisterPage from "./pages/IndieAuthorRegisterPage"
 import IndieAuthorDashboardPage from "./pages/IndieAuthorDashboardPage"
 import IndieBookFormPage from "./pages/IndieBookFormPage"
 import StaffIndieReviewPage from "./pages/StaffIndieReviewPage"
+// New pages for missing UI components
+import AnalyticsDashboardPage from "./pages/AnalyticsDashboardPage"
+import InventoryManagementPage from "./pages/InventoryManagementPage"
+import AnnouncementsPage from "./pages/AnnouncementsPage"
+import KnowledgeBasePage from "./pages/KnowledgeBasePage"
+import AcquisitionFundsPage from "./pages/AcquisitionFundsPage"
+import AcquisitionVendorsPage from "./pages/AcquisitionVendorsPage"
+import SelectionListPage from "./pages/SelectionListPage"
+import TrainingCohortsPage from "./pages/TrainingCohortsPage"
+import ReadingGamificationPage from "./pages/ReadingGamificationPage"
+import CertificateVerificationPage from "./pages/CertificateVerificationPage"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -197,6 +208,19 @@ export default function App(): React.ReactElement {
                     <Route path="indie/book/new" element={<IndieBookFormPage />} />
                     <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
                     <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
+                    {/* New routes for missing UI components */}
+                    <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
+                    <Route path="staff/inventory-management" element={<InventoryManagementPage />} />
+                    <Route path="announcements" element={<AnnouncementsPage />} />
+                    <Route path="help" element={<KnowledgeBasePage />} />
+                    <Route path="knowledge-base" element={<KnowledgeBasePage />} />
+                    <Route path="staff/funds" element={<AcquisitionFundsPage />} />
+                    <Route path="staff/vendors" element={<AcquisitionVendorsPage />} />
+                    <Route path="staff/selection-list" element={<SelectionListPage />} />
+                    <Route path="staff/cohorts" element={<TrainingCohortsPage />} />
+                    <Route path="reading-challenge" element={<ReadingGamificationPage />} />
+                    <Route path="certificates" element={<CertificateVerificationPage />} />
+                    <Route path="certificates/verify" element={<CertificateVerificationPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
                 </Routes>
