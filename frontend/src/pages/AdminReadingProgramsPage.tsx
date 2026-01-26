@@ -129,7 +129,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Loading state */}
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : error ? (
           <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-2xl flex gap-3">
@@ -210,7 +210,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                 >
                   {deleteMutation.isPending ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       Deleting...
                     </>
                   ) : (

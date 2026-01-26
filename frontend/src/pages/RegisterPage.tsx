@@ -75,7 +75,7 @@ export default function RegisterPage(): React.ReactElement {
         {/* Success State */}
         {success ? (
           <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center space-y-6">
-            <CheckCircle className="w-20 h-20 text-green-600 mx-auto" />
+            <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
               <p className="text-xl text-lsc-dark dark:text-lsc-dark/50">
                 You're all set!
@@ -101,12 +101,15 @@ export default function RegisterPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
-                    First Name
+                    First Name <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="first-name"
                     type="text"
                     required
+                    aria-required="true"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'register-error' : undefined}
                     autoFocus
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
@@ -117,12 +120,15 @@ export default function RegisterPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
-                    Last Name
+                    Last Name <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="last-name"
                     type="text"
                     required
+                    aria-required="true"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'register-error' : undefined}
                     value={formData.last_name}
                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
@@ -134,19 +140,22 @@ export default function RegisterPage(): React.ReactElement {
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
-                  Email Address
+                  Email Address <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <input
                   id="email"
                   type="email"
                   autoComplete="email"
                   required
+                  aria-required="true"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? 'register-error' : 'email-hint'}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder="your.email@example.com"
                 />
-                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
                   We'll use this to send you important updates
                 </p>
               </div>
@@ -154,7 +163,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Password */}
               <div>
                 <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
-                  Create a Password
+                  Create a Password <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -162,6 +171,9 @@ export default function RegisterPage(): React.ReactElement {
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
                     required
+                    aria-required="true"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'register-error' : 'password-hint'}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
@@ -174,10 +186,10 @@ export default function RegisterPage(): React.ReactElement {
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
-                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
                   Use at least 8 characters
                 </p>
               </div>
@@ -223,7 +235,12 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Error */}
               {error && (
-                <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg" role="alert">
+                <div
+                  id="register-error"
+                  className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+                  role="alert"
+                  aria-live="polite"
+                >
                   <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
                 </div>
               )}
@@ -236,7 +253,7 @@ export default function RegisterPage(): React.ReactElement {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                     Creating your account...
                   </>
                 ) : (

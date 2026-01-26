@@ -138,7 +138,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
             </div>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-dark/50 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Cancel</button>
-              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
+              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
             </div>
           </div>
         ) : (
@@ -264,7 +264,7 @@ export default function ReadToReducePage(): React.ReactElement {
     }
   }
 
-  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange" /></div>
+  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
   if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70">Please log in to use Read to Reduce.</p></div>
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
@@ -322,7 +322,7 @@ export default function ReadToReducePage(): React.ReactElement {
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Favorite part?" rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 resize-none" /></div>
-            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium rounded-2xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
+            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white font-medium rounded-2xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
           </form>
         </div>
 

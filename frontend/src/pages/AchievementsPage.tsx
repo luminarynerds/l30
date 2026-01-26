@@ -171,7 +171,7 @@ export default function AchievementsPage() {
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-lsc-cream dark:bg-earth-800 rounded-xl animate-pulse" />
+              <div key={i} className="h-32 bg-lsc-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
             ))}
           </div>
         ) : (

@@ -112,7 +112,12 @@ textarea:focus-visible,
   }
 }
 
-/* Reduce motion for users who prefer it */
+/* ===============================================
+   REDUCED MOTION SUPPORT
+   Respects prefers-reduced-motion media query
+   =============================================== */
+
+/* Global reduced motion - disables all animations and transitions */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -121,6 +126,60 @@ textarea:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Disable specific Tailwind animations */
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  /* Make loading spinners static but visible */
+  .animate-spin {
+    opacity: 1;
+  }
+
+  /* Replace pulse animation with static background */
+  .animate-pulse {
+    animation: none !important;
+    opacity: 0.7;
+  }
+
+  /* Disable transform transitions on interactive elements */
+  button,
+  a,
+  [role="button"] {
+    transition: none !important;
+  }
+
+  /* Keep hover state changes instant but visible */
+  button:hover,
+  a:hover,
+  [role="button"]:hover {
+    transition: none !important;
+  }
+
+  /* Disable modal/dialog slide animations */
+  [role="dialog"],
+  [role="alertdialog"],
+  .modal {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Disable dropdown/menu animations */
+  [role="menu"],
+  [role="listbox"],
+  .dropdown {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Ensure focus rings are still visible but instant */
+  *:focus-visible {
+    transition: none !important;
   }
 }
 
@@ -153,7 +212,7 @@ textarea:focus-visible,
   line-height: 1.8;
 }
 
-/* Reduced motion - applies when user enables it */
+/* Reduced motion class - applies when user enables it in accessibility settings */
 .reduce-motion,
 .reduce-motion * {
   animation-duration: 0.01ms !important;
@@ -164,8 +223,30 @@ textarea:focus-visible,
 
 .reduce-motion .animate-pulse,
 .reduce-motion .animate-spin,
-.reduce-motion .animate-bounce {
+.reduce-motion .animate-bounce,
+.reduce-motion .animate-ping {
   animation: none !important;
+}
+
+/* Make loading spinners static but visible when reduced motion is active */
+.reduce-motion .animate-spin {
+  opacity: 1;
+}
+
+/* Replace pulse animation with static background when reduced motion is active */
+.reduce-motion .animate-pulse {
+  opacity: 0.7;
+}
+
+/* Disable transitions on interactive elements when reduced motion is active */
+.reduce-motion button,
+.reduce-motion a,
+.reduce-motion [role="button"],
+.reduce-motion [role="dialog"],
+.reduce-motion [role="menu"],
+.reduce-motion .modal,
+.reduce-motion .dropdown {
+  transition: none !important;
 }
 
 /* High contrast mode */
@@ -345,7 +426,9 @@ input:-webkit-autofill:active {
 
 /* Primary CTA Button - Pill shape with rounded curves */
 .btn-primary {
-  @apply rounded-[2.5rem] px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold transition-all duration-300 hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply rounded-[2.5rem] px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed;
+  /* Only animate when motion is safe */
+  @apply motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.02] motion-safe:active:scale-95;
 }
 
 .btn-primary:focus-visible {
@@ -354,7 +437,9 @@ input:-webkit-autofill:active {
 
 /* Secondary Button - Outlined variant */
 .btn-secondary {
-  @apply rounded-[2.5rem] px-8 py-3 border-2 border-cream-300 text-cream-700 hover:border-amber-500 hover:text-amber-600 transition-all duration-300;
+  @apply rounded-[2.5rem] px-8 py-3 border-2 border-cream-300 text-cream-700 hover:border-amber-500 hover:text-amber-600;
+  /* Only animate when motion is safe */
+  @apply motion-safe:transition-all motion-safe:duration-300;
 }
 
 .btn-secondary:focus-visible {
@@ -363,16 +448,27 @@ input:-webkit-autofill:active {
 
 /* Tertiary Button - Ghost variant */
 .btn-tertiary {
-  @apply rounded-[2.5rem] px-8 py-3 text-cream-600 hover:bg-cream-100 transition-all duration-300;
+  @apply rounded-[2.5rem] px-8 py-3 text-cream-600 hover:bg-cream-100;
+  /* Only animate when motion is safe */
+  @apply motion-safe:transition-all motion-safe:duration-300;
 }
 
 /* Card - Standard container */
 .card {
-  @apply rounded-2xl bg-cream-100 shadow-lg p-6 transition-all duration-300;
+  @apply rounded-2xl bg-cream-100 shadow-lg p-6;
+  /* Only animate when motion is safe */
+  @apply motion-safe:transition-all motion-safe:duration-300;
 }
 
 .card:hover {
   @apply shadow-xl;
+}
+
+/* No hover scale effect when motion is reduced */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
 }
 
 /* Card - Elevated variant */
@@ -391,7 +487,9 @@ input:-webkit-autofill:active {
 
 /* Input field styles */
 .input-field {
-  @apply rounded-2xl bg-white dark:bg-cream-800 border border-cream-200 dark:border-cream-700 px-4 py-3 text-cream-900 dark:text-cream-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-colors duration-200;
+  @apply rounded-2xl bg-white dark:bg-cream-800 border border-cream-200 dark:border-cream-700 px-4 py-3 text-cream-900 dark:text-cream-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent;
+  /* Only animate when motion is safe */
+  @apply motion-safe:transition-colors motion-safe:duration-200;
 }
 
 /* Modal/Dialog */

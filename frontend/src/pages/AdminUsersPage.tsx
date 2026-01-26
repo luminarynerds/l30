@@ -223,7 +223,7 @@ export default function AdminUsersPage(): React.ReactElement {
         {loading ? (
           <div className="flex justify-center items-center py-16">
             <div className="text-center">
-              <Loader2 className="w-12 h-12 text-lsc-orange animate-spin mx-auto mb-4" />
+              <Loader2 className="w-12 h-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading users...
               </p>

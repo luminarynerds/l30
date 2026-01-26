@@ -406,7 +406,7 @@ export default function StrategicAdminPage() {
   if (loading) {
     return (
       <div className="container mx-auto py-8 px-4">
-        <div className="animate-pulse space-y-4">
+        <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
         </div>

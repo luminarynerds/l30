@@ -292,7 +292,7 @@ export const SkillAssessment: React.FC<Props> = ({
       {/* Questions List */}
       {initialLoading && !showPreview && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
         </div>
       )}
 

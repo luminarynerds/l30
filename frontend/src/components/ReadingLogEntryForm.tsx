@@ -117,7 +117,7 @@ export default function ReadingLogEntryForm({
               setRating('')
               setNotes('')
             }}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors font-medium"
+            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors font-medium"
           >
             Log More Reading
           </button>
@@ -243,7 +243,11 @@ export default function ReadingLogEntryForm({
           </div>
 
           {mutation.isError && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm">
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm"
+            >
               {mutation.error?.message || 'Failed to log reading'}
             </div>
           )}
@@ -261,11 +265,11 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending || !minutesRead}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   Logging...
                 </>
               ) : (
@@ -400,7 +404,11 @@ export default function ReadingLogEntryForm({
           </div>
 
           {mutation.isError && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm">
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm"
+            >
               {mutation.error?.message || 'Failed to log reading'}
             </div>
           )}
@@ -418,11 +426,11 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   Logging...
                 </>
               ) : (

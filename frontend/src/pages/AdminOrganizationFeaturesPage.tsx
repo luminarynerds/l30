@@ -49,7 +49,7 @@ export default function AdminOrganizationFeaturesPage() {
   if (contextLoading || !formData) {
     return (
       <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-yellow-600" />
+        <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
       </div>
     );
   }
@@ -192,7 +192,7 @@ export default function AdminOrganizationFeaturesPage() {
           className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50"
         >
           {saving ? (
-            <RefreshCw className="w-4 h-4 animate-spin" />
+            <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
           ) : (
             <Save className="w-4 h-4" />
           )}

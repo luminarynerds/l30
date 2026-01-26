@@ -222,7 +222,7 @@ export default function EventManagementPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         ) : events.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 text-center">
@@ -394,7 +394,7 @@ export default function EventManagementPage(): React.ReactElement {
                 >
                   {deleteMutation.isPending ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       Deleting...
                     </>
                   ) : (

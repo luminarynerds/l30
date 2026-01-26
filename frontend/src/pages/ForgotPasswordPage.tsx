@@ -37,9 +37,9 @@ export default function ForgotPasswordPage(): React.ReactElement {
   if (isSubmitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
-        <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center">
+        <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center" role="status" aria-live="polite">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
@@ -70,14 +70,19 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm" role="alert">
+            <div
+              id="forgot-password-error"
+              className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm"
+              role="alert"
+              aria-live="polite"
+            >
               {error}
             </div>
           )}
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Email Address
+              Email Address <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
               id="email"
@@ -87,6 +92,9 @@ export default function ForgotPasswordPage(): React.ReactElement {
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="your@email.com"
               required
+              aria-required="true"
+              aria-invalid={!!error}
+              aria-describedby={error ? 'forgot-password-error' : undefined}
             />
           </div>
 

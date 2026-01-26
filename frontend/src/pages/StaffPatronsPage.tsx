@@ -211,7 +211,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
       </div>
     )
   }
@@ -269,7 +269,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   disabled={isSearching}
                   className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2 transition-colors"
                 >
-                  {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
+                  {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                   Search
                 </button>
               </div>
@@ -293,7 +293,7 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                 {isSearching && patrons.length === 0 ? (
                   <div className="p-8 flex items-center justify-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-lsc-orange dark:text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
                   </div>
                 ) : patrons.length === 0 ? (
                   <div className="p-8 text-center">
@@ -393,7 +393,7 @@ export default function StaffPatronsPage(): React.ReactElement {
             <div className="xl:col-span-2">
               {isLoadingPatron ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-sm flex items-center justify-center min-h-[400px]">
-                  <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
                 </div>
               ) : selectedPatron ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
@@ -534,7 +534,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 className="flex items-center gap-1 px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl transition-colors"
                               >
                                 {isSaving ? (
-                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                                 ) : (
                                   <Save aria-hidden="true" className="w-4 h-4" />
                                 )}
@@ -669,7 +669,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               }`}
                             >
                               {isTogglingBlock ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                               ) : selectedPatron.is_active ? (
                                 <>
                                   <Ban aria-hidden="true" className="w-4 h-4" />

@@ -107,13 +107,16 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Email Address
+                    Email Address <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="email"
                     type="email"
                     autoComplete="email"
                     required
+                    aria-required="true"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'login-error' : undefined}
                     autoFocus
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -124,7 +127,7 @@ export default function LoginPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Password
+                    Password <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -132,6 +135,9 @@ export default function LoginPage(): React.ReactElement {
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
                       required
+                      aria-required="true"
+                      aria-invalid={!!error}
+                      aria-describedby={error ? 'login-error' : undefined}
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
@@ -143,7 +149,7 @@ export default function LoginPage(): React.ReactElement {
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
@@ -155,32 +161,38 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Library Card Number
+                    Library Card Number <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="card"
                     type="text"
                     required
+                    aria-required="true"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'login-error' : 'card-hint'}
                     autoFocus
                     value={formData.card}
                     onChange={(e) => setFormData({ ...formData, card: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder="LSC123456"
                   />
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
                     Your library card number starts with LSC
                   </p>
                 </div>
 
                 <div>
                   <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    PIN
+                    PIN <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
                       id="pin"
                       type={showPassword ? 'text' : 'password'}
                       required
+                      aria-required="true"
+                      aria-invalid={!!error}
+                      aria-describedby={error ? 'login-error' : undefined}
                       value={formData.pin}
                       onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
                       className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
@@ -192,7 +204,7 @@ export default function LoginPage(): React.ReactElement {
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
                       aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
@@ -201,7 +213,12 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Error */}
             {error && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg" role="alert">
+              <div
+                id="login-error"
+                className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+                role="alert"
+                aria-live="polite"
+              >
                 <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
               </div>
             )}
@@ -214,7 +231,7 @@ export default function LoginPage(): React.ReactElement {
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   Signing you in...
                 </>
               ) : (

@@ -248,7 +248,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Funds Table */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -415,7 +415,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : editingFund ? 'Update' : 'Create'}
                 </button>
               </div>
@@ -464,7 +464,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                   disabled={rolloverMutation.isPending}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {rolloverMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Rollover'}
+                  {rolloverMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Rollover'}
                 </button>
               </div>
             </div>

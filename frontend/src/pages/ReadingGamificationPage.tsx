@@ -182,7 +182,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingStats ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : stats ? (
               <div className="space-y-6">
@@ -300,7 +300,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
             {loadingLeaderboard ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -340,7 +340,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingAchievements ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -395,7 +395,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingCommunity ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : community ? (
               <div className="space-y-6">
@@ -526,7 +526,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   disabled={logMutation.isPending || !logMinutes}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {logMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Log Reading'}
+                  {logMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Log Reading'}
                 </button>
               </div>
             </div>
