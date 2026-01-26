@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Phone,
   Mail,
@@ -8,7 +9,8 @@ import {
   ChevronDown,
   Send,
   Car,
-  Navigation
+  Navigation,
+  ArrowRight
 } from 'lucide-react'
 
 interface FAQItem {
@@ -314,11 +316,20 @@ export default function ContactPage(): React.ReactElement {
 
       {/* FAQ Section */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-6">
-          <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-            Frequently Asked Questions
-          </h2>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <Link
+            to="/faq"
+            className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+          >
+            View All FAQs
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
         <div className="space-y-3">
           {faqItems.map((item, index) => (
