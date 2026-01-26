@@ -229,6 +229,7 @@ async def checkout_item(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title,
         item_author=item.author,
     )
@@ -305,6 +306,7 @@ async def return_item(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
@@ -340,6 +342,7 @@ async def get_user_checkouts(
             checked_out_at=checkout.checked_out_at,
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
             item_title=item.title,
             item_author=item.author,
         )
@@ -378,6 +381,7 @@ async def get_checkout_history(
             checked_out_at=checkout.checked_out_at,
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
             item_title=item.title,
             item_author=item.author,
         )
@@ -481,6 +485,9 @@ async def place_hold(
     db: AsyncSession = Depends(get_db),
 ):
     """Place a hold on an item."""
+    # Check user hold limit based on role settings
+    await check_hold_limit(current_user, db)
+
     result = await db.execute(
         select(CatalogItem).where(CatalogItem.id == hold_in.item_id)
     )
@@ -664,6 +671,14 @@ async def renew_checkout(
             status_code=400, detail="Only active checkouts can be renewed"
         )
 
+    # Check renewal limit based on role settings
+    max_renewals = await get_max_renewals(current_user, db)
+    if checkout.renewal_count >= max_renewals:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Renewal limit reached ({checkout.renewal_count}/{max_renewals}). Cannot renew further.",
+        )
+
     holds_result = await db.execute(
         select(Hold).where(
             Hold.item_id == checkout.item_id,
@@ -681,8 +696,11 @@ async def renew_checkout(
     )
     item = item_result.scalar_one_or_none()
 
+    # Use role-based loan period for renewals
+    loan_period = await get_user_loan_period(current_user, db)
     old_due_date = checkout.due_date
-    checkout.due_date = checkout.due_date + timedelta(days=LOAN_PERIOD_DAYS)
+    checkout.due_date = checkout.due_date + timedelta(days=loan_period)
+    checkout.renewal_count += 1
 
     if checkout.status == CheckoutStatus.overdue:
         checkout.status = CheckoutStatus.active
@@ -693,11 +711,12 @@ async def renew_checkout(
             db=db,
             item_copy_id=checkout.item_copy_id,
             event_type=LifecycleEventType.RENEWED,
-            description=f"Checkout renewed",
+            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})",
             metadata={
                 "patron_id": current_user.id,
                 "old_due_date": old_due_date.isoformat(),
                 "new_due_date": checkout.due_date.isoformat(),
+                "renewal_count": checkout.renewal_count,
             },
             performed_by_id=current_user.id,
             related_checkout_id=checkout.id,
@@ -714,6 +733,7 @@ async def renew_checkout(
         checked_out_at=checkout.checked_out_at,
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
