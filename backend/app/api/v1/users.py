@@ -16,6 +16,7 @@ from app.models.user import User, UserRole
 from app.schemas.user import UserResponse
 
 from .auth import get_current_user
+from .dependencies import require_admin
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -50,17 +51,6 @@ class UserListResponse(BaseModel):
     total: int
     page: int
     limit: int
-
-
-# =============================================================================
-# Authorization Helper
-# =============================================================================
-
-
-def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
 
 
 # =============================================================================
@@ -122,6 +112,14 @@ async def create_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new user with any role"""
+    # Prevent role escalation: only SUPER_ADMIN can create SUPER_ADMIN users
+    if user_data.role == UserRole.SUPER_ADMIN:
+        if admin_user.role != UserRole.SUPER_ADMIN:
+            raise HTTPException(
+                status_code=403,
+                detail="Only SUPER_ADMIN can create SUPER_ADMIN users"
+            )
+
     existing = await db.execute(select(User).where(User.email == user_data.email))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -177,6 +175,15 @@ async def update_user(
         raise HTTPException(status_code=404, detail="User not found")
 
     update_data = user_update.model_dump(exclude_unset=True)
+
+    # Prevent role escalation: only SUPER_ADMIN can create/promote to SUPER_ADMIN
+    if "role" in update_data and update_data["role"] == UserRole.SUPER_ADMIN:
+        if admin_user.role != UserRole.SUPER_ADMIN:
+            raise HTTPException(
+                status_code=403,
+                detail="Only SUPER_ADMIN can promote users to SUPER_ADMIN role"
+            )
+
     for field, value in update_data.items():
         setattr(user, field, value)
 

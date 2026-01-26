@@ -18,19 +18,10 @@ from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
-from ...models.user import User, UserRole
-from .auth import get_current_user
+from ...models.user import User
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-dashboard"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 class DashboardActivity(BaseModel):
@@ -65,7 +56,7 @@ class DashboardStats(BaseModel):
 @router.get("/dashboard/activity", response_model=DashboardActivityResponse)
 async def get_dashboard_activity(
     limit: int = Query(10, ge=1, le=50),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get recent activity for staff dashboard"""
@@ -122,7 +113,7 @@ async def get_dashboard_activity(
 
 @router.get("/dashboard/stats", response_model=DashboardStats)
 async def get_dashboard_stats(
-    staff_user: User = Depends(require_staff_role), db: AsyncSession = Depends(get_db)
+    staff_user: User = Depends(require_staff), db: AsyncSession = Depends(get_db)
 ):
     """Get statistics for staff dashboard"""
 

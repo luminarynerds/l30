@@ -15,20 +15,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-catalog"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 class CatalogSearchResponse(BaseModel):
@@ -46,7 +37,7 @@ async def staff_search_catalog(
     status: Optional[str] = Query(None, description="Filter by status"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Search catalog items with staff access."""
@@ -94,7 +85,7 @@ async def staff_search_catalog(
 @router.post("/catalog", response_model=CatalogItemResponse)
 async def staff_create_catalog_item(
     item_in: CatalogItemCreate,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new catalog item (staff only)."""
@@ -108,7 +99,7 @@ async def staff_create_catalog_item(
 @router.get("/catalog/{item_id}", response_model=CatalogItemResponse)
 async def staff_get_catalog_item(
     item_id: int,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a catalog item by ID (staff only)."""
@@ -123,7 +114,7 @@ async def staff_get_catalog_item(
 async def staff_update_catalog_item(
     item_id: int,
     item_in: CatalogItemUpdate,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a catalog item (staff only)."""
@@ -144,7 +135,7 @@ async def staff_update_catalog_item(
 @router.delete("/catalog/{item_id}")
 async def staff_delete_catalog_item(
     item_id: int,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a catalog item (staff only)."""

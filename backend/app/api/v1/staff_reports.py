@@ -15,19 +15,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ...models.user import User, UserRole
-from .auth import get_current_user
+from ...models.user import User
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-reports"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 class CirculationReport(BaseModel):
@@ -56,7 +47,7 @@ async def get_circulation_report(
     report_date: date | None = Query(
         None, description="Date for report (defaults to today)"
     ),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get circulation statistics for a given day."""
@@ -117,7 +108,7 @@ async def get_circulation_report(
 async def get_popular_items(
     days: int = Query(30, ge=1, le=365, description="Number of days to analyze"),
     limit: int = Query(10, ge=1, le=50, description="Number of items to return"),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get the most popular items based on checkout count."""
