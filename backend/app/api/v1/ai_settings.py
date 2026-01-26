@@ -15,6 +15,7 @@ OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 from ...core.database import get_db
 from ...models.ai_config import AIConfiguration
 from ...models.user import User
+from .dependencies import check_admin_access, require_admin
 from .auth import get_current_user
 
 router = APIRouter(prefix="/admin/ai", tags=["admin-ai"])
@@ -68,16 +69,6 @@ class TestGenerationResponse(BaseModel):
     error: Optional[str] = None
 
 
-# ============ Helper Functions ============
-
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
-
-
 # ============ Endpoints ============
 
 
@@ -86,7 +77,7 @@ async def get_all_configs(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get all AI configurations (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(AIConfiguration).order_by(AIConfiguration.config_key)
@@ -102,7 +93,7 @@ async def get_config(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific AI configuration (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(AIConfiguration).where(AIConfiguration.config_key == config_key)
@@ -121,7 +112,7 @@ async def update_config(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an AI configuration (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(AIConfiguration).where(AIConfiguration.config_key == config_key)
@@ -144,7 +135,7 @@ async def get_ollama_status(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Check Ollama server status and available models (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Get Ollama config
     result = await db.execute(
@@ -193,7 +184,7 @@ async def test_generation(
     db: AsyncSession = Depends(get_db),
 ):
     """Test AI generation with custom prompt (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Get configs
     result = await db.execute(
@@ -264,7 +255,7 @@ async def pull_ollama_model(
     db: AsyncSession = Depends(get_db),
 ):
     """Start pulling an Ollama model (admin only). Returns immediately, pull happens in background."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Get Ollama config
     result = await db.execute(
@@ -303,7 +294,7 @@ async def get_ai_stats(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get AI usage statistics (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     from ...models.board.brief import BoardMeetingBrief
 

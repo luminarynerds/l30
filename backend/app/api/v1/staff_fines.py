@@ -17,22 +17,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.circulation import Checkout
 from ...models.fine import Fine, FineStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.fine import (
     FineCreate, FineListResponse, FinePayment, FineResponse, FineWaive
 )
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 @router.get("/fines", response_model=FineListResponse)
@@ -42,7 +33,7 @@ async def list_fines(
     unpaid_only: bool = Query(False, description="Show only unpaid fines"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """List all fines with filters."""
@@ -108,7 +99,7 @@ async def list_fines(
 @router.post("/fines", response_model=FineResponse)
 async def create_fine(
     fine_data: FineCreate,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new fine for a patron."""
@@ -163,7 +154,7 @@ async def create_fine(
 async def waive_fine(
     fine_id: int,
     waive_data: FineWaive,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Waive a fine."""
@@ -212,7 +203,7 @@ async def waive_fine(
 async def record_payment(
     fine_id: int,
     payment_data: FinePayment,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Record a payment toward a fine."""

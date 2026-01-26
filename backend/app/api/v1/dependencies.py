@@ -1,0 +1,137 @@
+"""
+Centralized Authorization Dependencies
+
+This module provides standardized authentication and authorization dependencies
+for all API endpoints. Use these instead of defining local authorization helpers.
+
+Usage:
+    from .dependencies import require_staff, require_admin, require_super_admin
+
+    @router.get("/protected")
+    async def protected_endpoint(user: User = Depends(require_staff)):
+        ...
+"""
+
+from fastapi import Depends, HTTPException, status
+
+from ...models.user import User, UserRole
+from .auth import get_current_user
+
+
+# =============================================================================
+# Role-Based Authorization Dependencies
+# =============================================================================
+
+
+async def require_authenticated(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires any authenticated user.
+    This is essentially an alias for get_current_user with explicit intent.
+    """
+    return current_user
+
+
+async def require_staff(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires STAFF, ADMIN, or SUPER_ADMIN role.
+
+    Use for:
+    - Staff dashboard access
+    - Patron management
+    - Circulation operations
+    - Catalog management
+    - Reports and analytics
+    - Fines management
+    """
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff or admin role required",
+        )
+    return current_user
+
+
+async def require_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires ADMIN or SUPER_ADMIN role.
+
+    Use for:
+    - User management
+    - System configuration
+    - AI settings
+    - Training/skill management
+    """
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return current_user
+
+
+async def require_super_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires SUPER_ADMIN role only.
+
+    Use for:
+    - Creating/promoting users to SUPER_ADMIN
+    - Critical system operations
+    """
+    if current_user.role != UserRole.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Super admin access required",
+        )
+    return current_user
+
+
+# =============================================================================
+# Helper Functions for In-Endpoint Authorization
+# =============================================================================
+
+
+def is_staff_or_admin(user: User) -> bool:
+    """Check if user has STAFF, ADMIN, or SUPER_ADMIN role."""
+    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+
+
+def is_admin(user: User) -> bool:
+    """Check if user has ADMIN or SUPER_ADMIN role."""
+    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+
+
+def is_super_admin(user: User) -> bool:
+    """Check if user has SUPER_ADMIN role."""
+    return user.role == UserRole.SUPER_ADMIN
+
+
+def check_staff_access(user: User) -> None:
+    """
+    Raise HTTPException if user doesn't have staff access.
+    Use when you need to check authorization inside an endpoint body.
+    """
+    if not is_staff_or_admin(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff or admin role required",
+        )
+
+
+def check_admin_access(user: User) -> None:
+    """
+    Raise HTTPException if user doesn't have admin access.
+    Use when you need to check authorization inside an endpoint body.
+    """
+    if not is_admin(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
