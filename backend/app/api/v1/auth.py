@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,26 +12,64 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.email import send_password_reset_email, send_verification_email
 from ...core.rate_limit import limiter
-from ...core.security import (PasswordValidationError, blacklist_token,
-                              create_access_token, create_refresh_token,
-                              create_reset_token, create_verification_token,
-                              decode_token, get_refresh_token_expiry,
-                              get_reset_token_expiry, hash_password,
-                              is_token_blacklisted, validate_password,
-                              verify_password, verify_token)
-from ...models.user import RefreshToken, User, UserRole
+from ...core.security import (PASSWORD_HISTORY_COUNT, PasswordValidationError,
+                              blacklist_token, create_access_token,
+                              create_refresh_token, create_reset_token,
+                              create_verification_token, decode_token,
+                              get_refresh_token_expiry, get_reset_token_expiry,
+                              get_verification_token_expiry, hash_password,
+                              hash_reset_token, is_token_blacklisted,
+                              validate_password, verify_password,
+                              verify_reset_token, verify_token)
+from ...models.user import PasswordHistory, RefreshToken, User, UserRole
 from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
                              MessageResponse, RefreshTokenRequest,
                              RefreshTokenResponse, ResendVerificationRequest,
                              ResetPasswordRequest, SessionInfo, SessionList,
-                             Token, UserCreate, UserResponse, UserUpdate,
-                             VerifyEmailRequest)
+                             Token, TokenWithCookie, UserCreate, UserResponse,
+                             UserUpdate, VerifyEmailRequest)
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 settings = get_settings()
+
+# Cookie configuration for refresh tokens
+REFRESH_TOKEN_COOKIE_NAME = "refresh_token"
+REFRESH_TOKEN_COOKIE_MAX_AGE = settings.refresh_token_expire_days * 24 * 60 * 60  # in seconds
+
+
+def set_refresh_token_cookie(response: Response, refresh_token: str) -> None:
+    """Set the refresh token as an httpOnly cookie.
+
+    Uses secure cookie settings:
+    - httponly: True (prevents JavaScript access - XSS protection)
+    - secure: True in production (HTTPS only)
+    - samesite: lax (CSRF protection while allowing top-level navigation)
+    """
+    is_production = settings.environment == "production"
+    response.set_cookie(
+        key=REFRESH_TOKEN_COOKIE_NAME,
+        value=refresh_token,
+        httponly=True,
+        secure=is_production,
+        samesite="lax",
+        max_age=REFRESH_TOKEN_COOKIE_MAX_AGE,
+        path="/api/v1/auth",  # Only send cookie to auth endpoints
+    )
+
+
+def clear_refresh_token_cookie(response: Response) -> None:
+    """Clear the refresh token cookie on logout."""
+    is_production = settings.environment == "production"
+    response.delete_cookie(
+        key=REFRESH_TOKEN_COOKIE_NAME,
+        httponly=True,
+        secure=is_production,
+        samesite="lax",
+        path="/api/v1/auth",
+    )
 
 
 def log_security_event(
@@ -172,6 +210,7 @@ async def register(
         library_card=generate_library_card(),
         email_verified=False,
         verification_token=verification_token,
+        verification_token_expires=get_verification_token_expiry(),
     )
     db.add(user)
     await db.commit()
@@ -183,14 +222,19 @@ async def register(
     return user
 
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=TokenWithCookie)
 @limiter.limit("5/minute")
 async def login(
     request: Request,
+    response: Response,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db),
 ):
-    """Login and get JWT tokens."""
+    """Login and get JWT tokens.
+
+    The access token is returned in the response body.
+    The refresh token is set as an httpOnly cookie for XSS protection.
+    """
     ip_address = request.client.host if request.client else None
 
     result = await db.execute(select(User).where(User.email == form_data.username))
@@ -283,41 +327,61 @@ async def login(
         details={"user_agent": request.headers.get("User-Agent", "")[:100]},
     )
 
-    return Token(access_token=access_token, refresh_token=refresh_token_str)
+    # Set refresh token as httpOnly cookie (XSS protection)
+    set_refresh_token_cookie(response, refresh_token_str)
+
+    # Return only access token in body (refresh token is in cookie)
+    return TokenWithCookie(access_token=access_token)
 
 
 @router.post("/logout", response_model=MessageResponse)
 async def logout(
-    refresh_request: RefreshTokenRequest,
+    request: Request,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-    request: Request = None,
+    refresh_token_cookie: Optional[str] = Cookie(
+        default=None, alias=REFRESH_TOKEN_COOKIE_NAME
+    ),
+    refresh_request: Optional[RefreshTokenRequest] = None,
 ):
-    """Logout and revoke refresh token."""
-    ip_address = request.client.host if request and request.client else None
+    """Logout and revoke refresh token.
 
-    result = await db.execute(
-        select(RefreshToken).where(
-            RefreshToken.token == refresh_request.refresh_token,
-            RefreshToken.user_id == current_user.id,
+    Supports both cookie-based and body-based refresh token for backwards compatibility.
+    The refresh token is read from:
+    1. httpOnly cookie (preferred, XSS-safe)
+    2. Request body (backwards compatibility during migration)
+    """
+    ip_address = request.client.host if request.client else None
+
+    # Get refresh token from cookie or body (backwards compatibility)
+    refresh_token_value = refresh_token_cookie
+    if not refresh_token_value and refresh_request:
+        refresh_token_value = refresh_request.refresh_token
+
+    if refresh_token_value:
+        result = await db.execute(
+            select(RefreshToken).where(
+                RefreshToken.token == refresh_token_value,
+                RefreshToken.user_id == current_user.id,
+            )
         )
-    )
-    token = result.scalar_one_or_none()
+        token = result.scalar_one_or_none()
 
-    if token:
-        token.revoked_at = datetime.now(timezone.utc)
-        await db.commit()
+        if token:
+            token.revoked_at = datetime.now(timezone.utc)
+            await db.commit()
 
-        # Blacklist the access token by adding it to Redis
-        # Calculate remaining time until token expiry
-        now = datetime.now(timezone.utc)
-        if token.expires_at > now:
-            expiry_seconds = int((token.expires_at - now).total_seconds())
-            # Note: We're blacklisting the refresh token info
-            # In practice, you may want to also blacklist any active access tokens
-            blacklist_token(
-                refresh_request.refresh_token, min(expiry_seconds, 86400)
-            )  # Max 24 hours
+            # Blacklist the refresh token by adding it to Redis
+            now = datetime.now(timezone.utc)
+            if token.expires_at > now:
+                expiry_seconds = int((token.expires_at - now).total_seconds())
+                blacklist_token(
+                    refresh_token_value, min(expiry_seconds, 86400)
+                )  # Max 24 hours
+
+    # Always clear the cookie on logout
+    clear_refresh_token_cookie(response)
 
     log_security_event(
         "LOGOUT_SUCCESS",
@@ -332,11 +396,32 @@ async def logout(
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
 async def refresh_token(
-    refresh_request: RefreshTokenRequest, db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    refresh_token_cookie: Optional[str] = Cookie(
+        default=None, alias=REFRESH_TOKEN_COOKIE_NAME
+    ),
+    refresh_request: Optional[RefreshTokenRequest] = None,
 ):
-    """Exchange refresh token for new access token."""
+    """Exchange refresh token for new access token.
+
+    Supports both cookie-based and body-based refresh token for backwards compatibility.
+    The refresh token is read from:
+    1. httpOnly cookie (preferred, XSS-safe)
+    2. Request body (backwards compatibility during migration)
+    """
+    # Get refresh token from cookie or body (backwards compatibility)
+    refresh_token_value = refresh_token_cookie
+    if not refresh_token_value and refresh_request:
+        refresh_token_value = refresh_request.refresh_token
+
+    if not refresh_token_value:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token not provided",
+        )
+
     result = await db.execute(
-        select(RefreshToken).where(RefreshToken.token == refresh_request.refresh_token)
+        select(RefreshToken).where(RefreshToken.token == refresh_token_value)
     )
     token = result.scalar_one_or_none()
 
@@ -379,7 +464,8 @@ async def forgot_password(
     # Always return generic success message to prevent email enumeration
     if user and user.email_verified:
         reset_token = create_reset_token()
-        user.reset_token = reset_token
+        # Store hashed token in database for security (prevents token theft if DB is compromised)
+        user.reset_token = hash_reset_token(reset_token)
         user.reset_token_expires = get_reset_token_expiry()
         await db.commit()
 
@@ -391,6 +477,7 @@ async def forgot_password(
             severity="INFO",
         )
 
+        # Send the plain token to user via email (they need this to reset password)
         await send_password_reset_email(user.email, reset_token, user.first_name)
     else:
         # Log different types of failed reset attempts
@@ -421,8 +508,10 @@ async def reset_password(
     reset_request: ResetPasswordRequest, db: AsyncSession = Depends(get_db)
 ):
     """Reset password using token from email."""
+    # Hash the incoming token to compare against stored hash
+    hashed_token = hash_reset_token(reset_request.token)
     result = await db.execute(
-        select(User).where(User.reset_token == reset_request.token)
+        select(User).where(User.reset_token == hashed_token)
     )
     user = result.scalar_one_or_none()
 
@@ -459,6 +548,61 @@ async def reset_password(
         )
         raise HTTPException(status_code=400, detail=str(e))
 
+    # Check against current password
+    if verify_password(reset_request.new_password, user.password_hash):
+        log_security_event(
+            "PASSWORD_RESET_REUSE_ATTEMPT",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING",
+            details={"reason": "password_reused"},
+        )
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot reuse a recent password. Please choose a different password.",
+        )
+
+    # Check against password history
+    history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .limit(PASSWORD_HISTORY_COUNT)
+    )
+    password_history = history_result.scalars().all()
+
+    for history_entry in password_history:
+        if verify_password(reset_request.new_password, history_entry.password_hash):
+            log_security_event(
+                "PASSWORD_RESET_REUSE_ATTEMPT",
+                user_id=user.id,
+                email=user.email,
+                severity="WARNING",
+                details={"reason": "password_in_history"},
+            )
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot reuse a recent password. Please choose a different password.",
+            )
+
+    # Save current password to history before updating
+    history_entry = PasswordHistory(
+        user_id=user.id,
+        password_hash=user.password_hash,
+    )
+    db.add(history_entry)
+
+    # Clean up old password history entries (keep only last N)
+    old_history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .offset(PASSWORD_HISTORY_COUNT)
+    )
+    old_entries = old_history_result.scalars().all()
+    for old_entry in old_entries:
+        await db.delete(old_entry)
+
     # Update password and clear reset token
     user.password_hash = hash_password(reset_request.new_password)
     user.reset_token = None
@@ -487,8 +631,15 @@ async def verify_email(
     if not user:
         raise HTTPException(status_code=400, detail="Invalid verification token")
 
+    if (
+        user.verification_token_expires
+        and datetime.now(timezone.utc) > user.verification_token_expires
+    ):
+        raise HTTPException(status_code=400, detail="Verification token has expired")
+
     user.email_verified = True
     user.verification_token = None
+    user.verification_token_expires = None
     await db.commit()
 
     return MessageResponse(message="Email verified successfully")
@@ -508,6 +659,7 @@ async def resend_verification(
     if user and not user.email_verified:
         verification_token = create_verification_token()
         user.verification_token = verification_token
+        user.verification_token_expires = get_verification_token_expiry()
         await db.commit()
         await send_verification_email(user.email, verification_token, user.first_name)
 
@@ -597,6 +749,47 @@ async def change_password(
     except PasswordValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    # Check against current password
+    if verify_password(change_request.new_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot reuse a recent password. Please choose a different password.",
+        )
+
+    # Check against password history
+    history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == current_user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .limit(PASSWORD_HISTORY_COUNT)
+    )
+    password_history = history_result.scalars().all()
+
+    for history_entry in password_history:
+        if verify_password(change_request.new_password, history_entry.password_hash):
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot reuse a recent password. Please choose a different password.",
+            )
+
+    # Save current password to history before updating
+    history_entry = PasswordHistory(
+        user_id=current_user.id,
+        password_hash=current_user.password_hash,
+    )
+    db.add(history_entry)
+
+    # Clean up old password history entries (keep only last N)
+    old_history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == current_user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .offset(PASSWORD_HISTORY_COUNT)
+    )
+    old_entries = old_history_result.scalars().all()
+    for old_entry in old_entries:
+        await db.delete(old_entry)
+
     current_user.password_hash = hash_password(change_request.new_password)
     await db.commit()
 
@@ -626,31 +819,5 @@ async def update_me(
     return current_user
 
 
-# Optional authentication - returns None if not authenticated
-oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)
-
-
-async def get_current_user_optional(
-    token: Optional[str] = Depends(oauth2_scheme_optional),
-    db: AsyncSession = Depends(get_db),
-) -> Optional[User]:
-    """Get current user if authenticated, otherwise return None."""
-    if token is None:
-        return None
-
-    try:
-        # Use verify_token instead of decode_token to check blacklist
-        payload = verify_token(token, check_blacklist=True)
-        user_id = payload.get("sub")
-        if user_id is None:
-            return None
-
-        result = await db.execute(select(User).where(User.id == int(user_id)))
-        user = result.scalar_one_or_none()
-
-        if user is None or not user.is_active:
-            return None
-
-        return user
-    except Exception:
-        return None
+# Alias for backwards compatibility - use get_optional_user instead
+get_current_user_optional = get_optional_user

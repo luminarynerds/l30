@@ -64,6 +64,15 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
+class TokenWithCookie(BaseModel):
+    """Token response when refresh token is sent via httpOnly cookie.
+
+    The refresh_token is set as an httpOnly cookie and not included in body.
+    """
+    access_token: str
+    token_type: str = "bearer"
+
+
 class TokenPayload(BaseModel):
     sub: str | None = None
 

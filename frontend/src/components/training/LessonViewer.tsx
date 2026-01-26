@@ -3,6 +3,7 @@
  * Includes format picker, ND controls, progress tracking, and Focus Mode tabs
  */
 import { useState, useEffect, useCallback } from "react";
+import DOMPurify from "dompurify";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, CheckCircle, Clock,
@@ -261,7 +262,7 @@ export function LessonViewer({
               </h3>
               <div
                 className="text-lsc-dark dark:text-lsc-border"
-                dangerouslySetInnerHTML={{ __html: getQuickScanContent() }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getQuickScanContent()) }}
               />
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-4 text-center">
@@ -299,7 +300,7 @@ export function LessonViewer({
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
             {typeof contentAsRecord.body === "string" && (
-              <div dangerouslySetInnerHTML={{ __html: contentAsRecord.body }} />
+              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(contentAsRecord.body) }} />
             )}
 
             {Array.isArray(contentAsRecord.sections) && contentAsRecord.sections.map((section: unknown, i: number) => {
@@ -307,7 +308,7 @@ export function LessonViewer({
               return (
                 <section key={i} className="mb-8">
                   <h2>{String(sec.title)}</h2>
-                  <div dangerouslySetInnerHTML={{ __html: String(sec.content) }} />
+                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(String(sec.content)) }} />
                 </section>
               );
             })}

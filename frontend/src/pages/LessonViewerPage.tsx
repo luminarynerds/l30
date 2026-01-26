@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import { 
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
@@ -261,7 +262,7 @@ export default function LessonViewerPage() {
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
               {content?.body ? (
-                <div dangerouslySetInnerHTML={{ __html: content.body }} />
+                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.body) }} />
               ) : content?.text ? (
                 <div className="whitespace-pre-wrap">{content.text}</div>
               ) : (
