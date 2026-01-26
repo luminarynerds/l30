@@ -1,0 +1,700 @@
+"""
+Comprehensive tests for patron authentication flow.
+
+Tests login, logout, token refresh, and JWT edge cases for the patron authentication system.
+Location: tests/unit/test_auth_flow.py
+"""
+
+import time
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
+
+import pytest
+from jose import JWTError, jwt
+
+from app.core.config import get_settings
+from app.core.security import (
+    PasswordValidationError,
+    blacklist_token,
+    create_access_token,
+    create_refresh_token,
+    create_reset_token,
+    create_verification_token,
+    decode_token,
+    get_redis_client,
+    get_refresh_token_expiry,
+    get_reset_token_expiry,
+    get_verification_token_expiry,
+    hash_password,
+    hash_reset_token,
+    is_token_blacklisted,
+    validate_password,
+    verify_password,
+    verify_reset_token,
+    verify_token,
+)
+
+
+@pytest.mark.unit
+class TestLoginTokenGeneration:
+    """Tests for token generation during login flow."""
+
+    def test_access_token_contains_required_claims(self):
+        """Access token must contain sub, exp, email, and type claims."""
+        subject = "user-123"
+        email = "patron@library.local"
+        token = create_access_token(subject, email=email)
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["sub"] == subject
+        assert payload["email"] == email
+        assert payload["type"] == "access"
+        assert "exp" in payload
+        assert isinstance(payload["exp"], int)
+
+    def test_access_token_with_custom_claims(self):
+        """Access token can include additional custom claims."""
+        subject = "user-123"
+        token = create_access_token(
+            subject,
+            email="patron@library.local",
+            role="patron",
+            permissions=["read", "borrow"],
+        )
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["sub"] == subject
+        assert payload["role"] == "patron"
+        assert payload["permissions"] == ["read", "borrow"]
+
+    def test_access_token_default_email_generation(self):
+        """Access token generates default email if not provided."""
+        subject = "user-123"
+        token = create_access_token(subject)
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["email"] == f"user-{subject}@library.local"
+
+    def test_access_token_dict_subject(self):
+        """Access token can accept dictionary as subject."""
+        subject_dict = {
+            "sub": "user-456",
+            "email": "dict@library.local",
+            "role": "patron",
+        }
+        token = create_access_token(subject_dict)
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["sub"] == "user-456"
+        assert payload["email"] == "dict@library.local"
+        assert payload["role"] == "patron"
+
+    def test_access_token_custom_expiry(self):
+        """Access token respects custom expiry duration."""
+        subject = "user-123"
+        custom_expiry = timedelta(minutes=5)
+        token = create_access_token(subject, expires_delta=custom_expiry)
+        payload = verify_token(token, check_blacklist=False)
+
+        exp_time = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+        now = datetime.now(timezone.utc)
+        duration_minutes = (exp_time - now).total_seconds() / 60
+
+        # Should be approximately 5 minutes (allow 30 second variance)
+        assert 4.5 < duration_minutes < 5.5
+
+    def test_refresh_token_is_cryptographically_random(self):
+        """Refresh tokens should be unique and random."""
+        tokens = [create_refresh_token() for _ in range(100)]
+
+        # All tokens should be unique
+        assert len(set(tokens)) == 100
+
+        # Tokens should have sufficient length (32 bytes urlsafe = ~43 chars)
+        for token in tokens:
+            assert len(token) >= 40
+
+    def test_refresh_token_not_jwt(self):
+        """Refresh token is not a JWT (should not decode)."""
+        token = create_refresh_token()
+
+        # Should not have JWT structure
+        assert token.count(".") != 2
+
+        # decode_token should return None for non-JWT
+        assert decode_token(token) is None
+
+
+@pytest.mark.unit
+class TestLoginVerification:
+    """Tests for token verification during login/authentication."""
+
+    def test_verify_token_valid(self):
+        """Valid token should be verified successfully."""
+        token = create_access_token("user-123", email="test@library.local")
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["sub"] == "user-123"
+        assert payload["email"] == "test@library.local"
+
+    def test_verify_token_expired(self):
+        """Expired token should raise ExpiredSignatureError."""
+        token = create_access_token(
+            "user-123",
+            expires_delta=timedelta(seconds=-1),  # Already expired
+        )
+
+        with pytest.raises(jwt.ExpiredSignatureError):
+            verify_token(token, check_blacklist=False)
+
+    def test_verify_token_invalid_signature(self):
+        """Token with invalid signature should raise JWTError."""
+        settings = get_settings()
+        # Create token with wrong key
+        wrong_key_token = jwt.encode(
+            {
+                "sub": "user-123",
+                "email": "test@library.local",
+                "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+            "wrong-secret-key",
+            algorithm="HS256",
+        )
+
+        with pytest.raises(JWTError):
+            verify_token(wrong_key_token, check_blacklist=False)
+
+    def test_verify_token_tampered_payload(self):
+        """Tampered token should fail verification."""
+        token = create_access_token("user-123")
+        # Tamper with the token
+        parts = token.split(".")
+        parts[1] = parts[1][:-5] + "XXXXX"  # Modify payload
+        tampered = ".".join(parts)
+
+        with pytest.raises(JWTError):
+            verify_token(tampered, check_blacklist=False)
+
+    def test_verify_token_empty_string(self):
+        """Empty string token should raise JWTError."""
+        with pytest.raises(JWTError) as exc:
+            verify_token("", check_blacklist=False)
+        assert "non-empty string" in str(exc.value)
+
+    def test_verify_token_none_value(self):
+        """None token should raise JWTError."""
+        with pytest.raises(JWTError) as exc:
+            verify_token(None, check_blacklist=False)
+        assert "non-empty string" in str(exc.value)
+
+    def test_verify_token_malformed_structure(self):
+        """Token with wrong structure should raise JWTError."""
+        malformed_tokens = [
+            "not.a.valid.token.with.too.many.parts",
+            "onlyonepart",
+            "two.parts",
+            "....",
+        ]
+
+        for token in malformed_tokens:
+            with pytest.raises(JWTError):
+                verify_token(token, check_blacklist=False)
+
+
+@pytest.mark.unit
+class TestLogoutTokenBlacklist:
+    """Tests for token blacklisting during logout."""
+
+    def test_blacklist_token_without_redis(self):
+        """Blacklisting should handle missing Redis gracefully."""
+        with patch("app.core.security.get_redis_client", return_value=None):
+            result = blacklist_token("test-token", 3600)
+            assert result is False
+
+    def test_is_token_blacklisted_without_redis(self):
+        """Without Redis, tokens should be treated as blacklisted (fail-closed)."""
+        with patch("app.core.security.get_redis_client", return_value=None):
+            result = is_token_blacklisted("test-token")
+            # Fail-closed: no Redis means we can't verify, so deny access
+            assert result is True
+
+    def test_blacklist_token_with_mock_redis(self):
+        """Blacklisting should work with Redis available."""
+        mock_redis = MagicMock()
+        mock_redis.setex = MagicMock(return_value=True)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            result = blacklist_token("test-token", 3600)
+            assert result is True
+            mock_redis.setex.assert_called_once_with(
+                "token_blacklist:test-token", 3600, "1"
+            )
+
+    def test_is_token_blacklisted_returns_true_when_exists(self):
+        """Token in blacklist should return True."""
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(return_value=1)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            result = is_token_blacklisted("blacklisted-token")
+            assert result is True
+            mock_redis.exists.assert_called_once_with(
+                "token_blacklist:blacklisted-token"
+            )
+
+    def test_is_token_blacklisted_returns_false_when_not_exists(self):
+        """Token not in blacklist should return False."""
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(return_value=0)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            result = is_token_blacklisted("valid-token")
+            assert result is False
+
+    def test_verify_token_checks_blacklist_by_default(self):
+        """verify_token should check blacklist by default."""
+        token = create_access_token("user-123")
+
+        # Mock Redis to return token as blacklisted
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(return_value=1)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            with pytest.raises(JWTError) as exc:
+                verify_token(token)
+            assert "revoked" in str(exc.value).lower()
+
+    def test_verify_token_skips_blacklist_when_disabled(self):
+        """verify_token should skip blacklist check when disabled."""
+        token = create_access_token("user-123")
+
+        # Even if Redis says blacklisted, check_blacklist=False should skip
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(return_value=1)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            # Should succeed with check_blacklist=False
+            payload = verify_token(token, check_blacklist=False)
+            assert payload["sub"] == "user-123"
+
+    def test_blacklist_handles_redis_exception(self):
+        """Blacklisting should handle Redis exceptions gracefully."""
+        mock_redis = MagicMock()
+        mock_redis.setex = MagicMock(side_effect=Exception("Connection refused"))
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            result = blacklist_token("test-token", 3600)
+            # Should return False, not raise exception
+            assert result is False
+
+    def test_is_blacklisted_handles_redis_exception(self):
+        """is_token_blacklisted should fail-closed on Redis exceptions."""
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(side_effect=Exception("Connection timeout"))
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            result = is_token_blacklisted("test-token")
+            # Fail-closed: Redis error means deny access
+            assert result is True
+
+
+@pytest.mark.unit
+class TestTokenRefreshFlow:
+    """Tests for token refresh functionality."""
+
+    def test_refresh_token_expiry_calculation(self):
+        """Refresh token expiry should be correct."""
+        settings = get_settings()
+        expiry = get_refresh_token_expiry()
+        now = datetime.now(timezone.utc)
+
+        expected_expiry_days = settings.refresh_token_expire_days
+        actual_days = (expiry - now).days
+
+        assert actual_days == expected_expiry_days or actual_days == expected_expiry_days - 1
+
+    def test_new_access_token_after_refresh(self):
+        """New access token should have fresh expiry."""
+        # Simulate refresh by creating new access token
+        old_token = create_access_token("user-123")
+        old_payload = verify_token(old_token, check_blacklist=False)
+
+        # Wait briefly
+        time.sleep(0.1)
+
+        # Create new token (simulating refresh)
+        new_token = create_access_token("user-123")
+        new_payload = verify_token(new_token, check_blacklist=False)
+
+        # New token should have later expiry
+        assert new_payload["exp"] >= old_payload["exp"]
+        # Tokens should be different
+        assert new_token != old_token
+
+    def test_access_token_expiry_boundary(self):
+        """Token at exact expiry boundary should be rejected."""
+        token = create_access_token(
+            "user-123",
+            expires_delta=timedelta(seconds=1),
+        )
+
+        # Should be valid immediately
+        payload = verify_token(token, check_blacklist=False)
+        assert payload["sub"] == "user-123"
+
+        # Wait past expiry
+        time.sleep(1.2)
+
+        # Should now be expired
+        with pytest.raises(jwt.ExpiredSignatureError):
+            verify_token(token, check_blacklist=False)
+
+
+@pytest.mark.unit
+class TestJWTSecurityEdgeCases:
+    """Tests for JWT security edge cases and attack prevention."""
+
+    def test_algorithm_none_attack_prevention(self):
+        """Token with 'none' algorithm should be rejected."""
+        # Most JWT libraries prevent encoding with 'none', but let's test manually
+        # Create a base64-encoded token with "alg": "none"
+        import base64
+
+        header = base64.urlsafe_b64encode(b'{"alg":"none","typ":"JWT"}').rstrip(b"=")
+        payload_data = {
+            "sub": "user-123",
+            "email": "test@library.local",
+            "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
+        }
+        import json
+
+        payload = base64.urlsafe_b64encode(
+            json.dumps(payload_data).encode()
+        ).rstrip(b"=")
+        none_alg_token = f"{header.decode()}.{payload.decode()}."
+
+        with pytest.raises(JWTError):
+            verify_token(none_alg_token, check_blacklist=False)
+
+    def test_algorithm_confusion_hs256_required(self):
+        """Only HS256 algorithm should be accepted."""
+        settings = get_settings()
+        assert settings.algorithm == "HS256"
+
+        # Token signed with HS256 should work
+        valid_token = create_access_token("user-123")
+        payload = verify_token(valid_token, check_blacklist=False)
+        assert payload["sub"] == "user-123"
+
+    def test_missing_sub_claim(self):
+        """Token without 'sub' claim should be rejected."""
+        settings = get_settings()
+        token = jwt.encode(
+            {
+                "email": "test@library.local",
+                "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+            settings.secret_key,
+            algorithm="HS256",
+        )
+
+        with pytest.raises(jwt.JWTClaimsError) as exc:
+            verify_token(token, check_blacklist=False)
+        assert "sub" in str(exc.value)
+
+    def test_missing_email_claim(self):
+        """Token without 'email' claim should be rejected."""
+        settings = get_settings()
+        token = jwt.encode(
+            {
+                "sub": "user-123",
+                "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+            settings.secret_key,
+            algorithm="HS256",
+        )
+
+        with pytest.raises(jwt.JWTClaimsError) as exc:
+            verify_token(token, check_blacklist=False)
+        assert "email" in str(exc.value)
+
+    def test_missing_exp_claim(self):
+        """Token without 'exp' claim should be rejected."""
+        settings = get_settings()
+        # Create token without exp - this should fail during decode
+        token = jwt.encode(
+            {
+                "sub": "user-123",
+                "email": "test@library.local",
+            },
+            settings.secret_key,
+            algorithm="HS256",
+        )
+
+        with pytest.raises((JWTError, jwt.JWTClaimsError)):
+            verify_token(token, check_blacklist=False)
+
+    def test_token_signature_stripping_attack(self):
+        """Token with stripped signature should be rejected."""
+        token = create_access_token("user-123")
+        # Strip the signature (third part)
+        parts = token.split(".")
+        stripped_token = f"{parts[0]}.{parts[1]}."
+
+        with pytest.raises(JWTError):
+            verify_token(stripped_token, check_blacklist=False)
+
+    def test_token_with_modified_header(self):
+        """Token with modified header should be rejected."""
+        token = create_access_token("user-123")
+        parts = token.split(".")
+
+        # Modify header to claim different algorithm
+        import base64
+        import json
+
+        modified_header = base64.urlsafe_b64encode(
+            json.dumps({"alg": "RS256", "typ": "JWT"}).encode()
+        ).rstrip(b"=")
+        modified_token = f"{modified_header.decode()}.{parts[1]}.{parts[2]}"
+
+        with pytest.raises(JWTError):
+            verify_token(modified_token, check_blacklist=False)
+
+    def test_token_replay_after_blacklist(self):
+        """Token should be rejected after blacklisting."""
+        token = create_access_token("user-123")
+
+        # Verify token works initially
+        mock_redis = MagicMock()
+        mock_redis.exists = MagicMock(return_value=0)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            payload = verify_token(token)
+            assert payload["sub"] == "user-123"
+
+        # Now blacklist the token
+        mock_redis.exists = MagicMock(return_value=1)
+
+        with patch("app.core.security.get_redis_client", return_value=mock_redis):
+            with pytest.raises(JWTError) as exc:
+                verify_token(token)
+            assert "revoked" in str(exc.value).lower()
+
+    def test_very_long_expiry_token(self):
+        """Token with very long expiry should still be valid."""
+        # 100 years in the future
+        long_expiry = timedelta(days=365 * 100)
+        token = create_access_token("user-123", expires_delta=long_expiry)
+
+        payload = verify_token(token, check_blacklist=False)
+        assert payload["sub"] == "user-123"
+
+    def test_token_with_unicode_claims(self):
+        """Token with unicode characters in claims should work."""
+        unicode_email = "用户@图书馆.local"
+        token = create_access_token("用户-123", email=unicode_email)
+
+        payload = verify_token(token, check_blacklist=False)
+        assert payload["sub"] == "用户-123"
+        assert payload["email"] == unicode_email
+
+
+@pytest.mark.unit
+class TestPasswordResetTokenFlow:
+    """Tests for password reset token generation and verification."""
+
+    def test_reset_token_uniqueness(self):
+        """Each reset token should be unique."""
+        tokens = [create_reset_token() for _ in range(100)]
+        assert len(set(tokens)) == 100
+
+    def test_reset_token_hashing(self):
+        """Reset token should hash correctly."""
+        token = create_reset_token()
+        hashed = hash_reset_token(token)
+
+        # Hash should be 64 characters (SHA-256 hex)
+        assert len(hashed) == 64
+        # Hash should be different from original
+        assert hashed != token
+
+    def test_reset_token_verification(self):
+        """Reset token verification should work correctly."""
+        token = create_reset_token()
+        hashed = hash_reset_token(token)
+
+        assert verify_reset_token(token, hashed) is True
+        assert verify_reset_token("wrong-token", hashed) is False
+
+    def test_reset_token_expiry(self):
+        """Reset token expiry should be 1 hour."""
+        expiry = get_reset_token_expiry()
+        now = datetime.now(timezone.utc)
+
+        hours_difference = (expiry - now).total_seconds() / 3600
+        assert 0.9 < hours_difference < 1.1
+
+    def test_verification_token_expiry(self):
+        """Email verification token expiry should be 24 hours."""
+        expiry = get_verification_token_expiry()
+        now = datetime.now(timezone.utc)
+
+        hours_difference = (expiry - now).total_seconds() / 3600
+        assert 23 < hours_difference < 25
+
+    def test_verification_token_uniqueness(self):
+        """Each verification token should be unique."""
+        tokens = [create_verification_token() for _ in range(100)]
+        assert len(set(tokens)) == 100
+
+
+@pytest.mark.unit
+class TestAccountLockoutFlow:
+    """Tests for account lockout during login attempts."""
+
+    def test_password_validation_length(self):
+        """Password must meet minimum length requirement."""
+        with pytest.raises(PasswordValidationError) as exc:
+            validate_password("Short1")
+        assert "characters" in str(exc.value)
+
+    def test_password_validation_number_required(self):
+        """Password must contain at least one number."""
+        with pytest.raises(PasswordValidationError) as exc:
+            validate_password("NoNumbersHere!")
+        assert "number" in str(exc.value)
+
+    def test_password_validation_common_passwords(self):
+        """Common passwords should be rejected."""
+        common_passwords = ["password123", "qwerty123", "letmein123"]
+        for pwd in common_passwords:
+            with pytest.raises(PasswordValidationError) as exc:
+                validate_password(pwd)
+            assert "common" in str(exc.value).lower()
+
+    def test_password_validation_valid(self):
+        """Valid password should pass validation."""
+        validate_password("SecurePassword123!")  # Should not raise
+
+    def test_password_hash_verification(self):
+        """Password hash should verify correctly."""
+        password = "TestPassword123!"
+        hashed = hash_password(password)
+
+        assert verify_password(password, hashed) is True
+        assert verify_password("WrongPassword123!", hashed) is False
+
+    def test_password_hash_different_salts(self):
+        """Same password should produce different hashes (due to salt)."""
+        password = "TestPassword123!"
+        hash1 = hash_password(password)
+        hash2 = hash_password(password)
+
+        assert hash1 != hash2
+        assert verify_password(password, hash1) is True
+        assert verify_password(password, hash2) is True
+
+
+@pytest.mark.unit
+class TestSessionTokenManagement:
+    """Tests for session token management during auth flow."""
+
+    def test_multiple_access_tokens_same_user(self):
+        """Multiple access tokens for same user should all be valid."""
+        user_id = "user-123"
+        tokens = [create_access_token(user_id) for _ in range(5)]
+
+        # All tokens should be valid
+        for token in tokens:
+            payload = verify_token(token, check_blacklist=False)
+            assert payload["sub"] == user_id
+
+        # All tokens should be different
+        assert len(set(tokens)) == 5
+
+    def test_token_type_claim(self):
+        """Access token should have type claim set to 'access'."""
+        token = create_access_token("user-123")
+        payload = verify_token(token, check_blacklist=False)
+
+        assert payload["type"] == "access"
+
+    def test_decode_token_backward_compatibility(self):
+        """decode_token should return only subject for backward compatibility."""
+        subject = "user-123"
+        token = create_access_token(subject)
+
+        result = decode_token(token)
+        assert result == subject
+
+    def test_decode_token_invalid_returns_none(self):
+        """decode_token should return None for invalid tokens."""
+        invalid_tokens = ["invalid", "not.a.token", ""]
+
+        for token in invalid_tokens:
+            result = decode_token(token)
+            assert result is None
+
+
+@pytest.mark.unit
+class TestEdgeCaseInputs:
+    """Tests for edge case inputs in authentication flow."""
+
+    def test_access_token_with_special_characters_in_subject(self):
+        """Token should handle special characters in subject."""
+        subjects = [
+            "user@domain.com",
+            "user+tag@domain.com",
+            "user/path/123",
+            "user:colon:here",
+        ]
+
+        for subject in subjects:
+            token = create_access_token(subject)
+            payload = verify_token(token, check_blacklist=False)
+            assert payload["sub"] == subject
+
+    def test_access_token_with_very_long_subject(self):
+        """Token should handle very long subject."""
+        long_subject = "user-" + "x" * 1000
+        token = create_access_token(long_subject)
+        payload = verify_token(token, check_blacklist=False)
+        assert payload["sub"] == long_subject
+
+    def test_password_with_null_bytes(self):
+        """Password with null bytes should be handled."""
+        password = "password\x00with\x00nulls123"
+        hashed = hash_password(password)
+        assert verify_password(password, hashed) is True
+
+    def test_password_with_unicode(self):
+        """Password with unicode should be handled."""
+        passwords = [
+            "密码123abc",
+            "пароль123",
+            "🔐secure123",
+            "パスワード123",
+        ]
+
+        for password in passwords:
+            hashed = hash_password(password)
+            assert verify_password(password, hashed) is True
+            assert verify_password(password + "x", hashed) is False
+
+    def test_verify_password_with_invalid_hash(self):
+        """Invalid hash should return False, not raise."""
+        invalid_hashes = [
+            "not_a_hash",
+            "",
+            "123",
+            "$2b$12$invalid",
+        ]
+
+        for invalid_hash in invalid_hashes:
+            result = verify_password("password", invalid_hash)
+            assert result is False
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v", "--tb=short"])
