@@ -1,0 +1,199 @@
+"""
+Acquisition - Selection List API Endpoints
+
+Provides endpoints for:
+- Selection list (wishlist) management
+- Converting selection items to purchase orders
+"""
+from datetime import datetime
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...models.acquisition import (
+    Fund, PurchaseOrder, PurchaseOrderItem,
+    SelectionListItem, SelectionPriority, Vendor
+)
+from ...models.user import User, UserRole
+from ...schemas.acquisition import (
+    ConvertToPoRequest, PurchaseOrderResponse,
+    SelectionItemCreate, SelectionItemResponse
+)
+from .auth import get_current_user
+
+router = APIRouter(prefix="/acquisition", tags=["acquisition-selection"])
+
+
+def require_staff(user: User):
+    """Require user to be staff or higher"""
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+
+@router.get("/selection-list", response_model=dict)
+async def list_selection_items(
+    priority: SelectionPriority | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List selection list items (wishlist)"""
+    require_staff(current_user)
+
+    query = select(SelectionListItem).options(
+        selectinload(SelectionListItem.requested_by)
+    )
+    count_query = select(func.count(SelectionListItem.id))
+
+    if priority:
+        query = query.where(SelectionListItem.priority == priority)
+        count_query = count_query.where(SelectionListItem.priority == priority)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = (
+        query.offset(offset)
+        .limit(per_page)
+        .order_by(SelectionListItem.created_at.desc())
+    )
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    response_items = []
+    for item in items:
+        item_dict = SelectionItemResponse.model_validate(item).model_dump()
+        item_dict["requested_by_name"] = (
+            item.requested_by.full_name if item.requested_by else None
+        )
+        response_items.append(item_dict)
+
+    return {
+        "items": response_items,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+    }
+
+
+@router.post("/selection-list", response_model=SelectionItemResponse)
+async def add_selection_item(
+    item_in: SelectionItemCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Add item to selection list"""
+    require_staff(current_user)
+
+    item = SelectionListItem(
+        **item_in.model_dump(),
+        requested_by_id=current_user.id,
+    )
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return item
+
+
+@router.delete("/selection-list/{item_id}")
+async def remove_selection_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Remove item from selection list"""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(SelectionListItem).where(SelectionListItem.id == item_id)
+    )
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Selection item not found")
+
+    await db.delete(item)
+    await db.commit()
+    return {"message": "Item removed from selection list"}
+
+
+@router.post("/selection-list/convert-to-po", response_model=PurchaseOrderResponse)
+async def convert_to_purchase_order(
+    request: ConvertToPoRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Convert selection list items to a purchase order"""
+    require_staff(current_user)
+
+    # Verify vendor and fund exist
+    vendor_result = await db.execute(
+        select(Vendor).where(Vendor.id == request.vendor_id)
+    )
+    if not vendor_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Vendor not found")
+
+    fund_result = await db.execute(select(Fund).where(Fund.id == request.fund_id))
+    if not fund_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Fund not found")
+
+    # Get selection items
+    result = await db.execute(
+        select(SelectionListItem).where(
+            SelectionListItem.id.in_(request.selection_item_ids)
+        )
+    )
+    selection_items = result.scalars().all()
+
+    if not selection_items:
+        raise HTTPException(status_code=400, detail="No valid selection items found")
+
+    try:
+        # Generate PO number
+        count_result = await db.execute(select(func.count(PurchaseOrder.id)))
+        po_count = count_result.scalar() or 0
+        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{po_count + 1:04d}"
+
+        # Create purchase order
+        po = PurchaseOrder(
+            po_number=po_number,
+            vendor_id=request.vendor_id,
+            fund_id=request.fund_id,
+            created_by_id=current_user.id,
+        )
+        db.add(po)
+        await db.flush()
+
+        # Create PO items from selection items
+        total = Decimal("0.00")
+        for sel_item in selection_items:
+            po_item = PurchaseOrderItem(
+                purchase_order_id=po.id,
+                title=sel_item.title,
+                author=sel_item.author,
+                isbn=sel_item.isbn,
+                quantity=1,
+                unit_price=sel_item.estimated_price or Decimal("0.00"),
+            )
+            db.add(po_item)
+            total += sel_item.estimated_price or Decimal("0.00")
+
+            # Remove from selection list
+            db.delete(sel_item)
+
+        po.total_amount = total
+        await db.commit()
+        await db.refresh(po)
+
+        return po
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Failed to convert to purchase order: {str(e)}"
+        )

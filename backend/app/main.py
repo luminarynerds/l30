@@ -4,12 +4,18 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from .api.v1 import (acquisition, ai_settings, ai_tools, announcements, auth,
-                     board, catalog, circulation, cohorts, community, events,
-                     favorites, indie_authors, inventory, knowledge_base,
-                     learning, learning_paths, lifecycle, organization_features,
-                     reading, reading_minutes, reading_programs, releases,
-                     reports, staff, strategic, training)
+from .api.v1 import (acquisition, acquisition_external, acquisition_po,
+                     acquisition_selection, acquisition_vendors, ai_settings,
+                     ai_tools, announcements, auth, board, catalog, circulation,
+                     cohorts, community, events, favorites, indie_authors,
+                     indie_catalog, indie_ebooks, indie_lending, indie_marc,
+                     indie_review, inventory, knowledge_base, learning,
+                     learning_certificates, learning_gamification,
+                     learning_lessons, learning_paths, learning_quizzes,
+                     lifecycle, organization_features, reading, reading_minutes,
+                     reading_programs, releases, reports, staff, staff_catalog,
+                     staff_circulation, staff_dashboard, staff_fines,
+                     staff_reports, strategic, training)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -79,6 +85,30 @@ app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
 app.include_router(learning_paths.router, prefix="/api/v1")
 app.include_router(indie_authors.router, prefix="/api/v1")
+app.include_router(indie_ebooks.router, prefix="/api/v1")
+app.include_router(indie_review.router, prefix="/api/v1")
+app.include_router(indie_catalog.router, prefix="/api/v1")
+app.include_router(indie_lending.router, prefix="/api/v1")
+app.include_router(indie_marc.router, prefix="/api/v1")
+
+# Acquisition modules
+app.include_router(acquisition_vendors.router, prefix="/api/v1")
+app.include_router(acquisition_selection.router, prefix="/api/v1")
+app.include_router(acquisition_po.router, prefix="/api/v1")
+app.include_router(acquisition_external.router, prefix="/api/v1")
+
+# Staff modules
+app.include_router(staff_circulation.router, prefix="/api/v1")
+app.include_router(staff_fines.router, prefix="/api/v1")
+app.include_router(staff_catalog.router, prefix="/api/v1")
+app.include_router(staff_reports.router, prefix="/api/v1")
+app.include_router(staff_dashboard.router, prefix="/api/v1")
+
+# Learning modules
+app.include_router(learning_lessons.router, prefix="/api/v1")
+app.include_router(learning_quizzes.router, prefix="/api/v1")
+app.include_router(learning_certificates.router, prefix="/api/v1")
+app.include_router(learning_gamification.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
