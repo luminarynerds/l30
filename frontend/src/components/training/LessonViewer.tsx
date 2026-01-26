@@ -257,7 +257,7 @@ export function LessonViewer({
           <div className="mt-3 flex gap-2">
             <button
               onClick={dismissBreakReminder}
-              className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+              className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
             >
               Take 5 min break
             </button>
@@ -497,7 +497,7 @@ export function LessonViewer({
           {!isCompleted && (
             <button
               onClick={onComplete}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium"
             >
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Mark Complete
@@ -507,7 +507,7 @@ export function LessonViewer({
           {hasNext && (
             <button
               onClick={onNext}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium"
             >
               Next Lesson
               <ArrowRight aria-hidden="true" className="w-5 h-5" />

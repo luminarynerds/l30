@@ -268,7 +268,7 @@ export default function BoardMemberForm({
               disabled={isLoading}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {member ? 'Update Member' : 'Add Member'}
             </button>
           </div>

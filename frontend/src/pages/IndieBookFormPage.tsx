@@ -126,7 +126,7 @@ function AutoSaveIndicator({
   if (isSaving) {
     return (
       <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
         <span>Saving...</span>
       </div>
     )
@@ -766,7 +766,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   if (profileLoading || (!isNew && ebookLoading)) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -1154,7 +1154,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
             >
               {(createMutation.isPending || updateMutation.isPending) ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               ) : (
                 <Save className="w-4 h-4" />
               )}
@@ -1223,7 +1223,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                   className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                 >
                   {uploadMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Upload className="w-4 h-4" />
                   )}
@@ -1310,7 +1310,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                   className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                 >
                   {lendingMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
@@ -1339,7 +1339,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             className="px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
           >
             {submitMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
             ) : (
               <Send className="w-4 h-4" />
             )}

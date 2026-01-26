@@ -86,7 +86,7 @@ export default function OurStoryPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto py-16 px-4">
-          <div className="animate-pulse space-y-8">
+          <div className="motion-safe:animate-pulse space-y-8">
             <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl"></div>
             <div className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
           </div>

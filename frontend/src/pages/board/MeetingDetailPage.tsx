@@ -138,7 +138,7 @@ export default function MeetingDetailPage() {
   if (loading) {
     return (
       <div className="container mx-auto py-8 px-4">
-        <div className="animate-pulse space-y-4">
+        <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
         </div>
@@ -240,7 +240,7 @@ export default function MeetingDetailPage() {
                   >
                     {generatingBrief ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                         Generating...
                       </>
                     ) : (
@@ -254,7 +254,7 @@ export default function MeetingDetailPage() {
                 </div>
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8">
-                  <Loader2 className="h-12 w-12 text-lsc-orange animate-spin mx-auto mb-4" />
+                  <Loader2 className="h-12 w-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (

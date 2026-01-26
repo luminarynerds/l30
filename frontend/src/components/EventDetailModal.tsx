@@ -151,8 +151,8 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
                 onClick={() => onRegister(event)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-medium transition-colors ${
                   isFull
-                    ? 'bg-lsc-cream hover:bg-lsc-cream dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange'
-                    : 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                    ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange'
+                    : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                 }`}
               >
                 <UserPlus className="w-5 h-5" />

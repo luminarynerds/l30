@@ -76,7 +76,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   const isOverdue = (d: string) => new Date(d) < new Date()
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
   if (!isAuthenticated || !user || user.role === "PATRON") return <></>
 
   return (
@@ -92,7 +92,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Find Patron</h2>
                 <form onSubmit={handlePatronSearch} className="flex gap-2">
                   <input type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label="Search patrons by name, email, or card number" placeholder="Search by name, email, or card number" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent" />
-                  <button type="submit" disabled={isSearching} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2">{isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}Search</button>
+                  <button type="submit" disabled={isSearching} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}Search</button>
                 </form>
                 {searchResults.length > 0 && (
                   <div className="mt-4 space-y-2">
@@ -126,7 +126,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout</h3>
                     <form onSubmit={handleCheckout} className="flex gap-2">
                       <input type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value)} aria-label="Item barcode" placeholder="Scan or enter item barcode" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono" disabled={!selectedPatron.is_active} />
-                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium">{isCheckingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : "Check Out"}</button>
+                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
                     </form>
                     {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">This patron is blocked and cannot check out items.</p>}
                   </div>
@@ -139,7 +139,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Quick Check-In</h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
                   <input type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value)} aria-label="Item barcode" placeholder="Scan or enter item barcode" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono" />
-                  <button type="submit" disabled={isCheckingIn} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-sage-400 text-white rounded-2xl font-medium">{isCheckingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : "Check In"}</button>
+                  <button type="submit" disabled={isCheckingIn} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-sage-400 text-white rounded-2xl font-medium">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check In"}</button>
                 </form>
               </div>
 
@@ -147,7 +147,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Current Checkouts ({patronCheckouts.length})</h2>
                   {loadingCheckouts ? (
-                    <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+                    <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
                   ) : patronCheckouts.length === 0 ? (
                     <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">No items checked out</p>
                   ) : (

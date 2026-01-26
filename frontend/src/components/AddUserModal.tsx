@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import { X, Loader2, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
+import FocusTrap from 'focus-trap-react'
 import { createUser, type CreateUserData } from '../services/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -28,6 +29,15 @@ export default function AddUserModal({
     role: 'PATRON',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
+
+  // Handle Escape key
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !loading) {
+      onClose()
+    }
+  }, [loading, onClose])
 
   if (!isOpen) return null
 
@@ -96,44 +106,75 @@ export default function AddUserModal({
     }
   }
 
-  return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/50 z-40"
-        onClick={onClose}
-      />
+  const dialogTitleId = 'add-user-modal-title'
 
-      {/* Modal */}
-      <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-        <div className="bg-white dark:bg-earth-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-xl">
-          {/* Header */}
-          <div className="sticky top-0 flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Add New User
-            </h2>
-            <button
-              onClick={onClose}
-              disabled={loading}
-              className="p-1 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
-            >
-              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-            </button>
-          </div>
+  return (
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: () => emailInputRef.current,
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => closeButtonRef.current || document.body,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div
+        className="fixed inset-0 z-40"
+        role="presentation"
+        onKeyDown={handleKeyDown}
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-black/50"
+          aria-hidden="true"
+          onClick={() => !loading && onClose()}
+        />
+
+        {/* Modal */}
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={dialogTitleId}
+            className="bg-white dark:bg-earth-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-xl"
+          >
+            {/* Header */}
+            <div className="sticky top-0 flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800">
+              <h2
+                id={dialogTitleId}
+                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              >
+                Add New User
+              </h2>
+              <button
+                ref={closeButtonRef}
+                onClick={onClose}
+                disabled={loading}
+                className="p-1 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                aria-label="Close add user modal"
+              >
+                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+              </button>
+            </div>
 
           {/* Content */}
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Email */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Email *
+              <label htmlFor="add-user-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                Email <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
+                ref={emailInputRef}
                 type="email"
+                id="add-user-email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="user@example.com"
+                aria-required="true"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'add-user-email-error' : undefined}
                 className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
                   errors.email
                     ? 'border-red-500 dark:border-red-400'
@@ -141,7 +182,7 @@ export default function AddUserModal({
                 }`}
               />
               {errors.email && (
-                <p className="text-red-600 dark:text-red-400 text-sm mt-1">
+                <p id="add-user-email-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
                   {errors.email}
                 </p>
               )}
@@ -266,13 +307,14 @@ export default function AddUserModal({
                 disabled={loading}
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
               >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {loading ? 'Creating...' : 'Create User'}
               </button>
             </div>
           </form>
+          </div>
         </div>
       </div>
-    </>
+    </FocusTrap>
   )
 }

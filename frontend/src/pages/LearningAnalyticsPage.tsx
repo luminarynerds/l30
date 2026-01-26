@@ -120,7 +120,7 @@ export default function LearningAnalyticsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
-        <div className="max-w-6xl mx-auto animate-pulse">
+        <div className="max-w-6xl mx-auto motion-safe:animate-pulse">
           <div className="h-8 bg-lsc-white dark:bg-earth-800 rounded w-48 mb-6" />
           <div className="grid md:grid-cols-4 gap-4 mb-8">
             {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-lsc-white dark:bg-earth-800 rounded-xl" />)}

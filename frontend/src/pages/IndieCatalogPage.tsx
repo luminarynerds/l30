@@ -171,7 +171,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                     className="ml-auto px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
                     ) : (
                       <BookMarked className="w-3 h-3" />
                     )}
@@ -393,7 +393,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Results */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       )}
 

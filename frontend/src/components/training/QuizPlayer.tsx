@@ -185,7 +185,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     return (
       <div className="min-h-[400px] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-4 border-lsc-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-lsc-500 border-t-transparent rounded-full motion-safe:animate-spin" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading quiz...</p>
         </div>
       </div>
@@ -262,7 +262,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
 
           <button
             onClick={startQuiz}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
           >
             {previousAttempts.length > 0 ? (
               <>
@@ -386,7 +386,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
                 isAnswered
-                  ? "bg-lsc-orange hover:bg-lsc-orange text-white"
+                  ? "bg-lsc-orange hover:bg-lsc-orange/90 text-white"
                   : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
               )}
             >
@@ -400,13 +400,13 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-6 py-2.5 rounded-2xl font-medium transition-colors",
                 allAnswered && !isSubmitting
-                  ? "bg-lsc-orange hover:bg-lsc-orange text-white"
+                  ? "bg-lsc-orange hover:bg-lsc-orange/90 text-white"
                   : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
               )}
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
                   Submitting...
                 </>
               ) : (
@@ -648,7 +648,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           {!result.passed && (
             <button
               onClick={startQuiz}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-2xl transition-colors"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-2xl transition-colors"
             >
               <RefreshCw aria-hidden="true" className="w-5 h-5" />
               Try Again

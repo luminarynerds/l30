@@ -129,7 +129,7 @@ export default function ProgramCard({
               e.stopPropagation()
               onRegister(program)
             }}
-            className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors text-sm font-medium"
+            className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors text-sm font-medium"
           >
             Join Program
           </button>

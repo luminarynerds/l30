@@ -58,7 +58,7 @@ export default function Layout(): React.ReactElement {
         Skip to main content
       </a>
 
-      <header className="bg-lsc-brown dark:bg-earth-950 text-white shadow-lg">
+      <header className="bg-lsc-brown dark:bg-earth-950 text-white shadow-lg" role="banner">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3" aria-label="Little Schitt Creek Regional Library - Home">
@@ -72,7 +72,7 @@ export default function Layout(): React.ReactElement {
             </Link>
 
             <div className="hidden lg:flex items-center gap-2">
-              <nav className="flex items-center gap-1" aria-label="Main navigation">
+              <nav className="flex items-center gap-1" role="navigation" aria-label="Main navigation">
                 {/* Home - direct link */}
                 <Link
                   to="/"
@@ -171,7 +171,7 @@ export default function Layout(): React.ReactElement {
       </header>
 
 
-      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8" tabIndex={-1}>
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8" role="main" tabIndex={-1}>
         <Outlet />
       </main>
 
@@ -189,8 +189,8 @@ export default function Layout(): React.ReactElement {
           {/* Three-column grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {/* Contact */}
-            <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider mb-3">Contact</h2>
+            <section aria-labelledby="footer-contact-heading">
+              <h2 id="footer-contact-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">Contact</h2>
               <address className="not-italic space-y-2 text-sm">
                 <p>123 Main Street<br />Little Schitt Creek, ON K0A 1A0</p>
                 <p>
@@ -200,7 +200,7 @@ export default function Layout(): React.ReactElement {
                   <a href="mailto:howdy@littleschitt.com" className="hover:text-lsc-orange transition-colors">howdy@littleschitt.com</a>
                 </p>
               </address>
-            </div>
+            </section>
 
             {/* Hours */}
             <section aria-labelledby="footer-hours-heading">
@@ -222,7 +222,7 @@ export default function Layout(): React.ReactElement {
             </section>
 
             {/* Explore */}
-            <nav aria-labelledby="footer-explore-heading">
+            <nav role="navigation" aria-labelledby="footer-explore-heading">
               <h2 id="footer-explore-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">Explore</h2>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/catalog" className="hover:text-lsc-orange transition-colors">Catalog</Link></li>
@@ -241,7 +241,7 @@ export default function Layout(): React.ReactElement {
         </div>
       </footer>
 
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Mobile navigation">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} role="navigation" aria-label="Mobile navigation">
         <div className="flex justify-around">
           {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
             <Link

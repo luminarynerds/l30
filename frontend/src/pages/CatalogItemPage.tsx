@@ -275,7 +275,7 @@ function PlaceHoldModal({
           >
             {mutation.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                 Placing Hold...
               </>
             ) : (
@@ -320,7 +320,7 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" aria-label="Loading similar items" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label="Loading similar items" />
       </div>
     )
   }
@@ -546,7 +546,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label="Loading item details">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
       </div>
     )
   }
@@ -760,7 +760,7 @@ export default function CatalogItemPage(): React.ReactElement {
                     aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
                   >
                     {isLoadingFavorite ? (
-                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                     ) : (
                       <Heart
                         aria-hidden="true"

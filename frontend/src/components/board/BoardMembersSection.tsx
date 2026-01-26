@@ -134,7 +134,7 @@ export default function BoardMembersSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
       </div>
     )
   }

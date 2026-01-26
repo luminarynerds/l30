@@ -265,7 +265,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         {/* Announcements List */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
           <div className="space-y-4">
@@ -489,7 +489,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : editingAnnouncement ? 'Update' : 'Create'}
                 </button>
               </div>

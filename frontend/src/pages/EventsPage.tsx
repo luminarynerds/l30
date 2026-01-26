@@ -160,7 +160,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
         </div>
       )}
 
