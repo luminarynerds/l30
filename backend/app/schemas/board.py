@@ -283,6 +283,107 @@ class VoteCastResponse(BaseModel):
         from_attributes = True
 
 
+# ============ Meeting Attendance Schemas ============
+
+
+class AttendanceBase(BaseModel):
+    rsvp_status: str = Field("no_response", max_length=30)
+    rsvp_notes: Optional[str] = None
+    is_voting_member: bool = True
+    is_guest: bool = False
+    guest_affiliation: Optional[str] = Field(None, max_length=200)
+
+
+class AttendanceCreate(AttendanceBase):
+    user_id: int
+
+
+class AttendanceUpdate(BaseModel):
+    rsvp_status: Optional[str] = Field(None, max_length=30)
+    rsvp_notes: Optional[str] = None
+    attendance_status: Optional[str] = Field(None, max_length=30)
+    attended_remotely: Optional[bool] = None
+    remote_connection_method: Optional[str] = Field(None, max_length=100)
+    absence_reason: Optional[str] = None
+
+
+class AttendanceCheckIn(BaseModel):
+    attendance_status: str = Field("present", pattern="^(present|tardy|left_early)$")
+    attended_remotely: bool = False
+    remote_connection_method: Optional[str] = Field(None, max_length=100)
+
+
+class AttendanceResponse(AttendanceBase):
+    id: int
+    meeting_id: int
+    user_id: int
+    attendance_status: Optional[str] = None
+    checked_in_at: Optional[datetime] = None
+    checked_out_at: Optional[datetime] = None
+    attended_remotely: bool = False
+    remote_connection_method: Optional[str] = None
+    absence_reason: Optional[str] = None
+    rsvp_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Action Item Schemas ============
+
+
+class ActionItemBase(BaseModel):
+    title: str = Field(..., max_length=500)
+    description: Optional[str] = None
+    assigned_to_name: Optional[str] = Field(None, max_length=200)
+    priority: str = Field("medium", pattern="^(low|medium|high|critical)$")
+    due_date: Optional[datetime] = None
+    requires_board_update: bool = False
+
+
+class ActionItemCreate(ActionItemBase):
+    agenda_item_id: Optional[int] = None
+    assigned_to_id: Optional[int] = None
+
+
+class ActionItemUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = None
+    assigned_to_id: Optional[int] = None
+    assigned_to_name: Optional[str] = Field(None, max_length=200)
+    priority: Optional[str] = Field(None, pattern="^(low|medium|high|critical)$")
+    due_date: Optional[datetime] = None
+    progress_percentage: Optional[int] = Field(None, ge=0, le=100)
+    notes: Optional[str] = None
+    requires_board_update: Optional[bool] = None
+
+
+class ActionItemStatusUpdate(BaseModel):
+    status: str = Field(..., pattern="^(not_started|in_progress|completed|cancelled|on_hold)$")
+    notes: Optional[str] = None
+
+
+class ActionItemResponse(ActionItemBase):
+    id: int
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+    assigned_to_id: Optional[int] = None
+    assigned_by_id: Optional[int] = None
+    status: str
+    progress_percentage: int = 0
+    notes: Optional[str] = None
+    completed_at: Optional[datetime] = None
+    board_update_provided: bool = False
+    board_update_meeting_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
 # ============ Meeting Brief Schemas ============
 
 
