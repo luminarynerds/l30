@@ -21,8 +21,8 @@ function formatTime(dateStr: string): string {
 function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (event: Event) => void; onClick: () => void }): React.ReactElement {
   const spotsInfo = event.max_attendees !== null
     ? event.spots_remaining === 0
-      ? 'Full - Waitlist Available'
-      : `${event.spots_remaining} of ${event.max_attendees} spots left`
+      ? 'Full (you can join the waitlist)'
+      : `${event.spots_remaining} of ${event.max_attendees} spots available`
     : null
 
   return (
@@ -166,7 +166,8 @@ export default function EventsPage(): React.ReactElement {
 
       {error && (
         <div className="text-center text-red-500 dark:text-red-400 py-12">
-          Failed to load events. Please try again.
+          <p className="mb-2">Unable to load events right now.</p>
+          <p className="text-sm">Please refresh the page or try again in a few minutes. If the problem continues, call (613) 555-1234.</p>
         </div>
       )}
 

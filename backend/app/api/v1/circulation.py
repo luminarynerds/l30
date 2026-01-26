@@ -202,7 +202,7 @@ async def check_checkout_limit(user, db):
     if current_count >= max_checkouts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
+            detail=f"You have {current_count} items checked out, which is your maximum of {max_checkouts}. To borrow more items, return at least 1 item first. You can return items at any library branch or book drop.",
         )
 
 
@@ -224,7 +224,7 @@ async def check_hold_limit(user, db):
     if current_count >= max_holds:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Hold limit reached ({current_count}/{max_holds}). Cancel some holds first.",
+            detail=f"You have {current_count} items on hold, which is your maximum of {max_holds}. To place a new hold, cancel at least 1 existing hold first. Go to My Account > Holds to manage your holds.",
         )
 
 
@@ -1006,7 +1006,7 @@ async def renew_checkout(
     if checkout.renewal_count >= max_renewals:
         raise HTTPException(
             status_code=400,
-            detail=f"Renewal limit reached ({checkout.renewal_count}/{max_renewals}). Cannot renew further.",
+            detail=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
         )
 
     holds_result = await db.execute(
@@ -1018,7 +1018,7 @@ async def renew_checkout(
     if holds_result.scalar_one_or_none():
         raise HTTPException(
             status_code=400,
-            detail="Cannot renew: this item has holds from other patrons",
+            detail="This item cannot be renewed because another patron is waiting for it. Please return the item by the due date so the next person can borrow it.",
         )
 
     item_result = await db.execute(

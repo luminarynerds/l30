@@ -74,7 +74,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyCheckouts(token)
       setCheckouts(data)
     } catch (err) {
-      toast.error('Failed to load checkouts')
+      toast.error('Unable to load your checkouts. Please refresh the page or try again in a few minutes.')
     } finally {
       setCheckoutsLoading(false)
     }
@@ -87,7 +87,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyHolds(token)
       setHolds(data)
     } catch (err) {
-      toast.error('Failed to load holds')
+      toast.error('Unable to load your holds. Please refresh the page or try again in a few minutes.')
     } finally {
       setHoldsLoading(false)
     }
@@ -100,7 +100,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyHistory(token)
       setHistory(data)
     } catch (err) {
-      toast.error('Failed to load history')
+      toast.error('Unable to load your reading history. Please refresh the page or try again in a few minutes.')
     } finally {
       setHistoryLoading(false)
     }
@@ -113,7 +113,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyFavorites(token)
       setFavorites(data)
     } catch (err) {
-      toast.error('Failed to load favorites')
+      toast.error('Unable to load your favorites. Please refresh the page or try again in a few minutes.')
     } finally {
       setFavoritesLoading(false)
     }
@@ -126,7 +126,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyLists(token)
       setLists(data)
     } catch (err) {
-      toast.error('Failed to load lists')
+      toast.error('Unable to load your reading lists. Please refresh the page or try again in a few minutes.')
     } finally {
       setListsLoading(false)
     }
@@ -184,7 +184,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success('Hold cancelled')
       await fetchHolds()
     } catch (err) {
-      toast.error('Failed to cancel hold')
+      toast.error('Unable to cancel this hold. Please try again or contact the library at (613) 555-1234.')
     } finally {
       setCancellingId(null)
     }
@@ -198,7 +198,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success('Removed from favorites')
       await fetchFavorites()
     } catch (err) {
-      toast.error('Failed to remove favorite')
+      toast.error('Unable to remove from favorites. Please try again in a moment.')
     } finally {
       setRemovingFavId(null)
     }
