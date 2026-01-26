@@ -19,7 +19,7 @@ from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
 from ...models.inventory import ItemCopy
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.analytics import (AnalyticsDashboardResponse, CirculationStats,
                                   CirculationTrendsResponse,
                                   CollectionHealthStats, DriftingItem,
@@ -34,13 +34,9 @@ from ...services.analytics_service import (CirculationAnalytics,
                                            PatronEngagementAnalytics,
                                            ReadingAnalytics)
 from .auth import get_current_user
+from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/reports", tags=["reports"])
-
-
-def require_staff(user: User):
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
 
 
 @router.get("/circulation/daily")
@@ -49,7 +45,7 @@ async def get_daily_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get today's circulation statistics"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     today_start = datetime.combine(date.today(), datetime.min.time())
     today_end = datetime.combine(date.today(), datetime.max.time())
@@ -102,7 +98,7 @@ async def get_overdue_items(
     current_user: User = Depends(get_current_user),
 ):
     """Get list of overdue items"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(Checkout)
@@ -151,7 +147,7 @@ async def get_popular_items(
     current_user: User = Depends(get_current_user),
 ):
     """Get most popular items by checkout count"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     since = datetime.utcnow() - timedelta(days=days)
 
@@ -192,7 +188,7 @@ async def get_hold_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get hold queue statistics"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Pending holds
     pending_result = await db.execute(
@@ -234,7 +230,7 @@ async def get_fine_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get fine collection statistics"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Outstanding fines
     outstanding_result = await db.execute(
@@ -284,7 +280,7 @@ async def get_circulation_trends(
     current_user: User = Depends(get_current_user),
 ):
     """Get daily checkout trends"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     since = date.today() - timedelta(days=days)
 
@@ -320,7 +316,7 @@ async def get_inventory_summary(
     current_user: User = Depends(get_current_user),
 ):
     """Get inventory summary statistics"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Total copies
     total_result = await db.execute(select(func.count(ItemCopy.id)))
@@ -360,7 +356,7 @@ async def get_analytics_dashboard(
     Returns circulation, reading, patron engagement, collection health, and fine stats.
     All metrics use 5-minute caching for performance.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Initialize analytics services
     circ_analytics = CirculationAnalytics(db)
@@ -393,7 +389,7 @@ async def get_circulation_analytics(
     current_user: User = Depends(get_current_user),
 ):
     """Get circulation statistics with trends."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     analytics = CirculationAnalytics(db)
     return await analytics.get_stats(days=days)
@@ -406,7 +402,7 @@ async def get_reading_analytics(
     current_user: User = Depends(get_current_user),
 ):
     """Get reading activity statistics (minutes read, books completed)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     analytics = ReadingAnalytics(db)
     return await analytics.get_stats(days=days)
@@ -419,7 +415,7 @@ async def get_patron_engagement_analytics(
     current_user: User = Depends(get_current_user),
 ):
     """Get patron engagement statistics (active users, retention)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     analytics = PatronEngagementAnalytics(db)
     return await analytics.get_stats(days=days)
@@ -431,7 +427,7 @@ async def get_collection_health_analytics(
     current_user: User = Depends(get_current_user),
 ):
     """Get collection health statistics (dormancy breakdown, utilization)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     analytics = CollectionHealthAnalytics(db)
     return await analytics.get_stats()
@@ -444,7 +440,7 @@ async def get_fine_analytics(
     current_user: User = Depends(get_current_user),
 ):
     """Get fine/fee statistics."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     analytics = FineAnalytics(db)
     return await analytics.get_stats(days=days)
@@ -460,7 +456,7 @@ async def get_popular_items(
     current_user: User = Depends(get_current_user),
 ):
     """Get most popular items by checkout count."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     since = datetime.utcnow() - timedelta(days=days)
 
@@ -517,7 +513,7 @@ async def get_circulation_trends(
     current_user: User = Depends(get_current_user),
 ):
     """Get daily circulation trends with checkouts and returns."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     since = date.today() - timedelta(days=days)
 
@@ -594,7 +590,7 @@ async def get_top_readers(
     current_user: User = Depends(get_current_user),
 ):
     """Get top readers by reading minutes and books completed."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Import reading models
     from ...models.reading import ReadingLogEntry, ReadingRegistration
@@ -703,7 +699,7 @@ async def get_drifting_items(
     current_user: User = Depends(get_current_user),
 ):
     """Get items in the 'drifting' zone (90-180 days since last checkout)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Calculate date thresholds
     ninety_days_ago = datetime.utcnow() - timedelta(days=90)

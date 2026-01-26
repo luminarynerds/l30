@@ -18,23 +18,14 @@ from ...core.authorization import get_checkout_duration
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.circulation import CheckoutResponse
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-circulation"])
 
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 class StaffCheckout(BaseModel):
@@ -54,7 +45,7 @@ class CheckoutListResponse(BaseModel):
 @router.post("/checkout", response_model=CheckoutResponse)
 async def staff_checkout(
     checkout_data: StaffCheckout,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff checkout an item FOR a patron."""
@@ -141,7 +132,7 @@ async def staff_checkout(
 @router.post("/checkin/{checkout_id}", response_model=CheckoutResponse)
 async def staff_checkin(
     checkout_id: int,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff check-in any item."""
@@ -197,7 +188,7 @@ async def staff_checkin(
 @router.post("/checkin-barcode")
 async def staff_checkin_barcode(
     checkin_data: StaffCheckin,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff check-in item by barcode."""
@@ -267,7 +258,7 @@ async def list_all_checkouts(
     overdue_only: bool = Query(False, description="Show only overdue checkouts"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get all active checkouts with filters."""
@@ -328,7 +319,7 @@ async def list_all_checkouts(
 @router.post("/override-renew/{checkout_id}", response_model=CheckoutResponse)
 async def staff_override_renew(
     checkout_id: int,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff can renew a checkout even if there are holds on the item."""

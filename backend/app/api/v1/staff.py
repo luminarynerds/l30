@@ -30,23 +30,9 @@ from ...models.user import User, UserRole
 from ...schemas.circulation import CheckoutResponse, HoldResponse
 from ...schemas.fine import FineResponse
 from ...schemas.user import UserResponse, UserUpdate
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-patrons"])
-
-
-# =============================================================================
-# Staff Authentication Dependency
-# =============================================================================
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 # =============================================================================
@@ -84,7 +70,7 @@ async def list_patrons(
     is_active: Optional[bool] = Query(None, description="Filter by active status"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Search and list all patrons."""
@@ -122,7 +108,7 @@ async def list_patrons(
 @router.get("/patrons/{patron_id}", response_model=PatronDetailResponse)
 async def get_patron_detail(
     patron_id: int,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get detailed patron info including checkouts, holds, and fines."""
@@ -235,7 +221,7 @@ async def get_patron_detail(
 async def update_patron(
     patron_id: int,
     patron_update: UserUpdate,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update patron information."""
@@ -258,7 +244,7 @@ async def update_patron(
 async def block_unblock_patron(
     patron_id: int,
     block_data: PatronBlock,
-    staff_user: User = Depends(require_staff_role),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Block or unblock a patron account."""
