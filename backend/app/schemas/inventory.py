@@ -132,3 +132,14 @@ class AuditScanResponse(BaseModel):
 
 class WithdrawRequest(BaseModel):
     reason: str = Field(..., min_length=1)
+
+
+# ============ Repair Schema ============
+
+
+class RepairRequest(BaseModel):
+    new_condition: ItemCondition = Field(
+        ..., description="The condition after repair (must be better than current)"
+    )
+    repair_notes: str = Field(..., min_length=1, description="Description of repair work performed")
+    repair_cost: Decimal | None = Field(None, ge=0, description="Cost of repair if applicable")

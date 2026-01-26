@@ -9,7 +9,7 @@ from decimal import Decimal
 
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -49,6 +49,11 @@ class ItemCopy(Base):
     """Physical copy of a catalog item"""
 
     __tablename__ = "item_copies"
+    __table_args__ = (
+        UniqueConstraint(
+            "catalog_item_id", "copy_number", name="uq_item_copy_catalog_copy_number"
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     catalog_item_id = Column(
