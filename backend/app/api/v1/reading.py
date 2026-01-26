@@ -6,12 +6,13 @@ earn badges, track streaks, and export reports for teachers.
 
 import json
 import secrets
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, distinct, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -190,55 +191,62 @@ async def check_and_award_badges(
         badge = badges.get(slug)
         return badge and badge.id not in existing_ids
 
-    def award(slug: str):
+    async def award(slug: str):
+        """Award badge with race condition protection using savepoint."""
         badge = badges.get(slug)
         if badge:
-            ua = UserAchievement(user_id=user_id, achievement_id=badge.id)
-            db.add(ua)
-            stats.xp += badge.xp_value
-            earned.append(
-                {
-                    "slug": slug,
-                    "name": badge.name,
-                    "icon": badge.icon,
-                    "xp": badge.xp_value,
-                }
-            )
+            try:
+                async with db.begin_nested():
+                    ua = UserAchievement(user_id=user_id, achievement_id=badge.id)
+                    db.add(ua)
+                    await db.flush()  # Trigger constraint check within savepoint
+                stats.xp += badge.xp_value
+                earned.append(
+                    {
+                        "slug": slug,
+                        "name": badge.name,
+                        "icon": badge.icon,
+                        "xp": badge.xp_value,
+                    }
+                )
+            except IntegrityError:
+                # Badge already awarded by concurrent request - savepoint rolled back
+                pass
 
     # Check milestone badges
     if check_badge("reading-first") and stats.total_submissions >= 1:
-        award("reading-first")
+        await award("reading-first")
 
     if check_badge("reading-100") and stats.total_approved_minutes >= 100:
-        award("reading-100")
+        await award("reading-100")
 
     if check_badge("reading-500") and stats.total_approved_minutes >= 500:
-        award("reading-500")
+        await award("reading-500")
 
     if check_badge("reading-1000") and stats.total_approved_minutes >= 1000:
-        award("reading-1000")
+        await award("reading-1000")
 
     # Check streak badges
     if check_badge("reading-streak-3") and stats.current_streak >= 3:
-        award("reading-streak-3")
+        await award("reading-streak-3")
 
     if check_badge("reading-streak-7") and stats.current_streak >= 7:
-        award("reading-streak-7")
+        await award("reading-streak-7")
 
     if check_badge("reading-streak-30") and stats.current_streak >= 30:
-        award("reading-streak-30")
+        await award("reading-streak-30")
 
     # Check unique books
     if check_badge("reading-books-5") and stats.unique_books >= 5:
-        award("reading-books-5")
+        await award("reading-books-5")
 
     # Check notes written
     if check_badge("reading-notes-10") and stats.notes_written >= 10:
-        award("reading-notes-10")
+        await award("reading-notes-10")
 
     # Check balance cleared
     if check_badge("reading-balance-clear") and user.reading_minutes_balance == 0:
-        award("reading-balance-clear")
+        await award("reading-balance-clear")
 
     if earned:
         await db.commit()
@@ -287,7 +295,12 @@ async def submit_reading_log(
     current_user: User = Depends(get_current_user),
 ):
     """Submit a new reading log entry. Updates streak immediately."""
-    if log.reading_date > datetime.now(log.reading_date.tzinfo):
+    # Normalize both datetimes to UTC for comparison
+    reading_dt = log.reading_date
+    if reading_dt.tzinfo is None:
+        reading_dt = reading_dt.replace(tzinfo=timezone.utc)
+    now_utc = datetime.now(timezone.utc)
+    if reading_dt > now_utc:
         raise HTTPException(
             status_code=400, detail="Reading date cannot be in the future"
         )

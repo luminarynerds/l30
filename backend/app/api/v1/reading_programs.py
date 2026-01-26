@@ -3,7 +3,7 @@ Reading Programs API for LSC Library.
 Manage reading challenges, summer reading, and reading log entries.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -299,6 +299,19 @@ async def register_for_program(
     if not program.is_active:
         raise HTTPException(status_code=400, detail="Program is not active")
 
+    # Check if registration is within program dates
+    today = date.today()
+    if today < program.start_date:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Registration opens on {program.start_date.isoformat()}",
+        )
+    if today > program.end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="This program has ended and is no longer accepting registrations",
+        )
+
     # Check if already registered
     existing_result = await db.execute(
         select(ReadingRegistration).where(
@@ -341,8 +354,10 @@ async def get_my_registrations(
 ):
     """Get current user's program registrations."""
 
+    # Eagerly load program to avoid N+1 queries
     result = await db.execute(
         select(ReadingRegistration)
+        .options(selectinload(ReadingRegistration.program))
         .where(ReadingRegistration.user_id == current_user.id)
         .order_by(ReadingRegistration.registered_at.desc())
     )
@@ -363,22 +378,15 @@ async def get_my_registrations(
         total_books = int(stats[1]) if stats and stats[1] else 0
         total_pages = int(stats[2]) if stats and stats[2] else 0
 
-        # Calculate progress percentage
+        # Calculate progress percentage using eagerly loaded program
         progress = 0.0
-        if reg.goal_target and reg.goal_target > 0:
-            # Get program to see goal type
-            program_result = await db.execute(
-                select(ReadingProgram).where(ReadingProgram.id == reg.program_id)
-            )
-            program = program_result.scalar_one_or_none()
-
-            if program:
-                if program.reading_goal_type == "minutes":
-                    progress = (total_minutes / reg.goal_target) * 100
-                elif program.reading_goal_type == "books":
-                    progress = (total_books / reg.goal_target) * 100
-                elif program.reading_goal_type == "pages":
-                    progress = (total_pages / reg.goal_target) * 100
+        if reg.goal_target and reg.goal_target > 0 and reg.program:
+            if reg.program.reading_goal_type == "minutes":
+                progress = (total_minutes / reg.goal_target) * 100
+            elif reg.program.reading_goal_type == "books":
+                progress = (total_books / reg.goal_target) * 100
+            elif reg.program.reading_goal_type == "pages":
+                progress = (total_pages / reg.goal_target) * 100
 
         response = ReadingRegistrationResponse.model_validate(reg)
         response.total_minutes = total_minutes
@@ -424,6 +432,32 @@ async def create_log_entry(
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(
             status_code=403, detail="Can only log for your own registrations"
+        )
+
+    # Get the program and validate it's still accepting entries
+    program_result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
+    )
+    program = program_result.scalar_one_or_none()
+
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+
+    if not program.is_active:
+        raise HTTPException(
+            status_code=400, detail="This program is no longer active"
+        )
+
+    today = date.today()
+    if today < program.start_date:
+        raise HTTPException(
+            status_code=400,
+            detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
+        )
+    if today > program.end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="This program has ended and is no longer accepting reading logs",
         )
 
     db_entry = ReadingLogEntry(**entry.model_dump())
