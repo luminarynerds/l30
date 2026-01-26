@@ -6,7 +6,7 @@ Provides endpoints for:
 - Checkout listing
 - Override renewal
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import List, Optional
 
@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.authorization import get_checkout_duration
+from ...core.authorization import get_checkout_duration, get_checkout_limit, get_user_role_settings
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.email import send_hold_ready_notification
@@ -29,7 +29,7 @@ from ...services.lost_item_service import (
     process_lost_items,
 )
 from .auth import get_current_user
-from .circulation import check_and_create_overdue_fine
+from .circulation import check_and_create_overdue_fine, process_expired_holds
 from .dependencies import require_staff
 
 settings = get_settings()
@@ -38,6 +38,17 @@ router = APIRouter(prefix="/staff", tags=["staff-circulation"])
 
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
+
+
+def utc_now() -> datetime:
+    """Get current UTC time as timezone-aware datetime."""
+    return datetime.now(timezone.utc)
+
+
+async def get_user_hold_expiry(user: User, db: AsyncSession) -> int:
+    """Get hold expiry in days for a user based on their role."""
+    settings = await get_user_role_settings(user, db)
+    return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
 
 
 async def notify_hold_ready(
@@ -111,13 +122,36 @@ async def staff_checkout(
     if not patron.is_active:
         raise HTTPException(status_code=400, detail="Patron account is blocked")
 
+    # Check patron checkout limit based on role settings
+    max_checkouts = await get_checkout_limit(patron, db)
+    current_count_result = await db.execute(
+        select(func.count())
+        .select_from(Checkout)
+        .where(
+            Checkout.user_id == patron.id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+    )
+    current_count = current_count_result.scalar() or 0
+    if current_count >= max_checkouts:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Patron checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
+        )
+
+    # Use FOR UPDATE to prevent race conditions where two staff checkout same item
     item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.barcode == checkout_data.barcode)
+        select(CatalogItem)
+        .where(CatalogItem.barcode == checkout_data.barcode)
+        .with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
     if not item:
         raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
+    # Process any expired holds on this item first
+    await process_expired_holds(db, item_id=item.id)
 
     if item.status == ItemStatus.on_hold:
         hold_result = await db.execute(
@@ -153,7 +187,7 @@ async def staff_checkout(
         )
 
     loan_period = await get_checkout_duration(patron, db)
-    due_date = datetime.now() + timedelta(days=loan_period)
+    due_date = utc_now() + timedelta(days=loan_period)
     checkout = Checkout(
         user_id=checkout_data.patron_id,
         item_id=item.id,
@@ -203,7 +237,10 @@ async def staff_checkin(
     item = item_result.scalar_one_or_none()
 
     checkout.status = CheckoutStatus.returned
-    checkout.returned_at = datetime.now()
+    checkout.returned_at = utc_now()
+
+    # Process any expired holds first
+    await process_expired_holds(db, item_id=checkout.item_id)
 
     hold_result = await db.execute(
         select(Hold)
@@ -215,8 +252,12 @@ async def staff_checkin(
     if next_hold:
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
-        next_hold.notified_at = datetime.now()
-        next_hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
+        next_hold.notified_at = utc_now()
+        # Fetch user for hold expiry calculation
+        hold_user_result = await db.execute(select(User).where(User.id == next_hold.user_id))
+        hold_user = hold_user_result.scalar_one_or_none()
+        hold_expiry = await get_user_hold_expiry(hold_user, db) if hold_user else HOLD_EXPIRY_DAYS
+        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
     else:
         item.status = ItemStatus.available
 
@@ -274,7 +315,10 @@ async def staff_checkin_barcode(
     await check_and_create_overdue_fine(checkout, db)
 
     checkout.status = CheckoutStatus.returned
-    checkout.returned_at = datetime.now()
+    checkout.returned_at = utc_now()
+
+    # Process any expired holds first
+    await process_expired_holds(db, item_id=item.id)
 
     hold_result = await db.execute(
         select(Hold)
@@ -286,8 +330,12 @@ async def staff_checkin_barcode(
     if next_hold:
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
-        next_hold.notified_at = datetime.now()
-        next_hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
+        next_hold.notified_at = utc_now()
+        # Fetch user for hold expiry calculation
+        hold_user_result = await db.execute(select(User).where(User.id == next_hold.user_id))
+        hold_user = hold_user_result.scalar_one_or_none()
+        hold_expiry = await get_user_hold_expiry(hold_user, db) if hold_user else HOLD_EXPIRY_DAYS
+        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
     else:
         item.status = ItemStatus.available
 
@@ -349,7 +397,7 @@ async def list_all_checkouts(
         count_query = count_query.where(Checkout.user_id == patron_id)
 
     if overdue_only:
-        now = datetime.now()
+        now = utc_now()
         query = query.where(Checkout.due_date < now)
         count_query = count_query.where(Checkout.due_date < now)
 
@@ -408,7 +456,8 @@ async def staff_override_renew(
     )
     item = item_result.scalar_one_or_none()
 
-    checkout.due_date = checkout.due_date + timedelta(days=loan_period)
+    # Calculate new due date from NOW (not old due date) to handle overdue renewals correctly
+    checkout.due_date = utc_now() + timedelta(days=loan_period)
     checkout.renewal_count += 1
     checkout.status = CheckoutStatus.active
 
