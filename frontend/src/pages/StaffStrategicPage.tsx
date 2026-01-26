@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { StaffSidebar } from "./StaffDashboardPage";
 import {
   Target, TrendingUp, Users, Building2, CheckCircle2,
   Clock, Award, ChevronRight, BarChart3, Lightbulb
@@ -108,22 +109,36 @@ export default function StaffStrategicPage() {
 
   if (!isStaff) {
     return (
-      <div className="container mx-auto py-8 px-4 text-center">
-        <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          This page is available to library staff members.
-        </p>
+      <div className="min-h-screen">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <StaffSidebar activeTab="strategic" />
+          <main className="flex-1 min-w-0">
+            <div className="py-8 px-4 text-center">
+              <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
+              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                This page is available to library staff members.
+              </p>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+      <div className="min-h-screen">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <StaffSidebar activeTab="strategic" />
+          <main className="flex-1 min-w-0">
+            <div className="py-8 px-4">
+              <div className="animate-pulse space-y-4">
+                <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+                <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+              </div>
+            </div>
+          </main>
         </div>
       </div>
     );
@@ -131,12 +146,19 @@ export default function StaffStrategicPage() {
 
   if (!data?.has_plan) {
     return (
-      <div className="container mx-auto py-8 px-4 text-center">
-        <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          No active strategic plan is currently in place.
-        </p>
+      <div className="min-h-screen">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <StaffSidebar activeTab="strategic" />
+          <main className="flex-1 min-w-0">
+            <div className="py-8 px-4 text-center">
+              <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
+              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                No active strategic plan is currently in place.
+              </p>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
@@ -153,12 +175,15 @@ export default function StaffStrategicPage() {
   const completedGoals = data.goals.filter(g => g.status === "completed").length;
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-6xl">
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="strategic" />
+        <main className="flex-1 min-w-0 space-y-6">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Target className="h-8 w-8 text-lsc-orange" />
-          How You Contribute
+      <div>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+          <Target className="h-7 w-7 text-lsc-orange" />
+          My Goals
         </h1>
         {data.plan_title && (
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -474,6 +499,8 @@ export default function StaffStrategicPage() {
           </div>
         </div>
       )}
+        </main>
+      </div>
     </div>
   );
 }
