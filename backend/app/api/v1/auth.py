@@ -118,7 +118,9 @@ async def get_optional_user(
         return None
 
     try:
-        user_id = decode_token(token)
+        # Use verify_token instead of decode_token to check blacklist
+        payload = verify_token(token, check_blacklist=True)
+        user_id = payload.get("sub")
         if user_id is None:
             return None
 
@@ -354,8 +356,8 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
-    # Create new access token
-    access_token = create_access_token(subject=user.id)
+    # Create new access token with user's email
+    access_token = create_access_token(subject=user.id, email=user.email)
 
     return RefreshTokenResponse(access_token=access_token)
 
@@ -636,14 +638,19 @@ async def get_current_user_optional(
     if token is None:
         return None
 
-    user_id = decode_token(token)
-    if user_id is None:
+    try:
+        # Use verify_token instead of decode_token to check blacklist
+        payload = verify_token(token, check_blacklist=True)
+        user_id = payload.get("sub")
+        if user_id is None:
+            return None
+
+        result = await db.execute(select(User).where(User.id == int(user_id)))
+        user = result.scalar_one_or_none()
+
+        if user is None or not user.is_active:
+            return None
+
+        return user
+    except Exception:
         return None
-
-    result = await db.execute(select(User).where(User.id == int(user_id)))
-    user = result.scalar_one_or_none()
-
-    if user is None or not user.is_active:
-        return None
-
-    return user
