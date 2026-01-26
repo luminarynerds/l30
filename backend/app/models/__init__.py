@@ -45,7 +45,7 @@ from .weeding import (DisposalMethod, WeedingCandidate, WeedingReason,
                       WeedingStatus)
 from .indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview, IndieEbookBorrow,
-    IndieEbookWaitlist, PublicDomainHash,
+    IndieEbookWaitlist, PublicDomainHash, IndieEbookVersion,
     AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
     ContentRating, ReviewDecision, ReviewType, BorrowStatus
 )

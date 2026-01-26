@@ -30,6 +30,7 @@ class OrganizationFeatures(Base):
     cookie_of_week_enabled = Column(Boolean, nullable=False, default=True)
     banned_books_tracking_enabled = Column(Boolean, nullable=False, default=True)
     patron_portal_enabled = Column(Boolean, nullable=False, default=True)
+    self_checkout_enabled = Column(Boolean, nullable=False, default=True)
 
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
