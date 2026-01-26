@@ -57,7 +57,6 @@ import ReadToReducePage from "./pages/ReadToReducePage"
 import ReadingLogsReviewPage from "./pages/ReadingLogsReview"
 import StaffPatronsPage from './pages/StaffPatronsPage'
 import StaffTrainingDashboard from './pages/StaffTrainingDashboard'
-import StaffTrainingPage from './pages/StaffTrainingPage'
 import StaffStrategicPage from './pages/StaffStrategicPage'
 // Board pages
 import BoardMembersPage from "./pages/board/BoardMembersPage"
@@ -169,7 +168,6 @@ export default function App(): React.ReactElement {
                     <Route path="admin/reading-programs" element={<AdminReadingProgramsPage />} />
                     <Route path="staff/patrons" element={<StaffPatronsPage />} />
                     <Route path="staff/training" element={<StaffTrainingDashboard />} />
-                    <Route path="staff/training/skills" element={<StaffTrainingPage />} />
                     <Route path="staff/strategic" element={<StaffStrategicPage />} />
                     {/* Board routes */}
                     <Route path="board" element={<BoardMembersPage />} />
