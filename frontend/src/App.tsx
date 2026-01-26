@@ -78,6 +78,12 @@ import BoardManagementPage from "./pages/BoardManagementPage"
 import StaffManagementPage from "./pages/StaffManagementPage"
 import FinancialReportsPage from "./pages/FinancialReportsPage"
 import AcquisitionManagementPage from "./pages/AcquisitionManagementPage"
+// Indie Author pages
+import IndieCatalogPage from "./pages/IndieCatalogPage"
+import IndieAuthorRegisterPage from "./pages/IndieAuthorRegisterPage"
+import IndieAuthorDashboardPage from "./pages/IndieAuthorDashboardPage"
+import IndieBookFormPage from "./pages/IndieBookFormPage"
+import StaffIndieReviewPage from "./pages/StaffIndieReviewPage"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -171,6 +177,13 @@ export default function App(): React.ReactElement {
                     <Route path="admin/staff" element={<StaffManagementPage />} />
                     <Route path="admin/financial" element={<FinancialReportsPage />} />
                     <Route path="admin/acquisition" element={<AcquisitionManagementPage />} />
+                    {/* Indie Author routes */}
+                    <Route path="indie" element={<IndieCatalogPage />} />
+                    <Route path="indie/author/register" element={<IndieAuthorRegisterPage />} />
+                    <Route path="indie/dashboard" element={<IndieAuthorDashboardPage />} />
+                    <Route path="indie/book/new" element={<IndieBookFormPage />} />
+                    <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
+                    <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
                 </Routes>
