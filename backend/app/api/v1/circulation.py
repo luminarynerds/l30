@@ -1,12 +1,13 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from math import ceil
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.authorization import (get_checkout_duration, get_checkout_limit,
+from ...core.authorization import (get_checkout_limit,
                                    get_max_renewals, get_user_role_settings)
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
@@ -14,18 +15,41 @@ from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
 from ...models.lifecycle import LifecycleEventType
 from ...models.permission import RoleSettings
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...schemas.circulation import (CheckoutCreate, CheckoutResponse,
                                     HoldCreate, HoldResponse)
 from ...schemas.fine import FineResponse, FineSummary
 from .auth import get_current_user
 from .lifecycle import create_lifecycle_event
 
+
+def require_admin_for_jobs(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency that requires admin role for background job endpoints."""
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=403,
+            detail="Admin role required for background job endpoints",
+        )
+    return current_user
+
 router = APIRouter(prefix="/circulation", tags=["circulation"])
 
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
 OVERDUE_FINE_PER_DAY = Decimal("0.25")
+OVERDUE_GRACE_HOURS = 0  # Set to non-zero to allow grace period
+
+
+def utc_now() -> datetime:
+    """Get current UTC time as timezone-aware datetime."""
+    return datetime.now(timezone.utc)
+
+
+def ensure_utc(dt: datetime) -> datetime:
+    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
 
 
 # ============ Hold Expiration Processing ============
@@ -207,20 +231,30 @@ async def check_hold_limit(user, db):
 async def check_and_create_overdue_fine(
     checkout: Checkout, db: AsyncSession, user: User | None = None
 ) -> Fine | None:
-    """Check if checkout is overdue and create a fine or add reading minutes."""
+    """Check if checkout is overdue and create/update a fine or add reading minutes.
+
+    Handles partial days by rounding up (any part of a day counts as a full day).
+    Updates existing fines if the overdue period has increased.
+    """
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         return None
 
-    now = (
-        datetime.now(checkout.due_date.tzinfo)
-        if checkout.due_date.tzinfo
-        else datetime.now()
-    )
+    now = utc_now()
+    due_date = ensure_utc(checkout.due_date)
 
-    if checkout.due_date >= now:
+    if due_date >= now:
         return None
 
-    overdue_days = (now - checkout.due_date).days
+    # Calculate overdue time with optional grace period
+    overdue_delta = now - due_date
+    overdue_hours = overdue_delta.total_seconds() / 3600
+
+    # Apply grace period if configured
+    if overdue_hours <= OVERDUE_GRACE_HOURS:
+        return None
+
+    # Round up partial days (any part of a day after grace period counts as full day)
+    overdue_days = ceil((overdue_hours - OVERDUE_GRACE_HOURS) / 24)
     if overdue_days <= 0:
         return None
 
@@ -240,10 +274,18 @@ async def check_and_create_overdue_fine(
 
     if settings and settings.use_reading_minutes:
         # Add reading minutes instead of monetary fine
-        minutes_to_add = overdue_days * settings.minutes_per_day_overdue
-        # Cap at max
-        new_total = user.reading_minutes_owed + minutes_to_add
-        user.reading_minutes_owed = min(new_total, settings.max_reading_minutes_owed)
+        # Only add minutes for NEW overdue days (prevents duplicate additions)
+        already_processed = checkout.last_overdue_days_processed or 0
+        new_days = overdue_days - already_processed
+
+        if new_days > 0:
+            minutes_to_add = new_days * settings.minutes_per_day_overdue
+            # Cap at max
+            new_total = user.reading_minutes_owed + minutes_to_add
+            user.reading_minutes_owed = min(new_total, settings.max_reading_minutes_owed)
+            # Track that we've processed these days
+            checkout.last_overdue_days_processed = overdue_days
+
         checkout.status = CheckoutStatus.overdue
         return None  # No monetary fine created
 
@@ -252,27 +294,113 @@ async def check_and_create_overdue_fine(
         return None
 
     # Check if fine already exists for this checkout
-    existing_fine = await db.execute(
+    existing_fine_result = await db.execute(
         select(Fine).where(
             Fine.checkout_id == checkout.id, Fine.fine_type == FineType.overdue
         )
     )
-    if existing_fine.scalar_one_or_none():
-        return None
+    existing_fine = existing_fine_result.scalar_one_or_none()
 
-    amount = OVERDUE_FINE_PER_DAY * overdue_days
+    new_amount = OVERDUE_FINE_PER_DAY * overdue_days
     checkout.status = CheckoutStatus.overdue
+
+    if existing_fine:
+        # Update existing fine if overdue period has increased
+        # Handle partial payments: only update if new amount exceeds current total
+        # and fine is not fully paid
+        if new_amount > existing_fine.amount and existing_fine.status in [
+            FineStatus.unpaid,
+            FineStatus.partial,
+        ]:
+            existing_fine.amount = new_amount
+            existing_fine.description = f"Overdue by {overdue_days} day(s)"
+            # Update status based on payment state
+            if existing_fine.amount_paid > 0:
+                existing_fine.status = FineStatus.partial
+        return existing_fine
 
     fine = Fine(
         user_id=checkout.user_id,
         checkout_id=checkout.id,
-        amount=amount,
+        amount=new_amount,
         fine_type=FineType.overdue,
         status=FineStatus.unpaid,
         description=f"Overdue by {overdue_days} day(s)",
     )
     db.add(fine)
     return fine
+
+
+async def process_expired_holds(db: AsyncSession, item_id: int | None = None) -> int:
+    """Process expired holds - cancel them and advance the queue.
+
+    Args:
+        db: Database session
+        item_id: Optional item ID to process holds for. If None, processes all expired holds.
+
+    Returns:
+        Number of expired holds processed.
+    """
+    now = utc_now()
+
+    # Find expired ready holds
+    query = select(Hold).where(
+        Hold.status == HoldStatus.ready,
+        Hold.expires_at.isnot(None),
+        Hold.expires_at < now,
+    )
+    if item_id:
+        query = query.where(Hold.item_id == item_id)
+
+    result = await db.execute(query)
+    expired_holds = result.scalars().all()
+
+    processed_count = 0
+    for expired_hold in expired_holds:
+        expired_hold.status = HoldStatus.expired
+
+        # Reposition remaining holds for this item
+        remaining_result = await db.execute(
+            select(Hold)
+            .where(
+                Hold.item_id == expired_hold.item_id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                Hold.position > expired_hold.position,
+            )
+            .order_by(Hold.position)
+        )
+        for remaining_hold in remaining_result.scalars().all():
+            remaining_hold.position -= 1
+
+        # Promote next pending hold to ready
+        next_hold_result = await db.execute(
+            select(Hold)
+            .where(
+                Hold.item_id == expired_hold.item_id,
+                Hold.status == HoldStatus.pending,
+            )
+            .order_by(Hold.position)
+            .limit(1)
+        )
+        next_hold = next_hold_result.scalar_one_or_none()
+
+        if next_hold:
+            next_hold.status = HoldStatus.ready
+            next_hold.notified_at = utc_now()
+            hold_expiry_days = HOLD_EXPIRY_DAYS  # Could fetch user-specific expiry
+            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
+        else:
+            # No more holds - make item available
+            item_result = await db.execute(
+                select(CatalogItem).where(CatalogItem.id == expired_hold.item_id)
+            )
+            item = item_result.scalar_one_or_none()
+            if item and item.status == ItemStatus.on_hold:
+                item.status = ItemStatus.available
+
+        processed_count += 1
+
+    return processed_count
 
 
 @router.post("/holds/process-expired")
@@ -320,6 +448,9 @@ async def checkout_item(
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
 
+    # Process any expired holds on this item first
+    await process_expired_holds(db, item_id=item.id)
+
     if item.status != ItemStatus.available:
         raise HTTPException(
             status_code=400,
@@ -355,7 +486,7 @@ async def checkout_item(
 
     # Get loan period from role settings
     loan_period = await get_user_loan_period(current_user, db)
-    due_date = datetime.now() + timedelta(days=loan_period)
+    due_date = utc_now() + timedelta(days=loan_period)
     checkout = Checkout(
         user_id=current_user.id,
         item_id=checkout_in.item_id,
@@ -426,7 +557,10 @@ async def return_item(
     await check_and_create_overdue_fine(checkout, db)
 
     checkout.status = CheckoutStatus.returned
-    checkout.returned_at = datetime.now()
+    checkout.returned_at = utc_now()
+
+    # Process any expired holds first
+    await process_expired_holds(db, item_id=checkout.item_id)
 
     hold_result = await db.execute(
         select(Hold)
@@ -438,8 +572,9 @@ async def return_item(
     if next_hold:
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
-        next_hold.notified_at = datetime.now()
-        next_hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
+        next_hold.notified_at = utc_now()
+        hold_expiry = await get_user_hold_expiry(current_user, db)
+        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
     else:
         item.status = ItemStatus.available
 
@@ -651,13 +786,19 @@ async def place_hold(
     # Check user hold limit based on role settings
     await check_hold_limit(current_user, db)
 
+    # Lock the item row to prevent race conditions on hold position
     result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == hold_in.item_id)
+        select(CatalogItem)
+        .where(CatalogItem.id == hold_in.item_id)
+        .with_for_update()
     )
     item = result.scalar_one_or_none()
 
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
+
+    # Process any expired holds on this item first
+    await process_expired_holds(db, item_id=item.id)
 
     existing = await db.execute(
         select(Hold).where(
@@ -706,8 +847,9 @@ async def place_hold(
     if item.status == ItemStatus.available:
         item.status = ItemStatus.on_hold
         hold.status = HoldStatus.ready
-        hold.notified_at = datetime.now()
-        hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
+        hold.notified_at = utc_now()
+        hold_expiry = await get_user_hold_expiry(current_user, db)
+        hold.expires_at = utc_now() + timedelta(days=hold_expiry)
 
     await db.commit()
     await db.refresh(hold)
@@ -827,8 +969,9 @@ async def cancel_hold(
 
         if next_hold:
             next_hold.status = HoldStatus.ready
-            next_hold.notified_at = datetime.now()
-            next_hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
+            next_hold.notified_at = utc_now()
+            hold_expiry = await get_user_hold_expiry(current_user, db)
+            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
         elif item:
             item.status = ItemStatus.available
 
@@ -886,7 +1029,11 @@ async def renew_checkout(
     # Use role-based loan period for renewals
     loan_period = await get_user_loan_period(current_user, db)
     old_due_date = checkout.due_date
-    checkout.due_date = checkout.due_date + timedelta(days=loan_period)
+
+    # Calculate new due date from NOW (not old due date) to handle overdue renewals correctly
+    # This prevents the scenario where an overdue item renewed still has a past due date
+    now = utc_now()
+    checkout.due_date = now + timedelta(days=loan_period)
     checkout.renewal_count += 1
 
     if checkout.status == CheckoutStatus.overdue:
@@ -924,3 +1071,115 @@ async def renew_checkout(
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
+
+
+# =============================================================================
+# Background Job Endpoints (for cron/scheduler integration)
+# =============================================================================
+
+
+@router.post("/jobs/process-expired-holds")
+async def job_process_expired_holds(
+    admin_user: User = Depends(require_admin_for_jobs),
+    db: AsyncSession = Depends(get_db),
+):
+    """Background job endpoint to process all expired holds system-wide.
+
+    Requires admin authentication.
+
+    This should be called periodically by a scheduler (e.g., cron, celery beat)
+    to ensure expired holds are processed even when no user operations trigger them.
+
+    Recommended frequency: every 15-60 minutes.
+
+    Returns count of expired holds processed and items made available.
+    """
+    processed_count = await process_expired_holds(db)
+    await db.commit()
+
+    return {
+        "ok": True,
+        "message": f"Processed {processed_count} expired hold(s)",
+        "expired_holds_processed": processed_count,
+        "triggered_by": admin_user.email,
+    }
+
+
+@router.post("/jobs/process-overdue-fines")
+async def job_process_overdue_fines(
+    admin_user: User = Depends(require_admin_for_jobs),
+    db: AsyncSession = Depends(get_db),
+):
+    """Background job endpoint to update fines for all overdue checkouts.
+
+    Requires admin authentication.
+
+    This should be called periodically by a scheduler to ensure fines
+    are updated as items become more overdue, and reading minutes are
+    added incrementally.
+
+    Recommended frequency: once daily (e.g., at midnight).
+
+    Returns count of checkouts processed and fines created/updated.
+    """
+    # Find all overdue checkouts
+    now = utc_now()
+    result = await db.execute(
+        select(Checkout).where(
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            Checkout.due_date < now,
+        )
+    )
+    overdue_checkouts = result.scalars().all()
+
+    fines_created = 0
+    fines_updated = 0
+    reading_minutes_added = 0
+
+    for checkout in overdue_checkouts:
+        # Get user for this checkout
+        user_result = await db.execute(
+            select(User).where(User.id == checkout.user_id)
+        )
+        user = user_result.scalar_one_or_none()
+
+        if not user:
+            continue
+
+        # Track reading minutes before
+        old_minutes = user.reading_minutes_owed
+
+        # Check for existing fine
+        existing_fine_result = await db.execute(
+            select(Fine).where(
+                Fine.checkout_id == checkout.id,
+                Fine.fine_type == FineType.overdue,
+            )
+        )
+        existing_fine = existing_fine_result.scalar_one_or_none()
+        old_fine_amount = existing_fine.amount if existing_fine else None
+
+        # Process the checkout
+        fine = await check_and_create_overdue_fine(checkout, db, user)
+
+        # Track what changed
+        if fine:
+            if old_fine_amount is None:
+                fines_created += 1
+            elif fine.amount > old_fine_amount:
+                fines_updated += 1
+
+        if user.reading_minutes_owed > old_minutes:
+            reading_minutes_added += user.reading_minutes_owed - old_minutes
+
+    await db.commit()
+
+    return {
+        "ok": True,
+        "message": f"Processed {len(overdue_checkouts)} overdue checkout(s)",
+        "checkouts_processed": len(overdue_checkouts),
+        "fines_created": fines_created,
+        "fines_updated": fines_updated,
+        "reading_minutes_added": reading_minutes_added,
+        "triggered_by": admin_user.email,
+    }
