@@ -23,11 +23,83 @@ from ...schemas.inventory import (AuditCreate, AuditResponse, AuditScanCreate,
                                   AuditScanResponse, ConditionChangeCreate,
                                   ConditionChangeResponse, ItemCopyCreate,
                                   ItemCopyResponse, ItemCopyUpdate,
-                                  WithdrawRequest)
+                                  RepairRequest, WithdrawRequest)
 from .auth import get_current_user
 from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
+
+# Valid condition transitions (from -> allowed to states)
+# WITHDRAWN is a terminal state - items cannot be un-withdrawn
+# Repairs (DAMAGED -> better condition) require the repair endpoint
+VALID_CONDITION_TRANSITIONS: dict[ItemCondition, set[ItemCondition]] = {
+    ItemCondition.NEW: {
+        ItemCondition.GOOD,
+        ItemCondition.FAIR,
+        ItemCondition.POOR,
+        ItemCondition.DAMAGED,
+        ItemCondition.WITHDRAWN,
+    },
+    ItemCondition.GOOD: {
+        ItemCondition.FAIR,
+        ItemCondition.POOR,
+        ItemCondition.DAMAGED,
+        ItemCondition.WITHDRAWN,
+    },
+    ItemCondition.FAIR: {
+        ItemCondition.POOR,
+        ItemCondition.DAMAGED,
+        ItemCondition.WITHDRAWN,
+    },
+    ItemCondition.POOR: {
+        ItemCondition.DAMAGED,
+        ItemCondition.WITHDRAWN,
+    },
+    ItemCondition.DAMAGED: {
+        ItemCondition.WITHDRAWN,
+    },
+    ItemCondition.WITHDRAWN: set(),  # Terminal state - no transitions allowed
+}
+
+# Repair transitions (only via dedicated repair endpoint)
+REPAIR_TRANSITIONS: dict[ItemCondition, set[ItemCondition]] = {
+    ItemCondition.DAMAGED: {ItemCondition.GOOD, ItemCondition.FAIR, ItemCondition.POOR},
+    ItemCondition.POOR: {ItemCondition.GOOD, ItemCondition.FAIR},
+    ItemCondition.FAIR: {ItemCondition.GOOD},
+}
+
+
+def validate_condition_transition(
+    current: ItemCondition, new: ItemCondition, allow_repair: bool = False
+) -> None:
+    """
+    Validate that a condition transition is allowed.
+    Raises HTTPException if the transition is invalid.
+    """
+    if current == new:
+        return  # No change is always valid
+
+    allowed = VALID_CONDITION_TRANSITIONS.get(current, set())
+
+    # Check if this is a repair transition
+    if new in REPAIR_TRANSITIONS.get(current, set()):
+        if not allow_repair:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Condition improvement from {current.value} to {new.value} requires the repair endpoint",
+            )
+        return  # Repair transition is allowed
+
+    if new not in allowed:
+        if current == ItemCondition.WITHDRAWN:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot change condition of withdrawn items",
+            )
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid condition transition from {current.value} to {new.value}",
+        )
 
 
 def require_staff(user: User):
@@ -187,8 +259,51 @@ async def update_copy(
     if not copy:
         raise HTTPException(status_code=404, detail="Copy not found")
 
-    for field, value in copy_in.model_dump(exclude_unset=True).items():
+    # Track if condition is being changed for audit trail
+    update_data = copy_in.model_dump(exclude_unset=True)
+    previous_condition = copy.condition
+    new_condition = update_data.get("condition")
+    condition_changed = new_condition is not None and new_condition != previous_condition
+
+    # Validate condition transition if changing
+    if condition_changed:
+        validate_condition_transition(previous_condition, new_condition, allow_repair=False)
+
+    # Apply updates
+    for field, value in update_data.items():
         setattr(copy, field, value)
+
+    # Create audit trail if condition changed
+    if condition_changed:
+
+        # Log the condition change
+        change = ConditionChange(
+            item_copy_id=copy_id,
+            previous_condition=previous_condition,
+            new_condition=new_condition,
+            damage_description="Condition updated via item edit",
+            reported_by_id=current_user.id,
+        )
+        db.add(change)
+
+        # Create lifecycle event
+        event_type = (
+            LifecycleEventType.DAMAGED
+            if new_condition == ItemCondition.DAMAGED
+            else LifecycleEventType.CONDITION_CHANGED
+        )
+        await create_lifecycle_event(
+            db=db,
+            item_copy_id=copy_id,
+            event_type=event_type,
+            description=f"Condition changed from {previous_condition.value} to {new_condition.value}",
+            metadata={
+                "from": previous_condition.value,
+                "to": new_condition.value,
+                "source": "item_update",
+            },
+            performed_by_id=current_user.id,
+        )
 
     await db.commit()
     await db.refresh(copy)
@@ -210,10 +325,18 @@ async def withdraw_copy(
     if not copy:
         raise HTTPException(status_code=404, detail="Copy not found")
 
+    # Capture previous condition before modifying
+    previous_condition = copy.condition
+
+    # Validate that item can be withdrawn
+    validate_condition_transition(
+        previous_condition, ItemCondition.WITHDRAWN, allow_repair=False
+    )
+
     # Log the condition change
     change = ConditionChange(
         item_copy_id=copy_id,
-        previous_condition=copy.condition,
+        previous_condition=previous_condition,
         new_condition=ItemCondition.WITHDRAWN,
         damage_description=request.reason,
         reported_by_id=current_user.id,
@@ -229,7 +352,76 @@ async def withdraw_copy(
         item_copy_id=copy_id,
         event_type=LifecycleEventType.DISPOSED,
         description=f"Item withdrawn from circulation: {request.reason}",
-        metadata={"reason": request.reason, "previous_condition": copy.condition.value},
+        metadata={"reason": request.reason, "previous_condition": previous_condition.value},
+        performed_by_id=current_user.id,
+    )
+
+    await db.commit()
+    await db.refresh(copy)
+    return copy
+
+
+@router.post("/copies/{copy_id}/repair", response_model=ItemCopyResponse)
+async def repair_copy(
+    copy_id: int,
+    request: RepairRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Repair an item copy, improving its condition.
+    This is the only way to transition an item to a better condition state.
+    """
+    require_staff(current_user)
+
+    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
+    copy = result.scalar_one_or_none()
+    if not copy:
+        raise HTTPException(status_code=404, detail="Copy not found")
+
+    # Capture previous condition
+    previous_condition = copy.condition
+
+    # Validate this is a valid repair transition
+    validate_condition_transition(
+        previous_condition, request.new_condition, allow_repair=True
+    )
+
+    # Ensure this is actually a repair (improvement in condition)
+    if request.new_condition not in REPAIR_TRANSITIONS.get(previous_condition, set()):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Repair endpoint is only for condition improvements. "
+            f"Cannot repair from {previous_condition.value} to {request.new_condition.value}",
+        )
+
+    # Log the condition change with repair details
+    change = ConditionChange(
+        item_copy_id=copy_id,
+        previous_condition=previous_condition,
+        new_condition=request.new_condition,
+        repair_notes=request.repair_notes,
+        repair_cost=request.repair_cost,
+        repaired_at=datetime.utcnow(),
+        reported_by_id=current_user.id,
+    )
+    db.add(change)
+
+    # Update the copy condition
+    copy.condition = request.new_condition
+
+    # Create lifecycle event
+    await create_lifecycle_event(
+        db=db,
+        item_copy_id=copy_id,
+        event_type=LifecycleEventType.REPAIRED,
+        description=f"Item repaired from {previous_condition.value} to {request.new_condition.value}",
+        metadata={
+            "from": previous_condition.value,
+            "to": request.new_condition.value,
+            "repair_notes": request.repair_notes,
+            "repair_cost": str(request.repair_cost) if request.repair_cost else None,
+        },
         performed_by_id=current_user.id,
     )
 
@@ -285,9 +477,17 @@ async def log_condition_change(
     if not copy:
         raise HTTPException(status_code=404, detail="Copy not found")
 
+    # Capture previous condition before modifying
+    previous_condition = copy.condition
+
+    # Validate the condition transition
+    validate_condition_transition(
+        previous_condition, change_in.new_condition, allow_repair=False
+    )
+
     change = ConditionChange(
         item_copy_id=copy_id,
-        previous_condition=copy.condition,
+        previous_condition=previous_condition,
         **change_in.model_dump(),
         reported_by_id=current_user.id,
     )
@@ -306,9 +506,9 @@ async def log_condition_change(
         db=db,
         item_copy_id=copy_id,
         event_type=event_type,
-        description=f"Condition changed from {copy.condition.value} to {change_in.new_condition.value}",
+        description=f"Condition changed from {previous_condition.value} to {change_in.new_condition.value}",
         metadata={
-            "from": copy.condition.value,
+            "from": previous_condition.value,
             "to": change_in.new_condition.value,
             "damage_type": (
                 change_in.damage_type.value if change_in.damage_type else None
