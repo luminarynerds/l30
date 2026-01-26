@@ -1,0 +1,240 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
+import {
+  Award,
+  Search,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  Download,
+  Calendar,
+  User,
+  BookOpen,
+  Shield,
+} from 'lucide-react'
+import {
+  verifyCertificate,
+  getMyCertificates,
+  downloadCertificate,
+  type Certificate,
+} from '@/services/api'
+import { useAuth } from '@/contexts/AuthContext'
+import toast from 'react-hot-toast'
+
+export default function CertificateVerificationPage(): React.ReactElement {
+  const { user } = useAuth()
+  const [searchParams] = useSearchParams()
+  const initialCode = searchParams.get('code') || ''
+
+  const [certificateNumber, setCertificateNumber] = useState(initialCode)
+  const [searchedCode, setSearchedCode] = useState(initialCode)
+
+  // Verification query
+  const { data: verificationResult, isLoading: verifying, error: verifyError } = useQuery({
+    queryKey: ['certificate', 'verify', searchedCode],
+    queryFn: () => verifyCertificate(searchedCode),
+    enabled: !!searchedCode,
+    retry: false,
+  })
+
+  // My certificates query
+  const { data: myCertificates, isLoading: loadingMyCerts } = useQuery({
+    queryKey: ['certificates', 'mine'],
+    queryFn: getMyCertificates,
+    enabled: !!user,
+  })
+
+  const handleVerify = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (certificateNumber.trim()) {
+      setSearchedCode(certificateNumber.trim())
+    }
+  }
+
+  const handleDownload = async (courseId: number, courseName: string) => {
+    try {
+      const blob = await downloadCertificate(courseId)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `certificate-${courseName.toLowerCase().replace(/\s+/g, '-')}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      toast.success('Certificate downloaded')
+    } catch {
+      toast.error('Failed to download certificate')
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-orange/20 mb-4">
+            <Shield className="w-8 h-8 text-lsc-orange" />
+          </div>
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Certificate Verification</h1>
+          <p className="text-earth-600 dark:text-earth-400 mt-2">Verify the authenticity of learning certificates</p>
+        </div>
+
+        {/* Verification Form */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 mb-8">
+          <form onSubmit={handleVerify} className="flex gap-3">
+            <div className="relative flex-1">
+              <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+              <input
+                type="text"
+                value={certificateNumber}
+                onChange={(e) => setCertificateNumber(e.target.value)}
+                placeholder="Enter certificate number (e.g., CERT-2025-ABCD1234)"
+                className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={verifying || !certificateNumber.trim()}
+              className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+            >
+              {verifying ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+              Verify
+            </button>
+          </form>
+        </div>
+
+        {/* Verification Result */}
+        {searchedCode && (
+          <div className="mb-8">
+            {verifying ? (
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
+                <Loader2 className="w-12 h-12 animate-spin text-lsc-orange mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-400">Verifying certificate...</p>
+              </div>
+            ) : verificationResult?.valid && verificationResult.certificate ? (
+              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800 p-6">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/40">
+                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">Certificate Verified</h3>
+                    <p className="text-green-700 dark:text-green-300 mb-4">{verificationResult.message}</p>
+
+                    <div className="bg-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <User className="w-5 h-5 text-earth-400" />
+                        <div>
+                          <p className="text-sm text-earth-500 dark:text-earth-400">Recipient</p>
+                          <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.user_name}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <BookOpen className="w-5 h-5 text-earth-400" />
+                        <div>
+                          <p className="text-sm text-earth-500 dark:text-earth-400">Course</p>
+                          <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.course_title}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Calendar className="w-5 h-5 text-earth-400" />
+                        <div>
+                          <p className="text-sm text-earth-500 dark:text-earth-400">Issued</p>
+                          <p className="font-medium text-earth-900 dark:text-earth-100">
+                            {new Date(verificationResult.certificate.issued_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Award className="w-5 h-5 text-earth-400" />
+                        <div>
+                          <p className="text-sm text-earth-500 dark:text-earth-400">Certificate Number</p>
+                          <p className="font-mono font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.certificate_number}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800 p-6">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-full bg-red-100 dark:bg-red-900/40">
+                    <XCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-red-800 dark:text-red-200 mb-2">Certificate Not Found</h3>
+                    <p className="text-red-700 dark:text-red-300">
+                      {verificationResult?.message || 'No certificate found with this number. Please check the number and try again.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* My Certificates */}
+        {user && (
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
+            <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+              <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+                <Award className="w-5 h-5 text-lsc-orange" />
+                My Certificates
+              </h2>
+            </div>
+
+            {loadingMyCerts ? (
+              <div className="flex items-center justify-center h-32">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : myCertificates && myCertificates.length > 0 ? (
+              <div className="divide-y divide-earth-200 dark:divide-earth-700">
+                {myCertificates.map((cert) => (
+                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                    <div className="flex items-center gap-4">
+                      <div className="p-2 rounded-full bg-lsc-orange/20">
+                        <Award className="w-6 h-6 text-lsc-orange" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-earth-900 dark:text-earth-100">{cert.course_title}</p>
+                        <div className="flex items-center gap-3 text-sm text-earth-500 dark:text-earth-400 mt-1">
+                          <span>Issued: {new Date(cert.issued_at).toLocaleDateString()}</span>
+                          <span className="font-mono">{cert.certificate_number}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleDownload(cert.course_id, cert.course_title)}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 text-center text-earth-500 dark:text-earth-400">
+                <Award className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-600" />
+                <p>No certificates yet. Complete a course to earn your first certificate!</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Info Box */}
+        <div className="mt-8 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 p-4">
+          <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">About Certificate Verification</h4>
+          <p className="text-sm text-blue-700 dark:text-blue-300">
+            Each certificate issued by Little Schitt Creek Library has a unique certificate number.
+            Employers, institutions, or other parties can use this page to verify the authenticity
+            of any certificate by entering its unique number.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

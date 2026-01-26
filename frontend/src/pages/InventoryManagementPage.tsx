@@ -1,0 +1,743 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Package,
+  Search,
+  Plus,
+  Edit,
+  Trash2,
+  BarcodeScan,
+  ClipboardList,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  History,
+  Filter,
+  ChevronDown,
+  Loader2,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getInventoryCopies,
+  getInventoryCopy,
+  createInventoryCopy,
+  updateInventoryCopy,
+  withdrawCopy,
+  getCopyConditionHistory,
+  logConditionChange,
+  lookupByBarcode,
+  getInventoryAudits,
+  getInventoryAudit,
+  startInventoryAudit,
+  scanAuditItem,
+  completeInventoryAudit,
+  type ItemCopy,
+  type InventoryAudit,
+  type ConditionHistory,
+} from '@/services/api'
+import ConfirmDialog from '@/components/ConfirmDialog'
+
+type TabType = 'copies' | 'audits' | 'lookup'
+
+const CONDITIONS = ['new', 'good', 'fair', 'poor', 'damaged', 'withdrawn'] as const
+const STATUSES = ['available', 'checked_out', 'on_hold', 'in_transit', 'in_repair', 'lost', 'withdrawn'] as const
+
+export default function InventoryManagementPage(): React.ReactElement {
+  const queryClient = useQueryClient()
+  const [activeTab, setActiveTab] = useState<TabType>('copies')
+  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState({ location: '', condition: '', status: '' })
+  const [showFilters, setShowFilters] = useState(false)
+  const [barcode, setBarcode] = useState('')
+  const [lookupResult, setLookupResult] = useState<ItemCopy | null>(null)
+  const [lookupError, setLookupError] = useState('')
+  const [selectedCopy, setSelectedCopy] = useState<ItemCopy | null>(null)
+  const [showHistoryModal, setShowHistoryModal] = useState(false)
+  const [showConditionModal, setShowConditionModal] = useState(false)
+  const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false)
+  const [newCondition, setNewCondition] = useState('')
+  const [conditionNotes, setConditionNotes] = useState('')
+  const [selectedAudit, setSelectedAudit] = useState<InventoryAudit | null>(null)
+  const [auditBarcode, setAuditBarcode] = useState('')
+  const [showNewAuditModal, setShowNewAuditModal] = useState(false)
+  const [newAuditName, setNewAuditName] = useState('')
+  const [newAuditLocation, setNewAuditLocation] = useState('')
+
+  // Queries
+  const { data: copiesData, isLoading: loadingCopies } = useQuery({
+    queryKey: ['inventory', 'copies', page, filters],
+    queryFn: () => getInventoryCopies({ ...filters, page, per_page: 20 }),
+    enabled: activeTab === 'copies',
+  })
+
+  const { data: auditsData, isLoading: loadingAudits } = useQuery({
+    queryKey: ['inventory', 'audits'],
+    queryFn: () => getInventoryAudits({ per_page: 50 }),
+    enabled: activeTab === 'audits',
+  })
+
+  const { data: conditionHistory } = useQuery({
+    queryKey: ['inventory', 'condition-history', selectedCopy?.id],
+    queryFn: () => getCopyConditionHistory(selectedCopy!.id),
+    enabled: showHistoryModal && !!selectedCopy,
+  })
+
+  const { data: auditDetail } = useQuery({
+    queryKey: ['inventory', 'audit', selectedAudit?.id],
+    queryFn: () => getInventoryAudit(selectedAudit!.id),
+    enabled: !!selectedAudit,
+  })
+
+  // Mutations
+  const lookupMutation = useMutation({
+    mutationFn: lookupByBarcode,
+    onSuccess: (data) => {
+      setLookupResult(data)
+      setLookupError('')
+    },
+    onError: () => {
+      setLookupResult(null)
+      setLookupError('Item not found')
+    },
+  })
+
+  const conditionMutation = useMutation({
+    mutationFn: ({ copyId, data }: { copyId: number; data: { new_condition: string; notes?: string } }) =>
+      logConditionChange(copyId, data),
+    onSuccess: () => {
+      toast.success('Condition updated')
+      queryClient.invalidateQueries({ queryKey: ['inventory'] })
+      setShowConditionModal(false)
+      setNewCondition('')
+      setConditionNotes('')
+    },
+    onError: () => toast.error('Failed to update condition'),
+  })
+
+  const withdrawMutation = useMutation({
+    mutationFn: (copyId: number) => withdrawCopy(copyId),
+    onSuccess: () => {
+      toast.success('Item withdrawn')
+      queryClient.invalidateQueries({ queryKey: ['inventory'] })
+      setShowWithdrawConfirm(false)
+      setSelectedCopy(null)
+    },
+    onError: () => toast.error('Failed to withdraw item'),
+  })
+
+  const startAuditMutation = useMutation({
+    mutationFn: (data: { name: string; location?: string }) => startInventoryAudit(data),
+    onSuccess: (audit) => {
+      toast.success('Audit started')
+      queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
+      setSelectedAudit(audit)
+      setShowNewAuditModal(false)
+      setNewAuditName('')
+      setNewAuditLocation('')
+    },
+    onError: () => toast.error('Failed to start audit'),
+  })
+
+  const scanAuditMutation = useMutation({
+    mutationFn: ({ auditId, barcode }: { auditId: number; barcode: string }) => scanAuditItem(auditId, barcode),
+    onSuccess: (result) => {
+      if (result.status === 'found') {
+        toast.success(`Found: ${result.title}`)
+      } else if (result.status === 'unexpected') {
+        toast.success(`Unexpected item: ${result.title}`, { icon: '⚠️' })
+      } else {
+        toast(`Already scanned: ${result.title}`, { icon: 'ℹ️' })
+      }
+      queryClient.invalidateQueries({ queryKey: ['inventory', 'audit', selectedAudit?.id] })
+      setAuditBarcode('')
+    },
+    onError: () => toast.error('Scan failed'),
+  })
+
+  const completeAuditMutation = useMutation({
+    mutationFn: (auditId: number) => completeInventoryAudit(auditId),
+    onSuccess: () => {
+      toast.success('Audit completed')
+      queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
+      setSelectedAudit(null)
+    },
+    onError: () => toast.error('Failed to complete audit'),
+  })
+
+  const handleLookup = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (barcode.trim()) {
+      lookupMutation.mutate(barcode.trim())
+    }
+  }
+
+  const handleScanAudit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (auditBarcode.trim() && selectedAudit) {
+      scanAuditMutation.mutate({ auditId: selectedAudit.id, barcode: auditBarcode.trim() })
+    }
+  }
+
+  const getStatusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      checked_out: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      on_hold: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+      in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      withdrawn: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+    }
+    return colors[status] || colors.available
+  }
+
+  const getConditionBadge = (condition: string) => {
+    const colors: Record<string, string> = {
+      new: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      good: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      withdrawn: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+    }
+    return colors[condition] || colors.good
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
+          <p className="text-earth-600 dark:text-earth-400 mt-1">Manage item copies, conduct audits, and track conditions</p>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2 mb-6">
+          {[
+            { id: 'copies' as const, label: 'Item Copies', icon: Package },
+            { id: 'audits' as const, label: 'Audits', icon: ClipboardList },
+            { id: 'lookup' as const, label: 'Barcode Lookup', icon: BarcodeScan },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Copies Tab */}
+        {activeTab === 'copies' && (
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
+            {/* Filters */}
+            <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100"
+              >
+                <Filter className="w-4 h-4" />
+                Filters
+                <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+              </button>
+              {showFilters && (
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Location"
+                    value={filters.location}
+                    onChange={(e) => setFilters({ ...filters, location: e.target.value })}
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                  <select
+                    value={filters.condition}
+                    onChange={(e) => setFilters({ ...filters, condition: e.target.value })}
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    <option value="">All Conditions</option>
+                    {CONDITIONS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={filters.status}
+                    onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    <option value="">All Statuses</option>
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Table */}
+            {loadingCopies ? (
+              <div className="flex items-center justify-center h-64">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Barcode</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Location</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Condition</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Status</th>
+                      <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copiesData?.items.map((copy) => (
+                      <tr key={copy.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
+                        <td className="py-3 px-4 text-sm font-mono text-earth-900 dark:text-earth-100">{copy.barcode}</td>
+                        <td className="py-3 px-4 text-sm text-earth-900 dark:text-earth-100">{copy.catalog_item?.title ?? '-'}</td>
+                        <td className="py-3 px-4 text-sm text-earth-600 dark:text-earth-400">{copy.location}</td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionBadge(copy.condition)}`}>
+                            {copy.condition}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(copy.status)}`}>
+                            {copy.status.replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => { setSelectedCopy(copy); setShowHistoryModal(true) }}
+                              className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              title="View History"
+                            >
+                              <History className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => { setSelectedCopy(copy); setNewCondition(copy.condition); setShowConditionModal(true) }}
+                              className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              title="Update Condition"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            {copy.status !== 'withdrawn' && (
+                              <button
+                                onClick={() => { setSelectedCopy(copy); setShowWithdrawConfirm(true) }}
+                                className="p-1 text-red-500 hover:text-red-700"
+                                title="Withdraw"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Pagination */}
+            {copiesData && copiesData.total > 20 && (
+              <div className="flex items-center justify-between p-4 border-t border-earth-200 dark:border-earth-700">
+                <p className="text-sm text-earth-600 dark:text-earth-400">
+                  Showing {((page - 1) * 20) + 1} - {Math.min(page * 20, copiesData.total)} of {copiesData.total}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setPage(page - 1)}
+                    disabled={page === 1}
+                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={() => setPage(page + 1)}
+                    disabled={page * 20 >= copiesData.total}
+                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Audits Tab */}
+        {activeTab === 'audits' && (
+          <div className="space-y-6">
+            {selectedAudit ? (
+              /* Active Audit View */
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-xl font-bold text-earth-900 dark:text-earth-100">{selectedAudit.name}</h2>
+                    <p className="text-earth-600 dark:text-earth-400">{selectedAudit.location || 'All locations'}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setSelectedAudit(null)}
+                      className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                    >
+                      Back
+                    </button>
+                    {selectedAudit.status === 'in_progress' && (
+                      <button
+                        onClick={() => completeAuditMutation.mutate(selectedAudit.id)}
+                        disabled={completeAuditMutation.isPending}
+                        className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                      >
+                        Complete Audit
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Audit Stats */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                  <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                    <p className="text-sm text-earth-600 dark:text-earth-400">Expected</p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{auditDetail?.total_expected ?? 0}</p>
+                  </div>
+                  <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                    <p className="text-sm text-green-600 dark:text-green-400">Scanned</p>
+                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{auditDetail?.total_scanned ?? 0}</p>
+                  </div>
+                  <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                    <p className="text-sm text-red-600 dark:text-red-400">Missing</p>
+                    <p className="text-2xl font-bold text-red-700 dark:text-red-300">{auditDetail?.total_missing ?? 0}</p>
+                  </div>
+                  <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                    <p className="text-sm text-yellow-600 dark:text-yellow-400">Unexpected</p>
+                    <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{auditDetail?.total_found_unexpected ?? 0}</p>
+                  </div>
+                </div>
+
+                {/* Scan Form */}
+                {selectedAudit.status === 'in_progress' && (
+                  <form onSubmit={handleScanAudit} className="mb-6">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={auditBarcode}
+                        onChange={(e) => setAuditBarcode(e.target.value)}
+                        placeholder="Scan or enter barcode"
+                        autoFocus
+                        className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      />
+                      <button
+                        type="submit"
+                        disabled={scanAuditMutation.isPending}
+                        className="px-6 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                      >
+                        {scanAuditMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Scan'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            ) : (
+              /* Audits List */
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
+                <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Inventory Audits</h2>
+                  <button
+                    onClick={() => setShowNewAuditModal(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                  >
+                    <Plus className="w-4 h-4" />
+                    New Audit
+                  </button>
+                </div>
+
+                {loadingAudits ? (
+                  <div className="flex items-center justify-center h-64">
+                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                  </div>
+                ) : (
+                  <div className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {auditsData?.items.map((audit) => (
+                      <div
+                        key={audit.id}
+                        className="p-4 hover:bg-earth-50 dark:hover:bg-earth-700/30 cursor-pointer"
+                        onClick={() => setSelectedAudit(audit)}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="font-medium text-earth-900 dark:text-earth-100">{audit.name}</h3>
+                            <p className="text-sm text-earth-600 dark:text-earth-400">
+                              {audit.location || 'All locations'} &bull; Started {new Date(audit.started_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                            audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
+                            audit.status === 'in_progress' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                            'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+                          }`}>
+                            {audit.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    {auditsData?.items.length === 0 && (
+                      <div className="p-8 text-center text-earth-500 dark:text-earth-400">
+                        No audits found. Start a new audit to track inventory.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Barcode Lookup Tab */}
+        {activeTab === 'lookup' && (
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
+            <form onSubmit={handleLookup} className="max-w-xl mx-auto">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <BarcodeScan className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+                  <input
+                    type="text"
+                    value={barcode}
+                    onChange={(e) => setBarcode(e.target.value)}
+                    placeholder="Scan or enter barcode"
+                    autoFocus
+                    className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={lookupMutation.isPending}
+                  className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {lookupMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                </button>
+              </div>
+            </form>
+
+            {lookupError && (
+              <div className="mt-6 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
+                <XCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                <p className="text-red-700 dark:text-red-400">{lookupError}</p>
+              </div>
+            )}
+
+            {lookupResult && (
+              <div className="mt-6 p-6 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                <div className="flex items-start gap-4">
+                  <CheckCircle className="w-8 h-8 text-green-500 flex-shrink-0" />
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-earth-900 dark:text-earth-100">
+                      {lookupResult.catalog_item?.title ?? 'Unknown Item'}
+                    </h3>
+                    <p className="text-earth-600 dark:text-earth-400">{lookupResult.catalog_item?.author ?? '-'}</p>
+                    <div className="mt-4 grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">Barcode</p>
+                        <p className="font-mono text-earth-900 dark:text-earth-100">{lookupResult.barcode}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">Call Number</p>
+                        <p className="text-earth-900 dark:text-earth-100">{lookupResult.call_number}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">Location</p>
+                        <p className="text-earth-900 dark:text-earth-100">{lookupResult.location}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">Status</p>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(lookupResult.status)}`}>
+                          {lookupResult.status.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">Condition</p>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionBadge(lookupResult.condition)}`}>
+                          {lookupResult.condition}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex gap-2">
+                      <button
+                        onClick={() => { setSelectedCopy(lookupResult); setShowHistoryModal(true) }}
+                        className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                      >
+                        View History
+                      </button>
+                      <button
+                        onClick={() => { setSelectedCopy(lookupResult); setNewCondition(lookupResult.condition); setShowConditionModal(true) }}
+                        className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                      >
+                        Update Condition
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Condition History Modal */}
+        {showHistoryModal && selectedCopy && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[80vh] overflow-hidden">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Condition History</h3>
+                <button onClick={() => setShowHistoryModal(false)} className="text-earth-500 hover:text-earth-700">
+                  <XCircle className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto max-h-96">
+                {conditionHistory?.length === 0 ? (
+                  <p className="text-center text-earth-500 dark:text-earth-400">No condition changes recorded.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {conditionHistory?.map((entry) => (
+                      <div key={entry.id} className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                        <History className="w-5 h-5 text-earth-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm text-earth-900 dark:text-earth-100">
+                            <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.old_condition)}`}>{entry.old_condition}</span>
+                            {' → '}
+                            <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.new_condition)}`}>{entry.new_condition}</span>
+                          </p>
+                          {entry.notes && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{entry.notes}</p>}
+                          <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                            {new Date(entry.changed_at).toLocaleString()} by {entry.changed_by_name ?? 'Unknown'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Update Condition Modal */}
+        {showConditionModal && selectedCopy && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Update Condition</h3>
+              </div>
+              <div className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">New Condition</label>
+                  <select
+                    value={newCondition}
+                    onChange={(e) => setNewCondition(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    {CONDITIONS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes (optional)</label>
+                  <textarea
+                    value={conditionNotes}
+                    onChange={(e) => setConditionNotes(e.target.value)}
+                    rows={3}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+              </div>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  onClick={() => setShowConditionModal(false)}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => conditionMutation.mutate({ copyId: selectedCopy.id, data: { new_condition: newCondition, notes: conditionNotes || undefined } })}
+                  disabled={conditionMutation.isPending || newCondition === selectedCopy.condition}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {conditionMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Update'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* New Audit Modal */}
+        {showNewAuditModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Start New Audit</h3>
+              </div>
+              <div className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Audit Name *</label>
+                  <input
+                    type="text"
+                    value={newAuditName}
+                    onChange={(e) => setNewAuditName(e.target.value)}
+                    placeholder="e.g., January 2025 Fiction Audit"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Location (optional)</label>
+                  <input
+                    type="text"
+                    value={newAuditLocation}
+                    onChange={(e) => setNewAuditLocation(e.target.value)}
+                    placeholder="Leave blank for all locations"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+              </div>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  onClick={() => setShowNewAuditModal(false)}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => startAuditMutation.mutate({ name: newAuditName, location: newAuditLocation || undefined })}
+                  disabled={startAuditMutation.isPending || !newAuditName.trim()}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {startAuditMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Start Audit'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Withdraw Confirmation */}
+        <ConfirmDialog
+          isOpen={showWithdrawConfirm}
+          onClose={() => setShowWithdrawConfirm(false)}
+          onConfirm={() => selectedCopy && withdrawMutation.mutate(selectedCopy.id)}
+          title="Withdraw Item"
+          message={`Are you sure you want to withdraw "${selectedCopy?.catalog_item?.title ?? 'this item'}"? This action cannot be undone.`}
+          confirmLabel="Withdraw"
+          confirmVariant="danger"
+        />
+      </div>
+    </div>
+  )
+}
