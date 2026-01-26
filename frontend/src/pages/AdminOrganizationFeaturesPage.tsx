@@ -65,6 +65,7 @@ export default function AdminOrganizationFeaturesPage() {
     { key: 'cookie_of_week_enabled', label: 'Cookie of the Week', description: 'Weekly cookie spotlight' },
     { key: 'banned_books_tracking_enabled', label: 'Banned Books Tracking', description: 'Track book challenges and bans' },
     { key: 'patron_portal_enabled', label: 'Patron Portal', description: 'Public-facing patron interface' },
+    { key: 'self_checkout_enabled', label: 'Self-Checkout', description: 'Allow patrons to check out items themselves' },
   ];
 
   return (
