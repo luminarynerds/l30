@@ -210,30 +210,30 @@ export default function Layout(): React.ReactElement {
             {/* Right Column - ~60% */}
             <div className="space-y-8">
               {/* Hours Section */}
-              <div>
+              <section aria-labelledby="footer-hours-heading">
                 <div className="flex items-center gap-2 mb-4">
                   <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  <h2 className="text-sm font-semibold uppercase tracking-wider">Hours</h2>
+                  <h2 id="footer-hours-heading" className="text-sm font-semibold uppercase tracking-wider">Hours</h2>
                 </div>
-                <div className="space-y-2 text-sm">
+                <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span>Mon-Thu</span>
-                    <span className="font-medium">9 AM - 8 PM</span>
+                    <dt>Mon-Thu</dt>
+                    <dd className="font-medium">9 AM - 8 PM</dd>
                   </div>
                   <div className="flex justify-between">
-                    <span>Fri-Sat</span>
-                    <span className="font-medium">10 AM - 6 PM</span>
+                    <dt>Fri-Sat</dt>
+                    <dd className="font-medium">10 AM - 6 PM</dd>
                   </div>
                   <div className="flex justify-between">
-                    <span>Sunday</span>
-                    <span className="font-medium">1 PM - 5 PM</span>
+                    <dt>Sunday</dt>
+                    <dd className="font-medium">1 PM - 5 PM</dd>
                   </div>
-                </div>
-              </div>
+                </dl>
+              </section>
 
               {/* Quick Links */}
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-wider mb-4">Quick Links</h2>
+              <nav aria-labelledby="footer-quicklinks-heading">
+                <h2 id="footer-quicklinks-heading" className="text-sm font-semibold uppercase tracking-wider mb-4">Quick Links</h2>
                 <div className="grid sm:grid-cols-2 gap-x-8 gap-y-2">
                   <Link to="/catalog" className="text-sm hover:text-lsc-orange transition-colors flex items-center gap-1">
                     <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -268,7 +268,7 @@ export default function Layout(): React.ReactElement {
                     FAQ
                   </Link>
                 </div>
-              </div>
+              </nav>
             </div>
           </div>
 

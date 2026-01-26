@@ -65,11 +65,11 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {/* Main content */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar filters */}
-        <div className="lg:col-span-1">
+        <aside className="lg:col-span-1" aria-label="Program filters">
           <div className="sticky top-4 bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
             <ProgramFilters filters={filters} onChange={setFilters} />
           </div>
-        </div>
+        </aside>
 
         {/* Programs grid */}
         <div className="lg:col-span-3">
