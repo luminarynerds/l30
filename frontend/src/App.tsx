@@ -25,6 +25,7 @@ import AccessibilityPage from './pages/AccessibilityPage'
 import TechSupportPage from './pages/TechSupportPage'
 import MakerspacePage from './pages/MakerspacePage'
 import ContactPage from './pages/ContactPage'
+import FAQPage from './pages/FAQPage'
 import PrivacyPage from './pages/PrivacyPage'
 import NotFoundPage from './pages/NotFoundPage'
 // Auth pages
@@ -140,6 +141,7 @@ export default function App(): React.ReactElement {
                     <Route path="about/our-story" element={<OurStoryPage />} />
                     <Route path="about/library" element={<AboutPage />} />
                     <Route path="contact" element={<ContactPage />} />
+                    <Route path="faq" element={<FAQPage />} />
                     <Route path="privacy" element={<PrivacyPage />} />
                     {/* Learning routes */}
                     <Route path="learn" element={<LearnPage />} />
