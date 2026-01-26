@@ -236,6 +236,7 @@ class IndieEbook(Base):
     cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
     reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
     borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
+    versions = relationship("IndieEbookVersion", back_populates="ebook", cascade="all, delete-orphan", order_by="IndieEbookVersion.version_number.desc()")
 
     @property
     def available_copies(self) -> int:
@@ -360,6 +361,46 @@ class IndieEbookWaitlist(Base):
     # Relationships
     ebook = relationship("IndieEbook")
     user = relationship("User")
+
+
+class IndieEbookVersion(Base):
+    """
+    Track version history for indie ebook edits.
+    Stores snapshots of changed fields to enable audit trails and rollbacks.
+    """
+    __tablename__ = "indie_ebook_versions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Version tracking
+    version_number = Column(Integer, nullable=False)  # Sequential version number for this ebook
+
+    # Snapshot of all versioned fields at the time of change
+    snapshot = Column(JSON, nullable=False)  # Full state of versioned fields before the change
+
+    # What changed in this edit
+    changed_fields = Column(JSON, nullable=False)  # List of field names that were modified
+
+    # Who made the change and when
+    changed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    changed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Optional change description
+    change_reason = Column(String(500), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    ebook = relationship("IndieEbook", back_populates="versions")
+    changed_by = relationship("User", foreign_keys=[changed_by_id])
+
+    # Fields that are tracked in version history
+    VERSIONED_FIELDS = [
+        'title', 'description', 'cover_url', 'genre', 'subjects',
+        'language', 'isbn', 'publication_year', 'content_rating', 'content_warnings'
+    ]
 
 
 class PublicDomainHash(Base):

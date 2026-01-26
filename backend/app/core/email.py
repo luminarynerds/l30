@@ -144,3 +144,74 @@ async def send_verification_email(
     """
 
     return await send_email(to_email, "Verify Your Email Address", html)
+
+
+async def send_hold_ready_notification(
+    to_email: str,
+    first_name: str,
+    book_title: str,
+    book_author: str | None,
+    pickup_location: str | None,
+    expires_at: str,
+) -> bool:
+    """Send notification when a hold becomes ready for pickup.
+
+    Args:
+        to_email: Patron's email address
+        first_name: Patron's first name
+        book_title: Title of the book that's ready
+        book_author: Author of the book (optional)
+        pickup_location: Pickup location (optional)
+        expires_at: Formatted expiration date string
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    holds_url = f"{settings.frontend_url}/my-account/holds"
+    author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>" if book_author else ""
+    location_section = f"""
+        <tr>
+            <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Pickup Location:</td>
+            <td style="padding: 10px 0; color: {COLORS['body']};">{pickup_location}</td>
+        </tr>""" if pickup_location else ""
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
+        <p>Hi {first_name},</p>
+        <p>Great news! The item you placed on hold is now available for pickup.</p>
+
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{book_title}</h3>
+            {author_line}
+
+            <table style="width: 100%; margin-top: 15px;">
+                {location_section}
+                <tr>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Pickup By:</td>
+                    <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{expires_at}</td>
+                </tr>
+            </table>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            Please pick up your item by the date shown above. After this date,
+            the hold will expire and the item will be made available to the next patron in line.
+        </p>
+
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{holds_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Holds
+            </a>
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    return await send_email(to_email, f"Your Hold is Ready: {book_title}", html)

@@ -7,25 +7,77 @@ Provides endpoints for:
 - Override renewal
 """
 from datetime import datetime, timedelta
-from typing import Optional
+from decimal import Decimal
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import get_checkout_duration
+from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.email import send_hold_ready_notification
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.user import User
 from ...schemas.circulation import CheckoutResponse
+from ...services.lost_item_service import (
+    get_lost_item_candidates_count,
+    get_overdue_items_for_lost_processing,
+    process_lost_items,
+)
+from .auth import get_current_user
+from .circulation import check_and_create_overdue_fine
 from .dependencies import require_staff
+
+settings = get_settings()
 
 router = APIRouter(prefix="/staff", tags=["staff-circulation"])
 
 LOAN_PERIOD_DAYS = 21
 HOLD_EXPIRY_DAYS = 7
+
+
+async def notify_hold_ready(
+    hold: Hold,
+    item: CatalogItem,
+    db: AsyncSession,
+) -> bool:
+    """Send notification to patron when their hold becomes ready.
+
+    Args:
+        hold: The Hold object that is now ready
+        item: The CatalogItem that is being held
+        db: Database session to fetch patron info
+
+    Returns:
+        True if notification was sent successfully, False otherwise
+    """
+    # Fetch the patron who placed the hold
+    patron_result = await db.execute(select(User).where(User.id == hold.user_id))
+    patron = patron_result.scalar_one_or_none()
+
+    if not patron or not patron.email:
+        return False
+
+    # Format expiration date for display
+    expires_at_formatted = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "7 days from now"
+
+    try:
+        return await send_hold_ready_notification(
+            to_email=patron.email,
+            first_name=patron.first_name,
+            book_title=item.title,
+            book_author=item.author,
+            pickup_location=item.location,
+            expires_at=expires_at_formatted,
+        )
+    except Exception as e:
+        # Log the error but don't fail the check-in operation
+        print(f"[NOTIFICATION ERROR] Failed to send hold ready notification: {e}")
+        return False
 
 
 class StaffCheckout(BaseModel):
@@ -171,6 +223,10 @@ async def staff_checkin(
     await db.commit()
     await db.refresh(checkout)
 
+    # Send notification to patron if a hold became ready
+    if next_hold and item:
+        await notify_hold_ready(next_hold, item, db)
+
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -213,6 +269,10 @@ async def staff_checkin_barcode(
             status_code=404, detail="No active checkout found for this item"
         )
 
+    # Check and create overdue fine before marking as returned
+    # (must be done while status is still active/overdue)
+    await check_and_create_overdue_fine(checkout, db)
+
     checkout.status = CheckoutStatus.returned
     checkout.returned_at = datetime.now()
 
@@ -227,12 +287,16 @@ async def staff_checkin_barcode(
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = datetime.now()
-        next_hold.expires_at = datetime.now() + timedelta(days=7)
+        next_hold.expires_at = datetime.now() + timedelta(days=HOLD_EXPIRY_DAYS)
     else:
         item.status = ItemStatus.available
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Send notification to patron if a hold became ready
+    if next_hold:
+        await notify_hold_ready(next_hold, item, db)
 
     return {
         "message": "Item checked in successfully",
@@ -363,3 +427,217 @@ async def staff_override_renew(
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
+
+
+# ============================================================================
+# Lost Item Detection Endpoints
+# ============================================================================
+
+
+class LostItemCandidateResponse(BaseModel):
+    """Response for a single lost item candidate."""
+    checkout_id: int
+    item_id: int
+    item_title: str
+    item_author: Optional[str]
+    patron_id: int
+    patron_name: str
+    patron_email: Optional[str]
+    days_overdue: int
+    due_date: datetime
+
+
+class LostItemPreviewResponse(BaseModel):
+    """Preview of items that would be marked as lost."""
+    candidate_count: int
+    threshold_days: int
+    default_replacement_cost: Decimal
+    candidates: List[LostItemCandidateResponse]
+
+
+class LostItemResultResponse(BaseModel):
+    """Result of processing a single lost item."""
+    checkout_id: int
+    item_id: int
+    item_title: str
+    patron_id: int
+    patron_name: str
+    patron_email: Optional[str]
+    days_overdue: int
+    fine_amount: Decimal
+    fine_id: int
+    notification_sent: bool
+
+
+class LostItemProcessingResponse(BaseModel):
+    """Response from lost item processing operation."""
+    processed_count: int
+    total_fines_amount: Decimal
+    notifications_sent: int
+    notifications_failed: int
+    items: List[LostItemResultResponse]
+    errors: List[str]
+
+
+class LostItemProcessRequest(BaseModel):
+    """Request parameters for lost item processing."""
+    threshold_days: Optional[int] = Field(
+        None,
+        description="Number of days overdue before marking as lost. Uses configured default if not specified.",
+        ge=1,
+        le=365,
+    )
+    replacement_cost: Optional[Decimal] = Field(
+        None,
+        description="Override replacement cost. Uses configured default if not specified.",
+        gt=0,
+    )
+    send_notifications: bool = Field(
+        True,
+        description="Whether to send email notifications to patrons",
+    )
+    dry_run: bool = Field(
+        False,
+        description="If true, show what would happen without making changes",
+    )
+
+
+@router.get("/lost-items/preview", response_model=LostItemPreviewResponse)
+async def preview_lost_items(
+    threshold_days: Optional[int] = Query(
+        None,
+        description="Number of days overdue before marking as lost",
+        ge=1,
+        le=365,
+    ),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Preview items that would be marked as lost.
+
+    Shows all items that are overdue beyond the threshold days without
+    actually making any changes. Use this to review before processing.
+    """
+    if threshold_days is None:
+        threshold_days = settings.lost_item_threshold_days
+
+    overdue_items = await get_overdue_items_for_lost_processing(db, threshold_days)
+
+    candidates = []
+    now = datetime.now()
+
+    for checkout, item, patron in overdue_items:
+        if checkout.due_date.tzinfo:
+            now = datetime.now(checkout.due_date.tzinfo)
+        days_overdue = (now - checkout.due_date).days
+
+        candidates.append(
+            LostItemCandidateResponse(
+                checkout_id=checkout.id,
+                item_id=item.id,
+                item_title=item.title,
+                item_author=item.author,
+                patron_id=patron.id,
+                patron_name=f"{patron.first_name} {patron.last_name}",
+                patron_email=patron.email,
+                days_overdue=days_overdue,
+                due_date=checkout.due_date,
+            )
+        )
+
+    return LostItemPreviewResponse(
+        candidate_count=len(candidates),
+        threshold_days=threshold_days,
+        default_replacement_cost=Decimal(str(settings.lost_item_default_replacement_cost)),
+        candidates=candidates,
+    )
+
+
+@router.get("/lost-items/count")
+async def get_lost_items_count(
+    threshold_days: Optional[int] = Query(
+        None,
+        description="Number of days overdue before marking as lost",
+        ge=1,
+        le=365,
+    ),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get the count of items that would be marked as lost.
+
+    Quick check to see how many items are overdue beyond the threshold.
+    """
+    count = await get_lost_item_candidates_count(db, threshold_days)
+    threshold = threshold_days or settings.lost_item_threshold_days
+
+    return {
+        "count": count,
+        "threshold_days": threshold,
+    }
+
+
+@router.post("/lost-items/process", response_model=LostItemProcessingResponse)
+async def process_lost_items_endpoint(
+    request: LostItemProcessRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Process overdue items and mark them as lost.
+
+    This endpoint:
+    - Updates checkout status to "lost"
+    - Updates catalog item status to "lost"
+    - Creates a "lost item" fine for each patron (replacement cost)
+    - Optionally sends email notifications to patrons
+
+    Use dry_run=true to preview changes without actually making them.
+    """
+    report = await process_lost_items(
+        db=db,
+        threshold_days=request.threshold_days,
+        replacement_cost=request.replacement_cost,
+        send_notifications=request.send_notifications,
+        dry_run=request.dry_run,
+    )
+
+    return LostItemProcessingResponse(
+        processed_count=report.processed_count,
+        total_fines_amount=report.total_fines_amount,
+        notifications_sent=report.notifications_sent,
+        notifications_failed=report.notifications_failed,
+        items=[
+            LostItemResultResponse(
+                checkout_id=item.checkout_id,
+                item_id=item.item_id,
+                item_title=item.item_title,
+                patron_id=item.patron_id,
+                patron_name=item.patron_name,
+                patron_email=item.patron_email,
+                days_overdue=item.days_overdue,
+                fine_amount=item.fine_amount,
+                fine_id=item.fine_id,
+                notification_sent=item.notification_sent,
+            )
+            for item in report.items
+        ],
+        errors=report.errors,
+    )
+
+
+@router.get("/lost-items/settings")
+async def get_lost_item_settings(
+    staff_user: User = Depends(require_staff),
+):
+    """
+    Get the current lost item detection settings.
+
+    Returns the configured threshold days and default replacement cost.
+    """
+    return {
+        "threshold_days": settings.lost_item_threshold_days,
+        "default_replacement_cost": settings.lost_item_default_replacement_cost,
+    }
