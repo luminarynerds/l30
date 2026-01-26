@@ -1,0 +1,189 @@
+"""
+Learning - Lesson Management API Endpoints
+
+Provides endpoints for:
+- Getting lesson content
+- Marking lessons complete
+- User preferences (accessibility)
+"""
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...models.learning import (
+    Course, Enrollment, Lesson, LessonProgress, Module, UserPreferences
+)
+from ...models.user import User, UserRole
+from ...schemas.learning import (
+    LessonProgressResponse, LessonWithQuiz,
+    UserPreferencesResponse, UserPreferencesUpdate
+)
+from .auth import get_current_user
+
+router = APIRouter(prefix="/learning", tags=["learning-lessons"])
+
+
+def can_access_course(user: User, course: Course) -> bool:
+    """Check if user has permission to access a course based on role and access_level."""
+    if course.access_level == "patron":
+        return True
+    if course.access_level == "staff" and user.role in [UserRole.STAFF, UserRole.ADMIN]:
+        return True
+    if course.access_level == "admin" and user.role == UserRole.ADMIN:
+        return True
+    return False
+
+
+def is_staff_or_admin(user: User) -> bool:
+    return user.role in [UserRole.STAFF, UserRole.ADMIN]
+
+
+@router.get("/lessons/{lesson_id}", response_model=LessonWithQuiz)
+async def get_lesson(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get lesson content with quiz questions if applicable."""
+    result = await db.execute(
+        select(Lesson)
+        .options(
+            selectinload(Lesson.variants),
+            selectinload(Lesson.quiz_questions),
+            selectinload(Lesson.module).selectinload(Module.course),
+        )
+        .where(Lesson.id == lesson_id)
+    )
+    lesson = result.scalar_one_or_none()
+
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    if not can_access_course(current_user, lesson.module.course):
+        raise HTTPException(
+            status_code=403, detail="You don't have access to this lesson"
+        )
+
+    enrollment = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == current_user.id,
+            Enrollment.course_id == lesson.module.course_id,
+        )
+    )
+    if not enrollment.scalar_one_or_none() and not is_staff_or_admin(current_user):
+        raise HTTPException(
+            status_code=403, detail="Please enroll in this course first"
+        )
+
+    progress_result = await db.execute(
+        select(LessonProgress).where(
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.lesson_id == lesson_id,
+        )
+    )
+    progress = progress_result.scalar_one_or_none()
+
+    if not progress:
+        progress = LessonProgress(
+            user_id=current_user.id,
+            lesson_id=lesson_id,
+            status="in_progress",
+            started_at=datetime.utcnow(),
+        )
+        db.add(progress)
+        await db.commit()
+    elif progress.status == "not_started":
+        progress.status = "in_progress"
+        progress.started_at = datetime.utcnow()
+        await db.commit()
+
+    return lesson
+
+
+@router.post("/lessons/{lesson_id}/complete", response_model=LessonProgressResponse)
+async def complete_lesson(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Mark a lesson as completed."""
+    lesson_result = await db.execute(select(Lesson).where(Lesson.id == lesson_id))
+    if not lesson_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    result = await db.execute(
+        select(LessonProgress).where(
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.lesson_id == lesson_id,
+        )
+    )
+    progress = result.scalar_one_or_none()
+
+    if not progress:
+        progress = LessonProgress(
+            user_id=current_user.id,
+            lesson_id=lesson_id,
+            status="completed",
+            started_at=datetime.utcnow(),
+            completed_at=datetime.utcnow(),
+        )
+        db.add(progress)
+    else:
+        progress.status = "completed"
+        progress.completed_at = datetime.utcnow()
+
+    await db.commit()
+    await db.refresh(progress)
+    return progress
+
+
+# ============ PREFERENCES (ND Accessibility) ============
+
+
+@router.get("/preferences", response_model=UserPreferencesResponse)
+async def get_preferences(
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    """Get current user's accessibility preferences."""
+    result = await db.execute(
+        select(UserPreferences).where(UserPreferences.user_id == current_user.id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        prefs = UserPreferences(user_id=current_user.id)
+        db.add(prefs)
+        await db.commit()
+        await db.refresh(prefs)
+
+    return prefs
+
+
+@router.put("/preferences", response_model=UserPreferencesResponse)
+async def update_preferences(
+    prefs_update: UserPreferencesUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update user's accessibility preferences."""
+    result = await db.execute(
+        select(UserPreferences).where(UserPreferences.user_id == current_user.id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        prefs = UserPreferences(user_id=current_user.id)
+        db.add(prefs)
+
+    update_data = prefs_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(prefs, field, value)
+
+    await db.commit()
+    await db.refresh(prefs)
+    return prefs
