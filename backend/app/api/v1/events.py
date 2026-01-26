@@ -9,7 +9,7 @@ from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
 from ...models.user import User, UserRole
-from ...schemas.event import EventCreate, EventResponse
+from ...schemas.event import EventCreate, EventResponse, EventUpdate
 from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse)
@@ -25,6 +25,11 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
             status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
         )
     return current_user
+
+
+def normalize_email(email: str) -> str:
+    """Normalize email to lowercase for consistent comparison."""
+    return email.lower().strip()
 
 
 @router.get("", response_model=dict)
@@ -98,7 +103,9 @@ async def list_events(
 @router.get("/{event_id}", response_model=dict)
 @limiter.limit("120/minute")
 async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Event).where(Event.id == event_id))
+    result = await db.execute(
+        select(Event).where(Event.id == event_id).where(Event.is_published == True)
+    )
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -138,7 +145,7 @@ async def create_event(
 @router.put("/{event_id}", response_model=EventResponse)
 async def update_event(
     event_id: int,
-    event_in: EventCreate,
+    event_in: EventUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -147,6 +154,20 @@ async def update_event(
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
+
+    # Check if reducing max_attendees below current confirmed count
+    if event_in.max_attendees is not None:
+        count_result = await db.execute(
+            select(func.count(EventRegistration.id))
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        )
+        current_count = count_result.scalar() or 0
+        if event_in.max_attendees < current_count:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot reduce capacity below current registration count ({current_count})",
+            )
 
     for field, value in event_in.model_dump().items():
         setattr(event, field, value)
@@ -177,11 +198,23 @@ async def delete_event(
 async def register_for_event(
     event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
 ):
-    # Check event exists
-    result = await db.execute(select(Event).where(Event.id == event_id))
+    # Check event exists and is published (with row lock to prevent race conditions)
+    result = await db.execute(
+        select(Event)
+        .where(Event.id == event_id)
+        .where(Event.is_published == True)
+        .with_for_update()
+    )
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
+
+    # Check if event has already started
+    now = datetime.now(timezone.utc)
+    if event.start_time <= now:
+        raise HTTPException(
+            status_code=400, detail="Cannot register for an event that has already started"
+        )
 
     # Check if event requires registration
     if not event.registration_required:
@@ -189,20 +222,28 @@ async def register_for_event(
             status_code=400, detail="This event does not require registration"
         )
 
-    # Check for duplicate registration
+    # Normalize email for consistent comparison and storage
+    normalized_email = normalize_email(registration.patron_email)
+
+    # Check for duplicate registration (confirmed or waitlisted)
     existing = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.patron_email == registration.patron_email)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        .where(func.lower(EventRegistration.patron_email) == normalized_email)
+        .where(
+            EventRegistration.status.in_([
+                RegistrationStatus.CONFIRMED.value,
+                RegistrationStatus.WAITLISTED.value,
+            ])
+        )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=400, detail="You are already registered for this event"
         )
 
-    # Check capacity
-    status = RegistrationStatus.CONFIRMED.value
+    # Check capacity (lock already held on event row)
+    reg_status = RegistrationStatus.CONFIRMED.value
     if event.max_attendees:
         count_result = await db.execute(
             select(func.count(EventRegistration.id))
@@ -211,14 +252,14 @@ async def register_for_event(
         )
         current_count = count_result.scalar() or 0
         if current_count >= event.max_attendees:
-            status = RegistrationStatus.WAITLISTED.value
+            reg_status = RegistrationStatus.WAITLISTED.value
 
     new_registration = EventRegistration(
         event_id=event_id,
         patron_name=registration.patron_name,
-        patron_email=registration.patron_email,
+        patron_email=normalized_email,
         patron_phone=registration.patron_phone,
-        status=status,
+        status=reg_status,
     )
     db.add(new_registration)
     await db.commit()
@@ -230,6 +271,7 @@ async def register_for_event(
 @router.get("/{event_id}/registrations", response_model=RegistrationListResponse)
 async def get_event_registrations(
     event_id: int,
+    include_waitlist: bool = Query(False, description="Include waitlisted registrations"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -240,32 +282,57 @@ async def get_event_registrations(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    # Get all confirmed registrations
+    # Get confirmed registrations
     reg_result = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
         .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
         .order_by(EventRegistration.registered_at)
     )
-    registrations = reg_result.scalars().all()
+    confirmed_registrations = reg_result.scalars().all()
+
+    # Get waitlisted registrations if requested
+    waitlisted_registrations = []
+    if include_waitlist:
+        waitlist_result = await db.execute(
+            select(EventRegistration)
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .order_by(EventRegistration.registered_at)
+        )
+        waitlisted_registrations = waitlist_result.scalars().all()
+
+    all_registrations = confirmed_registrations + waitlisted_registrations
 
     spots_remaining = None
     if event.max_attendees:
-        spots_remaining = max(0, event.max_attendees - len(registrations))
+        spots_remaining = max(0, event.max_attendees - len(confirmed_registrations))
 
     return {
         "registrations": [
-            RegistrationResponse.model_validate(r) for r in registrations
+            RegistrationResponse.model_validate(r) for r in all_registrations
         ],
-        "total": len(registrations),
+        "total": len(confirmed_registrations),
+        "waitlist_count": len(waitlisted_registrations),
         "spots_remaining": spots_remaining,
     }
 
 
 @router.delete("/{event_id}/register/{registration_id}")
 async def cancel_registration(
-    event_id: int, registration_id: int, db: AsyncSession = Depends(get_db)
+    event_id: int,
+    registration_id: int,
+    patron_email: str = Query(..., description="Email for verification"),
+    db: AsyncSession = Depends(get_db),
 ):
+    # Lock the event row to prevent race conditions during waitlist promotion
+    event_result = await db.execute(
+        select(Event).where(Event.id == event_id).with_for_update()
+    )
+    event = event_result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
     result = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.id == registration_id)
@@ -275,7 +342,97 @@ async def cancel_registration(
     if not registration:
         raise HTTPException(status_code=404, detail="Registration not found")
 
+    # Verify the requester owns this registration
+    if registration.patron_email.lower() != patron_email.lower():
+        raise HTTPException(
+            status_code=403, detail="Email does not match registration"
+        )
+
+    # Check if already cancelled
+    if registration.status == RegistrationStatus.CANCELLED.value:
+        raise HTTPException(status_code=400, detail="Registration already cancelled")
+
+    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
     registration.status = RegistrationStatus.CANCELLED.value
+
+    # Promote first waitlisted person if a confirmed spot was freed
+    promoted_registration = None
+    if was_confirmed and event.max_attendees:
+        waitlist_result = await db.execute(
+            select(EventRegistration)
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .order_by(EventRegistration.registered_at)
+            .limit(1)
+        )
+        next_in_line = waitlist_result.scalar_one_or_none()
+        if next_in_line:
+            next_in_line.status = RegistrationStatus.CONFIRMED.value
+            promoted_registration = next_in_line
+
     await db.commit()
 
-    return {"message": "Registration cancelled successfully"}
+    response = {"message": "Registration cancelled successfully"}
+    if promoted_registration:
+        response["promoted_email"] = promoted_registration.patron_email
+
+    return response
+
+
+@router.delete("/{event_id}/registrations/{registration_id}/admin")
+async def staff_cancel_registration(
+    event_id: int,
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Cancel a registration on behalf of a patron. Requires staff or admin role."""
+    # Lock the event row to prevent race conditions during waitlist promotion
+    event_result = await db.execute(
+        select(Event).where(Event.id == event_id).with_for_update()
+    )
+    event = event_result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    result = await db.execute(
+        select(EventRegistration)
+        .where(EventRegistration.id == registration_id)
+        .where(EventRegistration.event_id == event_id)
+    )
+    registration = result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    # Check if already cancelled
+    if registration.status == RegistrationStatus.CANCELLED.value:
+        raise HTTPException(status_code=400, detail="Registration already cancelled")
+
+    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
+    registration.status = RegistrationStatus.CANCELLED.value
+
+    # Promote first waitlisted person if a confirmed spot was freed
+    promoted_registration = None
+    if was_confirmed and event.max_attendees:
+        waitlist_result = await db.execute(
+            select(EventRegistration)
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .order_by(EventRegistration.registered_at)
+            .limit(1)
+        )
+        next_in_line = waitlist_result.scalar_one_or_none()
+        if next_in_line:
+            next_in_line.status = RegistrationStatus.CONFIRMED.value
+            promoted_registration = next_in_line
+
+    await db.commit()
+
+    response = {
+        "message": "Registration cancelled successfully",
+        "cancelled_email": registration.patron_email,
+    }
+    if promoted_registration:
+        response["promoted_email"] = promoted_registration.patron_email
+
+    return response
