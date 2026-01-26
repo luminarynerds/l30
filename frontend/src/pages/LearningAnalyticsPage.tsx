@@ -1,0 +1,412 @@
+import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  BarChart3, TrendingUp, Clock, BookOpen, Award, Calendar,
+  ChevronRight, Target, Zap, CheckCircle, ArrowLeft
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import api from '../services/api';
+
+interface EnrolledCourse {
+  course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
+  enrollment: { id: number; enrolled_at: string; completed_at: string | null; };
+  progress_percentage: number;
+  completed_lessons: number;
+  total_lessons: number;
+}
+
+interface UserStats {
+  total_xp: number;
+  level: number;
+  current_streak: number;
+  longest_streak: number;
+  badges_earned: number;
+}
+
+interface WeeklyProgress {
+  day: string;
+  lessons: number;
+  minutes: number;
+}
+
+export default function LearningAnalyticsPage() {
+  const { isAuthenticated } = useAuth();
+  const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
+  const [userStats, setUserStats] = useState<UserStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      Promise.all([
+        api.get('/api/v1/learning/my-courses').catch(() => []),
+        api.get('/api/v1/learning/gamification/stats').catch(() => null),
+      ]).then(([courses, stats]) => {
+        setEnrolledCourses(courses);
+        setUserStats(stats);
+      }).finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  // Calculate analytics
+  const analytics = useMemo(() => {
+    const totalCourses = enrolledCourses.length;
+    const completedCourses = enrolledCourses.filter(e => e.enrollment.completed_at).length;
+    const inProgressCourses = totalCourses - completedCourses;
+    const totalLessons = enrolledCourses.reduce((sum, e) => sum + e.total_lessons, 0);
+    const completedLessons = enrolledCourses.reduce((sum, e) => sum + e.completed_lessons, 0);
+    const totalMinutes = enrolledCourses.reduce((sum, e) => sum + (e.course.estimated_minutes || 0), 0);
+    const estimatedMinutesCompleted = Math.round(
+      enrolledCourses.reduce((sum, e) => {
+        const courseMinutes = e.course.estimated_minutes || 0;
+        return sum + (courseMinutes * e.progress_percentage / 100);
+      }, 0)
+    );
+
+    // Calculate difficulty distribution
+    const difficultyCount = { beginner: 0, intermediate: 0, advanced: 0 };
+    enrolledCourses.forEach(e => {
+      const diff = e.course.difficulty as keyof typeof difficultyCount;
+      if (diff && difficultyCount[diff] !== undefined) {
+        difficultyCount[diff]++;
+      }
+    });
+
+    // Mock weekly progress data (in production, this would come from the backend)
+    const weeklyProgress: WeeklyProgress[] = [
+      { day: 'Mon', lessons: 2, minutes: 15 },
+      { day: 'Tue', lessons: 1, minutes: 10 },
+      { day: 'Wed', lessons: 3, minutes: 25 },
+      { day: 'Thu', lessons: 0, minutes: 0 },
+      { day: 'Fri', lessons: 2, minutes: 20 },
+      { day: 'Sat', lessons: 4, minutes: 35 },
+      { day: 'Sun', lessons: 1, minutes: 8 },
+    ];
+
+    return {
+      totalCourses,
+      completedCourses,
+      inProgressCourses,
+      totalLessons,
+      completedLessons,
+      totalMinutes,
+      estimatedMinutesCompleted,
+      difficultyCount,
+      weeklyProgress,
+      completionRate: totalCourses > 0 ? Math.round((completedCourses / totalCourses) * 100) : 0,
+      lessonCompletionRate: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0,
+    };
+  }, [enrolledCourses]);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+            <BarChart3 className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to view analytics</h2>
+            <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium mt-4">Sign In</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+        <div className="max-w-6xl mx-auto animate-pulse">
+          <div className="h-8 bg-lsc-white dark:bg-earth-800 rounded w-48 mb-6" />
+          <div className="grid md:grid-cols-4 gap-4 mb-8">
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-lsc-white dark:bg-earth-800 rounded-xl" />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const maxWeeklyLessons = Math.max(...analytics.weeklyProgress.map(d => d.lessons), 1);
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <Link to="/learn" className="inline-flex items-center gap-2 text-lsc-orange hover:underline mb-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Learning
+            </Link>
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Learning Analytics
+            </h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              Track your learning journey and progress
+            </p>
+          </div>
+        </div>
+
+        {/* Overview Stats */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Courses</span>
+            </div>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.totalCourses}</p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              {analytics.completedCourses} completed, {analytics.inProgressCourses} in progress
+            </p>
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+              </div>
+              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Lessons Completed</span>
+            </div>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completedLessons}</p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              of {analytics.totalLessons} total ({analytics.lessonCompletionRate}%)
+            </p>
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-lsc-orange/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-lsc-orange" />
+              </div>
+              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Time Invested</span>
+            </div>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+              {Math.floor(analytics.estimatedMinutesCompleted / 60)}h {analytics.estimatedMinutesCompleted % 60}m
+            </p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              of ~{Math.floor(analytics.totalMinutes / 60)}h total content
+            </p>
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total XP</span>
+            </div>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{userStats?.total_xp || 0}</p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              Level {userStats?.level || 1}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Weekly Activity Chart */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-lsc-orange" />
+                This Week's Activity
+              </h2>
+              <div className="flex items-end justify-between gap-2 h-40">
+                {analytics.weeklyProgress.map((day, idx) => (
+                  <div key={day.day} className="flex-1 flex flex-col items-center">
+                    <div
+                      className={`w-full rounded-t-lg transition-all ${
+                        day.lessons > 0 ? 'bg-lsc-orange' : 'bg-lsc-cream dark:bg-lsc-brown'
+                      }`}
+                      style={{ height: `${(day.lessons / maxWeeklyLessons) * 100}%`, minHeight: day.lessons > 0 ? '8px' : '4px' }}
+                      title={`${day.lessons} lessons, ${day.minutes} minutes`}
+                    />
+                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">{day.day}</span>
+                    <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{day.lessons}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-4 text-center">
+                {analytics.weeklyProgress.reduce((sum, d) => sum + d.lessons, 0)} lessons completed this week
+              </p>
+            </div>
+
+            {/* Learning Journey */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-lsc-orange" />
+                Learning Journey
+              </h2>
+              {enrolledCourses.length === 0 ? (
+                <div className="text-center py-8">
+                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No courses enrolled yet</p>
+                  <Link to="/learn/catalog" className="text-lsc-orange hover:underline text-sm mt-2 inline-block">
+                    Browse courses
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {enrolledCourses.slice(0, 5).map((enrolled, idx) => (
+                    <Link
+                      key={enrolled.course.id}
+                      to={`/learn/course/${enrolled.course.id}`}
+                      className="flex items-center gap-4 p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors group"
+                    >
+                      <div className="relative">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                          enrolled.enrollment.completed_at
+                            ? 'bg-green-100 dark:bg-green-900/30'
+                            : 'bg-lsc-cream dark:bg-lsc-brown'
+                        }`}>
+                          {enrolled.enrollment.completed_at ? (
+                            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                          ) : (
+                            <span className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
+                              {Math.round(enrolled.progress_percentage)}%
+                            </span>
+                          )}
+                        </div>
+                        {idx < enrolledCourses.length - 1 && (
+                          <div className="absolute top-full left-1/2 w-0.5 h-4 bg-lsc-border dark:bg-earth-700 -translate-x-1/2" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">
+                          {enrolled.course.title}
+                        </h3>
+                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                          {enrolled.completed_lessons}/{enrolled.total_lessons} lessons
+                          {enrolled.enrollment.completed_at && ' - Completed!'}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Completion Rate */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <Target className="w-5 h-5 text-lsc-orange" />
+                Completion Rate
+              </h3>
+              <div className="relative w-32 h-32 mx-auto mb-4">
+                <svg className="w-full h-full transform -rotate-90">
+                  <circle
+                    cx="64"
+                    cy="64"
+                    r="56"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="12"
+                    className="text-lsc-cream dark:text-lsc-brown"
+                  />
+                  <circle
+                    cx="64"
+                    cy="64"
+                    r="56"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    strokeDasharray={`${analytics.completionRate * 3.52} 352`}
+                    className="text-lsc-orange transition-all duration-500"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    {analytics.completionRate}%
+                  </span>
+                </div>
+              </div>
+              <p className="text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Course completion rate
+              </p>
+            </div>
+
+            {/* Difficulty Distribution */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                Difficulty Mix
+              </h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-green-600 dark:text-green-400">Beginner</span>
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {analytics.difficultyCount.beginner}
+                  </span>
+                </div>
+                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-green-500 rounded-full"
+                    style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.beginner / analytics.totalCourses) * 100 : 0}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-yellow-600 dark:text-yellow-400">Intermediate</span>
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {analytics.difficultyCount.intermediate}
+                  </span>
+                </div>
+                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-yellow-500 rounded-full"
+                    style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.intermediate / analytics.totalCourses) * 100 : 0}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-red-600 dark:text-red-400">Advanced</span>
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {analytics.difficultyCount.advanced}
+                  </span>
+                </div>
+                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-red-500 rounded-full"
+                    style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.advanced / analytics.totalCourses) * 100 : 0}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Streaks & Badges */}
+            {userStats && (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-lsc-orange" />
+                  Achievements
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+                    <p className="text-2xl font-bold text-lsc-orange">{userStats.current_streak}</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Day Streak</p>
+                  </div>
+                  <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+                    <p className="text-2xl font-bold text-lsc-orange">{userStats.badges_earned}</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Badges</p>
+                  </div>
+                </div>
+                <Link
+                  to="/learn/achievements"
+                  className="mt-4 block text-center text-sm text-lsc-orange hover:underline"
+                >
+                  View all achievements
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

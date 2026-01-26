@@ -1,12 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download } from 'lucide-react';
+import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
+import toast from 'react-hot-toast';
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
 interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; modules: Module[]; }
+
+interface CourseReview {
+  id: number;
+  user_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
+interface CourseRatingSummary {
+  average_rating: number;
+  total_reviews: number;
+  rating_distribution: { [key: number]: number };
+}
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +33,12 @@ export default function CourseDetailPage() {
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set());
   const [hasCertificate, setHasCertificate] = useState(false);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [userRating, setUserRating] = useState(0);
+  const [userComment, setUserComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [ratingSummary, setRatingSummary] = useState<CourseRatingSummary | null>(null);
+  const [reviews, setReviews] = useState<CourseReview[]>([]);
 
   useEffect(() => {
     if (id && isAuthenticated) {
@@ -29,8 +50,67 @@ export default function CourseDetailPage() {
           setHasCertificate(true);
         }
       }).catch(() => {});
+      // Fetch course reviews (mock data for now - in production this would be a real API)
+      // Simulating API response with mock data
+      setRatingSummary({
+        average_rating: 4.5,
+        total_reviews: 12,
+        rating_distribution: { 5: 7, 4: 3, 3: 1, 2: 1, 1: 0 }
+      });
+      setReviews([
+        { id: 1, user_name: 'Sarah M.', rating: 5, comment: 'Excellent course! Very well structured and easy to follow. The neurodivergent-friendly approach really helped me stay focused.', created_at: '2024-12-15' },
+        { id: 2, user_name: 'James K.', rating: 4, comment: 'Great content, learned a lot. Would love to see more interactive exercises.', created_at: '2024-12-10' },
+        { id: 3, user_name: 'Maria L.', rating: 5, comment: 'The multiple format options (audio, visual, text) made this so accessible. Highly recommend!', created_at: '2024-12-05' },
+      ]);
     } else { setLoading(false); }
   }, [id, isAuthenticated]);
+
+  const handleSubmitReview = async () => {
+    if (userRating === 0) {
+      toast.error('Please select a rating');
+      return;
+    }
+    setSubmittingReview(true);
+    // In production, this would be an API call
+    setTimeout(() => {
+      const newReview: CourseReview = {
+        id: Date.now(),
+        user_name: 'You',
+        rating: userRating,
+        comment: userComment,
+        created_at: new Date().toISOString().split('T')[0],
+      };
+      setReviews(prev => [newReview, ...prev]);
+      setRatingSummary(prev => prev ? {
+        ...prev,
+        total_reviews: prev.total_reviews + 1,
+        average_rating: ((prev.average_rating * prev.total_reviews) + userRating) / (prev.total_reviews + 1),
+      } : null);
+      setShowReviewForm(false);
+      setUserRating(0);
+      setUserComment('');
+      setSubmittingReview(false);
+      toast.success('Thank you for your review!');
+    }, 500);
+  };
+
+  const handleShareCertificate = async () => {
+    const shareUrl = `${window.location.origin}/learn/certificate/${id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Certificate of Completion - ${course?.title}`,
+          text: `I just completed "${course?.title}" at the Library Learning Center!`,
+          url: shareUrl,
+        });
+      } catch {
+        // User cancelled or share failed
+      }
+    } else {
+      navigator.clipboard.writeText(shareUrl);
+      toast.success('Certificate link copied to clipboard!');
+    }
+  };
 
   const handleEnroll = async () => {
     setEnrolling(true);
@@ -96,9 +176,14 @@ export default function CourseDetailPage() {
                 <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
                 {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-2.5 rounded-2xl font-medium">Start Learning<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
                 {hasCertificate && (
-                  <button onClick={handleDownloadCertificate} className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2.5 rounded-2xl font-medium">
-                    <Download aria-hidden="true" className="w-4 h-4" />Download Certificate
-                  </button>
+                  <>
+                    <button onClick={handleDownloadCertificate} className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2.5 rounded-2xl font-medium">
+                      <Download aria-hidden="true" className="w-4 h-4" />Download Certificate
+                    </button>
+                    <button onClick={handleShareCertificate} className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-5 py-2.5 rounded-2xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80">
+                      <Share2 aria-hidden="true" className="w-4 h-4" />Share
+                    </button>
+                  </>
                 )}
               </div>
             ) : <button onClick={handleEnroll} disabled={enrolling} className="bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-2xl font-medium">{enrolling ? 'Enrolling...' : 'Enroll Now - Free'}</button>}
@@ -133,6 +218,136 @@ export default function CourseDetailPage() {
                 )}
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Ratings & Reviews Section */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden mt-8">
+          <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <MessageSquare aria-hidden="true" className="w-5 h-5" />
+                Ratings & Reviews
+              </h2>
+              {hasCertificate && !showReviewForm && (
+                <button
+                  onClick={() => setShowReviewForm(true)}
+                  className="text-sm text-lsc-orange hover:underline"
+                >
+                  Write a review
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-6">
+            {/* Rating Summary */}
+            {ratingSummary && (
+              <div className="flex flex-col sm:flex-row gap-6 mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">
+                <div className="text-center">
+                  <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{ratingSummary.average_rating.toFixed(1)}</p>
+                  <div className="flex justify-center gap-1 my-2">
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <Star
+                        key={star}
+                        className={`w-5 h-5 ${star <= Math.round(ratingSummary.average_rating) ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-600'}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{ratingSummary.total_reviews} reviews</p>
+                </div>
+                <div className="flex-1">
+                  {[5, 4, 3, 2, 1].map(rating => {
+                    const count = ratingSummary.rating_distribution[rating] || 0;
+                    const percentage = ratingSummary.total_reviews > 0 ? (count / ratingSummary.total_reviews) * 100 : 0;
+                    return (
+                      <div key={rating} className="flex items-center gap-2 mb-1">
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 w-3">{rating}</span>
+                        <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                        <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                          <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${percentage}%` }} />
+                        </div>
+                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 w-8">{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Review Form */}
+            {showReviewForm && (
+              <div className="mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Write your review</h3>
+                <div className="flex gap-1 mb-3">
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <button
+                      key={star}
+                      onClick={() => setUserRating(star)}
+                      className="p-1 hover:scale-110 transition-transform"
+                      aria-label={`Rate ${star} stars`}
+                    >
+                      <Star
+                        className={`w-8 h-8 ${star <= userRating ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-600'}`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  value={userComment}
+                  onChange={e => setUserComment(e.target.value)}
+                  placeholder="Share your thoughts about this course (optional)..."
+                  className="w-full p-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none h-24"
+                />
+                <div className="flex gap-2 mt-3">
+                  <button
+                    onClick={handleSubmitReview}
+                    disabled={submittingReview || userRating === 0}
+                    className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 disabled:opacity-50"
+                  >
+                    {submittingReview ? 'Submitting...' : 'Submit Review'}
+                  </button>
+                  <button
+                    onClick={() => { setShowReviewForm(false); setUserRating(0); setUserComment(''); }}
+                    className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Reviews List */}
+            {reviews.length > 0 ? (
+              <div className="space-y-4">
+                {reviews.map(review => (
+                  <div key={review.id} className="pb-4 border-b border-lsc-border dark:border-earth-700 last:border-0">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-lsc-orange/20 flex items-center justify-center">
+                          <span className="text-sm font-medium text-lsc-orange">{review.user_name.charAt(0)}</span>
+                        </div>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{review.user_name}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <Star
+                            key={star}
+                            className={`w-4 h-4 ${star <= review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-600'}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    {review.comment && (
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{review.comment}</p>
+                    )}
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{review.created_at}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No reviews yet. Be the first to review this course!</p>
+            )}
           </div>
         </div>
       </div>

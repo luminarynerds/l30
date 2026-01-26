@@ -1,32 +1,121 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings } from 'lucide-react';
+import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
 import { UserStatsCard, GentleProgress } from '../components/training';
 
 interface EnrolledCourse {
-  course: { id: number; title: string; description: string; estimated_minutes: number | null; };
+  course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
   enrollment: { id: number; enrolled_at: string; completed_at: string | null; };
   progress_percentage: number;
   completed_lessons: number;
   total_lessons: number;
 }
 
+interface RecentlyViewedCourse {
+  id: number;
+  title: string;
+  viewedAt: string;
+}
+
+interface RecommendedCourse {
+  id: number;
+  title: string;
+  description: string;
+  difficulty?: string;
+  estimated_minutes: number | null;
+  reason: string;
+}
+
+interface LearningPath {
+  id: number;
+  title: string;
+  description: string | null;
+  total_courses: number;
+  progress?: number;
+  is_enrolled?: boolean;
+}
+
+// Helper to get/set recently viewed courses in localStorage
+const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
+const getRecentlyViewed = (): RecentlyViewedCourse[] => {
+  try {
+    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch { return []; }
+};
+
+export const addToRecentlyViewed = (course: { id: number; title: string }) => {
+  const recent = getRecentlyViewed().filter(c => c.id !== course.id);
+  recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
+  localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
+};
+
 export default function LearnPage() {
   const { user, isAuthenticated } = useAuth();
   const { preferences } = usePreferences();
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
+  const [allCourses, setAllCourses] = useState<RecommendedCourse[]>([]);
+  const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedCourse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     if (isAuthenticated) {
-      api.get('/api/v1/learning/my-courses').then(setEnrolledCourses).catch(() => {}).finally(() => setLoading(false));
+      // Load recently viewed from localStorage
+      setRecentlyViewed(getRecentlyViewed());
+
+      // Fetch all data in parallel
+      Promise.all([
+        api.get('/api/v1/learning/my-courses').catch(() => []),
+        api.get('/api/v1/learning/courses').catch(() => []),
+        api.get('/api/v1/learning-paths').catch(() => []),
+      ]).then(([enrolled, courses, paths]) => {
+        setEnrolledCourses(enrolled);
+        setAllCourses(courses);
+        setLearningPaths(paths);
+      }).finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
   }, [isAuthenticated]);
+
+  // Generate recommendations based on completed courses
+  const recommendations = useMemo(() => {
+    const completedIds = new Set(enrolledCourses.filter(e => e.enrollment.completed_at).map(e => e.course.id));
+    const enrolledIds = new Set(enrolledCourses.map(e => e.course.id));
+    const completedDifficulties = new Set(
+      enrolledCourses.filter(e => e.enrollment.completed_at && e.course.difficulty).map(e => e.course.difficulty)
+    );
+
+    return allCourses
+      .filter(c => !enrolledIds.has(c.id))
+      .map(c => {
+        let reason = 'Popular course';
+        if (completedDifficulties.has('beginner') && c.difficulty === 'intermediate') {
+          reason = 'Ready for the next level';
+        } else if (completedDifficulties.has('intermediate') && c.difficulty === 'advanced') {
+          reason = 'Challenge yourself';
+        } else if (completedIds.size === 0) {
+          reason = 'Great for beginners';
+        }
+        return { ...c, reason };
+      })
+      .slice(0, 3);
+  }, [enrolledCourses, allCourses]);
+
+  // Filter enrolled courses by search
+  const filteredEnrolled = useMemo(() => {
+    if (!searchTerm) return enrolledCourses;
+    const term = searchTerm.toLowerCase();
+    return enrolledCourses.filter(e =>
+      e.course.title.toLowerCase().includes(term) ||
+      e.course.description?.toLowerCase().includes(term)
+    );
+  }, [enrolledCourses, searchTerm]);
 
   if (!isAuthenticated) {
     return (
@@ -58,8 +147,8 @@ export default function LearnPage() {
     );
   }
 
-  const inProgress = enrolledCourses.filter(c => !c.enrollment.completed_at);
-  const completed = enrolledCourses.filter(c => c.enrollment.completed_at);
+  const inProgress = filteredEnrolled.filter(c => !c.enrollment.completed_at);
+  const completed = filteredEnrolled.filter(c => c.enrollment.completed_at);
   const totalLessons = enrolledCourses.reduce((sum, c) => sum + c.total_lessons, 0);
   const completedLessons = enrolledCourses.reduce((sum, c) => sum + c.completed_lessons, 0);
 
@@ -92,12 +181,50 @@ export default function LearnPage() {
           </div>
         </div>
 
+        {/* Search Bar */}
+        {enrolledCourses.length > 0 && (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <input
+                type="text"
+                placeholder="Search your courses..."
+                aria-label="Search your enrolled courses"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50"
+              />
+            </div>
+          </div>
+        )}
+
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Gentle Progress */}
             {enrolledCourses.length > 0 && (
               <GentleProgress completed={completedLessons} total={totalLessons} showPercentage />
+            )}
+
+            {/* Recently Viewed */}
+            {recentlyViewed.length > 0 && !searchTerm && (
+              <div>
+                <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                  <History aria-hidden="true" className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  Recently Viewed
+                </h2>
+                <div className="flex gap-3 overflow-x-auto pb-2">
+                  {recentlyViewed.map(course => (
+                    <Link
+                      key={course.id}
+                      to={`/learn/course/${course.id}`}
+                      className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
+                    >
+                      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream whitespace-nowrap">{course.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             )}
 
             {/* In Progress */}
@@ -165,6 +292,81 @@ export default function LearnPage() {
               </div>
             )}
 
+            {/* Recommended for You */}
+            {recommendations.length > 0 && !searchTerm && (
+              <div>
+                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <Compass aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                  Recommended for You
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {recommendations.map(course => (
+                    <Link
+                      key={course.id}
+                      to={`/learn/course/${course.id}`}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+                    >
+                      <div className="h-20 bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20 dark:from-lsc-orange/10 dark:to-lsc-brown/10 flex items-center justify-center">
+                        <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange/60" />
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1">{course.title}</h3>
+                        <p className="text-xs text-lsc-orange dark:text-lsc-orange mt-1 flex items-center gap-1">
+                          <TrendingUp className="w-3 h-3" />
+                          {course.reason}
+                        </p>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
+                          {course.estimated_minutes && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {course.estimated_minutes} min
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Learning Paths */}
+            {learningPaths.length > 0 && !searchTerm && (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                    Learning Paths
+                  </h2>
+                  <Link to="/learning-paths" className="text-sm text-lsc-orange hover:underline flex items-center gap-1">
+                    View all <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {learningPaths.slice(0, 2).map(path => (
+                    <Link
+                      key={path.id}
+                      to={`/learning-paths/${path.id}`}
+                      className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md hover:border-lsc-orange dark:hover:border-lsc-orange transition-all"
+                    >
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/30 flex items-center justify-center flex-shrink-0">
+                        <GraduationCap aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{path.title}</h3>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          {path.total_courses} courses
+                          {path.is_enrolled && path.progress !== undefined && ` • ${path.progress}% complete`}
+                        </p>
+                      </div>
+                      <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Empty State */}
             {enrolledCourses.length === 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
@@ -175,6 +377,17 @@ export default function LearnPage() {
                   Explore Courses
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
+              </div>
+            )}
+
+            {/* Search No Results */}
+            {searchTerm && filteredEnrolled.length === 0 && enrolledCourses.length > 0 && (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
+                <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/40 dark:text-lsc-cream/40 mb-3" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No courses match "{searchTerm}"</p>
+                <button onClick={() => setSearchTerm('')} className="text-sm text-lsc-orange hover:underline mt-2">
+                  Clear search
+                </button>
               </div>
             )}
           </div>
@@ -191,9 +404,21 @@ export default function LearnPage() {
                   <BookOpen aria-hidden="true" className="w-5 h-5" />
                   Course Catalog
                 </Link>
+                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                  <GraduationCap aria-hidden="true" className="w-5 h-5" />
+                  Learning Paths
+                </Link>
+                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                  <Sparkles aria-hidden="true" className="w-5 h-5" />
+                  AI Literacy Labs
+                </Link>
                 <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <Award aria-hidden="true" className="w-5 h-5" />
                   My Achievements
+                </Link>
+                <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                  <BarChart3 aria-hidden="true" className="w-5 h-5" />
+                  Analytics
                 </Link>
                 <Link to="/learn/settings" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <Settings aria-hidden="true" className="w-5 h-5" />
