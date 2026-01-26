@@ -22,6 +22,17 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+
+def generate_library_card() -> str:
+    """Generate a unique library card number."""
+    import random
+    import string
+
+    # Format: LSC-XXXX-XXXX where X is alphanumeric
+    part1 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+    part2 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+    return f"LSC-{part1}-{part2}"
+
 # Number of previous passwords to check for password reuse prevention
 PASSWORD_HISTORY_COUNT = 5
 
