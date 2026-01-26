@@ -25,4 +25,5 @@ class RegistrationResponse(BaseModel):
 class RegistrationListResponse(BaseModel):
     registrations: list[RegistrationResponse]
     total: int
+    waitlist_count: int = 0
     spots_remaining: int | None
