@@ -236,11 +236,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 {/* Login Method Tabs */}
-                <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist">
+                <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label="Login method">
                   <button
                     type="button"
                     role="tab"
+                    id="login-tab-email"
                     aria-selected={loginMethod === 'email'}
+                    aria-controls="login-panel-email"
+                    tabIndex={loginMethod === 'email' ? 0 : -1}
                     onClick={() => setLoginMethod('email')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
                       loginMethod === 'email'
@@ -248,13 +251,16 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
-                    <Mail className="w-4 h-4" />
+                    <Mail className="w-4 h-4" aria-hidden="true" />
                     Email
                   </button>
                   <button
                     type="button"
                     role="tab"
+                    id="login-tab-card"
                     aria-selected={loginMethod === 'card'}
+                    aria-controls="login-panel-card"
+                    tabIndex={loginMethod === 'card' ? 0 : -1}
                     onClick={() => setLoginMethod('card')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
                       loginMethod === 'card'
@@ -262,14 +268,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
-                    <CreditCard className="w-4 h-4" />
+                    <CreditCard className="w-4 h-4" aria-hidden="true" />
                     Library Card
                   </button>
                 </div>
 
                 {/* Email Login */}
                 {loginMethod === 'email' && (
-                  <div className="space-y-5">
+                  <div id="login-panel-email" role="tabpanel" aria-labelledby="login-tab-email" className="space-y-5">
                     <div>
                       <label htmlFor="login-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                         Email Address
@@ -317,7 +323,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Library Card Login */}
                 {loginMethod === 'card' && (
-                  <div className="space-y-5">
+                  <div id="login-panel-card" role="tabpanel" aria-labelledby="login-tab-card" className="space-y-5">
                     <div>
                       <label htmlFor="login-card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                         Library Card Number

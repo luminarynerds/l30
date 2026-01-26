@@ -82,7 +82,9 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
 
         {/* Category Dropdown */}
         <div>
+          <label htmlFor="event-category-filter" className="sr-only">Filter by category</label>
           <select
+            id="event-category-filter"
             value={filters.category || ''}
             onChange={(e) => { const rest = { ...filters }; delete rest.category; onChange(e.target.value ? { ...rest, category: e.target.value } : rest); }}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -97,7 +99,9 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
 
         {/* Audience Dropdown */}
         <div>
+          <label htmlFor="event-audience-filter" className="sr-only">Filter by audience</label>
           <select
+            id="event-audience-filter"
             value={filters.audience || ''}
             onChange={(e) => { const rest = { ...filters }; delete rest.audience; onChange(e.target.value ? { ...rest, audience: e.target.value } : rest); }}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"

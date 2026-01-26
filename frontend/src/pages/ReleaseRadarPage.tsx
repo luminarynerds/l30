@@ -271,7 +271,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                     <div className="p-4 flex gap-4">
                       {/* Cover */}
                       {item.book.cover_url ? (
-                        <img src={item.book.cover_url} alt="" className="w-20 h-28 object-cover rounded-2xl shadow-sm flex-shrink-0" />
+                        <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-2xl shadow-sm flex-shrink-0" />
                       ) : (
                         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center flex-shrink-0">
                           <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/50" />
@@ -341,7 +341,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                   <div key={author.name + author.source} className="p-3 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
                     <div className="flex items-center gap-3">
                       {author.image_url ? (
-                        <img src={author.image_url} alt="" className="w-10 h-10 rounded-full object-cover" />
+                        <img src={author.image_url} alt={`Photo of ${author.name}`} className="w-10 h-10 rounded-full object-cover" />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
                           <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/50" />
@@ -379,7 +379,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         {follow.author.image_url ? (
-                          <img src={follow.author.image_url} alt="" className="w-12 h-12 rounded-full object-cover" />
+                          <img src={follow.author.image_url} alt={`Photo of ${follow.author.name}`} className="w-12 h-12 rounded-full object-cover" />
                         ) : (
                           <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
                             <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/50" />
