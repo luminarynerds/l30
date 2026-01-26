@@ -50,6 +50,15 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS",
     )
 
+    # Scheduler settings
+    scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
+    scheduler_timezone: str = Field(default="UTC", alias="SCHEDULER_TIMEZONE")
+    overdue_notice_interval_days: int = Field(
+        default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS"
+    )
+    hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
+    overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
+
     # Lost Item Detection
     lost_item_threshold_days: int = Field(
         default=30, alias="LOST_ITEM_THRESHOLD_DAYS"

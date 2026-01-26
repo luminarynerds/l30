@@ -7,6 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
 
+from ...core.cache import (
+    get_cached,
+    invalidate_catalog_cache,
+    make_cache_key,
+    set_cached,
+)
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem, ItemStatus, ItemType
@@ -42,6 +48,25 @@ async def search_catalog(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
+    # Build cache key from search parameters
+    cache_key = make_cache_key(
+        "catalog:search",
+        query=q,
+        item_type=item_type.value if item_type else None,
+        status=status.value if status else None,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        is_new=is_new,
+        page=page,
+        per_page=per_page,
+    )
+
+    # Check cache first
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
     query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
 
@@ -99,13 +124,18 @@ async def search_catalog(
     result = await db.execute(query)
     items = result.scalars().all()
 
-    return {
-        "items": [CatalogItemResponse.model_validate(item) for item in items],
+    response_data = {
+        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
         "total": total,
         "page": page,
         "per_page": per_page,
         "pages": (total + per_page - 1) // per_page,
     }
+
+    # Cache the result for 5 minutes
+    await set_cached(cache_key, response_data, ttl_seconds=300)
+
+    return response_data
 
 
 @router.get("/barcode/{barcode}", response_model=CatalogItemResponse)
@@ -145,10 +175,13 @@ async def create_catalog_item(
     try:
         await db.commit()
         await db.refresh(item)
+
+        # Invalidate catalog search cache since results may have changed
+        await invalidate_catalog_cache()
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to create catalog item: {e}")
         raise HTTPException(status_code=500, detail="Failed to create catalog item")
+
     return item
 
 
@@ -171,6 +204,10 @@ async def update_catalog_item(
 
     await db.commit()
     await db.refresh(item)
+
+    # Invalidate catalog search cache since item data may have changed
+    await invalidate_catalog_cache()
+
     return item
 
 
@@ -188,6 +225,10 @@ async def delete_catalog_item(
 
     await db.delete(item)
     await db.commit()
+
+    # Invalidate catalog search cache since item was removed
+    await invalidate_catalog_cache()
+
     return {"ok": True}
 
 

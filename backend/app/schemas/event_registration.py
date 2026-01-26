@@ -1,11 +1,10 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 
 class RegistrationCreate(BaseModel):
     patron_name: str
-    patron_email: EmailStr
     patron_phone: str | None = None
 
 

@@ -1,0 +1,124 @@
+"""Redis caching utilities for search and other operations."""
+import json
+import hashlib
+import logging
+from typing import Optional, Any
+from datetime import datetime
+
+import redis.asyncio as redis
+
+from .config import get_settings
+
+logger = logging.getLogger(__name__)
+settings = get_settings()
+
+redis_client: Optional[redis.Redis] = None
+
+
+async def get_redis() -> redis.Redis:
+    """Get or create async Redis connection.
+
+    Returns:
+        redis.Redis: Async Redis client instance
+    """
+    global redis_client
+    if redis_client is None:
+        redis_client = redis.from_url(settings.redis_url, decode_responses=True)
+    return redis_client
+
+
+def make_cache_key(prefix: str, **kwargs) -> str:
+    """Generate a cache key from prefix and parameters.
+
+    Args:
+        prefix: Cache key prefix (e.g., "catalog:search")
+        **kwargs: Parameters to include in the key hash
+
+    Returns:
+        str: Cache key in format "prefix:hash"
+    """
+    # Filter out None values to ensure consistent keys
+    filtered_kwargs = {k: v for k, v in kwargs.items() if v is not None}
+    param_str = json.dumps(filtered_kwargs, sort_keys=True)
+    param_hash = hashlib.md5(param_str.encode()).hexdigest()[:12]
+    return f"{prefix}:{param_hash}"
+
+
+def _json_serializer(obj: Any) -> Any:
+    """Custom JSON serializer for objects not serializable by default json code."""
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
+async def get_cached(key: str) -> Optional[Any]:
+    """Get value from cache.
+
+    Args:
+        key: Cache key to retrieve
+
+    Returns:
+        Cached value if found, None otherwise
+    """
+    try:
+        client = await get_redis()
+        value = await client.get(key)
+        if value:
+            return json.loads(value)
+        return None
+    except Exception as e:
+        logger.warning(f"Cache get error for key {key}: {str(e)}")
+        return None
+
+
+async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
+    """Set value in cache with TTL.
+
+    Args:
+        key: Cache key
+        value: Value to cache (must be JSON serializable)
+        ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
+    """
+    try:
+        client = await get_redis()
+        serialized = json.dumps(value, default=_json_serializer)
+        await client.setex(key, ttl_seconds, serialized)
+    except Exception as e:
+        logger.warning(f"Cache set error for key {key}: {str(e)}")
+
+
+async def invalidate_cache(pattern: str) -> int:
+    """Invalidate cache keys matching pattern.
+
+    Args:
+        pattern: Redis key pattern (e.g., "catalog:search:*")
+
+    Returns:
+        Number of keys deleted
+    """
+    try:
+        client = await get_redis()
+        keys = []
+        # Use SCAN to find keys matching pattern (safer than KEYS for large datasets)
+        async for key in client.scan_iter(match=pattern, count=100):
+            keys.append(key)
+
+        if keys:
+            deleted = await client.delete(*keys)
+            logger.info(f"Invalidated {deleted} cache keys matching pattern: {pattern}")
+            return deleted
+        return 0
+    except Exception as e:
+        logger.warning(f"Cache invalidation error for pattern {pattern}: {str(e)}")
+        return 0
+
+
+async def invalidate_catalog_cache() -> int:
+    """Invalidate all catalog-related cache entries.
+
+    This should be called when catalog items are created, updated, or deleted.
+
+    Returns:
+        Number of keys deleted
+    """
+    return await invalidate_cache("catalog:*")
