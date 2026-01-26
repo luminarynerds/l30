@@ -15,8 +15,9 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...models.learning import (Course, RoleRequiredSkill, Skill,
                                 SkillAssessmentQuestion, UserSkill)
-from ...models.user import User, UserRole
+from ...models.user import User
 from .auth import get_current_user
+from .dependencies import is_admin, is_staff_or_admin
 
 router = APIRouter(prefix="/training", tags=["training"])
 
@@ -102,17 +103,6 @@ class QuestionResponse(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-# ============ HELPERS ============
-
-
-def is_admin(user: User) -> bool:
-    return user.role == UserRole.ADMIN
-
-
-def is_staff_or_admin(user: User) -> bool:
-    return user.role in [UserRole.STAFF, UserRole.ADMIN]
 
 
 # ============ SKILLS CATALOG ============
