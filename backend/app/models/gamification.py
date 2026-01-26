@@ -62,7 +62,7 @@ class UserAchievement(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     achievement_id = Column(
-        Integer, ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False, index=True
     )
     earned_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -119,7 +119,7 @@ class LabCompletion(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     lab_id = Column(
-        Integer, ForeignKey("learning_labs.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learning_labs.id", ondelete="CASCADE"), nullable=False, index=True
     )
     completed_at = Column(DateTime(timezone=True), server_default=func.now())
     results = Column(JSONB)  # store user's experiment results

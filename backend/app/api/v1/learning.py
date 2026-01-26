@@ -53,7 +53,32 @@ async def list_courses(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """List published courses. Public endpoint - anonymous users see patron-level courses."""
-    query = select(Course).where(Course.is_published == True)
+    # Subquery for module counts per course
+    module_counts = (
+        select(Module.course_id, func.count(Module.id).label("module_count"))
+        .group_by(Module.course_id)
+        .subquery()
+    )
+
+    # Subquery for lesson counts per course
+    lesson_counts = (
+        select(Module.course_id, func.count(Lesson.id).label("lesson_count"))
+        .join(Lesson, Lesson.module_id == Module.id)
+        .group_by(Module.course_id)
+        .subquery()
+    )
+
+    # Main query with counts joined
+    query = (
+        select(
+            Course,
+            func.coalesce(module_counts.c.module_count, 0).label("module_count"),
+            func.coalesce(lesson_counts.c.lesson_count, 0).label("lesson_count"),
+        )
+        .outerjoin(module_counts, Course.id == module_counts.c.course_id)
+        .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
+        .where(Course.is_published == True)
+    )
 
     if current_user is None:
         query = query.where(Course.access_level == "patron")
@@ -63,21 +88,13 @@ async def list_courses(
         query = query.where(Course.access_level.in_(["patron", "staff"]))
 
     result = await db.execute(query.order_by(Course.created_at.desc()))
-    courses = result.scalars().all()
+    rows = result.all()
 
     course_list = []
-    for course in courses:
-        mod_result = await db.execute(
-            select(func.count(Module.id)).where(Module.course_id == course.id)
-        )
-        module_count = mod_result.scalar() or 0
-
-        lesson_result = await db.execute(
-            select(func.count(Lesson.id))
-            .join(Module)
-            .where(Module.course_id == course.id)
-        )
-        lesson_count = lesson_result.scalar() or 0
+    for row in rows:
+        course = row[0]
+        module_count = row[1]
+        lesson_count = row[2]
 
         course_data = CourseListItem(
             **{c.name: getattr(course, c.name) for c in course.__table__.columns},
@@ -231,6 +248,7 @@ async def list_my_courses(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """List courses the current user is enrolled in with progress."""
+    # Get enrollments with courses
     result = await db.execute(
         select(Enrollment)
         .options(selectinload(Enrollment.course))
@@ -239,27 +257,40 @@ async def list_my_courses(
     )
     enrollments = result.scalars().all()
 
+    if not enrollments:
+        return []
+
+    # Get course IDs for batch queries
+    course_ids = [e.course_id for e in enrollments]
+
+    # Batch query: total lessons per course
+    lesson_counts_result = await db.execute(
+        select(Module.course_id, func.count(Lesson.id).label("total"))
+        .join(Lesson, Lesson.module_id == Module.id)
+        .where(Module.course_id.in_(course_ids))
+        .group_by(Module.course_id)
+    )
+    lesson_counts = {row[0]: row[1] for row in lesson_counts_result.all()}
+
+    # Batch query: completed lessons per course for this user
+    completed_counts_result = await db.execute(
+        select(Module.course_id, func.count(LessonProgress.id).label("completed"))
+        .join(Lesson, Lesson.module_id == Module.id)
+        .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
+        .where(
+            Module.course_id.in_(course_ids),
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.status == "completed",
+        )
+        .group_by(Module.course_id)
+    )
+    completed_counts = {row[0]: row[1] for row in completed_counts_result.all()}
+
+    # Build response
     enrolled_courses = []
     for enrollment in enrollments:
-        lesson_result = await db.execute(
-            select(func.count(Lesson.id))
-            .join(Module)
-            .where(Module.course_id == enrollment.course_id)
-        )
-        total_lessons = lesson_result.scalar() or 0
-
-        completed_result = await db.execute(
-            select(func.count(LessonProgress.id))
-            .join(Lesson)
-            .join(Module)
-            .where(
-                Module.course_id == enrollment.course_id,
-                LessonProgress.user_id == current_user.id,
-                LessonProgress.status == "completed",
-            )
-        )
-        completed_lessons = completed_result.scalar() or 0
-
+        total_lessons = lesson_counts.get(enrollment.course_id, 0)
+        completed_lessons = completed_counts.get(enrollment.course_id, 0)
         progress = (completed_lessons / total_lessons * 100) if total_lessons > 0 else 0
 
         enrolled_courses.append(
