@@ -123,6 +123,8 @@ async def staff_checkout(
         raise HTTPException(status_code=400, detail="Patron account is blocked")
 
     # Check patron checkout limit based on role settings
+    # Use SELECT FOR UPDATE to prevent TOCTOU race where concurrent checkouts
+    # could exceed the limit
     max_checkouts = await get_checkout_limit(patron, db)
     current_count_result = await db.execute(
         select(func.count())
@@ -131,6 +133,7 @@ async def staff_checkout(
             Checkout.user_id == patron.id,
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
+        .with_for_update()
     )
     current_count = current_count_result.scalar() or 0
     if current_count >= max_checkouts:

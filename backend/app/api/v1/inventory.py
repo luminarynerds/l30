@@ -214,13 +214,15 @@ async def create_copy(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Barcode already exists")
 
-    # Determine copy number
-    count_result = await db.execute(
-        select(func.count(ItemCopy.id)).where(
-            ItemCopy.catalog_item_id == copy_in.catalog_item_id
-        )
+    # Determine copy number - lock existing copies to prevent duplicate copy numbers
+    # from concurrent creates. We lock the actual rows, not just query an aggregate.
+    existing_copies_result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.catalog_item_id == copy_in.catalog_item_id)
+        .with_for_update()
     )
-    copy_number = (count_result.scalar() or 0) + 1
+    existing_copies = existing_copies_result.scalars().all()
+    copy_number = len(existing_copies) + 1
 
     copy = ItemCopy(
         **copy_in.model_dump(exclude={"barcode", "copy_number"}),
@@ -626,9 +628,11 @@ async def scan_item(
     """Scan an item during an audit"""
     require_staff(current_user)
 
-    # Verify audit exists and is active
+    # Verify audit exists and is active - lock to prevent concurrent stat updates
     audit_result = await db.execute(
-        select(InventoryAudit).where(InventoryAudit.id == audit_id)
+        select(InventoryAudit)
+        .where(InventoryAudit.id == audit_id)
+        .with_for_update()
     )
     audit = audit_result.scalar_one_or_none()
     if not audit:
@@ -646,11 +650,12 @@ async def scan_item(
     if not copy:
         raise HTTPException(status_code=404, detail="Item not found with this barcode")
 
-    # Check if already scanned
+    # Check if already scanned - use FOR UPDATE to prevent duplicate scans
+    # from concurrent requests scanning the same item
     existing = await db.execute(
-        select(AuditScan).where(
-            AuditScan.audit_id == audit_id, AuditScan.item_copy_id == copy.id
-        )
+        select(AuditScan)
+        .where(AuditScan.audit_id == audit_id, AuditScan.item_copy_id == copy.id)
+        .with_for_update()
     )
     if existing.scalar_one_or_none():
         raise HTTPException(

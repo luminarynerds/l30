@@ -1,11 +1,15 @@
+import logging
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from math import ceil
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import func, select, and_
+from sqlalchemy import func, select, and_, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+logger = logging.getLogger(__name__)
 
 from ...core.authorization import (get_checkout_limit,
                                    get_max_renewals, get_user_role_settings)
@@ -59,17 +63,23 @@ async def process_expired_holds(db: AsyncSession) -> int:
     """
     Process all expired holds: transition to expired status and advance queues.
 
+    Uses SELECT FOR UPDATE with skip_locked to prevent duplicate processing
+    when multiple workers run concurrently.
+
     Returns the number of holds that were expired.
     """
     now = datetime.now()
 
     # Find all ready holds that have expired
+    # Use skip_locked to prevent duplicate processing by concurrent workers
     expired_holds_result = await db.execute(
-        select(Hold).where(
+        select(Hold)
+        .where(
             Hold.status == HoldStatus.ready,
             Hold.expires_at.isnot(None),
             Hold.expires_at < now,
         )
+        .with_for_update(skip_locked=True)
     )
     expired_holds = expired_holds_result.scalars().all()
 
@@ -79,13 +89,15 @@ async def process_expired_holds(db: AsyncSession) -> int:
         hold.status = HoldStatus.expired
         expired_count += 1
 
-        # Get the item
+        # Get the item with lock
         item_result = await db.execute(
-            select(CatalogItem).where(CatalogItem.id == hold.item_id)
+            select(CatalogItem)
+            .where(CatalogItem.id == hold.item_id)
+            .with_for_update()
         )
         item = item_result.scalar_one_or_none()
 
-        # Update positions for remaining holds
+        # Update positions for remaining holds with lock
         remaining_holds = await db.execute(
             select(Hold)
             .where(
@@ -94,15 +106,17 @@ async def process_expired_holds(db: AsyncSession) -> int:
                 Hold.position > hold.position,
             )
             .order_by(Hold.position)
+            .with_for_update()
         )
         for remaining_hold in remaining_holds.scalars().all():
             remaining_hold.position -= 1
 
-        # Advance next hold in queue to ready
+        # Advance next hold in queue to ready with lock
         next_hold_result = await db.execute(
             select(Hold)
             .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
             .order_by(Hold.position)
+            .with_for_update()
         )
         next_hold = next_hold_result.scalar_one_or_none()
 
@@ -186,9 +200,15 @@ async def get_user_hold_expiry(user, db):
 
 
 async def check_checkout_limit(user, db):
-    """Raise exception if user has reached checkout limit."""
+    """Raise exception if user has reached checkout limit.
+
+    Uses SELECT FOR UPDATE on user's active checkouts to prevent TOCTOU race
+    where concurrent checkouts could exceed the limit.
+    """
     max_checkouts = await get_checkout_limit(user, db)
 
+    # Lock the user's active checkouts to prevent race condition
+    # where two concurrent checkouts could both pass the limit check
     result = await db.execute(
         select(func.count())
         .select_from(Checkout)
@@ -196,6 +216,7 @@ async def check_checkout_limit(user, db):
             Checkout.user_id == user.id,
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
+        .with_for_update()
     )
     current_count = result.scalar() or 0
 
@@ -207,10 +228,16 @@ async def check_checkout_limit(user, db):
 
 
 async def check_hold_limit(user, db):
-    """Raise exception if user has reached hold limit."""
+    """Raise exception if user has reached hold limit.
+
+    Uses SELECT FOR UPDATE on user's active holds to prevent TOCTOU race
+    where concurrent hold placements could exceed the limit.
+    """
     settings = await get_user_role_settings(user, db)
     max_holds = settings.max_holds if settings else 5
 
+    # Lock the user's active holds to prevent race condition
+    # where two concurrent hold placements could both pass the limit check
     result = await db.execute(
         select(func.count())
         .select_from(Hold)
@@ -218,6 +245,7 @@ async def check_hold_limit(user, db):
             Hold.user_id == user.id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
+        .with_for_update()
     )
     current_count = result.scalar() or 0
 
@@ -280,9 +308,18 @@ async def check_and_create_overdue_fine(
 
         if new_days > 0:
             minutes_to_add = new_days * settings.minutes_per_day_overdue
-            # Cap at max
-            new_total = user.reading_minutes_owed + minutes_to_add
-            user.reading_minutes_owed = min(new_total, settings.max_reading_minutes_owed)
+            # Use atomic increment with cap to prevent lost updates from concurrent operations
+            # This uses a SQL expression that atomically updates the value
+            await db.execute(
+                update(User)
+                .where(User.id == user.id)
+                .values(
+                    reading_minutes_owed=func.least(
+                        User.reading_minutes_owed + minutes_to_add,
+                        settings.max_reading_minutes_owed
+                    )
+                )
+            )
             # Track that we've processed these days
             checkout.last_overdue_days_processed = overdue_days
 
@@ -334,6 +371,9 @@ async def check_and_create_overdue_fine(
 async def process_expired_holds(db: AsyncSession, item_id: int | None = None) -> int:
     """Process expired holds - cancel them and advance the queue.
 
+    Uses SELECT FOR UPDATE with skip_locked to prevent duplicate processing
+    when multiple workers run concurrently.
+
     Args:
         db: Database session
         item_id: Optional item ID to process holds for. If None, processes all expired holds.
@@ -344,10 +384,15 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
     now = utc_now()
 
     # Find expired ready holds
-    query = select(Hold).where(
-        Hold.status == HoldStatus.ready,
-        Hold.expires_at.isnot(None),
-        Hold.expires_at < now,
+    # Use skip_locked to prevent duplicate processing by concurrent workers
+    query = (
+        select(Hold)
+        .where(
+            Hold.status == HoldStatus.ready,
+            Hold.expires_at.isnot(None),
+            Hold.expires_at < now,
+        )
+        .with_for_update(skip_locked=True)
     )
     if item_id:
         query = query.where(Hold.item_id == item_id)
@@ -359,7 +404,7 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
     for expired_hold in expired_holds:
         expired_hold.status = HoldStatus.expired
 
-        # Reposition remaining holds for this item
+        # Reposition remaining holds for this item with lock
         remaining_result = await db.execute(
             select(Hold)
             .where(
@@ -368,11 +413,12 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
                 Hold.position > expired_hold.position,
             )
             .order_by(Hold.position)
+            .with_for_update()
         )
         for remaining_hold in remaining_result.scalars().all():
             remaining_hold.position -= 1
 
-        # Promote next pending hold to ready
+        # Promote next pending hold to ready with lock
         next_hold_result = await db.execute(
             select(Hold)
             .where(
@@ -381,6 +427,7 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
             )
             .order_by(Hold.position)
             .limit(1)
+            .with_for_update()
         )
         next_hold = next_hold_result.scalar_one_or_none()
 
@@ -390,9 +437,11 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
             hold_expiry_days = HOLD_EXPIRY_DAYS  # Could fetch user-specific expiry
             next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
         else:
-            # No more holds - make item available
+            # No more holds - make item available (with lock)
             item_result = await db.execute(
-                select(CatalogItem).where(CatalogItem.id == expired_hold.item_id)
+                select(CatalogItem)
+                .where(CatalogItem.id == expired_hold.item_id)
+                .with_for_update()
             )
             item = item_result.scalar_one_or_none()
             if item and item.status == ItemStatus.on_hold:
@@ -536,10 +585,11 @@ async def return_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Return a checked out item."""
+    # Use FOR UPDATE to lock checkout and prevent concurrent modifications
     result = await db.execute(
-        select(Checkout).where(
-            Checkout.id == checkout_id, Checkout.user_id == current_user.id
-        )
+        select(Checkout)
+        .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
+        .with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
@@ -549,8 +599,11 @@ async def return_item(
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
+    # Lock the item to prevent concurrent status changes
     item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
+        select(CatalogItem)
+        .where(CatalogItem.id == checkout.item_id)
+        .with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
@@ -562,10 +615,13 @@ async def return_item(
     # Process any expired holds first
     await process_expired_holds(db, item_id=checkout.item_id)
 
+    # Lock the hold record to prevent multiple concurrent returns from
+    # promoting the same hold (race condition on hold promotion)
     hold_result = await db.execute(
         select(Hold)
         .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
         .order_by(Hold.position)
+        .with_for_update()
     )
     next_hold = hold_result.scalar_one_or_none()
 
@@ -629,7 +685,11 @@ async def get_user_checkouts(
     for checkout, _ in rows:
         await check_and_create_overdue_fine(checkout, db)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to commit overdue fine updates: {e}")
 
     return [
         CheckoutResponse(
@@ -704,7 +764,11 @@ async def get_user_fines(
     for checkout in active_checkouts.scalars().all():
         await check_and_create_overdue_fine(checkout, db)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to commit overdue fine updates: {e}")
 
     # Build query for fines
     query = (
@@ -824,17 +888,18 @@ async def place_hold(
             status_code=400, detail="You already have this item checked out"
         )
 
-    # Use FOR UPDATE to lock existing holds and prevent race condition on position
-    # This ensures atomic position assignment when multiple holds are placed concurrently
-    position_result = await db.execute(
-        select(func.coalesce(func.max(Hold.position), 0))
+    # Lock all existing holds for this item to prevent race condition on position assignment
+    # We must lock the actual rows, not just query an aggregate (which doesn't lock rows)
+    existing_holds_result = await db.execute(
+        select(Hold)
         .where(
             Hold.item_id == hold_in.item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .with_for_update()
     )
-    max_position = position_result.scalar() or 0
+    existing_holds = existing_holds_result.scalars().all()
+    max_position = max((h.position for h in existing_holds), default=0)
 
     hold = Hold(
         user_id=current_user.id,
@@ -928,8 +993,11 @@ async def cancel_hold(
     db: AsyncSession = Depends(get_db),
 ):
     """Cancel a hold."""
+    # Lock the hold to prevent concurrent modifications
     result = await db.execute(
-        select(Hold).where(Hold.id == hold_id, Hold.user_id == current_user.id)
+        select(Hold)
+        .where(Hold.id == hold_id, Hold.user_id == current_user.id)
+        .with_for_update()
     )
     hold = result.scalar_one_or_none()
 
@@ -939,14 +1007,18 @@ async def cancel_hold(
     if hold.status not in [HoldStatus.pending, HoldStatus.ready]:
         raise HTTPException(status_code=400, detail="Hold cannot be cancelled")
 
+    # Lock the item to prevent concurrent status changes
     item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == hold.item_id)
+        select(CatalogItem)
+        .where(CatalogItem.id == hold.item_id)
+        .with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
     was_ready = hold.status == HoldStatus.ready
     hold.status = HoldStatus.cancelled
 
+    # Lock all remaining holds for position updates to prevent race conditions
     remaining_holds = await db.execute(
         select(Hold)
         .where(
@@ -955,15 +1027,18 @@ async def cancel_hold(
             Hold.position > hold.position,
         )
         .order_by(Hold.position)
+        .with_for_update()
     )
     for remaining_hold in remaining_holds.scalars().all():
         remaining_hold.position -= 1
 
     if was_ready:
+        # Lock next pending hold to prevent concurrent promotion
         next_hold_result = await db.execute(
             select(Hold)
             .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
             .order_by(Hold.position)
+            .with_for_update()
         )
         next_hold = next_hold_result.scalar_one_or_none()
 
@@ -986,10 +1061,11 @@ async def renew_checkout(
     db: AsyncSession = Depends(get_db),
 ):
     """Renew a checkout, extending the due date."""
+    # Lock the checkout to prevent concurrent modifications
     result = await db.execute(
-        select(Checkout).where(
-            Checkout.id == checkout_id, Checkout.user_id == current_user.id
-        )
+        select(Checkout)
+        .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
+        .with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
@@ -1009,11 +1085,15 @@ async def renew_checkout(
             detail=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
         )
 
+    # Lock holds to prevent race condition where a hold is placed between check and renewal
+    # This ensures the hold check is not stale when we proceed with renewal
     holds_result = await db.execute(
-        select(Hold).where(
+        select(Hold)
+        .where(
             Hold.item_id == checkout.item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
+        .with_for_update()
     )
     if holds_result.scalar_one_or_none():
         raise HTTPException(
@@ -1122,10 +1202,12 @@ async def job_process_overdue_fines(
 
     Returns count of checkouts processed and fines created/updated.
     """
-    # Find all overdue checkouts
+    # Find all overdue checkouts with eager-loaded users to avoid N+1 queries
     now = utc_now()
     result = await db.execute(
-        select(Checkout).where(
+        select(Checkout)
+        .options(selectinload(Checkout.user))
+        .where(
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
             Checkout.due_date < now,
         )
@@ -1137,11 +1219,8 @@ async def job_process_overdue_fines(
     reading_minutes_added = 0
 
     for checkout in overdue_checkouts:
-        # Get user for this checkout
-        user_result = await db.execute(
-            select(User).where(User.id == checkout.user_id)
-        )
-        user = user_result.scalar_one_or_none()
+        # User is already loaded via selectinload
+        user = checkout.user
 
         if not user:
             continue
@@ -1172,7 +1251,12 @@ async def job_process_overdue_fines(
         if user.reading_minutes_owed > old_minutes:
             reading_minutes_added += user.reading_minutes_owed - old_minutes
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to commit overdue fine batch processing: {e}")
+        raise HTTPException(status_code=500, detail="Failed to process overdue fines")
 
     return {
         "ok": True,

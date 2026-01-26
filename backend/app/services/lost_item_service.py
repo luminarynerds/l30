@@ -57,6 +57,7 @@ class LostItemProcessingReport:
 async def get_overdue_items_for_lost_processing(
     db: AsyncSession,
     threshold_days: Optional[int] = None,
+    lock_records: bool = False,
 ) -> List[tuple]:
     """
     Get all checkouts that are overdue beyond the threshold days.
@@ -65,6 +66,8 @@ async def get_overdue_items_for_lost_processing(
         db: Database session
         threshold_days: Number of days overdue before marking as lost.
                        If not provided, uses the configured default (30 days).
+        lock_records: If True, use SELECT FOR UPDATE with skip_locked to prevent
+                     concurrent processing of the same checkouts.
 
     Returns:
         List of tuples containing (Checkout, CatalogItem, User)
@@ -75,7 +78,8 @@ async def get_overdue_items_for_lost_processing(
     threshold_date = datetime.now() - timedelta(days=threshold_days)
 
     # Find active/overdue checkouts where due_date is older than threshold
-    result = await db.execute(
+    # Use skip_locked to prevent duplicate processing by concurrent workers
+    query = (
         select(Checkout, CatalogItem, User)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
         .join(User, Checkout.user_id == User.id)
@@ -85,6 +89,11 @@ async def get_overdue_items_for_lost_processing(
         )
         .order_by(Checkout.due_date)
     )
+
+    if lock_records:
+        query = query.with_for_update(skip_locked=True)
+
+    result = await db.execute(query)
 
     return result.all()
 
@@ -200,11 +209,14 @@ async def process_single_lost_item(
     item.status = ItemStatus.lost
 
     # Check if a lost item fine already exists for this checkout
+    # Use FOR UPDATE to prevent duplicate fines from concurrent processing
     existing_fine_result = await db.execute(
-        select(Fine).where(
+        select(Fine)
+        .where(
             Fine.checkout_id == checkout.id,
             Fine.fine_type == FineType.lost_item,
         )
+        .with_for_update()
     )
     existing_fine = existing_fine_result.scalar_one_or_none()
 
@@ -276,7 +288,11 @@ async def process_lost_items(
     Returns:
         LostItemProcessingReport with summary of all processed items
     """
-    overdue_items = await get_overdue_items_for_lost_processing(db, threshold_days)
+    # Use locking when actually processing to prevent duplicate processing
+    # by concurrent workers. Don't lock for dry_run (just previewing).
+    overdue_items = await get_overdue_items_for_lost_processing(
+        db, threshold_days, lock_records=not dry_run
+    )
 
     results = []
     errors = []

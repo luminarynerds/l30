@@ -126,8 +126,12 @@ async def create_fine(
         status=FineStatus.unpaid,
     )
     db.add(fine)
-    await db.commit()
-    await db.refresh(fine)
+    try:
+        await db.commit()
+        await db.refresh(fine)
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to create fine")
 
     return FineResponse(
         id=fine.id,

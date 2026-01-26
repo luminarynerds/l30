@@ -174,14 +174,9 @@ export function AccessibilityProvider({
     }
   }, []);
 
-  // Side effects handled by hooks with error boundaries
-  try {
-    useSettingsPersistence(settings); // Auto-save to localStorage
-    useThemeApplication(settings); // Apply CSS classes and theme
-  } catch (err) {
-    logger.error('Accessibility side effects failed:', err);
-    if (!_error) setError(err as Error);
-  }
+  // Side effects handled by hooks (must be called unconditionally per Rules of Hooks)
+  useSettingsPersistence(settings); // Auto-save to localStorage
+  useThemeApplication(settings); // Apply CSS classes and theme
 
   // Memoize context value to prevent unnecessary re-renders
   const contextValue = useMemo(

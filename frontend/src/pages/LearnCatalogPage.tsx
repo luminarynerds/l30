@@ -57,9 +57,14 @@ export default function LearnCatalogPage() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
   const [contentTypeFilter, setContentTypeFilter] = useState<ContentTypeFilter>('all');
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     if (isAuthenticated) {
-      api.get('/api/v1/learning/courses').then(setCourses).catch(() => {}).finally(() => setLoading(false));
+      api.get('/api/v1/learning/courses').then(setCourses).catch((err) => {
+        console.error('Failed to load courses:', err);
+        setError('Unable to load courses. Please try again later.');
+      }).finally(() => setLoading(false));
     } else {
       setLoading(false);
     }

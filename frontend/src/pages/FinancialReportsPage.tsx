@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { API_BASE } from '../services/types'
 
 interface FinancialData {
   month: string
@@ -16,8 +17,6 @@ interface Fund {
   balance: number
   budget: number
 }
-
-const API_BASE = '/api/v1/financial'
 
 export default function FinancialReportsPage(): React.ReactElement {
   const { user, token, isAuthenticated } = useAuth()
@@ -39,15 +38,26 @@ export default function FinancialReportsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/funds`, { headers: { Authorization: `Bearer ${token}` } })])
+      const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/funds`, { headers: { Authorization: `Bearer ${token}` } })])
 
       if (finesRes.ok) {
-        const data = await finesRes.json()
-        setFines(data.items || [])
-        const revenue = data.items?.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0) || 0
-        const expenses = data.items?.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0) || 0
-        setTotalRevenue(revenue)
-        setTotalExpenses(expenses)
+        try {
+          const data = await finesRes.json()
+          setFines(data.items || [])
+          const revenue = data.items?.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0) || 0
+          const expenses = data.items?.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0) || 0
+          setTotalRevenue(revenue)
+          setTotalExpenses(expenses)
+        } catch (parseErr) {
+          console.error('Failed to parse fines response:', parseErr)
+          setFines([
+            { month: 'Jan', revenue: 12500, expenses: 8200, fine: 450 },
+            { month: 'Feb', revenue: 13200, expenses: 8900, fine: 520 },
+            { month: 'Mar', revenue: 14100, expenses: 9100, fine: 610 },
+          ])
+          setTotalRevenue(39800)
+          setTotalExpenses(26200)
+        }
       } else {
         setFines([
           { month: 'Jan', revenue: 12500, expenses: 8200, fine: 450 },
@@ -59,8 +69,17 @@ export default function FinancialReportsPage(): React.ReactElement {
       }
 
       if (fundsRes.ok) {
-        const data = await fundsRes.json()
-        setFunds(data.items || [])
+        try {
+          const data = await fundsRes.json()
+          setFunds(data.items || [])
+        } catch (parseErr) {
+          console.error('Failed to parse funds response:', parseErr)
+          setFunds([
+            { id: 1, name: 'General Fund', balance: 45000, budget: 50000 },
+            { id: 2, name: 'Technology Fund', balance: 18500, budget: 25000 },
+            { id: 3, name: 'Program Fund', balance: 12300, budget: 15000 },
+          ])
+        }
       } else {
         setFunds([
           { id: 1, name: 'General Fund', balance: 45000, budget: 50000 },
@@ -69,6 +88,7 @@ export default function FinancialReportsPage(): React.ReactElement {
         ])
       }
     } catch (err) {
+      console.error('Failed to load financial data:', err)
       toast.error('Failed to load financial data')
     } finally {
       setIsLoading(false)

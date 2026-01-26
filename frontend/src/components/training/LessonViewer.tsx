@@ -2,7 +2,7 @@
  * Lesson Viewer - The main lesson experience
  * Includes format picker, ND controls, progress tracking, and Focus Mode tabs
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import DOMPurify from "dompurify";
 import { Link } from "react-router-dom";
 import {
@@ -14,6 +14,13 @@ import clsx from "clsx";
 import { FormatPicker, type ContentFormat } from "./FormatPicker";
 import { TextToSpeech, FocusMode, PomodoroTimer, MicroTasks } from "./neurodivergent";
 import { usePreferences } from "../../contexts/PreferencesContext";
+
+// Security: Strict DOMPurify config to limit XSS attack surface
+const DOMPURIFY_CONFIG = {
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'div', 'span', 'section'],
+  ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'id'],
+  KEEP_CONTENT: true
+};
 
 
 interface LessonData {
@@ -105,10 +112,25 @@ export function LessonViewer({
     return () => clearTimeout(timer);
   }, [lesson.id, lesson.content.preferred_break_interval, breakTimerActive]);
 
+  const breakResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const dismissBreakReminder = useCallback(() => {
     setShowBreakReminder(false);
     setBreakTimerActive(false);
-    setTimeout(() => setBreakTimerActive(true), 100);
+    // Clear any existing timeout
+    if (breakResetTimeoutRef.current) {
+      clearTimeout(breakResetTimeoutRef.current);
+    }
+    breakResetTimeoutRef.current = setTimeout(() => setBreakTimerActive(true), 100);
+  }, []);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (breakResetTimeoutRef.current) {
+        clearTimeout(breakResetTimeoutRef.current);
+      }
+    };
   }, []);
 
   const handleTaskComplete = (taskId: string) => {
@@ -271,7 +293,7 @@ export function LessonViewer({
               </h3>
               <div
                 className="text-lsc-dark dark:text-lsc-border"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getQuickScanContent()) }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getQuickScanContent(), DOMPURIFY_CONFIG) }}
               />
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-4 text-center">
@@ -309,7 +331,7 @@ export function LessonViewer({
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
             {typeof contentAsRecord.body === "string" && (
-              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(contentAsRecord.body) }} />
+              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(contentAsRecord.body, DOMPURIFY_CONFIG) }} />
             )}
 
             {Array.isArray(contentAsRecord.sections) && contentAsRecord.sections.map((section: unknown, i: number) => {
@@ -317,7 +339,7 @@ export function LessonViewer({
               return (
                 <section key={i} className="mb-8">
                   <h2>{String(sec.title)}</h2>
-                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(String(sec.content)) }} />
+                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(String(sec.content), DOMPURIFY_CONFIG) }} />
                 </section>
               );
             })}

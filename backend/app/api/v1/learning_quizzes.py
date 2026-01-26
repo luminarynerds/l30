@@ -6,12 +6,15 @@ Provides endpoints for:
 - Quiz attempts
 - Quiz results
 """
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+
+logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
 from ...models.learning import (
@@ -111,7 +114,12 @@ async def submit_quiz(
         )
         db.add(progress)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to save quiz submission: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save quiz results")
 
     return QuizResult(
         score=correct_count,
@@ -165,8 +173,13 @@ async def start_quiz_attempt(
         user_id=current_user.id, lesson_id=lesson_id, score=0, passed=False, answers=[]
     )
     db.add(attempt)
-    await db.commit()
-    await db.refresh(attempt)
+    try:
+        await db.commit()
+        await db.refresh(attempt)
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to start quiz attempt: {e}")
+        raise HTTPException(status_code=500, detail="Failed to start quiz")
 
     questions = []
     for q in lesson.quiz_questions:
@@ -333,7 +346,12 @@ async def submit_quiz_attempt(
             )
             db.add(progress)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to save quiz attempt: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save quiz results")
 
     return {
         "attempt_id": attempt.id,

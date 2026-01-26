@@ -1,8 +1,11 @@
+import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
@@ -139,8 +142,13 @@ async def create_catalog_item(
     """Create a new catalog item. Requires staff or admin role."""
     item = CatalogItem(**item_in.model_dump())
     db.add(item)
-    await db.commit()
-    await db.refresh(item)
+    try:
+        await db.commit()
+        await db.refresh(item)
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to create catalog item: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create catalog item")
     return item
 
 

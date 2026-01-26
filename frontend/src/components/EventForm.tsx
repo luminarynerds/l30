@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 
 export interface EventFormData {
@@ -43,7 +43,16 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
   const [errors, setErrors] = useState<FormErrors>({})
   const [touched, setTouched] = useState<Record<string, boolean>>({})
 
+  // Track if this is the initial mount to avoid uncontrolled->controlled issues
+  const isInitialMount = useRef(true)
+
   useEffect(() => {
+    // Skip the first render since we already initialized from initialData
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+
     if (initialData) {
       setFormData({
         title: initialData.title || '',
@@ -56,6 +65,9 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
         registration_required: initialData.registration_required || false,
         max_attendees: initialData.max_attendees || '',
       })
+      // Reset touched state when data changes
+      setTouched({})
+      setErrors({})
     }
   }, [initialData])
 

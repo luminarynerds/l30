@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import api from '../services/api';
 
@@ -47,7 +47,11 @@ const PreferencesContext = createContext<PreferencesContextType>({
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    // Initialize from localStorage or defaults
+    // Security note: User preferences are stored in localStorage for persistence across sessions.
+    // This is a deliberate tradeoff - these preferences (theme, font size, accessibility settings)
+    // are non-sensitive UI settings that don't contain PII or auth tokens. The benefit of
+    // instant preference loading on page load outweighs the XSS risk for this non-sensitive data.
+    // Auth tokens are stored in memory only (see AuthContext) for security.
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('lsc-preferences');
       if (stored) {
@@ -62,11 +66,25 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   });
   const [loading, setLoading] = useState(false);
 
+  const refreshPreferences = useCallback(async () => {
+    if (!isAuthenticated) return;
+
+    setLoading(true);
+    try {
+      const data = await api.get('/api/v1/learning/preferences');
+      setPreferences(data);
+    } catch {
+      // Keep current preferences if API fails
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     if (isAuthenticated) {
       refreshPreferences();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, refreshPreferences]);
 
   // Apply preferences to document
   useEffect(() => {
@@ -126,21 +144,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [preferences.theme]);
 
-  const refreshPreferences = async () => {
-    if (!isAuthenticated) return;
-    
-    setLoading(true);
-    try {
-      const data = await api.get('/api/v1/learning/preferences');
-      setPreferences(data);
-    } catch {
-      // Keep current preferences if API fails
-    } finally {
-      setLoading(false);
-    }
-  };
+  const updatePreferences = useCallback(async (updates: Partial<UserPreferences>) => {
+    // Save previous state for rollback
+    const previousPrefs = preferences;
 
-  const updatePreferences = async (updates: Partial<UserPreferences>) => {
     // Optimistically update local state
     const newPrefs = { ...preferences, ...updates };
     setPreferences(newPrefs);
@@ -149,11 +156,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       try {
         const data = await api.put('/api/v1/learning/preferences', updates);
         setPreferences(data);
-      } catch {
-        // Keep optimistic update even on error
+      } catch (error) {
+        // Rollback on error
+        setPreferences(previousPrefs);
+        throw error;
       }
     }
-  };
+  }, [isAuthenticated, preferences]);
 
   return (
     <PreferencesContext.Provider value={{ preferences, loading, updatePreferences, refreshPreferences }}>
