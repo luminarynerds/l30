@@ -6,12 +6,13 @@ Manage reading challenges, summer reading, and reading log entries.
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.reading import (ReadingAchievement, ReadingLogEntry,
                                ReadingProgram, ReadingProgramType,
                                ReadingRegistration)
@@ -74,7 +75,9 @@ async def create_reading_program(
 
 
 @router.get("/programs", response_model=List[ReadingProgramResponse])
+@limiter.limit("60/minute")
 async def list_reading_programs(
+    request: Request,
     active_only: bool = Query(False, description="Show only active programs"),
     program_type: Optional[ReadingProgramType] = Query(
         None, description="Filter by program type"
@@ -131,7 +134,9 @@ async def list_reading_programs(
 
 
 @router.get("/programs/{program_id}", response_model=ReadingProgramResponse)
+@limiter.limit("120/minute")
 async def get_reading_program(
+    request: Request,
     program_id: int,
     db: AsyncSession = Depends(get_db),
 ):

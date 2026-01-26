@@ -38,11 +38,31 @@ export default function CourseDetailPage() {
     setEnrolling(false);
   };
 
-  const handleDownloadCertificate = () => {
+  const handleDownloadCertificate = async () => {
     if (!token) {
       return;
     }
-    window.open(`/api/v1/learning/certificates/${id}/download?token=${token}`, '_blank');
+    try {
+      const response = await fetch(`/api/v1/learning/certificates/${id}/download`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Failed to download certificate');
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `certificate-${id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('Certificate download failed:', err);
+    }
   };
 
   const toggleModule = (moduleId: number) => setExpandedModules(prev => { const next = new Set(prev); next.has(moduleId) ? next.delete(moduleId) : next.add(moduleId); return next; });

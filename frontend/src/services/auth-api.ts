@@ -36,8 +36,8 @@ export interface UpdateProfileData {
 
 export interface TokenResponse {
   access_token: string
-  refresh_token: string
   token_type: string
+  // refresh_token is now stored in httpOnly cookie, not returned in body
 }
 
 export interface RefreshTokenResponse {
@@ -63,6 +63,7 @@ export async function login(email: string, password: string): Promise<TokenRespo
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: formData,
+    credentials: 'include', // Required for httpOnly cookie handling
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Login failed' }))
@@ -86,19 +87,21 @@ export async function register(data: RegisterData): Promise<User> {
   return res.json()
 }
 
-export async function logout(token: string, refreshToken: string): Promise<void> {
+export async function logout(token: string): Promise<void> {
+  // Refresh token is sent automatically via httpOnly cookie
   await fetch(`${API_BASE}/auth/logout`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ refresh_token: refreshToken }),
+    credentials: 'include', // Required for httpOnly cookie handling
   })
 }
 
-export async function refreshAccessToken(refreshToken: string): Promise<RefreshTokenResponse> {
+export async function refreshAccessToken(): Promise<RefreshTokenResponse> {
+  // Refresh token is sent automatically via httpOnly cookie
   const res = await fetch(`${API_BASE}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: refreshToken }),
+    credentials: 'include', // Required for httpOnly cookie handling
   })
   if (!res.ok) throw new Error('Failed to refresh token')
   return res.json()

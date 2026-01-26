@@ -15,6 +15,7 @@ from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
+from .middleware.security_headers import SecurityHeadersMiddleware
 
 # Initialize logging and monitoring
 setup_logging()
@@ -35,16 +36,19 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# Security headers middleware (runs last, added first)
+app.add_middleware(SecurityHeadersMiddleware)
+
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
 
-# CORS
+# CORS - restricted to specific methods and headers for security
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
 
 # Routers
