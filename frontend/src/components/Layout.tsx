@@ -241,33 +241,31 @@ export default function Layout(): React.ReactElement {
         </div>
       </footer>
 
-      {location.pathname !== '/ai' && (
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Mobile navigation">
-          <div className="flex justify-around">
-            {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
-              <Link
-                key={to}
-                to={to}
-                className={clsx(
-                  'flex flex-col items-center gap-1 px-4 py-3 min-h-[56px] flex-1 rounded-none transition-colors',
-                  isActive(to, exact)
-                    ? 'text-lsc-orange dark:text-lsc-orange'
-                    : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
-                )}
-                aria-label={label}
-                aria-current={isActive(to, exact) ? 'page' : undefined}
-              >
-                <Icon aria-hidden="true" className="w-6 h-6" />
-                <span className="text-xs whitespace-nowrap">{label}</span>
-              </Link>
-            ))}
-            <MobileMoreMenu onOpenAuth={() => {
-              setAuthModalMode('login')
-              setAuthModalOpen(true)
-            }} />
-          </div>
-        </nav>
-      )}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Mobile navigation">
+        <div className="flex justify-around">
+          {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
+            <Link
+              key={to}
+              to={to}
+              className={clsx(
+                'flex flex-col items-center gap-1 px-4 py-3 min-h-[56px] flex-1 rounded-none transition-colors',
+                isActive(to, exact)
+                  ? 'text-lsc-orange dark:text-lsc-orange'
+                  : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
+              )}
+              aria-label={label}
+              aria-current={isActive(to, exact) ? 'page' : undefined}
+            >
+              <Icon aria-hidden="true" className="w-6 h-6" />
+              <span className="text-xs whitespace-nowrap">{label}</span>
+            </Link>
+          ))}
+          <MobileMoreMenu onOpenAuth={() => {
+            setAuthModalMode('login')
+            setAuthModalOpen(true)
+          }} />
+        </div>
+      </nav>
 
       <AuthModals
         isOpen={authModalOpen}

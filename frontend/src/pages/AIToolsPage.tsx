@@ -225,16 +225,7 @@ export default function AIToolsPage(): React.ReactElement {
   }
 
   return (
-    <div className="relative">
-      {/* Top-Right Header - AI Page Only */}
-      <div className="absolute top-0 right-0 mb-6">
-        <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
-          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-          Open until 6 PM today
-        </div>
-      </div>
-
-      <div className="space-y-12 pt-16 md:pt-0">
+    <div className="space-y-12">
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-3">
@@ -249,6 +240,13 @@ export default function AIToolsPage(): React.ReactElement {
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
           Built by library people for library people. We promise no buzzwords.
         </p>
+        {/* Status badge - inline with content */}
+        <div className="flex justify-center mt-4">
+          <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
+            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            Open until 6 PM today
+          </div>
+        </div>
       </div>
 
       {/* AI Promise */}
@@ -831,7 +829,6 @@ export default function AIToolsPage(): React.ReactElement {
           </a>
         </div>
       </section>
-      </div>
     </div>
   )
 }
