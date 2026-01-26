@@ -48,6 +48,9 @@ class Checkout(Base):
     returned_at = Column(DateTime(timezone=True), nullable=True)
     renewal_count = Column(Integer, default=0, nullable=False)
 
+    # Track overdue days already processed for reading minutes (prevents duplicate additions)
+    last_overdue_days_processed = Column(Integer, default=0, nullable=False)
+
     # Relationships
     user = relationship("User", backref="checkouts")
     item = relationship(
