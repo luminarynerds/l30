@@ -7,7 +7,7 @@ import type {
   UserSkillProgress,
   SkillAssessmentQuestion
 } from './types';
-import { AUTH_TOKEN_KEY } from '../../constants/auth';
+import { getAccessToken } from '../../utils/tokenStore';
 
 const API_BASE = '/api/v1/training';
 const LEARNING_API_BASE = '/api/v1/learning';
@@ -16,7 +16,7 @@ async function fetchApi<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const token = getAccessToken();
   const response = await fetch(`${API_BASE}${endpoint}`, {
     headers: {
       'Content-Type': 'application/json',
@@ -38,7 +38,7 @@ async function fetchLearningApi<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const token = getAccessToken();
   const response = await fetch(`${LEARNING_API_BASE}${endpoint}`, {
     headers: {
       'Content-Type': 'application/json',

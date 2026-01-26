@@ -54,6 +54,7 @@ class User(Base):
     # Email verification (added in 009)
     email_verified = Column(Boolean, default=False, nullable=False)
     verification_token = Column(String(255), nullable=True)
+    verification_token_expires = Column(DateTime(timezone=True), nullable=True)
 
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
@@ -70,6 +71,9 @@ class User(Base):
     )
     reading_lists = relationship(
         "ReadingList", back_populates="user", cascade="all, delete-orphan"
+    )
+    password_history = relationship(
+        "PasswordHistory", back_populates="user", cascade="all, delete-orphan"
     )
 
     @property
@@ -114,3 +118,19 @@ class RefreshToken(Base):
         if self.revoked_at is not None:
             return False
         return datetime.now(timezone.utc) < self.expires_at
+
+
+class PasswordHistory(Base):
+    """Stores password history to prevent password reuse."""
+
+    __tablename__ = "password_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    password_hash = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User", back_populates="password_history")

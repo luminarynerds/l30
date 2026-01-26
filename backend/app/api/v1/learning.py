@@ -1074,28 +1074,9 @@ async def get_quiz_attempts(
 @router.get("/certificates/{course_id}/download")
 async def download_certificate_pdf(
     course_id: int,
-    token: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user_optional),
+    current_user: User = Depends(get_current_user),
 ):
-    # For browser direct downloads, authenticate via query param
-    if not current_user and token:
-        from jose import JWTError, jwt
-
-        from ...core.config import get_settings
-
-        settings = get_settings()
-        try:
-            payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
-            user_id = payload.get("sub")
-            if user_id:
-                result = await db.execute(select(User).where(User.id == int(user_id)))
-                current_user = result.scalar_one_or_none()
-        except (JWTError, ValueError):
-            pass
-
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required")
     """Generate and download a PDF certificate for a completed course."""
     import re
     from io import BytesIO

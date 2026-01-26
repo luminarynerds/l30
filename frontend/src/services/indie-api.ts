@@ -3,7 +3,7 @@
  * Handles author registration, ebook management, and lending operations
  */
 
-import { AUTH_TOKEN_KEY } from '../constants/auth'
+import { getAccessToken } from '../utils/tokenStore'
 
 // ==================== Types ====================
 
@@ -171,7 +171,7 @@ export interface FileUploadResponse {
 // ==================== API Helpers ====================
 
 const getHeaders = (contentType: string = 'application/json') => {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const token = getAccessToken()
   const headers: Record<string, string> = {}
   if (contentType) headers['Content-Type'] = contentType
   if (token) headers['Authorization'] = `Bearer ${token}`
@@ -299,7 +299,7 @@ export async function uploadEbookFile(ebookId: number, file: File): Promise<File
   const formData = new FormData()
   formData.append('file', file)
 
-  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const token = getAccessToken()
   const res = await fetch(`/api/v1/indie/ebooks/mine/${ebookId}/upload`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -517,7 +517,7 @@ export function getExportMARCUrl(ebookId: number, format: 'marc21' | 'marcxml' |
 }
 
 export async function exportBatchMARC(ebookIds: number[], format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): Promise<Blob> {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const token = getAccessToken()
   const res = await fetch('/api/v1/indie/staff/marc/export-batch', {
     method: 'POST',
     headers: token ? {

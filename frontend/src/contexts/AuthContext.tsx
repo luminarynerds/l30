@@ -1,16 +1,16 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
-import { 
-  User, 
-  login as apiLogin, 
-  register as apiRegister, 
+import {
+  User,
+  login as apiLogin,
+  register as apiRegister,
   logout as apiLogout,
-  getMe, 
-  updateMe, 
+  getMe,
+  updateMe,
   refreshAccessToken,
-  RegisterData, 
-  UpdateProfileData 
+  RegisterData,
+  UpdateProfileData
 } from '../services/api'
-import { AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY } from '../constants/auth'
+import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
 
 interface AuthContextType {
   user: User | null
@@ -30,48 +30,44 @@ const AuthContext = createContext<AuthContextType | null>(null)
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000 // 10 minutes
 
 export function AuthProvider({ children }: { children: ReactNode }): React.ReactElement {
+  // Access token stored in memory only (not localStorage) for XSS protection
+  // Refresh token is handled via httpOnly cookie by the browser
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const refreshTimerRef = useRef<number | null>(null)
 
-  const clearTokens = useCallback(() => {
-    localStorage.removeItem(AUTH_TOKEN_KEY)
-    localStorage.removeItem(REFRESH_TOKEN_KEY)
+  const clearAuth = useCallback(() => {
     setUser(null)
     setToken(null)
+    clearAccessToken() // Clear token from memory store
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
     }
   }, [])
 
-  const doRefreshToken = useCallback(async () => {
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-    if (!refreshToken) {
-      clearTokens()
-      return false
-    }
-
+  const doRefreshToken = useCallback(async (): Promise<string | null> => {
+    // Refresh token is sent automatically via httpOnly cookie
     try {
-      const response = await refreshAccessToken(refreshToken)
+      const response = await refreshAccessToken()
       const newToken = response.access_token
-      localStorage.setItem(AUTH_TOKEN_KEY, newToken)
       setToken(newToken)
-      return true
+      setAccessToken(newToken) // Update token store for API helpers
+      return newToken
     } catch (error) {
       console.error('Token refresh failed:', error)
-      clearTokens()
-      return false
+      clearAuth()
+      return null
     }
-  }, [clearTokens])
+  }, [clearAuth])
 
   const startRefreshTimer = useCallback(() => {
     // Clear any existing timer
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
     }
-    
+
     // Set up periodic refresh
     refreshTimerRef.current = window.setInterval(() => {
       doRefreshToken()
@@ -79,52 +75,26 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [doRefreshToken])
 
   const refreshUser = useCallback(async () => {
-    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY)
-    const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-    
-    if (!storedToken) {
-      clearTokens()
-      setIsLoading(false)
-      return
-    }
-
+    // On page load, try to refresh the token using httpOnly cookie
+    // If successful, we have a valid session
     try {
-      const userData = await getMe(storedToken)
-      setUser(userData)
-      setToken(storedToken)
-      
-      // Start refresh timer if we have a refresh token
-      if (storedRefreshToken) {
+      const newToken = await doRefreshToken()
+      if (newToken) {
+        const userData = await getMe(newToken)
+        setUser(userData)
         startRefreshTimer()
       }
-    } catch (error) {
-      // Token might be expired, try to refresh
-      if (storedRefreshToken) {
-        const refreshed = await doRefreshToken()
-        if (refreshed) {
-          const newToken = localStorage.getItem(AUTH_TOKEN_KEY)
-          if (newToken) {
-            try {
-              const userData = await getMe(newToken)
-              setUser(userData)
-              setToken(newToken)
-              startRefreshTimer()
-              return
-            } catch {
-              // Fall through to clear tokens
-            }
-          }
-        }
-      }
-      clearTokens()
+    } catch {
+      // No valid session, user needs to login
+      clearAuth()
     } finally {
       setIsLoading(false)
     }
-  }, [clearTokens, doRefreshToken, startRefreshTimer])
+  }, [clearAuth, doRefreshToken, startRefreshTimer])
 
   useEffect(() => {
     refreshUser()
-    
+
     // Cleanup on unmount
     return () => {
       if (refreshTimerRef.current) {
@@ -141,9 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       ? await apiLogin(credential, secret) // This will be handled by backend as card login
       : await apiLogin(credential, secret) // Standard email login
 
-    localStorage.setItem(AUTH_TOKEN_KEY, response.access_token)
-    localStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token)
+    // Access token stored in memory only (refresh token is in httpOnly cookie)
     setToken(response.access_token)
+    setAccessToken(response.access_token) // Update token store for API helpers
 
     const userData = await getMe(response.access_token)
     setUser(userData)
@@ -158,25 +128,21 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }
 
   const logout = async () => {
-    const currentToken = localStorage.getItem(AUTH_TOKEN_KEY)
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-    
-    // Try to logout on server (revoke refresh token)
-    if (currentToken && refreshToken) {
+    // Try to logout on server (revoke refresh token via httpOnly cookie)
+    if (token) {
       try {
-        await apiLogout(currentToken, refreshToken)
+        await apiLogout(token)
       } catch {
         // Ignore errors, still clear local state
       }
     }
-    
-    clearTokens()
+
+    clearAuth()
   }
 
   const updateProfile = async (data: UpdateProfileData) => {
-    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY)
-    if (!storedToken) throw new Error('Not authenticated')
-    const updatedUser = await updateMe(storedToken, data)
+    if (!token) throw new Error('Not authenticated')
+    const updatedUser = await updateMe(token, data)
     setUser(updatedUser)
   }
 

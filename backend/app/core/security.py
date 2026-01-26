@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import re
 import secrets
@@ -20,6 +21,9 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# Number of previous passwords to check for password reuse prevention
+PASSWORD_HISTORY_COUNT = 5
 
 # Common weak passwords to block
 COMMON_PASSWORDS = {
@@ -278,6 +282,37 @@ def create_reset_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def hash_reset_token(token: str) -> str:
+    """Hash a password reset token using SHA-256.
+
+    Args:
+        token: The plain text reset token to hash
+
+    Returns:
+        str: The SHA-256 hex digest of the token
+
+    Note:
+        SHA-256 is used instead of bcrypt because:
+        - Reset tokens are already cryptographically random (high entropy)
+        - Fast lookup is acceptable since tokens can't be brute-forced
+        - We need constant-time database lookups
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def verify_reset_token(plain_token: str, hashed_token: str) -> bool:
+    """Verify a plain reset token against a hashed token.
+
+    Args:
+        plain_token: The plain text token from the user
+        hashed_token: The hashed token stored in the database
+
+    Returns:
+        bool: True if tokens match, False otherwise
+    """
+    return hash_reset_token(plain_token) == hashed_token
+
+
 def create_verification_token() -> str:
     """Generate a secure random email verification token."""
     return secrets.token_urlsafe(32)
@@ -393,3 +428,8 @@ def get_refresh_token_expiry() -> datetime:
 def get_reset_token_expiry() -> datetime:
     """Get the expiry datetime for a password reset token (1 hour)."""
     return datetime.now(timezone.utc) + timedelta(hours=1)
+
+
+def get_verification_token_expiry() -> datetime:
+    """Get the expiry datetime for an email verification token (24 hours)."""
+    return datetime.now(timezone.utc) + timedelta(hours=24)

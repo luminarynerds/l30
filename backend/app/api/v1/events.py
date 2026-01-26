@@ -1,22 +1,36 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.user import User, UserRole
 from ...schemas.event import EventCreate, EventResponse
 from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse)
+from .auth import get_current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
+async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency that requires the user to have staff or admin role."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
+        )
+    return current_user
+
+
 @router.get("", response_model=dict)
+@limiter.limit("60/minute")
 async def list_events(
+    request: Request,
     upcoming: bool = Query(True, description="Only show upcoming events"),
     category: str | None = Query(None),
     audience: str | None = Query(None),
@@ -82,7 +96,8 @@ async def list_events(
 
 
 @router.get("/{event_id}", response_model=dict)
-async def get_event(event_id: int, db: AsyncSession = Depends(get_db)):
+@limiter.limit("120/minute")
+async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
@@ -107,7 +122,12 @@ async def get_event(event_id: int, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("", response_model=EventResponse)
-async def create_event(event_in: EventCreate, db: AsyncSession = Depends(get_db)):
+async def create_event(
+    event_in: EventCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Create a new event. Requires staff or admin role."""
     event = Event(**event_in.model_dump())
     db.add(event)
     await db.commit()
@@ -117,8 +137,12 @@ async def create_event(event_in: EventCreate, db: AsyncSession = Depends(get_db)
 
 @router.put("/{event_id}", response_model=EventResponse)
 async def update_event(
-    event_id: int, event_in: EventCreate, db: AsyncSession = Depends(get_db)
+    event_id: int,
+    event_in: EventCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
 ):
+    """Update an event. Requires staff or admin role."""
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
@@ -133,7 +157,12 @@ async def update_event(
 
 
 @router.delete("/{event_id}")
-async def delete_event(event_id: int, db: AsyncSession = Depends(get_db)):
+async def delete_event(
+    event_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Delete an event. Requires staff or admin role."""
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
@@ -199,7 +228,12 @@ async def register_for_event(
 
 
 @router.get("/{event_id}/registrations", response_model=RegistrationListResponse)
-async def get_event_registrations(event_id: int, db: AsyncSession = Depends(get_db)):
+async def get_event_registrations(
+    event_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Get all registrations for an event. Requires staff or admin role."""
     # Check event exists
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()

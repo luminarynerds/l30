@@ -4,7 +4,7 @@
  * Shows feedback and final score with pass/fail status
  */
 import { useState, useCallback, useEffect } from "react";
-import { AUTH_TOKEN_KEY } from "../../constants/auth";
+import { getAccessToken } from "../../utils/tokenStore";
 import {
   ChevronLeft, ChevronRight, CheckCircle, XCircle,
   Trophy, RefreshCw, ArrowLeft, Clock, Award
@@ -61,7 +61,7 @@ interface QuizPlayerProps {
 const API_BASE = "/api/v1/learning";
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const token = getAccessToken();
   const response = await fetch(`${API_BASE}${endpoint}`, {
     headers: {
       "Content-Type": "application/json",
