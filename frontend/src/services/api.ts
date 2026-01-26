@@ -33,6 +33,33 @@ export * from './community-api'
 // AI Tools domain
 export * from './ai-tools-api'
 
+// Analytics domain
+export * from './analytics-api'
+
+// Inventory domain
+export * from './inventory-api'
+
+// Announcements domain
+export * from './announcements-api'
+
+// Knowledge Base domain
+export * from './knowledge-base-api'
+
+// Acquisition domain (funds, vendors, selection list, external search)
+export * from './acquisition-api'
+
+// Training domain (skills, cohorts)
+export * from './training-api'
+
+// Reading Gamification domain (leaderboard, achievements, community)
+export * from './reading-gamification-api'
+
+// Learning Paths domain
+export * from './learning-paths-api'
+
+// Certificates domain
+export * from './certificates-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'

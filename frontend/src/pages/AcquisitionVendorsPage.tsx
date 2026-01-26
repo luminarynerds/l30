@@ -1,0 +1,454 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Building2,
+  Plus,
+  Edit,
+  Search,
+  Mail,
+  Phone,
+  Globe,
+  MapPin,
+  Percent,
+  Clock,
+  Loader2,
+  X,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getVendors,
+  getVendor,
+  createVendor,
+  updateVendor,
+  type Vendor,
+  type VendorCreateData,
+} from '@/services/api'
+
+export default function AcquisitionVendorsPage(): React.ReactElement {
+  const queryClient = useQueryClient()
+
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [showModal, setShowModal] = useState(false)
+  const [editingVendor, setEditingVendor] = useState<Vendor | null>(null)
+  const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
+
+  // Form state
+  const [formData, setFormData] = useState<VendorCreateData>({
+    name: '',
+    code: '',
+    contact_name: '',
+    email: '',
+    phone: '',
+    address: '',
+    website: '',
+    notes: '',
+    discount_percentage: 0,
+  })
+
+  // Queries
+  const { data: vendorsData, isLoading } = useQuery({
+    queryKey: ['acquisition', 'vendors', searchQuery, statusFilter],
+    queryFn: () => getVendors({
+      q: searchQuery || undefined,
+      status: statusFilter || undefined,
+    }),
+  })
+
+  const { data: vendorDetail } = useQuery({
+    queryKey: ['acquisition', 'vendor', selectedVendor?.id],
+    queryFn: () => getVendor(selectedVendor!.id),
+    enabled: !!selectedVendor,
+  })
+
+  // Mutations
+  const createMutation = useMutation({
+    mutationFn: createVendor,
+    onSuccess: () => {
+      toast.success('Vendor created')
+      queryClient.invalidateQueries({ queryKey: ['acquisition', 'vendors'] })
+      setShowModal(false)
+      resetForm()
+    },
+    onError: () => toast.error('Failed to create vendor'),
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<VendorCreateData> }) => updateVendor(id, data),
+    onSuccess: () => {
+      toast.success('Vendor updated')
+      queryClient.invalidateQueries({ queryKey: ['acquisition', 'vendors'] })
+      setShowModal(false)
+      setEditingVendor(null)
+      resetForm()
+    },
+    onError: () => toast.error('Failed to update vendor'),
+  })
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      code: '',
+      contact_name: '',
+      email: '',
+      phone: '',
+      address: '',
+      website: '',
+      notes: '',
+      discount_percentage: 0,
+    })
+  }
+
+  const openEditModal = (vendor: Vendor) => {
+    setEditingVendor(vendor)
+    setFormData({
+      name: vendor.name,
+      code: vendor.code,
+      contact_name: vendor.contact_name || '',
+      email: vendor.email || '',
+      phone: vendor.phone || '',
+      address: vendor.address || '',
+      website: vendor.website || '',
+      notes: vendor.notes || '',
+      discount_percentage: vendor.discount_percentage,
+    })
+    setShowModal(true)
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (editingVendor) {
+      updateMutation.mutate({ id: editingVendor.id, data: formData })
+    } else {
+      createMutation.mutate(formData)
+    }
+  }
+
+  const getStatusBadge = (status: string) => {
+    return status === 'active'
+      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      : 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+              <Building2 className="w-8 h-8 text-lsc-orange" />
+              Vendor Management
+            </h1>
+            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage supplier relationships and contacts</p>
+          </div>
+          <button
+            onClick={() => { resetForm(); setEditingVendor(null); setShowModal(true) }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+          >
+            <Plus className="w-4 h-4" />
+            New Vendor
+          </button>
+        </div>
+
+        {/* Search & Filters */}
+        <div className="flex flex-wrap gap-4 mb-6">
+          <div className="relative flex-1 min-w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search vendors..."
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+          >
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        {/* Vendors Grid */}
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {vendorsData?.items.map((vendor) => (
+              <div
+                key={vendor.id}
+                className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow cursor-pointer"
+                onClick={() => setSelectedVendor(vendor)}
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="font-semibold text-earth-900 dark:text-earth-100">{vendor.name}</h3>
+                    <p className="text-sm font-mono text-earth-500 dark:text-earth-400">{vendor.code}</p>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(vendor.status)}`}>
+                    {vendor.status}
+                  </span>
+                </div>
+
+                {vendor.contact_name && (
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">{vendor.contact_name}</p>
+                )}
+
+                <div className="space-y-1 text-sm text-earth-500 dark:text-earth-400">
+                  {vendor.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4" />
+                      <span className="truncate">{vendor.email}</span>
+                    </div>
+                  )}
+                  {vendor.phone && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-4 h-4" />
+                      <span>{vendor.phone}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between text-sm">
+                  {vendor.discount_percentage > 0 && (
+                    <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                      <Percent className="w-4 h-4" />
+                      <span>{vendor.discount_percentage}% discount</span>
+                    </div>
+                  )}
+                  {vendor.average_delivery_days && (
+                    <div className="flex items-center gap-1 text-earth-500 dark:text-earth-400">
+                      <Clock className="w-4 h-4" />
+                      <span>{vendor.average_delivery_days} days avg</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {vendorsData?.items.length === 0 && (
+          <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+            <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+            <p className="text-earth-500 dark:text-earth-400">No vendors found.</p>
+          </div>
+        )}
+
+        {/* Create/Edit Modal */}
+        {showModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[90vh] overflow-hidden">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+                  {editingVendor ? 'Edit Vendor' : 'New Vendor'}
+                </h3>
+                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-500 hover:text-earth-700">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor Name *</label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor Code *</label>
+                    <input
+                      type="text"
+                      value={formData.code}
+                      onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
+                      required
+                      disabled={!!editingVendor}
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 disabled:opacity-50"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Contact Name</label>
+                  <input
+                    type="text"
+                    value={formData.contact_name}
+                    onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Email</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Phone</label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Address</label>
+                  <textarea
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Website</label>
+                  <input
+                    type="url"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    placeholder="https://"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Discount %</label>
+                  <input
+                    type="number"
+                    value={formData.discount_percentage}
+                    onChange={(e) => setFormData({ ...formData, discount_percentage: parseFloat(e.target.value) || 0 })}
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
+                  <textarea
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    rows={2}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  />
+                </div>
+              </form>
+              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowModal(false); setEditingVendor(null) }}
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSubmit}
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : editingVendor ? 'Update' : 'Create'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Vendor Detail Modal */}
+        {selectedVendor && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full">
+              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.name}</h3>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => { openEditModal(selectedVendor); setSelectedVendor(null) }}
+                    className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => setSelectedVendor(null)} className="text-earth-500 hover:text-earth-700">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-earth-500 dark:text-earth-400">{selectedVendor.code}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(selectedVendor.status)}`}>
+                    {selectedVendor.status}
+                  </span>
+                </div>
+
+                {selectedVendor.contact_name && (
+                  <div className="text-earth-700 dark:text-earth-300">{selectedVendor.contact_name}</div>
+                )}
+
+                <div className="space-y-2">
+                  {selectedVendor.email && (
+                    <a href={`mailto:${selectedVendor.email}`} className="flex items-center gap-2 text-lsc-orange hover:underline">
+                      <Mail className="w-4 h-4" />
+                      {selectedVendor.email}
+                    </a>
+                  )}
+                  {selectedVendor.phone && (
+                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange">
+                      <Phone className="w-4 h-4" />
+                      {selectedVendor.phone}
+                    </a>
+                  )}
+                  {selectedVendor.website && (
+                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange">
+                      <Globe className="w-4 h-4" />
+                      {selectedVendor.website}
+                    </a>
+                  )}
+                  {selectedVendor.address && (
+                    <div className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                      <MapPin className="w-4 h-4 mt-0.5" />
+                      <span className="whitespace-pre-wrap">{selectedVendor.address}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-earth-200 dark:border-earth-700 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-earth-500 dark:text-earth-400">Discount</p>
+                    <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.discount_percentage}%</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-earth-500 dark:text-earth-400">Avg Delivery</p>
+                    <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.average_delivery_days ?? '-'} days</p>
+                  </div>
+                </div>
+
+                {selectedVendor.notes && (
+                  <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+                    <p className="text-sm text-earth-500 dark:text-earth-400 mb-1">Notes</p>
+                    <p className="text-earth-700 dark:text-earth-300">{selectedVendor.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
