@@ -172,8 +172,13 @@ async def submit_staff_review(
         ebook.submission_status = EbookSubmissionStatus.REVISION_REQUESTED
         ebook.rejection_reason = review.rejection_reason
 
-    await db.commit()
-    await db.refresh(ebook)
+    try:
+        await db.commit()
+        await db.refresh(ebook)
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to save staff review for ebook {ebook_id}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save review")
 
     logger.info(
         f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"

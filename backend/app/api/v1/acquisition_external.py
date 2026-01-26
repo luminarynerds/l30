@@ -5,14 +5,17 @@ Provides endpoints for:
 - Searching Open Library
 - Searching Google Books
 """
+import logging
+
 import httpx
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ...models.acquisition import SelectionSource
 from ...models.user import User, UserRole
 from ...schemas.acquisition import ExternalSearchResponse, ExternalSearchResult
 from .auth import get_current_user
-from fastapi import HTTPException
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-external"])
 
@@ -69,8 +72,12 @@ async def search_external_catalogs(
                                 publication_year=doc.get("first_publish_year"),
                             )
                         )
-            except Exception:
-                pass  # Silently fail external search
+            except httpx.TimeoutException:
+                logger.warning(f"Open Library API timeout for query: {q}")
+            except httpx.RequestError as e:
+                logger.warning(f"Open Library API request error: {e}")
+            except Exception as e:
+                logger.error(f"Unexpected error searching Open Library: {e}")
 
     elif source == SelectionSource.GOOGLE_BOOKS:
         async with httpx.AsyncClient() as client:
@@ -111,8 +118,12 @@ async def search_external_catalogs(
                                 ),
                             )
                         )
-            except Exception:
-                pass
+            except httpx.TimeoutException:
+                logger.warning(f"Google Books API timeout for query: {q}")
+            except httpx.RequestError as e:
+                logger.warning(f"Google Books API request error: {e}")
+            except Exception as e:
+                logger.error(f"Unexpected error searching Google Books: {e}")
 
     return ExternalSearchResponse(
         query=q,

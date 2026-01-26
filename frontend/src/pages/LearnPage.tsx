@@ -62,6 +62,7 @@ export default function LearnPage() {
   const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -77,6 +78,9 @@ export default function LearnPage() {
         setEnrolledCourses(enrolled);
         setAllCourses(courses);
         setLearningPaths(paths);
+      }).catch((err) => {
+        console.error('Failed to load learning data:', err);
+        setError('Unable to load learning data. Please try again later.');
       }).finally(() => setLoading(false));
     } else {
       setLoading(false);

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { X, Plus, Edit2, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface PurchaseOrderItem {
   id: number
@@ -84,7 +85,8 @@ export default function EditPurchaseOrderModal({
   })
   
   const [loading, setLoading] = useState(false)
-  
+  const [deleteLineItemConfirm, setDeleteLineItemConfirm] = useState<{ id: number; title: string } | null>(null)
+
   const isEditable = purchaseOrder.status === 'draft'
   
   useEffect(() => {
@@ -192,10 +194,6 @@ export default function EditPurchaseOrderModal({
   }
   
   const handleDeleteLineItem = async (itemId: number) => {
-    if (!window.confirm('Are you sure you want to delete this line item?')) {
-      return
-    }
-    
     setLoading(true)
     try {
       const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
@@ -204,13 +202,14 @@ export default function EditPurchaseOrderModal({
           'Authorization': `Bearer ${token}`
         }
       })
-      
+
       if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: 'Failed to delete' }))
         throw new Error(err.detail || 'Failed to delete item')
       }
-      
+
       toast.success('Line item deleted')
+      setDeleteLineItemConfirm(null)
       onUpdate()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to delete item')
@@ -512,7 +511,7 @@ export default function EditPurchaseOrderModal({
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
-                              onClick={() => handleDeleteLineItem(item.id)}
+                              onClick={() => setDeleteLineItemConfirm({ id: item.id, title: item.title })}
                               disabled={!isEditable || loading}
                               className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
                             >
@@ -555,6 +554,18 @@ export default function EditPurchaseOrderModal({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteLineItemConfirm}
+        title="Delete Line Item?"
+        message={`Are you sure you want to delete "${deleteLineItemConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteLineItemConfirm) handleDeleteLineItem(deleteLineItemConfirm.id) }}
+        onCancel={() => setDeleteLineItemConfirm(null)}
+        loading={loading}
+      />
     </div>
   )
 }

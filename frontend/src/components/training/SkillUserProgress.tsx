@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Filter, Loader2, Users } from 'lucide-react';
 import type { UserSkillProgress, ProficiencyLevel } from './types';
 import { skillsApi } from './api';
@@ -43,16 +43,32 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
     proficiency: '',
   });
 
+  // Track mounted state to prevent state updates after unmount
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const loadUserProgress = React.useCallback(async () => {
     try {
       setLoading(true);
       const data = await skillsApi.getUserProgress(skillId!);
-      setUsers(data);
+      if (mountedRef.current) {
+        setUsers(data);
+      }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load staff progress';
-      onShowToast?.(errorMessage, 'error');
+      if (mountedRef.current) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load staff progress';
+        onShowToast?.(errorMessage, 'error');
+      }
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, [skillId, onShowToast]);
 

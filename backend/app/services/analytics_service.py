@@ -4,6 +4,7 @@ Provides circulation, reading, patron engagement, and collection health analytic
 Ported from Atlas with improvements and caching.
 """
 
+import asyncio
 import logging
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, Optional
@@ -83,128 +84,80 @@ class CirculationAnalytics:
 
         # Previous period for trend calculation
         previous_start = start_date - timedelta(days=days)
-
-        # Current period checkouts
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    Checkout.checked_out_at >= start_date
-                )
-            )
-            total_checkouts = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get total checkouts: {e}")
-            total_checkouts = 0
-
-        # Previous period checkouts for trend
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    and_(
-                        Checkout.checked_out_at >= previous_start,
-                        Checkout.checked_out_at < start_date,
-                    )
-                )
-            )
-            previous_checkouts = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get previous checkouts: {e}")
-            previous_checkouts = 0
-
-        # Active checkouts (currently checked out)
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    Checkout.status == CheckoutStatus.active
-                )
-            )
-            active_checkouts = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get active checkouts: {e}")
-            active_checkouts = 0
-
-        # Today's checkouts
         today_start = datetime.combine(date.today(), datetime.min.time())
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    Checkout.checked_out_at >= today_start
-                )
-            )
-            checkouts_today = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get checkouts today: {e}")
-            checkouts_today = 0
+        previous_end = start_date
 
-        # Today's returns
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    Checkout.returned_at >= today_start
+        # Define all queries for parallel execution
+        queries = {
+            "total_checkouts": select(func.count(Checkout.id)).where(
+                Checkout.checked_out_at >= start_date
+            ),
+            "previous_checkouts": select(func.count(Checkout.id)).where(
+                and_(
+                    Checkout.checked_out_at >= previous_start,
+                    Checkout.checked_out_at < start_date,
                 )
-            )
-            returns_today = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get returns today: {e}")
-            returns_today = 0
-
-        # Overdue items
-        try:
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    and_(
+            ),
+            "active_checkouts": select(func.count(Checkout.id)).where(
+                Checkout.status == CheckoutStatus.active
+            ),
+            "checkouts_today": select(func.count(Checkout.id)).where(
+                Checkout.checked_out_at >= today_start
+            ),
+            "returns_today": select(func.count(Checkout.id)).where(
+                Checkout.returned_at >= today_start
+            ),
+            "overdue_count": select(func.count(Checkout.id)).where(
+                and_(
+                    Checkout.status == CheckoutStatus.active,
+                    Checkout.due_date < datetime.utcnow(),
+                )
+            ),
+            "previous_overdue": select(func.count(Checkout.id)).where(
+                and_(
+                    Checkout.checked_out_at < start_date,
+                    Checkout.due_date < previous_end,
+                    or_(
                         Checkout.status == CheckoutStatus.active,
-                        Checkout.due_date < datetime.utcnow(),
-                    )
-                )
-            )
-            overdue_count = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get overdue count: {e}")
-            overdue_count = 0
-
-        # Previous period overdue for trend
-        try:
-            previous_end = start_date
-            result = await self.db.execute(
-                select(func.count(Checkout.id)).where(
-                    and_(
-                        Checkout.checked_out_at < start_date,
-                        Checkout.due_date < previous_end,
-                        or_(
-                            Checkout.status == CheckoutStatus.active,
-                            and_(
-                                Checkout.returned_at.isnot(None),
-                                Checkout.returned_at > Checkout.due_date,
-                            ),
+                        and_(
+                            Checkout.returned_at.isnot(None),
+                            Checkout.returned_at > Checkout.due_date,
                         ),
-                    )
+                    ),
                 )
-            )
-            previous_overdue = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get previous overdue: {e}")
-            previous_overdue = 0
+            ),
+            "unique_patrons": select(func.count(func.distinct(Checkout.user_id))).where(
+                Checkout.checked_out_at >= start_date
+            ),
+            "total_items": select(func.count(ItemCopy.id)),
+        }
 
-        # Unique patrons
-        try:
-            result = await self.db.execute(
-                select(func.count(func.distinct(Checkout.user_id))).where(
-                    Checkout.checked_out_at >= start_date
-                )
-            )
-            unique_patrons = result.scalar() or 0
-        except Exception as e:
-            logger.warning(f"Failed to get unique patrons: {e}")
-            unique_patrons = 0
+        # Execute all queries in parallel using asyncio.gather
+        async def execute_query(name: str, query):
+            try:
+                result = await self.db.execute(query)
+                return name, result.scalar() or 0
+            except Exception as e:
+                logger.warning(f"Failed to get {name}: {e}")
+                return name, 0
 
-        # Total items for turnover calculation
-        try:
-            result = await self.db.execute(select(func.count(ItemCopy.id)))
-            total_items = result.scalar() or 1  # Avoid division by zero
-        except Exception as e:
-            logger.warning(f"Failed to get total items: {e}")
-            total_items = 1
+        results = await asyncio.gather(
+            *[execute_query(name, query) for name, query in queries.items()]
+        )
+
+        # Convert results to dict
+        metrics = dict(results)
+
+        # Extract values with defaults
+        total_checkouts = metrics.get("total_checkouts", 0)
+        previous_checkouts = metrics.get("previous_checkouts", 0)
+        active_checkouts = metrics.get("active_checkouts", 0)
+        checkouts_today = metrics.get("checkouts_today", 0)
+        returns_today = metrics.get("returns_today", 0)
+        overdue_count = metrics.get("overdue_count", 0)
+        previous_overdue = metrics.get("previous_overdue", 0)
+        unique_patrons = metrics.get("unique_patrons", 0)
+        total_items = metrics.get("total_items", 0) or 1  # Avoid division by zero
 
         # Calculate metrics
         avg_daily = total_checkouts / max(days, 1)

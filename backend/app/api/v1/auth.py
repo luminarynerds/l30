@@ -216,8 +216,11 @@ async def register(
     await db.commit()
     await db.refresh(user)
 
-    # Send verification email (non-blocking)
-    await send_verification_email(user.email, verification_token, user.first_name)
+    # Send verification email (non-blocking, don't crash if email fails)
+    try:
+        await send_verification_email(user.email, verification_token, user.first_name)
+    except Exception as e:
+        logger.warning(f"Failed to send verification email to {user.email}: {e}")
 
     return user
 
@@ -478,7 +481,10 @@ async def forgot_password(
         )
 
         # Send the plain token to user via email (they need this to reset password)
-        await send_password_reset_email(user.email, reset_token, user.first_name)
+        try:
+            await send_password_reset_email(user.email, reset_token, user.first_name)
+        except Exception as e:
+            logger.warning(f"Failed to send password reset email to {user.email}: {e}")
     else:
         # Log different types of failed reset attempts
         if user and not user.email_verified:
@@ -661,7 +667,10 @@ async def resend_verification(
         user.verification_token = verification_token
         user.verification_token_expires = get_verification_token_expiry()
         await db.commit()
-        await send_verification_email(user.email, verification_token, user.first_name)
+        try:
+            await send_verification_email(user.email, verification_token, user.first_name)
+        except Exception as e:
+            logger.warning(f"Failed to resend verification email to {user.email}: {e}")
 
     return MessageResponse(
         message="If an unverified account exists, a verification email has been sent."

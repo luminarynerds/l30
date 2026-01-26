@@ -2,12 +2,14 @@
 Google Books API Fetcher Service.
 Fetches author and book data from Google Books API.
 """
-
+import logging
 import re
 from datetime import date
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 from ..models.release_tracker import AgeRating
 from ..schemas.release_tracker import AuthorSearchResult, ExternalBookResult
@@ -60,10 +62,20 @@ class GoogleBooksFetcher:
         if self.api_key:
             params["key"] = self.api_key
 
-        async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-            response = await client.get(self.BASE_URL, params=params)
-            response.raise_for_status()
-            data = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                response = await client.get(self.BASE_URL, params=params)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.TimeoutException:
+            logger.warning(f"Google Books API timeout searching authors: {query}")
+            return []
+        except httpx.RequestError as e:
+            logger.warning(f"Google Books API request error: {e}")
+            return []
+        except Exception as e:
+            logger.error(f"Unexpected error searching Google Books authors: {e}")
+            return []
 
         # Extract unique authors from results
         authors_seen = {}
@@ -110,10 +122,20 @@ class GoogleBooksFetcher:
         if self.api_key:
             params["key"] = self.api_key
 
-        async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-            response = await client.get(self.BASE_URL, params=params)
-            response.raise_for_status()
-            data = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                response = await client.get(self.BASE_URL, params=params)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.TimeoutException:
+            logger.warning(f"Google Books API timeout fetching author books: {author_name}")
+            return []
+        except httpx.RequestError as e:
+            logger.warning(f"Google Books API request error: {e}")
+            return []
+        except Exception as e:
+            logger.error(f"Unexpected error fetching author books: {e}")
+            return []
 
         books = []
         for item in data.get("items", []):
@@ -171,10 +193,20 @@ class GoogleBooksFetcher:
         if self.api_key:
             params["key"] = self.api_key
 
-        async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-            response = await client.get(self.BASE_URL, params=params)
-            response.raise_for_status()
-            data = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                response = await client.get(self.BASE_URL, params=params)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.TimeoutException:
+            logger.warning(f"Google Books API timeout searching books: {query}")
+            return []
+        except httpx.RequestError as e:
+            logger.warning(f"Google Books API request error: {e}")
+            return []
+        except Exception as e:
+            logger.error(f"Unexpected error searching books: {e}")
+            return []
 
         books = []
         for item in data.get("items", []):

@@ -18,7 +18,7 @@ from app.schemas.user import UserResponse
 from .auth import get_current_user
 from .dependencies import require_admin
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter()
 
 
 # =============================================================================
@@ -212,3 +212,49 @@ async def deactivate_user(
     user.is_active = False
     await db.commit()
     return {"message": f"User {user.email} deactivated successfully"}
+
+
+@router.post("/{user_id}/lock", response_model=UserResponse)
+async def lock_user(
+    user_id: int,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lock a user account to prevent login"""
+    from datetime import datetime, timedelta, timezone
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if user.id == admin_user.id:
+        raise HTTPException(
+            status_code=400, detail="Cannot lock your own account"
+        )
+
+    # Lock the account indefinitely (far future date)
+    user.locked_until = datetime.now(timezone.utc) + timedelta(days=36500)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+@router.post("/{user_id}/unlock", response_model=UserResponse)
+async def unlock_user(
+    user_id: int,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Unlock a user account to allow login"""
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Clear the lock
+    user.locked_until = None
+    user.failed_login_attempts = 0
+    await db.commit()
+    await db.refresh(user)
+    return user

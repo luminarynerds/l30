@@ -3,7 +3,7 @@
  * Temporary implementation to unblock PresetSwitcher feature
  */
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
 import type {
   NeurodivergentSettings,
   NeurodivergentSettingsContextType,
@@ -21,6 +21,10 @@ export function NeurodivergentSettingsProvider({ children }: NeurodivergentSetti
   const [settings, setSettings] = useState<NeurodivergentSettings>(DEFAULT_NEURODIVERGENT_SETTINGS);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [quickSettingsVisible, setQuickSettingsVisible] = useState(false);
+
+  // Use ref to avoid circular dependency in applyPreset callback
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
 
   const updateSettings = useCallback((updates: Partial<NeurodivergentSettings>) => {
     setSettings((prev) => ({
@@ -45,9 +49,10 @@ export function NeurodivergentSettingsProvider({ children }: NeurodivergentSetti
   }, []);
 
   const applyPreset = useCallback((preset: SettingsPreset) => {
-    const newSettings = applyPresetToSettings(settings, preset);
+    // Use ref to get current settings without circular dependency
+    const newSettings = applyPresetToSettings(settingsRef.current, preset);
     setSettings(newSettings);
-  }, [settings]);
+  }, []);
 
   const resetToDefaults = useCallback(() => {
     setSettings(DEFAULT_NEURODIVERGENT_SETTINGS);

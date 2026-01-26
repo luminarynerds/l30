@@ -15,10 +15,10 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_review, inventory, knowledge_base, learning,
                      learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
-                     lifecycle, organization_features, reading, reading_minutes,
-                     reading_programs, releases, reports, staff, staff_catalog,
-                     staff_circulation, staff_dashboard, staff_fines,
-                     staff_reports, strategic, training)
+                     lifecycle, organization_features, permissions, reading,
+                     reading_minutes, reading_programs, releases, reports, roles,
+                     staff, staff_catalog, staff_circulation, staff_dashboard,
+                     staff_fines, staff_reports, strategic, training, users)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -202,6 +202,11 @@ app.include_router(learning_lessons.router, prefix="/api/v1")
 app.include_router(learning_quizzes.router, prefix="/api/v1")
 app.include_router(learning_certificates.router, prefix="/api/v1")
 app.include_router(learning_gamification.router, prefix="/api/v1")
+
+# Admin user management
+app.include_router(users.router, prefix="/api/v1/admin/users", tags=["users"])
+app.include_router(roles.router, prefix="/api/v1")
+app.include_router(permissions.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

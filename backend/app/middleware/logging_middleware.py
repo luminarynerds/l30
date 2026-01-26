@@ -107,7 +107,8 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                         body = json.dumps(body_data).encode()
                     except (json.JSONDecodeError, UnicodeDecodeError):
                         body = b"[binary data]"
-            except Exception:
+            except Exception as e:
+                logger.warning(f"Failed to read request body: {e}")
                 body = b"[unable to read body]"
 
             # Re-attach body for actual processing

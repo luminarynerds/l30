@@ -162,13 +162,19 @@ async def get_popular_items(
     result = await db.execute(query)
     popular = result.all()
 
+    # Batch fetch all catalog items to avoid N+1 queries
+    item_ids = [item_id for item_id, count in popular if item_id]
+    cat_items = {}
+    if item_ids:
+        cat_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+        )
+        cat_items = {item.id: item for item in cat_result.scalars().all()}
+
     items = []
     for item_id, count in popular:
         if item_id:
-            cat_result = await db.execute(
-                select(CatalogItem).where(CatalogItem.id == item_id)
-            )
-            cat_item = cat_result.scalar_one_or_none()
+            cat_item = cat_items.get(item_id)
             if cat_item:
                 items.append(
                     {
@@ -472,13 +478,19 @@ async def get_popular_items(
     result = await db.execute(query)
     popular = result.all()
 
+    # Batch fetch all catalog items to avoid N+1 queries
+    item_ids = [item_id for item_id, count in popular if item_id]
+    cat_items = {}
+    if item_ids:
+        cat_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+        )
+        cat_items = {item.id: item for item in cat_result.scalars().all()}
+
     items = []
     for item_id, count in popular:
         if item_id:
-            cat_result = await db.execute(
-                select(CatalogItem).where(CatalogItem.id == item_id)
-            )
-            cat_item = cat_result.scalar_one_or_none()
+            cat_item = cat_items.get(item_id)
             if cat_item:
                 items.append(
                     PopularItem(

@@ -41,6 +41,14 @@ export default function ProgramCard({
     <div
       className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer border border-lsc-border dark:border-earth-700"
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.()
+        }
+      }}
+      role="button"
+      tabIndex={0}
     >
       <div className="space-y-4">
         {/* Header with type and badge */}

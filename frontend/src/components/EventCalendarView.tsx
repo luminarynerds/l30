@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 import type { Event } from '@/services/api'
 
@@ -8,7 +8,7 @@ interface EventCalendarViewProps {
   onRegister: (event: Event) => void
 }
 
-export default function EventCalendarView({
+const EventCalendarView = React.memo(function EventCalendarView({
   events,
   onEventClick,
   onRegister: _onRegister
@@ -26,15 +26,18 @@ export default function EventCalendarView({
   const goToNextMonth = () => setCurrentDate(new Date(year, month + 1, 1))
   const goToToday = () => setCurrentDate(new Date())
 
-  const eventsByDay = events.reduce((acc, event) => {
-    const eventDate = new Date(event.start_time)
-    if (eventDate.getFullYear() === year && eventDate.getMonth() === month) {
-      const day = eventDate.getDate()
-      if (!acc[day]) acc[day] = []
-      acc[day].push(event)
-    }
-    return acc
-  }, {} as Record<number, Event[]>)
+  const eventsByDay = useMemo(() =>
+    events.reduce((acc, event) => {
+      const eventDate = new Date(event.start_time)
+      if (eventDate.getFullYear() === year && eventDate.getMonth() === month) {
+        const day = eventDate.getDate()
+        if (!acc[day]) acc[day] = []
+        acc[day].push(event)
+      }
+      return acc
+    }, {} as Record<number, Event[]>),
+    [events, year, month]
+  )
 
   const calendarDays = []
   const today = new Date()
@@ -65,12 +68,13 @@ export default function EventCalendarView({
               key={event.id}
               onClick={() => onEventClick(event)}
               className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-lsc-300 dark:border-lsc-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              aria-label={`View event: ${event.title} at ${new Date(event.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`}
             >
               <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
                 {event.title}
               </div>
               <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
-                <Clock className="w-3 h-3" />
+                <Clock className="w-3 h-3" aria-hidden="true" />
                 {new Date(event.start_time).toLocaleTimeString('en-US', {
                   hour: 'numeric',
                   minute: '2-digit'
@@ -128,4 +132,6 @@ export default function EventCalendarView({
       </div>
     </div>
   )
-}
+})
+
+export default EventCalendarView

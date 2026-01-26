@@ -45,7 +45,7 @@ interface DestinationsGridProps {
   destinations?: Destination[]
 }
 
-const DestinationsGrid: React.FC<DestinationsGridProps> = ({
+const DestinationsGrid: React.FC<DestinationsGridProps> = React.memo(({
   title = 'Popular Destinations',
   destinations = defaultDestinations,
 }) => {
@@ -77,6 +77,6 @@ const DestinationsGrid: React.FC<DestinationsGridProps> = ({
       </div>
     </div>
   )
-}
+})
 
 export default DestinationsGrid

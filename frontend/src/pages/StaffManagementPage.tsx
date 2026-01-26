@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { Plus, Search, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../services/api'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 const ROLES = ['STAFF', 'ADMIN', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
@@ -22,6 +23,7 @@ export default function StaffManagementPage(): React.ReactElement {
     department: '',
     is_active: true,
   })
+  const [deleteStaffConfirm, setDeleteStaffConfirm] = useState<{ id: number; name: string } | null>(null)
 
   useEffect(() => {
     if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
@@ -89,11 +91,11 @@ export default function StaffManagementPage(): React.ReactElement {
 
   const handleDelete = async (id: number) => {
     if (!token) return
-    if (!confirm('Are you sure you want to delete this staff member?')) return
 
     try {
       await deleteStaffMember(token, id)
       toast.success('Staff member deleted')
+      setDeleteStaffConfirm(null)
       loadStaff()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete')
@@ -178,11 +180,11 @@ export default function StaffManagementPage(): React.ReactElement {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-2xl transition-colors">
-                            <Edit2 className="w-4 h-4" />
+                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-2xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
+                            <Edit2 className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button onClick={() => handleDelete(member.id)} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-2xl transition-colors">
-                            <Trash2 className="w-4 h-4" />
+                          <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-2xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -256,6 +258,17 @@ export default function StaffManagementPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={!!deleteStaffConfirm}
+        title="Delete Staff Member?"
+        message={`Are you sure you want to delete ${deleteStaffConfirm?.name}? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteStaffConfirm) handleDelete(deleteStaffConfirm.id) }}
+        onCancel={() => setDeleteStaffConfirm(null)}
+      />
     </div>
   )
 }
