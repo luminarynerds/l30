@@ -43,3 +43,9 @@ from .release_tracker import (AgeRating, ProfileType, ReleaseStatus,
 from .user import RefreshToken, User, UserRole
 from .weeding import (DisposalMethod, WeedingCandidate, WeedingReason,
                       WeedingStatus)
+from .indie_author import (
+    IndieAuthor, IndieEbook, EbookSubmissionReview, IndieEbookBorrow,
+    IndieEbookWaitlist, PublicDomainHash,
+    AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
+    ContentRating, ReviewDecision, ReviewType, BorrowStatus
+)

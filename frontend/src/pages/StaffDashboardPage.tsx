@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, Calendar } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, Calendar, PenTool } from "lucide-react"
 import toast from "react-hot-toast"
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review"
 
 function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   const navigate = useNavigate()
@@ -19,6 +19,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
     { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
     { id: "reports", label: "Reports", icon: <BarChart3 className="w-5 h-5" />, path: "/staff/reports" },
     { id: "reading", label: "Reading Review", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
+    { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
   ]
 
   const { user } = useAuth()
