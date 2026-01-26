@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { BookOpen, Loader2, Info } from 'lucide-react'
 import { getReadingPrograms, type ReadingProgramFilters } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
@@ -127,7 +128,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                           ? setSelectedProgram
                           : () => {
                               // Redirect to login or show message
-                              alert('Please log in to join a program')
+                              toast.error('Please log in to join a program')
                             }
                       }
                       onClick={() => setDetailProgram(program)}
@@ -169,7 +170,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             if (isAuthenticated) {
               setSelectedProgram(program)
             } else {
-              alert('Please log in to join a program')
+              toast.error('Please log in to join a program')
             }
           }}
           isRegistered={registeredProgramIds.has(detailProgram.id)}

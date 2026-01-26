@@ -4,8 +4,10 @@ from typing import Optional
 import httpx
 
 from .config import get_settings
+from .logging import get_logger
 
 settings = get_settings()
+logger = get_logger(__name__)
 
 # Design system color constants
 COLORS = {
@@ -38,9 +40,10 @@ async def send_email(
     Returns True if email was sent successfully, False otherwise.
     """
     if not settings.sendgrid_api_key:
-        print(f"[EMAIL] SendGrid not configured. Would send to {to_email}: {subject}")
-        if attachment_filename:
-            print(f"[EMAIL] Would attach: {attachment_filename}")
+        logger.info(
+            "SendGrid not configured - email not sent",
+            extra={"to_email": to_email, "subject": subject, "attachment": attachment_filename},
+        )
         return True  # Return True in dev mode so flow continues
 
     try:
@@ -75,7 +78,11 @@ async def send_email(
             )
             return response.status_code in (200, 201, 202)
     except Exception as e:
-        print(f"[EMAIL ERROR] Failed to send email: {e}")
+        logger.error(
+            "Failed to send email",
+            extra={"to_email": to_email, "subject": subject, "error": str(e)},
+            exc_info=True,
+        )
         return False
 
 

@@ -520,18 +520,22 @@ async def place_hold(
             status_code=400, detail="You already have this item checked out"
         )
 
+    # Use FOR UPDATE to lock existing holds and prevent race condition on position
+    # This ensures atomic position assignment when multiple holds are placed concurrently
     position_result = await db.execute(
-        select(func.count(Hold.id)).where(
+        select(func.coalesce(func.max(Hold.position), 0))
+        .where(
             Hold.item_id == hold_in.item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
+        .with_for_update()
     )
-    current_position = position_result.scalar() or 0
+    max_position = position_result.scalar() or 0
 
     hold = Hold(
         user_id=current_user.id,
         item_id=hold_in.item_id,
-        position=current_position + 1,
+        position=max_position + 1,
         status=HoldStatus.pending,
     )
     db.add(hold)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
 import api from "../services/api";
 
 export default function AdminLearningPathsPage() {
@@ -30,17 +31,17 @@ export default function AdminLearningPathsPage() {
       await api.delete(`/learning-paths/${id}`);
       fetchPaths();
     } catch (err: any) {
-      alert(err.response?.data?.detail || "Failed to delete");
+      toast.error(err.response?.data?.detail || "Failed to delete");
     }
   };
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Manage Learning Paths</h1>
+        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Learning Paths</h1>
         <Link
           to="/admin/learning-paths/new"
-          className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-indigo-700"
+          className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
         >
           <Plus className="w-5 h-5" />
           Create Path
@@ -48,38 +49,40 @@ export default function AdminLearningPathsPage() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12">Loading...</div>
+        <div className="text-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-lsc-orange" />
+        </div>
       ) : paths.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">No learning paths yet</div>
+        <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">No learning paths yet</div>
       ) : (
-        <div className="bg-white shadow-md rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
+          <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
+            <thead className="bg-lsc-cream dark:bg-earth-700">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Public</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Courses</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Public</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Courses</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">
               {paths.map((path: any) => (
-                <tr key={path.id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{path.title}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{path.status}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{path.is_public ? "Yes" : "No"}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{path.total_courses || 0}</td>
+                <tr key={path.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-lsc-dark dark:text-lsc-cream">{path.title}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{path.status}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{path.is_public ? "Yes" : "No"}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{path.total_courses || 0}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                     <Link
                       to={`/admin/learning-paths/${path.id}/edit`}
-                      className="text-indigo-600 hover:text-indigo-900 mr-4"
+                      className="text-lsc-orange hover:text-lsc-orange/80 mr-4"
                     >
                       <Edit className="w-5 h-5 inline" />
                     </Link>
                     <button
                       onClick={() => handleDelete(path.id)}
-                      className="text-red-600 hover:text-red-900"
+                      className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                     >
                       <Trash2 className="w-5 h-5 inline" />
                     </button>

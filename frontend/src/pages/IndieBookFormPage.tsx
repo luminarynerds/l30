@@ -280,19 +280,74 @@ export default function IndieBookFormPage(): React.ReactElement {
 
   // Handle form submit
   const handleSave = () => {
-    if (!title.trim()) {
+    // Validate title
+    const trimmedTitle = title.trim()
+    if (!trimmedTitle) {
       toast.error('Please enter a title')
       return
     }
-    if (!description.trim()) {
+    if (trimmedTitle.length < 2) {
+      toast.error('Title must be at least 2 characters')
+      return
+    }
+    if (trimmedTitle.length > 200) {
+      toast.error('Title must be less than 200 characters')
+      return
+    }
+
+    // Validate description
+    const trimmedDescription = description.trim()
+    if (!trimmedDescription) {
       toast.error('Please enter a description')
       return
+    }
+    if (trimmedDescription.length < 20) {
+      toast.error('Description must be at least 20 characters')
+      return
+    }
+    if (trimmedDescription.length > 5000) {
+      toast.error('Description must be less than 5000 characters')
+      return
+    }
+
+    // Validate ISBN format if provided
+    if (isbn) {
+      const isbnClean = isbn.replace(/[-\s]/g, '')
+      const isValidIsbn10 = /^\d{9}[\dX]$/.test(isbnClean)
+      const isValidIsbn13 = /^\d{13}$/.test(isbnClean)
+      if (!isValidIsbn10 && !isValidIsbn13) {
+        toast.error('Invalid ISBN format. Please enter a valid ISBN-10 or ISBN-13')
+        return
+      }
+    }
+
+    // Validate publication year if provided
+    if (publicationYear) {
+      const currentYear = new Date().getFullYear()
+      if (publicationYear < 1900 || publicationYear > currentYear) {
+        toast.error(`Publication year must be between 1900 and ${currentYear}`)
+        return
+      }
+    }
+
+    // Validate cover URL if provided
+    if (coverUrl) {
+      try {
+        const url = new URL(coverUrl)
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          toast.error('Cover URL must use HTTP or HTTPS')
+          return
+        }
+      } catch {
+        toast.error('Please enter a valid cover image URL')
+        return
+      }
     }
 
     if (isNew) {
       const data: Parameters<typeof createEbook>[0] = {
-        title: title.trim(),
-        description: description.trim(),
+        title: trimmedTitle,
+        description: trimmedDescription,
         content_rating: contentRating,
       }
       if (genre) data.genre = genre
@@ -304,8 +359,8 @@ export default function IndieBookFormPage(): React.ReactElement {
       createMutation.mutate(data)
     } else {
       const data: Parameters<typeof updateMyEbook>[1] = {
-        title: title.trim(),
-        description: description.trim(),
+        title: trimmedTitle,
+        description: trimmedDescription,
         content_rating: contentRating,
       }
       if (genre) data.genre = genre
@@ -502,9 +557,16 @@ export default function IndieBookFormPage(): React.ReactElement {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             disabled={!canEdit}
+            maxLength={200}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Your book's title"
           />
+          <p className={clsx(
+            "text-xs mt-1",
+            title.length > 180 ? "text-amber-600" : "text-lsc-dark/60 dark:text-lsc-cream/60"
+          )}>
+            {title.length}/200 characters
+          </p>
         </div>
 
         {/* Description */}
@@ -518,12 +580,21 @@ export default function IndieBookFormPage(): React.ReactElement {
             onChange={(e) => setDescription(e.target.value)}
             disabled={!canEdit}
             rows={4}
+            maxLength={5000}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Tell potential readers what your book is about..."
           />
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-            A good description helps readers find and choose your book.
-          </p>
+          <div className="flex justify-between mt-1">
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              A good description helps readers find and choose your book. Min 20 characters.
+            </p>
+            <p className={clsx(
+              "text-xs",
+              description.length > 4500 ? "text-amber-600" : "text-lsc-dark/60 dark:text-lsc-cream/60"
+            )}>
+              {description.length}/5000
+            </p>
+          </div>
         </div>
 
         {/* Genre */}
