@@ -4,8 +4,9 @@ Provides permission and role settings checking.
 """
 
 import logging
+from datetime import datetime, timezone, timedelta
 from functools import lru_cache
-from typing import Callable
+from typing import Callable, Optional
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
@@ -19,24 +20,63 @@ from ..models.user import User, UserRole
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-# Permission Caching
+# Permission Caching with TTL
 # =============================================================================
 
-_permissions_cache: dict[UserRole, set[str]] = {}
-_role_settings_cache: dict[UserRole, RoleSettings] = {}
+# Cache TTL in seconds (5 minutes)
+PERMISSION_CACHE_TTL = 300
+
+# Cache data structure: {role: (permissions_set, timestamp)}
+_permissions_cache: dict[UserRole, tuple[set[str], datetime]] = {}
+_role_settings_cache: dict[UserRole, tuple[RoleSettings, datetime]] = {}
+
+# Cache metrics
+_permission_cache_hits = 0
+_permission_cache_misses = 0
+
+
+def _is_cache_valid(cached_time: Optional[datetime]) -> bool:
+    """Check if a cached entry is still valid based on TTL."""
+    if cached_time is None:
+        return False
+    age = (datetime.now(timezone.utc) - cached_time).total_seconds()
+    return age < PERMISSION_CACHE_TTL
+
+
+def get_permission_cache_metrics() -> dict:
+    """Get permission cache hit/miss metrics."""
+    total = _permission_cache_hits + _permission_cache_misses
+    hit_rate = (_permission_cache_hits / total * 100) if total > 0 else 0.0
+    return {
+        "cache_hits": _permission_cache_hits,
+        "cache_misses": _permission_cache_misses,
+        "total_requests": total,
+        "hit_rate_percent": round(hit_rate, 2),
+        "ttl_seconds": PERMISSION_CACHE_TTL
+    }
+
+
+def reset_permission_cache_metrics() -> None:
+    """Reset permission cache metrics."""
+    global _permission_cache_hits, _permission_cache_misses
+    _permission_cache_hits = 0
+    _permission_cache_misses = 0
+    logger.info("Permission cache metrics reset")
 
 
 def clear_permissions_cache() -> None:
     """Clear the permissions cache to force reload on next access."""
-    global _permissions_cache
+    global _permissions_cache, _role_settings_cache
     _permissions_cache.clear()
-    logger.info("Permissions cache cleared")
+    _role_settings_cache.clear()
+    logger.info("Permissions and role settings cache cleared")
 
 
 async def load_permissions_cache(db: AsyncSession) -> None:
-    """Load all role permissions into memory cache."""
+    """Load all role permissions into memory cache with TTL timestamp."""
     global _permissions_cache
     _permissions_cache.clear()
+    now = datetime.now(timezone.utc)
 
     result = await db.execute(
         select(RolePermission, Permission).join(
@@ -44,20 +84,31 @@ async def load_permissions_cache(db: AsyncSession) -> None:
         )
     )
 
+    # Build permissions dict first, then add timestamp
+    temp_permissions: dict[UserRole, set[str]] = {}
     for rp, perm in result.all():
-        if rp.role not in _permissions_cache:
-            _permissions_cache[rp.role] = set()
-        _permissions_cache[rp.role].add(perm.code)
+        if rp.role not in temp_permissions:
+            temp_permissions[rp.role] = set()
+        temp_permissions[rp.role].add(perm.code)
+
+    # Store with timestamp
+    for role, perms in temp_permissions.items():
+        _permissions_cache[role] = (perms, now)
+
+    logger.debug(f"Loaded permissions cache for {len(temp_permissions)} roles")
 
 
 async def load_role_settings_cache(db: AsyncSession) -> None:
-    """Load all role settings into memory cache."""
+    """Load all role settings into memory cache with TTL timestamp."""
     global _role_settings_cache
     _role_settings_cache.clear()
+    now = datetime.now(timezone.utc)
 
     result = await db.execute(select(RoleSettings))
     for settings in result.scalars().all():
-        _role_settings_cache[settings.role] = settings
+        _role_settings_cache[settings.role] = (settings, now)
+
+    logger.debug(f"Loaded role settings cache for {len(_role_settings_cache)} roles")
 
 
 # =============================================================================
@@ -67,10 +118,26 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
 
 async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
     """Get all permission codes for a user based on their role."""
-    if not _permissions_cache:
-        await load_permissions_cache(db)
+    global _permission_cache_hits, _permission_cache_misses
 
-    return _permissions_cache.get(user.role, set())
+    # Check if we have cached data and if it's still valid
+    if user.role in _permissions_cache:
+        perms, cached_time = _permissions_cache[user.role]
+        if _is_cache_valid(cached_time):
+            _permission_cache_hits += 1
+            logger.debug(f"Permission cache HIT for role {user.role}")
+            return perms
+
+    # Cache miss or expired - reload cache
+    _permission_cache_misses += 1
+    logger.debug(f"Permission cache MISS for role {user.role}")
+    await load_permissions_cache(db)
+
+    # Return permissions (may be empty set if role has no permissions)
+    if user.role in _permissions_cache:
+        perms, _ = _permissions_cache[user.role]
+        return perms
+    return set()
 
 
 async def has_permission(user: User, permission_code: str, db: AsyncSession) -> bool:
@@ -150,11 +217,23 @@ def require_all_permissions(*permission_codes: str) -> Callable:
 
 
 async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | None:
-    """Get settings for a specific role."""
-    if not _role_settings_cache:
-        await load_role_settings_cache(db)
+    """Get settings for a specific role with TTL-based caching."""
+    # Check if we have cached data and if it's still valid
+    if role in _role_settings_cache:
+        settings, cached_time = _role_settings_cache[role]
+        if _is_cache_valid(cached_time):
+            logger.debug(f"Role settings cache HIT for role {role}")
+            return settings
 
-    return _role_settings_cache.get(role)
+    # Cache miss or expired - reload cache
+    logger.debug(f"Role settings cache MISS for role {role}")
+    await load_role_settings_cache(db)
+
+    # Return settings (may be None if role has no settings)
+    if role in _role_settings_cache:
+        settings, _ = _role_settings_cache[role]
+        return settings
+    return None
 
 
 async def get_user_role_settings(user: User, db: AsyncSession) -> RoleSettings | None:
