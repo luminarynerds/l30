@@ -200,12 +200,12 @@ const challenges = [
   {
     icon: Target,
     title: 'Book the Bookmobile',
-    description: 'Our 25-year-old bookmobile has seen better days. We\'re fundraising to replace our beloved but aging vehicle so we can continue serving rural patrons.',
+    description: 'Our mobile library (a bus that brings books to neighborhoods without a nearby library) is 25 years old and needs major repairs. We are fundraising $80,000 for a replacement vehicle so we can continue serving 200+ rural patrons.',
   },
   {
     icon: Lightbulb,
     title: 'Expand the Makerspace',
-    description: 'The Makerspace has been so popular that we need more equipment and space. Our wait list for the 3D printer is currently three weeks long!',
+    description: 'The Makerspace (our creative workshop with 3D printers, laser cutters, and other tools) has been so popular that we need more equipment. Current wait time to use the 3D printer: 3 weeks.',
   },
   {
     icon: Trophy,

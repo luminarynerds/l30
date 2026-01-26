@@ -531,8 +531,8 @@ export default function AdminUsersPage(): React.ReactElement {
       {deleteConfirm && (
         <ConfirmDialog
           isOpen={true}
-          title="Delete User"
-          message={`Are you sure you want to delete ${deleteConfirm.userName}? This action cannot be undone.`}
+          title="Delete User Account"
+          message={`Permanently delete ${deleteConfirm.userName}'s account? This will remove their library card, reading history, current holds, and all checkout records. This action cannot be undone.`}
           confirmText="Delete"
           confirmVariant="danger"
           onConfirm={handleDeleteUser}
@@ -544,7 +544,9 @@ export default function AdminUsersPage(): React.ReactElement {
         <ConfirmDialog
           isOpen={true}
           title={lockConfirm.isLocking ? 'Lock Account' : 'Unlock Account'}
-          message={`Are you sure you want to ${lockConfirm.isLocking ? 'lock' : 'unlock'} ${lockConfirm.userName}'s account?`}
+          message={lockConfirm.isLocking
+            ? `Lock ${lockConfirm.userName}'s account? They will not be able to log in, check out items, or place holds until unlocked. Their current checkouts will not be affected.`
+            : `Unlock ${lockConfirm.userName}'s account? They will be able to log in and use library services again.`}
           confirmText={lockConfirm.isLocking ? 'Lock' : 'Unlock'}
           confirmVariant={lockConfirm.isLocking ? 'warning' : 'success'}
           onConfirm={handleLockToggle}

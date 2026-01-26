@@ -588,13 +588,13 @@ export default function IndieBookFormPage(): React.ReactElement {
     if (file) {
       // Validate file size (100MB max)
       if (file.size > 100 * 1024 * 1024) {
-        toast.error('File too large. Maximum size is 100MB.')
+        toast.error('Your file is too large. Maximum allowed size is 100MB. Try compressing your file or contact support for help.')
         return
       }
       // Validate file type
       const ext = file.name.split('.').pop()?.toLowerCase()
       if (!['pdf', 'epub', 'mobi', 'azw3'].includes(ext || '')) {
-        toast.error('Unsupported file format. Please use PDF, EPUB, or MOBI.')
+        toast.error('This file format is not supported. Please upload a PDF, EPUB, or MOBI file. If you need to convert your file, free online tools are available.')
         return
       }
       setSelectedFile(file)
@@ -624,30 +624,30 @@ export default function IndieBookFormPage(): React.ReactElement {
     // Validate title
     const trimmedTitle = title.trim()
     if (!trimmedTitle) {
-      toast.error('Please enter a title')
+      toast.error('Please enter a title for your book. This is required so readers can find it.')
       return
     }
     if (trimmedTitle.length < 2) {
-      toast.error('Title must be at least 2 characters')
+      toast.error('Title must be at least 2 characters long. Please add a bit more.')
       return
     }
     if (trimmedTitle.length > 200) {
-      toast.error('Title must be less than 200 characters')
+      toast.error('Title must be less than 200 characters. Try shortening it a bit.')
       return
     }
 
     // Validate description
     const trimmedDescription = description.trim()
     if (!trimmedDescription) {
-      toast.error('Please enter a description')
+      toast.error('Please enter a description for your book. This helps readers understand what your book is about.')
       return
     }
     if (trimmedDescription.length < 20) {
-      toast.error('Description must be at least 20 characters')
+      toast.error('Description needs at least 20 characters. Help readers learn more about your book!')
       return
     }
     if (trimmedDescription.length > 5000) {
-      toast.error('Description must be less than 5000 characters')
+      toast.error('Description is too long (maximum 5000 characters). Try trimming it down.')
       return
     }
 
@@ -657,7 +657,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       const isValidIsbn10 = /^\d{9}[\dX]$/.test(isbnClean)
       const isValidIsbn13 = /^\d{13}$/.test(isbnClean)
       if (!isValidIsbn10 && !isValidIsbn13) {
-        toast.error('Invalid ISBN format. Please enter a valid ISBN-10 or ISBN-13')
+        toast.error('This ISBN format doesn\'t look right. Please check it and enter a valid ISBN-10 or ISBN-13.')
         return
       }
     }
@@ -666,7 +666,7 @@ export default function IndieBookFormPage(): React.ReactElement {
     if (publicationYear) {
       const currentYear = new Date().getFullYear()
       if (publicationYear < 1900 || publicationYear > currentYear) {
-        toast.error(`Publication year must be between 1900 and ${currentYear}`)
+        toast.error(`Publication year must be between 1900 and ${currentYear}. Please check the year.`)
         return
       }
     }
@@ -676,11 +676,11 @@ export default function IndieBookFormPage(): React.ReactElement {
       try {
         const url = new URL(coverUrl)
         if (!['http:', 'https:'].includes(url.protocol)) {
-          toast.error('Cover URL must use HTTP or HTTPS')
+          toast.error('Cover image URL must start with http:// or https://. Please check the URL.')
           return
         }
       } catch {
-        toast.error('Please enter a valid cover image URL')
+        toast.error('This cover image URL doesn\'t look valid. Please check it and try again.')
         return
       }
     }
@@ -725,11 +725,11 @@ export default function IndieBookFormPage(): React.ReactElement {
   // Handle submit for review
   const handleSubmitForReview = () => {
     if (!fileInfo) {
-      toast.error('Please upload your book file first')
+      toast.error('Please upload your book file first. Accepted formats: PDF, EPUB, or MOBI (maximum 100MB).')
       return
     }
     if (hasUnsavedChanges) {
-      toast.error('Please save your changes first')
+      toast.error('You have unsaved changes. Click the "Save Changes" button above before submitting for review.')
       return
     }
     submitMutation.mutate()
@@ -780,13 +780,13 @@ export default function IndieBookFormPage(): React.ReactElement {
           Become an Author First
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Register as an author before uploading books.
+          To upload books, you first need to create an author account. This is a one-time registration that takes about 5 minutes.
         </p>
         <Link
           to="/indie/author/register"
           className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg"
         >
-          Register as Author
+          Create Author Account
         </Link>
       </div>
     )
@@ -801,7 +801,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           Verification Pending
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Your author profile is still being reviewed. Once approved, you can start uploading books.
+          Your author profile is being reviewed by our staff. This usually takes 2-5 business days. We check that your name and bio are appropriate. You will receive an email when your profile is approved, and then you can upload books.
         </p>
         <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
           Back to Dashboard
@@ -871,7 +871,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               Book is in review
             </h3>
             <p className="text-sm text-amber-700 dark:text-amber-300">
-              You can't edit this book while it's being reviewed. We'll let you know when it's approved!
+              You cannot edit this book while it is under review. The review process usually takes 2-3 business days. We will email you when the review is complete.
             </p>
           </div>
         </div>
@@ -1124,7 +1124,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               onChange={(e) => setIsbn(e.target.value)}
               disabled={!canEdit}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-              placeholder="978-..."
+              placeholder="Example: 978-0-123456-78-9"
             />
           </div>
 

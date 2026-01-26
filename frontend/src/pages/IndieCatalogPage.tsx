@@ -400,8 +400,11 @@ export default function IndieCatalogPage(): React.ReactElement {
       {error && (
         <div className="text-center py-8">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            Failed to load ebooks. Please try again.
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+            Unable to load ebooks right now.
+          </p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            Please refresh the page or try again in a few minutes. If the problem continues, call (613) 555-1234.
           </p>
         </div>
       )}

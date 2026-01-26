@@ -58,12 +58,12 @@ const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
-// Sensory warnings for different media types
+// Sensory warnings for different media types - written clearly for neurodivergent users
 const SENSORY_WARNINGS: Record<string, string[]> = {
-  dvd: ['May contain flashing lights', 'May contain loud sounds'],
-  game: ['May contain flashing lights', 'May require quick reactions'],
-  cd: ['Audio content'],
-  audiobook: ['Audio content'],
+  dvd: ['Visual: May contain flashing lights or rapid scene changes', 'Audio: May contain loud or sudden sounds'],
+  game: ['Visual: May contain flashing lights or rapid visual changes', 'Interaction: May require quick reactions or have time pressure'],
+  cd: ['Audio content: Headphones recommended for best experience'],
+  audiobook: ['Audio content: Duration and pacing vary by narrator'],
 }
 
 // Calculate reading time estimate
@@ -85,7 +85,7 @@ function getReadingTimeEstimate(pageCount: number | null, itemType: string): str
   }
 }
 
-// Get complexity rating based on page count and type
+// Get complexity rating based on page count and type - with concrete page counts for clarity
 function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex' } | null {
   if (!pageCount) return null
 
@@ -94,11 +94,11 @@ function getComplexityRating(pageCount: number | null, itemType: string): { labe
   }
 
   if (pageCount < 150) {
-    return { label: 'Easy Read', level: 'easy' }
+    return { label: `Short (${pageCount} pages)`, level: 'easy' }
   } else if (pageCount < 400) {
-    return { label: 'Standard', level: 'medium' }
+    return { label: `Medium (${pageCount} pages)`, level: 'medium' }
   } else {
-    return { label: 'In-Depth', level: 'complex' }
+    return { label: `Long (${pageCount} pages)`, level: 'complex' }
   }
 }
 
@@ -832,8 +832,11 @@ export default function CatalogPage(): React.ReactElement {
         {error && (
           <div className="text-center py-8" role="alert">
             <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Something went wrong loading results. Please try again.
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+              Unable to load search results right now.
+            </p>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+              This is usually a temporary connection issue. Try refreshing the page. If the problem continues after 2-3 attempts, please call (613) 555-1234 for assistance.
             </p>
             <button
               onClick={() => window.location.reload()}
