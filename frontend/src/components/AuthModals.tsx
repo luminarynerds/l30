@@ -6,6 +6,7 @@ import { validateEmailLogin, validateCardLogin, validateRegistration } from '../
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import ConfirmDialog from './ConfirmDialog'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -68,6 +69,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     phone: '',
     address: '',
   })
+
+  const [confirmClose, setConfirmClose] = useState(false)
 
   if (!isOpen) return null
 
@@ -146,8 +149,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         ? loginData.email || loginData.password || loginData.card || loginData.pin
         : Object.values(registerData).some(v => v)
 
-      if (!hasContent || window.confirm('Close without saving?')) {
+      if (!hasContent) {
         handleClose()
+      } else {
+        setConfirmClose(true)
       }
     }
   }
@@ -159,10 +164,21 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         ? loginData.email || loginData.password || loginData.card || loginData.pin
         : Object.values(registerData).some(v => v)
 
-      if (!hasContent || window.confirm('Close without saving?')) {
+      if (!hasContent) {
         handleClose()
+      } else {
+        setConfirmClose(true)
       }
     }
+  }
+
+  const handleConfirmClose = () => {
+    setConfirmClose(false)
+    handleClose()
+  }
+
+  const handleCancelClose = () => {
+    setConfirmClose(false)
   }
 
   return (
@@ -591,6 +607,17 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
           </div>
         )}
         </div>
+
+        <ConfirmDialog
+          isOpen={confirmClose}
+          title="Close Without Saving?"
+          message="You have entered some information. Are you sure you want to close without saving?"
+          confirmText="Close"
+          cancelText="Cancel"
+          confirmVariant="warning"
+          onConfirm={handleConfirmClose}
+          onCancel={handleCancelClose}
+        />
       </div>
     </FocusTrap>
   )

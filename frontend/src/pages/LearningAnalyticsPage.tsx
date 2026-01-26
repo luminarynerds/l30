@@ -34,6 +34,7 @@ export default function LearningAnalyticsPage() {
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
   const [userStats, setUserStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -43,6 +44,9 @@ export default function LearningAnalyticsPage() {
       ]).then(([courses, stats]) => {
         setEnrolledCourses(courses);
         setUserStats(stats);
+      }).catch((err) => {
+        console.error('Failed to load analytics data:', err);
+        setError('Unable to load analytics. Please try again later.');
       }).finally(() => setLoading(false));
     } else {
       setLoading(false);

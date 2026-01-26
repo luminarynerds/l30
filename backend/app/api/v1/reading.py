@@ -472,6 +472,37 @@ async def get_community_stats(
     }
 
 
+@router.get("/leaderboard")
+async def get_reading_leaderboard(
+    period: str = "month",
+    limit: int = 10,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get reading leaderboard. Alias for /reading-minutes/leaderboard."""
+    # Get top readers by approved minutes
+    result = await db.execute(
+        select(User)
+        .where(User.reading_minutes_logged > 0)
+        .order_by(User.reading_minutes_logged.desc())
+        .limit(limit)
+    )
+    users = result.scalars().all()
+
+    return [
+        {
+            "rank": i + 1,
+            "user_id": u.id,
+            "user_name": f"{u.first_name} {u.last_name[0]}." if u.last_name else u.first_name,
+            "avatar_url": None,
+            "minutes_read": u.reading_minutes_logged,
+            "books_completed": 0,
+            "achievements_count": 0,
+        }
+        for i, u in enumerate(users)
+    ]
+
+
 # ============ Export Endpoints ============
 
 

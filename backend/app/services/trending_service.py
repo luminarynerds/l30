@@ -339,7 +339,11 @@ class TrendingService:
             cached_data = await redis_client.get(cache_key)
 
             if cached_data:
-                return json.loads(cached_data)
+                try:
+                    return json.loads(cached_data)
+                except json.JSONDecodeError as e:
+                    logger.warning(f"Corrupt cache data for trending, ignoring: {e}")
+                    return None
 
             return None
         except Exception as e:

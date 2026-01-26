@@ -3,6 +3,7 @@ import { Plus, Trash2, GripVertical, Eye, Save, Loader2, ClipboardList } from 'l
 import type { SkillAssessmentQuestion } from './types';
 import { skillsApi } from './api';
 import { AccessibleModal } from './AccessibleModal';
+import ConfirmDialog from '../ConfirmDialog';
 
 interface Props {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export const SkillAssessment: React.FC<Props> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [deleteQuestionConfirm, setDeleteQuestionConfirm] = useState<{ index: number; question: string } | null>(null);
 
   const loadQuestions = React.useCallback(async () => {
     try {
@@ -106,7 +108,7 @@ export const SkillAssessment: React.FC<Props> = ({
   };
 
   const handleDeleteQuestion = async (index: number) => {
-    if (!skillId || !confirm('Delete this question? This action cannot be undone.')) {
+    if (!skillId) {
       return;
     }
 
@@ -116,6 +118,7 @@ export const SkillAssessment: React.FC<Props> = ({
         await skillsApi.deleteQuestion(skillId, question.id);
       }
       setQuestions((prev) => prev.filter((_, i) => i !== index));
+      setDeleteQuestionConfirm(null);
       onShowToast?.('Question deleted', 'success');
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to delete question';
@@ -327,10 +330,11 @@ export const SkillAssessment: React.FC<Props> = ({
                   </p>
                 </div>
                 <button
-                  onClick={() => handleDeleteQuestion(index)}
+                  onClick={() => setDeleteQuestionConfirm({ index, question: question.question })}
                   className="rounded-2xl p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                  aria-label="Delete question"
                 >
-                  <Trash2 className="w-5 h-5" />
+                  <Trash2 className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -414,6 +418,17 @@ export const SkillAssessment: React.FC<Props> = ({
           Done
         </button>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteQuestionConfirm}
+        title="Delete Question?"
+        message={`Are you sure you want to delete this question? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteQuestionConfirm) handleDeleteQuestion(deleteQuestionConfirm.index) }}
+        onCancel={() => setDeleteQuestionConfirm(null)}
+      />
     </AccessibleModal>
   );
 };

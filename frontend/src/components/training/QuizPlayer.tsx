@@ -3,7 +3,7 @@
  * Displays questions one at a time with progress, supports multiple choice and true/false
  * Shows feedback and final score with pass/fail status
  */
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { getAccessToken } from "../../utils/tokenStore";
 import {
   ChevronLeft, ChevronRight, CheckCircle, XCircle,
@@ -92,6 +92,9 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Ref to capture current answers for submit to prevent race conditions
+  const answersRef = useRef<Map<number, number>>(new Map());
+
   // Load previous attempts on mount
   const loadPreviousAttempts = useCallback(async () => {
     try {
@@ -134,6 +137,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     setAnswers((prev) => {
       const next = new Map(prev);
       next.set(questionId, optionIndex);
+      // Keep ref in sync with state
+      answersRef.current = next;
       return next;
     });
   };
@@ -143,7 +148,9 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     setIsSubmitting(true);
     setError(null);
 
-    const answerPayload = Array.from(answers.entries()).map(([question_id, selected_option_index]) => ({
+    // Capture current answers from ref to prevent race conditions
+    const currentAnswers = new Map(answersRef.current);
+    const answerPayload = Array.from(currentAnswers.entries()).map(([question_id, selected_option_index]) => ({
       question_id,
       selected_option_index,
     }));
@@ -166,7 +173,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     } finally {
       setIsSubmitting(false);
     }
-  }, [lessonId, answers, isSubmitting, onComplete]);
+  }, [lessonId, isSubmitting, onComplete]);
 
   const currentQuestion = questions[currentIndex];
   const isAnswered = currentQuestion && answers.has(currentQuestion.id);

@@ -14,6 +14,13 @@ import api from '../services/api';
 import toast from 'react-hot-toast';
 import { addToRecentlyViewed } from './LearnPage';
 
+// Security: Strict DOMPurify config to limit XSS attack surface
+const DOMPURIFY_CONFIG = {
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'div', 'span', 'section'],
+  ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'id'],
+  KEEP_CONTENT: true
+};
+
 interface QuizQuestion {
   id: number;
   question_text: string;
@@ -427,7 +434,10 @@ export default function LessonViewerPage() {
         setCourseStructure(data);
         // Add to recently viewed
         addToRecentlyViewed({ id: data.id, title: data.title });
-      }).catch(() => {});
+      }).catch((err) => {
+        console.error('Failed to load course structure:', err);
+        setError('Unable to load course structure');
+      });
     }
   }, [courseId, isAuthenticated]);
 
@@ -721,7 +731,7 @@ export default function LessonViewerPage() {
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
               {content?.body ? (
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.body) }} />
+                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.body, DOMPURIFY_CONFIG) }} />
               ) : content?.text ? (
                 <div className="whitespace-pre-wrap">{content.text}</div>
               ) : (

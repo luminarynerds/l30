@@ -49,7 +49,10 @@ export default function CourseDetailPage() {
         if (myCourse?.enrollment?.completed_at) {
           setHasCertificate(true);
         }
-      }).catch(() => {});
+      }).catch((err) => {
+        console.error('Failed to load enrollment status:', err);
+        setError('Unable to load enrollment status');
+      });
       // Fetch course reviews (mock data for now - in production this would be a real API)
       // Simulating API response with mock data
       setRatingSummary({

@@ -56,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       setAccessToken(newToken) // Update token store for API helpers
       return newToken
     } catch (error) {
-      console.error('Token refresh failed:', error)
+      if (import.meta.env.DEV) {
+        console.error('Token refresh failed:', error)
+      }
       clearAuth()
       return null
     }

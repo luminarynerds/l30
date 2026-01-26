@@ -526,7 +526,11 @@ class RecommendationService:
                 cached_data = await redis_client.get(cache_key)
 
                 if cached_data:
-                    data = json.loads(cached_data)
+                    try:
+                        data = json.loads(cached_data)
+                    except json.JSONDecodeError as e:
+                        logger.warning(f"Corrupt cache data for recommendations, ignoring: {e}")
+                        return None
                     # Reconstruct RecommendationResult objects
                     recommendations = [
                         RecommendationResult(

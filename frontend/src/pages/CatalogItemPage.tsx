@@ -217,8 +217,10 @@ function PlaceHoldModal({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
+  const { token } = useAuth()
+
   const mutation = useMutation({
-    mutationFn: () => placeHold(item.id),
+    mutationFn: () => placeHold(token!, item.id),
     onSuccess: () => {
       toast.success('Hold placed successfully!')
       announceToScreenReader('Hold placed successfully')

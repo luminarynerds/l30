@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
 import type { Skill } from './types';
 import { skillsApi } from './api';
+import ConfirmDialog from '../ConfirmDialog';
 
 interface FiltersState {
   search: string;
@@ -25,6 +26,7 @@ export const SkillsList: React.FC<{
   });
   const [categories, setCategories] = useState<string[]>([]);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleteSkillConfirm, setDeleteSkillConfirm] = useState<{ id: string; name: string } | null>(null);
 
   const loadSkills = React.useCallback(async () => {
     try {
@@ -49,14 +51,11 @@ export const SkillsList: React.FC<{
   }, [loadSkills]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this skill? This action cannot be undone.')) {
-      return;
-    }
-
     try {
       setDeleting(id);
       await skillsApi.deleteSkill(id);
       setSkills((prev) => prev.filter((s) => s.id !== id));
+      setDeleteSkillConfirm(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete skill');
     } finally {
@@ -253,12 +252,12 @@ export const SkillsList: React.FC<{
                         <Edit aria-hidden="true" className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(skill.id)}
+                        onClick={() => setDeleteSkillConfirm({ id: skill.id, name: skill.name })}
                         disabled={deleting === skill.id}
                         className="rounded-2xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
-                        title="Delete skill"
+                        aria-label={`Delete skill ${skill.name}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -273,6 +272,18 @@ export const SkillsList: React.FC<{
       <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
         Showing {sortedSkills.length} of {skills.length} skills
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteSkillConfirm}
+        title="Delete Skill?"
+        message={`Are you sure you want to delete "${deleteSkillConfirm?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteSkillConfirm) handleDelete(deleteSkillConfirm.id) }}
+        onCancel={() => setDeleteSkillConfirm(null)}
+        loading={!!deleting}
+      />
     </div>
   );
 };

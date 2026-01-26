@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
 import api from "../services/api";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function AdminLearningPathsPage() {
   const [paths, setPaths] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
 
   useEffect(() => {
     fetchPaths();
@@ -25,10 +27,9 @@ export default function AdminLearningPathsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Delete this learning path?")) return;
-
     try {
       await api.delete(`/learning-paths/${id}`);
+      setDeleteConfirm(null);
       fetchPaths();
     } catch (err: any) {
       toast.error(err.response?.data?.detail || "Failed to delete");
@@ -81,10 +82,11 @@ export default function AdminLearningPathsPage() {
                       <Edit className="w-5 h-5 inline" />
                     </Link>
                     <button
-                      onClick={() => handleDelete(path.id)}
+                      onClick={() => setDeleteConfirm({ id: path.id, title: path.title })}
                       className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                      aria-label={`Delete learning path ${path.title}`}
                     >
-                      <Trash2 className="w-5 h-5 inline" />
+                      <Trash2 className="w-5 h-5 inline" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>
@@ -93,6 +95,17 @@ export default function AdminLearningPathsPage() {
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        title="Delete Learning Path?"
+        message={`Are you sure you want to delete "${deleteConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteConfirm) handleDelete(deleteConfirm.id) }}
+        onCancel={() => setDeleteConfirm(null)}
+      />
     </div>
   );
 }

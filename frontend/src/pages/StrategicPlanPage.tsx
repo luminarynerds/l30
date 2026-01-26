@@ -123,13 +123,14 @@ export default function StrategicPlanPage() {
     setLoading(true);
     try {
       const [dashboardRes, planRes] = await Promise.all([
-        api.get("/api/v1/strategic/dashboard"),
+        api.get("/api/v1/strategic/dashboard").catch(() => null),
         api.get("/api/v1/strategic/plans/active").catch(() => null)
       ]);
       setDashboard(dashboardRes);
       setPlan(planRes);
     } catch (err) {
-      console.error(err);
+      console.error('Failed to load strategic plan data:', err);
+      toast.error('Failed to load strategic plan data');
     } finally {
       setLoading(false);
     }

@@ -90,7 +90,7 @@ export default function AdminUsersPage(): React.ReactElement {
   // Initial load
   useEffect(() => {
     fetchUsers(1, searchQuery)
-  }, [])
+  }, [fetchUsers, searchQuery])
 
   // Handle search with debounce
   useEffect(() => {
