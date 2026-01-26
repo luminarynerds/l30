@@ -24,8 +24,18 @@ from ...schemas.reading import (ProgramProgressResponse,
                                 ReadingRegistrationCreate,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
+from pydantic import BaseModel
 
 router = APIRouter(prefix="/reading-programs", tags=["reading-programs"])
+
+
+class PaginatedProgramsResponse(BaseModel):
+    """Paginated list of reading programs"""
+
+    items: List[ReadingProgramResponse]
+    total: int
+    limit: int
+    offset: int
 
 
 def require_staff(user: User):
@@ -74,7 +84,7 @@ async def create_reading_program(
     return response
 
 
-@router.get("/programs", response_model=List[ReadingProgramResponse])
+@router.get("/programs", response_model=PaginatedProgramsResponse)
 @limiter.limit("60/minute")
 async def list_reading_programs(
     request: Request,
@@ -82,55 +92,82 @@ async def list_reading_programs(
     program_type: Optional[ReadingProgramType] = Query(
         None, description="Filter by program type"
     ),
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of programs to return"),
+    offset: int = Query(0, ge=0, description="Number of programs to skip"),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all reading programs (public endpoint)."""
+    """List all reading programs with pagination (public endpoint)."""
 
-    query = select(ReadingProgram)
-
+    # Build filter conditions
+    conditions = []
     if active_only:
-        query = query.where(ReadingProgram.is_active == True)
-
+        conditions.append(ReadingProgram.is_active == True)
     if program_type:
-        query = query.where(ReadingProgram.program_type == program_type)
+        conditions.append(ReadingProgram.program_type == program_type)
 
-    query = query.order_by(ReadingProgram.start_date.desc())
+    # Get total count
+    count_query = select(func.count(ReadingProgram.id))
+    if conditions:
+        count_query = count_query.where(*conditions)
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Get paginated programs
+    query = select(ReadingProgram)
+    if conditions:
+        query = query.where(*conditions)
+    query = query.order_by(ReadingProgram.start_date.desc()).offset(offset).limit(limit)
 
     result = await db.execute(query)
     programs = result.scalars().all()
 
-    # Enrich with stats
+    if not programs:
+        return PaginatedProgramsResponse(items=[], total=total, limit=limit, offset=offset)
+
+    # Get program IDs for batch stats queries
+    program_ids = [p.id for p in programs]
+
+    # Batch query for registration counts (eliminates N+1)
+    reg_counts_result = await db.execute(
+        select(
+            ReadingRegistration.program_id,
+            func.count(ReadingRegistration.id).label("count"),
+        )
+        .where(ReadingRegistration.program_id.in_(program_ids))
+        .group_by(ReadingRegistration.program_id)
+    )
+    reg_counts = {row[0]: row[1] for row in reg_counts_result.all()}
+
+    # Batch query for reading stats (eliminates N+1)
+    stats_result = await db.execute(
+        select(
+            ReadingRegistration.program_id,
+            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
+            func.sum(ReadingLogEntry.books_read).label("total_books"),
+        )
+        .select_from(ReadingLogEntry)
+        .join(ReadingRegistration)
+        .where(ReadingRegistration.program_id.in_(program_ids))
+        .group_by(ReadingRegistration.program_id)
+    )
+    reading_stats = {row[0]: (row[1], row[2]) for row in stats_result.all()}
+
+    # Build responses using batched data
     responses = []
     for program in programs:
-        # Registration count
-        reg_result = await db.execute(
-            select(func.count(ReadingRegistration.id)).where(
-                ReadingRegistration.program_id == program.id
-            )
-        )
-        registration_count = reg_result.scalar() or 0
-
-        # Total minutes/books read
-        stats_result = await db.execute(
-            select(
-                func.sum(ReadingLogEntry.minutes_read),
-                func.sum(ReadingLogEntry.books_read),
-            )
-            .select_from(ReadingLogEntry)
-            .join(ReadingRegistration)
-            .where(ReadingRegistration.program_id == program.id)
-        )
-        stats = stats_result.first()
-        total_minutes = int(stats[0]) if stats and stats[0] else 0
-        total_books = int(stats[1]) if stats and stats[1] else 0
-
         response = ReadingProgramResponse.model_validate(program)
-        response.registration_count = registration_count
-        response.total_minutes_read = total_minutes
-        response.total_books_read = total_books
+        response.registration_count = reg_counts.get(program.id, 0)
+        stats = reading_stats.get(program.id, (0, 0))
+        response.total_minutes_read = int(stats[0]) if stats[0] else 0
+        response.total_books_read = int(stats[1]) if stats[1] else 0
         responses.append(response)
 
-    return responses
+    return PaginatedProgramsResponse(
+        items=responses,
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/programs/{program_id}", response_model=ReadingProgramResponse)

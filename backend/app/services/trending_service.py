@@ -30,7 +30,7 @@ except ImportError:
 
 # Cache configuration
 TRENDING_CACHE_KEY_PREFIX = "indie_trending"
-TRENDING_CACHE_TTL = 3600  # 1 hour in seconds
+TRENDING_CACHE_TTL = 1800  # 30 minutes in seconds (reduced from 1 hour for fresher data)
 
 
 class TrendingService:
@@ -45,6 +45,26 @@ class TrendingService:
 
     def __init__(self):
         self._redis_client: Optional[aioredis.Redis] = None
+        # Cache metrics
+        self._cache_hits = 0
+        self._cache_misses = 0
+
+    def get_cache_metrics(self) -> dict:
+        """Get cache hit/miss metrics."""
+        total = self._cache_hits + self._cache_misses
+        hit_rate = (self._cache_hits / total * 100) if total > 0 else 0.0
+        return {
+            "cache_hits": self._cache_hits,
+            "cache_misses": self._cache_misses,
+            "total_requests": total,
+            "hit_rate_percent": round(hit_rate, 2)
+        }
+
+    def reset_cache_metrics(self) -> None:
+        """Reset cache metrics counters."""
+        self._cache_hits = 0
+        self._cache_misses = 0
+        logger.info("Trending cache metrics reset")
 
     async def _get_redis_client(self) -> Optional[aioredis.Redis]:
         """Get or create async Redis client."""
@@ -332,6 +352,9 @@ class TrendingService:
         """Get trending results from Redis cache."""
         redis_client = await self._get_redis_client()
         if not redis_client:
+            # Track miss when Redis is not available
+            self._cache_misses += 1
+            logger.debug(f"Cache MISS (Redis unavailable) for trending genre={genre}, period={period}")
             return None
 
         try:
@@ -339,15 +362,22 @@ class TrendingService:
             cached_data = await redis_client.get(cache_key)
 
             if cached_data:
+                # Track cache hit
+                self._cache_hits += 1
+                logger.debug(f"Cache HIT for trending genre={genre}, period={period}")
                 try:
                     return json.loads(cached_data)
                 except json.JSONDecodeError as e:
                     logger.warning(f"Corrupt cache data for trending, ignoring: {e}")
                     return None
 
+            # Track cache miss
+            self._cache_misses += 1
+            logger.debug(f"Cache MISS for trending genre={genre}, period={period}")
             return None
         except Exception as e:
             logger.warning(f"Failed to get from cache: {e}")
+            self._cache_misses += 1
             return None
 
     async def _save_to_cache(

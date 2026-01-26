@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -41,9 +41,6 @@ export default function RegisterPage(): React.ReactElement {
       await register(formData)
       setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setSuccess(true)
-      setTimeout(() => {
-        navigate('/account')
-      }, AUTH_CONFIG.TIMEOUTS.PAGE_SUCCESS)
     } catch (err) {
       const authError = normalizeAuthError(err)
       setError(authError.message)
@@ -51,6 +48,16 @@ export default function RegisterPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+  // Navigate to account page after successful registration with cleanup
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(() => {
+        navigate('/account')
+      }, AUTH_CONFIG.TIMEOUTS.PAGE_SUCCESS)
+      return () => clearTimeout(timer)
+    }
+  }, [success, navigate])
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
