@@ -1,13 +1,19 @@
 /**
- * Staff Training Dashboard - Compliance-style training overview
- * KPI cards, alerts, training table, and completion timeline
+ * Staff Training Dashboard - Consolidated training hub
+ * Includes compliance training overview and skills training management
  */
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { StaffSidebar } from './StaffDashboardPage';
 import { learningApi, type CourseProgress, type CourseListItem } from '../components/training/api';
+import { SkillsList } from '../components/training/SkillsList';
+import { SkillCreate } from '../components/training/SkillCreate';
+import { SkillEdit } from '../components/training/SkillEdit';
+import { SkillAssessment } from '../components/training/SkillAssessment';
+import { SkillUserProgress } from '../components/training/SkillUserProgress';
+import type { Skill } from '../components/training/types';
 import {
   Loader2,
   CheckCircle2,
@@ -21,7 +27,7 @@ import {
   ChevronUp,
   ChevronDown,
   Filter,
-  BarChart3, Plus, GraduationCap,
+  BarChart3, Plus, GraduationCap, Award, CheckCircle, XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
@@ -29,6 +35,8 @@ import clsx from 'clsx';
 type StatusFilter = 'all' | 'completed' | 'in_progress' | 'not_started';
 type SortField = 'title' | 'progress' | 'enrolled_at' | 'status';
 type SortDirection = 'asc' | 'desc';
+type TrainingTab = 'courses' | 'skills';
+type SkillView = 'list' | 'create' | 'edit' | 'assessment' | 'progress';
 
 interface Alert {
   id: string;
@@ -70,12 +78,68 @@ function getDaysUntilDue(enrolledAt: string): number {
 export default function StaffTrainingDashboard(): React.ReactElement {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  // Tab management
+  const activeTab = (searchParams.get('tab') as TrainingTab) || 'courses';
+  const setActiveTab = (tab: TrainingTab) => {
+    setSearchParams({ tab });
+  };
+
+  // Course training state
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortField, setSortField] = useState<SortField>('enrolled_at');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
+
+  // Skills training state
+  const [skillView, setSkillView] = useState<SkillView>('list');
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
+  const [skillListKey, setSkillListKey] = useState(0);
+
+  // Skills toast handler
+  const showSkillToast = (message: string, type: 'success' | 'error') => {
+    if (type === 'success') {
+      toast.success(message, {
+        icon: <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />,
+      });
+    } else {
+      toast.error(message, {
+        icon: <XCircle aria-hidden="true" className="w-5 h-5 text-red-600" />,
+      });
+    }
+  };
+
+  // Skills handlers
+  const handleAddSkillClick = () => {
+    setSelectedSkill(null);
+    setSkillView('create');
+  };
+  const handleEditSkillClick = (skill: Skill) => {
+    setSelectedSkill(skill);
+    setSkillView('edit');
+  };
+  const handleViewSkillClick = (skill: Skill) => {
+    setSelectedSkill(skill);
+    setSkillView('progress');
+  };
+  const handleAssessmentSkillClick = (skill: Skill) => {
+    setSelectedSkill(skill);
+    setSkillView('assessment');
+  };
+  const handleSkillCreateSuccess = () => {
+    setSkillListKey((prev) => prev + 1);
+    setSkillView('list');
+  };
+  const handleSkillEditSuccess = () => {
+    setSkillListKey((prev) => prev + 1);
+    setSkillView('list');
+  };
+  const handleCloseSkillModal = () => {
+    setSkillView('list');
+    setSelectedSkill(null);
+  };
 
   const { data: courses, isLoading: coursesLoading } = useQuery({
     queryKey: ['my-courses'],
@@ -305,19 +369,88 @@ export default function StaffTrainingDashboard(): React.ReactElement {
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="training" />
         <main className="flex-1 min-w-0 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Dashboard</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track your training progress and compliance</p>
-            </div>
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Center</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage your training and skill development</p>
+          </div>
+
+          {/* Tab Navigation */}
+          <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
             <button
-              onClick={() => navigate('/staff/training/skills')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              onClick={() => setActiveTab('courses')}
+              className={clsx(
+                'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
+                activeTab === 'courses'
+                  ? 'text-lsc-orange border-lsc-orange'
+                  : 'text-lsc-dark/60 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+              )}
             >
-              <GraduationCap aria-hidden="true" className="w-4 h-4" />
+              <BookOpen aria-hidden="true" className="w-4 h-4" />
+              Course Training
+            </button>
+            <button
+              onClick={() => setActiveTab('skills')}
+              className={clsx(
+                'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
+                activeTab === 'skills'
+                  ? 'text-lsc-orange border-lsc-orange'
+                  : 'text-lsc-dark/60 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+              )}
+            >
+              <Award aria-hidden="true" className="w-4 h-4" />
               Skills Training
             </button>
           </div>
+
+          {/* Skills Training Tab */}
+          {activeTab === 'skills' && (
+            <>
+              {skillView === 'list' && (
+                <SkillsList
+                  key={skillListKey}
+                  onAddClick={handleAddSkillClick}
+                  onEditClick={handleEditSkillClick}
+                  onViewClick={handleViewSkillClick}
+                  onAssessmentClick={handleAssessmentSkillClick}
+                />
+              )}
+              <SkillCreate
+                isOpen={skillView === 'create'}
+                onClose={handleCloseSkillModal}
+                onSuccess={handleSkillCreateSuccess}
+                onShowToast={showSkillToast}
+              />
+              <SkillEdit
+                isOpen={skillView === 'edit'}
+                skill={selectedSkill}
+                onClose={handleCloseSkillModal}
+                onSuccess={handleSkillEditSuccess}
+                onShowToast={showSkillToast}
+              />
+              <SkillAssessment
+                isOpen={skillView === 'assessment'}
+                skillId={selectedSkill?.id || null}
+                skillName={selectedSkill?.name || null}
+                onClose={handleCloseSkillModal}
+                onSuccess={() => {
+                  setSkillListKey((prev) => prev + 1);
+                  setSkillView('list');
+                }}
+                onShowToast={showSkillToast}
+              />
+              <SkillUserProgress
+                isOpen={skillView === 'progress'}
+                skillId={selectedSkill?.id || null}
+                skillName={selectedSkill?.name || null}
+                onClose={handleCloseSkillModal}
+                onShowToast={showSkillToast}
+              />
+            </>
+          )}
+
+          {/* Course Training Tab */}
+          {activeTab === 'courses' && (
+          <>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
@@ -538,6 +671,8 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               </div>
             )}
           </div>
+          </>
+          )}
         </main>
       </div>
     </div>
