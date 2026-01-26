@@ -11,8 +11,9 @@ from sqlalchemy.orm import selectinload
 
 logger = logging.getLogger(__name__)
 
-from ...core.authorization import (get_checkout_limit,
-                                   get_max_renewals, get_user_role_settings)
+from ...core.authorization import (check_fine_block, get_checkout_duration,
+                                   get_checkout_limit, get_max_renewals,
+                                   get_user_role_settings)
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -486,6 +487,14 @@ async def checkout_item(
     # Check user checkout limit based on role settings
     await check_checkout_limit(current_user, db)
 
+    # Check fine balance
+    can_proceed, balance = await check_fine_block(current_user, db)
+    if not can_proceed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
+        )
+
     # Use FOR UPDATE to lock the row and prevent race conditions
     result = await db.execute(
         select(CatalogItem)
@@ -850,6 +859,14 @@ async def place_hold(
     # Check user hold limit based on role settings
     await check_hold_limit(current_user, db)
 
+    # Check fine balance
+    can_proceed, balance = await check_fine_block(current_user, db)
+    if not can_proceed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before placing holds.",
+        )
+
     # Lock the item row to prevent race conditions on hold position
     result = await db.execute(
         select(CatalogItem)
@@ -1083,6 +1100,14 @@ async def renew_checkout(
         raise HTTPException(
             status_code=400,
             detail=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
+        )
+
+    # Check fine balance
+    can_proceed, balance = await check_fine_block(current_user, db)
+    if not can_proceed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before renewing.",
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal

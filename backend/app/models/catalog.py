@@ -60,12 +60,12 @@ class CatalogItem(Base):
     publication_year = Column(Integer, nullable=True)
 
     description = Column(Text, nullable=True)
-    subjects = Column(String(500), nullable=True)
+    subjects = Column(String(500), nullable=True, index=True)
 
     cover_url = Column(String(500), nullable=True)
     page_count = Column(Integer, nullable=True)
 
-    location = Column(String(100), nullable=True)
+    location = Column(String(100), nullable=True, index=True)
     barcode = Column(String(50), unique=True, nullable=True)
 
     # Enhanced cataloging fields

@@ -5,11 +5,12 @@ Provides permission and role settings checking.
 
 import logging
 from datetime import datetime, timezone, timedelta
+from decimal import Decimal
 from functools import lru_cache
 from typing import Callable, Optional
 
 from fastapi import Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..api.v1.auth import get_current_user
@@ -263,6 +264,34 @@ async def is_fine_exempt(user: User, db: AsyncSession) -> bool:
     """Check if user is exempt from fines."""
     settings = await get_user_role_settings(user, db)
     return settings.fine_exempt if settings else False
+
+
+async def get_unpaid_fine_balance(user: User, db: AsyncSession) -> Decimal:
+    """Get user's total unpaid fine balance."""
+    from ..models.fine import Fine, FineStatus
+    result = await db.execute(
+        select(func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")))
+        .where(
+            Fine.user_id == user.id,
+            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        )
+    )
+    return result.scalar() or Decimal("0.00")
+
+
+async def check_fine_block(user: User, db: AsyncSession) -> tuple[bool, Decimal]:
+    """
+    Check if user can perform circulation operations based on fine threshold.
+    Returns (can_proceed, unpaid_balance)
+    """
+    if await is_fine_exempt(user, db):
+        return True, Decimal("0.00")
+
+    settings = await get_user_role_settings(user, db)
+    max_fine = Decimal(str(settings.max_fine_amount)) / 100 if settings else Decimal("25.00")
+
+    balance = await get_unpaid_fine_balance(user, db)
+    return balance < max_fine, balance
 
 
 async def get_checkout_limit(user: User, db: AsyncSession) -> int:
