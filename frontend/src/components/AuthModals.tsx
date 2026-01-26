@@ -123,11 +123,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     setIsLoading(true)
 
     try {
-      await register(registerData)
+      const newUser = await register(registerData)
       setSuccess(true)
-      // Library card should come from backend response, using mock for now
-      // TODO: Get library card from register API response
-      setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
+      // Get library card from the registered user response
+      setLibraryCard(newUser.library_card || '')
       setTimeout(() => {
         handleClose()
         setSuccess(false)

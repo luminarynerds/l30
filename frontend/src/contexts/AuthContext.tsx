@@ -18,7 +18,7 @@ interface AuthContextType {
   isLoading: boolean
   isAuthenticated: boolean
   login: (credential: string, secret: string) => Promise<void>
-  register: (data: RegisterData) => Promise<void>
+  register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
   refreshUser: () => Promise<void>
@@ -122,9 +122,10 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     startRefreshTimer()
   }
 
-  const register = async (data: RegisterData) => {
-    await apiRegister(data)
+  const register = async (data: RegisterData): Promise<User> => {
+    const newUser = await apiRegister(data)
     await login(data.email, data.password)
+    return newUser
   }
 
   const logout = async () => {
