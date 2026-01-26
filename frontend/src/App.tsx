@@ -41,6 +41,7 @@ import CourseDetailPage from './pages/CourseDetailPage'
 import LessonViewerPage from './pages/LessonViewerPage'
 import LearningSettingsPage from './pages/LearningSettingsPage'
 import AchievementsPage from './pages/AchievementsPage'
+import LearningAnalyticsPage from './pages/LearningAnalyticsPage'
 import LabsPage from './pages/LabsPage'
 import AISaidWhatLab from './pages/labs/AISaidWhatLab'
 import WhoWroteThisLab from './pages/labs/WhoWroteThisLab'
@@ -162,6 +163,7 @@ export default function App(): React.ReactElement {
                     <Route path="learning-paths/:id" element={<LearningPathDetailPage />} />
                     <Route path="learn/settings" element={<LearningSettingsPage />} />
                     <Route path="learn/achievements" element={<AchievementsPage />} />
+                    <Route path="learn/analytics" element={<LearningAnalyticsPage />} />
                     <Route path="learn/labs" element={<LabsPage />} />
                     <Route path="learn/labs/ai-said-what" element={<AISaidWhatLab />} />
                     <Route path="learn/labs/who-wrote-this" element={<WhoWroteThisLab />} />

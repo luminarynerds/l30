@@ -4,10 +4,11 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Award, Lock, Star, Trophy, Flame, Beaker, Sparkles, ArrowLeft } from 'lucide-react';
+import { Award, Lock, Star, Trophy, Flame, Beaker, Sparkles, ArrowLeft, Target, BookOpen, Heart, Zap, Share2, Clock } from 'lucide-react';
 import { learningApi } from '../components/training';
 import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
+import toast from 'react-hot-toast';
 
 // Icon mapping for achievement categories
 const CATEGORY_ICONS: Record<string, typeof Award> = {
@@ -16,14 +17,34 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
   streak: Flame,
   lab: Beaker,
   secret: Sparkles,
+  milestone: Target,
+  mastery: Zap,
+  community: Heart,
+  completionist: BookOpen,
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
   course: 'text-lsc-orange bg-lsc-cream dark:bg-lsc-dark/30',
-  exploration: 'text-lsc-cream0 bg-lsc-cream dark:bg-lsc-brown/30',
+  exploration: 'text-blue-500 bg-blue-100 dark:bg-blue-900/30',
   streak: 'text-orange-500 bg-orange-100 dark:bg-orange-900/30',
   lab: 'text-lsc-orange bg-lsc-cream dark:bg-earth-800/30',
   secret: 'text-purple-500 bg-purple-100 dark:bg-purple-900/30',
+  milestone: 'text-green-500 bg-green-100 dark:bg-green-900/30',
+  mastery: 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900/30',
+  community: 'text-pink-500 bg-pink-100 dark:bg-pink-900/30',
+  completionist: 'text-indigo-500 bg-indigo-100 dark:bg-indigo-900/30',
+};
+
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  course: 'Complete courses to earn these badges',
+  exploration: 'Discover new content and features',
+  streak: 'Maintain learning consistency',
+  lab: 'Master AI literacy skills in interactive labs',
+  secret: 'Hidden achievements for special accomplishments',
+  milestone: 'Reach important learning milestones',
+  mastery: 'Demonstrate deep understanding',
+  community: 'Engage with fellow learners',
+  completionist: 'Complete everything in a category',
 };
 
 export default function AchievementsPage() {
@@ -76,6 +97,29 @@ export default function AchievementsPage() {
     byCategory[cat].push(a);
   });
 
+  // Get recently earned (last 7 days)
+  const recentlyEarned = myAchievements?.filter(a => {
+    const earnedDate = new Date(a.earned_at);
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return earnedDate > weekAgo;
+  }) || [];
+
+  // Total XP from achievements
+  const totalXP = myAchievements?.reduce((sum, a) => sum + (a.xp_value || 0), 0) || 0;
+
+  const handleShare = async (achievement: any) => {
+    const shareText = `I just earned the "${achievement.name}" badge on the Library Learning Center!`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: achievement.name, text: shareText, url: window.location.href });
+      } catch { /* User cancelled */ }
+    } else {
+      navigator.clipboard.writeText(shareText);
+      toast.success('Copied to clipboard!');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -99,14 +143,26 @@ export default function AchievementsPage() {
           </div>
           
           {!loading && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <div className="text-center">
-                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
-                  {earnedCount}
-                </p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
-                  of {totalCount} earned
-                </p>
+            <div className="flex gap-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                    {earnedCount}
+                  </p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    of {totalCount} badges
+                  </p>
+                </div>
+              </div>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                    {totalXP}
+                  </p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    XP earned
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -120,16 +176,65 @@ export default function AchievementsPage() {
           </div>
         ) : (
           <div className="space-y-8">
+            {/* Recently Earned Section */}
+            {recentlyEarned.length > 0 && (
+              <section className="bg-gradient-to-r from-lsc-orange/10 to-yellow-500/10 dark:from-lsc-orange/5 dark:to-yellow-500/5 rounded-xl p-6">
+                <h2 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                  <Clock className="w-5 h-5 text-lsc-orange" />
+                  Recently Earned
+                </h2>
+                <div className="flex gap-4 overflow-x-auto pb-2">
+                  {recentlyEarned.map((achievement: any) => {
+                    const Icon = CATEGORY_ICONS[achievement.category] || Award;
+                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
+                    return (
+                      <div
+                        key={achievement.id}
+                        className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 w-64"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={clsx('w-10 h-10 rounded-full flex items-center justify-center', colorClass)}>
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{achievement.name}</h3>
+                            <p className="text-xs text-lsc-orange">+{achievement.xp_value} XP</p>
+                          </div>
+                          <button
+                            onClick={() => handleShare(achievement)}
+                            className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange"
+                            title="Share achievement"
+                          >
+                            <Share2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
             {Object.entries(byCategory).map(([category, achievements]) => {
               const Icon = CATEGORY_ICONS[category] || Award;
               const colorClass = CATEGORY_COLORS[category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
-              
+              const earnedInCategory = (achievements as any[]).filter(a => earnedIds.has(a.id)).length;
+
               return (
                 <section key={category}>
-                  <h2 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4 capitalize">
-                    <Icon aria-hidden="true" className="w-5 h-5" />
-                    {category} Badges
-                  </h2>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream capitalize">
+                        <Icon aria-hidden="true" className="w-5 h-5" />
+                        {category} Badges
+                      </h2>
+                      <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        {CATEGORY_DESCRIPTIONS[category] || ''}
+                      </p>
+                    </div>
+                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      {earnedInCategory}/{(achievements as any[]).length}
+                    </span>
+                  </div>
                   
                   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {(achievements as any[]).map((achievement) => {
@@ -175,8 +280,17 @@ export default function AchievementsPage() {
                                 
                                 {earned && earnedData?.earned_at && (
                                   <span className="text-lsc-dark/70 dark:text-lsc-dark/70">
-                                    Earned {new Date(earnedData.earned_at).toLocaleDateString()}
+                                    {new Date(earnedData.earned_at).toLocaleDateString()}
                                   </span>
+                                )}
+                                {earned && (
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); handleShare(achievement); }}
+                                    className="ml-auto p-1 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange"
+                                    title="Share"
+                                  >
+                                    <Share2 className="w-3 h-3" />
+                                  </button>
                                 )}
                               </div>
                             </div>
