@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, UserCircle, Briefcase, Search } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, UserCircle, Briefcase, Search, Heart } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import AuthModals from './AuthModals'
@@ -11,6 +11,7 @@ import { clsx } from '../utils/helpers'
 // Desktop navigation structure - grouped for clarity
 const browseItems = [
   { to: '/catalog', label: 'Catalog', icon: BookOpen },
+  { to: '/indie', label: 'Local Authors', icon: Heart },
   { to: '/digital', label: 'Digital Resources', icon: Monitor },
   { to: '/ai', label: 'AI Tools', icon: Sparkles },
   { to: '/learn', label: 'Learn', icon: GraduationCap },
