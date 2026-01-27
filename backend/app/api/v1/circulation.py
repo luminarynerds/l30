@@ -167,16 +167,18 @@ async def check_hold_limit(user, db):
 
     # Lock the user's active holds to prevent race condition
     # where two concurrent hold placements could both pass the limit check
+    # Note: We select the holds first with FOR UPDATE, then count them in Python
+    # because PostgreSQL doesn't allow FOR UPDATE with aggregate functions
     result = await db.execute(
-        select(func.count())
-        .select_from(Hold)
+        select(Hold.id)
         .where(
             Hold.user_id == user.id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .with_for_update()
     )
-    current_count = result.scalar() or 0
+    holds = result.scalars().all()
+    current_count = len(holds)
 
     if current_count >= max_holds:
         raise HTTPException(
