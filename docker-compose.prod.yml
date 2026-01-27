@@ -6,7 +6,7 @@ version: '3.9'
 services:
   database:
     image: pgvector/pgvector:pg16-alpine
-    container_name: lsc-database-prod
+    container_name: lsc-database
     environment:
       POSTGRES_USER: ${DB_USER:-lsc}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -44,7 +44,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: lsc-redis-prod
+    container_name: lsc-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
     volumes:
       - lsc_redis_data_prod:/data
@@ -79,7 +79,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
-    container_name: lsc-backend-prod
+    container_name: lsc-backend
     env_file: .env.prod
     environment:
       - DATABASE_URL=${DATABASE_URL}
@@ -132,7 +132,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    container_name: frontend
+    container_name: lsc-frontend
     environment:
       - NODE_ENV=production
     depends_on:
@@ -166,7 +166,7 @@ services:
     build:
       context: ./nginx
       dockerfile: Dockerfile.prod
-    container_name: lsc-nginx-prod
+    container_name: lsc-nginx
     ports:
       - "80:80"
       - "443:443"
