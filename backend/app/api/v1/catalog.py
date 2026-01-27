@@ -35,6 +35,117 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
     return current_user
 
 
+@router.get("/items", response_model=dict)
+@limiter.limit("60/minute")
+async def list_catalog_items(
+    request: Request,
+    q: str | None = Query(None, description="Search query"),
+    item_type: ItemType | None = Query(None),
+    status: ItemStatus | None = Query(None),
+    year_min: int | None = Query(None, description="Minimum publication year"),
+    year_max: int | None = Query(None, description="Maximum publication year"),
+    location: str | None = Query(None, description="Filter by location"),
+    is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all catalog items with optional filtering. Alias for the search endpoint."""
+    # Build cache key from search parameters
+    cache_key = make_cache_key(
+        "catalog:search",
+        query=q,
+        item_type=item_type.value if item_type else None,
+        status=status.value if status else None,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        is_new=is_new,
+        page=page,
+        per_page=per_page,
+    )
+
+    # Check cache first
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
+    query = select(CatalogItem)
+    count_query = select(func.count(CatalogItem.id))
+
+    # Search filter
+    if q:
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        # Replace % and _ with escaped versions to treat them as literals
+        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search = f"%{q_escaped}%"
+        search_filter = or_(
+            CatalogItem.title.ilike(search),
+            CatalogItem.author.ilike(search),
+            CatalogItem.isbn.ilike(search),
+            CatalogItem.subjects.ilike(search),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    # Type filter
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+        count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    # Status filter
+    if status:
+        query = query.where(CatalogItem.status == status)
+        count_query = count_query.where(CatalogItem.status == status)
+
+    # Publication year range filter
+    if year_min is not None:
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+    if year_max is not None:
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    # Location filter
+    if location:
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # New arrivals filter (last 30 days)
+    if is_new:
+        from datetime import datetime, timedelta, timezone
+
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Pagination
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    response_data = {
+        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+    }
+
+    # Cache the result for 5 minutes
+    await set_cached(cache_key, response_data, ttl_seconds=300)
+
+    return response_data
+
+
 @router.get("", response_model=dict)
 @limiter.limit("60/minute")
 async def search_catalog(
