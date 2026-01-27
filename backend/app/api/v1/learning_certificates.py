@@ -303,7 +303,7 @@ async def download_certificate_pdf(
     )
     content.append(
         Paragraph(
-            f"Verify at: https://lsc.atlaslms.org/api/v1/learning/certificates/{certificate.certificate_number}/verify",
+            f"Verify at: https://littleschitt.com/api/v1/learning/certificates/{certificate.certificate_number}/verify",
             footer_style,
         )
     )

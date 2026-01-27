@@ -1,7 +1,6 @@
 """
 Analytics Service for LSC Library.
 Provides circulation, reading, patron engagement, and collection health analytics.
-Ported from Atlas with improvements and caching.
 """
 
 import asyncio
