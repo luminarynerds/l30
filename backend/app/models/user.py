@@ -1,12 +1,16 @@
 from enum import Enum
 
-from sqlalchemy import Boolean, Column, DateTime
+from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+
+
+# COPPA age threshold - users under this age require parental consent
+COPPA_AGE_THRESHOLD = 13
 
 
 class UserRole(str, Enum):
@@ -38,6 +42,21 @@ class User(Base):
     # Patron contact info
     phone = Column(String(20), nullable=True)
     address = Column(Text, nullable=True)
+
+    # COPPA Compliance - Age verification and parental consent
+    date_of_birth = Column(Date, nullable=True)
+    parent_guardian_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    parental_consent_given = Column(Boolean, default=False, nullable=False)
+    parental_consent_date = Column(DateTime(timezone=True), nullable=True)
+    parental_consent_email = Column(String(255), nullable=True)
+    parental_consent_token = Column(String(255), nullable=True, index=True)
+    parental_consent_token_expires = Column(DateTime(timezone=True), nullable=True)
+
+    # GDPR - Data deletion request tracking
+    deletion_requested_at = Column(DateTime(timezone=True), nullable=True)
+    deletion_scheduled_for = Column(DateTime(timezone=True), nullable=True)
 
     # Reading minutes (for children)
     reading_minutes_owed = Column(Integer, default=0, nullable=False)
@@ -75,6 +94,13 @@ class User(Base):
     password_history = relationship(
         "PasswordHistory", back_populates="user", cascade="all, delete-orphan"
     )
+    # COPPA - Parent/guardian relationship
+    parent_guardian = relationship(
+        "User", remote_side="User.id", foreign_keys=[parent_guardian_id]
+    )
+    children = relationship(
+        "User", foreign_keys="User.parent_guardian_id", back_populates="parent_guardian"
+    )
 
     @property
     def full_name(self) -> str:
@@ -84,6 +110,41 @@ class User(Base):
     def reading_minutes_balance(self) -> int:
         """How many minutes the user still owes (owed - logged)."""
         return max(0, self.reading_minutes_owed - self.reading_minutes_logged)
+
+    @property
+    def age(self) -> int | None:
+        """Calculate user's current age from date_of_birth."""
+        if self.date_of_birth is None:
+            return None
+        from datetime import date
+        today = date.today()
+        return today.year - self.date_of_birth.year - (
+            (today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day)
+        )
+
+    @property
+    def is_minor(self) -> bool:
+        """Check if user is under COPPA age threshold."""
+        age = self.age
+        if age is None:
+            return False  # If no DOB, assume not a minor
+        return age < COPPA_AGE_THRESHOLD
+
+    @property
+    def requires_parental_consent(self) -> bool:
+        """Check if user requires parental consent (minor without consent)."""
+        return self.is_minor and not self.parental_consent_given
+
+    @property
+    def can_access_account(self) -> bool:
+        """Check if user can access their account (active, not locked, consent if required)."""
+        if not self.is_active:
+            return False
+        if self.is_locked():
+            return False
+        if self.requires_parental_consent:
+            return False
+        return True
 
     def is_locked(self) -> bool:
         """Check if account is currently locked."""

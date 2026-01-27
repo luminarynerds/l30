@@ -301,6 +301,21 @@ async def login(
         )
         raise HTTPException(status_code=400, detail="Account is inactive")
 
+    # COPPA compliance: Check if minor requires parental consent
+    if user.requires_parental_consent:
+        log_security_event(
+            "LOGIN_BLOCKED_PENDING_CONSENT",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="INFO",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account requires parental consent before it can be used. "
+                   "A consent request has been sent to the parent/guardian email on file.",
+        )
+
     # Reset failed login attempts on successful login
     user.failed_login_attempts = 0
     user.locked_until = None
