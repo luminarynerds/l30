@@ -2,7 +2,7 @@
  * Neurodivergent Settings Types
  *
  * Comprehensive accessibility and neurodivergent-friendly settings
- * for Atlas ILS catalog experience
+ * for the library catalog experience
  */
 
 // Executive Function Settings
