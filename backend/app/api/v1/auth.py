@@ -348,7 +348,10 @@ async def logout(
     ),
     refresh_request: Optional[RefreshTokenRequest] = None,
 ):
-    """Logout and revoke refresh token.
+    """Logout and revoke tokens.
+
+    Blacklists both the access token (used to authenticate this request) and
+    the refresh token for immediate session invalidation.
 
     Supports both cookie-based and body-based refresh token for backwards compatibility.
     The refresh token is read from:
@@ -356,6 +359,16 @@ async def logout(
     2. Request body (backwards compatibility during migration)
     """
     ip_address = request.client.host if request.client else None
+
+    # Blacklist the access token used for this request
+    # Extract from Authorization header
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        access_token = auth_header[7:]  # Remove "Bearer " prefix
+        # Blacklist for remaining token lifetime (max 15 minutes typical)
+        # Use configured access token expiry as max blacklist duration
+        blacklist_token(access_token, settings.access_token_expire_minutes * 60)
+        logger.debug("Access token blacklisted on logout")
 
     # Get refresh token from cookie or body (backwards compatibility)
     refresh_token_value = refresh_token_cookie
@@ -392,13 +405,16 @@ async def logout(
         email=current_user.email,
         ip_address=ip_address,
         severity="INFO",
+        details={"access_token_blacklisted": True},
     )
 
     return MessageResponse(message="Successfully logged out")
 
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
+@limiter.limit("30/minute")
 async def refresh_token(
+    request: Request,
     db: AsyncSession = Depends(get_db),
     refresh_token_cookie: Optional[str] = Cookie(
         default=None, alias=REFRESH_TOKEN_COOKIE_NAME
