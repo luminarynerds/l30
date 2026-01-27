@@ -28,13 +28,19 @@ class Checkout(Base):
     __tablename__ = "checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    # SET NULL on delete to preserve checkout history for audit/reporting
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     # Changed from item_id to item_copy_id for individual copy tracking
     # Legacy item_id kept nullable for backwards compatibility during migration
-    item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=True, index=True)
+    # SET NULL on delete to preserve checkout history
+    item_id = Column(
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id"), nullable=True, index=True
+        Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
     status = Column(
@@ -78,9 +84,12 @@ class Hold(Base):
     __tablename__ = "holds"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    # SET NULL on delete to preserve hold history for audit/reporting
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     item_id = Column(
-        Integer, ForeignKey("catalog_items.id"), nullable=False, index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
     status = Column(

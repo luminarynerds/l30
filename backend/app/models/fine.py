@@ -28,8 +28,13 @@ class Fine(Base):
     __tablename__ = "fines"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    checkout_id = Column(Integer, ForeignKey("checkouts.id"), nullable=True, index=True)
+    # SET NULL on delete to preserve fine records for accounting/audit
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    checkout_id = Column(
+        Integer, ForeignKey("checkouts.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     fine_type = Column(
         SQLEnum(FineType, name="finetype", create_type=False),
@@ -53,7 +58,9 @@ class Fine(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     paid_at = Column(DateTime(timezone=True), nullable=True)
     waived_at = Column(DateTime(timezone=True), nullable=True)
-    waived_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    waived_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="fines")

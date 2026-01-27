@@ -78,6 +78,23 @@ async def get_role_permissions(db: AsyncSession, role: UserRole) -> List[str]:
     return [row[0] for row in result.all()]
 
 
+async def get_all_role_permissions(db: AsyncSession) -> dict[UserRole, List[str]]:
+    """Get all permissions for all roles in a single query (fixes N+1)."""
+    result = await db.execute(
+        select(RolePermission.role, Permission.code)
+        .join(Permission, RolePermission.permission_id == Permission.id)
+    )
+
+    # Group permissions by role
+    role_permissions: dict[UserRole, List[str]] = {role: [] for role in UserRole}
+    for row in result.all():
+        role, code = row
+        if role in role_permissions:
+            role_permissions[role].append(code)
+
+    return role_permissions
+
+
 # =============================================================================
 # Role Endpoints
 # =============================================================================
@@ -89,15 +106,17 @@ async def list_roles(
     db: AsyncSession = Depends(get_db),
 ):
     """List all available roles with their permissions."""
+    # Fetch all role permissions in a single query (fixes N+1)
+    all_permissions = await get_all_role_permissions(db)
+
     roles = []
     for role in UserRole:
-        permissions = await get_role_permissions(db, role)
         roles.append(
             RoleResponse(
                 id=role.value,
                 name=role.value.replace("_", " ").title(),
                 description=get_role_description(role),
-                permissions=permissions,
+                permissions=all_permissions.get(role, []),
             )
         )
     return roles

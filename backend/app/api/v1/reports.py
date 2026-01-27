@@ -162,22 +162,32 @@ async def get_popular_items(
     result = await db.execute(query)
     popular = result.all()
 
+    # Collect item IDs and counts
+    item_ids = [item_id for item_id, _ in popular if item_id]
+    counts = {item_id: count for item_id, count in popular if item_id}
+
+    if not item_ids:
+        return {"period_days": days, "items": []}
+
+    # Fetch all catalog items in a single query (fixes N+1)
+    cat_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+    )
+    catalog_items = {item.id: item for item in cat_result.scalars().all()}
+
+    # Build response preserving order from checkout counts
     items = []
-    for item_id, count in popular:
-        if item_id:
-            cat_result = await db.execute(
-                select(CatalogItem).where(CatalogItem.id == item_id)
+    for item_id in item_ids:
+        if item_id in catalog_items:
+            cat_item = catalog_items[item_id]
+            items.append(
+                {
+                    "catalog_item_id": item_id,
+                    "title": cat_item.title,
+                    "author": cat_item.author,
+                    "checkout_count": counts[item_id],
+                }
             )
-            cat_item = cat_result.scalar_one_or_none()
-            if cat_item:
-                items.append(
-                    {
-                        "catalog_item_id": item_id,
-                        "title": cat_item.title,
-                        "author": cat_item.author,
-                        "checkout_count": count,
-                    }
-                )
 
     return {"period_days": days, "items": items}
 
