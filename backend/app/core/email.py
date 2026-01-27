@@ -67,7 +67,7 @@ async def send_email(
                 }
             ]
 
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 "https://api.sendgrid.com/v3/mail/send",
                 headers={
@@ -77,6 +77,18 @@ async def send_email(
                 json=payload,
             )
             return response.status_code in (200, 201, 202)
+    except httpx.TimeoutException:
+        logger.warning(
+            "Email send timeout",
+            extra={"to_email": to_email, "subject": subject},
+        )
+        return False
+    except httpx.RequestError as e:
+        logger.error(
+            "Email request error",
+            extra={"to_email": to_email, "subject": subject, "error": str(e)},
+        )
+        return False
     except Exception as e:
         logger.error(
             "Failed to send email",
