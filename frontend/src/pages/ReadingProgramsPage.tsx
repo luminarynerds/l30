@@ -29,11 +29,11 @@ export default function ReadingProgramsPage(): React.ReactElement {
     enabled: isAuthenticated && !!token,
   })
 
-  const registeredProgramIds = new Set(myRegistrations.map((reg) => reg.program_id))
-  const programs = (programsData || []).map((program) => ({
+  const registeredProgramIds = new Set((myRegistrations || []).map((reg) => reg.program_id))
+  const programs = Array.isArray(programsData) ? programsData.map((program) => ({
     ...program,
     isUserRegistered: registeredProgramIds.has(program.id),
-  }))
+  })) : []
 
   const activePrograms = programs.filter((p) => !p.isUserRegistered)
   const joinedPrograms = programs.filter((p) => p.isUserRegistered)
