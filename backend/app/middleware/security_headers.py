@@ -40,16 +40,20 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "geolocation=(), microphone=(), camera=(), payment=()"
         )
 
-        # Content Security Policy in report-only mode to avoid breaking functionality
-        # Can be upgraded to enforcing mode after testing
-        response.headers["Content-Security-Policy-Report-Only"] = (
+        # Content Security Policy - enforcing mode
+        # SECURITY: CSP helps prevent XSS attacks by controlling resource loading
+        # NOTE: 'unsafe-inline' for styles is required for Tailwind CSS
+        # TODO: Consider using nonces for inline scripts in future
+        response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+            "script-src 'self' 'unsafe-inline'; "  # Removed unsafe-eval for security
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: https:; "
             "font-src 'self' data:; "
             "connect-src 'self' https:; "
-            "frame-ancestors 'self'"
+            "frame-ancestors 'self'; "
+            "base-uri 'self'; "
+            "form-action 'self'"
         )
 
         return response
