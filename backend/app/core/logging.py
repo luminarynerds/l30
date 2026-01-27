@@ -8,10 +8,16 @@ from logging.handlers import RotatingFileHandler
 
 from pythonjsonlogger import jsonlogger
 
-# Create logs directory first (before any logging setup)
-os.makedirs("logs", exist_ok=True)
-
 from .config import get_settings
+
+# Create logs directory first (before any logging setup)
+# Use /tmp/logs in containers if /app/logs is not writable
+try:
+    os.makedirs("logs", exist_ok=True)
+    LOG_DIR = "logs"
+except PermissionError:
+    os.makedirs("/tmp/logs", exist_ok=True)
+    LOG_DIR = "/tmp/logs"
 
 
 def setup_logging() -> None:
@@ -48,7 +54,7 @@ def setup_logging() -> None:
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": settings.log_level,
                 "formatter": settings.log_format,
-                "filename": "logs/app.log",
+                "filename": f"{LOG_DIR}/app.log",
                 "maxBytes": 104857600,  # 100MB
                 "backupCount": 10,
             },
@@ -56,7 +62,7 @@ def setup_logging() -> None:
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": "ERROR",
                 "formatter": settings.log_format,
-                "filename": "logs/error.log",
+                "filename": f"{LOG_DIR}/error.log",
                 "maxBytes": 104857600,  # 100MB
                 "backupCount": 10,
             },

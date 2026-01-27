@@ -1,0 +1,335 @@
+import { useState } from 'react'
+import { Loader2, Check, X, AlertCircle } from 'lucide-react'
+import ProgressiveDisclosure from './ProgressiveDisclosure'
+import AutoSaveIndicator from './AutoSaveIndicator'
+import { useAutoSave } from '../hooks/useAutoSave'
+
+interface FormData {
+  title: string
+  author: string
+  isbn: string
+  item_type: string
+  publication_year: string
+  publisher: string
+  description: string
+  subjects: string
+  location: string
+  barcode: string
+  status: string
+}
+
+interface StaffCatalogingFormProps {
+  formData: FormData
+  isEditing: boolean
+  isSaving: boolean
+  onSubmit: (e: React.FormEvent) => void
+  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+  onClose: () => void
+  onAutoSave?: (data: FormData) => Promise<void>
+}
+
+const ITEM_TYPES = [
+  { value: "book", label: "Book" },
+  { value: "audiobook", label: "Audiobook" },
+  { value: "ebook", label: "E-Book" },
+  { value: "dvd", label: "DVD" },
+  { value: "cd", label: "CD" },
+  { value: "magazine", label: "Magazine" },
+  { value: "game", label: "Game" },
+  { value: "other", label: "Other" }
+]
+
+const ITEM_STATUSES = [
+  { value: "available", label: "Available" },
+  { value: "checked_out", label: "Checked Out" },
+  { value: "on_hold", label: "On Hold" },
+  { value: "in_transit", label: "In Transit" },
+  { value: "lost", label: "Lost" },
+  { value: "damaged", label: "Damaged" }
+]
+
+/**
+ * Enhanced Cataloging Form with Progressive Disclosure
+ * - Primary fields always visible
+ * - Advanced fields in collapsible sections
+ * - Auto-save functionality to reduce anxiety
+ */
+export default function StaffCatalogingForm({
+  formData,
+  isEditing,
+  isSaving,
+  onSubmit,
+  onChange,
+  onClose,
+  onAutoSave
+}: StaffCatalogingFormProps): React.ReactElement {
+  // Auto-save hook (if provided)
+  const autoSave = onAutoSave ? useAutoSave({
+    data: formData,
+    onSave: onAutoSave,
+    delay: 2000,
+    enabled: isEditing // Only auto-save when editing existing items
+  }) : null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
+          <div>
+            <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+              {isEditing ? "Edit Item" : "Add New Item"}
+            </h2>
+            {autoSave && (
+              <AutoSaveIndicator
+                status={autoSave.status}
+                lastSaved={autoSave.lastSaved}
+                error={autoSave.error}
+                className="mt-1"
+              />
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            aria-label="Close form"
+          >
+            <X aria-hidden="true" className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={onSubmit} className="p-6 space-y-4">
+          {/* Primary Fields - Always Visible */}
+          <div className="space-y-4 p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl border-2 border-lsc-orange/30 dark:border-lsc-orange/30">
+            <div className="flex items-center gap-2 mb-2">
+              <AlertCircle className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                Required Information
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Title *
+              </label>
+              <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={onChange}
+                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                required
+                autoFocus
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  Item Type *
+                </label>
+                <select
+                  name="item_type"
+                  value={formData.item_type}
+                  onChange={onChange}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  required
+                >
+                  {ITEM_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  Status
+                </label>
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={onChange}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                >
+                  {ITEM_STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Common Fields - Progressive Disclosure */}
+          <ProgressiveDisclosure
+            title="Additional Details"
+            description="Author, ISBN, publication info (recommended)"
+            defaultExpanded={true}
+            priority="secondary"
+          >
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    Author
+                  </label>
+                  <input
+                    type="text"
+                    name="author"
+                    value={formData.author}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    ISBN
+                  </label>
+                  <input
+                    type="text"
+                    name="isbn"
+                    value={formData.isbn}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="978-0-123456-78-9"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    Publication Year
+                  </label>
+                  <input
+                    type="number"
+                    name="publication_year"
+                    value={formData.publication_year}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="2024"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    Publisher
+                  </label>
+                  <input
+                    type="text"
+                    name="publisher"
+                    value={formData.publisher}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={onChange}
+                  rows={3}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  placeholder="Brief description of the item..."
+                />
+              </div>
+            </div>
+          </ProgressiveDisclosure>
+
+          {/* Advanced Fields - Progressive Disclosure */}
+          <ProgressiveDisclosure
+            title="Advanced Settings"
+            description="Location, barcode, subjects (optional)"
+            defaultExpanded={false}
+            priority="tertiary"
+          >
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    Physical Location
+                  </label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={formData.location}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., Shelf A3, Section Fiction"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                    Barcode
+                  </label>
+                  <input
+                    type="text"
+                    name="barcode"
+                    value={formData.barcode}
+                    onChange={onChange}
+                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="123456789"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  Subjects/Categories
+                </label>
+                <input
+                  type="text"
+                  name="subjects"
+                  value={formData.subjects}
+                  onChange={onChange}
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  placeholder="e.g., Fiction, Mystery, Thriller"
+                />
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  Separate multiple subjects with commas
+                </p>
+              </div>
+            </div>
+          </ProgressiveDisclosure>
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-2xl font-medium flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Check aria-hidden="true" className="w-4 h-4" />
+                  {isEditing ? "Update Item" : "Create Item"}
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

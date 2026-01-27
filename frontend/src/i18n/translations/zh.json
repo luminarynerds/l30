@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "confirm": "确认",
+    "back": "返回",
+    "next": "下一步",
+    "previous": "上一步",
+    "close": "关闭",
+    "search": "搜索",
+    "filter": "筛选",
+    "sort": "排序"
+  },
+  "navigation": {
+    "home": "首页",
+    "catalog": "目录",
+    "events": "活动",
+    "programs": "项目",
+    "myAccount": "我的账户",
+    "login": "登录",
+    "logout": "退出",
+    "register": "注册"
+  },
+  "header": {
+    "libraryName": "Little Schitt Creek",
+    "librarySubtitle": "地区图书馆",
+    "libraryFullName": "Little Schitt Creek地区图书馆"
+  },
+  "catalog": {
+    "title": "目录",
+    "searchPlaceholder": "按标题、作者、ISBN搜索...",
+    "formats": {
+      "book": "图书",
+      "audiobook": "有声读物",
+      "ebook": "电子书",
+      "dvd": "DVD",
+      "cd": "CD",
+      "magazine": "杂志"
+    },
+    "available": "可借",
+    "checkedOut": "已借出"
+  },
+  "account": {
+    "myAccount": "我的账户",
+    "checkouts": "借阅",
+    "holds": "预约",
+    "favorites": "收藏"
+  },
+  "auth": {
+    "login": "登录",
+    "email": "电子邮箱",
+    "password": "密码"
+  },
+  "accessibility": {
+    "title": "辅助功能设置",
+    "language": "语言",
+    "fontSize": "字体大小",
+    "theme": "主题"
+  }
+}

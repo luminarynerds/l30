@@ -6,6 +6,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
 import { AccessibilityProvider } from './features/accessibility'
+import { I18nProvider } from './i18n/I18nContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ScrollToTop from './components/ScrollToTop'
@@ -133,16 +134,17 @@ const queryClient = new QueryClient({
 export default function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <OrganizationFeaturesProvider>
-          <AccessibilityProvider>
-            <PreferencesProvider>
-              <ErrorBoundary>
-                <BrowserRouter>
-                  <ScrollToTop />
-                  <RouteAnnouncer />
-                  <Suspense fallback={<PageLoadingFallback />}>
-                    <Routes>
+      <I18nProvider>
+        <AuthProvider>
+          <OrganizationFeaturesProvider>
+            <AccessibilityProvider>
+              <PreferencesProvider>
+                <ErrorBoundary>
+                  <BrowserRouter>
+                    <ScrollToTop />
+                    <RouteAnnouncer />
+                    <Suspense fallback={<PageLoadingFallback />}>
+                      <Routes>
                     {/* Auth routes (no layout) */}
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
@@ -263,6 +265,7 @@ export default function App(): React.ReactElement {
           </AccessibilityProvider>
         </OrganizationFeaturesProvider>
       </AuthProvider>
+      </I18nProvider>
     </QueryClientProvider>
   )
 }

@@ -996,9 +996,205 @@ textarea,
 .focus-ring-yellow { --focus-ring-color: #eab308; }
 
 /* ===============================================
+   CONTENT DENSITY MODES
+   Allows users to control spacing and information density
+   =============================================== */
+
+/* Spacious Mode - Extra breathing room */
+[data-content-density="spacious"] .card,
+[data-content-density="spacious"] .modal,
+[data-content-density="spacious"] .dropdown {
+  padding: 2rem;
+}
+
+[data-content-density="spacious"] .btn-primary,
+[data-content-density="spacious"] .btn-secondary,
+[data-content-density="spacious"] .btn-tertiary,
+[data-content-density="spacious"] button {
+  padding: 1rem 2rem;
+}
+
+[data-content-density="spacious"] .space-y-4 > * + * {
+  margin-top: 1.5rem;
+}
+
+[data-content-density="spacious"] .space-y-6 > * + * {
+  margin-top: 2rem;
+}
+
+[data-content-density="spacious"] .gap-4 {
+  gap: 1.5rem;
+}
+
+[data-content-density="spacious"] .gap-6 {
+  gap: 2rem;
+}
+
+/* Comfortable Mode - Default balanced spacing */
+[data-content-density="comfortable"] .card,
+[data-content-density="comfortable"] .modal,
+[data-content-density="comfortable"] .dropdown {
+  padding: 1.5rem;
+}
+
+[data-content-density="comfortable"] .btn-primary,
+[data-content-density="comfortable"] .btn-secondary,
+[data-content-density="comfortable"] .btn-tertiary,
+[data-content-density="comfortable"] button {
+  padding: 0.75rem 2rem;
+}
+
+/* Compact Mode - More information on screen */
+[data-content-density="compact"] .card,
+[data-content-density="compact"] .modal,
+[data-content-density="compact"] .dropdown {
+  padding: 1rem;
+}
+
+[data-content-density="compact"] .btn-primary,
+[data-content-density="compact"] .btn-secondary,
+[data-content-density="compact"] .btn-tertiary,
+[data-content-density="compact"] button {
+  padding: 0.5rem 1.5rem;
+}
+
+[data-content-density="compact"] .space-y-4 > * + * {
+  margin-top: 0.75rem;
+}
+
+[data-content-density="compact"] .space-y-6 > * + * {
+  margin-top: 1rem;
+}
+
+[data-content-density="compact"] .gap-4 {
+  gap: 0.75rem;
+}
+
+[data-content-density="compact"] .gap-6 {
+  gap: 1rem;
+}
+
+[data-content-density="compact"] p {
+  line-height: 1.5;
+}
+
+/* Ensure cards respect content density */
+[data-content-density="spacious"] [class*="rounded-"],
+[data-content-density="comfortable"] [class*="rounded-"],
+[data-content-density="compact"] [class*="rounded-"] {
+  transition: padding 0.2s ease;
+}
+
+/* ===============================================
    IMPORT NEURO-INCLUSIVE STYLES
    =============================================== */
 
 /* Note: These styles are imported in the main app entry point */
 /* @import './styles/neuro-inclusive.css'; */
 /* @import './styles/colorblind.css'; */
+
+/* ===============================================
+   RTL (Right-to-Left) LANGUAGE SUPPORT
+   Support for Arabic and other RTL languages
+   =============================================== */
+
+/* Base RTL support - automatically applied when dir="rtl" */
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Flip flex direction for RTL */
+[dir="rtl"] .flex {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .flex-col {
+  flex-direction: column;
+}
+
+/* Flip margins and padding for RTL */
+[dir="rtl"] .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+[dir="rtl"] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+[dir="rtl"] .ml-3 { margin-left: 0; margin-right: 0.75rem; }
+[dir="rtl"] .ml-4 { margin-left: 0; margin-right: 1rem; }
+[dir="rtl"] .ml-6 { margin-left: 0; margin-right: 1.5rem; }
+[dir="rtl"] .ml-8 { margin-left: 0; margin-right: 2rem; }
+[dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
+
+[dir="rtl"] .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+[dir="rtl"] .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+[dir="rtl"] .mr-3 { margin-right: 0; margin-left: 0.75rem; }
+[dir="rtl"] .mr-4 { margin-right: 0; margin-left: 1rem; }
+[dir="rtl"] .mr-6 { margin-right: 0; margin-left: 1.5rem; }
+[dir="rtl"] .mr-8 { margin-right: 0; margin-left: 2rem; }
+[dir="rtl"] .mr-auto { margin-right: 0; margin-left: auto; }
+
+[dir="rtl"] .pl-1 { padding-left: 0; padding-right: 0.25rem; }
+[dir="rtl"] .pl-2 { padding-left: 0; padding-right: 0.5rem; }
+[dir="rtl"] .pl-3 { padding-left: 0; padding-right: 0.75rem; }
+[dir="rtl"] .pl-4 { padding-left: 0; padding-right: 1rem; }
+[dir="rtl"] .pl-6 { padding-left: 0; padding-right: 1.5rem; }
+[dir="rtl"] .pl-8 { padding-left: 0; padding-right: 2rem; }
+
+[dir="rtl"] .pr-1 { padding-right: 0; padding-left: 0.25rem; }
+[dir="rtl"] .pr-2 { padding-right: 0; padding-left: 0.5rem; }
+[dir="rtl"] .pr-3 { padding-right: 0; padding-left: 0.75rem; }
+[dir="rtl"] .pr-4 { padding-right: 0; padding-left: 1rem; }
+[dir="rtl"] .pr-6 { padding-right: 0; padding-left: 1.5rem; }
+[dir="rtl"] .pr-8 { padding-right: 0; padding-left: 2rem; }
+
+/* Flip border radius for RTL */
+[dir="rtl"] .rounded-l { border-radius: 0 0.25rem 0.25rem 0; }
+[dir="rtl"] .rounded-r { border-radius: 0.25rem 0 0 0.25rem; }
+[dir="rtl"] .rounded-tl { border-top-left-radius: 0; border-top-right-radius: 0.25rem; }
+[dir="rtl"] .rounded-tr { border-top-right-radius: 0; border-top-left-radius: 0.25rem; }
+[dir="rtl"] .rounded-bl { border-bottom-left-radius: 0; border-bottom-right-radius: 0.25rem; }
+[dir="rtl"] .rounded-br { border-bottom-right-radius: 0; border-bottom-left-radius: 0.25rem; }
+
+/* Flip positioning for RTL */
+[dir="rtl"] .left-0 { left: auto; right: 0; }
+[dir="rtl"] .left-4 { left: auto; right: 1rem; }
+[dir="rtl"] .right-0 { right: auto; left: 0; }
+[dir="rtl"] .right-4 { right: auto; left: 1rem; }
+
+/* Flip text alignment utilities */
+[dir="rtl"] .text-left { text-align: right; }
+[dir="rtl"] .text-right { text-align: left; }
+
+/* Icons and arrows should flip for RTL */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Preserve certain elements in LTR mode even in RTL context */
+[dir="rtl"] .ltr-preserve {
+  direction: ltr;
+  text-align: left;
+}
+
+/* RTL-specific dropdown positioning */
+[dir="rtl"] .dropdown-menu {
+  left: auto;
+  right: 0;
+}
+
+/* RTL-specific navigation adjustments */
+[dir="rtl"] nav .flex {
+  flex-direction: row-reverse;
+}
+
+/* Ensure form inputs maintain proper RTL alignment */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+/* Number inputs and email inputs should remain LTR */
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"] {
+  direction: ltr;
+  text-align: left;
+}

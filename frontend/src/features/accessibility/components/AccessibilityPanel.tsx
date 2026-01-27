@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Sparkles, ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { Sparkles, ChevronDown, ChevronRight, RotateCcw, Keyboard } from "lucide-react";
 import { useFocusTrap } from "../../../hooks/useFocusTrap";
 import PanelHeader from "./PanelHeader";
 import LanguageSection from "./sections/LanguageSection";
@@ -97,6 +97,7 @@ interface AccessibilityPanelProps {
  */
 export default function AccessibilityPanel(props: AccessibilityPanelProps) {
   const [showNeuroControls, setShowNeuroControls] = useState(false);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   // Focus trap for modal dialog
   const panelRef = useFocusTrap<HTMLDivElement>({
@@ -197,6 +198,104 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
             achromatopsiaDesc: props.labels.colorBlindAchromatopsiaDesc
           }}
         />
+
+        {/* Keyboard Shortcuts Panel */}
+        <div className="border-t dark:border-dark-border pt-4">
+          <button
+            type="button"
+            onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
+            aria-expanded={showKeyboardShortcuts}
+            aria-controls="keyboard-shortcuts-panel"
+            className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg border-2 border-blue-300 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-600 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+          >
+            <div className="flex items-center gap-3">
+              <Keyboard className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <div className="text-left">
+                <div className="font-bold text-gray-900 dark:text-dark-text dark:text-gray-100">
+                  Keyboard Shortcuts
+                </div>
+                <div className="text-xs text-gray-600 dark:text-gray-800 dark:text-gray-200">
+                  View all available shortcuts
+                </div>
+              </div>
+            </div>
+            {showKeyboardShortcuts ? (
+              <ChevronDown className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            )}
+          </button>
+
+          {showKeyboardShortcuts && (
+            <div id="keyboard-shortcuts-panel" className="mt-4 space-y-3 p-4 bg-white dark:bg-dark-bg-secondary rounded-lg">
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">Accessibility Features</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Toggle Reading Ruler</span>
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">R</kbd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Toggle Focus Mode</span>
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">F</kbd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Open Accessibility Panel</span>
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">A</kbd>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">Navigation</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Skip to Main Content</span>
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Tab</kbd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Search Catalog</span>
+                    <div className="flex gap-1">
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Ctrl</kbd>
+                      <span className="text-gray-500">+</span>
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">K</kbd>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Go to Home Page</span>
+                    <div className="flex gap-1">
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Ctrl</kbd>
+                      <span className="text-gray-500">+</span>
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">H</kbd>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">General</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Close Dialog/Modal</span>
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Esc</kbd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-700 dark:text-gray-300">Activate Button/Link</span>
+                    <div className="flex gap-1">
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Enter</kbd>
+                      <span className="text-gray-500">or</span>
+                      <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono border border-gray-300 dark:border-gray-600">Space</kbd>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700">
+                Note: Keyboard shortcuts help you navigate faster and reduce mouse usage, which can be helpful for users with motor difficulties or those who prefer keyboard navigation.
+              </p>
+            </div>
+          )}
+        </div>
 
         {/* Neuro-Inclusive Settings Section */}
         <div className="border-t dark:border-dark-border pt-4">

@@ -11,6 +11,7 @@ import {
   UpdateProfileData
 } from '../services/api'
 import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
+import SessionTimeoutWarning from '../components/SessionTimeoutWarning'
 
 interface AuthContextType {
   user: User | null
@@ -28,6 +29,7 @@ const AuthContext = createContext<AuthContextType | null>(null)
 
 // Refresh token 5 minutes before it expires (access tokens are 15 min)
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000 // 10 minutes
+const TIMEOUT_WARNING_MS = 2 * 60 * 1000 // Show warning 2 minutes before timeout (WCAG 2.2.1)
 
 export function AuthProvider({ children }: { children: ReactNode }): React.ReactElement {
   // Access token stored in memory only (not localStorage) for XSS protection
@@ -35,15 +37,23 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [showTimeoutWarning, setShowTimeoutWarning] = useState(false)
+  const [timeoutSeconds, setTimeoutSeconds] = useState(120) // 2 minutes
   const refreshTimerRef = useRef<number | null>(null)
+  const timeoutWarningTimerRef = useRef<number | null>(null)
 
   const clearAuth = useCallback(() => {
     setUser(null)
     setToken(null)
     clearAccessToken() // Clear token from memory store
+    setShowTimeoutWarning(false)
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
+    }
+    if (timeoutWarningTimerRef.current) {
+      clearTimeout(timeoutWarningTimerRef.current)
+      timeoutWarningTimerRef.current = null
     }
   }, [])
 
@@ -65,16 +75,33 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [clearAuth])
 
   const startRefreshTimer = useCallback(() => {
-    // Clear any existing timer
+    // Clear any existing timers
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
+    }
+    if (timeoutWarningTimerRef.current) {
+      clearTimeout(timeoutWarningTimerRef.current)
     }
 
     // Set up periodic refresh
     refreshTimerRef.current = window.setInterval(() => {
       doRefreshToken()
     }, REFRESH_INTERVAL_MS)
+
+    // Set up timeout warning (2 minutes before session expires)
+    // Session expires after 15 minutes, so show warning at 13 minutes
+    const warningDelay = REFRESH_INTERVAL_MS + (REFRESH_INTERVAL_MS / 2) - TIMEOUT_WARNING_MS
+    timeoutWarningTimerRef.current = window.setTimeout(() => {
+      setShowTimeoutWarning(true)
+      setTimeoutSeconds(120)
+    }, warningDelay)
   }, [doRefreshToken])
+
+  const handleExtendSession = useCallback(async () => {
+    setShowTimeoutWarning(false)
+    await doRefreshToken()
+    startRefreshTimer()
+  }, [doRefreshToken, startRefreshTimer])
 
   const refreshUser = useCallback(async () => {
     // On page load, try to refresh the token using httpOnly cookie
@@ -102,8 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       if (refreshTimerRef.current) {
         clearInterval(refreshTimerRef.current)
       }
+      if (timeoutWarningTimerRef.current) {
+        clearTimeout(timeoutWarningTimerRef.current)
+      }
     }
-  }, [refreshUser])
+    // Only run on mount to avoid recreating callback dependencies on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const login = async (credential: string, secret: string) => {
     // Determine if credential is email or card number based on format
@@ -164,6 +196,12 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       }}
     >
       {children}
+      <SessionTimeoutWarning
+        show={showTimeoutWarning}
+        timeRemaining={timeoutSeconds}
+        onExtend={handleExtendSession}
+        onDismiss={() => setShowTimeoutWarning(false)}
+      />
     </AuthContext.Provider>
   )
 }

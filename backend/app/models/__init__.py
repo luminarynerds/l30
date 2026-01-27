@@ -49,3 +49,7 @@ from .indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
     ContentRating, ReviewDecision, ReviewType, BorrowStatus
 )
+from .notification import (
+    NotificationPreferences, NotificationQueue, NotificationHistory,
+    NotificationType, NotificationStatus
+)

@@ -1,9 +1,14 @@
 /**
- * i18n config stub
+ * i18n configuration
+ * Contains language settings and utility functions
  */
 
+// Languages that use right-to-left (RTL) text direction
 export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur']
 
+/**
+ * Check if a language uses RTL text direction
+ */
 export function isRTLLanguage(lang: string): boolean {
   return RTL_LANGUAGES.includes(lang)
 }
@@ -11,11 +16,6 @@ export function isRTLLanguage(lang: string): boolean {
 const config = {
   RTL_LANGUAGES,
   isRTLLanguage,
-  language: 'en',
-  changeLanguage: async (lang: string) => {
-    console.log('changeLanguage stub called', lang)
-    return Promise.resolve()
-  },
 }
 
 export default config

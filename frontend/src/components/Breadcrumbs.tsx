@@ -1,0 +1,52 @@
+import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
+import { useBreadcrumbs } from '../hooks/useBreadcrumbs'
+
+/**
+ * Breadcrumb navigation component
+ * WCAG 2.4.8 Location (AAA) - Helps users understand their location
+ * Implements WAI-ARIA breadcrumb pattern:
+ * - nav with aria-label="Breadcrumb"
+ * - ol element with appropriate structure
+ * - aria-current="page" on current page
+ */
+export default function Breadcrumbs(): React.ReactElement | null {
+  const breadcrumbs = useBreadcrumbs()
+
+  // Don't show breadcrumbs on home page
+  if (breadcrumbs.length <= 1) {
+    return null
+  }
+
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6">
+      <ol className="flex flex-wrap items-center gap-2 text-sm">
+        {breadcrumbs.map((crumb, index) => (
+          <li key={crumb.path} className="flex items-center gap-2">
+            {index > 0 && (
+              <ChevronRight
+                className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40"
+                aria-hidden="true"
+              />
+            )}
+            {crumb.isCurrentPage ? (
+              <span
+                className="text-lsc-dark dark:text-lsc-cream font-medium"
+                aria-current="page"
+              >
+                {crumb.label}
+              </span>
+            ) : (
+              <Link
+                to={crumb.path}
+                className="text-lsc-orange dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+              >
+                {crumb.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
