@@ -14,11 +14,19 @@ engine_kwargs = {
 # Only add PostgreSQL-specific parameters if using PostgreSQL
 if "postgresql" in settings.database_url.lower():
     engine_kwargs["pool_pre_ping"] = True
-    engine_kwargs["pool_size"] = 5
-    engine_kwargs["max_overflow"] = 10
+    engine_kwargs["pool_size"] = 10  # Increased from 5 for better concurrency
+    engine_kwargs["max_overflow"] = 20  # Increased from 10
+    engine_kwargs["pool_timeout"] = 30  # Wait max 30s for connection
+    engine_kwargs["pool_recycle"] = 3600  # Recycle connections after 1 hour
+    # Connection-level timeouts and SSL security
+    connect_args = {
+        "connect_timeout": 10,  # Connection establishment timeout
+        "command_timeout": 60,  # Query execution timeout
+    }
     # Enforce SSL in production for data-in-transit encryption
     if settings.environment == "production" and settings.database_require_ssl:
-        engine_kwargs["connect_args"] = {"ssl": "require"}
+        connect_args["ssl"] = "require"
+    engine_kwargs["connect_args"] = connect_args
 elif "sqlite" in settings.database_url.lower():
     # SQLite-specific settings
     engine_kwargs["connect_args"] = {"check_same_thread": False}
@@ -45,3 +53,8 @@ async def get_db() -> AsyncSession:
             yield session
         finally:
             await session.close()
+
+
+async def dispose_engine():
+    """Dispose of all connection pool connections. Call on application shutdown."""
+    await engine.dispose()

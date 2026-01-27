@@ -3,10 +3,11 @@ Release Tracker API routes.
 Handles author following, release tracking, and librarian acquisition.
 """
 
+import asyncio
 from datetime import date, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -573,20 +574,50 @@ async def refresh_author(
     return stats
 
 
-@router.post("/librarian/refresh-all", response_model=IngestionStats)
+@router.post("/librarian/refresh-all")
 async def refresh_all_authors(
+    background_tasks: BackgroundTasks,
     request: RefreshAllRequest | None = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Refresh all tracked authors (admin only)"""
+    """
+    Refresh all tracked authors (admin only).
+
+    This operation runs in the background as it may take several minutes
+    to fetch data from external APIs for all authors.
+    """
     require_admin(current_user)
 
     force = request.force if request else False
-    service = ReleaseIngestionService(db)
-    stats = await service.process_all_authors(force=force)
 
-    return stats
+    # Run in background to avoid blocking the request
+    async def _refresh_all_in_background(force: bool):
+        from ...core.database import AsyncSessionLocal
+        from ...core.logging import get_logger
+        logger = get_logger(__name__)
+
+        try:
+            async with AsyncSessionLocal() as bg_db:
+                service = ReleaseIngestionService(bg_db)
+                stats = await service.process_all_authors(force=force)
+                logger.info(
+                    "Background author refresh completed",
+                    extra={
+                        "authors_processed": stats.authors_processed,
+                        "books_added": stats.books_added,
+                        "books_updated": stats.books_updated,
+                    }
+                )
+        except Exception as e:
+            logger.error(f"Background author refresh failed: {e}", exc_info=True)
+
+    background_tasks.add_task(asyncio.create_task, _refresh_all_in_background(force))
+
+    return {
+        "status": "started",
+        "message": "Author refresh started in background. Check logs for progress.",
+    }
 
 
 # ============ Staff Author Management ============
