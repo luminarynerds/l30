@@ -102,7 +102,7 @@ class IndieAuthor(Base):
 
     # Verification
     verification_status = Column(
-        SQLEnum(AuthorVerificationStatus, name="authorverificationstatus", create_type=False),
+        SQLEnum(AuthorVerificationStatus, name="authorverificationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=AuthorVerificationStatus.PENDING,
         nullable=False,
         index=True
@@ -153,7 +153,7 @@ class IndieEbook(Base):
     # File Information
     file_path = Column(String(500), nullable=True)  # Storage path
     file_format = Column(
-        SQLEnum(EbookFormat, name="ebookformat", create_type=False),
+        SQLEnum(EbookFormat, name="ebookformat", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True
     )
     file_size_bytes = Column(BigInteger, nullable=True)
@@ -171,7 +171,7 @@ class IndieEbook(Base):
 
     # Content Rating
     content_rating = Column(
-        SQLEnum(ContentRating, name="contentrating", create_type=False),
+        SQLEnum(ContentRating, name="contentrating", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ContentRating.GENERAL,
         nullable=False,
         index=True
@@ -180,7 +180,7 @@ class IndieEbook(Base):
 
     # Submission Pipeline
     submission_status = Column(
-        SQLEnum(EbookSubmissionStatus, name="ebooksubmissionstatus", create_type=False),
+        SQLEnum(EbookSubmissionStatus, name="ebooksubmissionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=EbookSubmissionStatus.DRAFT,
         nullable=False,
         index=True
@@ -265,14 +265,14 @@ class EbookSubmissionReview(Base):
 
     # Review Details
     review_type = Column(
-        SQLEnum(ReviewType, name="reviewtype", create_type=False),
+        SQLEnum(ReviewType, name="reviewtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Null for AI reviews
 
     # Decision
     decision = Column(
-        SQLEnum(ReviewDecision, name="reviewdecision", create_type=False),
+        SQLEnum(ReviewDecision, name="reviewdecision", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -307,7 +307,7 @@ class IndieEbookBorrow(Base):
 
     # Status
     status = Column(
-        SQLEnum(BorrowStatus, name="borrowstatus", create_type=False),
+        SQLEnum(BorrowStatus, name="borrowstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BorrowStatus.ACTIVE,
         nullable=False,
         index=True
