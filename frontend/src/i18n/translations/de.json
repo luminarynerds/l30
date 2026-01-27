@@ -61,5 +61,9 @@
     "language": "Sprache",
     "fontSize": "Schriftgröße",
     "theme": "Design"
+  },
+  "footer": {
+    "copyright": "© 2026 Little Schitt Creek Regionalbibliothek",
+    "poweredBy": "Bereitgestellt von The Unhinged Library"
   }
 }
