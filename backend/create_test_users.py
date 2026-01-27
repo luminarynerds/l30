@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""
+Create test users for development/testing environments.
+
+SECURITY WARNING: This script creates users with known passwords.
+It is blocked from running in production environments.
+"""
 import sys
 sys.path.insert(0, '/opt/lsc/backend')
 import os
@@ -11,8 +17,18 @@ from sqlalchemy.orm import sessionmaker
 from app.models.user import User, UserRole
 from app.core.database import Base
 
-# Database connection - use asyncpg
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:wJqDEkgqPDYKOvr07Hwc-wodhwc@database:5432/lsc_library")
+# SECURITY: Block execution in production environment
+if os.environ.get("ENVIRONMENT", "").lower() == "production":
+    print("ERROR: Cannot create test users in production environment!")
+    print("This script is only for development and testing.")
+    sys.exit(1)
+
+# Database connection - require DATABASE_URL to be set (no hardcoded fallback)
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    print("ERROR: DATABASE_URL environment variable is required")
+    sys.exit(1)
+
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 

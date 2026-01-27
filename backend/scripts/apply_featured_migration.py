@@ -1,17 +1,31 @@
 #!/usr/bin/env python3
 """
 Apply the featured books migration directly via SQL
+
+SECURITY: Database credentials must be provided via environment variables.
+Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, and DB_NAME before running.
 """
 import asyncio
+import os
+import sys
+
 import asyncpg
 
+
 async def apply_migration():
+    # SECURITY: Get database credentials from environment variables only
+    db_password = os.environ.get('DB_PASSWORD')
+    if not db_password:
+        print("ERROR: DB_PASSWORD environment variable is required")
+        print("Usage: DB_PASSWORD=<password> python apply_featured_migration.py")
+        sys.exit(1)
+
     conn = await asyncpg.connect(
-        host='localhost',
-        port=5432,
-        user='lsc',
-        password='wJqDEkgqPDYKOvr07Hwc-wodhwc',
-        database='lsc_library'
+        host=os.environ.get('DB_HOST', 'localhost'),
+        port=int(os.environ.get('DB_PORT', '5432')),
+        user=os.environ.get('DB_USER', 'lsc'),
+        password=db_password,
+        database=os.environ.get('DB_NAME', 'lsc_library')
     )
 
     try:
