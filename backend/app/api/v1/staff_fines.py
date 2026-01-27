@@ -10,11 +10,12 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.circulation import Checkout
 from ...models.fine import Fine, FineStatus
 from ...models.user import User
@@ -97,12 +98,17 @@ async def list_fines(
 
 
 @router.post("/fines", response_model=FineResponse)
+@limiter.limit("30/minute")
 async def create_fine(
+    request: Request,
     fine_data: FineCreate,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a new fine for a patron."""
+    """Create a new fine for a patron.
+
+    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    """
     patron_result = await db.execute(select(User).where(User.id == fine_data.user_id))
     patron = patron_result.scalar_one_or_none()
 
@@ -155,13 +161,18 @@ async def create_fine(
 
 
 @router.post("/fines/{fine_id}/waive", response_model=FineResponse)
+@limiter.limit("30/minute")
 async def waive_fine(
+    request: Request,
     fine_id: int,
     waive_data: FineWaive,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Waive a fine."""
+    """Waive a fine.
+
+    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    """
     result = await db.execute(select(Fine).where(Fine.id == fine_id))
     fine = result.scalar_one_or_none()
 
@@ -204,13 +215,18 @@ async def waive_fine(
 
 
 @router.post("/fines/{fine_id}/pay", response_model=FineResponse)
+@limiter.limit("30/minute")
 async def record_payment(
+    request: Request,
     fine_id: int,
     payment_data: FinePayment,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Record a payment toward a fine."""
+    """Record a payment toward a fine.
+
+    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    """
     result = await db.execute(select(Fine).where(Fine.id == fine_id))
     fine = result.scalar_one_or_none()
 

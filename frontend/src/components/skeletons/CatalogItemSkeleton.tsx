@@ -1,0 +1,52 @@
+/**
+ * Skeleton loading component for catalog items
+ * Provides visual feedback while content loads
+ */
+
+import React from 'react'
+
+export function CatalogItemSkeleton(): React.ReactElement {
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 animate-pulse" role="status" aria-label="Loading catalog item">
+      <div className="flex gap-4">
+        {/* Cover placeholder */}
+        <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded flex-shrink-0" />
+
+        {/* Content placeholder */}
+        <div className="flex-1 min-w-0 space-y-3">
+          {/* Title */}
+          <div className="h-5 bg-lsc-cream dark:bg-lsc-brown rounded w-3/4" />
+
+          {/* Author */}
+          <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-1/2" />
+
+          {/* Badges */}
+          <div className="flex gap-2">
+            <div className="h-6 w-16 bg-lsc-cream dark:bg-lsc-brown rounded" />
+            <div className="h-6 w-20 bg-lsc-cream dark:bg-lsc-brown rounded" />
+            <div className="h-6 w-24 bg-lsc-cream dark:bg-lsc-brown rounded" />
+          </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-full" />
+            <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-4/5" />
+          </div>
+        </div>
+      </div>
+      <span className="sr-only">Loading...</span>
+    </div>
+  )
+}
+
+export function CatalogItemSkeletonList({ count = 5 }: { count?: number }): React.ReactElement {
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: count }).map((_, index) => (
+        <CatalogItemSkeleton key={index} />
+      ))}
+    </div>
+  )
+}
+
+export default CatalogItemSkeleton

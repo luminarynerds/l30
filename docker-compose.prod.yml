@@ -45,7 +45,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: lsc-redis-prod
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-change_me_in_production}
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
     volumes:
       - lsc_redis_data_prod:/data
     ports:

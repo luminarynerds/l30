@@ -11,14 +11,14 @@ performance for common operations including:
 - Notification delivery (commented - requires notifications table)
 
 Revision ID: f4a5b6c7d8e9
-Revises: b2c3d4e5f6g7
+Revises: a7b8c9d0e1f2
 Create Date: 2026-01-26
 """
 from typing import Sequence, Union
 from alembic import op
 
 revision: str = 'f4a5b6c7d8e9'
-down_revision: Union[str, None] = 'b2c3d4e5f6g7'
+down_revision: Union[str, None] = 'a7b8c9d0e1f2'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

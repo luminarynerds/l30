@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "sort": "Trier"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "catalog": "Catalogue",
+    "events": "Événements",
+    "programs": "Programmes",
+    "myAccount": "Mon compte",
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "register": "S'inscrire"
+  },
+  "header": {
+    "libraryName": "Little Schitt Creek",
+    "librarySubtitle": "Bibliothèque régionale",
+    "libraryFullName": "Bibliothèque régionale de Little Schitt Creek"
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "searchPlaceholder": "Rechercher par titre, auteur, ISBN...",
+    "formats": {
+      "book": "Livre",
+      "audiobook": "Livre audio",
+      "ebook": "Livre numérique",
+      "dvd": "DVD",
+      "cd": "CD",
+      "magazine": "Magazine"
+    },
+    "available": "Disponible",
+    "checkedOut": "Emprunté"
+  },
+  "account": {
+    "myAccount": "Mon compte",
+    "checkouts": "Emprunts",
+    "holds": "Réservations",
+    "favorites": "Favoris"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "email": "Courriel",
+    "password": "Mot de passe"
+  },
+  "accessibility": {
+    "title": "Paramètres d'accessibilité",
+    "language": "Langue",
+    "fontSize": "Taille de police",
+    "theme": "Thème"
+  }
+}

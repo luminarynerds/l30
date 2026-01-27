@@ -14,8 +14,8 @@ engine_kwargs = {
 # Only add PostgreSQL-specific parameters if using PostgreSQL
 if "postgresql" in settings.database_url.lower():
     engine_kwargs["pool_pre_ping"] = True
-    engine_kwargs["pool_size"] = 10  # Increased from 5 for better concurrency
-    engine_kwargs["max_overflow"] = 20  # Increased from 10
+    engine_kwargs["pool_size"] = 20  # PERFORMANCE FIX: Increased from 10 for better concurrency under load
+    engine_kwargs["max_overflow"] = 30  # PERFORMANCE FIX: Increased from 20 to handle traffic spikes
     engine_kwargs["pool_timeout"] = 30  # Wait max 30s for connection
     engine_kwargs["pool_recycle"] = 3600  # Recycle connections after 1 hour
     # Connection-level timeouts and SSL security

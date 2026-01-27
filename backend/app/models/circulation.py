@@ -70,6 +70,7 @@ class Checkout(Base):
     # The actual index is created via migration with:
     # CREATE UNIQUE INDEX ix_active_item_checkout ON checkouts (item_id)
     # WHERE status = 'active'
+    # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
     __table_args__ = (
         Index(
             "ix_active_item_checkout",
@@ -77,6 +78,10 @@ class Checkout(Base):
             unique=True,
             postgresql_where=text("status = 'active'"),
         ),
+        # Composite index for user's checkouts by status (GET /checkouts, patron queries)
+        Index("ix_checkouts_user_status", "user_id", "status"),
+        # Composite index for overdue detection queries (due_date + status)
+        Index("ix_checkouts_due_status", "due_date", "status"),
     )
 
 
@@ -114,6 +119,7 @@ class Hold(Base):
     # The actual index is created via migration with:
     # CREATE UNIQUE INDEX ix_active_user_item_hold ON holds (user_id, item_id)
     # WHERE status IN ('pending', 'ready')
+    # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
     __table_args__ = (
         Index(
             "ix_active_user_item_hold",
@@ -122,4 +128,8 @@ class Hold(Base):
             unique=True,
             postgresql_where=text("status IN ('pending', 'ready')"),
         ),
+        # Composite index for holds by user (GET /holds queries)
+        Index("ix_holds_user_status", "user_id", "status"),
+        # Composite index for item hold queue queries (item_id + status + position)
+        Index("ix_holds_item_status_position", "item_id", "status", "position"),
     )

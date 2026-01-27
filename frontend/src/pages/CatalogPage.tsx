@@ -30,6 +30,7 @@ import {
 import { type CatalogItem } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { clsx } from '@/utils/helpers'
+import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
 
 // Storage key for search preferences
 const SEARCH_PREFS_KEY = 'lsc-catalog-search-prefs'
@@ -311,14 +312,14 @@ interface FilterChipProps {
 
 function FilterChip({ label, onRemove }: FilterChipProps): React.ReactElement {
   return (
-    <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+    <span className="inline-flex items-center gap-1 px-3 py-2 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
       {label}
       <button
         onClick={onRemove}
-        className="hover:bg-lsc-orange/20 rounded-full p-0.5"
+        className="hover:bg-lsc-orange/20 rounded-full p-2 min-w-[32px] min-h-[32px] flex items-center justify-center -mr-1 touch-manipulation"
         aria-label={`Remove ${label} filter`}
       >
-        <X className="w-3 h-3" aria-hidden="true" />
+        <X className="w-4 h-4" aria-hidden="true" />
       </button>
     </span>
   )
@@ -392,7 +393,23 @@ export default function CatalogPage(): React.ReactElement {
     }
   }, [filters, simplifiedView])
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts - use refs to avoid re-subscribing
+  const showFiltersRef = useRef(showFilters)
+  const simplifiedViewRef = useRef(simplifiedView)
+  const announceToScreenReaderRef = useRef(announceToScreenReader)
+
+  useEffect(() => {
+    showFiltersRef.current = showFilters
+  }, [showFilters])
+
+  useEffect(() => {
+    simplifiedViewRef.current = simplifiedView
+  }, [simplifiedView])
+
+  useEffect(() => {
+    announceToScreenReaderRef.current = announceToScreenReader
+  }, [announceToScreenReader])
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't trigger if user is typing in an input
@@ -404,19 +421,19 @@ export default function CatalogPage(): React.ReactElement {
         case '/':
           e.preventDefault()
           searchInputRef.current?.focus()
-          announceToScreenReader('Search field focused')
+          announceToScreenReaderRef.current('Search field focused')
           break
         case 'f':
           if (!e.ctrlKey && !e.metaKey) {
             e.preventDefault()
             setShowFilters(prev => !prev)
-            announceToScreenReader(showFilters ? 'Filters hidden' : 'Filters shown')
+            announceToScreenReaderRef.current(showFiltersRef.current ? 'Filters hidden' : 'Filters shown')
           }
           break
         case 'Escape':
-          if (showFilters) {
+          if (showFiltersRef.current) {
             setShowFilters(false)
-            announceToScreenReader('Filters hidden')
+            announceToScreenReaderRef.current('Filters hidden')
           }
           stopSpeaking()
           setSpeakingItemId(null)
@@ -425,7 +442,7 @@ export default function CatalogPage(): React.ReactElement {
           if (!e.ctrlKey && !e.metaKey) {
             e.preventDefault()
             setSimplifiedView(prev => !prev)
-            announceToScreenReader(simplifiedView ? 'Full view enabled' : 'Simplified view enabled')
+            announceToScreenReaderRef.current(simplifiedViewRef.current ? 'Full view enabled' : 'Simplified view enabled')
           }
           break
       }
@@ -433,7 +450,9 @@ export default function CatalogPage(): React.ReactElement {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [showFilters, simplifiedView, announceToScreenReader])
+    // Empty deps array - handler uses refs which are stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Check if any filters are active (must be defined before useEffect that uses it)
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
@@ -577,7 +596,7 @@ export default function CatalogPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/50 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/50 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
                 aria-label="Clear search"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -588,7 +607,7 @@ export default function CatalogPage(): React.ReactElement {
             type="submit"
             disabled={isLoading}
             className={clsx(
-              'px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50',
+              'px-6 py-3 min-h-[48px] rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
               reduceMotion && 'transition-none'
             )}
           >
@@ -598,11 +617,11 @@ export default function CatalogPage(): React.ReactElement {
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             className={clsx(
-              'px-4 py-3 rounded-2xl border font-medium flex items-center gap-2',
+              'px-4 py-3 min-h-[48px] rounded-xl border-2 font-medium flex items-center gap-2 shadow-sm hover:shadow touch-manipulation',
               showFilters
                 ? 'bg-lsc-orange text-white border-lsc-orange'
                 : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown',
-              reduceMotion ? 'transition-none' : 'transition-colors'
+              reduceMotion ? 'transition-none' : 'transition-all'
             )}
             aria-expanded={showFilters}
             aria-controls="filter-panel"
@@ -611,7 +630,7 @@ export default function CatalogPage(): React.ReactElement {
             <Filter className="w-5 h-5" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {hasActiveFilters && (
-              <span className="bg-white text-lsc-orange text-xs px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center">
+              <span className="bg-white text-lsc-orange text-xs px-2 py-1 rounded-full min-w-[1.25rem] text-center font-semibold">
                 {activeFilterChips.length}
               </span>
             )}
@@ -829,6 +848,14 @@ export default function CatalogPage(): React.ReactElement {
 
       {/* Results */}
       <div ref={resultsRef} aria-live="polite" aria-atomic="true">
+        {/* Loading state with skeleton */}
+        {isLoading && (
+          <div className="space-y-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Loading catalog items...</p>
+            <CatalogItemSkeletonList count={5} />
+          </div>
+        )}
+
         {error && (
           <div className="text-center py-8" role="alert">
             <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
@@ -847,8 +874,8 @@ export default function CatalogPage(): React.ReactElement {
           </div>
         )}
 
-        {data && data.items.length > 0 && (
-          <div className="space-y-4">
+        {!isLoading && data && data.items.length > 0 && (
+          <div className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
             {/* Gentle results message */}
             <div className="flex items-center justify-between">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80" aria-live="polite">
