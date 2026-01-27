@@ -107,6 +107,35 @@ export const ENHANCED_FOCUS_OPACITIES = [50, 60, 70, 80] as const;
  */
 export type EnhancedFocusOpacity = typeof ENHANCED_FOCUS_OPACITIES[number];
 
+/**
+ * Focus ring color options for customization (WCAG 2.2 compliant)
+ */
+export const FOCUS_RING_COLORS = [
+  'orange',
+  'blue',
+  'green',
+  'purple',
+  'pink',
+  'cyan',
+  'yellow',
+  'custom',
+] as const;
+
+/**
+ * Focus ring color type - customizable focus indicator colors
+ */
+export type FocusRingColor = typeof FOCUS_RING_COLORS[number];
+
+/**
+ * Reading assistance tool options
+ */
+export const READING_TOOLS = ['none', 'mask', 'guide', 'both'] as const;
+
+/**
+ * Reading tool type - which reading assistance to use
+ */
+export type ReadingTool = typeof READING_TOOLS[number];
+
 // ============================================================================
 // Main Settings Interface
 // ============================================================================
@@ -351,6 +380,52 @@ export interface AccessibilitySettings {
 
   /** Show images in catalog/content */
   showImages: boolean;
+
+  // ========================================
+  // Focus Customization (WCAG 2.2)
+  // ========================================
+
+  /** Focus ring color for keyboard navigation indicators */
+  focusRingColor: FocusRingColor;
+
+  /** Custom focus ring color (hex value, used when focusRingColor is 'custom') */
+  customFocusRingColor: string;
+
+  // ========================================
+  // Reading Assistance Tools
+  // ========================================
+
+  /** Active reading tool (mask, guide, both, or none) */
+  readingTool: ReadingTool;
+
+  /** Reading mask opacity (0-100) */
+  readingMaskOpacity: number;
+
+  /** Reading mask window height in pixels */
+  readingMaskHeight: number;
+
+  // ========================================
+  // Voice Control
+  // ========================================
+
+  /** Enable voice control navigation */
+  voiceControlEnabled: boolean;
+
+  /** Voice control language (uses main language setting if not specified) */
+  voiceControlLanguage: string;
+
+  /** Continuous listening mode for voice control */
+  voiceControlContinuous: boolean;
+
+  // ========================================
+  // Session Awareness
+  // ========================================
+
+  /** Show session time in UI */
+  showSessionTime: boolean;
+
+  /** Maximum session time warning threshold in minutes (0 = disabled) */
+  sessionTimeWarningMinutes: number;
 }
 
 // ==========================================================================
@@ -546,7 +621,35 @@ export function isSettingKey(value: unknown): value is SettingKey {
     'undoEnabled',
     'undoWindowSeconds',
     'showImages',
+    // Focus customization
+    'focusRingColor',
+    'customFocusRingColor',
+    // Reading assistance
+    'readingTool',
+    'readingMaskOpacity',
+    'readingMaskHeight',
+    // Voice control
+    'voiceControlEnabled',
+    'voiceControlLanguage',
+    'voiceControlContinuous',
+    // Session awareness
+    'showSessionTime',
+    'sessionTimeWarningMinutes',
   ];
 
   return validKeys.includes(value as SettingKey);
+}
+
+/**
+ * Type guard to check if a value is a valid FocusRingColor
+ */
+export function isFocusRingColor(value: unknown): value is FocusRingColor {
+  return typeof value === 'string' && FOCUS_RING_COLORS.includes(value as FocusRingColor);
+}
+
+/**
+ * Type guard to check if a value is a valid ReadingTool
+ */
+export function isReadingTool(value: unknown): value is ReadingTool {
+  return typeof value === 'string' && READING_TOOLS.includes(value as ReadingTool);
 }
