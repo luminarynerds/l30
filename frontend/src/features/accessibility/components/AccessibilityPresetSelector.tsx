@@ -1,0 +1,288 @@
+/**
+ * Accessibility Preset Selector
+ *
+ * UI component for selecting and applying accessibility presets.
+ * Allows users to quickly switch between pre-configured accessibility modes.
+ */
+
+import { useState, useCallback } from 'react';
+import {
+  Focus,
+  BookOpen,
+  Heart,
+  Sparkles,
+  Volume2,
+  Hand,
+  Eye,
+  Moon,
+  Check,
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  Info,
+} from 'lucide-react';
+import { useAccessibility } from '../hooks/useAccessibility';
+import {
+  ACCESSIBILITY_PRESETS,
+  type AccessibilityPreset,
+} from '../config/presets.config';
+
+// Icon mapping
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Focus,
+  BookOpen,
+  Heart,
+  Sparkles,
+  Volume2,
+  Hand,
+  Eye,
+  Moon,
+};
+
+// Color mapping
+const COLOR_MAP: Record<string, { bg: string; border: string; text: string }> = {
+  blue: {
+    bg: 'bg-blue-50 dark:bg-blue-900/20',
+    border: 'border-blue-200 dark:border-blue-800',
+    text: 'text-blue-700 dark:text-blue-300',
+  },
+  green: {
+    bg: 'bg-green-50 dark:bg-green-900/20',
+    border: 'border-green-200 dark:border-green-800',
+    text: 'text-green-700 dark:text-green-300',
+  },
+  purple: {
+    bg: 'bg-purple-50 dark:bg-purple-900/20',
+    border: 'border-purple-200 dark:border-purple-800',
+    text: 'text-purple-700 dark:text-purple-300',
+  },
+  amber: {
+    bg: 'bg-amber-50 dark:bg-amber-900/20',
+    border: 'border-amber-200 dark:border-amber-800',
+    text: 'text-amber-700 dark:text-amber-300',
+  },
+  pink: {
+    bg: 'bg-pink-50 dark:bg-pink-900/20',
+    border: 'border-pink-200 dark:border-pink-800',
+    text: 'text-pink-700 dark:text-pink-300',
+  },
+  cyan: {
+    bg: 'bg-cyan-50 dark:bg-cyan-900/20',
+    border: 'border-cyan-200 dark:border-cyan-800',
+    text: 'text-cyan-700 dark:text-cyan-300',
+  },
+};
+
+interface PresetCardProps {
+  preset: AccessibilityPreset;
+  isActive: boolean;
+  onApply: () => void;
+}
+
+function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
+  const [showDetails, setShowDetails] = useState(false);
+  const Icon = ICON_MAP[preset.icon] || Focus;
+  const colors = COLOR_MAP[preset.color] || COLOR_MAP.blue;
+
+  return (
+    <div
+      className={`
+        relative rounded-xl border-2 transition-all
+        ${isActive ? `${colors.border} ${colors.bg}` : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}
+      `}
+    >
+      <button
+        onClick={onApply}
+        className="w-full p-4 text-left"
+        aria-pressed={isActive}
+        aria-describedby={`preset-${preset.id}-desc`}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className={`
+              p-2 rounded-lg
+              ${isActive ? colors.bg : 'bg-gray-100 dark:bg-gray-800'}
+            `}
+          >
+            <Icon
+              className={`w-5 h-5 ${isActive ? colors.text : 'text-gray-500 dark:text-gray-400'}`}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h3
+                className={`font-medium ${isActive ? colors.text : 'text-gray-900 dark:text-gray-100'}`}
+              >
+                {preset.name}
+              </h3>
+              {isActive && (
+                <Check className="w-4 h-4 text-green-500" aria-label="Active" />
+              )}
+            </div>
+            <p
+              id={`preset-${preset.id}-desc`}
+              className="text-sm text-gray-500 dark:text-gray-400 mt-0.5"
+            >
+              {preset.description}
+            </p>
+          </div>
+        </div>
+      </button>
+
+      {/* Expand details button */}
+      <button
+        onClick={() => setShowDetails(!showDetails)}
+        className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded"
+        aria-expanded={showDetails}
+        aria-label={showDetails ? 'Hide details' : 'Show details'}
+      >
+        {showDetails ? (
+          <ChevronUp className="w-4 h-4" aria-hidden="true" />
+        ) : (
+          <Info className="w-4 h-4" aria-hidden="true" />
+        )}
+      </button>
+
+      {/* Expanded details */}
+      {showDetails && (
+        <div className="px-4 pb-4 pt-2 border-t border-gray-100 dark:border-gray-800 mt-2">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            {preset.helpText}
+          </p>
+          <div className="flex flex-wrap gap-1 mt-2">
+            {preset.tags.map((tag) => (
+              <span
+                key={tag}
+                className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface AccessibilityPresetSelectorProps {
+  /** Callback when a preset is applied */
+  onPresetApplied?: (preset: AccessibilityPreset) => void;
+  /** Show as compact list or grid */
+  variant?: 'grid' | 'list' | 'compact';
+  /** Additional CSS classes */
+  className?: string;
+}
+
+export function AccessibilityPresetSelector({
+  onPresetApplied,
+  variant = 'grid',
+  className = '',
+}: AccessibilityPresetSelectorProps) {
+  const { settings, updateSetting, resetSettings } = useAccessibility();
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Apply a preset
+  const applyPreset = useCallback(
+    (preset: AccessibilityPreset) => {
+      // Apply each setting from the preset
+      Object.entries(preset.settings).forEach(([key, value]) => {
+        updateSetting(key as any, value as any);
+      });
+
+      setActivePresetId(preset.id);
+      onPresetApplied?.(preset);
+    },
+    [updateSetting, onPresetApplied]
+  );
+
+  // Reset to defaults
+  const handleReset = useCallback(() => {
+    resetSettings();
+    setActivePresetId(null);
+  }, [resetSettings]);
+
+  // Filter presets by search
+  const filteredPresets = searchQuery
+    ? ACCESSIBILITY_PRESETS.filter(
+        (preset) =>
+          preset.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          preset.tags.some((tag) =>
+            tag.toLowerCase().includes(searchQuery.toLowerCase())
+          )
+      )
+    : ACCESSIBILITY_PRESETS;
+
+  return (
+    <div className={className}>
+      {/* Header with search and reset */}
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="flex-1">
+          <input
+            type="search"
+            placeholder="Search presets..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            aria-label="Search accessibility presets"
+          />
+        </div>
+        <button
+          onClick={handleReset}
+          className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+          aria-label="Reset to default settings"
+        >
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          Reset
+        </button>
+      </div>
+
+      {/* Presets grid/list */}
+      <div
+        className={
+          variant === 'grid'
+            ? 'grid grid-cols-1 md:grid-cols-2 gap-3'
+            : 'flex flex-col gap-3'
+        }
+        role="listbox"
+        aria-label="Accessibility presets"
+      >
+        {filteredPresets.map((preset) => (
+          <PresetCard
+            key={preset.id}
+            preset={preset}
+            isActive={activePresetId === preset.id}
+            onApply={() => applyPreset(preset)}
+          />
+        ))}
+      </div>
+
+      {filteredPresets.length === 0 && (
+        <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+          No presets found matching "{searchQuery}"
+        </p>
+      )}
+
+      {/* Current settings indicator */}
+      {activePresetId && (
+        <div
+          className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
+            <Check className="w-4 h-4" aria-hidden="true" />
+            <span className="text-sm font-medium">
+              {ACCESSIBILITY_PRESETS.find((p) => p.id === activePresetId)?.name}{' '}
+              preset active
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AccessibilityPresetSelector;

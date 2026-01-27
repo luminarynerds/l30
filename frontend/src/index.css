@@ -825,3 +825,180 @@ kbd {
 .dark .status-unavailable .status-description {
   @apply bg-amber-900/20 text-amber-300;
 }
+
+/* ===============================================
+   WCAG 2.2 COMPLIANCE ENHANCEMENTS
+   =============================================== */
+
+/* WCAG 2.2 SC 2.5.8 - Target Size (Minimum) - 24x24px for all interactive elements */
+button,
+a,
+[role="button"],
+[role="link"],
+[role="tab"],
+[role="menuitem"],
+[role="option"],
+input[type="checkbox"],
+input[type="radio"],
+select,
+[tabindex]:not([tabindex="-1"]) {
+  min-height: 24px;
+  min-width: 24px;
+}
+
+/* Larger touch targets for touch devices (44x44px recommended) */
+@media (pointer: coarse) {
+  button,
+  a,
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  input[type="checkbox"],
+  input[type="radio"],
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Ensure adequate spacing between touch targets */
+  nav a,
+  nav button,
+  .button-group > *,
+  .action-group > * {
+    margin: 4px;
+  }
+}
+
+/* WCAG 2.2 SC 2.4.11 - Focus Appearance (Minimum) */
+/* Focus indicator must be at least 2px thick and have 3:1 contrast */
+*:focus-visible {
+  outline: none !important;
+  box-shadow:
+    0 0 0 2px var(--bg-cream, #F9F6F0),
+    0 0 0 4px var(--focus-ring-color, #C67C48) !important;
+  border-radius: 4px;
+}
+
+/* High contrast focus for users who need it */
+.high-contrast *:focus-visible {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 5px #000000 !important;
+}
+
+.dark.high-contrast *:focus-visible {
+  box-shadow:
+    0 0 0 2px #000000,
+    0 0 0 5px #ffffff !important;
+}
+
+/* WCAG 2.2 SC 2.4.12 - Focus Not Obscured (Minimum) */
+/* Ensure focused elements are not hidden by sticky headers/footers */
+*:focus-visible {
+  scroll-margin-top: 100px;
+  scroll-margin-bottom: 100px;
+  z-index: 1;
+  position: relative;
+}
+
+/* WCAG 2.2 SC 3.2.6 - Consistent Help */
+/* Help elements should be in consistent locations */
+.help-trigger,
+[aria-label*="help" i],
+[aria-label*="support" i] {
+  /* Ensure help is always accessible */
+  position: relative;
+  z-index: 10;
+}
+
+/* WCAG 2.2 SC 3.3.7 - Redundant Entry */
+/* Visual indication that form data is being reused */
+input[data-autofilled="true"],
+input:-webkit-autofill {
+  background-color: rgba(198, 124, 72, 0.1) !important;
+}
+
+/* WCAG 2.2 SC 3.3.8 - Accessible Authentication */
+/* Support for password managers and authentication */
+input[type="password"],
+input[autocomplete="current-password"],
+input[autocomplete="new-password"],
+input[autocomplete="one-time-code"] {
+  /* Ensure password fields are identifiable */
+  border-left: 3px solid var(--accent-orange, #C67C48);
+}
+
+/* ===============================================
+   CONSISTENT ANIMATION TIMING
+   Predictable transitions for neurodivergent users
+   =============================================== */
+
+:root {
+  /* Standard animation durations */
+  --transition-instant: 0ms;
+  --transition-fast: 150ms;
+  --transition-normal: 250ms;
+  --transition-slow: 400ms;
+
+  /* Standard easing - use consistent curves */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Apply consistent timing to all transitions */
+button,
+a,
+input,
+select,
+textarea,
+.card,
+.modal,
+.dropdown {
+  transition-timing-function: var(--ease-standard);
+  transition-duration: var(--transition-normal);
+}
+
+/* Fast transitions for micro-interactions */
+*:hover,
+*:focus {
+  transition-duration: var(--transition-fast);
+}
+
+/* Slow transitions for modals/large elements */
+.modal,
+[role="dialog"],
+.dropdown,
+[role="menu"] {
+  transition-duration: var(--transition-slow);
+}
+
+/* ===============================================
+   CUSTOMIZABLE FOCUS RING COLORS
+   =============================================== */
+
+:root {
+  --focus-ring-color: #C67C48;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
+
+/* Focus ring color variants */
+.focus-ring-orange { --focus-ring-color: #C67C48; }
+.focus-ring-blue { --focus-ring-color: #3b82f6; }
+.focus-ring-green { --focus-ring-color: #22c55e; }
+.focus-ring-purple { --focus-ring-color: #a855f7; }
+.focus-ring-pink { --focus-ring-color: #ec4899; }
+.focus-ring-cyan { --focus-ring-color: #06b6d4; }
+.focus-ring-yellow { --focus-ring-color: #eab308; }
+
+/* ===============================================
+   IMPORT NEURO-INCLUSIVE STYLES
+   =============================================== */
+
+/* Note: These styles are imported in the main app entry point */
+/* @import './styles/neuro-inclusive.css'; */
+/* @import './styles/colorblind.css'; */

@@ -1,0 +1,780 @@
+/**
+ * Neuro-Inclusive CSS Styles
+ *
+ * Comprehensive styles for neurodivergent accessibility features.
+ * These styles support ADHD, Autism, Dyslexia, and anxiety management.
+ */
+
+/* ===============================================
+   BIONIC READING
+   Bold the first portion of words for faster reading
+   =============================================== */
+
+.bionic-reading .bionic-bold {
+  font-weight: 700;
+}
+
+.bionic-reading .bionic-light {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* Fallback for content not processed by JS */
+.bionic-reading p,
+.bionic-reading li,
+.bionic-reading td,
+.bionic-reading span:not(.bionic-bold):not(.bionic-light) {
+  font-weight: 500;
+}
+
+/* ===============================================
+   BLINDERS / FOCUS TUNNEL
+   Narrow the visible reading area to reduce distraction
+   =============================================== */
+
+.blinders {
+  --blinder-width: 700px;
+  --blinder-opacity: 0.85;
+}
+
+.blinders main,
+.blinders [role="main"] {
+  position: relative;
+  max-width: var(--blinder-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.blinders main::before,
+.blinders main::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - var(--blinder-width)) / 2);
+  background: rgba(0, 0, 0, var(--blinder-opacity));
+  pointer-events: none;
+  z-index: 100;
+}
+
+.blinders main::before {
+  left: 0;
+}
+
+.blinders main::after {
+  right: 0;
+}
+
+/* Dark mode blinders */
+.dark.blinders main::before,
+.dark.blinders main::after {
+  background: rgba(255, 255, 255, var(--blinder-opacity));
+}
+
+/* High contrast blinders */
+.high-contrast.blinders main::before,
+.high-contrast.blinders main::after {
+  background: #000;
+}
+
+.dark.high-contrast.blinders main::before,
+.dark.high-contrast.blinders main::after {
+  background: #fff;
+}
+
+/* ===============================================
+   LINE FOCUS GUIDE
+   Horizontal highlight following the reading line
+   =============================================== */
+
+.line-focus-guide {
+  --guide-height: 2.5em;
+  --guide-color: rgba(255, 200, 0, 0.15);
+  --guide-border-color: rgba(255, 180, 0, 0.3);
+}
+
+/* The actual guide is positioned via JavaScript */
+.line-focus-guide-element {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: var(--guide-height);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--guide-color) 20%,
+    var(--guide-color) 80%,
+    transparent 100%
+  );
+  border-top: 1px solid var(--guide-border-color);
+  border-bottom: 1px solid var(--guide-border-color);
+  pointer-events: none;
+  z-index: 9998;
+  transition: top 0.1s ease-out;
+}
+
+/* Dark mode guide */
+.dark .line-focus-guide-element {
+  --guide-color: rgba(255, 200, 0, 0.1);
+  --guide-border-color: rgba(255, 180, 0, 0.2);
+}
+
+/* High contrast guide */
+.high-contrast .line-focus-guide-element {
+  --guide-color: rgba(0, 0, 255, 0.2);
+  --guide-border-color: rgba(0, 0, 255, 0.5);
+}
+
+/* ===============================================
+   READING GUIDE (Static horizontal ruler)
+   =============================================== */
+
+.reading-guide {
+  --reading-guide-color: rgba(198, 124, 72, 0.3);
+}
+
+.reading-guide p:hover,
+.reading-guide li:hover,
+.reading-guide td:hover {
+  background: var(--reading-guide-color);
+  border-radius: 4px;
+  outline: 2px solid var(--reading-guide-color);
+}
+
+.dark .reading-guide {
+  --reading-guide-color: rgba(198, 124, 72, 0.2);
+}
+
+/* ===============================================
+   READING MASK
+   Dims everything except a movable window
+   =============================================== */
+
+.reading-mask-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+}
+
+.reading-mask-overlay::before,
+.reading-mask-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+}
+
+.reading-mask-overlay::before {
+  top: 0;
+  height: var(--mask-top, 40%);
+}
+
+.reading-mask-overlay::after {
+  bottom: 0;
+  height: var(--mask-bottom, 40%);
+}
+
+.dark .reading-mask-overlay::before,
+.dark .reading-mask-overlay::after {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ===============================================
+   MUTED COLORS
+   Desaturated, calm color palette
+   =============================================== */
+
+.muted-colors {
+  filter: saturate(0.5) brightness(1.02);
+}
+
+.muted-colors img,
+.muted-colors video {
+  filter: saturate(0.6);
+}
+
+/* Preserve essential UI colors in muted mode */
+.muted-colors .btn-primary {
+  filter: saturate(0.8);
+}
+
+.muted-colors *:focus-visible {
+  filter: none;
+}
+
+/* ===============================================
+   CONTENT DENSITY
+   Spacing adjustments for cognitive comfort
+   =============================================== */
+
+.content-density-compact {
+  --content-spacing: 0.5rem;
+  --card-padding: 0.75rem;
+  --section-gap: 1rem;
+}
+
+.content-density-comfortable {
+  --content-spacing: 1rem;
+  --card-padding: 1.5rem;
+  --section-gap: 2rem;
+}
+
+.content-density-spacious {
+  --content-spacing: 1.5rem;
+  --card-padding: 2rem;
+  --section-gap: 3rem;
+}
+
+/* Apply density variables */
+.content-density-compact main,
+.content-density-comfortable main,
+.content-density-spacious main {
+  gap: var(--section-gap);
+}
+
+.content-density-compact .card,
+.content-density-comfortable .card,
+.content-density-spacious .card {
+  padding: var(--card-padding);
+}
+
+.content-density-compact p,
+.content-density-comfortable p,
+.content-density-spacious p {
+  margin-bottom: var(--content-spacing);
+}
+
+/* ===============================================
+   HIDE DECORATIVE IMAGES
+   =============================================== */
+
+.hide-decorative-images img[aria-hidden="true"],
+.hide-decorative-images img[role="presentation"],
+.hide-decorative-images img.decorative,
+.hide-decorative-images [data-decorative="true"] {
+  display: none !important;
+}
+
+/* ===============================================
+   HIDE ALL IMAGES
+   =============================================== */
+
+.hide-all-images img:not(.essential-image),
+.hide-all-images picture:not(.essential-image),
+.hide-all-images svg:not([role="img"]):not(.icon) {
+  display: none !important;
+}
+
+/* Keep essential UI icons */
+.hide-all-images button svg,
+.hide-all-images a svg,
+.hide-all-images .icon {
+  display: inline-block !important;
+}
+
+/* ===============================================
+   SIMPLIFIED VIEW
+   Remove visual complexity
+   =============================================== */
+
+.simplified-view {
+  --shadow-strength: 0;
+}
+
+.simplified-view .card,
+.simplified-view .modal,
+.simplified-view .dropdown {
+  box-shadow: none !important;
+  border: 1px solid currentColor;
+}
+
+.simplified-view [class*="gradient"] {
+  background-image: none !important;
+  background-color: inherit;
+}
+
+.simplified-view .decorative,
+.simplified-view [aria-hidden="true"]:not(svg):not(.icon) {
+  display: none;
+}
+
+/* ===============================================
+   REMOVE TIME PRESSURE
+   Hide urgency-inducing elements
+   =============================================== */
+
+.remove-time-pressure .countdown,
+.remove-time-pressure .timer,
+.remove-time-pressure [data-urgency],
+.remove-time-pressure .viewers-count,
+.remove-time-pressure .trending-badge,
+.remove-time-pressure .limited-time,
+.remove-time-pressure .hurry,
+.remove-time-pressure .flash-sale {
+  display: none !important;
+}
+
+/* ===============================================
+   NO FOMO (Fear Of Missing Out)
+   Hide anxiety-inducing social proof
+   =============================================== */
+
+.no-fomo .popularity-indicator,
+.no-fomo .social-proof,
+.no-fomo .trending,
+.no-fomo .hot-badge,
+.no-fomo .new-badge,
+.no-fomo .popular-badge,
+.no-fomo [data-fomo],
+.no-fomo .viewers-count,
+.no-fomo .purchase-count {
+  display: none !important;
+}
+
+/* ===============================================
+   PLAIN LANGUAGE
+   Visual indicator for simplified content mode
+   =============================================== */
+
+.plain-language [data-jargon] {
+  display: none;
+}
+
+.plain-language [data-plain] {
+  display: inline;
+}
+
+/* Default: show jargon, hide plain */
+[data-plain] {
+  display: none;
+}
+
+/* ===============================================
+   PREDICTABLE NAVIGATION
+   Always show breadcrumbs and location indicators
+   =============================================== */
+
+.predictable-navigation .breadcrumb {
+  display: flex !important;
+  opacity: 1 !important;
+}
+
+.predictable-navigation nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.predictable-navigation .back-button {
+  display: inline-flex !important;
+}
+
+/* ===============================================
+   ENHANCED FOCUS
+   Highlight active element, dim background
+   =============================================== */
+
+.enhanced-focus *:focus {
+  position: relative;
+  z-index: 100;
+}
+
+.enhanced-focus *:focus ~ *,
+.enhanced-focus *:not(:focus-within) {
+  opacity: var(--enhanced-focus-opacity, 0.6);
+}
+
+.enhanced-focus *:focus,
+.enhanced-focus *:focus-within {
+  opacity: 1;
+}
+
+/* Enhanced focus indicator only (no dimming) */
+.enhanced-focus-indicator-only *:focus-visible {
+  outline: 3px solid #C67C48 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(198, 124, 72, 0.3) !important;
+}
+
+/* ===============================================
+   QUIET MODE
+   Minimal visual stimulation
+   =============================================== */
+
+.quiet-mode {
+  filter: saturate(0.4);
+}
+
+.quiet-mode .animate-pulse,
+.quiet-mode .animate-bounce,
+.quiet-mode .animate-spin,
+.quiet-mode .animate-ping {
+  animation: none !important;
+}
+
+.quiet-mode .carousel,
+.quiet-mode .slider,
+.quiet-mode [data-auto-scroll] {
+  animation: none !important;
+}
+
+.quiet-mode .notification-badge,
+.quiet-mode .alert-badge {
+  animation: none !important;
+}
+
+/* Quiet mode lite - keeps functional animations */
+.quiet-mode-lite {
+  filter: saturate(0.7);
+}
+
+.quiet-mode-lite .decorative-animation {
+  animation: none !important;
+}
+
+/* ===============================================
+   REDUCED COGNITIVE LOAD
+   Simplified layouts and reduced choices
+   =============================================== */
+
+.reduced-cognitive-load .secondary-actions {
+  display: none;
+}
+
+.reduced-cognitive-load .optional-field {
+  display: none;
+}
+
+.reduced-cognitive-load .advanced-options {
+  display: none;
+}
+
+.reduced-cognitive-load nav ul {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Show only primary actions */
+.reduced-cognitive-load .action-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reduced-cognitive-load .action-group > *:not(:first-child):not(:nth-child(2)) {
+  display: none;
+}
+
+/* ===============================================
+   ANONYMOUS MODE
+   Visual privacy indicator
+   =============================================== */
+
+.anonymous-mode::before {
+  content: '🔒 Private Mode';
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.dark.anonymous-mode::before {
+  background: rgba(255, 255, 255, 0.9);
+  color: black;
+}
+
+/* ===============================================
+   SESSION TIME WARNING
+   Visual indicator for extended sessions
+   =============================================== */
+
+.session-time-warning {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.dark .session-time-warning {
+  background: linear-gradient(135deg, #78350f, #92400e);
+  color: #fef3c7;
+}
+
+.session-time-warning button {
+  background: rgba(0, 0, 0, 0.1);
+  border: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: background 0.2s;
+}
+
+.session-time-warning button:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ===============================================
+   CONTENT COMPLEXITY INDICATOR
+   Visual badges for content difficulty
+   =============================================== */
+
+.complexity-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.complexity-indicator-simple {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.complexity-indicator-moderate {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.complexity-indicator-complex {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.dark .complexity-indicator-simple {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.dark .complexity-indicator-moderate {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.dark .complexity-indicator-complex {
+  background: rgba(236, 72, 153, 0.2);
+  color: #f9a8d4;
+}
+
+/* ===============================================
+   LETTER SPACING VARIANTS
+   =============================================== */
+
+.letter-spacing-normal {
+  letter-spacing: 0;
+}
+
+.letter-spacing-wide {
+  letter-spacing: 0.025em;
+}
+
+.letter-spacing-wider {
+  letter-spacing: 0.05em;
+}
+
+.letter-spacing-body-normal p,
+.letter-spacing-body-normal li,
+.letter-spacing-body-normal td {
+  letter-spacing: 0;
+}
+
+.letter-spacing-body-wide p,
+.letter-spacing-body-wide li,
+.letter-spacing-body-wide td {
+  letter-spacing: 0.025em;
+}
+
+.letter-spacing-body-wider p,
+.letter-spacing-body-wider li,
+.letter-spacing-body-wider td {
+  letter-spacing: 0.05em;
+}
+
+.letter-spacing-headers-normal h1,
+.letter-spacing-headers-normal h2,
+.letter-spacing-headers-normal h3,
+.letter-spacing-headers-normal h4,
+.letter-spacing-headers-normal h5,
+.letter-spacing-headers-normal h6 {
+  letter-spacing: 0;
+}
+
+.letter-spacing-headers-wide h1,
+.letter-spacing-headers-wide h2,
+.letter-spacing-headers-wide h3,
+.letter-spacing-headers-wide h4,
+.letter-spacing-headers-wide h5,
+.letter-spacing-headers-wide h6 {
+  letter-spacing: 0.025em;
+}
+
+.letter-spacing-headers-wider h1,
+.letter-spacing-headers-wider h2,
+.letter-spacing-headers-wider h3,
+.letter-spacing-headers-wider h4,
+.letter-spacing-headers-wider h5,
+.letter-spacing-headers-wider h6 {
+  letter-spacing: 0.05em;
+}
+
+/* ===============================================
+   FONT SIZE SCALING
+   =============================================== */
+
+.font-size-normal {
+  font-size: 1rem;
+}
+
+.font-size-large {
+  font-size: 1.125rem;
+}
+
+.font-size-xlarge {
+  font-size: 1.25rem;
+}
+
+/* Scale all text elements */
+.font-size-large *,
+.font-size-xlarge * {
+  font-size: calc(1em * var(--font-scale, 1));
+}
+
+/* ===============================================
+   LINE SPACING
+   =============================================== */
+
+.leading-normal {
+  line-height: 1.5;
+}
+
+.leading-relaxed {
+  line-height: 1.75;
+}
+
+.leading-loose {
+  line-height: 2;
+}
+
+/* Apply to all text */
+.leading-relaxed *,
+.leading-loose * {
+  line-height: inherit;
+}
+
+/* ===============================================
+   VOICE CONTROL INDICATOR
+   =============================================== */
+
+.voice-control-active {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: 0.875rem;
+  z-index: 9999;
+}
+
+.voice-control-active .pulse {
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  animation: voicePulse 1.5s infinite;
+}
+
+@keyframes voicePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+.dark .voice-control-active {
+  background: rgba(255, 255, 255, 0.9);
+  color: black;
+}
+
+/* ===============================================
+   CUSTOMIZABLE FOCUS RING
+   =============================================== */
+
+:root {
+  --focus-ring-color: #C67C48;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
+
+.focus-ring-blue {
+  --focus-ring-color: #3b82f6;
+}
+
+.focus-ring-green {
+  --focus-ring-color: #22c55e;
+}
+
+.focus-ring-purple {
+  --focus-ring-color: #a855f7;
+}
+
+.focus-ring-pink {
+  --focus-ring-color: #ec4899;
+}
+
+.focus-ring-custom {
+  /* Custom color set via inline style */
+}
+
+/* Apply custom focus ring */
+.focus-ring-blue *:focus-visible,
+.focus-ring-green *:focus-visible,
+.focus-ring-purple *:focus-visible,
+.focus-ring-pink *:focus-visible,
+.focus-ring-custom *:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-offset) #F9F6F0,
+              0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
+}
