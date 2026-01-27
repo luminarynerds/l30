@@ -9,7 +9,7 @@ Provides endpoints for:
 """
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -81,7 +81,7 @@ async def generate_certificate(
     )
     db.add(certificate)
 
-    enrollment.completed_at = datetime.utcnow()
+    enrollment.completed_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(certificate)

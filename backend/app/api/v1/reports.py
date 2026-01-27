@@ -4,17 +4,18 @@ Circulation statistics and analytics.
 """
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 logger = logging.getLogger(__name__)
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
@@ -76,7 +77,7 @@ async def get_daily_stats(
     overdue_result = await db.execute(
         select(func.count(Checkout.id)).where(
             Checkout.status == CheckoutStatus.active,
-            Checkout.due_date < datetime.utcnow(),
+            Checkout.due_date < datetime.now(timezone.utc),
         )
     )
     overdue_count = overdue_result.scalar() or 0
@@ -104,13 +105,13 @@ async def get_overdue_items(
         select(Checkout)
         .where(
             Checkout.status == CheckoutStatus.active,
-            Checkout.due_date < datetime.utcnow(),
+            Checkout.due_date < datetime.now(timezone.utc),
         )
         .options(selectinload(Checkout.user), selectinload(Checkout.item))
     )
 
     count_query = select(func.count(Checkout.id)).where(
-        Checkout.status == CheckoutStatus.active, Checkout.due_date < datetime.utcnow()
+        Checkout.status == CheckoutStatus.active, Checkout.due_date < datetime.now(timezone.utc)
     )
 
     total_result = await db.execute(count_query)
@@ -124,7 +125,7 @@ async def get_overdue_items(
 
     items = []
     for c in checkouts:
-        days_overdue = (datetime.utcnow() - c.due_date).days
+        days_overdue = (datetime.now(timezone.utc) - c.due_date).days
         items.append(
             {
                 "checkout_id": c.id,
@@ -149,7 +150,7 @@ async def get_popular_items(
     """Get most popular items by checkout count"""
     check_staff_access(current_user)
 
-    since = datetime.utcnow() - timedelta(days=days)
+    since = datetime.now(timezone.utc) - timedelta(days=days)
 
     query = (
         select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
@@ -214,7 +215,7 @@ async def get_hold_stats(
 
     # Average wait time - Note: fulfilled_at and placed_at columns don't exist in Hold model
     # Using created_at as a placeholder for now, this needs proper migration to add these fields
-    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+    thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
     # Commenting out until fulfilled_at and placed_at columns are added to Hold model
     # avg_wait_result = await db.execute(
     #     select(func.avg(
@@ -355,7 +356,9 @@ async def get_inventory_summary(
 
 
 @router.get("/analytics/dashboard", response_model=AnalyticsDashboardResponse)
+@limiter.limit("10/hour")
 async def get_analytics_dashboard(
+    request: Request,
     days: int = Query(30, ge=1, le=365, description="Number of days for metrics"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -365,6 +368,8 @@ async def get_analytics_dashboard(
 
     Returns circulation, reading, patron engagement, collection health, and fine stats.
     All metrics use 5-minute caching for performance.
+
+    Rate Limit: 10 requests per hour (expensive operation with multiple analytics calculations)
     """
     check_staff_access(current_user)
 
@@ -468,7 +473,7 @@ async def get_popular_items(
     """Get most popular items by checkout count."""
     check_staff_access(current_user)
 
-    since = datetime.utcnow() - timedelta(days=days)
+    since = datetime.now(timezone.utc) - timedelta(days=days)
 
     # Get checkout counts with catalog item details in a single query using JOIN
     query = (
@@ -593,19 +598,24 @@ async def get_circulation_trends(
 
 
 @router.get("/analytics/top-readers", response_model=TopReadersResponse)
+@limiter.limit("15/hour")
 async def get_top_readers(
+    request: Request,
     days: int = Query(30, ge=0, le=365, description="Number of days (0 = all time)"),
     limit: int = Query(10, ge=1, le=50, description="Number of readers to return"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get top readers by reading minutes and books completed."""
+    """Get top readers by reading minutes and books completed.
+
+    Rate Limit: 15 requests per hour (complex window function for streak calculation)
+    """
     check_staff_access(current_user)
 
     # Import reading models
     from ...models.reading import ReadingLogEntry, ReadingRegistration
 
-    since = datetime.utcnow() - timedelta(days=days) if days > 0 else None
+    since = datetime.now(timezone.utc) - timedelta(days=days) if days > 0 else None
 
     # Build query with JOIN to get user info in a single query (eliminates N+1)
     query = (
@@ -714,16 +724,21 @@ async def get_top_readers(
 
 
 @router.get("/analytics/drifting-items", response_model=DriftingItemsResponse)
+@limiter.limit("15/hour")
 async def get_drifting_items(
+    request: Request,
     limit: int = Query(20, ge=1, le=100, description="Number of items to return"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get items in the 'drifting' zone (90-180 days since last checkout)."""
+    """Get items in the 'drifting' zone (90-180 days since last checkout).
+
+    Rate Limit: 15 requests per hour (multiple subqueries and complex JOIN operations)
+    """
     check_staff_access(current_user)
 
     # Calculate date thresholds
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     ninety_days_ago = now - timedelta(days=90)
     one_eighty_days_ago = now - timedelta(days=180)
 

@@ -4,7 +4,7 @@ from decimal import Decimal
 from math import ceil
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select, and_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -72,7 +72,7 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
     if hold.expires_at is None:
         return False
 
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     if hold.expires_at >= now:
         return False
 

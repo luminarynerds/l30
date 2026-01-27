@@ -1,6 +1,6 @@
 """Board document management endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -78,8 +78,8 @@ async def publish_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     db_doc.status = "published"
-    db_doc.published_date = datetime.utcnow()
+    db_doc.published_date = datetime.now(timezone.utc)
     db_doc.published_by_id = current_user.id
-    db_doc.updated_at = datetime.utcnow()
+    db_doc.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Document published"}

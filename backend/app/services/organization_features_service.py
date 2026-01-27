@@ -1,7 +1,7 @@
 """Service for managing organization-wide feature toggles."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 from sqlalchemy import select
@@ -75,7 +75,7 @@ class OrganizationFeaturesService:
             if key != "reason" and hasattr(features, key):
                 setattr(features, key, value)
 
-        features.updated_at = datetime.utcnow()
+        features.updated_at = datetime.now(timezone.utc)
         features.updated_by_id = updated_by.id
 
         await db.commit()

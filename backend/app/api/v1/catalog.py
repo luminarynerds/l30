@@ -114,9 +114,9 @@ async def search_catalog(
 
     # New arrivals filter (last 30 days)
     if is_new:
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
 
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         query = query.where(CatalogItem.created_at >= thirty_days_ago)
         count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
 
@@ -409,9 +409,9 @@ async def get_new_arrivals(
     db: AsyncSession = Depends(get_db),
 ):
     """Get items added in the last N days, sorted by newest first"""
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
 
-    cutoff_date = datetime.utcnow() - timedelta(days=days)
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
 
     count_query = select(func.count(CatalogItem.id)).where(
         CatalogItem.created_at >= cutoff_date

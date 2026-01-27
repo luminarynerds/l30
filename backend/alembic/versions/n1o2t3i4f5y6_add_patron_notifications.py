@@ -17,27 +17,35 @@ depends_on = None
 
 
 def upgrade():
-    # Create enum types
+    # Create enum types (with error handling for idempotency)
     op.execute("""
-        CREATE TYPE notificationtype AS ENUM (
-            'checkout_receipt',
-            'due_date_reminder',
-            'overdue_notice',
-            'hold_ready',
-            'hold_expiring',
-            'hold_cancelled',
-            'fine_notice',
-            'account_locked'
-        )
+        DO $$ BEGIN
+            CREATE TYPE notificationtype AS ENUM (
+                'checkout_receipt',
+                'due_date_reminder',
+                'overdue_notice',
+                'hold_ready',
+                'hold_expiring',
+                'hold_cancelled',
+                'fine_notice',
+                'account_locked'
+            );
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
     """)
 
     op.execute("""
-        CREATE TYPE notificationstatus AS ENUM (
-            'pending',
-            'sent',
-            'failed',
-            'cancelled'
-        )
+        DO $$ BEGIN
+            CREATE TYPE notificationstatus AS ENUM (
+                'pending',
+                'sent',
+                'failed',
+                'cancelled'
+            );
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
     """)
 
     # Create notification_preferences table
