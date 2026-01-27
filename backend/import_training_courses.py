@@ -169,7 +169,7 @@ async def main():
     parser.add_argument(
         "--file",
         type=str,
-        default="/opt/lsc-library/atlas_training_courses_export.json",
+        default="/opt/lsc-library/training_courses_export.json",
         help="Path to the JSON file containing courses"
     )
     parser.add_argument(

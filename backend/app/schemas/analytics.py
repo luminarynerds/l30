@@ -1,6 +1,5 @@
 """
 Analytics Schemas for LSC Library.
-Ported from Atlas with improvements.
 """
 
 from datetime import datetime
