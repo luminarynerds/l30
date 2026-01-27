@@ -139,15 +139,15 @@ async def check_checkout_limit(user, db):
     # Lock the user's active checkouts to prevent race condition
     # where two concurrent checkouts could both pass the limit check
     result = await db.execute(
-        select(func.count())
-        .select_from(Checkout)
+        select(Checkout.id)
         .where(
             Checkout.user_id == user.id,
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
         .with_for_update()
     )
-    current_count = result.scalar() or 0
+    checkouts = result.scalars().all()
+    current_count = len(checkouts)
 
     if current_count >= max_checkouts:
         raise HTTPException(
