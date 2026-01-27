@@ -205,8 +205,9 @@ app.include_router(learning_quizzes.router, prefix="/api/v1")
 app.include_router(learning_certificates.router, prefix="/api/v1")
 app.include_router(learning_gamification.router, prefix="/api/v1")
 
-# Admin user management
-app.include_router(users.router, prefix="/api/v1/admin/users", tags=["users"])
+# Admin user management (supports both /api/v1/users and /api/v1/admin/users paths)
+app.include_router(users.router, prefix="/api/v1")
+app.include_router(users.router, prefix="/api/v1/admin")
 app.include_router(roles.router, prefix="/api/v1")
 app.include_router(permissions.router, prefix="/api/v1")
 

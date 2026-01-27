@@ -515,6 +515,97 @@ async def checkout_item(
     )
 
 
+@router.post("/checkin", response_model=CheckoutResponse)
+async def checkin_item(
+    checkout_id: int = Query(..., description="ID of the checkout to return"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return a checked out item using checkout ID.
+
+    This is an alternative endpoint to POST /return/{checkout_id} for checkins.
+    """
+    # Use FOR UPDATE to lock checkout and prevent concurrent modifications
+    result = await db.execute(
+        select(Checkout)
+        .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
+        .with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(status_code=404, detail="Checkout not found")
+
+    if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
+        raise HTTPException(status_code=400, detail="This checkout is not active")
+
+    # Lock the item to prevent concurrent status changes
+    item_result = await db.execute(
+        select(CatalogItem)
+        .where(CatalogItem.id == checkout.item_id)
+        .with_for_update()
+    )
+    item = item_result.scalar_one_or_none()
+
+    await check_and_create_overdue_fine(checkout, db)
+
+    checkout.status = CheckoutStatus.returned
+    checkout.returned_at = utc_now()
+
+    # Process any expired holds first
+    await process_expired_holds(db, item_id=checkout.item_id)
+
+    # Lock the hold record to prevent multiple concurrent returns from
+    # promoting the same hold (race condition on hold promotion)
+    hold_result = await db.execute(
+        select(Hold)
+        .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
+        .order_by(Hold.position)
+        .with_for_update()
+    )
+    next_hold = hold_result.scalar_one_or_none()
+
+    if next_hold:
+        item.status = ItemStatus.on_hold
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = utc_now()
+        hold_expiry = await get_user_hold_expiry(current_user, db)
+        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+    else:
+        item.status = ItemStatus.available
+
+    # Create lifecycle event if checkout has item_copy_id
+    if checkout.item_copy_id:
+        await create_lifecycle_event(
+            db=db,
+            item_copy_id=checkout.item_copy_id,
+            event_type=LifecycleEventType.RETURNED,
+            description=f"Returned by patron",
+            metadata={
+                "patron_id": current_user.id,
+                "was_overdue": checkout.status == CheckoutStatus.overdue,
+            },
+            performed_by_id=current_user.id,
+            related_checkout_id=checkout.id,
+        )
+
+    await db.commit()
+    await db.refresh(checkout)
+
+    return CheckoutResponse(
+        id=checkout.id,
+        user_id=checkout.user_id,
+        item_id=checkout.item_id,
+        status=checkout.status,
+        checked_out_at=checkout.checked_out_at,
+        due_date=checkout.due_date,
+        returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
+        item_title=item.title if item else None,
+        item_author=item.author if item else None,
+    )
+
+
 @router.post("/return/{checkout_id}", response_model=CheckoutResponse)
 async def return_item(
     checkout_id: int,
@@ -601,6 +692,60 @@ async def return_item(
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )
+
+
+@router.get("/checkouts/active", response_model=List[CheckoutResponse])
+async def get_active_checkouts(
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's active checkouts with pagination.
+
+    This endpoint returns only active and overdue items.
+    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
+    for patrons with large checkout histories.
+    """
+    offset = (page - 1) * per_page
+
+    result = await db.execute(
+        select(Checkout, CatalogItem)
+        .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+        .where(
+            Checkout.user_id == current_user.id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+        .order_by(Checkout.due_date)
+        .offset(offset)
+        .limit(per_page)
+    )
+    rows = result.all()
+
+    for checkout, _ in rows:
+        await check_and_create_overdue_fine(checkout, db)
+
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Failed to commit overdue fine updates: {e}")
+
+    return [
+        CheckoutResponse(
+            id=checkout.id,
+            user_id=checkout.user_id,
+            item_id=checkout.item_id,
+            status=checkout.status,
+            checked_out_at=checkout.checked_out_at,
+            due_date=checkout.due_date,
+            returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
+            item_title=item.title,
+            item_author=item.author,
+        )
+        for checkout, item in rows
+    ]
 
 
 @router.get("/checkouts", response_model=List[CheckoutResponse])
@@ -794,6 +939,74 @@ async def get_fines_summary(
         outstanding_count=outstanding_row[1],
         paid_count=paid_row[1],
     )
+
+
+@router.get("/holds/active", response_model=List[HoldResponse])
+async def get_active_holds(
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's active holds with pagination.
+
+    Returns only pending and ready holds (actively waiting or ready for pickup).
+
+    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
+    for patrons with large hold histories.
+    """
+    offset = (page - 1) * per_page
+
+    result = await db.execute(
+        select(Hold, CatalogItem)
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .where(
+            Hold.user_id == current_user.id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+        .order_by(Hold.created_at)
+        .offset(offset)
+        .limit(per_page)
+    )
+    rows = result.all()
+
+    # Check for and process any expired holds inline
+    modified = False
+    for hold, item in rows:
+        if await check_and_expire_hold(hold, db):
+            modified = True
+
+    if modified:
+        await db.commit()
+        # Re-fetch after processing expired holds
+        result = await db.execute(
+            select(Hold, CatalogItem)
+            .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .where(
+                Hold.user_id == current_user.id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+            .order_by(Hold.created_at)
+            .offset(offset)
+            .limit(per_page)
+        )
+        rows = result.all()
+
+    return [
+        HoldResponse(
+            id=hold.id,
+            user_id=hold.user_id,
+            item_id=hold.item_id,
+            status=hold.status,
+            position=hold.position,
+            created_at=hold.created_at,
+            notified_at=hold.notified_at,
+            expires_at=hold.expires_at,
+            item_title=item.title,
+            item_author=item.author,
+        )
+        for hold, item in rows
+    ]
 
 
 @router.post("/holds", response_model=HoldResponse)
