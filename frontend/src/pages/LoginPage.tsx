@@ -122,6 +122,7 @@ export default function LoginPage(): React.ReactElement {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder="your.email@example.com"
+                    maxLength={254}
                   />
                 </div>
 

@@ -35,6 +35,11 @@ import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkele
 // Storage key for search preferences
 const SEARCH_PREFS_KEY = 'lsc-catalog-search-prefs'
 
+// Year validation constants
+const CURRENT_YEAR = new Date().getFullYear()
+const MIN_YEAR = 1000
+const MAX_YEAR = CURRENT_YEAR + 5
+
 // Format icons mapping
 const FORMAT_ICONS: Record<string, React.ReactNode> = {
   book: <BookOpen className="w-4 h-4" aria-hidden="true" />,
@@ -358,6 +363,23 @@ export default function CatalogPage(): React.ReactElement {
     location: '',
   })
 
+  // Year filter handlers with validation
+  const handleYearMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    const numVal = parseInt(val)
+    if (val === '' || (numVal >= MIN_YEAR && numVal <= MAX_YEAR)) {
+      setFilters({ ...filters, year_min: val })
+    }
+  }
+
+  const handleYearMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    const numVal = parseInt(val)
+    if (val === '' || (numVal >= MIN_YEAR && numVal <= MAX_YEAR)) {
+      setFilters({ ...filters, year_max: val })
+    }
+  }
+
   // Read search query from URL on mount
   useEffect(() => {
     const urlQuery = searchParams.get('q')
@@ -373,11 +395,33 @@ export default function CatalogPage(): React.ReactElement {
       const saved = localStorage.getItem(SEARCH_PREFS_KEY)
       if (saved) {
         const prefs = JSON.parse(saved)
-        if (prefs.filters) setFilters(prefs.filters)
-        if (prefs.simplifiedView !== undefined) setSimplifiedView(prefs.simplifiedView)
+
+        // Validate structure
+        if (typeof prefs !== 'object' || prefs === null) {
+          localStorage.removeItem(SEARCH_PREFS_KEY)
+          return
+        }
+
+        // Validate and sanitize filters
+        if (prefs.filters && typeof prefs.filters === 'object') {
+          const validatedFilters = {
+            item_type: typeof prefs.filters.item_type === 'string' ? prefs.filters.item_type : '',
+            status: typeof prefs.filters.status === 'string' ? prefs.filters.status : '',
+            year_min: typeof prefs.filters.year_min === 'string' ? prefs.filters.year_min : '',
+            year_max: typeof prefs.filters.year_max === 'string' ? prefs.filters.year_max : '',
+            location: typeof prefs.filters.location === 'string' ? prefs.filters.location.slice(0, 50) : '',
+          }
+          setFilters(validatedFilters)
+        }
+
+        // Validate simplifiedView
+        if (typeof prefs.simplifiedView === 'boolean') {
+          setSimplifiedView(prefs.simplifiedView)
+        }
       }
-    } catch {
-      // Ignore errors loading preferences
+    } catch (err) {
+      console.error('Error loading search preferences:', err)
+      localStorage.removeItem(SEARCH_PREFS_KEY)
     }
   }, [])
 
@@ -588,6 +632,7 @@ export default function CatalogPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              maxLength={500}
               placeholder="Search by title, author, ISBN..."
               aria-label="Search catalog by title, author, or ISBN"
               className="w-full pl-10 pr-10 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -789,7 +834,9 @@ export default function CatalogPage(): React.ReactElement {
                   id="filter-year-min"
                   type="number"
                   value={filters.year_min}
-                  onChange={(e) => setFilters({ ...filters, year_min: e.target.value })}
+                  onChange={handleYearMinChange}
+                  min={MIN_YEAR}
+                  max={MAX_YEAR}
                   placeholder="e.g., 2020"
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
@@ -803,7 +850,9 @@ export default function CatalogPage(): React.ReactElement {
                   id="filter-year-max"
                   type="number"
                   value={filters.year_max}
-                  onChange={(e) => setFilters({ ...filters, year_max: e.target.value })}
+                  onChange={handleYearMaxChange}
+                  min={MIN_YEAR}
+                  max={MAX_YEAR}
                   placeholder="e.g., 2025"
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
@@ -818,7 +867,8 @@ export default function CatalogPage(): React.ReactElement {
                   id="filter-location"
                   type="text"
                   value={filters.location}
-                  onChange={(e) => setFilters({ ...filters, location: e.target.value })}
+                  onChange={(e) => setFilters({ ...filters, location: e.target.value.slice(0, 50) })}
+                  maxLength={50}
                   placeholder="e.g., Main Library, Branch..."
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
