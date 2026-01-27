@@ -1,0 +1,335 @@
+/**
+ * Settings Export/Import
+ *
+ * Allows users to export their accessibility settings to a file
+ * and import settings from a file or shared link.
+ */
+
+import { useState, useCallback, useRef } from 'react';
+import { Download, Upload, Copy, Check, AlertCircle, Share2 } from 'lucide-react';
+import { useAccessibility } from '../hooks/useAccessibility';
+import type { AccessibilitySettings } from '../types/accessibility.types';
+import { DEFAULT_SETTINGS } from '../config/defaults.config';
+
+interface SettingsExportImportProps {
+  /** Callback when settings are imported */
+  onImport?: (settings: Partial<AccessibilitySettings>) => void;
+  /** Callback when settings are exported */
+  onExport?: () => void;
+  /** Show as compact buttons or full panel */
+  variant?: 'buttons' | 'panel';
+  /** Additional CSS classes */
+  className?: string;
+}
+
+/**
+ * Validate imported settings against schema
+ */
+function validateSettings(data: unknown): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+
+  if (!data || typeof data !== 'object') {
+    return { valid: false, errors: ['Invalid settings format'] };
+  }
+
+  const settings = data as Record<string, unknown>;
+
+  // Check for required structure
+  if (!('version' in settings)) {
+    errors.push('Missing version field');
+  }
+
+  if (!('settings' in settings) || typeof settings.settings !== 'object') {
+    errors.push('Missing or invalid settings object');
+  }
+
+  // Validate known setting types
+  const settingsObj = settings.settings as Record<string, unknown>;
+
+  if (settingsObj) {
+    // Validate boolean fields
+    const booleanFields = [
+      'dyslexiaFont', 'reduceMotion', 'highContrast', 'focusMode',
+      'quietMode', 'bionicReading', 'blinders', 'breakReminders',
+    ];
+
+    for (const field of booleanFields) {
+      if (field in settingsObj && typeof settingsObj[field] !== 'boolean') {
+        errors.push(`Invalid type for ${field}: expected boolean`);
+      }
+    }
+
+    // Validate enum fields
+    const validFontSizes = ['normal', 'large', 'xlarge'];
+    if (settingsObj.fontSize && !validFontSizes.includes(settingsObj.fontSize as string)) {
+      errors.push(`Invalid fontSize: ${settingsObj.fontSize}`);
+    }
+
+    const validThemes = ['light', 'dark', 'high-contrast', 'system'];
+    if (settingsObj.theme && !validThemes.includes(settingsObj.theme as string)) {
+      errors.push(`Invalid theme: ${settingsObj.theme}`);
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Generate a shareable URL with settings encoded
+ */
+function generateShareableUrl(settings: Partial<AccessibilitySettings>): string {
+  const encoded = btoa(JSON.stringify(settings));
+  const url = new URL(window.location.href);
+  url.searchParams.set('a11y', encoded);
+  return url.toString();
+}
+
+/**
+ * Parse settings from URL parameter
+ */
+function parseSettingsFromUrl(): Partial<AccessibilitySettings> | null {
+  try {
+    const url = new URL(window.location.href);
+    const encoded = url.searchParams.get('a11y');
+    if (!encoded) return null;
+
+    const decoded = JSON.parse(atob(encoded));
+    const validation = validateSettings({ version: 1, settings: decoded });
+
+    if (!validation.valid) {
+      console.warn('Invalid settings in URL:', validation.errors);
+      return null;
+    }
+
+    return decoded;
+  } catch (error) {
+    console.warn('Failed to parse settings from URL:', error);
+    return null;
+  }
+}
+
+export function SettingsExportImport({
+  onImport,
+  onExport,
+  variant = 'panel',
+  className = '',
+}: SettingsExportImportProps) {
+  const { settings, updateSetting } = useAccessibility();
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importSuccess, setImportSuccess] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Export settings to JSON file
+   */
+  const handleExport = useCallback(() => {
+    const exportData = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: settings,
+    };
+
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json',
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `accessibility-settings-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    onExport?.();
+  }, [settings, onExport]);
+
+  /**
+   * Import settings from file
+   */
+  const handleFileImport = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      setImportError(null);
+      setImportSuccess(false);
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target?.result as string);
+          const validation = validateSettings(data);
+
+          if (!validation.valid) {
+            setImportError(validation.errors.join(', '));
+            return;
+          }
+
+          // Apply imported settings
+          const importedSettings = data.settings as Partial<AccessibilitySettings>;
+          Object.entries(importedSettings).forEach(([key, value]) => {
+            if (key in DEFAULT_SETTINGS) {
+              updateSetting(key as keyof AccessibilitySettings, value as any);
+            }
+          });
+
+          setImportSuccess(true);
+          onImport?.(importedSettings);
+
+          // Clear success message after 3 seconds
+          setTimeout(() => setImportSuccess(false), 3000);
+        } catch (error) {
+          setImportError('Failed to parse settings file');
+        }
+      };
+
+      reader.onerror = () => {
+        setImportError('Failed to read file');
+      };
+
+      reader.readAsText(file);
+
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    },
+    [updateSetting, onImport]
+  );
+
+  /**
+   * Copy shareable link to clipboard
+   */
+  const handleCopyLink = useCallback(async () => {
+    const url = generateShareableUrl(settings);
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }, [settings]);
+
+  if (variant === 'buttons') {
+    return (
+      <div className={`flex items-center gap-2 ${className}`}>
+        <button
+          onClick={handleExport}
+          className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          aria-label="Export accessibility settings"
+        >
+          <Download className="w-4 h-4" aria-hidden="true" />
+          Export
+        </button>
+
+        <label className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors cursor-pointer">
+          <Upload className="w-4 h-4" aria-hidden="true" />
+          Import
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleFileImport}
+            className="sr-only"
+            aria-label="Import accessibility settings file"
+          />
+        </label>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`p-4 bg-gray-50 dark:bg-gray-800 rounded-xl ${className}`}>
+      <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+        Export & Import Settings
+      </h3>
+
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+        Save your accessibility preferences to a file or share them via link.
+      </p>
+
+      <div className="flex flex-wrap gap-2 mb-4">
+        {/* Export button */}
+        <button
+          onClick={handleExport}
+          className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors text-sm font-medium"
+          aria-label="Export accessibility settings to file"
+        >
+          <Download className="w-4 h-4" aria-hidden="true" />
+          Export to File
+        </button>
+
+        {/* Import button */}
+        <label className="flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 rounded-lg transition-colors text-sm font-medium cursor-pointer">
+          <Upload className="w-4 h-4" aria-hidden="true" />
+          Import from File
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleFileImport}
+            className="sr-only"
+            aria-label="Select accessibility settings file to import"
+          />
+        </label>
+
+        {/* Share link button */}
+        <button
+          onClick={handleCopyLink}
+          className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors text-sm font-medium"
+          aria-label={copied ? 'Link copied!' : 'Copy shareable link'}
+        >
+          {copied ? (
+            <>
+              <Check className="w-4 h-4" aria-hidden="true" />
+              Copied!
+            </>
+          ) : (
+            <>
+              <Share2 className="w-4 h-4" aria-hidden="true" />
+              Copy Share Link
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Status messages */}
+      {importError && (
+        <div
+          className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 text-sm"
+          role="alert"
+        >
+          <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          {importError}
+        </div>
+      )}
+
+      {importSuccess && (
+        <div
+          className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 text-sm"
+          role="status"
+        >
+          <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          Settings imported successfully!
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Export utility functions
+export { validateSettings, generateShareableUrl, parseSettingsFromUrl };
+export default SettingsExportImport;
