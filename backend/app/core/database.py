@@ -16,6 +16,9 @@ if "postgresql" in settings.database_url.lower():
     engine_kwargs["pool_pre_ping"] = True
     engine_kwargs["pool_size"] = 5
     engine_kwargs["max_overflow"] = 10
+    # Enforce SSL in production for data-in-transit encryption
+    if settings.environment == "production" and settings.database_require_ssl:
+        engine_kwargs["connect_args"] = {"ssl": "require"}
 elif "sqlite" in settings.database_url.lower():
     # SQLite-specific settings
     engine_kwargs["connect_args"] = {"check_same_thread": False}

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -52,6 +52,11 @@ class UserResponse(UserBase):
     email_verified: bool
     track_reading_history: bool
     created_at: datetime
+    # COPPA fields (safe to expose)
+    date_of_birth: date | None = None
+    parental_consent_given: bool = False
+    # GDPR fields (safe to expose)
+    deletion_scheduled_for: datetime | None = None
 
     class Config:
         from_attributes = True
