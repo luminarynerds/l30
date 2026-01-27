@@ -4,7 +4,7 @@ Handles item copies, condition tracking, and inventory audits.
 """
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -404,7 +404,7 @@ async def repair_copy(
         new_condition=request.new_condition,
         repair_notes=request.repair_notes,
         repair_cost=request.repair_cost,
-        repaired_at=datetime.utcnow(),
+        repaired_at=datetime.now(timezone.utc),
         reported_by_id=current_user.id,
     )
     db.add(change)
@@ -732,7 +732,7 @@ async def complete_audit(
     if audit.completed_at:
         raise HTTPException(status_code=400, detail="Audit already completed")
 
-    audit.completed_at = datetime.utcnow()
+    audit.completed_at = datetime.now(timezone.utc)
     audit.items_missing = audit.items_expected - audit.items_found
 
     await db.commit()

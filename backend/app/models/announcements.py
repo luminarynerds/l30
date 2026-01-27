@@ -1,6 +1,6 @@
 """Announcements model for library-wide notifications."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime
@@ -79,14 +79,18 @@ class Announcement(Base):
         if not self.active:
             return False
 
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         # Check start date
-        if self.starts_at and now < self.starts_at.replace(tzinfo=None):
-            return False
+        if self.starts_at:
+            starts_at_aware = self.starts_at if self.starts_at.tzinfo else self.starts_at.replace(tzinfo=timezone.utc)
+            if now < starts_at_aware:
+                return False
 
         # Check end date
-        if self.ends_at and now > self.ends_at.replace(tzinfo=None):
-            return False
+        if self.ends_at:
+            ends_at_aware = self.ends_at if self.ends_at.tzinfo else self.ends_at.replace(tzinfo=timezone.utc)
+            if now > ends_at_aware:
+                return False
 
         return True

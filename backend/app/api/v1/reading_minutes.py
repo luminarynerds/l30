@@ -4,7 +4,7 @@ Instead of monetary fines, children earn reading minutes they need to "pay off"
 by logging their reading time (honor system).
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -138,9 +138,9 @@ async def log_reading_time(
         user_id=current_user.id,
         minutes=minutes_to_log,
         notes=request.note,
-        reading_date=datetime.utcnow(),
+        reading_date=datetime.now(timezone.utc),
         status=ReadingLogStatus.approved,
-        reviewed_at=datetime.utcnow(),  # Auto-approved timestamp
+        reviewed_at=datetime.now(timezone.utc),  # Auto-approved timestamp
     )
     db.add(reading_log)
 

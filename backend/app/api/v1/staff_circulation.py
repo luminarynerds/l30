@@ -6,6 +6,7 @@ Provides endpoints for:
 - Checkout listing
 - Override renewal
 """
+import logging
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -33,6 +34,7 @@ from .circulation import check_and_create_overdue_fine, process_expired_holds
 from .dependencies import require_staff
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-circulation"])
 
@@ -87,7 +89,7 @@ async def notify_hold_ready(
         )
     except Exception as e:
         # Log the error but don't fail the check-in operation
-        print(f"[NOTIFICATION ERROR] Failed to send hold ready notification: {e}")
+        logger.error(f"Failed to send hold ready notification: {e}", exc_info=True)
         return False
 
 
@@ -577,7 +579,7 @@ async def preview_lost_items(
     overdue_items = await get_overdue_items_for_lost_processing(db, threshold_days)
 
     candidates = []
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
 
     for checkout, item, patron in overdue_items:
         if checkout.due_date.tzinfo:
