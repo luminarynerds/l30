@@ -14,6 +14,12 @@ class Settings(BaseSettings):
 
     # Database (REQUIRED - no default for security)
     database_url: str = Field(alias="DATABASE_URL")
+    database_require_ssl: bool = Field(default=True, alias="DATABASE_REQUIRE_SSL")
+
+    # Field-level encryption for sensitive PII (REQUIRED in production)
+    # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+    pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
+    pii_encryption_enabled: bool = Field(default=False, alias="PII_ENCRYPTION_ENABLED")
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")

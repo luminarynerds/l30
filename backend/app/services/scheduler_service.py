@@ -331,6 +331,32 @@ async def _send_hold_ready_notification(user: User, item: CatalogItem) -> bool:
     return await send_email(user.email, subject, html_content)
 
 
+async def run_data_retention_jobs() -> None:
+    """Run all data retention cleanup jobs.
+
+    This job runs daily at 3 AM and:
+    1. Purges expired refresh tokens
+    2. Cleans up excess password history
+    3. Clears expired parental consent tokens
+    4. Processes scheduled account deletions
+    5. Anonymizes old checkout records
+    """
+    logger.info("Starting daily data retention jobs")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .data_retention_service import run_all_retention_jobs
+            results = await run_all_retention_jobs(db)
+
+        logger.info(
+            "Data retention jobs completed",
+            extra=results,
+        )
+    except Exception as e:
+        logger.error(f"Error running data retention jobs: {e}", exc_info=True)
+        raise
+
+
 async def _send_overdue_notification_email(
     user: User, checkouts: list[Checkout]
 ) -> bool:
@@ -475,6 +501,16 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Daily data retention job at 3 AM
+    scheduler.add_job(
+        run_data_retention_jobs,
+        CronTrigger(hour=3, minute=0),
+        id="daily_data_retention",
+        name="Daily Data Retention Cleanup",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -484,6 +520,7 @@ def init_scheduler() -> None:
                 "daily_fine_calculation (2:00 AM)",
                 "hourly_hold_expiration (every hour)",
                 "daily_overdue_notifications (6:00 AM)",
+                "daily_data_retention (3:00 AM)",
             ],
         },
     )
