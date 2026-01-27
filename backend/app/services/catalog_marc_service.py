@@ -1,0 +1,494 @@
+"""
+MARC Record Generation Service for Main Catalog Items
+
+Extends MARC21 support from indie ebooks to main library catalog items.
+Enables professional library interoperability and ILS integration.
+"""
+from datetime import datetime
+from io import BytesIO
+from typing import Optional
+import xml.etree.ElementTree as ET
+
+from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
+
+from ..models.catalog import CatalogItem, ItemType
+
+
+# MARC21 field definitions
+# https://www.loc.gov/marc/bibliographic/
+
+ITEM_TYPE_TO_MATERIAL_TYPE = {
+    ItemType.book: "a",  # Language material
+    ItemType.audiobook: "i",  # Nonmusical sound recording
+    ItemType.ebook: "a",  # Language material (computer file)
+    ItemType.dvd: "g",  # Projected medium
+    ItemType.cd: "j",  # Musical sound recording
+    ItemType.magazine: "a",  # Language material (serial)
+    ItemType.game: "r",  # Three-dimensional artifact
+    ItemType.other: "o",  # Kit
+}
+
+ITEM_TYPE_TO_BIB_LEVEL = {
+    ItemType.book: "m",  # Monograph
+    ItemType.audiobook: "m",
+    ItemType.ebook: "m",
+    ItemType.dvd: "m",
+    ItemType.cd: "m",
+    ItemType.magazine: "s",  # Serial
+    ItemType.game: "m",
+    ItemType.other: "m",
+}
+
+LANGUAGE_CODES = {
+    "en": "eng",
+    "es": "spa",
+    "fr": "fre",
+    "de": "ger",
+    "it": "ita",
+    "pt": "por",
+    "ru": "rus",
+    "zh": "chi",
+    "ja": "jpn",
+    "ko": "kor",
+}
+
+
+class CatalogMARCService:
+    """Service for generating and exporting MARC records for catalog items."""
+
+    # Library identifiers (customize for your library)
+    LIBRARY_CODE = "LSC"  # Little Schitt Creek
+    LIBRARY_NAME = "Little Schitt Creek Public Library"
+    CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
+
+    def generate_leader(self, item: CatalogItem) -> str:
+        """
+        Generate MARC leader (positions 00-23).
+
+        Format: 00000nam a2200000 a 4500
+        - 00-04: Record length (calculated later)
+        - 05: Record status (n = new)
+        - 06: Type of record (a/i/g/etc based on item type)
+        - 07: Bibliographic level (m = monograph, s = serial)
+        - 08: Type of control (blank)
+        - 09: Character coding scheme (a = UCS/Unicode)
+        - 10: Indicator count (2)
+        - 11: Subfield code count (2)
+        - 12-16: Base address of data
+        - 17: Encoding level (blank = full)
+        - 18: Descriptive cataloging form (a = AACR2)
+        - 19: Multipart resource record level (blank)
+        - 20-23: Entry map (4500)
+        """
+        material_type = ITEM_TYPE_TO_MATERIAL_TYPE.get(item.item_type, "a")
+        bib_level = ITEM_TYPE_TO_BIB_LEVEL.get(item.item_type, "m")
+        return f"00000n{material_type}{bib_level} a2200000 a 4500"
+
+    def generate_008(self, item: CatalogItem) -> str:
+        """
+        Generate MARC 008 field (40 characters of fixed-length data).
+
+        Positions:
+        - 00-05: Date entered on file (YYMMDD)
+        - 06: Type of date (s = single date)
+        - 07-10: Date 1 (publication year)
+        - 11-14: Date 2 (blank for single date)
+        - 15-17: Place of publication (xxu = United States)
+        - 18-34: Material-specific data
+        - 35-37: Language
+        - 38: Modified record (blank)
+        - 39: Cataloging source (d = other)
+        """
+        now = datetime.now()
+        date_entered = now.strftime("%y%m%d")
+
+        pub_year = str(item.publication_year or now.year)
+        if len(pub_year) != 4:
+            pub_year = str(now.year)
+
+        # Default to English
+        lang = "eng"
+
+        # Material-specific positions (18-34) vary by format
+        # For books, this includes illustrations, target audience, form, etc.
+        if item.item_type == ItemType.book:
+            material_data = "     " + " " + " " + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
+        elif item.item_type == ItemType.ebook:
+            material_data = "     " + " " + "o" + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
+        else:
+            material_data = "                 "
+
+        # Build the 008 field
+        field_008 = (
+            f"{date_entered}"  # 00-05: Date entered
+            f"s"  # 06: Single date
+            f"{pub_year}"  # 07-10: Date 1
+            f"    "  # 11-14: Date 2 (blank)
+            f"xxu"  # 15-17: United States
+            f"{material_data[:17]}"  # 18-34: Material data
+            f"{lang}"  # 35-37: Language
+            f" "  # 38: Modified record
+            f"d"  # 39: Cataloging source
+        )
+
+        return field_008[:40].ljust(40)
+
+    def create_marc_record(self, item: CatalogItem) -> Record:
+        """
+        Create a full MARC21 record for a catalog item.
+
+        Fields included:
+        - LDR: Leader
+        - 001: Control number
+        - 005: Date/time of last transaction
+        - 008: Fixed-length data elements
+        - 020: ISBN
+        - 040: Cataloging source
+        - 050: LC call number
+        - 082: Dewey decimal
+        - 100: Main entry - Personal name (author)
+        - 245: Title statement
+        - 260/264: Publication information
+        - 300: Physical description
+        - 500: General notes
+        - 650: Subject headings
+        - 856: Electronic location (for ebooks)
+        """
+        record = Record()
+
+        # Set leader
+        record.leader = self.generate_leader(item)
+
+        # 001 - Control Number
+        record.add_field(Field(tag="001", data=f"LSC-CAT-{item.id:08d}"))
+
+        # 005 - Date and Time of Latest Transaction
+        record.add_field(
+            Field(tag="005", data=datetime.now().strftime("%Y%m%d%H%M%S.0"))
+        )
+
+        # 008 - Fixed-Length Data Elements
+        record.add_field(Field(tag="008", data=self.generate_008(item)))
+
+        # 020 - ISBN (if provided)
+        if item.isbn:
+            record.add_field(
+                Field(
+                    tag="020",
+                    indicators=[" ", " "],
+                    subfields=[Subfield(code="a", value=item.isbn)],
+                )
+            )
+
+        # 040 - Cataloging Source
+        record.add_field(
+            Field(
+                tag="040",
+                indicators=[" ", " "],
+                subfields=[
+                    Subfield(code="a", value=self.CATALOGING_SOURCE),
+                    Subfield(code="b", value="eng"),
+                    Subfield(code="e", value="rda"),
+                    Subfield(code="c", value=self.CATALOGING_SOURCE),
+                ],
+            )
+        )
+
+        # 050 - Library of Congress Call Number (if staff-provided)
+        if item.lc_classification:
+            record.add_field(
+                Field(
+                    tag="050",
+                    indicators=["1", "4"],  # LC assignment, non-LC agency
+                    subfields=[Subfield(code="a", value=item.lc_classification)],
+                )
+            )
+
+        # 082 - Dewey Decimal Classification (if staff-provided)
+        if item.dewey_decimal:
+            record.add_field(
+                Field(
+                    tag="082",
+                    indicators=["0", "4"],  # Full edition, non-LC agency
+                    subfields=[Subfield(code="a", value=item.dewey_decimal)],
+                )
+            )
+
+        # 100 - Main Entry - Personal Name (if author provided)
+        if item.author:
+            # Try to format as "Last, First" if possible
+            author_formatted = item.author
+            if "," not in author_formatted and " " in author_formatted:
+                # Simple heuristic: "First Last" -> "Last, First"
+                parts = author_formatted.rsplit(" ", 1)
+                if len(parts) == 2:
+                    author_formatted = f"{parts[1]}, {parts[0]}"
+
+            record.add_field(
+                Field(
+                    tag="100",
+                    indicators=["1", " "],  # Surname entry
+                    subfields=[
+                        Subfield(code="a", value=f"{author_formatted}."),
+                    ],
+                )
+            )
+
+        # 245 - Title Statement
+        title_subfields = [Subfield(code="a", value=f"{item.title}")]
+        if item.author:
+            title_subfields.append(Subfield(code="c", value=f"{item.author}."))
+
+        # Calculate non-filing characters (for articles like "The", "A", "An")
+        nonfiling = 0
+        title_lower = item.title.lower()
+        if title_lower.startswith("the "):
+            nonfiling = 4
+        elif title_lower.startswith("an "):
+            nonfiling = 3
+        elif title_lower.startswith("a "):
+            nonfiling = 2
+
+        indicator1 = "0" if not item.author else "1"  # No added entry if no author
+        record.add_field(
+            Field(tag="245", indicators=[indicator1, str(nonfiling)], subfields=title_subfields)
+        )
+
+        # 260/264 - Publication Information
+        if item.publisher or item.publication_year:
+            pub_subfields = []
+            if item.publisher:
+                pub_subfields.append(Subfield(code="b", value=f"{item.publisher},"))
+            if item.publication_year:
+                pub_subfields.append(Subfield(code="c", value=str(item.publication_year)))
+
+            if pub_subfields:
+                record.add_field(
+                    Field(tag="264", indicators=[" ", "1"], subfields=pub_subfields)
+                )
+
+        # 300 - Physical Description
+        extent_parts = []
+        if item.page_count:
+            extent_parts.append(f"{item.page_count} pages")
+        elif item.item_type == ItemType.dvd:
+            extent_parts.append("1 videodisc")
+        elif item.item_type == ItemType.cd:
+            extent_parts.append("1 audio disc")
+        elif item.item_type == ItemType.audiobook:
+            extent_parts.append("audio file")
+        elif item.item_type == ItemType.ebook:
+            extent_parts.append("1 online resource")
+        else:
+            extent_parts.append("1 item")
+
+        if extent_parts:
+            record.add_field(
+                Field(
+                    tag="300",
+                    indicators=[" ", " "],
+                    subfields=[Subfield(code="a", value=" ".join(extent_parts))],
+                )
+            )
+
+        # 336/337/338 - Content/Media/Carrier Type (RDA) for ebooks
+        if item.item_type == ItemType.ebook:
+            record.add_field(
+                Field(
+                    tag="336",
+                    indicators=[" ", " "],
+                    subfields=[
+                        Subfield(code="a", value="text"),
+                        Subfield(code="b", value="txt"),
+                        Subfield(code="2", value="rdacontent"),
+                    ],
+                )
+            )
+            record.add_field(
+                Field(
+                    tag="337",
+                    indicators=[" ", " "],
+                    subfields=[
+                        Subfield(code="a", value="computer"),
+                        Subfield(code="b", value="c"),
+                        Subfield(code="2", value="rdamedia"),
+                    ],
+                )
+            )
+            record.add_field(
+                Field(
+                    tag="338",
+                    indicators=[" ", " "],
+                    subfields=[
+                        Subfield(code="a", value="online resource"),
+                        Subfield(code="b", value="cr"),
+                        Subfield(code="2", value="rdacarrier"),
+                    ],
+                )
+            )
+
+        # 500 - General Note (description)
+        if item.description:
+            summary = item.description[:1500]  # Truncate long descriptions
+            record.add_field(
+                Field(
+                    tag="520",
+                    indicators=[" ", " "],
+                    subfields=[Subfield(code="a", value=summary)],
+                )
+            )
+
+        # 650 - Subject Headings
+        if item.subjects:
+            # Split subjects by comma or semicolon
+            import re
+
+            subjects = re.split(r"[,;]", item.subjects)
+            for subject in subjects[:10]:  # Limit to 10 subjects
+                subject = subject.strip()
+                if subject:
+                    record.add_field(
+                        Field(
+                            tag="650",
+                            indicators=[" ", "0"],  # LCSH
+                            subfields=[Subfield(code="a", value=f"{subject}.")],
+                        )
+                    )
+
+        # 710 - Corporate Name (Library)
+        record.add_field(
+            Field(
+                tag="710",
+                indicators=["2", " "],
+                subfields=[
+                    Subfield(code="a", value=self.LIBRARY_NAME),
+                ],
+            )
+        )
+
+        # 852 - Location (holdings)
+        if item.location or item.call_number:
+            loc_subfields = []
+            if item.location:
+                loc_subfields.append(Subfield(code="b", value=item.location))
+            if item.call_number:
+                loc_subfields.append(Subfield(code="h", value=item.call_number))
+
+            if loc_subfields:
+                record.add_field(
+                    Field(tag="852", indicators=[" ", " "], subfields=loc_subfields)
+                )
+
+        # 856 - Electronic Location (for ebooks)
+        if item.item_type == ItemType.ebook:
+            record.add_field(
+                Field(
+                    tag="856",
+                    indicators=["4", "0"],  # HTTP, resource
+                    subfields=[
+                        Subfield(
+                            code="u",
+                            value=f"https://library.littleschittcreek.gov/catalog/{item.id}",
+                        ),
+                        Subfield(code="y", value="Access online"),
+                        Subfield(code="z", value="Library card required"),
+                    ],
+                )
+            )
+
+        return record
+
+    def export_marc21(self, record: Record) -> bytes:
+        """Export a single MARC record to MARC21 binary format."""
+        output = BytesIO()
+        writer = MARCWriter(output)
+        writer.write(record)
+        writer.close()
+        return output.getvalue()
+
+    def export_marc21_batch(self, records: list[Record]) -> bytes:
+        """Export multiple MARC records to a single MARC21 binary file."""
+        output = BytesIO()
+        writer = MARCWriter(output)
+        for record in records:
+            writer.write(record)
+        writer.close()
+        return output.getvalue()
+
+    def export_marcxml(self, record: Record) -> str:
+        """Export a single MARC record to MARCXML format."""
+        output = BytesIO()
+        writer = XMLWriter(output)
+        writer.write(record)
+        writer.close()
+        return output.getvalue().decode("utf-8")
+
+    def export_marcxml_batch(self, records: list[Record]) -> str:
+        """Export multiple MARC records to MARCXML format."""
+        output = BytesIO()
+        writer = XMLWriter(output)
+        for record in records:
+            writer.write(record)
+        writer.close()
+        return output.getvalue().decode("utf-8")
+
+    def export_dublin_core(self, item: CatalogItem) -> str:
+        """
+        Export catalog item metadata as Dublin Core XML (simpler format).
+
+        Useful for systems that don't support full MARC.
+        """
+        dc = ET.Element("oai_dc:dc")
+        dc.set("xmlns:oai_dc", "http://www.openarchives.org/OAI/2.0/oai_dc/")
+        dc.set("xmlns:dc", "http://purl.org/dc/elements/1.1/")
+
+        # dc:title
+        ET.SubElement(dc, "dc:title").text = item.title
+
+        # dc:creator
+        if item.author:
+            ET.SubElement(dc, "dc:creator").text = item.author
+
+        # dc:subject
+        if item.subjects:
+            import re
+
+            subjects = re.split(r"[,;]", item.subjects)
+            for subj in subjects:
+                subj = subj.strip()
+                if subj:
+                    ET.SubElement(dc, "dc:subject").text = subj
+
+        # dc:description
+        if item.description:
+            ET.SubElement(dc, "dc:description").text = item.description[:500]
+
+        # dc:publisher
+        if item.publisher:
+            ET.SubElement(dc, "dc:publisher").text = item.publisher
+
+        # dc:date
+        if item.publication_year:
+            ET.SubElement(dc, "dc:date").text = str(item.publication_year)
+
+        # dc:type
+        ET.SubElement(dc, "dc:type").text = item.item_type.value.capitalize()
+
+        # dc:identifier
+        if item.isbn:
+            ET.SubElement(dc, "dc:identifier").text = f"ISBN:{item.isbn}"
+        ET.SubElement(dc, "dc:identifier").text = f"LSC-CAT:{item.id}"
+
+        # dc:language
+        ET.SubElement(dc, "dc:language").text = "eng"
+
+        # dc:rights
+        ET.SubElement(
+            dc, "dc:rights"
+        ).text = "Available through Little Schitt Creek Public Library"
+
+        return ET.tostring(dc, encoding="unicode", xml_declaration=True)
+
+
+# Singleton instance
+catalog_marc_service = CatalogMARCService()

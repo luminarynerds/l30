@@ -2,6 +2,7 @@ import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +20,7 @@ from ...models.catalog import CatalogItem, ItemStatus, ItemType
 from ...models.user import User, UserRole
 from ...schemas.catalog import (CatalogItemCreate, CatalogItemResponse,
                                 CatalogItemUpdate)
+from ...services.catalog_marc_service import catalog_marc_service
 from .auth import get_current_user
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -72,7 +74,10 @@ async def search_catalog(
 
     # Search filter
     if q:
-        search = f"%{q}%"
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        # Replace % and _ with escaped versions to treat them as literals
+        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search = f"%{q_escaped}%"
         search_filter = or_(
             CatalogItem.title.ilike(search),
             CatalogItem.author.ilike(search),
@@ -102,8 +107,10 @@ async def search_catalog(
 
     # Location filter
     if location:
-        query = query.where(CatalogItem.location.ilike(f"%{location}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location}%"))
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
 
     # New arrivals filter (last 30 days)
     if is_new:
@@ -232,6 +239,166 @@ async def delete_catalog_item(
     return {"ok": True}
 
 
+@router.post("/advanced-search", response_model=dict)
+@limiter.limit("60/minute")
+async def advanced_catalog_search(
+    request: Request,
+    search_params: dict,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Advanced catalog search with Boolean operators and field-specific searches.
+
+    Request body example:
+    {
+        "queries": [
+            {"field": "title", "value": "python", "operator": "AND"},
+            {"field": "author", "value": "guido", "operator": "OR"},
+            {"field": "subject", "value": "programming", "operator": "AND"}
+        ],
+        "filters": {
+            "item_type": "book",
+            "status": "available",
+            "publication_year_min": 2020,
+            "publication_year_max": 2024,
+            "location": "Adult Fiction"
+        }
+    }
+
+    Supported fields: title, author, subject, isbn, publisher
+    Supported operators: AND, OR, NOT
+    """
+    from sqlalchemy import and_, or_, not_
+
+    queries = search_params.get("queries", [])
+    filters = search_params.get("filters", {})
+
+    if not queries:
+        raise HTTPException(
+            status_code=400,
+            detail="At least one search query is required",
+        )
+
+    # Build base query
+    query = select(CatalogItem)
+    count_query = select(func.count(CatalogItem.id))
+
+    # Build search conditions
+    search_conditions = []
+
+    for idx, q in enumerate(queries):
+        field = q.get("field")
+        value = q.get("value")
+        operator = q.get("operator", "AND").upper()
+
+        if not field or not value:
+            continue
+
+        # Escape SQL ILIKE special characters
+        value_escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search = f"%{value_escaped}%"
+
+        # Map field to database column
+        field_map = {
+            "title": CatalogItem.title,
+            "author": CatalogItem.author,
+            "subject": CatalogItem.subjects,
+            "isbn": CatalogItem.isbn,
+            "publisher": CatalogItem.publisher,
+        }
+
+        if field not in field_map:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid field: {field}. Supported: {', '.join(field_map.keys())}",
+            )
+
+        field_condition = field_map[field].ilike(search)
+
+        # Handle NOT operator
+        if operator == "NOT":
+            field_condition = not_(field_condition)
+
+        search_conditions.append({"condition": field_condition, "operator": operator})
+
+    # Combine search conditions with operators
+    if search_conditions:
+        combined_condition = search_conditions[0]["condition"]
+
+        for i in range(1, len(search_conditions)):
+            condition_obj = search_conditions[i]
+            operator = search_conditions[i - 1]["operator"]
+
+            if operator == "OR":
+                combined_condition = or_(combined_condition, condition_obj["condition"])
+            else:  # AND (default) or NOT (already handled)
+                combined_condition = and_(combined_condition, condition_obj["condition"])
+
+        query = query.where(combined_condition)
+        count_query = count_query.where(combined_condition)
+
+    # Apply filters
+    if filters.get("item_type"):
+        try:
+            item_type = ItemType(filters["item_type"])
+            query = query.where(CatalogItem.item_type == item_type)
+            count_query = count_query.where(CatalogItem.item_type == item_type)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid item_type: {filters['item_type']}",
+            )
+
+    if filters.get("status"):
+        try:
+            status_filter = ItemStatus(filters["status"])
+            query = query.where(CatalogItem.status == status_filter)
+            count_query = count_query.where(CatalogItem.status == status_filter)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status: {filters['status']}",
+            )
+
+    if filters.get("publication_year_min"):
+        year_min = int(filters["publication_year_min"])
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+
+    if filters.get("publication_year_max"):
+        year_max = int(filters["publication_year_max"])
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    if filters.get("location"):
+        location = filters["location"]
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Pagination
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return {
+        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+        "search_params": search_params,
+    }
+
+
 @router.get("/special/new-arrivals", response_model=dict)
 @limiter.limit("60/minute")
 async def get_new_arrivals(
@@ -272,3 +439,138 @@ async def get_new_arrivals(
         "pages": (total + per_page - 1) // per_page,
         "days": days,
     }
+
+
+@router.get("/{item_id}/marc", response_class=Response)
+@limiter.limit("30/minute")
+async def export_item_marc(
+    request: Request,
+    item_id: int,
+    format: str = Query("binary", description="Export format: binary, marcxml, or dc"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Export a single catalog item as MARC21 record.
+
+    Staff-only endpoint for exporting catalog records for ILS integration.
+
+    Formats:
+    - binary: MARC21 binary format (.mrc)
+    - marcxml: MARCXML format
+    - dc: Dublin Core XML format
+    """
+    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
+    item = result.scalar_one_or_none()
+
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    try:
+        if format == "binary":
+            record = catalog_marc_service.create_marc_record(item)
+            marc_data = catalog_marc_service.export_marc21(record)
+            return Response(
+                content=marc_data,
+                media_type="application/marc",
+                headers={
+                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}.mrc"
+                },
+            )
+        elif format == "marcxml":
+            record = catalog_marc_service.create_marc_record(item)
+            marc_xml = catalog_marc_service.export_marcxml(record)
+            return Response(
+                content=marc_xml,
+                media_type="application/xml",
+                headers={
+                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}.xml"
+                },
+            )
+        elif format == "dc":
+            dc_xml = catalog_marc_service.export_dublin_core(item)
+            return Response(
+                content=dc_xml,
+                media_type="application/xml",
+                headers={
+                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}-dc.xml"
+                },
+            )
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid format. Use 'binary', 'marcxml', or 'dc'",
+            )
+    except Exception as e:
+        logger.error(f"Failed to export MARC for item {item_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to generate MARC record")
+
+
+@router.get("/export/marc", response_class=Response)
+@limiter.limit("10/minute")
+async def export_catalog_marc_batch(
+    request: Request,
+    format: str = Query("binary", description="Export format: binary or marcxml"),
+    item_type: ItemType | None = Query(None, description="Filter by item type"),
+    status: ItemStatus | None = Query(None, description="Filter by status"),
+    location: str | None = Query(None, description="Filter by location"),
+    limit: int = Query(100, ge=1, le=1000, description="Max items to export"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Export catalog items as batch MARC21 records.
+
+    Staff-only endpoint for bulk exporting catalog records for ILS integration.
+
+    Supports filtering by type, status, and location.
+    Maximum 1000 records per export.
+    """
+    query = select(CatalogItem).order_by(CatalogItem.id)
+
+    # Apply filters
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+    if status:
+        query = query.where(CatalogItem.status == status)
+    if location:
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    query = query.limit(limit)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    if not items:
+        raise HTTPException(status_code=404, detail="No items found matching criteria")
+
+    try:
+        if format == "binary":
+            records = [catalog_marc_service.create_marc_record(item) for item in items]
+            marc_data = catalog_marc_service.export_marc21_batch(records)
+            return Response(
+                content=marc_data,
+                media_type="application/marc",
+                headers={
+                    "Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.mrc"
+                },
+            )
+        elif format == "marcxml":
+            records = [catalog_marc_service.create_marc_record(item) for item in items]
+            marc_xml = catalog_marc_service.export_marcxml_batch(records)
+            return Response(
+                content=marc_xml,
+                media_type="application/xml",
+                headers={
+                    "Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.xml"
+                },
+            )
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid format. Use 'binary' or 'marcxml'",
+            )
+    except Exception as e:
+        logger.error(f"Failed to export batch MARC: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to generate MARC records")

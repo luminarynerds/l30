@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Загрузка...",
+    "error": "Ошибка",
+    "success": "Успешно",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "edit": "Редактировать",
+    "confirm": "Подтвердить",
+    "back": "Назад",
+    "next": "Далее",
+    "previous": "Предыдущий",
+    "close": "Закрыть",
+    "search": "Поиск",
+    "filter": "Фильтр",
+    "sort": "Сортировка"
+  },
+  "navigation": {
+    "home": "Главная",
+    "catalog": "Каталог",
+    "events": "События",
+    "programs": "Программы",
+    "myAccount": "Мой аккаунт",
+    "login": "Войти",
+    "logout": "Выйти",
+    "register": "Регистрация"
+  },
+  "header": {
+    "libraryName": "Little Schitt Creek",
+    "librarySubtitle": "Региональная библиотека",
+    "libraryFullName": "Региональная библиотека Little Schitt Creek"
+  },
+  "catalog": {
+    "title": "Каталог",
+    "searchPlaceholder": "Поиск по названию, автору, ISBN...",
+    "formats": {
+      "book": "Книга",
+      "audiobook": "Аудиокнига",
+      "ebook": "Электронная книга",
+      "dvd": "DVD",
+      "cd": "CD",
+      "magazine": "Журнал"
+    },
+    "available": "Доступно",
+    "checkedOut": "Выдано"
+  },
+  "account": {
+    "myAccount": "Мой аккаунт",
+    "checkouts": "Выдачи",
+    "holds": "Бронирования",
+    "favorites": "Избранное"
+  },
+  "auth": {
+    "login": "Войти",
+    "email": "Электронная почта",
+    "password": "Пароль"
+  },
+  "accessibility": {
+    "title": "Настройки доступности",
+    "language": "Язык",
+    "fontSize": "Размер шрифта",
+    "theme": "Тема"
+  }
+}

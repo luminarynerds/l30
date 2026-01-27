@@ -78,7 +78,7 @@ const api = {
     }
     return res.json()
   },
-  async post(url: string, data?: any) {
+  async post<T = unknown, D = unknown>(url: string, data?: D): Promise<T> {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: 'POST',
@@ -91,7 +91,7 @@ const api = {
     }
     return res.json()
   },
-  async put(url: string, data: any) {
+  async put<T = unknown, D = unknown>(url: string, data: D): Promise<T> {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: 'PUT',

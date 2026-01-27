@@ -27,14 +27,9 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const { login, register } = useAuth()
 
   // Access accessibility settings for reduce motion
-  let reduceMotion = false
-  try {
-    const accessibility = useAccessibility()
-    reduceMotion = accessibility.reduceMotion
-  } catch {
-    // If not wrapped in AccessibilityProvider, use browser preference
-    reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }
+  // Hook must be called at the top level, not inside try-catch
+  // The hook will throw an error if provider is missing, which is intentional
+  const { reduceMotion } = useAccessibility()
 
   // Store the previously focused element and restore on close
   useEffect(() => {

@@ -1,0 +1,38 @@
+/**
+ * i18n (Internationalization) System
+ * Export all i18n utilities for easy importing
+ */
+
+// Main hooks and providers
+export { I18nProvider, useTranslation, useLanguage } from './I18nContext'
+
+// Translation functions and types
+export {
+  getTranslation,
+  createTranslator,
+  getLanguageTranslations,
+  isRTL,
+  languages,
+  LANGUAGES,
+  type Language,
+} from './translations'
+
+// Localization utilities
+export {
+  formatDate,
+  formatShortDate,
+  formatLongDate,
+  formatTime,
+  formatDateTime,
+  formatRelativeTime,
+  formatNumber,
+  formatCurrency,
+  formatPercentage,
+  formatFileSize,
+  formatDuration,
+  getLocale,
+  getFirstDayOfWeek,
+} from './localization'
+
+// Configuration
+export { RTL_LANGUAGES, isRTLLanguage } from './config'

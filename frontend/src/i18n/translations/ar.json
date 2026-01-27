@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "خطأ",
+    "success": "نجح",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "confirm": "تأكيد",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "close": "إغلاق",
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "ترتيب"
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "catalog": "الفهرس",
+    "events": "الفعاليات",
+    "programs": "البرامج",
+    "myAccount": "حسابي",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "register": "التسجيل"
+  },
+  "header": {
+    "libraryName": "Little Schitt Creek",
+    "librarySubtitle": "المكتبة الإقليمية",
+    "libraryFullName": "مكتبة Little Schitt Creek الإقليمية"
+  },
+  "catalog": {
+    "title": "الفهرس",
+    "searchPlaceholder": "البحث بالعنوان أو المؤلف أو الرقم التسلسلي...",
+    "formats": {
+      "book": "كتاب",
+      "audiobook": "كتاب صوتي",
+      "ebook": "كتاب إلكتروني",
+      "dvd": "قرص DVD",
+      "cd": "قرص CD",
+      "magazine": "مجلة"
+    },
+    "available": "متاح",
+    "checkedOut": "معار"
+  },
+  "account": {
+    "myAccount": "حسابي",
+    "checkouts": "الإعارات",
+    "holds": "الحجوزات",
+    "favorites": "المفضلة"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور"
+  },
+  "accessibility": {
+    "title": "إعدادات إمكانية الوصول",
+    "language": "اللغة",
+    "fontSize": "حجم الخط",
+    "theme": "المظهر"
+  }
+}

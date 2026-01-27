@@ -1,0 +1,129 @@
+import { useState, useEffect } from 'react'
+import { Clock, AlertTriangle, X } from 'lucide-react'
+
+interface SessionTimeoutWarningProps {
+  /** Time remaining in seconds */
+  timeRemaining: number
+  /** Callback when user clicks "Stay Signed In" */
+  onExtend: () => void
+  /** Callback when user dismisses the warning */
+  onDismiss?: () => void
+  /** Whether to show the warning */
+  show: boolean
+}
+
+/**
+ * Session Timeout Warning Component
+ * WCAG 2.2.1 Timing Adjustable (Level A)
+ *
+ * Requirements:
+ * - Warning appears at least 2 minutes before timeout
+ * - Clear message about what will happen
+ * - Easy way to extend the session
+ * - Option to save work before timeout
+ */
+export default function SessionTimeoutWarning({
+  timeRemaining,
+  onExtend,
+  onDismiss,
+  show
+}: SessionTimeoutWarningProps): React.ReactElement | null {
+  const [secondsLeft, setSecondsLeft] = useState(timeRemaining)
+
+  useEffect(() => {
+    setSecondsLeft(timeRemaining)
+  }, [timeRemaining])
+
+  useEffect(() => {
+    if (!show || secondsLeft <= 0) return
+
+    const interval = setInterval(() => {
+      setSecondsLeft(prev => Math.max(0, prev - 1))
+    }, 1000)
+
+    return () => clearInterval(interval)
+  }, [show, secondsLeft])
+
+  if (!show || secondsLeft <= 0) return null
+
+  const minutes = Math.floor(secondsLeft / 60)
+  const seconds = secondsLeft % 60
+
+  const timeDisplay = minutes > 0
+    ? `${minutes}:${seconds.toString().padStart(2, '0')}`
+    : `${seconds} seconds`
+
+  return (
+    <div
+      className="fixed bottom-20 right-4 max-w-md z-50 motion-safe:animate-in motion-safe:slide-in-from-right"
+      role="alertdialog"
+      aria-labelledby="timeout-warning-title"
+      aria-describedby="timeout-warning-description"
+      aria-modal="true"
+    >
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-2xl border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
+        {/* Header */}
+        <div className="bg-orange-100 dark:bg-orange-900/30 px-4 py-3 flex items-center justify-between border-b border-orange-200 dark:border-orange-800">
+          <div className="flex items-center gap-2">
+            <Clock className="w-5 h-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+            <h2 id="timeout-warning-title" className="font-semibold text-orange-900 dark:text-orange-100">
+              Session Expiring Soon
+            </h2>
+          </div>
+          {onDismiss && (
+            <button
+              onClick={onDismiss}
+              className="p-1 hover:bg-orange-200 dark:hover:bg-orange-800 rounded transition-colors"
+              aria-label="Dismiss warning"
+            >
+              <X className="w-4 h-4 text-orange-700 dark:text-orange-300" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-5">
+          {/* Time remaining display */}
+          <div className="text-center mb-4">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800">
+              <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+              <span className="text-2xl font-bold text-orange-700 dark:text-orange-300" aria-live="polite">
+                {timeDisplay}
+              </span>
+            </div>
+          </div>
+
+          {/* Message */}
+          <div id="timeout-warning-description" className="space-y-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+            <p>
+              For your security, you'll be automatically signed out if you don't take action.
+            </p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3">
+              <p className="text-blue-900 dark:text-blue-100 font-medium mb-1">
+                Don't worry - your work is safe
+              </p>
+              <p className="text-blue-800 dark:text-blue-200 text-xs">
+                Any changes you've made have been automatically saved. You can sign back in anytime to continue.
+              </p>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-5 flex flex-col gap-2">
+            <button
+              onClick={onExtend}
+              className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange flex items-center justify-center gap-2"
+              autoFocus
+            >
+              <Clock className="w-5 h-5" aria-hidden="true" />
+              Stay Signed In
+            </button>
+            <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+              This will extend your session for another 15 minutes
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

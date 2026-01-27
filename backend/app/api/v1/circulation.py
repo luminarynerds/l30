@@ -605,9 +605,18 @@ async def return_item(
 
 @router.get("/checkouts", response_model=List[CheckoutResponse])
 async def get_user_checkouts(
-    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
 ):
-    """Get current user's active checkouts."""
+    """Get current user's active checkouts with pagination.
+
+    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
+    for patrons with large checkout histories.
+    """
+    offset = (page - 1) * per_page
+
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
@@ -616,6 +625,8 @@ async def get_user_checkouts(
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
         .order_by(Checkout.due_date)
+        .offset(offset)
+        .limit(per_page)
     )
     rows = result.all()
 
@@ -687,10 +698,16 @@ async def get_checkout_history(
 @router.get("/fines", response_model=List[FineResponse])
 async def get_user_fines(
     include_paid: bool = True,
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get current user's fines (unpaid and optionally paid)."""
+    """Get current user's fines (unpaid and optionally paid) with pagination.
+
+    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
+    for patrons with extensive fine histories.
+    """
     # First check active checkouts for overdue fines
     active_checkouts = await db.execute(
         select(Checkout).where(
@@ -708,6 +725,8 @@ async def get_user_fines(
         logger.error(f"Failed to commit overdue fine updates: {e}")
 
     # Build query for fines
+    offset = (page - 1) * per_page
+
     query = (
         select(Fine, Checkout, CatalogItem)
         .outerjoin(Checkout, Fine.checkout_id == Checkout.id)
@@ -718,7 +737,7 @@ async def get_user_fines(
     if not include_paid:
         query = query.where(Fine.status == FineStatus.unpaid)
 
-    query = query.order_by(Fine.created_at.desc())
+    query = query.order_by(Fine.created_at.desc()).offset(offset).limit(per_page)
 
     result = await db.execute(query)
     rows = result.all()
@@ -880,9 +899,18 @@ async def place_hold(
 
 @router.get("/holds", response_model=List[HoldResponse])
 async def get_user_holds(
-    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
 ):
-    """Get current user's active holds."""
+    """Get current user's active holds with pagination.
+
+    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
+    for patrons with large hold histories.
+    """
+    offset = (page - 1) * per_page
+
     result = await db.execute(
         select(Hold, CatalogItem)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
@@ -891,6 +919,8 @@ async def get_user_holds(
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .order_by(Hold.created_at)
+        .offset(offset)
+        .limit(per_page)
     )
     rows = result.all()
 
@@ -911,6 +941,8 @@ async def get_user_holds(
                 Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
             )
             .order_by(Hold.created_at)
+            .offset(offset)
+            .limit(per_page)
         )
         rows = result.all()
 

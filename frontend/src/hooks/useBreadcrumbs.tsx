@@ -1,0 +1,142 @@
+import { useLocation, useParams } from 'react-router-dom'
+import { useMemo } from 'react'
+
+export interface Breadcrumb {
+  label: string
+  path: string
+  isCurrentPage?: boolean
+}
+
+/**
+ * Hook to generate breadcrumbs based on the current route
+ * Follows WCAG 2.4.8 Location (AAA) - helps users understand their location
+ * within the site structure
+ */
+export function useBreadcrumbs(): Breadcrumb[] {
+  const location = useLocation()
+  const params = useParams()
+
+  return useMemo(() => {
+    const pathSegments = location.pathname.split('/').filter(Boolean)
+    const breadcrumbs: Breadcrumb[] = [
+      { label: 'Home', path: '/' }
+    ]
+
+    // Build breadcrumbs based on route structure
+    let currentPath = ''
+
+    for (let i = 0; i < pathSegments.length; i++) {
+      const segment = pathSegments[i]
+      currentPath += `/${segment}`
+      const isLast = i === pathSegments.length - 1
+
+      // Map routes to readable labels
+      let label = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ')
+
+      // Special cases for common routes
+      switch (segment) {
+        case 'catalog':
+          label = 'Catalog'
+          break
+        case 'events':
+          label = 'Events'
+          break
+        case 'programs':
+          label = 'Reading Programs'
+          break
+        case 'digital':
+          label = 'Digital Resources'
+          break
+        case 'ai':
+          label = 'AI Tools'
+          break
+        case 'indie':
+          label = 'Local Authors'
+          break
+        case 'learn':
+          label = 'Learn'
+          break
+        case 'account':
+          label = 'My Account'
+          break
+        case 'staff':
+          label = 'Staff Portal'
+          break
+        case 'admin':
+          label = 'Admin Panel'
+          break
+        case 'board':
+          label = 'Board Portal'
+          break
+        case 'accessibility':
+          label = 'Accessibility Settings'
+          break
+        case 'course':
+          // If this is a course ID, we'll show "Course Details"
+          if (params.id && !isNaN(Number(params.id))) {
+            label = 'Course Details'
+          } else {
+            label = 'Courses'
+          }
+          break
+        case 'lesson':
+          label = 'Lesson'
+          break
+        case 'item':
+          label = 'Item Details'
+          break
+        case 'event':
+          label = 'Event Details'
+          break
+        case 'reading-review':
+          label = 'Reading Review'
+          break
+        case 'indie-review':
+          label = 'Indie Authors'
+          break
+        case 'strategic':
+          label = 'My Goals'
+          break
+        case 'cataloging':
+          label = 'Cataloging'
+          break
+        case 'acquisition':
+          label = 'Acquisitions'
+          break
+        case 'inventory':
+          label = 'Inventory'
+          break
+        case 'training':
+          label = 'Training'
+          break
+        case 'circulation':
+          label = 'Circulation'
+          break
+        case 'patrons':
+          label = 'Patrons'
+          break
+        case 'reports':
+          label = 'Reports'
+          break
+      }
+
+      // Skip numeric IDs unless they're the last segment
+      if (!isNaN(Number(segment)) && !isLast) {
+        continue
+      }
+
+      // For numeric IDs at the end, use a generic label if not already handled
+      if (!isNaN(Number(segment)) && isLast) {
+        label = 'Details'
+      }
+
+      breadcrumbs.push({
+        label,
+        path: currentPath,
+        isCurrentPage: isLast
+      })
+    }
+
+    return breadcrumbs
+  }, [location.pathname, params])
+}
