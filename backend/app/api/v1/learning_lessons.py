@@ -6,7 +6,7 @@ Provides endpoints for:
 - Marking lessons complete
 - User preferences (accessibility)
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -93,13 +93,13 @@ async def get_lesson(
             user_id=current_user.id,
             lesson_id=lesson_id,
             status="in_progress",
-            started_at=datetime.utcnow(),
+            started_at=datetime.now(timezone.utc),
         )
         db.add(progress)
         await db.commit()
     elif progress.status == "not_started":
         progress.status = "in_progress"
-        progress.started_at = datetime.utcnow()
+        progress.started_at = datetime.now(timezone.utc)
         await db.commit()
 
     return lesson
@@ -129,13 +129,13 @@ async def complete_lesson(
             user_id=current_user.id,
             lesson_id=lesson_id,
             status="completed",
-            started_at=datetime.utcnow(),
-            completed_at=datetime.utcnow(),
+            started_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(timezone.utc),
         )
         db.add(progress)
     else:
         progress.status = "completed"
-        progress.completed_at = datetime.utcnow()
+        progress.completed_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(progress)

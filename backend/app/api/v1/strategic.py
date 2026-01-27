@@ -1,6 +1,6 @@
 """Strategic Planning API endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -262,7 +262,7 @@ async def update_plan(
     for field, value in update_data.items():
         setattr(plan, field, value)
 
-    plan.updated_at = datetime.utcnow()
+    plan.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(plan)
     return plan
@@ -291,7 +291,7 @@ async def activate_plan(
         raise HTTPException(status_code=404, detail="Plan not found")
 
     plan.status = PlanStatus.ACTIVE
-    plan.updated_at = datetime.utcnow()
+    plan.updated_at = datetime.now(timezone.utc)
     await db.commit()
 
     return {"message": f"Plan '{plan.title}' is now active"}
@@ -364,11 +364,11 @@ async def update_goal(
     for field, value in update_data.items():
         setattr(goal, field, value)
 
-    goal.updated_at = datetime.utcnow()
+    goal.updated_at = datetime.now(timezone.utc)
 
     # Auto-set completed date if status changed to completed
     if goal_data.status == "completed" and not goal.completed_date:
-        goal.completed_date = datetime.utcnow()
+        goal.completed_date = datetime.now(timezone.utc)
         goal.progress = 100
 
     await db.commit()
@@ -401,20 +401,20 @@ async def update_goal_progress(
     # Auto-complete if 100%
     if progress_data.progress >= 100:
         goal.status = GoalStatus.COMPLETED
-        goal.completed_date = datetime.utcnow()
+        goal.completed_date = datetime.now(timezone.utc)
 
     # Add to update history
     updates = goal.updates or []
     updates.append(
         {
-            "date": datetime.utcnow().isoformat(),
+            "date": datetime.now(timezone.utc).isoformat(),
             "progress": progress_data.progress,
             "note": progress_data.note,
             "updated_by": current_user.email,
         }
     )
     goal.updates = updates
-    goal.updated_at = datetime.utcnow()
+    goal.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(goal)
@@ -680,7 +680,7 @@ async def update_milestone(
     for field, value in update_data.items():
         setattr(milestone, field, value)
 
-    milestone.updated_at = datetime.utcnow()
+    milestone.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(milestone)
     return milestone

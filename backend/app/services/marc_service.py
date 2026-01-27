@@ -7,7 +7,7 @@ Generates MARC21 records for indie ebooks to enable:
 - Professional cataloging standards compliance
 - Export in MARC21 binary and MARCXML formats
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
 import xml.etree.ElementTree as ET
@@ -120,7 +120,7 @@ class MARCRecordService:
         if ebook.marc_008:
             return ebook.marc_008
 
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         date_entered = now.strftime("%y%m%d")
 
         pub_year = str(ebook.publication_year or now.year)

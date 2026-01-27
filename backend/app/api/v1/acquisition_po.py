@@ -10,7 +10,7 @@ Provides endpoints for:
 """
 import asyncio
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from io import BytesIO
 
@@ -481,7 +481,7 @@ async def approve_purchase_order(
 
     po.status = PurchaseOrderStatus.APPROVED
     po.approved_by_id = current_user.id
-    po.approved_at = datetime.utcnow()
+    po.approved_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(po)
