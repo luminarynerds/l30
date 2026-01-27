@@ -247,3 +247,70 @@ async def api_health():
         "version": settings.app_version,
         "environment": settings.environment,
     }
+
+
+@app.get("/api/v1/health/db")
+async def database_health():
+    """Database health check endpoint with connection pool and query latency metrics.
+
+    Returns connection pool status, query latency, and overall database health.
+    Use this for monitoring dashboards and alerting.
+    """
+    import time
+    from sqlalchemy import text
+    from .core.database import async_engine, async_session_factory
+
+    health_status = {
+        "status": "healthy",
+        "database": "unknown",
+        "connection_pool": {},
+        "query_latency_ms": None,
+        "errors": [],
+    }
+
+    try:
+        # Check connection pool status
+        pool = async_engine.pool
+        health_status["connection_pool"] = {
+            "size": pool.size(),
+            "checked_in": pool.checkedin(),
+            "checked_out": pool.checkedout(),
+            "overflow": pool.overflow(),
+            "invalid": pool.invalidatedcount() if hasattr(pool, 'invalidatedcount') else 0,
+        }
+
+        # Test query latency with a simple query
+        start_time = time.perf_counter()
+        async with async_session_factory() as session:
+            result = await session.execute(text("SELECT 1"))
+            _ = result.scalar()
+        end_time = time.perf_counter()
+
+        latency_ms = (end_time - start_time) * 1000
+        health_status["query_latency_ms"] = round(latency_ms, 2)
+        health_status["database"] = "connected"
+
+        # Warn if latency is high
+        if latency_ms > 100:
+            health_status["status"] = "degraded"
+            health_status["errors"].append(f"High query latency: {latency_ms:.2f}ms")
+
+        # Warn if pool is exhausted
+        pool_info = health_status["connection_pool"]
+        if pool_info["checked_out"] >= pool_info["size"] + pool_info["overflow"]:
+            health_status["status"] = "degraded"
+            health_status["errors"].append("Connection pool exhausted")
+
+    except Exception as e:
+        health_status["status"] = "unhealthy"
+        health_status["database"] = "disconnected"
+        health_status["errors"].append(str(e))
+        logger.error(f"Database health check failed: {e}")
+
+    # Return appropriate HTTP status code
+    if health_status["status"] == "unhealthy":
+        return JSONResponse(status_code=503, content=health_status)
+    elif health_status["status"] == "degraded":
+        return JSONResponse(status_code=200, content=health_status)
+
+    return health_status
