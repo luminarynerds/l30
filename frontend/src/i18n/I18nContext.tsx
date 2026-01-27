@@ -47,26 +47,39 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [rtl, setRtl] = useState<boolean>(isRTL(getInitialLanguage()))
 
   const setLanguage = useCallback((lang: Language) => {
+    console.log('[LSC i18n] Switching language to:', lang)
     setLanguageState(lang)
     setRtl(isRTL(lang))
 
     // Save to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEY, lang)
+      console.log('[LSC i18n] Saved to localStorage:', lang)
     }
 
     // Update document properties
     document.documentElement.lang = lang
     document.documentElement.dir = isRTL(lang) ? 'rtl' : 'ltr'
-  }, [])
+    console.log('[LSC i18n] Language switched successfully to:', lang)
+  }, [])  // Empty deps is fine - we use setLanguageState which is stable
 
   // Translation function
   const t = useCallback(
     (key: string, params?: Record<string, any>) => {
-      return getTranslation(key, language, params)
+      const translation = getTranslation(key, language, params)
+      // Debug log for first translation call after language change
+      if (key === 'navigation.home') {
+        console.log('[LSC i18n] t() called for navigation.home, current language:', language, 'result:', translation)
+      }
+      return translation
     },
     [language]
   )
+
+  // Log whenever language state changes
+  useEffect(() => {
+    console.log('[LSC i18n] Language state changed to:', language)
+  }, [language])
 
   // Set initial document properties
   useEffect(() => {

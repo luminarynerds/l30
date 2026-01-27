@@ -42,7 +42,9 @@ services:
     container_name: lsc-backend
     environment:
       - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_REQUIRE_SSL=${DATABASE_REQUIRE_SSL:-true}
       - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET=${JWT_SECRET}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - DEBUG=${DEBUG:-false}
       - ENVIRONMENT=${ENVIRONMENT:-development}
@@ -50,6 +52,8 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
+      - PII_ENCRYPTION_ENABLED=${PII_ENCRYPTION_ENABLED:-false}
+      - PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}
     depends_on:
       database:
         condition: service_healthy
