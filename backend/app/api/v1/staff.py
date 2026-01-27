@@ -17,12 +17,13 @@ Related modules:
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
@@ -218,7 +219,9 @@ async def get_patron_detail(
 
 
 @router.put("/patrons/{patron_id}", response_model=UserResponse)
+@limiter.limit("30/minute")
 async def update_patron(
+    request: Request,
     patron_id: int,
     patron_update: UserUpdate,
     staff_user: User = Depends(require_staff),
@@ -241,7 +244,9 @@ async def update_patron(
 
 
 @router.post("/patrons/{patron_id}/block", response_model=UserResponse)
+@limiter.limit("10/minute")
 async def block_unblock_patron(
+    request: Request,
     patron_id: int,
     block_data: PatronBlock,
     staff_user: User = Depends(require_staff),
