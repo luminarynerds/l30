@@ -300,6 +300,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder="your.email@example.com"
+                        maxLength={254}
                       />
                     </div>
 
@@ -449,6 +450,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder="Jane"
+                        maxLength={100}
                       />
                     </div>
 
@@ -465,6 +467,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder="Doe"
+                        maxLength={100}
                       />
                     </div>
                   </div>
@@ -483,6 +486,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder="your.email@example.com"
+                    maxLength={254}
                   />
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
                     We use this to send you important updates about your account and items you have on hold.

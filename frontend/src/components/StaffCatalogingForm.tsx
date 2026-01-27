@@ -121,6 +121,7 @@ export default function StaffCatalogingForm({
                 className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 required
                 autoFocus
+                maxLength={255}
               />
             </div>
 
@@ -183,6 +184,7 @@ export default function StaffCatalogingForm({
                     value={formData.author}
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    maxLength={200}
                   />
                 </div>
 
@@ -197,6 +199,7 @@ export default function StaffCatalogingForm({
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="978-0-123456-78-9"
+                    maxLength={20}
                   />
                 </div>
 
@@ -224,6 +227,7 @@ export default function StaffCatalogingForm({
                     value={formData.publisher}
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    maxLength={255}
                   />
                 </div>
               </div>
@@ -239,6 +243,7 @@ export default function StaffCatalogingForm({
                   rows={3}
                   className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="Brief description of the item..."
+                  maxLength={2000}
                 />
               </div>
             </div>
@@ -264,6 +269,7 @@ export default function StaffCatalogingForm({
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="e.g., Shelf A3, Section Fiction"
+                    maxLength={100}
                   />
                 </div>
 
@@ -278,6 +284,7 @@ export default function StaffCatalogingForm({
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="123456789"
+                    maxLength={50}
                   />
                 </div>
               </div>
@@ -293,6 +300,7 @@ export default function StaffCatalogingForm({
                   onChange={onChange}
                   className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="e.g., Fiction, Mystery, Thriller"
+                  maxLength={500}
                 />
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                   Separate multiple subjects with commas
