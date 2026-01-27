@@ -8,12 +8,13 @@ Provides endpoints for:
 - Receiving orders
 - PDF generation and vendor email
 """
+import asyncio
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from io import BytesIO
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -400,6 +401,7 @@ async def update_purchase_order_item(
 )
 async def submit_for_approval(
     po_id: int,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -428,21 +430,33 @@ async def submit_for_approval(
     # Load relationships for email
     await db.refresh(po, ["vendor", "fund", "created_by", "items"])
 
-    # Notify all directors
+    # Notify all directors in parallel using background task
     directors_result = await db.execute(
         select(User).where(User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN]))
     )
     directors = directors_result.scalars().all()
+    director_emails = [d.email for d in directors if d.email]
+    po_number = po.po_number
+    email_content = render_po_submitted_email(po)
 
-    for director in directors:
-        try:
-            await send_email(
-                to_email=director.email,
-                subject=f"PO {po.po_number} Awaiting Approval",
-                html_content=render_po_submitted_email(po),
+    async def _notify_directors():
+        from ...core.logging import get_logger
+        logger = get_logger(__name__)
+        # Send all emails in parallel
+        tasks = [
+            send_email(
+                to_email=email,
+                subject=f"PO {po_number} Awaiting Approval",
+                html_content=email_content,
             )
-        except Exception as e:
-            print(f"[EMAIL ERROR] Failed to notify director {director.email}: {e}")
+            for email in director_emails
+        ]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        for email, result in zip(director_emails, results):
+            if isinstance(result, Exception):
+                logger.error(f"Failed to notify director {email}: {result}")
+
+    background_tasks.add_task(asyncio.create_task, _notify_directors())
 
     return po
 
@@ -450,6 +464,7 @@ async def submit_for_approval(
 @router.patch("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
 async def approve_purchase_order(
     po_id: int,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -474,16 +489,25 @@ async def approve_purchase_order(
     # Load relationships for email
     await db.refresh(po, ["vendor", "fund", "created_by"])
 
-    # Notify PO creator
-    try:
-        approved_by_name = f"{current_user.first_name} {current_user.last_name}"
-        await send_email(
-            to_email=po.created_by.email,
-            subject=f"PO {po.po_number} Approved",
-            html_content=render_po_approved_email(po, approved_by_name),
-        )
-    except Exception as e:
-        print(f"[EMAIL ERROR] Failed to notify creator: {e}")
+    # Notify PO creator in background
+    creator_email = po.created_by.email
+    po_number = po.po_number
+    approved_by_name = f"{current_user.first_name} {current_user.last_name}"
+    email_content = render_po_approved_email(po, approved_by_name)
+
+    async def _notify_creator():
+        from ...core.logging import get_logger
+        logger = get_logger(__name__)
+        try:
+            await send_email(
+                to_email=creator_email,
+                subject=f"PO {po_number} Approved",
+                html_content=email_content,
+            )
+        except Exception as e:
+            logger.error(f"Failed to notify creator about PO approval: {e}")
+
+    background_tasks.add_task(asyncio.create_task, _notify_creator())
 
     return po
 
@@ -492,6 +516,7 @@ async def approve_purchase_order(
 async def reject_purchase_order(
     po_id: int,
     request: RejectionRequest,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -526,16 +551,25 @@ async def reject_purchase_order(
     # Load relationships for email
     await db.refresh(po, ["vendor", "fund", "created_by"])
 
-    # Notify PO creator
-    try:
-        rejected_by_name = f"{current_user.first_name} {current_user.last_name}"
-        await send_email(
-            to_email=po.created_by.email,
-            subject=f"PO {po.po_number} Rejected",
-            html_content=render_po_rejected_email(po, rejected_by_name),
-        )
-    except Exception as e:
-        print(f"[EMAIL ERROR] Failed to notify creator: {e}")
+    # Notify PO creator in background
+    creator_email = po.created_by.email
+    po_number = po.po_number
+    rejected_by_name = f"{current_user.first_name} {current_user.last_name}"
+    email_content = render_po_rejected_email(po, rejected_by_name)
+
+    async def _notify_creator():
+        from ...core.logging import get_logger
+        logger = get_logger(__name__)
+        try:
+            await send_email(
+                to_email=creator_email,
+                subject=f"PO {po_number} Rejected",
+                html_content=email_content,
+            )
+        except Exception as e:
+            logger.error(f"Failed to notify creator about PO rejection: {e}")
+
+    background_tasks.add_task(asyncio.create_task, _notify_creator())
 
     return po
 
@@ -778,7 +812,8 @@ async def download_purchase_order_pdf(
             status_code=403, detail="Not authorized to view this purchase order"
         )
 
-    pdf_bytes = generate_po_pdf(po)
+    # Run PDF generation in thread executor to avoid blocking event loop
+    pdf_bytes = await asyncio.to_thread(generate_po_pdf, po)
 
     return StreamingResponse(
         BytesIO(pdf_bytes),
@@ -790,6 +825,7 @@ async def download_purchase_order_pdf(
 @router.post("/purchase-orders/{po_id}/email-vendor")
 async def email_purchase_order_to_vendor(
     po_id: int,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -826,17 +862,24 @@ async def email_purchase_order_to_vendor(
     if not po.vendor or not po.vendor.email:
         raise HTTPException(status_code=400, detail="Vendor email address not set")
 
-    pdf_bytes = generate_po_pdf(po)
+    # Run PDF generation in thread executor to avoid blocking event loop
+    pdf_bytes = await asyncio.to_thread(generate_po_pdf, po)
 
-    success = await send_email(
-        to_email=po.vendor.email,
-        subject=f"Purchase Order {po.po_number} from Little Schitt Creek Library",
-        html_content=render_vendor_email(po),
-        attachment_data=pdf_bytes,
-        attachment_filename=f"PO_{po.po_number}.pdf",
-    )
+    # Queue email sending in background to return response faster
+    async def _send_vendor_email():
+        try:
+            await send_email(
+                to_email=po.vendor.email,
+                subject=f"Purchase Order {po.po_number} from Little Schitt Creek Library",
+                html_content=render_vendor_email(po),
+                attachment_data=pdf_bytes,
+                attachment_filename=f"PO_{po.po_number}.pdf",
+            )
+        except Exception as e:
+            from ...core.logging import get_logger
+            logger = get_logger(__name__)
+            logger.error(f"Failed to email PO {po.po_number} to vendor: {e}")
 
-    if not success:
-        raise HTTPException(status_code=500, detail="Failed to send email to vendor")
+    background_tasks.add_task(asyncio.create_task, _send_vendor_email())
 
-    return {"message": f"Purchase order emailed to {po.vendor.email}"}
+    return {"message": f"Purchase order being emailed to {po.vendor.email}"}

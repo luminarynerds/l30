@@ -3,6 +3,7 @@ Indie Ebook Services
 
 Services for handling ebook uploads, AI content review, and file management.
 """
+import asyncio
 import hashlib
 import logging
 import os
@@ -13,6 +14,8 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional, BinaryIO
 from dataclasses import dataclass, field
+
+import aiofiles
 
 from fastapi import HTTPException
 from sqlalchemy import select, func
@@ -134,10 +137,10 @@ class EbookFileService:
         file_hash = hasher.hexdigest()
         file_size = len(content)
 
-        # Write file
+        # Write file asynchronously to avoid blocking the event loop
         try:
-            with open(file_path, "wb") as f:
-                f.write(content)
+            async with aiofiles.open(file_path, "wb") as f:
+                await f.write(content)
         except OSError as e:
             logger.error(f"Failed to write ebook file {file_path}: {e}")
             raise HTTPException(status_code=500, detail="Failed to save ebook file")
@@ -520,58 +523,70 @@ class EbookFileService:
             return ""
 
     async def _extract_pdf_text(self, file_path: str, max_chars: int) -> str:
-        """Extract text from PDF file."""
+        """Extract text from PDF file. Runs in thread executor to avoid blocking."""
+
+        def _sync_extract_pdf(path: str, max_c: int) -> str:
+            try:
+                import pypdf
+                text_parts = []
+                with open(path, "rb") as f:
+                    reader = pypdf.PdfReader(f)
+                    total_pages = len(reader.pages)
+
+                    # Get first few pages
+                    for i in range(min(5, total_pages)):
+                        page_text = reader.pages[i].extract_text() or ""
+                        text_parts.append(page_text)
+
+                    # Sample from middle
+                    if total_pages > 10:
+                        mid_page = total_pages // 2
+                        page_text = reader.pages[mid_page].extract_text() or ""
+                        text_parts.append(f"\n[...middle of book...]\n{page_text}")
+
+                full_text = "\n".join(text_parts)
+                return full_text[:max_c]
+            except ImportError:
+                return ""
+            except Exception:
+                return ""
+
         try:
-            import pypdf
-            text_parts = []
-            with open(file_path, "rb") as f:
-                reader = pypdf.PdfReader(f)
-                total_pages = len(reader.pages)
-
-                # Get first few pages
-                for i in range(min(5, total_pages)):
-                    page_text = reader.pages[i].extract_text() or ""
-                    text_parts.append(page_text)
-
-                # Sample from middle
-                if total_pages > 10:
-                    mid_page = total_pages // 2
-                    page_text = reader.pages[mid_page].extract_text() or ""
-                    text_parts.append(f"\n[...middle of book...]\n{page_text}")
-
-            full_text = "\n".join(text_parts)
-            return full_text[:max_chars]
-        except ImportError:
-            logger.warning("pypdf not installed, skipping PDF text extraction")
-            return ""
+            return await asyncio.to_thread(_sync_extract_pdf, file_path, max_chars)
         except Exception as e:
             logger.error(f"PDF extraction error: {e}")
             return ""
 
     async def _extract_epub_text(self, file_path: str, max_chars: int) -> str:
-        """Extract text from EPUB file."""
+        """Extract text from EPUB file. Runs in thread executor to avoid blocking."""
+
+        def _sync_extract_epub(path: str, max_c: int) -> str:
+            try:
+                import ebooklib
+                from ebooklib import epub
+                from bs4 import BeautifulSoup
+
+                book = epub.read_epub(path)
+                text_parts = []
+
+                for item in book.get_items():
+                    if item.get_type() == ebooklib.ITEM_DOCUMENT:
+                        soup = BeautifulSoup(item.get_content(), "html.parser")
+                        text = soup.get_text(separator="\n", strip=True)
+                        text_parts.append(text)
+
+                        if sum(len(p) for p in text_parts) > max_c:
+                            break
+
+                full_text = "\n".join(text_parts)
+                return full_text[:max_c]
+            except ImportError:
+                return ""
+            except Exception:
+                return ""
+
         try:
-            import ebooklib
-            from ebooklib import epub
-            from bs4 import BeautifulSoup
-
-            book = epub.read_epub(file_path)
-            text_parts = []
-
-            for item in book.get_items():
-                if item.get_type() == ebooklib.ITEM_DOCUMENT:
-                    soup = BeautifulSoup(item.get_content(), "html.parser")
-                    text = soup.get_text(separator="\n", strip=True)
-                    text_parts.append(text)
-
-                    if sum(len(p) for p in text_parts) > max_chars:
-                        break
-
-            full_text = "\n".join(text_parts)
-            return full_text[:max_chars]
-        except ImportError:
-            logger.warning("ebooklib/beautifulsoup not installed, skipping EPUB extraction")
-            return ""
+            return await asyncio.to_thread(_sync_extract_epub, file_path, max_chars)
         except Exception as e:
             logger.error(f"EPUB extraction error: {e}")
             return ""
@@ -583,13 +598,15 @@ class EbookFileService:
     ) -> tuple[Optional[int], Optional[int]]:
         """
         Estimate word count and page count.
+        Runs CPU-intensive work in thread executor to avoid blocking.
 
         Returns: (word_count, page_count_estimate)
         """
-        try:
-            if file_format == EbookFormat.PDF:
+
+        def _sync_estimate_pdf(path: str) -> tuple[Optional[int], Optional[int]]:
+            try:
                 import pypdf
-                with open(file_path, "rb") as f:
+                with open(path, "rb") as f:
                     reader = pypdf.PdfReader(f)
                     page_count = len(reader.pages)
 
@@ -604,6 +621,12 @@ class EbookFileService:
                     estimated_words = int(avg_words_per_page * page_count)
 
                     return estimated_words, page_count
+            except Exception:
+                return None, None
+
+        try:
+            if file_format == EbookFormat.PDF:
+                return await asyncio.to_thread(_sync_estimate_pdf, file_path)
 
             elif file_format == EbookFormat.EPUB:
                 text = await self._extract_epub_text(file_path, max_chars=1000000)
