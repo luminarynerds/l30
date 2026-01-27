@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
 
@@ -20,6 +20,48 @@ class Settings(BaseSettings):
     # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
     pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
     pii_encryption_enabled: bool = Field(default=False, alias="PII_ENCRYPTION_ENABLED")
+
+    @property
+    def is_production(self) -> bool:
+        """Check if running in production environment."""
+        return self.environment == "production"
+
+    def validate_pii_encryption(self) -> None:
+        """
+        Validate PII encryption configuration for production safety.
+
+        COMPLIANCE REQUIREMENT: In production, PII encryption MUST be enabled
+        and properly configured with a valid encryption key.
+
+        This raises ValueError if validation fails, preventing application startup
+        in non-compliant configuration.
+
+        Raises:
+            ValueError: If production environment lacks encryption configuration
+        """
+        if self.is_production:
+            if not self.pii_encryption_enabled:
+                raise ValueError(
+                    "COMPLIANCE VIOLATION: PII_ENCRYPTION_ENABLED must be True in production. "
+                    "Set PII_ENCRYPTION_ENABLED=true in your environment variables. "
+                    "This is required for GDPR/CCPA compliance."
+                )
+            if not self.pii_encryption_key:
+                raise ValueError(
+                    "COMPLIANCE VIOLATION: PII_ENCRYPTION_KEY must be set in production. "
+                    "Generate a key with: python -c \"from cryptography.fernet import Fernet; "
+                    "print(Fernet.generate_key().decode())\" and set PII_ENCRYPTION_KEY in your environment."
+                )
+            # Validate the key is valid Fernet format
+            try:
+                from cryptography.fernet import Fernet
+                Fernet(self.pii_encryption_key.encode())
+            except Exception as e:
+                raise ValueError(
+                    f"COMPLIANCE VIOLATION: PII_ENCRYPTION_KEY is not valid. "
+                    f"Generate a new key with: python -c \"from cryptography.fernet import Fernet; "
+                    f"print(Fernet.generate_key().decode())\". Error: {e}"
+                )
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
@@ -83,6 +125,12 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         extra = "ignore"
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        """Validate security settings for production environment."""
+        self.validate_pii_encryption()
+        return self
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -8,6 +8,9 @@ from datetime import UTC, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo, available_timezones
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 logger = logging.getLogger(__name__)
 
 
@@ -120,20 +123,23 @@ def get_timezone_offset(timezone_str: str) -> str:
         return "+00:00"
 
 
-def get_branch_timezone(db, branch_id: str) -> str | None:
+async def get_branch_timezone(db: AsyncSession, branch_id: str) -> str | None:
     """
     Get timezone for a library branch
 
     Args:
-        db: Database session
+        db: Async database session
         branch_id: Branch UUID
 
     Returns:
         IANA timezone string or None
     """
-    from app.models.models import LibraryBranch
+    from app.models import LibraryBranch
 
-    branch = db.query(LibraryBranch).filter(LibraryBranch.id == UUID(branch_id)).first()
+    result = await db.execute(
+        select(LibraryBranch).filter(LibraryBranch.id == UUID(branch_id))
+    )
+    branch = result.scalar_one_or_none()
     return branch.timezone if branch else None
 
 

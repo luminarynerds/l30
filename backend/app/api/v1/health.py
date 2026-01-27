@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from typing import Dict, Any
 import redis.asyncio as aioredis
-from datetime import datetime
+from datetime import datetime, timezone
 import logging
 
 from app.core.database import get_db
@@ -33,7 +33,7 @@ async def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
         "service": "lsc-library",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "version": "1.0.0"
     }
 
@@ -51,7 +51,7 @@ async def liveness_check() -> Dict[str, Any]:
     return {
         "status": "alive",
         "service": "lsc-library",
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -78,7 +78,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     health_status = {
         "status": "ready",
         "service": "lsc-library",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "checks": {}
     }
 
@@ -163,7 +163,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
         return {
             "status": "started",
             "service": "lsc-library",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "database": "connected"
         }
     except Exception as e:
@@ -173,7 +173,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
             detail={
                 "status": "starting",
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
         )
 
@@ -198,7 +198,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
         "service": "lsc-library",
         "version": "1.0.0",
         "environment": settings.ENVIRONMENT,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "uptime": None,  # Could add application start time tracking
         "checks": {}
     }

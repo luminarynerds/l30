@@ -1,0 +1,375 @@
+"""
+TDD Tests for MARC Export Service
+
+Tests the catalog_marc_service module for generating MARC21, MARCXML, and Dublin Core exports.
+These tests follow TDD principles - write tests first, implement service second.
+"""
+
+import pytest
+from datetime import datetime
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.catalog import CatalogItem, ItemType, ItemStatus
+from app.models.user import User, UserRole
+
+
+class TestMARCExportFormats:
+    """Test MARC export format generation"""
+
+    @pytest.mark.asyncio
+    async def test_generates_valid_marc21_binary_format(self, test_db: AsyncSession, test_catalog_item: CatalogItem):
+        """Test that MARC21 binary format is generated correctly"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        service = CatalogMARCService()
+        marc_binary = await service.export_marc21_binary(test_db, test_catalog_item.id)
+
+        # MARC21 binary starts with record length (5 digits) and status byte
+        assert marc_binary is not None
+        assert len(marc_binary) > 0
+        # Leader should be 24 bytes
+        assert marc_binary[0:5].decode('ascii').isdigit()  # First 5 bytes are record length
+        # Field terminator is 0x1E, record terminator is 0x1D
+        assert b'\x1e' in marc_binary or b'\x1d' in marc_binary
+
+    @pytest.mark.asyncio
+    async def test_generates_valid_marcxml_format(self, test_db: AsyncSession, test_catalog_item: CatalogItem):
+        """Test that MARCXML format is generated correctly"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        service = CatalogMARCService()
+        marcxml = await service.export_marcxml(test_db, test_catalog_item.id)
+
+        assert marcxml is not None
+        assert '<?xml version="1.0"' in marcxml
+        assert '<record' in marcxml
+        assert '<leader>' in marcxml
+        assert '<controlfield' in marcxml or '<datafield' in marcxml
+        assert '</record>' in marcxml
+
+    @pytest.mark.asyncio
+    async def test_generates_valid_dublin_core_format(self, test_db: AsyncSession, test_catalog_item: CatalogItem):
+        """Test that Dublin Core XML format is generated correctly"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        service = CatalogMARCService()
+        dc_xml = await service.export_dublin_core(test_db, test_catalog_item.id)
+
+        assert dc_xml is not None
+        assert '<?xml version="1.0"' in dc_xml
+        assert 'xmlns:dc="http://purl.org/dc/elements/1.1/"' in dc_xml
+        assert '<dc:title>' in dc_xml
+        assert test_catalog_item.title in dc_xml
+
+
+class TestMARCFieldMapping:
+    """Test MARC field mapping from catalog items"""
+
+    @pytest.mark.asyncio
+    async def test_maps_all_catalog_item_fields_correctly(self, test_db: AsyncSession):
+        """Test that all catalog item fields are mapped to MARC fields"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        # Create a catalog item with all fields populated
+        item = CatalogItem(
+            title="Complete Test Book",
+            author="Test Author, Jane",
+            isbn="978-0-123456-78-9",
+            publisher="Test Publisher",
+            publication_year=2024,
+            description="A complete test book with all fields",
+            subjects="Fiction; Adventure; Science Fiction",
+            call_number="813.54 AUT",
+            dewey_decimal="813.54",
+            lc_classification="PS3551.U8",
+            page_count=350,
+            item_type=ItemType.book,
+            status=ItemStatus.available,
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
+
+        service = CatalogMARCService()
+        marcxml = await service.export_marcxml(test_db, item.id)
+
+        # Check key MARC fields
+        assert item.title in marcxml  # 245 - Title
+        assert item.author in marcxml  # 100/700 - Author
+        assert item.isbn.replace('-', '') in marcxml  # 020 - ISBN
+        assert item.publisher in marcxml  # 260 - Publication
+        assert str(item.publication_year) in marcxml  # 260 - Year
+        assert item.call_number in marcxml  # 050/082 - Call number
+
+    @pytest.mark.asyncio
+    async def test_handles_missing_fields_gracefully(self, test_db: AsyncSession):
+        """Test that MARC export handles missing optional fields"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        # Create minimal catalog item with only required fields
+        item = CatalogItem(
+            title="Minimal Test Book",
+            status=ItemStatus.available,
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
+
+        service = CatalogMARCService()
+
+        # Should not raise exception
+        marcxml = await service.export_marcxml(test_db, item.id)
+        assert marcxml is not None
+        assert '<dc:title>Minimal Test Book</dc:title>' in await service.export_dublin_core(test_db, item.id)
+
+    @pytest.mark.asyncio
+    async def test_handles_multiple_subjects(self, test_db: AsyncSession):
+        """Test that multiple subjects are properly split and mapped"""
+        from app.services.catalog_marc_service import CatalogMARCService
+
+        item = CatalogItem(
+            title="Multi-Subject Book",
+            subjects="Fiction; Adventure; Mystery; Thriller",
+            status=ItemStatus.available,
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
+
+        service = CatalogMARCService()
+        marcxml = await service.export_marcxml(test_db, item.id)
+
+        # Each subject should appear in separate 650 field
+        assert 'Fiction' in marcxml
+        assert 'Adventure' in marcxml
+        assert 'Mystery' in marcxml
+
+
+class TestMARCExportAPI:
+    """Test MARC export API endpoints"""
+
+    @pytest.mark.asyncio
+    async def test_export_single_record_via_api_binary(
+        self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
+    ):
+        """Test exporting single record in MARC21 binary format via API"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            assert login_response.status_code == 200
+            token = login_response.json()["access_token"]
+
+            # Export MARC
+            response = await client.get(
+                f"/api/v1/catalog/{test_catalog_item.id}/marc",
+                params={"format": "binary"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 200
+            assert response.headers["content-type"] == "application/marc"
+            assert len(response.content) > 0
+
+    @pytest.mark.asyncio
+    async def test_export_single_record_via_api_marcxml(
+        self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
+    ):
+        """Test exporting single record in MARCXML format via API"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Export MARCXML
+            response = await client.get(
+                f"/api/v1/catalog/{test_catalog_item.id}/marc",
+                params={"format": "xml"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 200
+            assert response.headers["content-type"] == "application/marcxml+xml"
+            assert b'<record' in response.content
+
+    @pytest.mark.asyncio
+    async def test_export_single_record_via_api_dublin_core(
+        self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
+    ):
+        """Test exporting single record in Dublin Core format via API"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Export Dublin Core
+            response = await client.get(
+                f"/api/v1/catalog/{test_catalog_item.id}/marc",
+                params={"format": "dc"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 200
+            assert response.headers["content-type"] == "application/xml"
+            assert b'xmlns:dc="http://purl.org/dc/elements/1.1/"' in response.content
+
+    @pytest.mark.asyncio
+    async def test_export_batch_records_via_api(
+        self, test_db: AsyncSession, test_staff: User
+    ):
+        """Test exporting batch records via API"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        # Create multiple catalog items
+        items = []
+        for i in range(5):
+            item = CatalogItem(
+                title=f"Test Book {i+1}",
+                author=f"Author {i+1}",
+                isbn=f"978-0-12345-{i:03d}-{i}",
+                status=ItemStatus.available,
+            )
+            test_db.add(item)
+            items.append(item)
+        await test_db.commit()
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Export batch
+            item_ids = [item.id for item in items]
+            response = await client.post(
+                "/api/v1/catalog/marc/batch",
+                json={"item_ids": item_ids, "format": "xml"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 200
+            content = response.content.decode('utf-8')
+            assert '<collection' in content
+            # Should have 5 records
+            assert content.count('<record') == 5
+
+    @pytest.mark.asyncio
+    async def test_export_respects_max_limit_1000_records(
+        self, test_db: AsyncSession, test_staff: User
+    ):
+        """Test that batch export respects maximum limit of 1000 records"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        # Create item IDs (don't need to create actual items for limit test)
+        item_ids = list(range(1, 1502))  # 1501 items
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Export batch should reject
+            response = await client.post(
+                "/api/v1/catalog/marc/batch",
+                json={"item_ids": item_ids, "format": "xml"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 400
+            assert "maximum" in response.json()["error"]["message"].lower()
+
+    @pytest.mark.asyncio
+    async def test_returns_404_for_nonexistent_item(
+        self, test_db: AsyncSession, test_staff: User
+    ):
+        """Test that exporting non-existent item returns 404"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as staff
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_staff.email, "password": "StaffPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Export non-existent item
+            response = await client.get(
+                "/api/v1/catalog/999999/marc",
+                params={"format": "binary"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 404
+
+
+class TestMARCExportAuthentication:
+    """Test MARC export authentication requirements"""
+
+    @pytest.mark.asyncio
+    async def test_requires_staff_authentication(
+        self, test_db: AsyncSession, test_catalog_item: CatalogItem
+    ):
+        """Test that MARC export requires staff authentication"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Try without authentication
+            response = await client.get(
+                f"/api/v1/catalog/{test_catalog_item.id}/marc",
+                params={"format": "binary"}
+            )
+
+            assert response.status_code == 401
+
+    @pytest.mark.asyncio
+    async def test_patron_cannot_export_marc(
+        self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_patron: User
+    ):
+        """Test that patrons cannot export MARC records"""
+        from httpx import AsyncClient
+        from app.main import app
+
+        async with AsyncClient(app=app, base_url="http://test") as client:
+            # Login as patron
+            login_response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": test_patron.email, "password": "TestPassword123!"}
+            )
+            token = login_response.json()["access_token"]
+
+            # Try to export MARC
+            response = await client.get(
+                f"/api/v1/catalog/{test_catalog_item.id}/marc",
+                params={"format": "binary"},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+
+            assert response.status_code == 403
