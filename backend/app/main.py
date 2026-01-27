@@ -231,9 +231,12 @@ async def startup_event():
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    """Log application shutdown and stop background scheduler."""
+    """Log application shutdown, stop scheduler, and dispose database connections."""
     # Shutdown background job scheduler
     shutdown_scheduler()
+    # Dispose database connection pool
+    from .core.database import dispose_engine
+    await dispose_engine()
     logger.info("LSC Library API shutting down")
 
 

@@ -55,9 +55,21 @@ async def calculate_daily_overdue_fines() -> None:
             fine_per_day = get_overdue_fine_per_day()
 
             # Find all checkouts that are past due and not returned/lost
+            # Use LEFT JOIN to fetch existing fines in a single query (avoid N+1)
+            from sqlalchemy.orm import aliased
+            FineAlias = aliased(Fine)
+
             stmt = (
-                select(Checkout)
+                select(Checkout, FineAlias)
                 .options(joinedload(Checkout.user))
+                .outerjoin(
+                    FineAlias,
+                    and_(
+                        FineAlias.checkout_id == Checkout.id,
+                        FineAlias.fine_type == FineType.overdue,
+                        FineAlias.status.in_([FineStatus.unpaid, FineStatus.partial]),
+                    )
+                )
                 .where(
                     and_(
                         Checkout.due_date < now,
@@ -67,9 +79,9 @@ async def calculate_daily_overdue_fines() -> None:
                 )
             )
             result = await db.execute(stmt)
-            overdue_checkouts = result.scalars().all()
+            rows = result.unique().all()
 
-            for checkout in overdue_checkouts:
+            for checkout, existing_fine in rows:
                 # Update status to overdue if still marked as active
                 if checkout.status == CheckoutStatus.active:
                     checkout.status = CheckoutStatus.overdue
@@ -82,17 +94,6 @@ async def calculate_daily_overdue_fines() -> None:
 
                 # Calculate total fine amount
                 total_fine_amount = fine_per_day * days_overdue
-
-                # Check if a fine already exists for this checkout
-                fine_stmt = select(Fine).where(
-                    and_(
-                        Fine.checkout_id == checkout.id,
-                        Fine.fine_type == FineType.overdue,
-                        Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
-                    )
-                )
-                fine_result = await db.execute(fine_stmt)
-                existing_fine = fine_result.scalar_one_or_none()
 
                 if existing_fine:
                     # Update existing fine amount if it has increased
