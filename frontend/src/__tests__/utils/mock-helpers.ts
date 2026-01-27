@@ -1,0 +1,304 @@
+/**
+ * Mock Helpers for Testing
+ *
+ * Provides utilities for creating mock data, API responses, and common test scenarios
+ */
+
+import { vi } from 'vitest'
+
+// ==================== Mock User Data ====================
+
+export const mockUser = {
+  id: 1,
+  email: 'test@example.com',
+  first_name: 'Test',
+  last_name: 'User',
+  card_number: 'LSC000001',
+  role: 'patron' as const,
+  is_verified: true,
+  created_at: '2024-01-01T00:00:00Z',
+}
+
+export const mockAdminUser = {
+  ...mockUser,
+  id: 2,
+  email: 'admin@example.com',
+  role: 'admin' as const,
+}
+
+export const mockStaffUser = {
+  ...mockUser,
+  id: 3,
+  email: 'staff@example.com',
+  role: 'staff' as const,
+}
+
+// ==================== Mock Catalog Items ====================
+
+export const mockCatalogItem = {
+  id: 1,
+  title: 'Test Book',
+  author: 'Test Author',
+  isbn: '9781234567890',
+  item_type: 'book',
+  status: 'available',
+  description: 'A test book for testing',
+  cover_url: 'https://example.com/cover.jpg',
+  page_count: 300,
+  publication_year: 2024,
+  created_at: '2024-01-01T00:00:00Z',
+}
+
+export const mockAudiobook = {
+  ...mockCatalogItem,
+  id: 2,
+  title: 'Test Audiobook',
+  item_type: 'audiobook',
+}
+
+export const mockDVD = {
+  ...mockCatalogItem,
+  id: 3,
+  title: 'Test Movie',
+  item_type: 'dvd',
+  page_count: null,
+}
+
+// ==================== Mock Organization Features ====================
+
+export const mockOrganizationFeatures = {
+  id: 1,
+  gamification_enabled: true,
+  reading_programs_enabled: true,
+  board_features_enabled: true,
+  training_modules_enabled: true,
+  community_features_enabled: true,
+  email_notifications_enabled: true,
+  ernie_sightings_enabled: true,
+  cookie_of_week_enabled: true,
+  banned_books_tracking_enabled: true,
+  patron_portal_enabled: true,
+  self_checkout_enabled: true,
+  enabled_focus_modes: ['deep_dive', 'pomodoro'],
+  enabled_themes: ['light', 'dark', 'forest'],
+  enabled_fonts: ['dyslexic', 'opendyslexic'],
+  default_daily_goal_minutes: 30,
+  max_holds_per_patron: 10,
+  max_checkouts_per_patron: 5,
+  configuration: null,
+  created_at: '2024-01-01T00:00:00Z',
+  updated_at: null,
+  updated_by_id: null,
+}
+
+// ==================== Mock Auth Responses ====================
+
+export const mockLoginResponse = {
+  access_token: 'mock-access-token',
+  token_type: 'bearer',
+}
+
+export const mockRefreshResponse = {
+  access_token: 'mock-refreshed-token',
+}
+
+// ==================== Mock API Functions ====================
+
+export function createMockFetch(responses: Record<string, unknown> = {}) {
+  return vi.fn((url: string, options?: RequestInit) => {
+    const method = options?.method || 'GET'
+    const key = `${method} ${url}`
+
+    const response = responses[key] || responses[url]
+
+    if (response instanceof Error) {
+      return Promise.reject(response)
+    }
+
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(response),
+      headers: new Headers(),
+    } as Response)
+  })
+}
+
+export function createMockFailedFetch(status = 500, message = 'Server error') {
+  return vi.fn(() =>
+    Promise.resolve({
+      ok: false,
+      status,
+      json: () => Promise.resolve({ detail: message }),
+      headers: new Headers(),
+    } as Response)
+  )
+}
+
+// ==================== Timer Mocks ====================
+
+export function setupTimerMocks() {
+  vi.useFakeTimers()
+  return {
+    advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),
+    runAllTimers: () => vi.runAllTimers(),
+    cleanup: () => vi.useRealTimers(),
+  }
+}
+
+// ==================== LocalStorage Mocks ====================
+
+export function createMockLocalStorage() {
+  const store: Record<string, string> = {}
+
+  return {
+    getItem: vi.fn((key: string) => store[key] || null),
+    setItem: vi.fn((key: string, value: string) => {
+      store[key] = value
+    }),
+    removeItem: vi.fn((key: string) => {
+      delete store[key]
+    }),
+    clear: vi.fn(() => {
+      Object.keys(store).forEach(key => delete store[key])
+    }),
+    get store() {
+      return { ...store }
+    },
+  }
+}
+
+// ==================== Speech Synthesis Mocks ====================
+
+export function createMockSpeechSynthesis() {
+  const utterances: SpeechSynthesisUtterance[] = []
+
+  return {
+    speak: vi.fn((utterance: SpeechSynthesisUtterance) => {
+      utterances.push(utterance)
+      // Simulate speaking completion after a short delay
+      setTimeout(() => utterance.onend?.(new Event('end')), 10)
+    }),
+    cancel: vi.fn(),
+    pause: vi.fn(),
+    resume: vi.fn(),
+    getUtterances: () => [...utterances],
+  }
+}
+
+// ==================== Query Client Helpers ====================
+
+export function createMockQueryClient() {
+  const { QueryClient } = require('@tanstack/react-query')
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        staleTime: 0,
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+    logger: {
+      log: () => {},
+      warn: () => {},
+      error: () => {},
+    },
+  })
+}
+
+// ==================== Wait Helpers ====================
+
+export function waitFor(callback: () => void | boolean, timeout = 1000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const startTime = Date.now()
+
+    const check = () => {
+      try {
+        const result = callback()
+        if (result !== false) {
+          resolve()
+          return
+        }
+      } catch (error) {
+        if (Date.now() - startTime >= timeout) {
+          reject(error)
+          return
+        }
+      }
+
+      setTimeout(check, 50)
+    }
+
+    check()
+  })
+}
+
+// ==================== Form Helpers ====================
+
+export function fillForm(form: HTMLFormElement, values: Record<string, string>) {
+  Object.entries(values).forEach(([name, value]) => {
+    const input = form.elements.namedItem(name) as HTMLInputElement
+    if (input) {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  })
+}
+
+// ==================== Accessibility Helpers ====================
+
+export function checkAccessibility(element: HTMLElement) {
+  // Check for basic accessibility requirements
+  const checks = {
+    hasAriaLabel: !!element.getAttribute('aria-label'),
+    hasAriaLabelledBy: !!element.getAttribute('aria-labelledby'),
+    hasRole: !!element.getAttribute('role'),
+    hasTabIndex: element.getAttribute('tabindex') !== null,
+  }
+
+  return checks
+}
+
+// ==================== Mock Events ====================
+
+export const mockEvent = {
+  id: 1,
+  title: 'Test Event',
+  description: 'A test event',
+  event_type: 'workshop',
+  start_time: '2024-12-01T10:00:00Z',
+  end_time: '2024-12-01T12:00:00Z',
+  location: 'Main Library',
+  capacity: 20,
+  registration_required: true,
+  created_at: '2024-01-01T00:00:00Z',
+}
+
+// ==================== Mock Reading Program ====================
+
+export const mockReadingProgram = {
+  id: 1,
+  title: 'Summer Reading',
+  description: 'Annual summer reading program',
+  start_date: '2024-06-01',
+  end_date: '2024-08-31',
+  is_active: true,
+  created_at: '2024-01-01T00:00:00Z',
+}
+
+// ==================== Mock Indie Ebook ====================
+
+export const mockIndieEbook = {
+  id: 1,
+  title: 'My Indie Book',
+  description: 'An indie ebook',
+  genre: 'Fiction',
+  content_rating: 'general' as const,
+  submission_status: 'draft' as const,
+  author_id: 1,
+  created_at: '2024-01-01T00:00:00Z',
+  updated_at: null,
+}

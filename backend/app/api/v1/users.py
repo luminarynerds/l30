@@ -86,7 +86,10 @@ async def list_users(
         query = query.where(User.role == role)
 
     if search:
-        search_filter = f"%{search}%"
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        # Replace % and _ with escaped versions to treat them as literals
+        search_escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search_filter = f"%{search_escaped}%"
         query = query.where(
             (User.email.ilike(search_filter))
             | (User.first_name.ilike(search_filter))

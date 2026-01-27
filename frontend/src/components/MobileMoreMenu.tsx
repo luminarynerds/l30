@@ -57,10 +57,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   }
 
   const menuItems = [
+    { to: '/programs', label: 'Reading Programs', icon: GraduationCap },
     { to: '/digital', label: 'Digital Resources', icon: Monitor },
     { to: '/ai', label: 'AI Tools', icon: Sparkles },
-    { to: '/learn', label: 'Learn', icon: GraduationCap },
-    { to: '/account', label: 'My Account', icon: User },
+    { to: '/learn', label: 'Learn', icon: Sparkles },
     { to: '/accessibility', label: 'Accessibility', icon: UserCircle },
   ]
 
@@ -76,12 +76,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
   return (
     <>
-      {/* More button for bottom nav */}
+      {/* More button for bottom nav - Enhanced touch target */}
       <button
         ref={triggerButtonRef}
         onClick={() => setIsOpen(true)}
         className={clsx(
-          'flex flex-col items-center gap-1 px-4 py-3 min-h-[56px] flex-1 rounded-none transition-colors',
+          'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[64px] flex-1 rounded-none transition-colors touch-manipulation',
           isOpen
             ? 'text-lsc-orange dark:text-lsc-orange'
             : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
@@ -91,7 +91,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         aria-haspopup="dialog"
       >
         <MoreHorizontal aria-hidden="true" className="w-6 h-6" />
-        <span className="text-xs whitespace-nowrap">More</span>
+        <span className="text-xs whitespace-nowrap leading-tight">More</span>
       </button>
 
       {/* Focus-trapped modal content */}
@@ -143,7 +143,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 <button
                   ref={closeButtonRef}
                   onClick={() => setIsOpen(false)}
-                  className="p-2 rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                   aria-label="Close menu"
                 >
                   <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -165,7 +165,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     key={to}
                     to={to}
                     className={clsx(
-                      'flex items-center gap-3 px-4 py-3 rounded-xl transition-colors',
+                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                       isActive(to)
                         ? 'bg-lsc-orange/10 text-lsc-orange'
                         : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
@@ -180,7 +180,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 {/* Theme toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors touch-manipulation"
                 >
                   {isDark ? (
                     <Sun aria-hidden="true" className="w-5 h-5" />

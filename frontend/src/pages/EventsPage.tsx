@@ -6,6 +6,7 @@ import RegistrationModal from '@/components/RegistrationModal'
 import EventDetailModal from '@/components/EventDetailModal'
 import EventFilters from '@/components/EventFilters'
 import EventCalendarView from '@/components/EventCalendarView'
+import { EventCardSkeletonList } from '@/components/skeletons/EventCardSkeleton'
 
 
 type ViewMode = 'list' | 'calendar'
@@ -97,10 +98,10 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
                 e.stopPropagation()
                 onRegister(event)
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                 event.spots_remaining === 0
-                  ? 'bg-lsc-cream hover:bg-lsc-cream dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange'
-                  : 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                  ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange border-2 border-lsc-orange'
+                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
               }`}
             >
               <UserPlus aria-hidden="true" className="w-4 h-4" />
@@ -141,7 +142,7 @@ export default function EventsPage(): React.ReactElement {
         <div className="flex gap-2" role="group" aria-label="View mode">
           <button
             onClick={() => setViewMode('list')}
-            className={'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ' + (viewMode === 'list' ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90')}
+            className={'flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'list' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
             aria-pressed={viewMode === 'list'}
           >
             <List className="w-4 h-4" />
@@ -149,7 +150,7 @@ export default function EventsPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setViewMode('calendar')}
-            className={'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ' + (viewMode === 'calendar' ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90')}
+            className={'flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'calendar' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
             aria-pressed={viewMode === 'calendar'}
           >
             <Calendar className="w-4 h-4" />
@@ -159,8 +160,9 @@ export default function EventsPage(): React.ReactElement {
       </div>
 
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <div className="space-y-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading events...</p>
+          <EventCardSkeletonList count={5} />
         </div>
       )}
 
@@ -171,8 +173,8 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {data && data.items.length > 0 && (
-        <>
+      {!isLoading && data && data.items.length > 0 && (
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           {viewMode === 'list' && (
             <div className="space-y-4">
               {data.items.map((event) => (
@@ -193,7 +195,7 @@ export default function EventsPage(): React.ReactElement {
               onRegister={setSelectedEvent}
             />
           )}
-        </>
+        </div>
       )}
 
       {data && data.items.length === 0 && (

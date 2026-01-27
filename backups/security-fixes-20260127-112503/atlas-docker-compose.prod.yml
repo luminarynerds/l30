@@ -1,0 +1,169 @@
+# Production Docker Compose Override
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# This file overrides development defaults with production-appropriate settings.
+# Ensure .env.production is configured before deploying.
+
+services:
+  database:
+    # Production: stricter healthcheck
+    healthcheck:
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    # Production: SSL connections preferred
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c log_statement=ddl
+      -c log_min_duration_statement=1000
+      -c ssl=on
+      -c ssl_cert_file=/var/lib/postgresql/server.crt
+      -c ssl_key_file=/var/lib/postgresql/server.key
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 2G
+
+  backend:
+    # Production: More workers, stricter settings
+    command: >
+      sh -c "scripts/wait-for-db.sh && uvicorn app.core.fastapi_app:app
+      --host 0.0.0.0
+      --port 8800
+      --workers ${WEB_WORKERS:-4}
+      --proxy-headers
+      --forwarded-allow-ips='*'
+      --timeout-keep-alive 30
+      --limit-concurrency 100"
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      DEV_AUTH_BYPASS: "false"
+      # Ensure CORS is set to production domains
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      # Force HTTPS cookies
+      COOKIE_SECURE: "true"
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '4'
+        reservations:
+          memory: 1G
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  nginx:
+    # Production: better logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  frontend:
+    # Production: optimized build
+    build:
+      args:
+        NODE_ENV: production
+        VITE_API_URL: ""
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  redis:
+    # Production: persistence and memory limits
+    command: >
+      redis-server
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 256M
+
+  celery-worker:
+    # Production: more workers, better concurrency
+    command: celery -A celery_worker worker --loglevel=warning --concurrency=4
+    environment:
+      ENVIRONMENT: production
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2'
+        reservations:
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  celery-beat:
+    command: celery -A celery_worker beat --loglevel=warning --schedule=/tmp/celerybeat-schedule
+    environment:
+      ENVIRONMENT: production
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  storage:
+    # Production: increased limits for file storage
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  ollama:
+    # Production: may want to disable or limit
+    profiles:
+      - ai
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 4G
+
+  db-backup:
+    # Production: ensure backups run with production credentials
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}

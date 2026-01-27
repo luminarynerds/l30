@@ -1,7 +1,7 @@
 """
 Add search indexes for catalog_items and indie_ebooks
 
-Revision ID: a7b8c9d0e1f2
+Revision ID: h6i7j8k9l0m1
 Revises: c1d2e3f4a5b6
 Create Date: 2026-01-26
 """
@@ -9,7 +9,7 @@ from typing import Sequence, Union
 from alembic import op
 
 
-revision: str = 'a7b8c9d0e1f2'
+revision: str = 'h6i7j8k9l0m1'
 down_revision: Union[str, None] = 'c1d2e3f4a5b6'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

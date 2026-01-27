@@ -122,32 +122,37 @@ def is_token_blacklisted(token: str) -> bool:
         return True
 
 
-def blacklist_token(token: str, expiry_seconds: int) -> bool:
+def blacklist_token(token: str, expiry_seconds: int) -> None:
     """Add token to blacklist with expiry matching token expiry.
 
     Args:
         token: JWT token to blacklist
         expiry_seconds: Time in seconds until token expires
 
-    Returns:
-        True if token was successfully blacklisted, False otherwise
-    """
-    try:
-        redis_client = get_redis_client()
-        if redis_client is None:
-            logger.debug("Redis not available, skipping token blacklist")
-            return False
+    Raises:
+        Exception: If Redis is unavailable or blacklisting fails
 
+    Security Note:
+        This function raises exceptions on failure to ensure logout operations
+        fail visibly when Redis is unavailable. This prevents the security risk
+        of users believing they are logged out when their tokens are not actually
+        blacklisted.
+    """
+    redis_client = get_redis_client()
+    if redis_client is None:
+        logger.error("Redis not available for token blacklisting - logout failed")
+        raise Exception("Token blacklisting failed: Redis unavailable")
+
+    try:
         blacklist_key = f"token_blacklist:{token}"
         # Set with expiry so Redis automatically removes it
         redis_client.setex(blacklist_key, expiry_seconds, "1")
         logger.debug(f"Token blacklisted with {expiry_seconds}s expiry")
-        return True
     except Exception as e:
-        logger.warning(f"Error blacklisting token: {str(e)}")
-        # Log but don't fail if Redis is unavailable
-        # This maintains availability
-        return False
+        logger.error(f"Error blacklisting token: {str(e)}")
+        # SECURITY: Raise exception to ensure logout fails visibly
+        # Better to fail logout than silently allow continued access
+        raise Exception(f"Token blacklisting failed: {str(e)}")
 
 
 class PasswordValidationError(Exception):

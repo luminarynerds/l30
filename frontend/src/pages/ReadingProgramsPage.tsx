@@ -8,6 +8,7 @@ import ProgramCard from '@/components/ProgramCard'
 import ProgramFilters from '@/components/ProgramFilters'
 import ProgramRegistrationModal from '@/components/ProgramRegistrationModal'
 import { getMyRegistrations, type ReadingProgram } from '@/services/api'
+import { ProgramCardSkeletonGrid } from '@/components/skeletons/ProgramCardSkeleton'
 
 export default function ReadingProgramsPage(): React.ReactElement {
   const { token, isAuthenticated } = useAuth()
@@ -109,8 +110,9 @@ export default function ReadingProgramsPage(): React.ReactElement {
               </div>
 
               {isLoadingPrograms ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+                <div className="space-y-4">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading programs...</p>
+                  <ProgramCardSkeletonGrid count={4} />
                 </div>
               ) : programsError ? (
                 <div className="text-center text-red-500 dark:text-red-400 py-12">
@@ -118,7 +120,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                   <p className="text-sm">Please refresh the page or try again in a few minutes.</p>
                 </div>
               ) : activePrograms.length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
                   {activePrograms.map((program) => (
                     <ProgramCard
                       key={program.id}
@@ -202,7 +204,7 @@ function ProgramDetailModal({
           </h2>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors touch-manipulation"
             aria-label="Close"
           >
             <XIcon className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
@@ -255,14 +257,14 @@ function ProgramDetailModal({
           <div className="flex gap-3 pt-4">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+              className="flex-1 px-4 py-3 min-h-[48px] border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-all font-medium shadow-sm hover:shadow touch-manipulation"
             >
               Close
             </button>
             {!isRegistered && (
               <button
                 onClick={() => onRegister(program)}
-                className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors font-medium"
+                className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
               >
                 Join Program
               </button>
