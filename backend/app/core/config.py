@@ -80,10 +80,28 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Parse comma-separated CORS origins into a list"""
-        return [
+        """Parse comma-separated CORS origins into a list.
+
+        SECURITY: In production, validates that localhost is not included
+        and that origins are explicitly configured.
+        """
+        origins = [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]
+
+        # Security validation for production
+        if self.environment == "production":
+            if not origins:
+                raise ValueError(
+                    "CORS_ORIGINS must be explicitly set in production environment"
+                )
+            for origin in origins:
+                if "localhost" in origin.lower() or "127.0.0.1" in origin:
+                    raise ValueError(
+                        f"CORS origin '{origin}' contains localhost - not allowed in production"
+                    )
+
+        return origins
 
 
 @lru_cache

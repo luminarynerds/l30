@@ -5,13 +5,14 @@ Provides CRUD operations for roles and role-permission mappings.
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.models.permission import Permission, RolePermission, RoleSettings
 from app.models.user import User, UserRole
 
@@ -124,7 +125,9 @@ async def get_role(
 
 
 @router.post("", response_model=RoleResponse)
+@limiter.limit("10/minute")
 async def create_role(
+    request: Request,
     role_data: RoleCreateUpdate,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
@@ -142,7 +145,9 @@ async def create_role(
 
 
 @router.put("/{role_id}", response_model=RoleResponse)
+@limiter.limit("10/minute")
 async def update_role(
+    request: Request,
     role_id: str,
     role_data: RoleCreateUpdate,
     admin_user: User = Depends(require_admin),
@@ -168,7 +173,9 @@ async def update_role(
 
 
 @router.delete("/{role_id}")
+@limiter.limit("10/minute")
 async def delete_role(
+    request: Request,
     role_id: str,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
@@ -194,7 +201,9 @@ async def delete_role(
 
 
 @router.post("/{role_id}/permissions/{permission_id}", response_model=RoleResponse)
+@limiter.limit("20/minute")
 async def add_permission_to_role(
+    request: Request,
     role_id: str,
     permission_id: int,
     admin_user: User = Depends(require_admin),
@@ -241,7 +250,9 @@ async def add_permission_to_role(
 
 
 @router.delete("/{role_id}/permissions/{permission_id}", response_model=RoleResponse)
+@limiter.limit("20/minute")
 async def remove_permission_from_role(
+    request: Request,
     role_id: str,
     permission_id: int,
     admin_user: User = Depends(require_admin),
