@@ -145,6 +145,24 @@ function createDefaultSettings(): AccessibilitySettings {
     undoEnabled: true, // Default to enabled for anxiety reduction
     undoWindowSeconds: 30,
     showImages: true,
+
+    // Focus Customization (WCAG 2.2)
+    focusRingColor: 'orange', // Default brand color
+    customFocusRingColor: '#C67C48',
+
+    // Reading Assistance Tools
+    readingTool: 'none',
+    readingMaskOpacity: 75,
+    readingMaskHeight: 80,
+
+    // Voice Control
+    voiceControlEnabled: false, // Opt-in feature
+    voiceControlLanguage: '', // Uses main language if empty
+    voiceControlContinuous: true, // Continuous listening when enabled
+
+    // Session Awareness
+    showSessionTime: false, // Opt-in to avoid pressure
+    sessionTimeWarningMinutes: 60, // Gentle reminder after 1 hour
   };
 
   // Merge culture-aware defaults with base defaults

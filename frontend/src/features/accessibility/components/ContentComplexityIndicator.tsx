@@ -1,0 +1,272 @@
+/**
+ * Content Complexity Indicator
+ *
+ * Displays visual indicators for content complexity, reading time,
+ * and sensory warnings. Helps users with anxiety or cognitive
+ * processing differences make informed decisions before engaging.
+ */
+
+import { useMemo } from 'react';
+import { Clock, Brain, Volume2, Zap, Eye, AlertTriangle } from 'lucide-react';
+
+type ComplexityLevel = 'simple' | 'moderate' | 'complex';
+
+interface ContentMetrics {
+  /** Word count of the content */
+  wordCount?: number;
+  /** Estimated reading time in minutes */
+  readingTimeMinutes?: number;
+  /** Complexity level */
+  complexity?: ComplexityLevel;
+  /** Has video content */
+  hasVideo?: boolean;
+  /** Has audio content */
+  hasAudio?: boolean;
+  /** Has animations */
+  hasAnimations?: boolean;
+  /** Has flashing/strobing content */
+  hasFlashing?: boolean;
+  /** Has auto-playing media */
+  hasAutoplay?: boolean;
+  /** Custom sensory warnings */
+  sensoryWarnings?: string[];
+}
+
+interface ContentComplexityIndicatorProps {
+  /** Content metrics to display */
+  metrics: ContentMetrics;
+  /** Display variant */
+  variant?: 'badge' | 'card' | 'inline';
+  /** Show all details or just summary */
+  detailed?: boolean;
+  /** Additional CSS classes */
+  className?: string;
+}
+
+/**
+ * Calculate complexity from word count if not provided
+ */
+function estimateComplexity(wordCount: number): ComplexityLevel {
+  if (wordCount < 300) return 'simple';
+  if (wordCount < 1000) return 'moderate';
+  return 'complex';
+}
+
+/**
+ * Calculate reading time from word count (average 200 wpm)
+ */
+function estimateReadingTime(wordCount: number): number {
+  return Math.ceil(wordCount / 200);
+}
+
+/**
+ * Get complexity styling
+ */
+function getComplexityStyles(complexity: ComplexityLevel) {
+  switch (complexity) {
+    case 'simple':
+      return {
+        bg: 'bg-green-100 dark:bg-green-900/30',
+        text: 'text-green-700 dark:text-green-300',
+        border: 'border-green-200 dark:border-green-800',
+        label: 'Easy read',
+        icon: Brain,
+      };
+    case 'moderate':
+      return {
+        bg: 'bg-amber-100 dark:bg-amber-900/30',
+        text: 'text-amber-700 dark:text-amber-300',
+        border: 'border-amber-200 dark:border-amber-800',
+        label: 'Moderate',
+        icon: Brain,
+      };
+    case 'complex':
+      return {
+        bg: 'bg-purple-100 dark:bg-purple-900/30',
+        text: 'text-purple-700 dark:text-purple-300',
+        border: 'border-purple-200 dark:border-purple-800',
+        label: 'In-depth',
+        icon: Brain,
+      };
+  }
+}
+
+export function ContentComplexityIndicator({
+  metrics,
+  variant = 'badge',
+  detailed = false,
+  className = '',
+}: ContentComplexityIndicatorProps) {
+  const {
+    wordCount,
+    readingTimeMinutes,
+    complexity: providedComplexity,
+    hasVideo,
+    hasAudio,
+    hasAnimations,
+    hasFlashing,
+    hasAutoplay,
+    sensoryWarnings = [],
+  } = metrics;
+
+  // Calculate derived values
+  const calculatedMetrics = useMemo(() => {
+    const words = wordCount || 0;
+    const complexity = providedComplexity || (words > 0 ? estimateComplexity(words) : 'simple');
+    const readingTime = readingTimeMinutes || (words > 0 ? estimateReadingTime(words) : 0);
+
+    return { words, complexity, readingTime };
+  }, [wordCount, providedComplexity, readingTimeMinutes]);
+
+  const complexityStyles = getComplexityStyles(calculatedMetrics.complexity);
+  const hasSensoryContent = hasVideo || hasAudio || hasAnimations || hasFlashing || hasAutoplay;
+  const allWarnings = [
+    ...(hasFlashing ? ['Contains flashing content'] : []),
+    ...(hasAutoplay ? ['Auto-playing media'] : []),
+    ...sensoryWarnings,
+  ];
+
+  // Badge variant - minimal display
+  if (variant === 'badge') {
+    return (
+      <div className={`inline-flex items-center gap-2 ${className}`}>
+        {/* Complexity badge */}
+        <span
+          className={`complexity-indicator ${complexityStyles.bg} ${complexityStyles.text} inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium`}
+        >
+          <complexityStyles.icon className="w-3 h-3" aria-hidden="true" />
+          {complexityStyles.label}
+        </span>
+
+        {/* Reading time */}
+        {calculatedMetrics.readingTime > 0 && (
+          <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+            <Clock className="w-3 h-3" aria-hidden="true" />
+            {calculatedMetrics.readingTime} min
+          </span>
+        )}
+
+        {/* Sensory warning indicator */}
+        {hasSensoryContent && (
+          <span
+            className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
+            title={allWarnings.join(', ')}
+          >
+            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // Inline variant - text-based
+  if (variant === 'inline') {
+    return (
+      <span className={`text-sm text-gray-600 dark:text-gray-400 ${className}`}>
+        {complexityStyles.label} read
+        {calculatedMetrics.readingTime > 0 && ` · ${calculatedMetrics.readingTime} min`}
+        {hasSensoryContent && ' · Contains media'}
+      </span>
+    );
+  }
+
+  // Card variant - detailed display
+  return (
+    <div
+      className={`p-4 rounded-lg border ${complexityStyles.border} ${complexityStyles.bg} ${className}`}
+      role="region"
+      aria-label="Content information"
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <complexityStyles.icon
+            className={`w-5 h-5 ${complexityStyles.text}`}
+            aria-hidden="true"
+          />
+          <span className={`font-medium ${complexityStyles.text}`}>
+            {complexityStyles.label}
+          </span>
+        </div>
+        {calculatedMetrics.readingTime > 0 && (
+          <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
+            <Clock className="w-4 h-4" aria-hidden="true" />
+            <span>{calculatedMetrics.readingTime} min read</span>
+          </div>
+        )}
+      </div>
+
+      {detailed && (
+        <>
+          {/* Word count */}
+          {calculatedMetrics.words > 0 && (
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+              {calculatedMetrics.words.toLocaleString()} words
+            </p>
+          )}
+
+          {/* Media indicators */}
+          {hasSensoryContent && (
+            <div className="flex flex-wrap gap-2 mb-3">
+              {hasVideo && (
+                <span className="inline-flex items-center gap-1 text-xs bg-white/50 dark:bg-black/20 px-2 py-1 rounded">
+                  <Eye className="w-3 h-3" aria-hidden="true" />
+                  Video
+                </span>
+              )}
+              {hasAudio && (
+                <span className="inline-flex items-center gap-1 text-xs bg-white/50 dark:bg-black/20 px-2 py-1 rounded">
+                  <Volume2 className="w-3 h-3" aria-hidden="true" />
+                  Audio
+                </span>
+              )}
+              {hasAnimations && (
+                <span className="inline-flex items-center gap-1 text-xs bg-white/50 dark:bg-black/20 px-2 py-1 rounded">
+                  <Zap className="w-3 h-3" aria-hidden="true" />
+                  Animations
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Sensory warnings */}
+          {allWarnings.length > 0 && (
+            <div
+              className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded border border-amber-200 dark:border-amber-800"
+              role="alert"
+            >
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 text-sm font-medium mb-1">
+                <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                Sensory information
+              </div>
+              <ul className="text-xs text-amber-600 dark:text-amber-400 space-y-0.5 ml-6">
+                {allWarnings.map((warning, index) => (
+                  <li key={index}>{warning}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Hook to calculate content metrics from text
+ */
+export function useContentMetrics(content: string): ContentMetrics {
+  return useMemo(() => {
+    if (!content) {
+      return { wordCount: 0, complexity: 'simple' as ComplexityLevel, readingTimeMinutes: 0 };
+    }
+
+    const words = content.trim().split(/\s+/).filter(Boolean).length;
+    const complexity = estimateComplexity(words);
+    const readingTimeMinutes = estimateReadingTime(words);
+
+    return { wordCount: words, complexity, readingTimeMinutes };
+  }, [content]);
+}
+
+export type { ContentMetrics, ComplexityLevel };
+export default ContentComplexityIndicator;
