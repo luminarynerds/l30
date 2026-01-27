@@ -381,16 +381,26 @@ async def reorder_skill_questions(
     if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Only admins can reorder questions")
 
-    for question_id, new_order in order_map.items():
-        result = await db.execute(
-            select(SkillAssessmentQuestion).where(
-                SkillAssessmentQuestion.id == int(question_id),
-                SkillAssessmentQuestion.skill_id == skill_id,
-            )
+    # Convert keys to integers
+    question_ids = [int(qid) for qid in order_map.keys()]
+
+    if not question_ids:
+        return {"message": "No questions to reorder"}
+
+    # Fetch all questions in a single query (fixes N+1)
+    result = await db.execute(
+        select(SkillAssessmentQuestion).where(
+            SkillAssessmentQuestion.id.in_(question_ids),
+            SkillAssessmentQuestion.skill_id == skill_id,
         )
-        question = result.scalar_one_or_none()
-        if question:
-            question.sort_order = new_order
+    )
+    questions = {q.id: q for q in result.scalars().all()}
+
+    # Update sort orders in memory
+    for question_id, new_order in order_map.items():
+        qid = int(question_id)
+        if qid in questions:
+            questions[qid].sort_order = new_order
 
     await db.commit()
     return {"message": "Questions reordered"}

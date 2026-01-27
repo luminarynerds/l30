@@ -400,20 +400,40 @@ async def get_my_registrations(
     )
     registrations = result.scalars().all()
 
+    if not registrations:
+        return []
+
+    # Get all registration IDs
+    reg_ids = [reg.id for reg in registrations]
+
+    # Fetch all stats in a single query with GROUP BY (fixes N+1)
+    stats_result = await db.execute(
+        select(
+            ReadingLogEntry.registration_id,
+            func.sum(ReadingLogEntry.minutes_read),
+            func.sum(ReadingLogEntry.books_read),
+            func.sum(ReadingLogEntry.pages_read),
+        )
+        .where(ReadingLogEntry.registration_id.in_(reg_ids))
+        .group_by(ReadingLogEntry.registration_id)
+    )
+    # Build stats lookup dict
+    stats_by_reg = {}
+    for row in stats_result.all():
+        reg_id, minutes, books, pages = row
+        stats_by_reg[reg_id] = {
+            "minutes": int(minutes) if minutes else 0,
+            "books": int(books) if books else 0,
+            "pages": int(pages) if pages else 0,
+        }
+
     responses = []
     for reg in registrations:
-        # Get progress stats
-        stats_result = await db.execute(
-            select(
-                func.sum(ReadingLogEntry.minutes_read),
-                func.sum(ReadingLogEntry.books_read),
-                func.sum(ReadingLogEntry.pages_read),
-            ).where(ReadingLogEntry.registration_id == reg.id)
-        )
-        stats = stats_result.first()
-        total_minutes = int(stats[0]) if stats and stats[0] else 0
-        total_books = int(stats[1]) if stats and stats[1] else 0
-        total_pages = int(stats[2]) if stats and stats[2] else 0
+        # Get stats from pre-fetched lookup
+        stats = stats_by_reg.get(reg.id, {"minutes": 0, "books": 0, "pages": 0})
+        total_minutes = stats["minutes"]
+        total_books = stats["books"]
+        total_pages = stats["pages"]
 
         # Calculate progress percentage using eagerly loaded program
         progress = 0.0
