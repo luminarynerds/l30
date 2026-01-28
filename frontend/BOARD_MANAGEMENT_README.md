@@ -17,28 +17,28 @@ A production-ready Board Management system with comprehensive features for manag
 
 ```
 /opt/lsc/frontend/
-├── src/
-│   ├── pages/
-│   │   └── BoardManagementPage.tsx                 (5.0 KB)
-│   └── components/
-│       └── board/                                   (148 KB total)
-│           ├── BoardMembersSection.tsx             (11 KB)
-│           ├── BoardMemberForm.tsx                 (7 KB)
-│           ├── MeetingsSection.tsx                 (12 KB)
-│           ├── MeetingForm.tsx                     (9 KB)
-│           ├── MeetingDetailModal.tsx              (6 KB)
-│           ├── VotingSection.tsx                   (13 KB)
-│           ├── VotingForm.tsx                      (6 KB)
-│           ├── VotingDetailModal.tsx               (7 KB)
-│           ├── MinutesSection.tsx                  (13 KB)
-│           ├── MinutesForm.tsx                     (8 KB)
-│           ├── MinutesDetailModal.tsx              (8 KB)
-│           └── DocumentsSection.tsx                (14 KB)
-│
-├── BOARD_MANAGEMENT_SETUP.md                       (Setup guide)
-├── BOARD_MANAGEMENT_INTEGRATION.md                 (Integration guide)
-├── BOARD_MANAGEMENT_EXAMPLES.md                    (Use cases & examples)
-└── BOARD_MANAGEMENT_README.md                      (This file)
+ src/
+�    pages/
+�   �    BoardManagementPage.tsx                 (5.0 KB)
+�    components/
+�        board/                                   (148 KB total)
+�            BoardMembersSection.tsx             (11 KB)
+�            BoardMemberForm.tsx                 (7 KB)
+�            MeetingsSection.tsx                 (12 KB)
+�            MeetingForm.tsx                     (9 KB)
+�            MeetingDetailModal.tsx              (6 KB)
+�            VotingSection.tsx                   (13 KB)
+�            VotingForm.tsx                      (6 KB)
+�            VotingDetailModal.tsx               (7 KB)
+�            MinutesSection.tsx                  (13 KB)
+�            MinutesForm.tsx                     (8 KB)
+�            MinutesDetailModal.tsx              (8 KB)
+�            DocumentsSection.tsx                (14 KB)
+�
+ BOARD_MANAGEMENT_SETUP.md                       (Setup guide)
+ BOARD_MANAGEMENT_INTEGRATION.md                 (Integration guide)
+ BOARD_MANAGEMENT_EXAMPLES.md                    (Use cases & examples)
+ BOARD_MANAGEMENT_README.md                      (This file)
 ```
 
 ## Features Overview
@@ -92,7 +92,7 @@ A production-ready Board Management system with comprehensive features for manag
 ### 4. Meeting Minutes (13 KB + 8 KB + 8 KB)
 - **Create Minutes**: Document meeting discussions and outcomes
 - **Track Action Items**: Assign and track action items
-- **Publish Workflow**: DRAFT → APPROVED → PUBLISHED
+- **Publish Workflow**: DRAFT  APPROVED  PUBLISHED
 - **Download Minutes**: Export as text file
 - **Print Support**: Print-friendly formatting
 

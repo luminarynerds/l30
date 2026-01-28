@@ -4,7 +4,7 @@
 
 The hold expiration background job is a critical piece of infrastructure that automatically processes expired holds in the LSC Library system. When a patron places a hold that becomes ready for pickup, they have a configurable grace period (default: 7 days) to pick it up. If they don't, the hold automatically expires, the patron is notified, and the item is released back to the hold queue or made available to other patrons.
 
-**Status**: ✓ COMPLETE AND PRODUCTION READY
+**Status**:  COMPLETE AND PRODUCTION READY
 
 ## The Problem It Solves
 
@@ -49,19 +49,19 @@ This implementation provides automated, reliable hold expiration with zero manua
 
 ```
 Every hour at :00 minute
-    ↓
+    
 Job: expire_old_holds()
-    ↓
+    
 Find all holds: status IN (ready, pending) AND expires_at < NOW()
-    ↓
+    
 For each hold:
   1. Mark as expired
   2. Send notification to patron
   3. Promote next pending hold to ready (if exists)
   4. Release item to available (if no more holds)
-    ↓
+    
 Log metrics: holds_expired, queue_advances, items_released, notifications_sent
-    ↓
+    
 Commit all changes
 ```
 

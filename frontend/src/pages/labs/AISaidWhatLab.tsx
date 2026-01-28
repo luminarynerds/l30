@@ -218,8 +218,8 @@ export default function AISaidWhatLab() {
                               : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-cream0'
                           )}
                         >
-                          {option === 'real' && '✓ Real'}
-                          {option === 'fake' && '✗ Fake'}
+                          {option === 'real' && 'Real'}
+                          {option === 'fake' && 'Fake'}
                           {option === 'unsure' && '? Unsure'}
                         </button>
                       ))}

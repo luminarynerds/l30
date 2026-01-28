@@ -18,14 +18,14 @@
 ### Step 2: Verify Environment
 ```bash
 # Verify git-filter-repo is available
-git-filter-repo --help > /dev/null && echo "✓ git-filter-repo installed" || echo "✗ INSTALL REQUIRED"
+git-filter-repo --help > /dev/null && echo " git-filter-repo installed" || echo " INSTALL REQUIRED"
 
 # If not installed, install now:
 # pip install git-filter-repo
 # OR: apt-get install git-filter-repo
 
 # Verify we're in the repository
-[ -d /opt/lsc/.git ] && echo "✓ Git repository verified" || echo "✗ NOT A GIT REPO"
+[ -d /opt/lsc/.git ] && echo " Git repository verified" || echo " NOT A GIT REPO"
 
 # Verify current git status
 cd /opt/lsc && git status
@@ -146,7 +146,7 @@ CLEANUP COMPLETED SUCCESSFULLY
 ### Step 3: Verify Cleanup Success
 ```bash
 # Check that backup files are gone
-git log --all --name-only --full-history | grep -E "\.env\.backup|\.env\.example\.backup" && echo "ERROR: Files still in history" || echo "✓ Files removed successfully"
+git log --all --name-only --full-history | grep -E "\.env\.backup|\.env\.example\.backup" && echo "ERROR: Files still in history" || echo " Files removed successfully"
 
 # Verify git integrity
 git fsck --full
@@ -298,9 +298,9 @@ try:
     engine = create_engine(db_url)
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
-    print("✓ Database working")
+    print(" Database working")
 except Exception as e:
-    print(f"✗ Database error: {e}")
+    print(f" Database error: {e}")
     exit(1)
 EOF
 
@@ -312,9 +312,9 @@ redis_url = os.getenv("REDIS_URL")
 try:
     r = redis.from_url(redis_url)
     r.ping()
-    print("✓ Redis working")
+    print(" Redis working")
 except Exception as e:
-    print(f"✗ Redis error: {e}")
+    print(f" Redis error: {e}")
     exit(1)
 EOF
 
@@ -358,19 +358,19 @@ rm -f /tmp/credentials_temp.txt
 cd /opt/lsc
 
 # 1. Verify pre-commit hook is active
-[ -x .git/hooks/pre-commit ] && echo "✓ Pre-commit hook installed" || echo "✗ Hook not executable"
+[ -x .git/hooks/pre-commit ] && echo " Pre-commit hook installed" || echo " Hook not executable"
 
 # 2. Verify GitHub workflow exists
-[ -f .github/workflows/secrets-scan.yml ] && echo "✓ GitHub workflow ready" || echo "✗ Workflow missing"
+[ -f .github/workflows/secrets-scan.yml ] && echo " GitHub workflow ready" || echo " Workflow missing"
 
 # 3. Verify .gitignore has security rules
-grep -q "\.env\.backup" .gitignore && echo "✓ .gitignore protects backups" || echo "✗ .gitignore incomplete"
+grep -q "\.env\.backup" .gitignore && echo " .gitignore protects backups" || echo " .gitignore incomplete"
 
 # 4. Verify no hardcoded credentials in current files
-! grep -r "[REMOVED-ROTATED-SECRET]" backend/scripts/ 2>/dev/null && echo "✓ Old DB password not in scripts" || echo "✗ FOUND OLD CREDENTIAL!"
+! grep -r "[REMOVED-ROTATED-SECRET]" backend/scripts/ 2>/dev/null && echo " Old DB password not in scripts" || echo " FOUND OLD CREDENTIAL!"
 
 # 5. Verify git history is clean
-! git log --all --source --full-history -- 'backups/.env.backup*' 2>/dev/null | grep -q . && echo "✓ Git history clean" || echo "✗ Backup files still in history"
+! git log --all --source --full-history -- 'backups/.env.backup*' 2>/dev/null | grep -q . && echo " Git history clean" || echo " Backup files still in history"
 ```
 
 ### System Functionality Check
@@ -389,9 +389,9 @@ try:
     engine = create_engine(os.getenv("DATABASE_URL"))
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
-    print("✓ Database connection OK")
+    print(" Database connection OK")
 except Exception as e:
-    print(f"✗ Database: {e}")
+    print(f" Database: {e}")
     sys.exit(1)
 
 # 2. Redis
@@ -399,20 +399,20 @@ try:
     import redis
     r = redis.from_url(os.getenv("REDIS_URL"))
     r.ping()
-    print("✓ Redis connection OK")
+    print(" Redis connection OK")
 except Exception as e:
-    print(f"✗ Redis: {e}")
+    print(f" Redis: {e}")
     sys.exit(1)
 
 # 3. Authentication
 try:
     # This would be an actual auth test
-    print("✓ Authentication OK")
+    print(" Authentication OK")
 except Exception as e:
-    print(f"✗ Authentication: {e}")
+    print(f" Authentication: {e}")
     sys.exit(1)
 
-print("\n✓ All systems operational")
+print("\n All systems operational")
 EOF
 ```
 

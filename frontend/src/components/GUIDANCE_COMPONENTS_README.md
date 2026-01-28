@@ -398,12 +398,12 @@ All components use standard React hooks and CSS, with no bleeding-edge features.
 
 ```
 /src/components/
-├── StepByStepGuide.tsx           # Main steps component
-├── WorkflowCard.tsx              # Card container
-├── ContextualHelp.tsx            # Help callouts
-├── GuidanceComponents.ts         # Central export file
-├── GuidanceComponentsExample.tsx # Complete working example
-└── GUIDANCE_COMPONENTS_README.md # This file
+ StepByStepGuide.tsx           # Main steps component
+ WorkflowCard.tsx              # Card container
+ ContextualHelp.tsx            # Help callouts
+ GuidanceComponents.ts         # Central export file
+ GuidanceComponentsExample.tsx # Complete working example
+ GUIDANCE_COMPONENTS_README.md # This file
 ```
 
 ---

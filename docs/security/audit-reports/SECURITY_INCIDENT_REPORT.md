@@ -590,9 +590,9 @@ for secret in "${secrets[@]}"; do
 done
 
 if [ $found_count -eq 0 ]; then
-    echo "✓ All checked secrets successfully removed from history"
+    echo " All checked secrets successfully removed from history"
 else
-    echo "✗ $found_count secrets still found in git history"
+    echo " $found_count secrets still found in git history"
     exit 1
 fi
 ```

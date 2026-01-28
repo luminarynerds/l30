@@ -1,4 +1,4 @@
-import { BookOpen, Calendar, Target, Users, CheckCircle } from 'lucide-react'
+import { BookOpen, Calendar, Target, Users, CheckCircle, Sun, Snowflake, PartyPopper, Pause, type LucideIcon } from 'lucide-react'
 import { ReadingProgram } from '@/services/api'
 
 interface ProgramCardProps {
@@ -19,13 +19,16 @@ export default function ProgramCard({
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   }
 
-  // Get program type label
-  const programTypeLabel = {
-    summer: '☀️ Summer Reading',
-    winter: '❄️ Winter Reading',
-    year_round: '📚 Year-Round',
-    special: '🎉 Special Challenge',
-  }[program.program_type]
+  // Program type icon mapping
+  const programTypeIcons: Record<string, { icon: LucideIcon; label: string }> = {
+    summer: { icon: Sun, label: 'Summer Reading' },
+    winter: { icon: Snowflake, label: 'Winter Reading' },
+    year_round: { icon: BookOpen, label: 'Year-Round' },
+    special: { icon: PartyPopper, label: 'Special Challenge' },
+  }
+
+  const programTypeInfo = programTypeIcons[program.program_type] || { icon: BookOpen, label: program.program_type }
+  const ProgramTypeIcon = programTypeInfo.icon
 
   // Format goal display
   const goalDisplay = program.reading_goal_type && program.reading_goal_value
@@ -54,8 +57,9 @@ export default function ProgramCard({
         {/* Header with type and badge */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
-              {programTypeLabel}
+            <div className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1 flex items-center gap-1">
+              <ProgramTypeIcon className="w-3 h-3" aria-hidden="true" />
+              {programTypeInfo.label}
             </div>
             <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream break-words">
               {program.name}
@@ -117,8 +121,9 @@ export default function ProgramCard({
 
         {/* Status indicator */}
         {!program.is_active && (
-          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-lg">
-            ⏸️ Not currently active
+          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-lg flex items-center gap-1">
+            <Pause className="w-3 h-3" aria-hidden="true" />
+            Not currently active
           </div>
         )}
 

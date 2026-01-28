@@ -72,15 +72,15 @@ log() {
 }
 
 log_success() {
-    echo -e "${GREEN}✓${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${GREEN}[+]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_error() {
-    echo -e "${RED}✗${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${RED}[-]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_warning() {
-    echo -e "${YELLOW}⚠${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${YELLOW}[!]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_section() {
@@ -695,12 +695,12 @@ Deployment Details:
 - Backend Virtual Env: $BACKEND_DIR/venv
 
 Components Deployed:
-✓ Backend application
-✓ Frontend application
-✓ Database migrations (2 migrations)
-✓ Performance indexes (4 indexes)
-✓ Notification system (3 tables)
-✓ Background jobs (3 cron jobs)
+[+] Backend application
+[+] Frontend application
+[+] Database migrations (2 migrations)
+[+] Performance indexes (4 indexes)
+[+] Notification system (3 tables)
+[+] Background jobs (3 cron jobs)
 
 New Features:
 - PyZ3950 library for Z39.50 cataloging
@@ -711,12 +711,12 @@ New Features:
 - Enhanced accessibility features
 
 Verification Results:
-✓ Backend health check: PASSED
-✓ Frontend accessibility: PASSED
-✓ Database migrations: APPLIED
-✓ Indexes created: VERIFIED
-✓ Notification tables: CREATED
-✓ Background jobs: CONFIGURED
+[+] Backend health check: PASSED
+[+] Frontend accessibility: PASSED
+[+] Database migrations: APPLIED
+[+] Indexes created: VERIFIED
+[+] Notification tables: CREATED
+[+] Background jobs: CONFIGURED
 
 Next Steps:
 1. Monitor system for 1 hour for errors

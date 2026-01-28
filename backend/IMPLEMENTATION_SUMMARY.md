@@ -203,16 +203,16 @@ curl -X GET "http://localhost:8000/api/v1/admin/endpoint-stats/endpoint/GET/api/
 
 All tests passed successfully:
 
-Test 1: EndpointStats Initialization ✓
-Test 2: EndpointStats Recording ✓
-Test 3: EndpointStats Serialization ✓
-Test 4: EndpointTracker Operations ✓
-Test 5: Get Specific Endpoint Stats ✓
-Test 6: Uptime Tracking ✓
-Test 7: Get Accessed Endpoints ✓
-Test 8: Clear Statistics ✓
-Test 9: EndpointTracker Singleton ✓
-Test 10: EndpointTrackerMiddleware ✓
+Test 1: EndpointStats Initialization 
+Test 2: EndpointStats Recording 
+Test 3: EndpointStats Serialization 
+Test 4: EndpointTracker Operations 
+Test 5: Get Specific Endpoint Stats 
+Test 6: Uptime Tracking 
+Test 7: Get Accessed Endpoints 
+Test 8: Clear Statistics 
+Test 9: EndpointTracker Singleton 
+Test 10: EndpointTrackerMiddleware 
 
 Result: ALL TESTS PASSED (10/10)
 

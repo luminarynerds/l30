@@ -33,10 +33,10 @@ This proposal outlines how to integrate **data.org's curated learning resources*
 
 ### Existing Database Models
 ```
-Courses → Modules → Lessons → LessonProgress
-        ↓
-  Enrollments → Certificates
-        ↓
+Courses  Modules  Lessons  LessonProgress
+        
+  Enrollments  Certificates
+        
    UserProgress
 ```
 
@@ -64,8 +64,8 @@ Courses → Modules → Lessons → LessonProgress
 | **Application Areas** | 4 | Domain-specific (health, climate, nonprofits) |
 
 ### By Difficulty
-- Beginner: 15 resources ✓
-- Intermediate: 8 resources ✓
+- Beginner: 15 resources 
+- Intermediate: 8 resources 
 - Advanced: 2 resources
 
 ---
@@ -108,13 +108,13 @@ class ExternalResource(Base):
 - Show resource cards with "Open in New Tab" button
 - Track that users viewed external resources (optional)
 
-#### Pros ✓
+#### Pros 
 - Quick to implement
 - Low maintenance (users see current data.org content)
 - No licensing issues (external links)
 - Easy to refresh resources
 
-#### Cons ✗
+#### Cons 
 - Users leave LSC to view content
 - Can't track completion
 - No integrated progress tracking
@@ -150,8 +150,8 @@ class ExternalResourceEnrollment(Base):
     __tablename__ = "external_resource_enrollments"
 
     id: Integer (PK)
-    user_id: Integer (FK → users)
-    external_resource_id: Integer (FK → external_resources)
+    user_id: Integer (FK  users)
+    external_resource_id: Integer (FK  external_resources)
     clicked_at: DateTime
     completed: Boolean
     completion_date: DateTime
@@ -164,30 +164,30 @@ class ExternalResourceEnrollment(Base):
 ```
 [After completing "Data for Decisions Bootcamp" course]
 
-📚 RECOMMENDED NEXT STEPS
-┌─────────────────────────────────────────┐
-│ Related External Resources              │
-├─────────────────────────────────────────┤
-│ 📚 Data Values Course                   │
-│    by GPSDD | Beginner | 2-3 hours      │
-│    "Build on your data literacy..."     │
-│    [Learn More →]                       │
-│                                          │
-│ 🎓 Responsible AI Course                │
-│    by All Tech Is Human | Beginner      │
-│    "Understand ethical AI use..."       │
-│    [Learn More →]                       │
-└─────────────────────────────────────────┘
+ RECOMMENDED NEXT STEPS
+
+� Related External Resources              �
+�
+�  Data Values Course                   �
+�    by GPSDD | Beginner | 2-3 hours      �
+�    "Build on your data literacy..."     �
+�    [Learn More ]                       �
+�                                          �
+�  Responsible AI Course                �
+�    by All Tech Is Human | Beginner      �
+�    "Understand ethical AI use..."       �
+�    [Learn More ]                       �
+
 ```
 
-#### Pros ✓
+#### Pros 
 - Keeps users engaged within LSC
 - Intelligent recommendations
 - Track engagement metrics
 - SEO benefit (links to authoritative sources)
 - Users see curated, pre-vetted resources
 
-#### Cons ✗
+#### Cons 
 - Requires periodic refresh (quarterly)
 - Need to maintain relationships between LSC courses and external resources
 - Slight increase in database queries
@@ -210,13 +210,13 @@ class ExternalResourceEnrollment(Base):
 - Metadata mapping between systems
 - Image proxy (if embedding thumbnails)
 
-#### Pros ✓
+#### Pros 
 - Highly scalable (auto-updated)
 - Could include 100+ resources
 - Professional integration
 - Potential for deeper partnership
 
-#### Cons ✗
+#### Cons 
 - Requires data.org API availability
 - Complex to implement
 - Ongoing maintenance burden
@@ -481,7 +481,7 @@ export default function ExternalResourceCard({
         onClick={handleClick}
         className="text-blue-600 hover:underline text-sm font-medium"
       >
-        Learn from {resource.provider} →
+        Learn from {resource.provider} 
       </button>
     </div>
   );
@@ -601,14 +601,14 @@ class ExternalResourceAnalytics:
 
 ## Considerations & Risks
 
-### ✓ Strengths
+###  Strengths
 - **Proven content** - All resources are vetted by data.org
 - **Brand alignment** - Ethics/responsible AI fits library mission
 - **No licensing** - External links don't require permission
 - **Low maintenance** - Quarterly refresh sufficient
 - **Scalable** - Can easily add more resources later
 
-### ⚠️ Potential Issues
+###  Potential Issues
 1. **Link rot** - External URLs may change
    - *Mitigation:* Quarterly audits, broken link alerts
 2. **Topic drift** - Relevance over time may decrease
@@ -618,7 +618,7 @@ class ExternalResourceAnalytics:
 4. **Analytics gaps** - Can't track completions on external sites
    - *Mitigation:* Ask users to report completion, provide certificate
 
-### 🛡️ Mitigation Strategies
+###  Mitigation Strategies
 - Document that these are "carefully curated external resources"
 - Add "Open in New Tab" message so users know to expect to leave
 - Collect user feedback on whether external courses were helpful
@@ -631,7 +631,7 @@ class ExternalResourceAnalytics:
 ### Q1 2026 Goals
 | Metric | Target | Success |
 |--------|--------|---------|
-| Resources Added | 25 | ✓ (from data.org) |
+| Resources Added | 25 |  (from data.org) |
 | Avg Monthly Clicks | 150 | 30%+ users click |
 | Unique Users | 300+ | 60%+ of active users |
 | Resource Quality Rating | 4.2/5 | User feedback |
@@ -656,12 +656,12 @@ class ExternalResourceAnalytics:
 ### Proceed with **Option 2: Embedded Metadata + Recommendations**
 
 **Why?**
-1. ✅ Balances effort vs. impact
-2. ✅ Keeps users engaged in LSC
-3. ✅ Provides intelligent recommendations
-4. ✅ Tracks engagement metrics
-5. ✅ Can evolve to Option 3 later if needed
-6. ✅ Solves immediate problem: enriching learning catalog
+1.  Balances effort vs. impact
+2.  Keeps users engaged in LSC
+3.  Provides intelligent recommendations
+4.  Tracks engagement metrics
+5.  Can evolve to Option 3 later if needed
+6.  Solves immediate problem: enriching learning catalog
 
 **Quick Wins:**
 - Week 1: Launch MVP with 25 data.org resources

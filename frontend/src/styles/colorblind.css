@@ -215,21 +215,21 @@
 .theme-protanopia [data-status="success"]::before,
 .theme-tritanopia [data-status="success"]::before,
 .theme-achromatopsia [data-status="success"]::before {
-  content: "✓";
+  content: "[OK]";
 }
 
 .theme-deuteranopia [data-status="error"]::before,
 .theme-protanopia [data-status="error"]::before,
 .theme-tritanopia [data-status="error"]::before,
 .theme-achromatopsia [data-status="error"]::before {
-  content: "✗";
+  content: "[X]";
 }
 
 .theme-deuteranopia [data-status="warning"]::before,
 .theme-protanopia [data-status="warning"]::before,
 .theme-tritanopia [data-status="warning"]::before,
 .theme-achromatopsia [data-status="warning"]::before {
-  content: "⚠";
+  content: "[!]";
 }
 
 .theme-deuteranopia [data-status="info"]::before,

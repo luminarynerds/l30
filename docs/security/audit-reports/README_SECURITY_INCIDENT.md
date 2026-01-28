@@ -106,19 +106,19 @@ JWT:      p6y-UPipssJ1Oa8ZjW3rgBQNK6lJb_xaVDKqQB_HKGKWRgX8_4b-xZE2QYhlPqaK
 ## IF YOU HAVE QUESTIONS
 
 **"What do I do?"**
-→ See your role in "What needs to happen now?" section above
+ See your role in "What needs to happen now?" section above
 
 **"Will this affect my work?"**
-→ Yes. You'll need to do a git reset, but only AFTER DevOps completes remediation.
+ Yes. You'll need to do a git reset, but only AFTER DevOps completes remediation.
 
 **"What if I'm not affected?"**
-→ You are. Even if you don't touch the code, the repository will be rewritten.
+ You are. Even if you don't touch the code, the repository will be rewritten.
 
 **"Is the system still secure?"**
-→ It has exposed credentials, so we're treating this as CRITICAL. It will be secure after remediation is complete (today).
+ It has exposed credentials, so we're treating this as CRITICAL. It will be secure after remediation is complete (today).
 
 **"More questions?"**
-→ See FAQ section in `SECURITY_SUMMARY.md`
+ See FAQ section in `SECURITY_SUMMARY.md`
 
 ---
 
@@ -178,13 +178,13 @@ test -x .git/hooks/pre-commit && echo "PASS"
 All files are in the repository root (`/opt/lsc/`):
 
 ```
-SECURITY_AUDIT_INDEX.md         ← Navigation guide
-README_SECURITY_INCIDENT.md     ← This file
-SECURITY_SUMMARY.md             ← START HERE
-SECURITY_INCIDENT_REPORT.md     ← Full analysis
-REMEDIATION_GUIDE.md            ← Step-by-step instructions
-EXPOSED_SECRETS_INVENTORY.md    ← What was exposed
-.gitignore.security-update      ← Patterns to add
+SECURITY_AUDIT_INDEX.md          Navigation guide
+README_SECURITY_INCIDENT.md      This file
+SECURITY_SUMMARY.md              START HERE
+SECURITY_INCIDENT_REPORT.md      Full analysis
+REMEDIATION_GUIDE.md             Step-by-step instructions
+EXPOSED_SECRETS_INVENTORY.md     What was exposed
+.gitignore.security-update       Patterns to add
 ```
 
 ---

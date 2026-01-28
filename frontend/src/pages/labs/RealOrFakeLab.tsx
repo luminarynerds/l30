@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ImageOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ImageOff, Camera, Bot } from 'lucide-react';
 import clsx from 'clsx';
 
 interface ImageRound {
@@ -19,31 +19,31 @@ const ROUNDS: ImageRound[] = [
     description: 'A photo of a golden retriever sitting in autumn leaves, looking at the camera with a friendly expression.',
     isAI: true,
     tell: 'Look at the background - the leaves have an unnatural, repetitive pattern. AI often struggles with natural randomness.',
-    imageHint: '🍂🐕 (AI tends to make backgrounds too "perfect")',
+    imageHint: 'Hint: AI tends to make backgrounds too "perfect"',
   },
   {
     description: 'A selfie of a woman in her 30s at a coffee shop, slightly blurry background, natural lighting.',
     isAI: false,
     tell: 'The imperfections are natural - slightly uneven lighting, authentic background blur, natural skin texture.',
-    imageHint: '☕📸 (Real photos have authentic imperfections)',
+    imageHint: 'Hint: Real photos have authentic imperfections',
   },
   {
     description: 'A professional headshot of a businessman in a suit, perfect lighting, symmetrical face, smooth skin.',
     isAI: true,
     tell: 'Too perfect! AI faces often have unnaturally symmetrical features and overly smooth skin. Check the ears - they\'re slightly different shapes.',
-    imageHint: '👔 (AI loves making people "too perfect")',
+    imageHint: 'Hint: AI loves making people "too perfect"',
   },
   {
     description: 'A candid photo of friends at a birthday party, one person mid-laugh, cake visible.',
     isAI: false,
     tell: 'The chaos is real - motion blur, overlapping people, genuine expressions. AI struggles with natural group dynamics.',
-    imageHint: '🎂🎉 (Genuine chaos is hard for AI)',
+    imageHint: 'Hint: Genuine chaos is hard for AI',
   },
   {
     description: 'A scenic mountain landscape at sunset with a lake reflection, dramatic clouds.',
     isAI: true,
     tell: 'The reflection doesn\'t quite match the mountains. AI often gets water reflections slightly wrong.',
-    imageHint: '🏔️🌅 (Check reflections carefully!)',
+    imageHint: 'Hint: Check reflections carefully!',
   },
 ];
 
@@ -160,24 +160,24 @@ export default function RealOrFakeLab() {
                 <button
                   onClick={() => handleGuess('real')}
                   className={clsx(
-                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all',
+                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2',
                     guess === 'real'
                       ? 'bg-green-500 text-white scale-105'
                       : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200'
                   )}
                 >
-                  📸 Real
+                  <Camera className="w-4 h-4" aria-hidden="true" /> Real
                 </button>
                 <button
                   onClick={() => handleGuess('fake')}
                   className={clsx(
-                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all',
+                    'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2',
                     guess === 'fake'
                       ? 'bg-red-500 text-white scale-105'
                       : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200'
                   )}
                 >
-                  🤖 AI Fake
+                  <Bot className="w-4 h-4" aria-hidden="true" /> AI Fake
                 </button>
               </div>
             ) : (
@@ -186,10 +186,10 @@ export default function RealOrFakeLab() {
                 round.isAI ? 'bg-red-50 dark:bg-red-900/20' : 'bg-green-50 dark:bg-green-900/20'
               )}>
                 <p className={clsx(
-                  'font-bold text-lg mb-2',
+                  'font-bold text-lg mb-2 flex items-center gap-2',
                   round.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'
                 )}>
-                  {round.isAI ? '🤖 AI Generated!' : '📸 Real Photo!'}
+                  {round.isAI ? <><Bot className="w-5 h-5" aria-hidden="true" /> AI Generated!</> : <><Camera className="w-5 h-5" aria-hidden="true" /> Real Photo!</>}
                 </p>
                 <p className="text-lsc-dark dark:text-lsc-cream/80">{round.tell}</p>
               </div>

@@ -797,7 +797,7 @@ export default function CatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Any Status</option>
-                <option value="available">✓ Available Now</option>
+                <option value="available">Available Now</option>
                 <option value="checked_out">Checked Out</option>
                 <option value="on_hold">On Hold</option>
               </select>

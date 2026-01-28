@@ -1,4 +1,4 @@
-# 🚨 Quick Troubleshooting Guide
+#  Quick Troubleshooting Guide
 
 ## **When Something Breaks...**
 
@@ -55,8 +55,8 @@ docker ps --filter "name=lsc-database"
 docker exec lsc-database psql -U lsc -d lsc_library -c "SELECT 1"
 
 # Common SQL patterns to avoid:
-# ❌ func.count().with_for_update()  <- This breaks!
-# ✅ select(Model.id).with_for_update() then count in Python
+#  func.count().with_for_update()  <- This breaks!
+#  select(Model.id).with_for_update() then count in Python
 ```
 
 #### **Code Changes Not Appearing**
@@ -149,7 +149,7 @@ docker exec lsc-backend md5sum /app/app/main.py
 
 ## **The Two Issues We Fixed**
 
-### **Issue 1: Redis Authentication** ✅ FIXED
+### **Issue 1: Redis Authentication**  FIXED
 **Problem:** Backend configured with password, Redis had no password
 
 **Fix:**
@@ -165,7 +165,7 @@ docker restart lsc-backend
 
 ---
 
-### **Issue 2: SQL FOR UPDATE with COUNT()** ✅ FIXED
+### **Issue 2: SQL FOR UPDATE with COUNT()**  FIXED
 **Problem:** PostgreSQL doesn't allow `FOR UPDATE` with aggregate functions
 
 **Fix:**

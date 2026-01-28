@@ -539,7 +539,7 @@ export default function CatalogItemPage(): React.ReactElement {
   }
 
   const handleCreateNewList = (): void => {
-    toast('Create new lists in your Account page', { icon: '📝' })
+    toast('Create new lists in your Account page')
     setShowListDropdown(false)
   }
 

@@ -31,21 +31,21 @@ const AutoSaveIndicator = ({ status, lastSaved, error }: AutoSaveIndicatorProps)
       >
         {status === 'saving' && (
           <div className="saving-state">
-            <span className="spinner" aria-hidden="true">⟳</span>
+            <span className="spinner" aria-hidden="true">[spin]</span>
             <span>Saving...</span>
           </div>
         )}
 
         {status === 'saved' && lastSaved && (
           <div className="saved-state">
-            <span className="checkmark" aria-hidden="true">✓</span>
+            <span className="checkmark" aria-hidden="true">[ok]</span>
             <span>Saved {formatTimeAgo(lastSaved)}</span>
           </div>
         )}
 
         {status === 'error' && error && (
           <div className="error-state">
-            <span className="error-icon" aria-hidden="true">⚠</span>
+            <span className="error-icon" aria-hidden="true">[!]</span>
             <span>Error: {error.message}</span>
           </div>
         )}
@@ -67,7 +67,7 @@ describe('AutoSaveIndicator', () => {
 
       expect(screen.getByText('Saving...')).toBeInTheDocument()
 
-      const spinner = screen.getByText('⟳')
+      const spinner = screen.getByText('[spin]')
       expect(spinner).toHaveAttribute('aria-hidden', 'true')
     })
 
@@ -77,7 +77,7 @@ describe('AutoSaveIndicator', () => {
 
       expect(screen.getByText(/saved/i)).toBeInTheDocument()
 
-      const checkmark = screen.getByText('✓')
+      const checkmark = screen.getByText('[ok]')
       expect(checkmark).toHaveAttribute('aria-hidden', 'true')
     })
 
@@ -94,7 +94,7 @@ describe('AutoSaveIndicator', () => {
 
       expect(screen.getByText(/error: network connection failed/i)).toBeInTheDocument()
 
-      const errorIcon = screen.getByText('⚠')
+      const errorIcon = screen.getByText('[!]')
       expect(errorIcon).toHaveAttribute('aria-hidden', 'true')
     })
 
@@ -172,21 +172,21 @@ describe('AutoSaveIndicator', () => {
     it('spinner is aria-hidden', () => {
       render(<AutoSaveIndicator status="saving" />)
 
-      const spinner = screen.getByText('⟳')
+      const spinner = screen.getByText('[spin]')
       expect(spinner).toHaveAttribute('aria-hidden', 'true')
     })
 
     it('checkmark is aria-hidden', () => {
       render(<AutoSaveIndicator status="saved" lastSaved={new Date()} />)
 
-      const checkmark = screen.getByText('✓')
+      const checkmark = screen.getByText('[ok]')
       expect(checkmark).toHaveAttribute('aria-hidden', 'true')
     })
 
     it('error icon is aria-hidden', () => {
       render(<AutoSaveIndicator status="error" error={new Error('Test error')} />)
 
-      const errorIcon = screen.getByText('⚠')
+      const errorIcon = screen.getByText('[!]')
       expect(errorIcon).toHaveAttribute('aria-hidden', 'true')
     })
   })
@@ -371,7 +371,7 @@ describe('AutoSaveIndicator', () => {
 
       // Error state has both icon and text
       expect(screen.getByText(/error:/i)).toBeInTheDocument()
-      expect(screen.getByText('⚠')).toBeInTheDocument()
+      expect(screen.getByText('[!]')).toBeInTheDocument()
     })
 
     it('provides sufficient information about state', () => {

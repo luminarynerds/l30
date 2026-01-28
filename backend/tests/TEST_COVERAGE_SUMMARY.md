@@ -193,7 +193,7 @@ This document provides a comprehensive overview of all test coverage for backgro
 - `test_checkout_history_preserved` - Reading history maintenance
 
 **Coverage Areas**:
-- Complete checkout lifecycle (place → hold → renew → return)
+- Complete checkout lifecycle (place  hold  renew  return)
 - Loan period configuration and enforcement
 - Fine restrictions on checkout
 - Renewal logic and limits
@@ -470,7 +470,7 @@ This document provides a comprehensive overview of all test coverage for backgro
 
 ## Critical Test Scenarios Covered
 
-### 1. Overdue → Fine → Payment Flow
+### 1. Overdue  Fine  Payment Flow
 - Item becomes overdue
 - Fine calculated daily
 - Patron notified
@@ -478,7 +478,7 @@ This document provides a comprehensive overview of all test coverage for backgro
 - Fine status updated
 - Receipt confirmation sent
 
-### 2. Checkout → Hold → Return → Queue Advance Flow
+### 2. Checkout  Hold  Return  Queue Advance Flow
 - Item checked out
 - Next patron places hold
 - Item returned

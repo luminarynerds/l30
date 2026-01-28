@@ -22,48 +22,48 @@ This document outlines the monitoring infrastructure, key metrics, alert thresho
 ### Components
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   LSC Library Services                      │
-│  ┌──────────┐  ┌────────┐  ┌──────────┐  ┌─────────────┐   │
-│  │ Backend  │  │Database│  │  Redis   │  │   Nginx     │   │
-│  │  (Port   │  │(Port   │  │ (Port    │  │  (Port      │   │
-│  │  8000)   │  │5432)   │  │  6379)   │  │  80/443)    │   │
-│  └────┬─────┘  └───┬────┘  └────┬─────┘  └─────┬───────┘   │
-│       │            │             │              │           │
-│       └────────────┼─────────────┼──────────────┘           │
-│                    │             │                          │
-│              Metrics Exporters                              │
-│              ┌─────v─────┐  ┌───v────┐                     │
-│              │  Backend  │  │  Node  │                     │
-│              │ Exporter  │  │Explorer│                     │
-│              └─────┬─────┘  └───┬────┘                     │
-└───────────────────┼────────────┼─────────────────────────────┘
-                    │            │
-           ┌────────v────────────v────────┐
-           │    Prometheus (Port 9090)    │
-           │  • Metrics collection        │
-           │  • 15-day retention          │
-           │  • Alert evaluation          │
-           └────────┬─────────────────────┘
-                    │
-        ┌───────────┼───────────┐
-        │           │           │
+
+�                   LSC Library Services                      �
+�           �
+�  � Backend  �  �Database�  �  Redis   �  �   Nginx     �   �
+�  �  (Port   �  �(Port   �  � (Port    �  �  (Port      �   �
+�  �  8000)   �  �5432)   �  �  6379)   �  �  80/443)    �   �
+�           �
+�       �            �             �              �           �
+�       ��           �
+�                    �             �                          �
+�              Metrics Exporters                              �
+�              v  v                     �
+�              �  Backend  �  �  Node  �                     �
+�              � Exporter  �  �Explorer�                     �
+�                                     �
+��
+                    �            �
+           vv
+           �    Prometheus (Port 9090)    �
+           �   Metrics collection        �
+           �   15-day retention          �
+           �   Alert evaluation          �
+           
+                    �
+        �
+        �           �           �
         v           v           v
-    ┌──────────┐ ┌─────────┐ ┌─────────┐
-    │Alertmanager│ Grafana  │  ELK    │
-    │(Port 9093) │(Port    │(Port    │
-    │• Alerts   │3000)    │9200)    │
-    │• Routing  │• Visual │• Logs   │
-    │• Silence  │• Panels │• Analysis
-    └─────┬──────┘ └────────┘ └────────┘
-          │
-    ┌─────v────────────┐
-    │Notification      │
-    │• Slack           │
-    │• Email           │
-    │• PagerDuty       │
-    │• SMS             │
-    └──────────────────┘
+      
+    �Alertmanager� Grafana  �  ELK    �
+    �(Port 9093) �(Port    �(Port    �
+    � Alerts   �3000)    �9200)    �
+    � Routing  � Visual � Logs   �
+    � Silence  � Panels � Analysis
+      
+          �
+    v
+    �Notification      �
+    � Slack           �
+    � Email           �
+    � PagerDuty       �
+    � SMS             �
+    
 ```
 
 ### Monitoring Stack
@@ -300,13 +300,13 @@ Escalation: Immediate page
 
 ```
 Primary On-Call
-    ↓ (5 min no response)
+     (5 min no response)
 Secondary On-Call
-    ↓ (5 min no response)
+     (5 min no response)
 Team Lead
-    ↓ (5 min no response)
+     (5 min no response)
 Engineering Manager
-    ↓ (5 min no response)
+     (5 min no response)
 Director of Engineering
 ```
 

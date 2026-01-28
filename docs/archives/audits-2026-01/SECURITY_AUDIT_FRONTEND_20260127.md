@@ -470,8 +470,8 @@ const DOMPURIFY_CONFIG = {
 - These all pass validation:
   - `'; DROP TABLE users; --`
   - `<script>alert(1)</script>`
-  - `فارسی` (Persian)
-  - `🔪😈💀` (emoji)
+  - `���س�` (Persian)
+  - `` (emoji)
 
 **Note:** React safely escapes these, so XSS risk is low. But unusual names could break display.
 
@@ -490,7 +490,7 @@ export function validateName(name: string, fieldName: 'first' | 'last'): { isVal
   }
 
   // Allow international characters but limit symbols
-  const nameRegex = /^[a-zA-Z\s\-'.0-9ñáéíóúàâäëïöûüœæß\u4E00-\u9FFF\u3040-\u309F\u0600-\u06FF]+$/
+  const nameRegex = /^[a-zA-Z\s\-'.0-9��é�óú��äë�ö�ü���\u4E00-\u9FFF\u3040-\u309F\u0600-\u06FF]+$/
   if (!nameRegex.test(name)) {
     return {
       isValid: false,

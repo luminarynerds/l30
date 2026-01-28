@@ -55,11 +55,11 @@ export default function ReadingProgramsPage(): React.ReactElement {
         <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
-          <ul className="space-y-1 text-xs">
-            <li>✓ Find a program that matches your interests and reading goals</li>
-            <li>✓ Join to start tracking your reading activity</li>
-            <li>✓ Log your reading entries to see progress and earn badges</li>
-            <li>✓ Compare your progress with other participants</li>
+          <ul className="space-y-1 text-xs list-disc list-inside">
+            <li>Find a program that matches your interests and reading goals</li>
+            <li>Join to start tracking your reading activity</li>
+            <li>Log your reading entries to see progress and earn badges</li>
+            <li>Compare your progress with other participants</li>
           </ul>
         </div>
       </div>
@@ -223,10 +223,10 @@ function ProgramDetailModal({
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Program Type</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {program.program_type === 'summer' ? '☀️ Summer Reading'
-                  : program.program_type === 'winter' ? '❄️ Winter Reading'
-                  : program.program_type === 'year_round' ? '📚 Year-Round'
-                  : '🎉 Special Challenge'}
+                {program.program_type === 'summer' ? 'Summer Reading'
+                  : program.program_type === 'winter' ? 'Winter Reading'
+                  : program.program_type === 'year_round' ? 'Year-Round'
+                  : 'Special Challenge'}
               </div>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">

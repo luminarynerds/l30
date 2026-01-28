@@ -200,7 +200,7 @@ The facade orchestrates:
 - Fund status validation
 - Catalog item creation/retrieval
 - Item copy creation with barcodes
-- Budget updates (encumbered → spent)
+- Budget updates (encumbered  spent)
 - Lifecycle event callbacks
 
 ```python
@@ -256,7 +256,7 @@ except Exception as e:
 | HTTPException(404) | Facade (not found checks) | 404 |
 | HTTPException(400) | Facade (validation failures) | 400 |
 | HTTPException(403) | Facade (authorization checks) | 403 |
-| Exception → HTTPException(500) | Caught and logged | 500 |
+| Exception  HTTPException(500) | Caught and logged | 500 |
 
 ## Logging
 

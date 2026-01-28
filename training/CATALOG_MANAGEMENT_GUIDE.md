@@ -621,8 +621,8 @@ Call numbers organize items on shelf:
 - Example: "FIC FIT" for F. Scott Fitzgerald
 
 **System auto-assigns** when you select category:
-- Select "Adult Fiction" → System assigns "FIC"
-- Select "Science Fiction" → System suggests "813.6"
+- Select "Adult Fiction"  System assigns "FIC"
+- Select "Science Fiction"  System suggests "813.6"
 - Can override if needed
 
 ---
@@ -686,9 +686,9 @@ Monitor condition over time:
    - Track deterioration over time
 
 3. Triggers for action:
-   - If marked "Poor" → Send to repair
-   - If deteriorates rapidly → Evaluate if worth keeping
-   - If consistently "Good" → High-quality item, consider adding more copies
+   - If marked "Poor"  Send to repair
+   - If deteriorates rapidly  Evaluate if worth keeping
+   - If consistently "Good"  High-quality item, consider adding more copies
 
 ---
 

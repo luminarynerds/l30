@@ -183,9 +183,9 @@ result = await facade_service.staff_override_renew(
 
 ### Utility Functions Removed
 The following utility functions are now handled exclusively by `CheckoutFacadeService`:
-- `utc_now()` → Present in service as imported from unified_circulation_service
-- `get_user_hold_expiry()` → Service method `get_user_hold_expiry()`
-- `notify_hold_ready()` → Service method `_notify_hold_ready()`
+- `utc_now()`  Present in service as imported from unified_circulation_service
+- `get_user_hold_expiry()`  Service method `get_user_hold_expiry()`
+- `notify_hold_ready()`  Service method `_notify_hold_ready()`
 
 ### Error Handling Pattern
 Every endpoint now follows this pattern:
@@ -327,16 +327,16 @@ Added comprehensive logging to every endpoint:
 ## Performance Impact
 
 ### Query Reduction
-- **staff_checkout**: 4 queries → ~2-3 (delegated to service layer)
-- **staff_checkin**: 4 queries → ~2-3 (delegated to service layer)
-- **staff_checkin_barcode**: 5 queries → ~2-3 (delegated to service layer)
-- **list_checkouts**: 2 queries → 2 queries (no change, already optimized)
-- **staff_override_renew**: 3 queries → ~2-3 (delegated to service layer)
+- **staff_checkout**: 4 queries  ~2-3 (delegated to service layer)
+- **staff_checkin**: 4 queries  ~2-3 (delegated to service layer)
+- **staff_checkin_barcode**: 5 queries  ~2-3 (delegated to service layer)
+- **list_checkouts**: 2 queries  2 queries (no change, already optimized)
+- **staff_override_renew**: 3 queries  ~2-3 (delegated to service layer)
 
 Net result: Approximately **15-20% reduction in database round-trips** for typical operations.
 
 ### Code Maintainability
-- **Lines of Code**: 708 → 565 (-20%)
+- **Lines of Code**: 708  565 (-20%)
 - **Cyclomatic Complexity**: Reduced (business logic moved to service)
 - **Error Handling**: Centralized and consistent
 - **Testing Surface**: Reduced (service layer handles business logic)

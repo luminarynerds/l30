@@ -325,57 +325,57 @@ scheduler.add_job(
 ## Data Flow Diagram
 
 ```
-┌─────────────────────┐
-│  APScheduler Cron   │ (Every hour at :00)
-└──────────┬──────────┘
-           │
+
+�  APScheduler Cron   � (Every hour at :00)
+
+           �
            v
-┌─────────────────────────────┐
-│ expire_old_holds()          │
-│ - Find expired holds        │
-│ - Group by item_id          │
-└──────────┬──────────────────┘
-           │
-           ├─────────────────────────┐
-           │                         │
+
+� expire_old_holds()          �
+� - Find expired holds        �
+� - Group by item_id          �
+
+           �
+           
+           �                         �
            v                         v
-    ┌────────────────┐      ┌──────────────────┐
-    │ For each hold  │      │ Process in order │
-    └────────┬───────┘      │ by position      │
-             │              └──────────────────┘
-             │
-      ┌──────┴──────┐
-      │             │
+          
+    � For each hold  �      � Process in order �
+          � by position      �
+             �              
+             �
+      
+      �             �
       v             v
-┌───────────┐  ┌──────────────────┐
-│ Mark as   │  │ Send expiration  │
-│ expired   │  │ notification     │
-└────┬──────┘  └──────────┬───────┘
-     │                    │
-     │         ┌──────────┘
-     │         │
+  
+� Mark as   �  � Send expiration  �
+� expired   �  � notification     �
+  
+     �                    �
+     �         
+     �         �
      v         v
-┌─────────────────────────────┐
-│ Any more pending holds?     │
-└──┬──────────────────────┬───┘
-   │ YES                  │ NO
+
+� Any more pending holds?     �
+
+   � YES                  � NO
    v                      v
-┌──────────────────┐  ┌─────────────────┐
-│ Promote next     │  │ Release item    │
-│ pending to ready │  │ to available    │
-│ Send ready notif │  └─────────────────┘
-└──────────────────┘
-         │
+  
+� Promote next     �  � Release item    �
+� pending to ready �  � to available    �
+� Send ready notif �  
+
+         �
          v
-    ┌─────────┐
-    │ Commit  │
-    │ changes │
-    └────┬────┘
-         │
+    
+    � Commit  �
+    � changes �
+    
+         �
          v
-┌──────────────────┐
-│ Log metrics      │
-└──────────────────┘
+
+� Log metrics      �
+
 ```
 
 ## Monitoring and Debugging

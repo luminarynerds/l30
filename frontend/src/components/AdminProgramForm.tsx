@@ -174,10 +174,10 @@ export default function AdminProgramForm({
               onChange={handleChange}
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value="summer">☀️ Summer Reading</option>
-              <option value="winter">❄️ Winter Reading</option>
-              <option value="year_round">📚 Year-Round</option>
-              <option value="special">🎉 Special Challenge</option>
+              <option value="summer">Summer Reading</option>
+              <option value="winter">Winter Reading</option>
+              <option value="year_round">Year-Round</option>
+              <option value="special">Special Challenge</option>
             </select>
           </div>
 

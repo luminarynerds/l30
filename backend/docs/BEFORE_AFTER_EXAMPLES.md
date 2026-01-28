@@ -327,7 +327,7 @@ async def add_po_item(
         raise HTTPException(status_code=500, detail="Failed to add item to purchase order")
 ```
 
-**Reduction**: 31 lines → 17 lines (45% smaller)
+**Reduction**: 31 lines  17 lines (45% smaller)
 **Key improvements**:
 - Facade validates PO status
 - Facade updates total amount automatically
@@ -581,7 +581,7 @@ async def receive_order(
 | Submit Vendor | 2 queries | 1 | 50% |
 | Receive Items | 15+ queries | 1 (optimized) | 85%+ |
 
-**Total**: 38+ queries → Consolidated to facade pattern
+**Total**: 38+ queries  Consolidated to facade pattern
 
 ---
 
@@ -613,12 +613,12 @@ async def receive_order(
 
 ### Request/Response Contracts
 All endpoints maintain:
-- ✓ Same HTTP methods
-- ✓ Same path parameters
-- ✓ Same query parameters
-- ✓ Same request body schemas
-- ✓ Same response models
-- ✓ Same status codes
+-  Same HTTP methods
+-  Same path parameters
+-  Same query parameters
+-  Same request body schemas
+-  Same response models
+-  Same status codes
 
 ### Example: GET /purchase-orders
 ```
@@ -627,5 +627,5 @@ After:  GET /acquisition/purchase-orders?status=DRAFT&page=1&per_page=20
 Response: {"items": [...], "total": 100, "page": 1, "per_page": 20}
 ```
 
-✓ **100% Compatible**
+ **100% Compatible**
 

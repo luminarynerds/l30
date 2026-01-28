@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Loader2, TrendingUp, Award, Calendar } from 'lucide-react'
+import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star } from 'lucide-react'
 import { getMyRegistrations, getProgramProgress } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ReadingLogEntryForm from '@/components/ReadingLogEntryForm'
@@ -187,10 +187,11 @@ export default function ReadingLogsPage(): React.ReactElement {
                       {progress.achievements.map((badge) => (
                         <div
                           key={badge.id}
-                          className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange rounded-full text-xs font-medium"
+                          className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange rounded-full text-xs font-medium flex items-center gap-1"
                           title={badge.badge_description || ''}
                         >
-                          🏆 {badge.badge_name}
+                          <Trophy className="w-3 h-3" aria-hidden="true" />
+                          {badge.badge_name}
                         </div>
                       ))}
                     </div>
@@ -239,9 +240,15 @@ export default function ReadingLogsPage(): React.ReactElement {
                         <div className="flex items-start justify-between">
                           <div>
                             {entry.title && (
-                              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                                 {entry.title}
-                                {entry.rating && <span className="ml-2">{'⭐'.repeat(entry.rating)}</span>}
+                                {entry.rating && (
+                                  <span className="ml-2 inline-flex items-center">
+                                    {Array.from({ length: entry.rating }).map((_, i) => (
+                                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" aria-hidden="true" />
+                                    ))}
+                                  </span>
+                                )}
                               </div>
                             )}
                             {entry.author && (

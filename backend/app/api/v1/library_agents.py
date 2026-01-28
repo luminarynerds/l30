@@ -371,7 +371,7 @@ async def generate_agent_response(
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
         responses = {
             "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jeff Chicken Community Annex with more limited hours. Planning a visit?",
-            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up—our website has a live chat feature during open hours too! 💻",
+            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up—our website has a live chat feature during open hours too!",
             "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours—open until 8pm most weeknights. When were you thinking of stopping by?",
         }
         response = responses.get(agent.name,
@@ -381,7 +381,7 @@ async def generate_agent_response(
     # Book recommendations
     if any(word in message_lower for word in ["recommend", "suggestion", "book", "read"]):
         if agent.name == "Sophie":
-            response = "Oh I LOVE this question! 📚 What age are we shopping for? I've got amazing picture books for the little ones, early readers for kids just starting out, and chapter books that'll hook even reluctant readers. Also, I just got in some gorgeous bilingual books!"
+            response = "Oh I LOVE this question! What age are we shopping for? I've got amazing picture books for the little ones, early readers for kids just starting out, and chapter books that'll hook even reluctant readers. Also, I just got in some gorgeous bilingual books!"
         elif agent.name == "Twyla":
             response = "Ooh yes! Book recs are my jam. Are we talking contemporary? Fantasy? Romance? Graphic novels? I've been reading a TON of BookTok favorites lately, and honestly? Some of them slap. What vibe are you going for?"
         elif agent.name == "Pat":
@@ -400,7 +400,7 @@ async def generate_agent_response(
     # Programs and events
     if any(word in message_lower for word in ["event", "program", "class", "workshop", "story time"]):
         if agent.name == "Sophie":
-            response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month—next one is dinosaurs! 🦕"
+            response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month—next one is dinosaurs!"
         elif agent.name == "Jordan":
             response = "The Makerspace is where it's at! We have Intro to 3D Printing workshops every other Saturday, a teen coding club on Wednesdays, and drop-in hours for creative projects. Want me to sign you up for something?"
         elif agent.name == "Twyla":
@@ -431,9 +431,9 @@ async def generate_agent_response(
     if any(word in message_lower for word in ["thank", "thanks", "appreciate"]):
         responses = {
             "Marlene": "You're very welcome! That's what we're here for. Don't hesitate to reach out anytime.",
-            "Derek": "No problem! Happy to help! 🚀",
+            "Derek": "No problem! Happy to help!",
             "Twyla": "Of course! Come back anytime you need anything!",
-            "Sophie": "De nada! That's what I'm here for! 💕",
+            "Sophie": "De nada! That's what I'm here for!",
         }
         response = responses.get(agent.name, "You're welcome! Happy to help anytime!")
         return get_personality_response(agent, response), "gratitude"
@@ -474,11 +474,11 @@ def get_personality_response(agent: LibraryAgent, base_message: str) -> str:
     personality = agent.personality
 
     if personality == "enthusiastic":
-        return f"{base_message} 📚✨"
+        return f"{base_message} (I love helping with library stuff!)"
     elif personality == "quirky":
         return f"Oh! {base_message} (I get excited about library stuff!)"
     elif personality == "witty":
-        return f"{base_message} 😊"
+        return f"{base_message}"
     elif personality == "calm":
         return f"{base_message} Take your time, I'm here to help."
     else:  # friendly

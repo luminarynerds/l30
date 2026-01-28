@@ -6,12 +6,12 @@ Three production-ready React components for creating beautiful, accessible step-
 
 ## Quick Links
 
-- **🚀 Quick Start**: See `QUICK_REFERENCE.md`
-- **💻 Code Snippets**: See `CODE_SNIPPETS.md`
-- **📚 Full API Docs**: See `src/components/GUIDANCE_COMPONENTS_README.md`
-- **🔧 Integration Guide**: See `IMPLEMENTATION_GUIDE.md`
-- **✅ Deployment**: See `DEPLOYMENT_CHECKLIST.md`
-- **📋 Summary**: See `GUIDANCE_COMPONENTS_SUMMARY.md`
+- ** Quick Start**: See `QUICK_REFERENCE.md`
+- ** Code Snippets**: See `CODE_SNIPPETS.md`
+- ** Full API Docs**: See `src/components/GUIDANCE_COMPONENTS_README.md`
+- ** Integration Guide**: See `IMPLEMENTATION_GUIDE.md`
+- ** Deployment**: See `DEPLOYMENT_CHECKLIST.md`
+- ** Summary**: See `GUIDANCE_COMPONENTS_SUMMARY.md`
 
 ## The Three Components
 
@@ -88,19 +88,19 @@ That's it!
 
 ```
 /opt/lsc/frontend/
-├── src/components/
-│   ├── StepByStepGuide.tsx         ← Main component
-│   ├── WorkflowCard.tsx            ← Card wrapper
-│   ├── ContextualHelp.tsx          ← Help callouts
-│   ├── GuidanceComponents.ts       ← Export file
-│   ├── GuidanceComponentsExample.tsx    ← Working example
-│   ├── GUIDANCE_COMPONENTS_README.md    ← Full API docs
-│   └── IMPLEMENTATION_GUIDE.md          ← Integration guide
-├── GUIDANCE_COMPONENTS_SUMMARY.md  ← Feature overview
-├── DEPLOYMENT_CHECKLIST.md         ← Deployment guide
-├── QUICK_REFERENCE.md              ← One-page reference
-├── CODE_SNIPPETS.md                ← Ready-to-use code
-└── README_GUIDANCE_COMPONENTS.md   ← This file
+ src/components/
+�    StepByStepGuide.tsx          Main component
+�    WorkflowCard.tsx             Card wrapper
+�    ContextualHelp.tsx           Help callouts
+�    GuidanceComponents.ts        Export file
+�    GuidanceComponentsExample.tsx     Working example
+�    GUIDANCE_COMPONENTS_README.md     Full API docs
+�    IMPLEMENTATION_GUIDE.md           Integration guide
+ GUIDANCE_COMPONENTS_SUMMARY.md   Feature overview
+ DEPLOYMENT_CHECKLIST.md          Deployment guide
+ QUICK_REFERENCE.md               One-page reference
+ CODE_SNIPPETS.md                 Ready-to-use code
+ README_GUIDANCE_COMPONENTS.md    This file
 ```
 
 ## Key Features
@@ -214,11 +214,11 @@ Fully WCAG 2.2 compliant:
 
 Need help? Check these files:
 
-1. **"How do I use X?"** → See `QUICK_REFERENCE.md`
-2. **"I need code examples"** → See `CODE_SNIPPETS.md`
-3. **"What are the props?"** → See `GUIDANCE_COMPONENTS_README.md`
-4. **"How do I integrate?"** → See `IMPLEMENTATION_GUIDE.md`
-5. **"How do I deploy?"** → See `DEPLOYMENT_CHECKLIST.md`
+1. **"How do I use X?"**  See `QUICK_REFERENCE.md`
+2. **"I need code examples"**  See `CODE_SNIPPETS.md`
+3. **"What are the props?"**  See `GUIDANCE_COMPONENTS_README.md`
+4. **"How do I integrate?"**  See `IMPLEMENTATION_GUIDE.md`
+5. **"How do I deploy?"**  See `DEPLOYMENT_CHECKLIST.md`
 
 ## Quick Links to Code
 

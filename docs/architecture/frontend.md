@@ -4,42 +4,42 @@
 
 ```
 frontend/src/
-├── main.tsx                    # Vite entry point
-├── App.tsx                     # Root component
-├── pages/                      # Route pages (50+ components)
-│   ├── HomePage.tsx
-│   ├── CatalogPage.tsx        # Book search & discovery
-│   ├── CheckoutPage.tsx       # My checkouts & holds
-│   ├── AccountPage.tsx        # User profile
-│   ├── StaffPage.tsx          # Staff dashboard
-│   └── ...more pages
-├── components/                 # Reusable components
-│   ├── Layout.tsx             # App header/footer
-│   ├── Navbar.tsx
-│   ├── SearchBox.tsx
-│   ├── ItemCard.tsx
-│   └── ...more components
-├── services/                   # API client
-│   └── api.ts                 # Centralized API calls
-├── contexts/                   # Global state
-│   ├── AuthContext.tsx        # User authentication
-│   ├── PreferencesContext.tsx
-│   └── FeaturesContext.tsx    # Feature flags
-├── hooks/                      # Custom React hooks
-│   ├── useAuth.ts
-│   ├── useLocalStorage.ts
-│   └── ...more hooks
-├── features/                   # Feature modules
-│   ├── accessibility/
-│   └── ...more features
-├── utils/                      # Utility functions
-└── styles/                     # Global styles (Tailwind)
+ main.tsx                    # Vite entry point
+ App.tsx                     # Root component
+ pages/                      # Route pages (50+ components)
+�    HomePage.tsx
+�    CatalogPage.tsx        # Book search & discovery
+�    CheckoutPage.tsx       # My checkouts & holds
+�    AccountPage.tsx        # User profile
+�    StaffPage.tsx          # Staff dashboard
+�    ...more pages
+ components/                 # Reusable components
+�    Layout.tsx             # App header/footer
+�    Navbar.tsx
+�    SearchBox.tsx
+�    ItemCard.tsx
+�    ...more components
+ services/                   # API client
+�    api.ts                 # Centralized API calls
+ contexts/                   # Global state
+�    AuthContext.tsx        # User authentication
+�    PreferencesContext.tsx
+�    FeaturesContext.tsx    # Feature flags
+ hooks/                      # Custom React hooks
+�    useAuth.ts
+�    useLocalStorage.ts
+�    ...more hooks
+ features/                   # Feature modules
+�    accessibility/
+�    ...more features
+ utils/                      # Utility functions
+ styles/                     # Global styles (Tailwind)
 
 tests/
-└── __tests__/                  # Test files
-    ├── api.test.ts            # API client tests
-    ├── components/            # Component tests
-    └── setup.ts               # Test configuration
+ __tests__/                  # Test files
+     api.test.ts            # API client tests
+     components/            # Component tests
+     setup.ts               # Test configuration
 ```
 
 ---

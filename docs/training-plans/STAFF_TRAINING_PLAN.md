@@ -362,24 +362,24 @@ CREATE TABLE staff_expertise (
 
 ```
 frontend/src/pages/staff-training/
-├── SimulationsPage.tsx           # Browse simulations
-├── SimulationPlayerPage.tsx      # Play through simulation
-├── SimulationResultsPage.tsx     # View results
-├── SkillGapDashboardPage.tsx     # Personal dashboard
-├── TeamSkillsPage.tsx            # Manager view
-├── MentorshipPage.tsx            # Find/manage mentors
-├── KnowledgeBasePage.tsx         # Browse wiki
-└── ExpertDirectoryPage.tsx       # Find experts
+ SimulationsPage.tsx           # Browse simulations
+ SimulationPlayerPage.tsx      # Play through simulation
+ SimulationResultsPage.tsx     # View results
+ SkillGapDashboardPage.tsx     # Personal dashboard
+ TeamSkillsPage.tsx            # Manager view
+ MentorshipPage.tsx            # Find/manage mentors
+ KnowledgeBasePage.tsx         # Browse wiki
+ ExpertDirectoryPage.tsx       # Find experts
 
 frontend/src/components/staff-training/
-├── SimulationCard.tsx
-├── DialogueNode.tsx
-├── ChoiceButton.tsx
-├── CompetencyRadar.tsx
-├── SkillGapChart.tsx
-├── MentorCard.tsx
-├── ExpertiseTag.tsx
-└── CertificationBadge.tsx
+ SimulationCard.tsx
+ DialogueNode.tsx
+ ChoiceButton.tsx
+ CompetencyRadar.tsx
+ SkillGapChart.tsx
+ MentorCard.tsx
+ ExpertiseTag.tsx
+ CertificationBadge.tsx
 ```
 
 ---

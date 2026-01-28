@@ -519,8 +519,8 @@ pytest tests/unit/test_models.py -v
 | File | Issue | Fix | Status |
 |------|-------|-----|--------|
 | test_auth.py | Missing imports | Added JWTError, PasswordValidationError, validate_password | FIXED |
-| test_auth.py | Wrong exceptions | Changed TokenExpired→jwt.ExpiredSignatureError, InvalidToken→JWTError | FIXED |
-| test_auth.py | Wrong function name | Changed validate_password_strength→validate_password | FIXED |
+| test_auth.py | Wrong exceptions | Changed TokenExpiredjwt.ExpiredSignatureError, InvalidTokenJWTError | FIXED |
+| test_auth.py | Wrong function name | Changed validate_password_strengthvalidate_password | FIXED |
 | test_auth.py | Wrong function usage | Removed subject param from create_refresh_token() | FIXED |
 | test_auth.py | Wrong assertions | Fixed decode_token assertions (returns string not dict) | FIXED |
 | test_auth_aggressive.py | Wrong imports | Added JWTError import | FIXED |

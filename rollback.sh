@@ -37,15 +37,15 @@ log() {
 }
 
 log_success() {
-    echo -e "${GREEN}✓${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${GREEN}[+]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_error() {
-    echo -e "${RED}✗${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${RED}[-]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_warning() {
-    echo -e "${YELLOW}⚠${NC} $1" | tee -a "$LOG_FILE"
+    echo -e "${YELLOW}[!]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_section() {
@@ -517,11 +517,11 @@ Status: SUCCESS
 Backup Used: $BACKUP_DIR
 
 Rollback Details:
-✓ Services stopped
-✓ Database migrations rolled back
-✓ Code restored from backup
-✓ Environment configuration restored
-✓ Services restarted
+[+] Services stopped
+[+] Database migrations rolled back
+[+] Code restored from backup
+[+] Environment configuration restored
+[+] Services restarted
 
 Components Rolled Back:
 - Backend application
@@ -532,14 +532,14 @@ Components Rolled Back:
 - Environment configuration
 
 Verification Results:
-✓ Backend health check: PASSED
-✓ Frontend accessibility: PASSED
-✓ Database state: VERIFIED
-✓ Migration state: ROLLED BACK
-✓ Services running: CONFIRMED
+[+] Backend health check: PASSED
+[+] Frontend accessibility: PASSED
+[+] Database state: VERIFIED
+[+] Migration state: ROLLED BACK
+[+] Services running: CONFIRMED
 
 Data Loss:
-⚠ All changes made after backup were lost:
+[!] All changes made after backup were lost:
   - User registrations
   - Checkouts/returns
   - Holds placed

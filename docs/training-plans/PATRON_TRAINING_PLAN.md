@@ -134,15 +134,15 @@ CREATE TABLE skill_track_certificates (
 
 ```
 frontend/src/pages/
-├── SkillTracksPage.tsx          # Browse all skill tracks
-├── SkillTrackDetailPage.tsx     # View track with courses
-└── SkillTrackProgressPage.tsx   # User's progress dashboard
+ SkillTracksPage.tsx          # Browse all skill tracks
+ SkillTrackDetailPage.tsx     # View track with courses
+ SkillTrackProgressPage.tsx   # User's progress dashboard
 
 frontend/src/components/skill-tracks/
-├── SkillTrackCard.tsx           # Track preview card
-├── SkillTrackProgress.tsx       # Progress visualization
-├── CourseUnlockIndicator.tsx    # Locked/unlocked state
-└── TrackCertificate.tsx         # Certificate display
+ SkillTrackCard.tsx           # Track preview card
+ SkillTrackProgress.tsx       # Progress visualization
+ CourseUnlockIndicator.tsx    # Locked/unlocked state
+ TrackCertificate.tsx         # Certificate display
 ```
 
 ---

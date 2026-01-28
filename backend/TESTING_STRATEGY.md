@@ -70,7 +70,7 @@ def overdue_checkout(test_patron, test_catalog_item):
 
 ### Coverage Areas
 1. **API Endpoint Workflows**
-   - Request → Validation → DB → Response
+   - Request  Validation  DB  Response
    - Error handling paths
    - Authorization/authentication
 
@@ -80,8 +80,8 @@ def overdue_checkout(test_patron, test_catalog_item):
    - Constraint violations
 
 3. **Cross-Feature Workflows**
-   - Checkout → Hold → Expiration → Notification
-   - Fine creation → Accrual → Payment → Settlement
+   - Checkout  Hold  Expiration  Notification
+   - Fine creation  Accrual  Payment  Settlement
 
 ### Key Patterns
 ```python

@@ -87,7 +87,7 @@ pytest test_concurrent_operations.py -v
 ---
 
 ### 4. test_checkout_workflow_integration.py (15 tests)
-**Checkout Lifecycle (Place → Renew → Return)**
+**Checkout Lifecycle (Place  Renew  Return)**
 
 ```bash
 pytest test_checkout_workflow_integration.py -v
@@ -111,12 +111,12 @@ pytest test_checkout_workflow_integration.py -v
 - Late return triggers fine
 - Return advances hold queue
 - Item becomes available on return
-- Full cycle: checkout → renew → return
+- Full cycle: checkout  renew  return
 
 ---
 
 ### 5. test_fine_workflow_integration.py (17 tests)
-**Fine Lifecycle (Overdue → Accrual → Payment)**
+**Fine Lifecycle (Overdue  Accrual  Payment)**
 
 ```bash
 pytest test_fine_workflow_integration.py -v
@@ -134,7 +134,7 @@ pytest test_fine_workflow_integration.py -v
 
 **Key Scenarios**:
 - Fine creation when item overdue
-- Amount calculation: days_overdue × daily_rate
+- Amount calculation: days_overdue � daily_rate
 - Daily accrual accumulation
 - Multiple policy types (daily, tiered, progressive, cap)
 - Maximum cap enforcement

@@ -40,7 +40,7 @@ function MyComponent() {
       <h1>{t('navigation.home')}</h1>
       <p>{t('common.loading')}</p>
       <button onClick={() => setLanguage('es')}>
-        Español
+        Espa�ol
       </button>
     </div>
   )
@@ -79,20 +79,20 @@ formatNumber(1234.56, 'es')  // "1.234,56"
 
 ```
 i18n/
-├── translations/          # Translation files
-│   ├── en.json           # English (comprehensive)
-│   ├── es.json           # Spanish (comprehensive)
-│   ├── fr.json           # French (basic)
-│   ├── de.json           # German (basic)
-│   ├── zh.json           # Chinese (basic)
-│   ├── ar.json           # Arabic (basic, RTL)
-│   └── ru.json           # Russian (basic)
-├── I18nContext.tsx       # React context and hooks
-├── translations.ts       # Translation lookup and ICU parser
-├── localization.ts       # Date/number formatting
-├── config.ts             # Configuration
-├── index.ts              # Exports
-└── README.md            # This file
+ translations/          # Translation files
+�    en.json           # English (comprehensive)
+�    es.json           # Spanish (comprehensive)
+�    fr.json           # French (basic)
+�    de.json           # German (basic)
+�    zh.json           # Chinese (basic)
+�    ar.json           # Arabic (basic, RTL)
+�    ru.json           # Russian (basic)
+ I18nContext.tsx       # React context and hooks
+ translations.ts       # Translation lookup and ICU parser
+ localization.ts       # Date/number formatting
+ config.ts             # Configuration
+ index.ts              # Exports
+ README.md            # This file
 ```
 
 ## Translation Keys
@@ -134,8 +134,8 @@ events.*          - Events and programs
 // es.json
 {
   "mySection": {
-    "greeting": "¡Hola, {name}!",
-    "itemCount": "{count, plural, =0 {Sin artículos} =1 {1 artículo} other {# artículos}}"
+    "greeting": "�Hola, {name}!",
+    "itemCount": "{count, plural, =0 {Sin art�culos} =1 {1 art�culo} other {# art�culos}}"
   }
 }
 ```
@@ -242,12 +242,12 @@ The selected language is automatically:
 | Code | Language | Native Name | RTL | Coverage |
 |------|----------|-------------|-----|----------|
 | en   | English  | English     | No  | 100%     |
-| es   | Spanish  | Español     | No  | 100%     |
-| fr   | French   | Français    | No  | 30%      |
+| es   | Spanish  | Espa�ol     | No  | 100%     |
+| fr   | French   | Fran�ais    | No  | 30%      |
 | de   | German   | Deutsch     | No  | 30%      |
-| zh   | Chinese  | 中文        | No  | 30%      |
-| ar   | Arabic   | العربية     | Yes | 30%      |
-| ru   | Russian  | Русский     | No  | 30%      |
+| zh   | Chinese  | ��        | No  | 30%      |
+| ar   | Arabic   | ��ع���ة     | Yes | 30%      |
+| ru   | Russian  | �у��к�й     | No  | 30%      |
 
 ## Best Practices
 

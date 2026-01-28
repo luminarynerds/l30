@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Users, Coffee, Cat } from 'lucide-react'
+import { Users, Coffee, Cat, Lightbulb, BookOpen } from 'lucide-react'
 import { getStaffBios, getLatestErnieSighting, getCurrentCookie } from '../services/api'
 
 export default function AboutUsPage() {
@@ -165,15 +165,17 @@ export default function AboutUsPage() {
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4 text-sm leading-relaxed">{staff.bio}</p>
                 {staff.fun_fact && (
                   <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 italic">
-                      💡 Fun fact: {staff.fun_fact}
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 italic flex items-center gap-1">
+                      <Lightbulb className="w-3 h-3 text-yellow-500" aria-hidden="true" />
+                      Fun fact: {staff.fun_fact}
                     </p>
                   </div>
                 )}
                 {staff.favorite_book && (
                   <div className="mt-2">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
-                      📚 Favorite book: {staff.favorite_book}
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 flex items-center gap-1">
+                      <BookOpen className="w-3 h-3 text-lsc-orange" aria-hidden="true" />
+                      Favorite book: {staff.favorite_book}
                     </p>
                   </div>
                 )}

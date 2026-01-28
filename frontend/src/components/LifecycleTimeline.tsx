@@ -1,4 +1,31 @@
 import { useState } from 'react'
+import {
+  Package,
+  PackageCheck,
+  FileText,
+  CheckCircle,
+  PlusCircle,
+  BookOpen,
+  ArrowUpFromLine,
+  RefreshCw,
+  Bookmark,
+  Wrench,
+  AlertTriangle,
+  Settings,
+  Clipboard,
+  HelpCircle,
+  Search,
+  Tag,
+  Check,
+  X,
+  Recycle,
+  Trash2,
+  MapPin,
+  ArrowLeftRight,
+  Pin,
+  FileQuestion,
+  type LucideIcon,
+} from 'lucide-react'
 import { LifecycleEvent, LifecycleEventType } from '../services/api'
 
 interface LifecycleTimelineProps {
@@ -64,33 +91,33 @@ const eventTypeColors: Record<LifecycleEventType, string> = {
   other: 'bg-gray-100 text-gray-800',
 }
 
-const eventTypeIcons: Record<LifecycleEventType, string> = {
-  ordered: '📦',
-  received: '📥',
-  cataloging_started: '📝',
-  cataloged: '✅',
-  copy_created: '🆕',
-  shelved: '📚',
-  checked_out: '📤',
-  returned: '📥',
-  renewed: '🔄',
-  hold_placed: '🔖',
-  hold_filled: '✅',
-  condition_changed: '🔧',
-  damaged: '⚠️',
-  repaired: '🛠️',
-  inventoried: '📋',
-  missing: '❓',
-  found: '🔍',
-  marked_for_weeding: '🏷️',
-  weeding_approved: '✔️',
-  weeding_rejected: '❌',
-  weeded: '♻️',
-  disposed: '🗑️',
-  location_changed: '📍',
-  transferred: '↔️',
-  note_added: '📌',
-  other: '📄',
+const eventTypeIcons: Record<LifecycleEventType, LucideIcon> = {
+  ordered: Package,
+  received: PackageCheck,
+  cataloging_started: FileText,
+  cataloged: CheckCircle,
+  copy_created: PlusCircle,
+  shelved: BookOpen,
+  checked_out: ArrowUpFromLine,
+  returned: PackageCheck,
+  renewed: RefreshCw,
+  hold_placed: Bookmark,
+  hold_filled: CheckCircle,
+  condition_changed: Wrench,
+  damaged: AlertTriangle,
+  repaired: Settings,
+  inventoried: Clipboard,
+  missing: HelpCircle,
+  found: Search,
+  marked_for_weeding: Tag,
+  weeding_approved: Check,
+  weeding_rejected: X,
+  weeded: Recycle,
+  disposed: Trash2,
+  location_changed: MapPin,
+  transferred: ArrowLeftRight,
+  note_added: Pin,
+  other: FileQuestion,
 }
 
 export function LifecycleTimeline({ events, loading = false }: LifecycleTimelineProps) {
@@ -151,8 +178,11 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
           return (
             <div key={event.id} className="relative">
               {/* Timeline dot */}
-              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white border-2 border-gray-400 flex items-center justify-center text-sm">
-                {eventTypeIcons[event.event_type]}
+              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white border-2 border-gray-400 flex items-center justify-center">
+                {(() => {
+                  const IconComponent = eventTypeIcons[event.event_type]
+                  return <IconComponent className="w-3 h-3" aria-hidden="true" />
+                })()}
               </div>
 
               {/* Event card */}

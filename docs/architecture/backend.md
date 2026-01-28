@@ -4,54 +4,54 @@
 
 ```
 backend/
-├── app/
-│   ├── main.py                 # FastAPI app entry point
-│   ├── api/
-│   │   └── v1/                 # API v1 routes (22 modules)
-│   │       ├── auth.py         # Authentication (8 endpoints)
-│   │       ├── catalog.py      # Search & discovery (6 endpoints)
-│   │       ├── circulation.py  # Checkouts & holds (10 endpoints)
-│   │       ├── staff.py        # Staff operations (25 endpoints)
-│   │       ├── reports.py      # Analytics (17 endpoints)
-│   │       ├── acquisition.py  # Purchasing (20 endpoints)
-│   │       └── ...13 more modules
-│   ├── models/                 # SQLAlchemy ORM models (39 total)
-│   │   ├── user.py             # User, UserRole
-│   │   ├── circulation.py      # Checkout, Hold, CheckoutStatus
-│   │   ├── fine.py             # Fine, FineStatus, FineType
-│   │   ├── catalog.py          # CatalogItem, ItemStatus
-│   │   └── ...more models
-│   ├── schemas/                # Pydantic request/response models
-│   │   ├── user.py
-│   │   ├── circulation.py
-│   │   └── ...more schemas
-│   ├── services/               # Business logic layer
-│   │   ├── analytics_service.py
-│   │   ├── po_pdf.py           # PDF generation
-│   │   ├── google_books_fetcher.py
-│   │   └── ...more services
-│   ├── core/                   # Cross-cutting concerns
-│   │   ├── config.py           # Settings, environment variables
-│   │   ├── database.py         # Database connection & session
-│   │   ├── security.py         # Password hashing, JWT tokens
-│   │   ├── rate_limit.py       # Rate limiting configuration
-│   │   └── email.py            # Email sending
-│   └── templates/              # Email templates
-│
-├── tests/                      # Test suite
-│   ├── conftest.py             # Pytest fixtures & configuration
-│   ├── unit/                   # Unit tests
-│   │   ├── test_auth.py        # Password hashing, tokens
-│   │   ├── test_models.py      # ORM model validation
-│   │   └── test_validation.py  # Schema validation
-│   └── integration/            # Integration tests
-│       ├── test_auth_endpoints.py
-│       ├── test_circulation_endpoints.py
-│       └── ...more endpoint tests
-│
-├── alembic/                    # Database migrations
-├── pyproject.toml              # Dependencies & configuration
-└── Dockerfile                  # Container image
+ app/
+�    main.py                 # FastAPI app entry point
+�    api/
+�   �    v1/                 # API v1 routes (22 modules)
+�   �        auth.py         # Authentication (8 endpoints)
+�   �        catalog.py      # Search & discovery (6 endpoints)
+�   �        circulation.py  # Checkouts & holds (10 endpoints)
+�   �        staff.py        # Staff operations (25 endpoints)
+�   �        reports.py      # Analytics (17 endpoints)
+�   �        acquisition.py  # Purchasing (20 endpoints)
+�   �        ...13 more modules
+�    models/                 # SQLAlchemy ORM models (39 total)
+�   �    user.py             # User, UserRole
+�   �    circulation.py      # Checkout, Hold, CheckoutStatus
+�   �    fine.py             # Fine, FineStatus, FineType
+�   �    catalog.py          # CatalogItem, ItemStatus
+�   �    ...more models
+�    schemas/                # Pydantic request/response models
+�   �    user.py
+�   �    circulation.py
+�   �    ...more schemas
+�    services/               # Business logic layer
+�   �    analytics_service.py
+�   �    po_pdf.py           # PDF generation
+�   �    google_books_fetcher.py
+�   �    ...more services
+�    core/                   # Cross-cutting concerns
+�   �    config.py           # Settings, environment variables
+�   �    database.py         # Database connection & session
+�   �    security.py         # Password hashing, JWT tokens
+�   �    rate_limit.py       # Rate limiting configuration
+�   �    email.py            # Email sending
+�    templates/              # Email templates
+�
+ tests/                      # Test suite
+�    conftest.py             # Pytest fixtures & configuration
+�    unit/                   # Unit tests
+�   �    test_auth.py        # Password hashing, tokens
+�   �    test_models.py      # ORM model validation
+�   �    test_validation.py  # Schema validation
+�    integration/            # Integration tests
+�        test_auth_endpoints.py
+�        test_circulation_endpoints.py
+�        ...more endpoint tests
+�
+ alembic/                    # Database migrations
+ pyproject.toml              # Dependencies & configuration
+ Dockerfile                  # Container image
 ```
 
 ---
