@@ -7,57 +7,48 @@ Provides endpoints for:
 - PO item management
 - Receiving orders
 - PDF generation and vendor email
+
+Refactored to use POFacadeService for business logic encapsulation.
+Separates HTTP concerns from database operations and business rules.
 """
 import asyncio
-import uuid
-from datetime import date, datetime, timezone
-from decimal import Decimal
+import logging
 from io import BytesIO
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.email import send_email
-from ...core.input_validation import input_validator
-from ...models.acquisition import (
-    Fund, PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus
-)
-from ...models.catalog import CatalogItem
-from ...models.inventory import AcquisitionSource, ItemCondition, ItemCopy
-from ...models.lifecycle import LifecycleEventType
 from ...models.user import User, UserRole
 from ...schemas.acquisition import (
-    ApprovalRequest, POItemCreate, POItemResponse, POItemUpdate,
+    POItemCreate, POItemResponse, POItemUpdate,
     PurchaseOrderCreate, PurchaseOrderDetail, PurchaseOrderResponse,
-    PurchaseOrderUpdate, ReceiveItemsRequest, RejectionRequest
+    PurchaseOrderUpdate, ReceiveItemsRequest, RejectionRequest,
+    PurchaseOrderStatus
 )
 from ...services.email_templates import (
     render_po_approved_email, render_po_rejected_email,
     render_po_submitted_email, render_vendor_email
 )
+from ...services.po_facade_service import POFacadeService
 from ...services.po_pdf import generate_po_pdf
 from .auth import get_current_user
 from .lifecycle import create_lifecycle_event
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/acquisition", tags=["acquisition-po"])
 
 
-def generate_barcode() -> str:
-    """Generate a unique barcode for item copies"""
-    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
-
-
-def require_staff(user: User):
+def require_staff(user: User) -> None:
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
 
-def require_director(user: User):
+def require_director(user: User) -> None:
     """Require user to be admin/director for approvals"""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
@@ -78,44 +69,25 @@ async def list_purchase_orders(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """List purchase orders"""
-    require_staff(current_user)
+    """List purchase orders with optional filters and pagination"""
+    try:
+        require_staff(current_user)
 
-    query = select(PurchaseOrder).options(
-        selectinload(PurchaseOrder.vendor),
-        selectinload(PurchaseOrder.fund),
-    )
-    count_query = select(func.count(PurchaseOrder.id))
-
-    if status:
-        query = query.where(PurchaseOrder.status == status)
-        count_query = count_query.where(PurchaseOrder.status == status)
-
-    if vendor_id:
-        query = query.where(PurchaseOrder.vendor_id == vendor_id)
-        count_query = count_query.where(PurchaseOrder.vendor_id == vendor_id)
-
-    if fund_id:
-        query = query.where(PurchaseOrder.fund_id == fund_id)
-        count_query = count_query.where(PurchaseOrder.fund_id == fund_id)
-
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    offset = (page - 1) * per_page
-    query = (
-        query.offset(offset).limit(per_page).order_by(PurchaseOrder.created_at.desc())
-    )
-
-    result = await db.execute(query)
-    orders = result.scalars().all()
-
-    return {
-        "items": [PurchaseOrderResponse.model_validate(o) for o in orders],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+        facade = POFacadeService(db)
+        result = await facade.list_purchase_orders(
+            status=status,
+            vendor_id=vendor_id,
+            fund_id=fund_id,
+            page=page,
+            per_page=per_page,
+            current_user=current_user,
+        )
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error listing purchase orders: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to list purchase orders")
 
 
 @router.post("/purchase-orders", response_model=PurchaseOrderResponse)
@@ -124,71 +96,19 @@ async def create_purchase_order(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new purchase order"""
-    require_staff(current_user)
+    """Create a new purchase order with items and budget validation"""
+    try:
+        require_staff(current_user)
 
-    # Validate fund exists and is active
-    from ...models.acquisition import Fund, FundStatus
-    fund_result = await db.execute(select(Fund).where(Fund.id == po_in.fund_id))
-    fund = fund_result.scalar_one_or_none()
-    if not fund:
-        raise HTTPException(status_code=404, detail="Fund not found")
-    if fund.status != FundStatus.ACTIVE:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
-        )
-
-    # Validate order date matches fund fiscal year
-    order_date = po_in.order_date or date.today()
-    if order_date.year != fund.fiscal_year:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})"
-        )
-
-    # Generate PO number
-    count_result = await db.execute(select(func.count(PurchaseOrder.id)))
-    po_count = count_result.scalar() or 0
-    po_number = f"PO-{datetime.now().strftime('%Y%m')}-{po_count + 1:04d}"
-
-    # Validate and sanitize notes
-    sanitized_notes = po_in.notes
-    if po_in.notes:
-        validation = input_validator._validate_string_field("note", po_in.notes)
-        if not validation.is_valid:
-            raise HTTPException(
-                status_code=400, detail=f"Invalid notes: {', '.join(validation.errors)}"
-            )
-        sanitized_notes = validation.sanitized_input
-
-    po = PurchaseOrder(
-        po_number=po_number,
-        vendor_id=po_in.vendor_id,
-        fund_id=po_in.fund_id,
-        order_date=order_date,
-        expected_delivery=po_in.expected_delivery,
-        notes=sanitized_notes,
-        created_by_id=current_user.id,
-    )
-    db.add(po)
-    await db.flush()
-
-    # Add items if provided
-    total = Decimal("0.00")
-    if po_in.items:
-        for item_in in po_in.items:
-            po_item = PurchaseOrderItem(
-                purchase_order_id=po.id,
-                **item_in.model_dump(),
-            )
-            db.add(po_item)
-            total += Decimal(str(item_in.quantity)) * item_in.unit_price
-
-    po.total_amount = total
-    await db.commit()
-    await db.refresh(po)
-    return po
+        facade = POFacadeService(db)
+        po = await facade.create_purchase_order(po_in, current_user)
+        logger.info(f"Created PO {po.po_number} by user {current_user.id}")
+        return po
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error creating purchase order: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create purchase order")
 
 
 @router.get("/purchase-orders/{po_id}", response_model=PurchaseOrderDetail)
@@ -197,22 +117,18 @@ async def get_purchase_order(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get purchase order details with items"""
-    require_staff(current_user)
+    """Get purchase order details with items and relationships"""
+    try:
+        require_staff(current_user)
 
-    result = await db.execute(
-        select(PurchaseOrder)
-        .where(PurchaseOrder.id == po_id)
-        .options(
-            selectinload(PurchaseOrder.items),
-            selectinload(PurchaseOrder.vendor),
-            selectinload(PurchaseOrder.fund),
-        )
-    )
-    po = result.scalar_one_or_none()
-    if not po:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
-    return po
+        facade = POFacadeService(db)
+        po = await facade.get_purchase_order(po_id, current_user)
+        return po
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error retrieving purchase order {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}", response_model=PurchaseOrderResponse)
@@ -222,23 +138,19 @@ async def update_purchase_order(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update a purchase order (only if draft)"""
-    require_staff(current_user)
+    """Update a purchase order (draft status only)"""
+    try:
+        require_staff(current_user)
 
-    result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == po_id))
-    po = result.scalar_one_or_none()
-    if not po:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
-
-    if po.status != PurchaseOrderStatus.DRAFT:
-        raise HTTPException(status_code=400, detail="Can only update draft orders")
-
-    for field, value in po_in.model_dump(exclude_unset=True).items():
-        setattr(po, field, value)
-
-    await db.commit()
-    await db.refresh(po)
-    return po
+        facade = POFacadeService(db)
+        po = await facade.update_purchase_order(po_id, po_in, current_user)
+        logger.info(f"Updated PO {po.po_number} by user {current_user.id}")
+        return po
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error updating purchase order {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to update purchase order")
 
 
 # ============ PO Items ============
@@ -251,33 +163,19 @@ async def add_po_item(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Add item to purchase order"""
-    require_staff(current_user)
+    """Add line item to purchase order (draft only)"""
+    try:
+        require_staff(current_user)
 
-    result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == po_id))
-    po = result.scalar_one_or_none()
-    if not po:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
-
-    if po.status != PurchaseOrderStatus.DRAFT:
-        raise HTTPException(
-            status_code=400, detail="Can only add items to draft orders"
-        )
-
-    po_item = PurchaseOrderItem(
-        purchase_order_id=po_id,
-        **item_in.model_dump(),
-    )
-    db.add(po_item)
-
-    # Update total
-    po.total_amount = (po.total_amount or Decimal("0.00")) + (
-        Decimal(str(item_in.quantity)) * item_in.unit_price
-    )
-
-    await db.commit()
-    await db.refresh(po_item)
-    return po_item
+        facade = POFacadeService(db)
+        po_item = await facade.add_po_item(po_id, item_in, current_user)
+        logger.info(f"Added item to PO {po_id} by user {current_user.id}")
+        return po_item
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error adding item to PO {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to add item to purchase order")
 
 
 @router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=204)
@@ -288,53 +186,18 @@ async def delete_purchase_order_item(
     current_user: User = Depends(get_current_user),
 ):
     """Delete line item from DRAFT purchase order only"""
-    require_staff(current_user)
+    try:
+        require_staff(current_user)
 
-    result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == po_id))
-    po = result.scalar_one_or_none()
-    if not po:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
-
-    if (
-        current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
-        and po.created_by_id != current_user.id
-    ):
-        raise HTTPException(
-            status_code=403, detail="Not authorized to modify this purchase order"
-        )
-
-    if po.status != PurchaseOrderStatus.DRAFT:
-        raise HTTPException(
-            status_code=400,
-            detail="Can only delete items from purchase orders in DRAFT status",
-        )
-
-    item_result = await db.execute(
-        select(PurchaseOrderItem).where(
-            PurchaseOrderItem.id == item_id,
-            PurchaseOrderItem.purchase_order_id == po_id,
-        )
-    )
-    item = item_result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=404, detail="Line item not found")
-
-    await db.delete(item)
-
-    # Recalculate total
-    items_result = await db.execute(
-        select(PurchaseOrderItem).where(
-            PurchaseOrderItem.purchase_order_id == po_id,
-            PurchaseOrderItem.id != item_id,
-        )
-    )
-    remaining_items = items_result.scalars().all()
-    po.total_amount = sum(
-        Decimal(str(i.quantity)) * i.unit_price for i in remaining_items
-    )
-
-    await db.commit()
-    return Response(status_code=204)
+        facade = POFacadeService(db)
+        await facade.delete_po_item(po_id, item_id, current_user)
+        logger.info(f"Deleted item {item_id} from PO {po_id} by user {current_user.id}")
+        return Response(status_code=204)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error deleting item {item_id} from PO {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete item from purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}/items/{item_id}", response_model=POItemResponse)
@@ -346,51 +209,18 @@ async def update_purchase_order_item(
     current_user: User = Depends(get_current_user),
 ):
     """Update line item in DRAFT purchase order only"""
-    require_staff(current_user)
+    try:
+        require_staff(current_user)
 
-    result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == po_id))
-    po = result.scalar_one_or_none()
-    if not po:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
-
-    if (
-        current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
-        and po.created_by_id != current_user.id
-    ):
-        raise HTTPException(
-            status_code=403, detail="Not authorized to modify this purchase order"
-        )
-
-    if po.status != PurchaseOrderStatus.DRAFT:
-        raise HTTPException(
-            status_code=400,
-            detail="Can only update items in purchase orders in DRAFT status",
-        )
-
-    item_result = await db.execute(
-        select(PurchaseOrderItem).where(
-            PurchaseOrderItem.id == item_id,
-            PurchaseOrderItem.purchase_order_id == po_id,
-        )
-    )
-    item = item_result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=404, detail="Line item not found")
-
-    update_data = item_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(item, field, value)
-
-    # Recalculate PO total
-    items_result = await db.execute(
-        select(PurchaseOrderItem).where(PurchaseOrderItem.purchase_order_id == po_id)
-    )
-    all_items = items_result.scalars().all()
-    po.total_amount = sum(Decimal(str(i.quantity)) * i.unit_price for i in all_items)
-
-    await db.commit()
-    await db.refresh(item)
-    return item
+        facade = POFacadeService(db)
+        po_item = await facade.update_po_item(po_id, item_id, item_update, current_user)
+        logger.info(f"Updated item {item_id} in PO {po_id} by user {current_user.id}")
+        return po_item
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error updating item {item_id} in PO {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to update purchase order item")
 
 
 # ============ PO Workflow ============
