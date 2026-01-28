@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 from ...core.authorization import (check_fine_block, get_checkout_duration,
                                    get_checkout_limit, get_max_renewals,
                                    get_user_role_settings)
+from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -398,6 +399,10 @@ async def process_expired_holds_endpoint(
     expired_count = await process_expired_holds(db)
     await db.commit()
 
+    # Invalidate catalog cache since item statuses may have changed
+    if expired_count > 0:
+        await invalidate_catalog_cache()
+
     return {
         "ok": True,
         "message": f"Processed {expired_count} expired hold(s)",
@@ -501,6 +506,9 @@ async def checkout_item(
     await db.commit()
     await db.refresh(checkout)
 
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
+
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -588,6 +596,9 @@ async def return_item(
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
 
     return CheckoutResponse(
         id=checkout.id,
@@ -883,6 +894,9 @@ async def place_hold(
     await db.commit()
     await db.refresh(hold)
 
+    # Invalidate catalog cache since item status may have changed
+    await invalidate_catalog_cache()
+
     return HoldResponse(
         id=hold.id,
         user_id=hold.user_id,
@@ -1028,6 +1042,11 @@ async def cancel_hold(
             item.status = ItemStatus.available
 
     await db.commit()
+
+    # Invalidate catalog cache since item status may have changed
+    if was_ready:
+        await invalidate_catalog_cache()
+
     return {"ok": True, "message": "Hold cancelled successfully"}
 
 
@@ -1161,6 +1180,10 @@ async def job_process_expired_holds(
     """
     processed_count = await process_expired_holds(db)
     await db.commit()
+
+    # Invalidate catalog cache since item statuses may have changed
+    if processed_count > 0:
+        await invalidate_catalog_cache()
 
     return {
         "ok": True,
