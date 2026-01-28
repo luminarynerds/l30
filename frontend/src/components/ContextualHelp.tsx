@@ -28,7 +28,7 @@ interface ContextualHelpProps {
 function getHelpIcon(
   type: ContextualHelpType
 ): React.ReactNode {
-  const iconProps = { className: 'w-5 h-5', 'aria-hidden': 'true' }
+  const iconProps = { className: 'w-5 h-5', 'aria-hidden': true as const }
 
   switch (type) {
     case 'stuck':

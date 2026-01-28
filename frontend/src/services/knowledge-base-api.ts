@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -62,23 +62,6 @@ export interface KnowledgeBaseStats {
   most_helpful: KnowledgeBaseEntry[]
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string, options?: RequestInit) {
-  const token = getAccessToken()
-  const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
-  }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (options?.body) headers['Content-Type'] = 'application/json'
-
-  const res = await fetch(url, { ...options, headers })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.status === 204 ? null : res.json()
-}
-
 // Public API
 export async function getKnowledgeBaseEntries(params?: {
   category?: string
@@ -88,6 +71,7 @@ export async function getKnowledgeBaseEntries(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: KnowledgeBaseEntry[]; total: number; page: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.category) searchParams.set('category', params.category)
   if (params?.entry_type) searchParams.set('entry_type', params.entry_type)
@@ -96,17 +80,41 @@ export async function getKnowledgeBaseEntries(params?: {
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/knowledge-base${query}`)
+  try {
+    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number; page: number }>(`/knowledge-base${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getKnowledgeBaseEntry(id: number): Promise<KnowledgeBaseEntry> {
-  return authFetch(`${API_BASE}/knowledge-base/${id}`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/${id}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function markEntryHelpful(id: number): Promise<{ helpful_count: number }> {
-  return authFetch(`${API_BASE}/knowledge-base/${id}/helpful`, {
-    method: 'POST',
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ helpful_count: number }>(`/knowledge-base/${id}/helpful`, {
+      method: 'POST',
+      token: token || undefined,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getReadAlikes(params?: {
@@ -114,46 +122,98 @@ export async function getReadAlikes(params?: {
   author?: string
   page?: number
 }): Promise<{ items: ReadAlike[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.title) searchParams.set('title', params.title)
   if (params?.author) searchParams.set('author', params.author)
   if (params?.page) searchParams.set('page', params.page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/knowledge-base/read-alikes${query}`)
+  try {
+    return await fetchApi<{ items: ReadAlike[]; total: number }>(`/knowledge-base/read-alikes${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getFAQs(params?: {
   category?: string
   page?: number
 }): Promise<{ items: KnowledgeBaseEntry[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.category) searchParams.set('category', params.category)
   if (params?.page) searchParams.set('page', params.page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/knowledge-base/faqs${query}`)
+  try {
+    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number }>(`/knowledge-base/faqs${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // Admin API
 export async function createKnowledgeBaseEntry(data: KnowledgeBaseCreateData): Promise<KnowledgeBaseEntry> {
-  return authFetch(`${API_BASE}/knowledge-base`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<KnowledgeBaseEntry>('/knowledge-base', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateKnowledgeBaseEntry(id: number, data: KnowledgeBaseUpdateData): Promise<KnowledgeBaseEntry> {
-  return authFetch(`${API_BASE}/knowledge-base/admin/entries/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/admin/entries/${id}`, {
+      method: 'PUT',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function deleteKnowledgeBaseEntry(id: number): Promise<void> {
-  return authFetch(`${API_BASE}/knowledge-base/admin/entries/${id}`, {
-    method: 'DELETE',
-  })
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/knowledge-base/admin/entries/${id}`, {
+      method: 'DELETE',
+      token: token || undefined,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getKnowledgeBaseStats(): Promise<KnowledgeBaseStats> {
-  return authFetch(`${API_BASE}/knowledge-base/admin/entries/stats/summary`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<KnowledgeBaseStats>('/knowledge-base/admin/entries/stats/summary', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }

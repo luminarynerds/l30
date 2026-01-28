@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { logger } from '@/lib/logger'
+import { logger } from '@/utils/logger'
 import type { ContentRating } from '@/services/indie-api'
 
 // ==================== Types ====================
@@ -35,6 +35,8 @@ interface StoredDraft extends BookDraftData {
   serverUpdatedAt: string | null // track server timestamp for conflict detection
   version: number // schema version for future migrations
 }
+
+export type AutoSaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 export interface AutoSaveState {
   lastSaved: Date | null

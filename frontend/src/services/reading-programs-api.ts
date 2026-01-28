@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Reading Programs Types ====================
 
@@ -88,49 +88,50 @@ export interface ReadingAchievement {
 // ==================== Reading Programs Functions ====================
 
 export async function getReadingPrograms(filters: ReadingProgramFilters = {}): Promise<ReadingProgram[]> {
-  const params = new URLSearchParams()
+  try {
+    const params = new URLSearchParams()
 
-  if (filters.active_only) params.set('active_only', 'true')
-  if (filters.program_type) params.set('program_type', filters.program_type)
+    if (filters.active_only) params.set('active_only', 'true')
+    if (filters.program_type) params.set('program_type', filters.program_type)
 
-  const res = await fetch(`${API_BASE}/reading-programs/programs?${params}`)
-  if (!res.ok) throw new Error('Failed to fetch reading programs')
-  return res.json()
+    return await fetchApi<ReadingProgram[]>(`/reading-programs/programs?${params}`)
+  } catch {
+    throw new Error('Failed to fetch reading programs')
+  }
 }
 
 export async function getReadingProgram(programId: number): Promise<ReadingProgram> {
-  const res = await fetch(`${API_BASE}/reading-programs/programs/${programId}`)
-  if (!res.ok) throw new Error('Failed to fetch reading program')
-  return res.json()
+  try {
+    return await fetchApi<ReadingProgram>(`/reading-programs/programs/${programId}`)
+  } catch {
+    throw new Error('Failed to fetch reading program')
+  }
 }
 
 export async function registerForProgram(
   token: string,
   data: ReadingRegistrationCreate
 ): Promise<ReadingRegistration> {
-  const res = await fetch(`${API_BASE}/reading-programs/registrations`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Registration failed' }))
-    throw new Error(error.detail || 'Registration failed')
+  try {
+    return await fetchApi<ReadingRegistration>('/reading-programs/registrations', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Registration failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getMyRegistrations(token: string): Promise<ReadingRegistration[]> {
-  const res = await fetch(`${API_BASE}/reading-programs/registrations/my`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-  if (!res.ok) throw new Error('Failed to fetch registrations')
-  return res.json()
+  try {
+    return await fetchApi<ReadingRegistration[]>('/reading-programs/registrations/my', { token })
+  } catch {
+    throw new Error('Failed to fetch registrations')
+  }
 }
 
 export async function createLogEntry(
@@ -147,29 +148,26 @@ export async function createLogEntry(
     book_cover_url?: string
   }
 ): Promise<ReadingLogEntry> {
-  const res = await fetch(`${API_BASE}/reading-programs/log-entries`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to create log entry' }))
-    throw new Error(error.detail || 'Failed to create log entry')
+  try {
+    return await fetchApi<ReadingLogEntry>('/reading-programs/log-entries', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create log entry')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getProgramProgress(token: string, registrationId: number): Promise<ProgramProgress> {
-  const res = await fetch(`${API_BASE}/reading-programs/progress/${registrationId}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-  if (!res.ok) throw new Error('Failed to fetch progress')
-  return res.json()
+  try {
+    return await fetchApi<ProgramProgress>(`/reading-programs/progress/${registrationId}`, { token })
+  } catch {
+    throw new Error('Failed to fetch progress')
+  }
 }
 
 // ==================== Admin Functions ====================
@@ -192,19 +190,18 @@ export async function createReadingProgram(
   token: string,
   data: ReadingProgramCreateData
 ): Promise<ReadingProgram> {
-  const res = await fetch(`${API_BASE}/reading-programs/programs`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to create program' }))
-    throw new Error(error.detail || 'Failed to create program')
+  try {
+    return await fetchApi<ReadingProgram>('/reading-programs/programs', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create program')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateReadingProgram(
@@ -212,30 +209,31 @@ export async function updateReadingProgram(
   programId: number,
   data: ReadingProgramCreateData
 ): Promise<ReadingProgram> {
-  const res = await fetch(`${API_BASE}/reading-programs/programs/${programId}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to update program' }))
-    throw new Error(error.detail || 'Failed to update program')
+  try {
+    return await fetchApi<ReadingProgram>(`/reading-programs/programs/${programId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update program')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteReadingProgram(token: string, programId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/reading-programs/programs/${programId}`, {
-    method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to delete program' }))
-    throw new Error(error.detail || 'Failed to delete program')
+  try {
+    await fetchApi<void>(`/reading-programs/programs/${programId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete program')
+    }
+    throw error
   }
 }

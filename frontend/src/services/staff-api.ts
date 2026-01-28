@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import type { Checkout, Hold } from './circulation-api'
 import type { CatalogItem } from './catalog-api'
 
@@ -71,139 +71,169 @@ export interface CatalogItemCreate {
 // ==================== Staff Functions ====================
 
 export async function getStaffDashboardStats(token: string): Promise<StaffDashboardStats> {
-  const res = await fetch(`${API_BASE}/staff/dashboard/stats`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) return { checkouts_today: 12, returns_today: 8, overdue_items: 23, active_holds: 45, new_patrons_this_week: 7, total_patrons: 1234 }
-  return res.json()
+  try {
+    return await fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
+  } catch {
+    return { checkouts_today: 12, returns_today: 8, overdue_items: 23, active_holds: 45, new_patrons_this_week: 7, total_patrons: 1234 }
+  }
 }
 
 export async function getStaffActivityFeed(token: string, limit = 10): Promise<ActivityItem[]> {
-  const res = await fetch(`${API_BASE}/staff/dashboard/activity?limit=${limit}`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) return []
-  const data = await res.json()
-  // Handle both array and wrapped responses
-  return Array.isArray(data) ? data : (data.data ? (Array.isArray(data.data) ? data.data : []) : [])
+  try {
+    const data = await fetchApi<ActivityItem[] | { data: ActivityItem[] }>(`/staff/dashboard/activity?limit=${limit}`, { token })
+    // Handle both array and wrapped responses
+    return Array.isArray(data) ? data : (data.data ? (Array.isArray(data.data) ? data.data : []) : [])
+  } catch {
+    return []
+  }
 }
 
 export async function searchPatrons(token: string, query: string, page = 1): Promise<PatronSearchResult> {
-  const params = new URLSearchParams()
-  if (query) params.set('q', query)
-  params.set('page', page.toString())
-  params.set('per_page', '20')
-  const res = await fetch(`${API_BASE}/staff/patrons?${params}`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) return { patrons: [], total: 0, page: 1, per_page: 20 }
-  return res.json()
+  try {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    params.set('page', page.toString())
+    params.set('per_page', '20')
+    return await fetchApi<PatronSearchResult>(`/staff/patrons?${params}`, { token })
+  } catch {
+    return { patrons: [], total: 0, page: 1, per_page: 20 }
+  }
 }
 
 export async function getPatron(token: string, patronId: number): Promise<Patron> {
-  const res = await fetch(`${API_BASE}/staff/patrons/${patronId}`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch patron')
-  return res.json()
+  try {
+    return await fetchApi<Patron>(`/staff/patrons/${patronId}`, { token })
+  } catch {
+    throw new Error('Failed to fetch patron')
+  }
 }
 
 export async function updatePatron(token: string, patronId: number, data: Partial<Patron>): Promise<Patron> {
-  const res = await fetch(`${API_BASE}/staff/patrons/${patronId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Update failed' }))
-    throw new Error(err.detail || 'Update failed')
+  try {
+    return await fetchApi<Patron>(`/staff/patrons/${patronId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Update failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function togglePatronBlock(token: string, patronId: number, blocked: boolean): Promise<Patron> {
-  const res = await fetch(`${API_BASE}/staff/patrons/${patronId}/block`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ blocked }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Action failed' }))
-    throw new Error(err.detail || 'Action failed')
+  try {
+    return await fetchApi<Patron>(`/staff/patrons/${patronId}/block`, {
+      method: 'POST',
+      token,
+      body: { blocked },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Action failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getPatronCheckouts(token: string, patronId: number): Promise<PatronCheckout[]> {
-  const res = await fetch(`${API_BASE}/staff/patrons/${patronId}/checkouts`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch patron checkouts')
-  return res.json()
+  try {
+    return await fetchApi<PatronCheckout[]>(`/staff/patrons/${patronId}/checkouts`, { token })
+  } catch {
+    throw new Error('Failed to fetch patron checkouts')
+  }
 }
 
 export async function getPatronHolds(token: string, patronId: number): Promise<Hold[]> {
-  const res = await fetch(`${API_BASE}/staff/patrons/${patronId}/holds`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch patron holds')
-  return res.json()
+  try {
+    return await fetchApi<Hold[]>(`/staff/patrons/${patronId}/holds`, { token })
+  } catch {
+    throw new Error('Failed to fetch patron holds')
+  }
 }
 
 export async function staffCheckoutItem(token: string, patronId: number, barcode: string): Promise<Checkout> {
-  const res = await fetch(`${API_BASE}/staff/checkout`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ patron_id: patronId, barcode }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Checkout failed' }))
-    throw new Error(err.detail || 'Checkout failed')
+  try {
+    return await fetchApi<Checkout>('/staff/checkout', {
+      method: 'POST',
+      token,
+      body: { patron_id: patronId, barcode },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Checkout failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function staffCheckinItem(token: string, barcode: string): Promise<{ message: string; checkout: Checkout }> {
-  const res = await fetch(`${API_BASE}/staff/checkin-barcode`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ barcode }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Check-in failed' }))
-    throw new Error(err.detail || 'Check-in failed')
+  try {
+    return await fetchApi<{ message: string; checkout: Checkout }>('/staff/checkin-barcode', {
+      method: 'POST',
+      token,
+      body: { barcode },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Check-in failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getOverdueItems(token: string): Promise<PatronCheckout[]> {
-  const res = await fetch(`${API_BASE}/staff/circulation/overdue`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) return []
-  return res.json()
+  try {
+    return await fetchApi<PatronCheckout[]>('/staff/circulation/overdue', { token })
+  } catch {
+    return []
+  }
 }
 
 export async function createCatalogItem(token: string, data: CatalogItemCreate): Promise<CatalogItem> {
-  const res = await fetch(`${API_BASE}/staff/catalog`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create item' }))
-    throw new Error(err.detail || 'Failed to create item')
+  try {
+    return await fetchApi<CatalogItem>('/staff/catalog', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create item')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateCatalogItem(token: string, itemId: number, data: Partial<CatalogItemCreate>): Promise<CatalogItem> {
-  const res = await fetch(`${API_BASE}/staff/catalog/${itemId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update item' }))
-    throw new Error(err.detail || 'Failed to update item')
+  try {
+    return await fetchApi<CatalogItem>(`/staff/catalog/${itemId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update item')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteCatalogItem(token: string, itemId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/staff/catalog/${itemId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete item' }))
-    throw new Error(err.detail || 'Failed to delete item')
+  try {
+    await fetchApi<void>(`/staff/catalog/${itemId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete item')
+    }
+    throw error
   }
 }
 
@@ -245,90 +275,102 @@ export interface UpdateUserData {
 }
 
 export async function searchUsers(token: string, query?: string, page = 1, perPage = 20): Promise<UserSearchResult> {
-  const params = new URLSearchParams()
-  if (query) params.set('search', query)
-  params.set('page', page.toString())
-  params.set('limit', perPage.toString())
-  const res = await fetch(`${API_BASE}/users?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch users' }))
-    throw new Error(err.detail || 'Failed to fetch users')
+  try {
+    const params = new URLSearchParams()
+    if (query) params.set('search', query)
+    params.set('page', page.toString())
+    params.set('limit', perPage.toString())
+    return await fetchApi<UserSearchResult>(`/users?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch users')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users/${userId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch user' }))
-    throw new Error(err.detail || 'Failed to fetch user')
+  try {
+    return await fetchApi<AdminUser>(`/users/${userId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch user')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createUser(token: string, data: CreateUserData): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create user' }))
-    throw new Error(err.detail || 'Failed to create user')
+  try {
+    return await fetchApi<AdminUser>('/users', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create user')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateUser(token: string, userId: number, data: UpdateUserData): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users/${userId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update user' }))
-    throw new Error(err.detail || 'Failed to update user')
+  try {
+    return await fetchApi<AdminUser>(`/users/${userId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update user')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteUser(token: string, userId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/users/${userId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete user' }))
-    throw new Error(err.detail || 'Failed to delete user')
+  try {
+    await fetchApi<void>(`/users/${userId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete user')
+    }
+    throw error
   }
 }
 
 export async function lockUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users/${userId}/lock`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to lock user' }))
-    throw new Error(err.detail || 'Failed to lock user')
+  try {
+    return await fetchApi<AdminUser>(`/users/${userId}/lock`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to lock user')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function unlockUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users/${userId}/unlock`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to unlock user' }))
-    throw new Error(err.detail || 'Failed to unlock user')
+  try {
+    return await fetchApi<AdminUser>(`/users/${userId}/unlock`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to unlock user')
+    }
+    throw error
   }
-  return res.json()
 }
 
 // ==================== Staff Management Types ====================
@@ -430,327 +472,362 @@ export interface TrainingCompletionResult {
 
 // Staff List & Management
 export async function listStaff(token: string, page = 1, perPage = 20, filters?: { department?: string; role?: string; search?: string }): Promise<StaffListResult> {
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-  if (filters?.department) params.set('department', filters.department)
-  if (filters?.role) params.set('role', filters.role)
-  if (filters?.search) params.set('search', filters.search)
-
-  const res = await fetch(`${API_BASE}/staff?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch staff' }))
-    throw new Error(err.detail || 'Failed to fetch staff')
+  try {
+    const params = new URLSearchParams()
+    params.set('page', page.toString())
+    params.set('per_page', perPage.toString())
+    if (filters?.department) params.set('department', filters.department)
+    if (filters?.role) params.set('role', filters.role)
+    if (filters?.search) params.set('search', filters.search)
+    return await fetchApi<StaffListResult>(`/staff?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch staff')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getStaffMember(token: string, staffId: number): Promise<StaffMember> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch staff member' }))
-    throw new Error(err.detail || 'Failed to fetch staff member')
+  try {
+    return await fetchApi<StaffMember>(`/staff/${staffId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch staff member')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createStaffMember(token: string, data: Partial<StaffMember>): Promise<StaffMember> {
-  const res = await fetch(`${API_BASE}/staff`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create staff member' }))
-    throw new Error(err.detail || 'Failed to create staff member')
+  try {
+    return await fetchApi<StaffMember>('/staff', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create staff member')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateStaffMember(token: string, staffId: number, data: Partial<StaffMember>): Promise<StaffMember> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update staff member' }))
-    throw new Error(err.detail || 'Failed to update staff member')
+  try {
+    return await fetchApi<StaffMember>(`/staff/${staffId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update staff member')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteStaffMember(token: string, staffId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete staff member' }))
-    throw new Error(err.detail || 'Failed to delete staff member')
+  try {
+    await fetchApi<void>(`/staff/${staffId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete staff member')
+    }
+    throw error
   }
 }
 
 // Roles Management
 export async function listRoles(token: string): Promise<Role[]> {
-  const res = await fetch(`${API_BASE}/roles`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch roles' }))
-    throw new Error(err.detail || 'Failed to fetch roles')
+  try {
+    return await fetchApi<Role[]>('/roles', { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch roles')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getRole(token: string, roleId: string): Promise<Role> {
-  const res = await fetch(`${API_BASE}/roles/${roleId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch role' }))
-    throw new Error(err.detail || 'Failed to fetch role')
+  try {
+    return await fetchApi<Role>(`/roles/${roleId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch role')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createRole(token: string, data: Partial<Role>): Promise<Role> {
-  const res = await fetch(`${API_BASE}/roles`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create role' }))
-    throw new Error(err.detail || 'Failed to create role')
+  try {
+    return await fetchApi<Role>('/roles', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create role')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateRole(token: string, roleId: string, data: Partial<Role>): Promise<Role> {
-  const res = await fetch(`${API_BASE}/roles/${roleId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update role' }))
-    throw new Error(err.detail || 'Failed to update role')
+  try {
+    return await fetchApi<Role>(`/roles/${roleId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update role')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteRole(token: string, roleId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/roles/${roleId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete role' }))
-    throw new Error(err.detail || 'Failed to delete role')
+  try {
+    await fetchApi<void>(`/roles/${roleId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete role')
+    }
+    throw error
   }
 }
 
 // Permissions Management
 export async function listPermissions(token: string): Promise<Permission[]> {
-  const res = await fetch(`${API_BASE}/permissions`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch permissions' }))
-    throw new Error(err.detail || 'Failed to fetch permissions')
+  try {
+    return await fetchApi<Permission[]>('/permissions', { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch permissions')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function assignPermissionToRole(token: string, roleId: string, permissionId: string): Promise<Role> {
-  const res = await fetch(`${API_BASE}/roles/${roleId}/permissions/${permissionId}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to assign permission' }))
-    throw new Error(err.detail || 'Failed to assign permission')
+  try {
+    return await fetchApi<Role>(`/roles/${roleId}/permissions/${permissionId}`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to assign permission')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function removePermissionFromRole(token: string, roleId: string, permissionId: string): Promise<Role> {
-  const res = await fetch(`${API_BASE}/roles/${roleId}/permissions/${permissionId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to remove permission' }))
-    throw new Error(err.detail || 'Failed to remove permission')
+  try {
+    return await fetchApi<Role>(`/roles/${roleId}/permissions/${permissionId}`, {
+      method: 'DELETE',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove permission')
+    }
+    throw error
   }
-  return res.json()
 }
 
 // Schedule Management
 export async function listSchedules(token: string, staffId?: number, page = 1, perPage = 20): Promise<{ schedules: ScheduleEntry[]; total: number; page: number; per_page: number }> {
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-  if (staffId) params.set('staff_id', staffId.toString())
-
-  const res = await fetch(`${API_BASE}/staff/schedules?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch schedules' }))
-    throw new Error(err.detail || 'Failed to fetch schedules')
+  try {
+    const params = new URLSearchParams()
+    params.set('page', page.toString())
+    params.set('per_page', perPage.toString())
+    if (staffId) params.set('staff_id', staffId.toString())
+    return await fetchApi<{ schedules: ScheduleEntry[]; total: number; page: number; per_page: number }>(`/staff/schedules?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch schedules')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createSchedule(token: string, data: Partial<ScheduleEntry>): Promise<ScheduleEntry> {
-  const res = await fetch(`${API_BASE}/staff/schedules`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create schedule' }))
-    throw new Error(err.detail || 'Failed to create schedule')
+  try {
+    return await fetchApi<ScheduleEntry>('/staff/schedules', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create schedule')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateSchedule(token: string, scheduleId: number, data: Partial<ScheduleEntry>): Promise<ScheduleEntry> {
-  const res = await fetch(`${API_BASE}/staff/schedules/${scheduleId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update schedule' }))
-    throw new Error(err.detail || 'Failed to update schedule')
+  try {
+    return await fetchApi<ScheduleEntry>(`/staff/schedules/${scheduleId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update schedule')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteSchedule(token: string, scheduleId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/staff/schedules/${scheduleId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete schedule' }))
-    throw new Error(err.detail || 'Failed to delete schedule')
+  try {
+    await fetchApi<void>(`/staff/schedules/${scheduleId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete schedule')
+    }
+    throw error
   }
 }
 
 // Performance Management
 export async function listPerformanceMetrics(token: string, staffId: number, page = 1, perPage = 20): Promise<{ metrics: PerformanceMetric[]; total: number; page: number; per_page: number }> {
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-
-  const res = await fetch(`${API_BASE}/staff/${staffId}/performance/metrics?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch performance metrics' }))
-    throw new Error(err.detail || 'Failed to fetch performance metrics')
+  try {
+    const params = new URLSearchParams()
+    params.set('page', page.toString())
+    params.set('per_page', perPage.toString())
+    return await fetchApi<{ metrics: PerformanceMetric[]; total: number; page: number; per_page: number }>(`/staff/${staffId}/performance/metrics?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch performance metrics')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createPerformanceMetric(token: string, staffId: number, data: Partial<PerformanceMetric>): Promise<PerformanceMetric> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}/performance/metrics`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create performance metric' }))
-    throw new Error(err.detail || 'Failed to create performance metric')
+  try {
+    return await fetchApi<PerformanceMetric>(`/staff/${staffId}/performance/metrics`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create performance metric')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function listEvaluations(token: string, staffId: number, page = 1, perPage = 20): Promise<{ evaluations: PerformanceEvaluation[]; total: number; page: number; per_page: number }> {
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-
-  const res = await fetch(`${API_BASE}/staff/${staffId}/performance/evaluations?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch evaluations' }))
-    throw new Error(err.detail || 'Failed to fetch evaluations')
+  try {
+    const params = new URLSearchParams()
+    params.set('page', page.toString())
+    params.set('per_page', perPage.toString())
+    return await fetchApi<{ evaluations: PerformanceEvaluation[]; total: number; page: number; per_page: number }>(`/staff/${staffId}/performance/evaluations?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch evaluations')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createEvaluation(token: string, staffId: number, data: Partial<PerformanceEvaluation>): Promise<PerformanceEvaluation> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}/performance/evaluations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create evaluation' }))
-    throw new Error(err.detail || 'Failed to create evaluation')
+  try {
+    return await fetchApi<PerformanceEvaluation>(`/staff/${staffId}/performance/evaluations`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create evaluation')
+    }
+    throw error
   }
-  return res.json()
 }
 
 // Training Management
 export async function listTrainings(token: string, staffId: number, page = 1, perPage = 20): Promise<TrainingCompletionResult> {
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-
-  const res = await fetch(`${API_BASE}/staff/${staffId}/training?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch training' }))
-    throw new Error(err.detail || 'Failed to fetch training')
+  try {
+    const params = new URLSearchParams()
+    params.set('page', page.toString())
+    params.set('per_page', perPage.toString())
+    return await fetchApi<TrainingCompletionResult>(`/staff/${staffId}/training?${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch training')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createTraining(token: string, staffId: number, data: Partial<Training>): Promise<Training> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}/training`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create training record' }))
-    throw new Error(err.detail || 'Failed to create training record')
+  try {
+    return await fetchApi<Training>(`/staff/${staffId}/training`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create training record')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateTraining(token: string, staffId: number, trainingId: number, data: Partial<Training>): Promise<Training> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}/training/${trainingId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update training record' }))
-    throw new Error(err.detail || 'Failed to update training record')
+  try {
+    return await fetchApi<Training>(`/staff/${staffId}/training/${trainingId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update training record')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteTraining(token: string, staffId: number, trainingId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/staff/${staffId}/training/${trainingId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete training record' }))
-    throw new Error(err.detail || 'Failed to delete training record')
+  try {
+    await fetchApi<void>(`/staff/${staffId}/training/${trainingId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete training record')
+    }
+    throw error
   }
 }

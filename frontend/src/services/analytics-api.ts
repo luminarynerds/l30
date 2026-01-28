@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -91,88 +91,155 @@ export interface AnalyticsDashboard {
   fines: FineAnalytics
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string) {
-  const token = getAccessToken()
-  const res = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.json()
-}
-
 // Analytics API Functions
 export async function getAnalyticsDashboard(): Promise<AnalyticsDashboard> {
-  return authFetch(`${API_BASE}/reports/analytics/dashboard`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<AnalyticsDashboard>('/reports/analytics/dashboard', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getCirculationAnalytics(params?: { start_date?: string; end_date?: string }): Promise<CirculationAnalytics> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.start_date) searchParams.set('start_date', params.start_date)
   if (params?.end_date) searchParams.set('end_date', params.end_date)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/circulation${query}`)
+  try {
+    return await fetchApi<CirculationAnalytics>(`/reports/analytics/circulation${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getCollectionHealth(): Promise<CollectionHealth> {
-  return authFetch(`${API_BASE}/reports/analytics/collection-health`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<CollectionHealth>('/reports/analytics/collection-health', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getDriftingItems(params?: { page?: number; per_page?: number }): Promise<{ items: DriftingItem[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/drifting-items${query}`)
+  try {
+    return await fetchApi<{ items: DriftingItem[]; total: number }>(`/reports/analytics/drifting-items${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getPatronEngagement(params?: { start_date?: string; end_date?: string }): Promise<PatronEngagement> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.start_date) searchParams.set('start_date', params.start_date)
   if (params?.end_date) searchParams.set('end_date', params.end_date)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/patron-engagement${query}`)
+  try {
+    return await fetchApi<PatronEngagement>(`/reports/analytics/patron-engagement${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getTopReaders(params?: { limit?: number; period?: string }): Promise<TopReader[]> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.limit) searchParams.set('limit', params.limit.toString())
   if (params?.period) searchParams.set('period', params.period)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/top-readers${query}`)
+  try {
+    return await fetchApi<TopReader[]>(`/reports/analytics/top-readers${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getReadingAnalytics(params?: { start_date?: string; end_date?: string }): Promise<ReadingAnalytics> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.start_date) searchParams.set('start_date', params.start_date)
   if (params?.end_date) searchParams.set('end_date', params.end_date)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/reading${query}`)
+  try {
+    return await fetchApi<ReadingAnalytics>(`/reports/analytics/reading${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getFineAnalytics(params?: { start_date?: string; end_date?: string }): Promise<FineAnalytics> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.start_date) searchParams.set('start_date', params.start_date)
   if (params?.end_date) searchParams.set('end_date', params.end_date)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/fines${query}`)
+  try {
+    return await fetchApi<FineAnalytics>(`/reports/analytics/fines${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getPopularItems(params?: { limit?: number; period?: string }): Promise<PopularItem[]> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.limit) searchParams.set('limit', params.limit.toString())
   if (params?.period) searchParams.set('period', params.period)
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/popular-items${query}`)
+  try {
+    return await fetchApi<PopularItem[]>(`/reports/analytics/popular-items${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getCirculationTrends(params?: { days?: number; include_forecast?: boolean }): Promise<CirculationTrend[]> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.days) searchParams.set('days', params.days.toString())
   if (params?.include_forecast) searchParams.set('include_forecast', 'true')
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/reports/analytics/circulation-trends${query}`)
+  try {
+    return await fetchApi<CirculationTrend[]>(`/reports/analytics/circulation-trends${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }

@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -48,23 +48,6 @@ export interface AnnouncementStats {
   by_priority: Record<string, number>
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string, options?: RequestInit) {
-  const token = getAccessToken()
-  const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
-  }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (options?.body) headers['Content-Type'] = 'application/json'
-
-  const res = await fetch(url, { ...options, headers })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.status === 204 ? null : res.json()
-}
-
 // Public API
 export async function getAnnouncements(params?: {
   category?: string
@@ -72,54 +55,124 @@ export async function getAnnouncements(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: Announcement[]; total: number; page: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.category) searchParams.set('category', params.category)
   if (params?.status) searchParams.set('status', params.status)
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/announcements${query}`)
+  try {
+    return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/announcements${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getAnnouncement(id: number): Promise<Announcement> {
-  return authFetch(`${API_BASE}/announcements/${id}`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Announcement>(`/announcements/${id}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // Admin API
 export async function createAnnouncement(data: AnnouncementCreateData): Promise<Announcement> {
-  return authFetch(`${API_BASE}/announcements`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Announcement>('/announcements', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateAnnouncement(id: number, data: AnnouncementUpdateData): Promise<Announcement> {
-  return authFetch(`${API_BASE}/announcements/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Announcement>(`/announcements/${id}`, {
+      method: 'PUT',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function deleteAnnouncement(id: number): Promise<void> {
-  return authFetch(`${API_BASE}/announcements/${id}`, {
-    method: 'DELETE',
-  })
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/announcements/${id}`, {
+      method: 'DELETE',
+      token: token || undefined,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function publishAnnouncement(id: number): Promise<Announcement> {
-  return authFetch(`${API_BASE}/announcements/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status: 'published' }),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Announcement>(`/announcements/${id}`, {
+      method: 'PATCH',
+      token: token || undefined,
+      body: { status: 'published' },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function archiveAnnouncement(id: number): Promise<Announcement> {
-  return authFetch(`${API_BASE}/announcements/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status: 'archived' }),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Announcement>(`/announcements/${id}`, {
+      method: 'PATCH',
+      token: token || undefined,
+      body: { status: 'archived' },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getAnnouncementStats(): Promise<AnnouncementStats> {
-  return authFetch(`${API_BASE}/announcements/admin/announcements/stats/summary`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
