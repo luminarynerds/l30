@@ -92,6 +92,13 @@ const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterP
 const IndieAuthorDashboardPage = lazy(() => import('../pages/IndieAuthorDashboardPage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
+// Indie Public Discovery pages
+const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
+const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
+const IndieDiscoverPage = lazy(() => import('../pages/IndieDiscoverPage'))
+const IndieGenrePage = lazy(() => import('../pages/IndieGenrePage'))
+const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
+const IndieFeedPage = lazy(() => import('../pages/IndieFeedPage'))
 // New pages for missing UI components
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const InventoryManagementPage = lazy(() => import('../pages/InventoryManagementPage'))
@@ -207,6 +214,12 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/acquisition" element={<AcquisitionManagementPage />} />
               {/* Indie Author routes */}
               <Route path="indie" element={<IndieCatalogPage />} />
+              <Route path="indie/discover" element={<IndieDiscoverPage />} />
+              <Route path="indie/feed" element={<IndieFeedPage />} />
+              <Route path="indie/book/:slug" element={<IndieBookDetailPage />} />
+              <Route path="indie/author/:slug" element={<IndieAuthorProfilePage />} />
+              <Route path="indie/genre/:genre" element={<IndieGenrePage />} />
+              <Route path="indie/collection/:slug" element={<IndieCollectionPage />} />
               <Route path="indie/author/register" element={<IndieAuthorRegisterPage />} />
               <Route path="indie/dashboard" element={<IndieAuthorDashboardPage />} />
               <Route path="indie/book/new" element={<IndieBookFormPage />} />
