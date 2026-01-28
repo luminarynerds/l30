@@ -52,13 +52,21 @@ async def submit_quiz(
     """Submit quiz answers and get results."""
     result = await db.execute(
         select(Lesson)
-        .options(selectinload(Lesson.quiz_questions))
+        .options(
+            selectinload(Lesson.quiz_questions),
+            selectinload(Lesson.module).selectinload(Module.course)
+        )
         .where(Lesson.id == lesson_id, Lesson.lesson_type == "quiz")
     )
     lesson = result.scalar_one_or_none()
 
     if not lesson:
         raise HTTPException(status_code=404, detail="Quiz not found")
+
+    # Get configurable passing threshold from course (default 70%)
+    passing_threshold = 70
+    if lesson.module and lesson.module.course:
+        passing_threshold = lesson.module.course.quiz_passing_threshold or 70
 
     questions = {q.id: q for q in lesson.quiz_questions}
     correct_count = 0
@@ -88,7 +96,7 @@ async def submit_quiz(
 
     total = len(lesson.quiz_questions)
     percentage = (correct_count / total * 100) if total > 0 else 0
-    passed = percentage >= 70
+    passed = percentage >= passing_threshold
 
     progress_result = await db.execute(
         select(LessonProgress).where(
@@ -198,11 +206,16 @@ async def start_quiz_attempt(
 
     questions.sort(key=lambda x: x["sort_order"])
 
+    # Get configurable passing threshold from course (default 70%)
+    passing_threshold = 70
+    if lesson.module and lesson.module.course:
+        passing_threshold = lesson.module.course.quiz_passing_threshold or 70
+
     return {
         "attempt_id": attempt.id,
         "questions": questions,
         "total_questions": len(questions),
-        "passing_score": 70,
+        "passing_score": passing_threshold,
     }
 
 
@@ -235,13 +248,21 @@ async def submit_quiz_attempt(
 
     result = await db.execute(
         select(Lesson)
-        .options(selectinload(Lesson.quiz_questions))
+        .options(
+            selectinload(Lesson.quiz_questions),
+            selectinload(Lesson.module).selectinload(Module.course)
+        )
         .where(Lesson.id == lesson_id)
     )
     lesson = result.scalar_one_or_none()
 
     if not lesson:
         raise HTTPException(status_code=404, detail="Quiz not found")
+
+    # Get configurable passing threshold from course (default 70%)
+    passing_threshold = 70
+    if lesson.module and lesson.module.course:
+        passing_threshold = lesson.module.course.quiz_passing_threshold or 70
 
     questions = {q.id: q for q in lesson.quiz_questions}
     correct_count = 0
@@ -288,7 +309,7 @@ async def submit_quiz_attempt(
 
     total = len(lesson.quiz_questions)
     percentage = (correct_count / total * 100) if total > 0 else 0
-    passed = percentage >= 70
+    passed = percentage >= passing_threshold
 
     attempt.score = correct_count
     attempt.passed = passed
