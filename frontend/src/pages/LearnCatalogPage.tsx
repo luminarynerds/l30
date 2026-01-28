@@ -61,15 +61,12 @@ export default function LearnCatalogPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      api.get('/api/v1/learning/courses').then(setCourses).catch((err) => {
-        console.error('Failed to load courses:', err);
-        setError('Unable to load courses. Please try again later.');
-      }).finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
-  }, [isAuthenticated]);
+    // Fetch courses - public endpoint shows patron-level courses for anonymous users
+    api.get('/api/v1/learning/courses').then(setCourses).catch((err) => {
+      console.error('Failed to load courses:', err);
+      setError('Unable to load courses. Please try again later.');
+    }).finally(() => setLoading(false));
+  }, []);
 
   const filteredCourses = courses.filter(c => {
     // Text search
@@ -111,20 +108,6 @@ export default function LearnCatalogPage() {
     setContentTypeFilter('all');
   };
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
-            <GraduationCap aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to browse courses</h2>
-            <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium mt-4">Sign In or Register</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-6xl mx-auto">
@@ -132,6 +115,25 @@ export default function LearnCatalogPage() {
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Course Catalog</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Explore our neurodivergent-friendly courses with flexible pacing and multiple formats.</p>
         </div>
+
+        {/* Registration prompt for unauthenticated users */}
+        {!isAuthenticated && (
+          <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+              <p className="text-lsc-dark dark:text-lsc-cream">
+                <span className="font-medium">Ready to start learning?</span>{' '}
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Register for free to enroll in courses and track your progress.</span>
+              </p>
+            </div>
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2 rounded-2xl font-medium whitespace-nowrap"
+            >
+              Sign Up Free
+            </Link>
+          </div>
+        )}
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-4 mb-4">
           <div className="flex gap-3">

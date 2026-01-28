@@ -61,7 +61,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     { to: '/digital', label: 'Digital Resources', icon: Monitor },
     { to: '/ai', label: 'AI Tools', icon: Sparkles },
     { to: '/ask-librarian', label: 'Ask a Librarian', icon: MessageCircle },
-    { to: '/learn', label: 'Learn', icon: Sparkles },
+    { to: '/learn', label: 'Learn', icon: GraduationCap },
     { to: '/accessibility', label: 'Accessibility', icon: UserCircle },
   ]
 
