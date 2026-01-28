@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import get_checkout_duration, get_checkout_limit, get_user_role_settings
+from ...core.cache import invalidate_catalog_cache
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.email import send_hold_ready_notification
@@ -206,6 +207,9 @@ async def staff_checkout(
     await db.commit()
     await db.refresh(checkout)
 
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
+
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -268,6 +272,9 @@ async def staff_checkin(
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
 
     # Send notification to patron if a hold became ready
     if next_hold and item:
@@ -346,6 +353,9 @@ async def staff_checkin_barcode(
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
 
     # Send notification to patron if a hold became ready
     if next_hold:
