@@ -41,6 +41,10 @@ const CATEGORIES = [
   'Services',
   'Policies',
   'Technology Help',
+  'Reading Programs',
+  'AI Tools',
+  'Learning & Courses',
+  'Indie Catalog',
 ]
 
 export default function KnowledgeBasePage(): React.ReactElement {
