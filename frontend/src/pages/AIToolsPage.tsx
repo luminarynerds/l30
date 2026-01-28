@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
   PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
-  MapPin, Palette, Lock, Eye, Loader
+  MapPin, Palette, Lock, Eye, Loader, Coffee, Zap, Laugh
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 
@@ -80,9 +80,9 @@ const aiTools: AITool[] = [
 ]
 
 const readingMoods = [
-  { emoji: '☕', label: 'Something cozy', prompt: 'Recommend a cozy book for me - something warm and comforting' },
-  { emoji: '😱', label: "Can't put it down", prompt: "I need a page-turner - a book I can't put down. What would you recommend?" },
-  { emoji: '😂', label: 'Make me laugh', prompt: 'I want to laugh - give me a funny book recommendation' },
+  { icon: Coffee, label: 'Something cozy', prompt: 'Recommend a cozy book for me - something warm and comforting' },
+  { icon: Zap, label: "Can't put it down", prompt: "I need a page-turner - a book I can't put down. What would you recommend?" },
+  { icon: Laugh, label: 'Make me laugh', prompt: 'I want to laugh - give me a funny book recommendation' },
 ]
 
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
@@ -679,7 +679,7 @@ export default function AIToolsPage(): React.ReactElement {
                   disabled={ernieLoading}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border rounded-2xl hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span>{mood.emoji}</span>
+                  <mood.icon className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   <span className="text-sm">{mood.label}</span>
                 </button>
               ))}

@@ -7,40 +7,40 @@ The featured/trending books system **does not currently exist** in the database.
 ## What's Missing
 
 ### Database Fields (catalog_items table)
-- ❌ `is_featured` - Boolean flag for featured items
-- ❌ `is_staff_pick` - Boolean flag for staff recommendations
-- ❌ `featured_until` - Optional expiration date
-- ❌ `featured_order` - Display order for featured items
-- ❌ `featured_note` - Why this item is featured
-- ❌ `featured_at` - When it was featured
-- ❌ `featured_by_id` - Who featured it
+-  `is_featured` - Boolean flag for featured items
+-  `is_staff_pick` - Boolean flag for staff recommendations
+-  `featured_until` - Optional expiration date
+-  `featured_order` - Display order for featured items
+-  `featured_note` - Why this item is featured
+-  `featured_at` - When it was featured
+-  `featured_by_id` - Who featured it
 
 ### Database Tables
-- ❌ `collections` - Curated book collections
-- ❌ `collection_items` - Items in collections
+-  `collections` - Curated book collections
+-  `collection_items` - Items in collections
 
 ### API Endpoints
-- ❌ GET `/discovery/featured` - Get featured books
-- ❌ GET `/discovery/staff-picks` - Get staff picks
-- ❌ GET `/discovery/trending` - Get trending books
-- ❌ GET `/discovery/collections` - List collections
-- ❌ GET `/discovery/collections/{id}/items` - Items in collection
-- ❌ PATCH `/catalog/{id}/feature` - Mark as featured (admin)
-- ❌ PATCH `/catalog/{id}/staff-pick` - Mark as staff pick (admin)
+-  GET `/discovery/featured` - Get featured books
+-  GET `/discovery/staff-picks` - Get staff picks
+-  GET `/discovery/trending` - Get trending books
+-  GET `/discovery/collections` - List collections
+-  GET `/discovery/collections/{id}/items` - Items in collection
+-  PATCH `/catalog/{id}/feature` - Mark as featured (admin)
+-  PATCH `/catalog/{id}/staff-pick` - Mark as staff pick (admin)
 
 ## What Already Exists (Can Build On)
 
-### ✓ Circulation Tracking
+###  Circulation Tracking
 - `checkouts` table with checkout history
 - `holds` table with hold requests
 - **Can calculate trending from this data!**
 
-### ✓ New Arrivals
+###  New Arrivals
 - `/catalog/special/new-arrivals` endpoint exists
 - Uses `created_at` field to find recent items
 - **Can use as template for featured/trending endpoints**
 
-### ✓ User Reading Lists
+###  User Reading Lists
 - `reading_lists` and `list_items` tables exist
 - But these are PERSONAL lists, not curated collections
 
@@ -57,11 +57,11 @@ Add boolean flags to `catalog_items`:
 Create new `collections` and `collection_items` tables:
 
 **Example Collections:**
-- "BookTok Favorites" 📱
-- "Staff Picks" ⭐
-- "Summer Reading 2026" ☀️
-- "Award Winners" 🏆
-- "Local Authors" 📚
+- "BookTok Favorites" 
+- "Staff Picks" 
+- "Summer Reading 2026" 
+- "Award Winners" 
+- "Local Authors" 
 
 **Use Case:** "Create a themed collection for Black History Month"
 
@@ -70,7 +70,7 @@ Calculate from checkout/hold data in real-time:
 
 **Algorithm:**
 ```
-trending_score = (recent_checkouts × 2) + (active_holds × 1)
+trending_score = (recent_checkouts � 2) + (active_holds � 1)
 ```
 
 **Use Case:** "Show me what's popular right now"
@@ -145,95 +145,95 @@ All files are in `/opt/lsc/backend/`:
 ## Benefits of This Approach
 
 ### For Users
-- ✅ Discover books they might have missed
-- ✅ See what's popular/trending
-- ✅ Browse curated collections by theme
-- ✅ Trust staff recommendations
+-  Discover books they might have missed
+-  See what's popular/trending
+-  Browse curated collections by theme
+-  Trust staff recommendations
 
 ### For Staff
-- ✅ Easy to feature books (just toggle a flag)
-- ✅ Create themed collections for events
-- ✅ Track which staff member featured what
-- ✅ Time-limited featured items (auto-expire)
+-  Easy to feature books (just toggle a flag)
+-  Create themed collections for events
+-  Track which staff member featured what
+-  Time-limited featured items (auto-expire)
 
 ### For System
-- ✅ Fast queries (indexed boolean fields)
-- ✅ Flexible collections (any theme, any time)
-- ✅ Dynamic trending (always current)
-- ✅ No manual trending management needed
+-  Fast queries (indexed boolean fields)
+-  Flexible collections (any theme, any time)
+-  Dynamic trending (always current)
+-  No manual trending management needed
 
 ## Data Flow Examples
 
 ### Featuring a Book
 ```
 Staff clicks "Feature This Book"
-  → PATCH /catalog/123/feature
-  → Update catalog_items SET is_featured=true, featured_by_id=1
-  → Frontend refreshes featured section
+   PATCH /catalog/123/feature
+   Update catalog_items SET is_featured=true, featured_by_id=1
+   Frontend refreshes featured section
 ```
 
 ### Creating a Collection
 ```
 Staff creates "Summer Reading 2026" collection
-  → POST /admin/collections {name: "Summer Reading 2026", type: "seasonal"}
-  → INSERT INTO collections
-  → Staff adds books to collection
-  → POST /admin/collections/5/items {catalog_item_id: 123}
-  → INSERT INTO collection_items
-  → Users see new collection on homepage
+   POST /admin/collections {name: "Summer Reading 2026", type: "seasonal"}
+   INSERT INTO collections
+   Staff adds books to collection
+   POST /admin/collections/5/items {catalog_item_id: 123}
+   INSERT INTO collection_items
+   Users see new collection on homepage
 ```
 
 ### Calculating Trending
 ```
 User visits /discovery/trending
-  → Query checkouts (last 30 days) + active holds
-  → Calculate trending_score per book
-  → Sort by score DESC
-  → Return top 20 books
-  → Cache result for 6 hours
+   Query checkouts (last 30 days) + active holds
+   Calculate trending_score per book
+   Sort by score DESC
+   Return top 20 books
+   Cache result for 6 hours
 ```
 
 ## Database Schema Visualization
 
 ```
 catalog_items (UPDATED)
-├── id
-├── title, author, isbn (existing fields)
-├── is_featured ← NEW
-├── is_staff_pick ← NEW
-├── featured_until ← NEW
-├── featured_order ← NEW
-├── featured_note ← NEW
-├── featured_at ← NEW
-└── featured_by_id ← NEW (FK to users)
+ id
+ title, author, isbn (existing fields)
+ is_featured  NEW
+ is_staff_pick  NEW
+ featured_until  NEW
+ featured_order  NEW
+ featured_note  NEW
+ featured_at  NEW
+ featured_by_id  NEW (FK to users)
 
 collections (NEW TABLE)
-├── id
-├── name ("BookTok Favorites")
-├── slug ("booktok-favorites")
-├── collection_type ("booktok")
-├── is_public, is_active
-├── display_order
-└── created_by_id (FK to users)
+ id
+ name ("BookTok Favorites")
+ slug ("booktok-favorites")
+ collection_type ("booktok")
+ is_public, is_active
+ display_order
+ created_by_id (FK to users)
 
 collection_items (NEW TABLE)
-├── id
-├── collection_id (FK to collections)
-├── catalog_item_id (FK to catalog_items)
-├── item_order
-├── curator_note
-└── added_by_id (FK to users)
+ id
+ collection_id (FK to collections)
+ catalog_item_id (FK to catalog_items)
+ item_order
+ curator_note
+ added_by_id (FK to users)
 
 checkouts (EXISTING - USE FOR TRENDING)
-├── id
-├── item_id (FK to catalog_items)
-├── checked_out_at
-└── status
+ id
+ item_id (FK to catalog_items)
+ checked_out_at
+ status
 
 holds (EXISTING - USE FOR TRENDING)
-├── id
-├── item_id (FK to catalog_items)
-└── status
+ id
+ item_id (FK to catalog_items)
+ status
 ```
 
 ## Next Steps
@@ -275,12 +275,12 @@ Refer to:
 
 **The featured/trending system DOES NOT exist.** This report provides everything needed to implement it:
 
-- ✓ Schema design
-- ✓ Migration files
-- ✓ Model code
-- ✓ API endpoint code
-- ✓ SQL examples
-- ✓ Usage examples
-- ✓ Implementation timeline
+-  Schema design
+-  Migration files
+-  Model code
+-  API endpoint code
+-  SQL examples
+-  Usage examples
+-  Implementation timeline
 
 All code is ready to use - just need to apply the changes!

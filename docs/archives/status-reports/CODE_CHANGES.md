@@ -221,25 +221,25 @@ The encryption module was already in place with:
 
 ```
 Application Startup
-    ↓
+    
 Settings Initialization (app/core/config.py)
-    ↓
+    
 Pydantic Model Validator Runs
-    ↓
+    
 validate_production_security() called
-    ↓
+    
 validate_pii_encryption() called
-    ↓
+    
 IF PRODUCTION:
-    ├─ Check: PII_ENCRYPTION_ENABLED == true
-    ├─ Check: PII_ENCRYPTION_KEY is set
-    └─ Check: Key is valid Fernet format
-    ↓
+     Check: PII_ENCRYPTION_ENABLED == true
+     Check: PII_ENCRYPTION_KEY is set
+     Check: Key is valid Fernet format
+    
 IF ALL CHECKS PASS:
-    └─ Application continues
-    ↓
+     Application continues
+    
 IF ANY CHECK FAILS:
-    └─ Application fails to start with COMPLIANCE VIOLATION error
+     Application fails to start with COMPLIANCE VIOLATION error
 ```
 
 ---
@@ -349,9 +349,9 @@ The fix ensures compliance with:
 
 | Regulation | Requirement | Verification |
 |-----------|------------|--------------|
-| GDPR Art. 32 | Encryption at rest | AES-128 + HMAC ✅ |
-| CCPA § 1798.100 | Reasonable security | Field-level encryption ✅ |
-| COPPA | Children's data protection | Children's fields encrypted ✅ |
+| GDPR Art. 32 | Encryption at rest | AES-128 + HMAC  |
+| CCPA � 1798.100 | Reasonable security | Field-level encryption  |
+| COPPA | Children's data protection | Children's fields encrypted  |
 
 ---
 

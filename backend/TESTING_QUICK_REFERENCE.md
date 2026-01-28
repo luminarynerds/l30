@@ -148,12 +148,12 @@ def verify_token(token: str) -> dict[str, Any]:
 ## Dependencies Status
 
 All required test dependencies are installed:
-- pytest 9.0.2 ✅
-- pytest-asyncio 1.3.0 ✅
-- pytest-cov 7.0.0 ✅
-- coverage 7.13.1 ✅
-- aiosqlite 0.22.1 ✅
-- asyncpg 0.31.0 ✅
+- pytest 9.0.2 
+- pytest-asyncio 1.3.0 
+- pytest-cov 7.0.0 
+- coverage 7.13.1 
+- aiosqlite 0.22.1 
+- asyncpg 0.31.0 
 
 ## Test File Statistics
 
@@ -167,19 +167,19 @@ All required test dependencies are installed:
 
 ## Security Findings
 
-### ✅ Working Security Features
+###  Working Security Features
 - Bcrypt password hashing with salt
 - Timing attack protection
 - DoS protection (large password rejection)
 - NULL byte rejection
 
-### ⚠️ Needs Implementation
+###  Needs Implementation
 - JWT token verification function
 - Token blacklisting for logout
 - Rate limiting for auth endpoints
 - Session management
 
-### ❌ Cannot Test (Blocked)
+###  Cannot Test (Blocked)
 - Authorization & role escalation
 - Concurrent operations
 - Password reset flows

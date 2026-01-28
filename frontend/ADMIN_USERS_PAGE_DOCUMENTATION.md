@@ -150,14 +150,14 @@ Expected API endpoints:
 
 ```
 /opt/lsc/frontend/src/
-├── pages/
-│   └── AdminUsersPage.tsx          # Main page component (558 lines)
-├── components/
-│   ├── AddUserModal.tsx             # Add user form modal (239 lines)
-│   ├── EditUserModal.tsx            # Edit user form modal (223 lines)
-│   └── ConfirmDialog.tsx            # Reusable confirmation dialog (134 lines)
-└── services/
-    └── staff-api.ts                 # Updated with user management APIs
+ pages/
+�    AdminUsersPage.tsx          # Main page component (558 lines)
+ components/
+�    AddUserModal.tsx             # Add user form modal (239 lines)
+�    EditUserModal.tsx            # Edit user form modal (223 lines)
+�    ConfirmDialog.tsx            # Reusable confirmation dialog (134 lines)
+ services/
+     staff-api.ts                 # Updated with user management APIs
 ```
 
 ### Modified Files

@@ -4,7 +4,7 @@ import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
   TrendingUp, Package, BarChart3, Download, ChevronDown, ChevronUp, X,
-  Filter, Calendar, User, Tag
+  Filter, Calendar, User, Tag, CheckCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchAllCirculationReports } from "../services/reports-api"
@@ -669,7 +669,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               ) : (
                 <p className="text-lsc-orange text-center py-8 flex items-center justify-center gap-2">
-                  <span className="text-2xl">🎉</span>
+                  <CheckCircle className="w-6 h-6" aria-hidden="true" />
                   No overdue items!
                 </p>
               )}

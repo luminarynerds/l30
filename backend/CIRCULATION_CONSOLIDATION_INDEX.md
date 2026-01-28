@@ -30,10 +30,10 @@ Consolidated 1,683 lines of circulation logic from two separate files into a uni
 - Hold queue processing (eliminates 40+ lines of duplication)
 
 **Duplication Eliminated**:
-- Response builders: 6 → 1 (-50+ lines)
-- Hold queue logic: 4 → 1 (-40+ lines)
-- Fine checks: 3 → 1 (-20+ lines)
-- Cache invalidation: 10+ → service-level (-15+ lines)
+- Response builders: 6  1 (-50+ lines)
+- Hold queue logic: 4  1 (-40+ lines)
+- Fine checks: 3  1 (-20+ lines)
+- Cache invalidation: 10+  service-level (-15+ lines)
 
 ### 2. Example Consolidated Router
 **Location**: `/opt/lsc/backend/app/api/v1/circulation_unified_router.py` (150 lines)
@@ -49,13 +49,13 @@ Consolidated 1,683 lines of circulation logic from two separate files into a uni
 **Example Mappings**:
 ```
 POST /circulation/checkout + POST /staff/checkout
-  → checkout_item(..., is_staff_operation=False/True)
+   checkout_item(..., is_staff_operation=False/True)
 
 POST /circulation/return/{id} + POST /staff/checkin/{id}
-  → checkin_item(..., send_notifications=False/True)
+   checkin_item(..., send_notifications=False/True)
 
 POST /circulation/renew/{id} + POST /staff/override-renew/{id}
-  → renew_checkout(..., allow_override=False/True)
+   renew_checkout(..., allow_override=False/True)
 ```
 
 ## Documentation Deliverables
@@ -112,10 +112,10 @@ POST /circulation/renew/{id} + POST /staff/override-renew/{id}
 5. **Monitoring** - Track metrics, validate RBAC enforcement
 
 **Code Examples**:
-- Checkout endpoint: 40 lines → 10 lines (patron) + 10 lines (staff)
-- Fine check consolidation: 3 locations → 1 parameterized
-- Hold queue consolidation: 4 locations → 1 internal helper
-- Response builder: 6 locations → 1 function
+- Checkout endpoint: 40 lines  10 lines (patron) + 10 lines (staff)
+- Fine check consolidation: 3 locations  1 parameterized
+- Hold queue consolidation: 4 locations  1 internal helper
+- Response builder: 6 locations  1 function
 
 ### 3. Quick Reference Card
 **Location**: `/opt/lsc/backend/CIRCULATION_REFACTORING_QUICK_REFERENCE.txt` (400+ lines)
@@ -168,16 +168,16 @@ POST /circulation/renew/{id} + POST /staff/override-renew/{id}
 ### Three Control Flags
 
 **1. is_staff_operation** (checkout_item)
-- `False`: Patron checkout → enforce fine checks, hold restrictions
-- `True`: Staff checkout → skip fine checks, allow holds
+- `False`: Patron checkout  enforce fine checks, hold restrictions
+- `True`: Staff checkout  skip fine checks, allow holds
 
 **2. allow_override** (renew_checkout)
-- `False`: Patron renewal → enforce fine checks
-- `True`: Staff override → skip fine checks
+- `False`: Patron renewal  enforce fine checks
+- `True`: Staff override  skip fine checks
 
 **3. send_notifications** (checkin_item, checkin_by_barcode)
-- `False`: Patron checkin → no emails
-- `True`: Staff checkin → notify hold patrons
+- `False`: Patron checkin  no emails
+- `True`: Staff checkin  notify hold patrons
 
 ### Enforcement Points
 1. Fine Checks: Only enforced for patrons (not staff)
@@ -189,27 +189,27 @@ POST /circulation/renew/{id} + POST /staff/override-renew/{id}
 
 ```
 Unified Circulation Service
-├── Public Methods (4)
-│   ├── checkout_item(patron, item_id, db, is_staff_operation=False)
-│   ├── checkin_item(checkout_id, patron_id, db, send_notifications=False)
-│   ├── checkin_by_barcode(barcode, db, send_notifications=True)
-│   └── renew_checkout(checkout_id, patron_id, db, allow_override=False)
-│
-├── Internal Helpers (4)
-│   ├── _process_hold_queue(item, db)
-│   ├── _send_hold_notification(hold, item, db)
-│   ├── build_checkout_response(checkout, item)
-│   └── get_user_hold_expiry(user, db)
-│
-└── Consolidates (8 patterns)
-    ├── Response builders (6x instances)
-    ├── Hold queue logic (4x instances)
-    ├── Fine checks (3x instances)
-    ├── Checkout limits (2x instances)
-    ├── Expired holds processing (3x instances)
-    ├── Item status flow (4x instances)
-    ├── Cache invalidation (10x instances)
-    └── Helper functions (2x instances)
+ Public Methods (4)
+�    checkout_item(patron, item_id, db, is_staff_operation=False)
+�    checkin_item(checkout_id, patron_id, db, send_notifications=False)
+�    checkin_by_barcode(barcode, db, send_notifications=True)
+�    renew_checkout(checkout_id, patron_id, db, allow_override=False)
+�
+ Internal Helpers (4)
+�    _process_hold_queue(item, db)
+�    _send_hold_notification(hold, item, db)
+�    build_checkout_response(checkout, item)
+�    get_user_hold_expiry(user, db)
+�
+ Consolidates (8 patterns)
+     Response builders (6x instances)
+     Hold queue logic (4x instances)
+     Fine checks (3x instances)
+     Checkout limits (2x instances)
+     Expired holds processing (3x instances)
+     Item status flow (4x instances)
+     Cache invalidation (10x instances)
+     Helper functions (2x instances)
 ```
 
 ## Key Metrics
@@ -223,15 +223,15 @@ Reduction:  65% (-1,093 lines)
 
 ### Duplication Eliminated
 ```
-Response builders:      6 instances → 1 (+50 lines saved)
-Hold queue logic:       4 instances → 1 (+40 lines saved)
-Fine checks:            3 instances → 1 (+20 lines saved)
-Checkout limits:        2 instances → 1 (+20 lines saved)
-Cache invalidation:     10 instances → service (+15 lines saved)
-Helpers:                2 instances → 1 (+15 lines saved)
-Item status flow:       4 instances → 1 (+20 lines saved)
-Expired holds:          3 instances → 1 (+10 lines saved)
-TOTAL:                  34 instances → 8 (+190 lines saved)
+Response builders:      6 instances  1 (+50 lines saved)
+Hold queue logic:       4 instances  1 (+40 lines saved)
+Fine checks:            3 instances  1 (+20 lines saved)
+Checkout limits:        2 instances  1 (+20 lines saved)
+Cache invalidation:     10 instances  service (+15 lines saved)
+Helpers:                2 instances  1 (+15 lines saved)
+Item status flow:       4 instances  1 (+20 lines saved)
+Expired holds:          3 instances  1 (+10 lines saved)
+TOTAL:                  34 instances  8 (+190 lines saved)
 ```
 
 ### Testing Impact

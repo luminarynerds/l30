@@ -87,25 +87,25 @@ See: [BROKEN_REVIEW_REFERENCES.md](./BROKEN_REVIEW_REFERENCES.md) for details
 
 ```
 /opt/lsc/
-├── README_REVIEW_INVESTIGATION.md     ← You are here
-├── FINDINGS_SUMMARY.txt               ← Start here for overview
-├── REVIEW_FEATURE_EXECUTIVE_SUMMARY.txt
-├── INDIE_REVIEW_FEATURE_ANALYSIS.md   ← Full technical deep-dive
-├── BROKEN_REVIEW_REFERENCES.md        ← 4 scripts that need fixing
-│
-├── backend/
-│   ├── add_sample_reviews.py          ✗ Broken - DELETE
-│   ├── query_reviews.py               ✗ Broken - DELETE
-│   ├── show_all_reviews_summary.py    ✗ Broken - DELETE
-│   ├── show_quantum_dreams.py         ✗ Broken - DELETE
-│   │
-│   └── app/
-│       ├── api/v1/indie_discovery.py  ✓ Endpoint disabled (line 302 TODO)
-│       └── models/indie_author.py     ✗ IndieEbookReview missing
-│
-└── frontend/
-    ├── src/services/indie-api.ts      ✓ Ready to fetch reviews
-    └── src/pages/IndieBookDetailPage.tsx  ✓ Ready to display reviews
+ README_REVIEW_INVESTIGATION.md      You are here
+ FINDINGS_SUMMARY.txt                Start here for overview
+ REVIEW_FEATURE_EXECUTIVE_SUMMARY.txt
+ INDIE_REVIEW_FEATURE_ANALYSIS.md    Full technical deep-dive
+ BROKEN_REVIEW_REFERENCES.md         4 scripts that need fixing
+�
+ backend/
+�    add_sample_reviews.py           Broken - DELETE
+�    query_reviews.py                Broken - DELETE
+�    show_all_reviews_summary.py     Broken - DELETE
+�    show_quantum_dreams.py          Broken - DELETE
+�   �
+�    app/
+�        api/v1/indie_discovery.py   Endpoint disabled (line 302 TODO)
+�        models/indie_author.py      IndieEbookReview missing
+�
+ frontend/
+     src/services/indie-api.ts       Ready to fetch reviews
+     src/pages/IndieBookDetailPage.tsx   Ready to display reviews
 ```
 
 ---
@@ -114,12 +114,12 @@ See: [BROKEN_REVIEW_REFERENCES.md](./BROKEN_REVIEW_REFERENCES.md) for details
 
 | Aspect | Status | Details |
 |--------|--------|---------|
-| Backend Model | ✗ Missing | Intentionally removed to fix crash |
-| API Endpoint | ✓ Disabled | Returns empty list |
-| Frontend UI | ✓ Ready | Prepared to display reviews |
+| Backend Model |  Missing | Intentionally removed to fix crash |
+| API Endpoint |  Disabled | Returns empty list |
+| Frontend UI |  Ready | Prepared to display reviews |
 | Database | ? Unknown | Unclear if table exists |
-| Broken Scripts | ✗ 4 files | Will crash if run |
-| User Impact | ⚠️ Medium | Shows "(X reviews)" but displays 0 |
+| Broken Scripts |  4 files | Will crash if run |
+| User Impact |  Medium | Shows "(X reviews)" but displays 0 |
 
 ---
 
@@ -156,10 +156,10 @@ See: [BROKEN_REVIEW_REFERENCES.md](./BROKEN_REVIEW_REFERENCES.md) for details
 
 Each report has different detail levels:
 
-1. **"What happened?"** → FINDINGS_SUMMARY.txt
-2. **"What are our options?"** → REVIEW_FEATURE_EXECUTIVE_SUMMARY.txt
-3. **"How do we implement it?"** → INDIE_REVIEW_FEATURE_ANALYSIS.md
-4. **"What broken scripts need fixing?"** → BROKEN_REVIEW_REFERENCES.md
+1. **"What happened?"**  FINDINGS_SUMMARY.txt
+2. **"What are our options?"**  REVIEW_FEATURE_EXECUTIVE_SUMMARY.txt
+3. **"How do we implement it?"**  INDIE_REVIEW_FEATURE_ANALYSIS.md
+4. **"What broken scripts need fixing?"**  BROKEN_REVIEW_REFERENCES.md
 
 ---
 

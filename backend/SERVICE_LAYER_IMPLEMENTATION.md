@@ -16,7 +16,7 @@ Successfully created facade services and repositories for the top 3 priority rou
 
 **Extracted Logic:**
 - PO CRUD operations with fund/fiscal year validation
-- PO workflow: draft → pending approval → approved → submitted → received
+- PO workflow: draft  pending approval  approved  submitted  received
 - Budget encumbrance and spending tracking
 - Item receiving with catalog creation
 - Email notification coordination
@@ -37,7 +37,7 @@ Successfully created facade services and repositories for the top 3 priority rou
 - update_po_item()             # Modify PO item
 
 # Workflow
-- submit_for_approval()        # Draft → Pending
+- submit_for_approval()        # Draft  Pending
 - approve_purchase_order()     # Director approval
 - reject_purchase_order()      # Director rejection
 - submit_to_vendor()           # Encumber budget
@@ -51,7 +51,7 @@ Successfully created facade services and repositories for the top 3 priority rou
 **Design Pattern:**
 - Thin wrapper around PORepository
 - Callback-based notification system (decouples email/events)
-- Clear separation of concerns: validation → data access → callbacks
+- Clear separation of concerns: validation  data access  callbacks
 
 ---
 
@@ -259,25 +259,25 @@ Successfully created facade services and repositories for the top 3 priority rou
 
 ```
 REQUEST
-   │
-   ├─→ ROUTER (HTTP concerns)
-   │    ├─ Request validation
-   │    ├─ Authorization checks
-   │    ├─ Response formatting
-   │
-   ├─→ SERVICE (Business logic)
-   │    ├─ Data validation
-   │    ├─ Workflow orchestration
-   │    ├─ Transaction management
-   │    ├─ Callback invocation
-   │
-   ├─→ REPOSITORY (Data access)
-   │    ├─ Query construction
-   │    ├─ ORM operations
-   │    ├─ Relationship loading
-   │
-   ├─→ DATABASE (Persistence)
-        └─ Actual data storage
+   �
+    ROUTER (HTTP concerns)
+   �     Request validation
+   �     Authorization checks
+   �     Response formatting
+   �
+    SERVICE (Business logic)
+   �     Data validation
+   �     Workflow orchestration
+   �     Transaction management
+   �     Callback invocation
+   �
+    REPOSITORY (Data access)
+   �     Query construction
+   �     ORM operations
+   �     Relationship loading
+   �
+    DATABASE (Persistence)
+         Actual data storage
 
 RESPONSE
 ```
@@ -307,22 +307,22 @@ RESPONSE
 
 ```
 /opt/lsc/backend/app/
-├── services/
-│   ├── __init__.py
-│   ├── po_facade_service.py           [NEW] 400+ lines
-│   ├── checkout_facade_service.py     [NEW] 350+ lines
-│   ├── discovery_facade_service.py    [NEW] 450+ lines
-│   ├── unified_circulation_service.py [EXISTING - reused]
-│   ├── circulation_service.py          [EXISTING]
-│   ├── repositories/                  [NEW]
-│   │   ├── __init__.py
-│   │   ├── po_repository.py           [NEW] 200+ lines
-│   │   └── book_repository.py         [NEW] 350+ lines
-│
-├── api/v1/
-│   ├── acquisition_po.py              [TO REFACTOR]
-│   ├── staff_circulation.py           [TO REFACTOR]
-│   └── indie_discovery.py             [TO REFACTOR]
+ services/
+�    __init__.py
+�    po_facade_service.py           [NEW] 400+ lines
+�    checkout_facade_service.py     [NEW] 350+ lines
+�    discovery_facade_service.py    [NEW] 450+ lines
+�    unified_circulation_service.py [EXISTING - reused]
+�    circulation_service.py          [EXISTING]
+�    repositories/                  [NEW]
+�   �    __init__.py
+�   �    po_repository.py           [NEW] 200+ lines
+�   �    book_repository.py         [NEW] 350+ lines
+�
+ api/v1/
+�    acquisition_po.py              [TO REFACTOR]
+�    staff_circulation.py           [TO REFACTOR]
+�    indie_discovery.py             [TO REFACTOR]
 ```
 
 ---
@@ -497,19 +497,19 @@ return await service.submit_for_approval(
 **Before (in router):**
 ```
 GET /purchase-orders
-├─ get po count          (1 query)
-├─ get filtered pos      (1 query)
-├─ load vendor for each  (N queries) ❌ N+1
-├─ load fund for each    (N queries) ❌ N+1
-└─ Total: 2 + 2N queries
+ get po count          (1 query)
+ get filtered pos      (1 query)
+ load vendor for each  (N queries)  N+1
+ load fund for each    (N queries)  N+1
+ Total: 2 + 2N queries
 ```
 
 **After (with service/repo):**
 ```
 GET /purchase-orders
-├─ get po count          (1 query)
-├─ get pos with vendor + fund (1 query, selectinload)
-└─ Total: 2 queries ✓
+ get po count          (1 query)
+ get pos with vendor + fund (1 query, selectinload)
+ Total: 2 queries 
 ```
 
 ---

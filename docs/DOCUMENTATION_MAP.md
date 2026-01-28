@@ -7,7 +7,7 @@ This document helps you find documentation that was reorganized from the root di
 
 ---
 
-## Quick Reference: Old → New Locations
+## Quick Reference: Old  New Locations
 
 ### Root Documentation (Moved)
 
@@ -113,68 +113,68 @@ The monolithic `SECURITY.md` was split into 5 focused files:
 
 ```
 /opt/lsc/docs/
-├── guides/                          # User-facing guides
-│   ├── getting-started.md          # NEW: Quick start guide
-│   ├── quick-reference.md          # NEW: Command cheatsheet
-│   └── troubleshooting.md          # NEW: Problem solving
-│
-├── architecture/                    # System design
-│   ├── overview.md                 # NEW: From ARCHITECTURE.md
-│   ├── backend.md                  # NEW: From ARCHITECTURE.md
-│   ├── frontend.md                 # NEW: From ARCHITECTURE.md
-│   ├── database.md                 # NEW: From ARCHITECTURE.md
-│   ├── authentication.md           # NEW: From ARCHITECTURE.md
-│   └── design-decisions.md         # NEW: From ARCHITECTURE.md
-│
-├── api/                            # API documentation
-│   └── (future API reference docs)
-│
-├── development/                     # Developer docs
-│   ├── setup.md                    # NEW: Dev environment setup
-│   ├── testing.md                  # NEW: Testing guide
-│   ├── CONTRIBUTING.md             # MOVED: From root
-│   ├── AGENTS.md                   # MOVED: From root
-│   └── TRAINING_SETUP.md           # MOVED: From root
-│
-├── operations/                      # Operations & deployment
-│   ├── DEPLOYMENT.md               # MOVED: From root
-│   ├── DEPLOYMENT_CHECKLIST.md     # MOVED: From root
-│   ├── PRODUCTION_CHECKLIST.md     # MOVED: From root
-│   ├── RUNBOOKS.md                 # MOVED: From root
-│   ├── monitoring/                 # Monitoring docs
-│   │   ├── MONITORING.md           # MOVED: From root
-│   │   ├── MONITORING_COMMANDS_REFERENCE.md  # MOVED: From root
-│   │   └── MONITORING_DASHBOARD.md # MOVED: From root
-│   └── backup/                     # Backup docs
-│       ├── BACKUP_README.md        # MOVED: From root
-│       └── BACKUP_OFFSITE_SETUP.md # MOVED: From root
-│
-├── security/                        # Security documentation
-│   ├── overview.md                 # NEW: From SECURITY.md
-│   ├── practices.md                # NEW: From SECURITY.md
-│   ├── secrets-management.md       # NEW: From SECURITY.md
-│   ├── incident-response.md        # NEW: From SECURITY.md
-│   ├── compliance.md               # NEW: From SECURITY.md
-│   └── audit-reports/              # Historical security audits
-│       └── (security incident reports)
-│
-├── features/                        # Feature specifications
-│   └── EVENT_ADMIN_SPEC.md         # MOVED: From root
-│
-├── release-notes/                   # Release documentation
-│   └── RELEASE_NOTES_v1.0.md       # MOVED: From root
-│
-├── archives/                        # Historical documentation
-│   ├── audits-2026-01/             # Security audits (existing)
-│   ├── security-assessments/       # Security reviews (existing)
-│   ├── deployment-history/         # Deployment docs (existing)
-│   └── status-reports/             # Project reports (existing)
-│       ├── ARCHITECTURE_ORIGINAL.md  # Original ARCHITECTURE.md
-│       ├── SECURITY_ORIGINAL.md      # Original SECURITY.md
-│       └── REFACTORING_SUMMARY_2026-01-28.md
-│
-├── index.md                         # Master documentation index
-└── DOCUMENTATION_MAP.md            # This file - reorganization map
+ guides/                          # User-facing guides
+�    getting-started.md          # NEW: Quick start guide
+�    quick-reference.md          # NEW: Command cheatsheet
+�    troubleshooting.md          # NEW: Problem solving
+�
+ architecture/                    # System design
+�    overview.md                 # NEW: From ARCHITECTURE.md
+�    backend.md                  # NEW: From ARCHITECTURE.md
+�    frontend.md                 # NEW: From ARCHITECTURE.md
+�    database.md                 # NEW: From ARCHITECTURE.md
+�    authentication.md           # NEW: From ARCHITECTURE.md
+�    design-decisions.md         # NEW: From ARCHITECTURE.md
+�
+ api/                            # API documentation
+�    (future API reference docs)
+�
+ development/                     # Developer docs
+�    setup.md                    # NEW: Dev environment setup
+�    testing.md                  # NEW: Testing guide
+�    CONTRIBUTING.md             # MOVED: From root
+�    AGENTS.md                   # MOVED: From root
+�    TRAINING_SETUP.md           # MOVED: From root
+�
+ operations/                      # Operations & deployment
+�    DEPLOYMENT.md               # MOVED: From root
+�    DEPLOYMENT_CHECKLIST.md     # MOVED: From root
+�    PRODUCTION_CHECKLIST.md     # MOVED: From root
+�    RUNBOOKS.md                 # MOVED: From root
+�    monitoring/                 # Monitoring docs
+�   �    MONITORING.md           # MOVED: From root
+�   �    MONITORING_COMMANDS_REFERENCE.md  # MOVED: From root
+�   �    MONITORING_DASHBOARD.md # MOVED: From root
+�    backup/                     # Backup docs
+�        BACKUP_README.md        # MOVED: From root
+�        BACKUP_OFFSITE_SETUP.md # MOVED: From root
+�
+ security/                        # Security documentation
+�    overview.md                 # NEW: From SECURITY.md
+�    practices.md                # NEW: From SECURITY.md
+�    secrets-management.md       # NEW: From SECURITY.md
+�    incident-response.md        # NEW: From SECURITY.md
+�    compliance.md               # NEW: From SECURITY.md
+�    audit-reports/              # Historical security audits
+�        (security incident reports)
+�
+ features/                        # Feature specifications
+�    EVENT_ADMIN_SPEC.md         # MOVED: From root
+�
+ release-notes/                   # Release documentation
+�    RELEASE_NOTES_v1.0.md       # MOVED: From root
+�
+ archives/                        # Historical documentation
+�    audits-2026-01/             # Security audits (existing)
+�    security-assessments/       # Security reviews (existing)
+�    deployment-history/         # Deployment docs (existing)
+�    status-reports/             # Project reports (existing)
+�        ARCHITECTURE_ORIGINAL.md  # Original ARCHITECTURE.md
+�        SECURITY_ORIGINAL.md      # Original SECURITY.md
+�        REFACTORING_SUMMARY_2026-01-28.md
+�
+ index.md                         # Master documentation index
+ DOCUMENTATION_MAP.md            # This file - reorganization map
 ```
 
 ---
@@ -249,7 +249,7 @@ find . -name "*.md" -exec grep -l "(/SECURITY.md" {} \;
 
 If you can't find documentation you're looking for:
 
-1. Check this map for old → new location
+1. Check this map for old  new location
 2. Search `/docs/` directory: `grep -r "search term" /opt/lsc/docs/`
 3. Check `/docs/index.md` for complete index
 4. Check `/docs/archives/` for historical docs

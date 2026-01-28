@@ -69,7 +69,7 @@ A comprehensive Board Management system built with React, featuring full CRUD op
 #### 4. Meeting Minutes Section
 - **MinutesSection.tsx** - Main component for minutes management
   - Create, edit, publish minutes
-  - Status workflow (DRAFT → APPROVED → PUBLISHED)
+  - Status workflow (DRAFT  APPROVED  PUBLISHED)
   - Action items tracking
   - Attendee recording
 
@@ -175,7 +175,7 @@ DELETE /api/v1/board/documents/{id}       - Delete document
 - [x] Document discussion points and decisions
 - [x] Track action items with owners and due dates
 - [x] Record attendees
-- [x] Status workflow (DRAFT → APPROVED → PUBLISHED)
+- [x] Status workflow (DRAFT  APPROVED  PUBLISHED)
 - [x] Publishing workflow
 - [x] Download minutes as text file
 - [x] Print functionality
@@ -342,23 +342,23 @@ The page enforces role-based access control:
 
 ```
 /opt/lsc/frontend/
-├── src/
-│   ├── pages/
-│   │   └── BoardManagementPage.tsx
-│   └── components/
-│       └── board/
-│           ├── BoardMembersSection.tsx
-│           ├── BoardMemberForm.tsx
-│           ├── MeetingsSection.tsx
-│           ├── MeetingForm.tsx
-│           ├── MeetingDetailModal.tsx
-│           ├── VotingSection.tsx
-│           ├── VotingForm.tsx
-│           ├── VotingDetailModal.tsx
-│           ├── MinutesSection.tsx
-│           ├── MinutesForm.tsx
-│           ├── MinutesDetailModal.tsx
-│           └── DocumentsSection.tsx
+ src/
+�    pages/
+�   �    BoardManagementPage.tsx
+�    components/
+�        board/
+�            BoardMembersSection.tsx
+�            BoardMemberForm.tsx
+�            MeetingsSection.tsx
+�            MeetingForm.tsx
+�            MeetingDetailModal.tsx
+�            VotingSection.tsx
+�            VotingForm.tsx
+�            VotingDetailModal.tsx
+�            MinutesSection.tsx
+�            MinutesForm.tsx
+�            MinutesDetailModal.tsx
+�            DocumentsSection.tsx
 ```
 
 Total files: 13 (1 main page + 12 components)

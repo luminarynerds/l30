@@ -192,7 +192,7 @@ export default function FixThisPromptLab() {
                         'mt-2 text-sm',
                         option.isGood ? 'text-green-700 dark:text-green-300' : 'text-red-600 dark:text-red-400'
                       )}>
-                        {option.isGood ? '✓ ' : '✗ '}{option.explanation}
+                        {option.isGood ? 'Correct: ' : 'Incorrect: '}{option.explanation}
                       </p>
                     )}
                   </button>

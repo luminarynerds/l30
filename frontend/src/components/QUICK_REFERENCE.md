@@ -151,14 +151,14 @@ Example: md:grid-cols-2 lg:grid-cols-3
 
 ```
 /opt/lsc/frontend/src/components/
-├── TrustedLink.tsx
-├── ExitStrategySection.tsx
-├── COMPONENT_USAGE_GUIDE.md
-├── INTEGRATION_REFERENCE.md
-├── QUICK_REFERENCE.md (this file)
-└── examples/
-    ├── TrustedLinkExamples.tsx
-    └── ExitStrategyExamples.tsx
+ TrustedLink.tsx
+ ExitStrategySection.tsx
+ COMPONENT_USAGE_GUIDE.md
+ INTEGRATION_REFERENCE.md
+ QUICK_REFERENCE.md (this file)
+ examples/
+     TrustedLinkExamples.tsx
+     ExitStrategyExamples.tsx
 ```
 
 ---
@@ -383,11 +383,11 @@ ExternalLink, ArrowRight, Download, Share2
 
 ## Browser Support
 
-✓ Chrome/Edge 88+
-✓ Firefox 85+
-✓ Safari 14+
-✓ iOS 14+
-✓ Android 10+
+ Chrome/Edge 88+
+ Firefox 85+
+ Safari 14+
+ iOS 14+
+ Android 10+
 
 ---
 

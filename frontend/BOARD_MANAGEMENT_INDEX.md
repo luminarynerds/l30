@@ -208,35 +208,35 @@
 
 ```
 /opt/lsc/frontend/
-│
-├── src/
-│   ├── pages/
-│   │   └── BoardManagementPage.tsx (5.0 KB)
-│   │       Main entry point with tab navigation
-│   │
-│   └── components/
-│       └── board/ (12 component files)
-│           ├── BoardMembersSection.tsx (11 KB)
-│           ├── BoardMemberForm.tsx (7 KB)
-│           ├── MeetingsSection.tsx (12 KB)
-│           ├── MeetingForm.tsx (9 KB)
-│           ├── MeetingDetailModal.tsx (6 KB)
-│           ├── VotingSection.tsx (13 KB)
-│           ├── VotingForm.tsx (6 KB)
-│           ├── VotingDetailModal.tsx (7 KB)
-│           ├── MinutesSection.tsx (13 KB)
-│           ├── MinutesForm.tsx (8 KB)
-│           ├── MinutesDetailModal.tsx (8 KB)
-│           └── DocumentsSection.tsx (14 KB)
-│
-└── Documentation/
-    ├── BOARD_MANAGEMENT_README.md
-    ├── BOARD_MANAGEMENT_SETUP.md
-    ├── BOARD_MANAGEMENT_INTEGRATION.md
-    ├── BOARD_MANAGEMENT_EXAMPLES.md
-    ├── BOARD_MANAGEMENT_SUMMARY.txt
-    ├── BOARD_MANAGEMENT_FILES.txt
-    └── BOARD_MANAGEMENT_INDEX.md (this file)
+�
+ src/
+�    pages/
+�   �    BoardManagementPage.tsx (5.0 KB)
+�   �       Main entry point with tab navigation
+�   �
+�    components/
+�        board/ (12 component files)
+�            BoardMembersSection.tsx (11 KB)
+�            BoardMemberForm.tsx (7 KB)
+�            MeetingsSection.tsx (12 KB)
+�            MeetingForm.tsx (9 KB)
+�            MeetingDetailModal.tsx (6 KB)
+�            VotingSection.tsx (13 KB)
+�            VotingForm.tsx (6 KB)
+�            VotingDetailModal.tsx (7 KB)
+�            MinutesSection.tsx (13 KB)
+�            MinutesForm.tsx (8 KB)
+�            MinutesDetailModal.tsx (8 KB)
+�            DocumentsSection.tsx (14 KB)
+�
+ Documentation/
+     BOARD_MANAGEMENT_README.md
+     BOARD_MANAGEMENT_SETUP.md
+     BOARD_MANAGEMENT_INTEGRATION.md
+     BOARD_MANAGEMENT_EXAMPLES.md
+     BOARD_MANAGEMENT_SUMMARY.txt
+     BOARD_MANAGEMENT_FILES.txt
+     BOARD_MANAGEMENT_INDEX.md (this file)
 ```
 
 ---
@@ -382,18 +382,18 @@ DELETE /api/v1/board/documents/{id}
 
 ```
 BoardManagementPage
-├── BoardMembersSection
-│   └── BoardMemberForm
-├── MeetingsSection
-│   ├── MeetingForm
-│   └── MeetingDetailModal
-├── VotingSection
-│   ├── VotingForm
-│   └── VotingDetailModal
-├── MinutesSection
-│   ├── MinutesForm
-│   └── MinutesDetailModal
-└── DocumentsSection
+ BoardMembersSection
+�    BoardMemberForm
+ MeetingsSection
+�    MeetingForm
+�    MeetingDetailModal
+ VotingSection
+�    VotingForm
+�    VotingDetailModal
+ MinutesSection
+�    MinutesForm
+�    MinutesDetailModal
+ DocumentsSection
 ```
 
 ---
@@ -413,27 +413,27 @@ BoardManagementPage
 
 ```
 START
-  ↓
+  
 Read BOARD_MANAGEMENT_README.md
-  ↓
+  
 [Understand Project]
-  ↓
+  
 Read BOARD_MANAGEMENT_SETUP.md
-  ↓
+  
 [Understand Features]
-  ↓
+  
 Read BOARD_MANAGEMENT_INTEGRATION.md
-  ↓
+  
 [Implement Backend APIs]
-  ↓
+  
 Review BOARD_MANAGEMENT_EXAMPLES.md
-  ↓
+  
 [Integrate Frontend]
-  ↓
+  
 Test All Features
-  ↓
+  
 Deploy to Production
-  ↓
+  
 END
 ```
 

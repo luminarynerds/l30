@@ -38,10 +38,10 @@ async def list_catalog_items(
 ```
 
 **Impact:**
-- ✓ Non-breaking change (original /catalog still works)
-- ✓ Better API naming convention
-- ✓ Supports all search parameters
-- ✓ Includes caching for performance
+-  Non-breaking change (original /catalog still works)
+-  Better API naming convention
+-  Supports all search parameters
+-  Includes caching for performance
 
 ---
 
@@ -73,9 +73,9 @@ async def staff_list_catalog_items(
 ```
 
 **Impact:**
-- ✓ Non-breaking change (original /staff/catalog still works)
-- ✓ Requires STAFF or ADMIN role (same as other staff endpoints)
-- ✓ Returns structured response with pagination info
+-  Non-breaking change (original /staff/catalog still works)
+-  Requires STAFF or ADMIN role (same as other staff endpoints)
+-  Returns structured response with pagination info
 
 ---
 
@@ -161,10 +161,10 @@ async def get_active_holds(
 ```
 
 **Impact:**
-- ✓ New functionality for filtering holds by active status
-- ✓ Includes expired hold processing for data consistency
-- ✓ Pagination support for performance
-- ✓ Non-breaking (original /holds endpoint still exists)
+-  New functionality for filtering holds by active status
+-  Includes expired hold processing for data consistency
+-  Pagination support for performance
+-  Non-breaking (original /holds endpoint still exists)
 
 ---
 
@@ -209,9 +209,9 @@ patrons_result = await db.execute(
 ```
 
 **Impact:**
-- ✓ Fixes critical runtime error
-- ✓ Minimal change (single line import)
-- ✓ No API behavior changes, just error fix
+-  Fixes critical runtime error
+-  Minimal change (single line import)
+-  No API behavior changes, just error fix
 
 ---
 
@@ -246,7 +246,7 @@ python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_catalog.py
 python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_reports.py
 ```
 
-Status: ✓ All files compile without errors
+Status:  All files compile without errors
 
 ### 2. Quick Endpoint Tests
 
@@ -282,11 +282,11 @@ ADMIN_TOKEN="<token>" STAFF_TOKEN="<token>" USER_TOKEN="<token>" \
 
 All changes are **fully backward compatible**:
 
-- ✓ Original /catalog endpoint still works unchanged
-- ✓ Original /staff/catalog endpoint still works unchanged
-- ✓ Original /circulation/holds endpoint still works unchanged
-- ✓ New endpoints are aliases/variants, not replacements
-- ✓ No breaking API changes
+-  Original /catalog endpoint still works unchanged
+-  Original /staff/catalog endpoint still works unchanged
+-  Original /circulation/holds endpoint still works unchanged
+-  New endpoints are aliases/variants, not replacements
+-  No breaking API changes
 
 ---
 
@@ -294,10 +294,10 @@ All changes are **fully backward compatible**:
 
 | File | Lines Changed | Type | Status |
 |------|---------------|------|--------|
-| catalog.py | +109 | Feature | ✓ Complete |
-| circulation.py | +67 | Feature | ✓ Complete |
-| staff_catalog.py | +50 | Feature | ✓ Complete |
-| staff_reports.py | 1 | Bug Fix | ✓ Complete |
+| catalog.py | +109 | Feature |  Complete |
+| circulation.py | +67 | Feature |  Complete |
+| staff_catalog.py | +50 | Feature |  Complete |
+| staff_reports.py | 1 | Bug Fix |  Complete |
 
 **Total: 4 files, ~227 lines added/modified, 0 breaking changes**
 

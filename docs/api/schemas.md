@@ -736,14 +736,14 @@ withdrawn       - Withdrawn from collection
 ```
 
 **Status Transitions:**
-- `available` → `checked_out` (patron checks out)
-- `checked_out` → `available` (returned, no holds)
-- `checked_out` → `on_hold` (returned, holds pending)
-- `available` → `on_hold` (hold placed on available item)
-- `on_hold` → `checked_out` (patron with ready hold checks out)
-- `checked_out` → `lost` (overdue threshold exceeded)
-- Any → `damaged` (staff marks damaged)
-- Any → `withdrawn` (staff removes from circulation)
+- `available`  `checked_out` (patron checks out)
+- `checked_out`  `available` (returned, no holds)
+- `checked_out`  `on_hold` (returned, holds pending)
+- `available`  `on_hold` (hold placed on available item)
+- `on_hold`  `checked_out` (patron with ready hold checks out)
+- `checked_out`  `lost` (overdue threshold exceeded)
+- Any  `damaged` (staff marks damaged)
+- Any  `withdrawn` (staff removes from circulation)
 
 ---
 
@@ -760,9 +760,9 @@ lost            - Marked as lost
 
 **Status Transitions:**
 - Starts as `active`
-- `active` → `overdue` (after due date passes)
-- `active` or `overdue` → `returned` (item returned)
-- `active` or `overdue` → `lost` (staff marks as lost)
+- `active`  `overdue` (after due date passes)
+- `active` or `overdue`  `returned` (item returned)
+- `active` or `overdue`  `lost` (staff marks as lost)
 
 ---
 
@@ -781,10 +781,10 @@ cancelled       - Patron cancelled the hold
 **Status Transitions:**
 - Starts as `pending` (unless item available)
 - If item available: starts as `ready`
-- `pending` → `ready` (item becomes available)
-- `ready` → `fulfilled` (patron checks out)
-- `ready` → `expired` (7 days without pickup)
-- `pending` or `ready` → `cancelled` (patron cancels)
+- `pending`  `ready` (item becomes available)
+- `ready`  `fulfilled` (patron checks out)
+- `ready`  `expired` (7 days without pickup)
+- `pending` or `ready`  `cancelled` (patron cancels)
 
 ---
 
@@ -814,9 +814,9 @@ waived          - Waived by staff
 
 **Status Transitions:**
 - Starts as `unpaid`
-- `unpaid` → `partial` (partial payment made)
-- `unpaid` or `partial` → `paid` (fully paid)
-- Any → `waived` (staff waives fine)
+- `unpaid`  `partial` (partial payment made)
+- `unpaid` or `partial`  `paid` (fully paid)
+- Any  `waived` (staff waives fine)
 
 ---
 

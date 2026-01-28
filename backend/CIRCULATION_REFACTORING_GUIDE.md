@@ -163,21 +163,21 @@ await invalidate_catalog_cache()
 ### Dependency Structure
 ```
 get_current_user() -> patron/staff/admin
-    ├─ require_staff() -> reject if not STAFF/ADMIN/SUPER_ADMIN
-    └─ require_admin() -> reject if not ADMIN/SUPER_ADMIN
+     require_staff() -> reject if not STAFF/ADMIN/SUPER_ADMIN
+     require_admin() -> reject if not ADMIN/SUPER_ADMIN
 ```
 
 ### Endpoint Mapping
 
 | Endpoint | Patron | Staff | Service Call |
 |----------|--------|-------|--------------|
-| POST /checkout | ✓ | - | `checkout_item(..., is_staff_operation=False)` |
-| POST /staff/checkout | - | ✓ | `checkout_item(..., is_staff_operation=True)` |
-| POST /return/{id} | ✓ | - | `checkin_item(..., send_notifications=False)` |
-| POST /staff/checkin/{id} | - | ✓ | `checkin_item(..., send_notifications=True)` |
-| POST /staff/checkin-barcode | - | ✓ | `checkin_by_barcode(...)` |
-| POST /renew/{id} | ✓ | - | `renew_checkout(..., allow_override=False)` |
-| POST /staff/override-renew/{id} | - | ✓ | `renew_checkout(..., allow_override=True)` |
+| POST /checkout |  | - | `checkout_item(..., is_staff_operation=False)` |
+| POST /staff/checkout | - |  | `checkout_item(..., is_staff_operation=True)` |
+| POST /return/{id} |  | - | `checkin_item(..., send_notifications=False)` |
+| POST /staff/checkin/{id} | - |  | `checkin_item(..., send_notifications=True)` |
+| POST /staff/checkin-barcode | - |  | `checkin_by_barcode(...)` |
+| POST /renew/{id} |  | - | `renew_checkout(..., allow_override=False)` |
+| POST /staff/override-renew/{id} | - |  | `renew_checkout(..., allow_override=True)` |
 
 ### Key RBAC Points
 1. **Fine Checks**: Only enforced for patron operations (not staff)

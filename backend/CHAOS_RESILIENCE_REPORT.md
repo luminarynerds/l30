@@ -542,12 +542,12 @@ result = await retry_with_backoff(failing_fn, max_retries=5)
 
 The LSC Library Management System demonstrates **solid baseline resilience** with a score of 72/100. The system effectively handles:
 
-✓ External service degradation (Ollama, Redis)
-✓ Network-level failures
-✓ Rate limiting and load management
-✓ Graceful feature degradation
-✓ Circuit breaker pattern implementation
-✓ Concurrent request handling (100+ requests)
+ External service degradation (Ollama, Redis)
+ Network-level failures
+ Rate limiting and load management
+ Graceful feature degradation
+ Circuit breaker pattern implementation
+ Concurrent request handling (100+ requests)
 
 **Immediate actions required:**
 1. Fix test database configuration (enables further validation)

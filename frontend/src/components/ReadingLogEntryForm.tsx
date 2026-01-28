@@ -84,7 +84,7 @@ export default function ReadingLogEntryForm({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
         <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-          Reading logged! 🎉
+          Reading logged!
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           Great job! You've added {successData?.minutes_read}
@@ -97,10 +97,10 @@ export default function ReadingLogEntryForm({
 
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-4 rounded-lg space-y-2">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">What's next?</p>
-          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
-            <li>✓ Your progress has been updated</li>
-            <li>✓ Keep logging to reach your goal</li>
-            <li>✓ You may earn badges as you progress!</li>
+          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside">
+            <li>Your progress has been updated</li>
+            <li>Keep logging to reach your goal</li>
+            <li>You may earn badges as you progress!</li>
           </ul>
         </div>
 
@@ -380,11 +380,11 @@ export default function ReadingLogEntryForm({
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
               >
                 <option value="">No rating</option>
-                <option value="1">⭐ Not my thing</option>
-                <option value="2">⭐⭐ Okay</option>
-                <option value="3">⭐⭐⭐ Good</option>
-                <option value="4">⭐⭐⭐⭐ Really good</option>
-                <option value="5">⭐⭐⭐⭐⭐ Loved it!</option>
+                <option value="1">1 star - Not my thing</option>
+                <option value="2">2 stars - Okay</option>
+                <option value="3">3 stars - Good</option>
+                <option value="4">4 stars - Really good</option>
+                <option value="5">5 stars - Loved it!</option>
               </select>
             </div>
 

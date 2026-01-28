@@ -129,12 +129,12 @@ Historical documentation preserved for compliance and reference. Not actively ma
 
 ```
 archives/
-├── README.md                      # Archive organization guide
-├── audits-2026-01/                # January 2026 audit reports (13 files)
-├── security-assessments/          # Security assessment reports (13 files)
-├── deployment-history/            # Historical deployment docs (8 files)
-├── status-reports/                # Project completion reports (38+ files)
-└── refactoring/                   # Refactoring summaries (historical)
+ README.md                      # Archive organization guide
+ audits-2026-01/                # January 2026 audit reports (13 files)
+ security-assessments/          # Security assessment reports (13 files)
+ deployment-history/            # Historical deployment docs (8 files)
+ status-reports/                # Project completion reports (38+ files)
+ refactoring/                   # Refactoring summaries (historical)
 ```
 
 ### Archive Categories
@@ -334,7 +334,7 @@ Use these keywords to find relevant documentation:
 
 ## Migration Reference
 
-### Root-Level Docs → New Structure
+### Root-Level Docs  New Structure
 
 Old documentation locations mapped to new structure:
 

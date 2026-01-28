@@ -159,10 +159,10 @@
 
 | Metric | Value |
 |--------|-------|
-| Router size reduction | 38% (886→546 lines) |
+| Router size reduction | 38% (886546 lines) |
 | Endpoints refactored | 14/14 (100%) |
 | Average query reduction | 75-85% per endpoint |
-| Lines per endpoint reduction | 70% (50→15 avg) |
+| Lines per endpoint reduction | 70% (5015 avg) |
 | Backward compatibility | 100% |
 | Breaking changes | 0 |
 | New dependencies | 1 (POFacadeService) |
@@ -174,21 +174,21 @@
 
 ```
 HTTP Request
-    ↓
+    
 Endpoint Handler
-├── Authorization check
-├── Callback definition
-└── Facade call
-    ↓
+ Authorization check
+ Callback definition
+ Facade call
+    
 POFacadeService
-├── Authorization enforcement
-├── Business logic
-├── Input validation
-├── Transactions
-└── Callback orchestration
-    ↓
+ Authorization enforcement
+ Business logic
+ Input validation
+ Transactions
+ Callback orchestration
+    
 PORepository
-└── Database queries
+ Database queries
 ```
 
 ---

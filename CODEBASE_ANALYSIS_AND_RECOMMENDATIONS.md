@@ -45,15 +45,15 @@ The LSC Library System is a mature, feature-rich integrated library system with 
 **Recommendation:**
 ```
 /opt/lsc/backend/app/api/v1/
-├── strategic/
-│   ├── __init__.py
-│   ├── plans.py (397 LOC)
-│   ├── goals.py (315 LOC)
-│   ├── milestones.py (230 LOC)
-│   ├── admin.py (624 LOC)
-│   ├── board.py (525 LOC)
-│   └── schemas.py (shared Pydantic models)
-└── [apply same to other large routers]
+ strategic/
+�    __init__.py
+�    plans.py (397 LOC)
+�    goals.py (315 LOC)
+�    milestones.py (230 LOC)
+�    admin.py (624 LOC)
+�    board.py (525 LOC)
+�    schemas.py (shared Pydantic models)
+ [apply same to other large routers]
 ```
 
 **Impact:** Easier testing, reduced merge conflicts, improved code quality
@@ -75,7 +75,7 @@ The LSC Library System is a mature, feature-rich integrated library system with 
 # Problem 1: Overly broad exception handling
 try:
     result = await some_operation()
-except Exception as e:  # ← Too broad, hides bugs
+except Exception as e:  #  Too broad, hides bugs
     logger.error(f"Operation failed: {e}")
 
 # Problem 2: Inconsistent error responses
@@ -84,7 +84,7 @@ async def endpoint():
     try:
         # operation
     except ValueError as e:
-        return {"error": str(e)}  # ← Not using HTTPException
+        return {"error": str(e)}  #  Not using HTTPException
 ```
 
 **Recommendation:**
@@ -136,7 +136,7 @@ async def endpoint():
 @app.get("/books")
 async def list_books(db: AsyncSession):
     result = await db.execute(select(Book))
-    books = result.scalars().all()  # ← Could be N+1 if authors/categories loaded per book
+    books = result.scalars().all()  #  Could be N+1 if authors/categories loaded per book
     return books
 
 # Better approach with eager loading
@@ -188,16 +188,16 @@ def setup_query_profiling(engine):
 **Issues:**
 ```typescript
 // Problem 1: Unsafe API responses
-const response = await api.get('/endpoint')  // ← Returns any
-const data = response as BookData  // ← Unsafe cast
+const response = await api.get('/endpoint')  //  Returns any
+const data = response as BookData  //  Unsafe cast
 
 // Problem 2: Implicit any
-const handleChange = (e) => {  // ← Implicit any parameter
+const handleChange = (e) => {  //  Implicit any parameter
   setState(e.target.value)
 }
 
 // Problem 3: Loose state typing
-const [data, setData] = useState(null)  // ← Should be State | null
+const [data, setData] = useState(null)  //  Should be State | null
 ```
 
 **Recommendation:**
@@ -617,16 +617,16 @@ npm install -D @storybook/react @storybook/addon-docs
 
 | Metric | Status | Notes |
 |--------|--------|-------|
-| SQL Injection | ✅ SECURE | All queries parameterized (121 verified) |
-| Authentication | ✅ STRONG | JWT with refresh tokens, account lockout |
-| Authorization | ✅ STRONG | Role-based access, permission caching (204 eager loads) |
-| Error Handling | ⚠️ NEEDS WORK | 13 broad Exception handlers, inconsistent formats |
-| Logging | ✅ GOOD | Structured JSON logging, Sentry integration |
-| API Design | ⚠️ NEEDS WORK | Inconsistent error responses, some large routers |
-| Frontend Types | ⚠️ NEEDS WORK | 217 type-related issues, loose any usage |
-| Testing | ⚠️ INCOMPLETE | 42 backend tests, gaps in critical paths |
-| Database | ✅ GOOD | 28 migrations, proper relationships, eager loading |
-| Performance | ⚠️ UNKNOWN | No performance monitoring, potential N+1 issues |
+| SQL Injection |  SECURE | All queries parameterized (121 verified) |
+| Authentication |  STRONG | JWT with refresh tokens, account lockout |
+| Authorization |  STRONG | Role-based access, permission caching (204 eager loads) |
+| Error Handling |  NEEDS WORK | 13 broad Exception handlers, inconsistent formats |
+| Logging |  GOOD | Structured JSON logging, Sentry integration |
+| API Design |  NEEDS WORK | Inconsistent error responses, some large routers |
+| Frontend Types |  NEEDS WORK | 217 type-related issues, loose any usage |
+| Testing |  INCOMPLETE | 42 backend tests, gaps in critical paths |
+| Database |  GOOD | 28 migrations, proper relationships, eager loading |
+| Performance |  UNKNOWN | No performance monitoring, potential N+1 issues |
 
 ### Architecture Strengths
 
@@ -678,49 +678,49 @@ npm install -D @storybook/react @storybook/addon-docs
 ### Backend
 ```
 /opt/lsc/backend/app/
-├── core/
-│   ├── error_handlers.py [NEW]
-│   ├── query_profiler.py [NEW]
-│   ├── auth_cache.py [NEW]
-│   ├── authorization.py [MODIFY - reduce from 400+ LOC]
-│   └── security.py [REVIEW - consolidate with error_handlers]
-│
-├── api/v1/
-│   ├── strategic/ [NEW - split from strategic.py]
-│   ├── strategic.py [REFACTOR - split into domain modules]
-│   ├── catalog.py [REVIEW - consider splitting]
-│   └── circulation.py [REVIEW - consider splitting]
-│
-├── middleware/
-│   ├── validation_middleware.py [NEW]
-│   ├── performance_middleware.py [NEW]
-│   └── logging_middleware.py [ENHANCE]
-│
-└── services/
-    └── [All services: add type hints, reduce size > 700 LOC]
+ core/
+�    error_handlers.py [NEW]
+�    query_profiler.py [NEW]
+�    auth_cache.py [NEW]
+�    authorization.py [MODIFY - reduce from 400+ LOC]
+�    security.py [REVIEW - consolidate with error_handlers]
+�
+ api/v1/
+�    strategic/ [NEW - split from strategic.py]
+�    strategic.py [REFACTOR - split into domain modules]
+�    catalog.py [REVIEW - consider splitting]
+�    circulation.py [REVIEW - consider splitting]
+�
+ middleware/
+�    validation_middleware.py [NEW]
+�    performance_middleware.py [NEW]
+�    logging_middleware.py [ENHANCE]
+�
+ services/
+     [All services: add type hints, reduce size > 700 LOC]
 ```
 
 ### Frontend
 ```
 /opt/lsc/frontend/
-├── tsconfig.json [ENABLE strict mode]
-├── src/
-│   ├── services/
-│   │   └── api.ts [ENHANCE - add response types]
-│   ├── types/
-│   │   └── [NEW - centralize API types]
-│   └── [Components: incrementally fix type safety]
-└── .storybook/ [NEW - create component library]
+ tsconfig.json [ENABLE strict mode]
+ src/
+�    services/
+�   �    api.ts [ENHANCE - add response types]
+�    types/
+�   �    [NEW - centralize API types]
+�    [Components: incrementally fix type safety]
+ .storybook/ [NEW - create component library]
 ```
 
 ### CI/CD
 ```
 .github/
-├── workflows/
-│   ├── security.yml [ENHANCE - add bandit/safety]
-│   └── performance.yml [NEW - query profiling]
-├── dependabot.yml [NEW]
-└── codeowners [CREATE]
+ workflows/
+�    security.yml [ENHANCE - add bandit/safety]
+�    performance.yml [NEW - query profiling]
+ dependabot.yml [NEW]
+ codeowners [CREATE]
 ```
 
 ---

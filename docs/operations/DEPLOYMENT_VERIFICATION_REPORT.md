@@ -115,11 +115,11 @@ Five production-ready implementations have been thoroughly verified and document
   - Staff searches
 
 **Critical Indexes Created**:
-1. `ix_checkouts_due_status` - Overdue detection (250ms → 5ms)
-2. `ix_checkouts_user_status_created` - Patron history (180ms → 8ms)
-3. `ix_fines_user_status` - Fine lookups (80ms → 3ms)
+1. `ix_checkouts_due_status` - Overdue detection (250ms  5ms)
+2. `ix_checkouts_user_status_created` - Patron history (180ms  8ms)
+3. `ix_fines_user_status` - Fine lookups (80ms  3ms)
 4. `ix_fines_checkout_type` - Duplicate prevention
-5. `ix_holds_item_status_position` - Hold queue (150ms → 2ms)
+5. `ix_holds_item_status_position` - Hold queue (150ms  2ms)
 6. `ix_holds_status_expires` - Expiration detection
 
 **Expected Execution Time**: 5-15 minutes (depends on data volume)
@@ -266,11 +266,11 @@ from app.services.unified_circulation_service import checkout_item, return_check
 **Import Chain Verified**:
 ```
 main.py
-├── scheduler_service.py (no circular imports)
-├── fine_policy_service.py (no circular imports)
-├── fine_service.py (no circular imports)
-├── unified_circulation_service.py (no circular imports)
-└── schemas/*.py (no circular imports)
+ scheduler_service.py (no circular imports)
+ fine_policy_service.py (no circular imports)
+ fine_service.py (no circular imports)
+ unified_circulation_service.py (no circular imports)
+ schemas/*.py (no circular imports)
 ```
 
 **Dependency Verification**: All dependencies properly structured

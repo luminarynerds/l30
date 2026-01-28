@@ -237,36 +237,36 @@ bash /opt/lsc/scripts/clean_secrets_from_history.sh
 
 ```
 TODAY (Jan 28):
-├─ Phase 1: Immediate Remediation      COMPLETE
-│  ├─ Moved backup files               DONE
-│  ├─ Fixed hardcoded credentials      DONE
-│  ├─ Updated .gitignore               DONE
-│  └─ Committed changes                DONE
-│
-└─ Phase 3: Prevention                 COMPLETE
-   ├─ Pre-commit hook installed        DONE
-   ├─ GitHub Actions created           DONE
-   └─ Documentation completed          DONE
+ Phase 1: Immediate Remediation      COMPLETE
+�   Moved backup files               DONE
+�   Fixed hardcoded credentials      DONE
+�   Updated .gitignore               DONE
+�   Committed changes                DONE
+�
+ Phase 3: Prevention                 COMPLETE
+    Pre-commit hook installed        DONE
+    GitHub Actions created           DONE
+    Documentation completed          DONE
 
 WITHIN 24 HOURS:
-├─ Phase 2: Git Cleanup                READY
-│  ├─ Execute cleanup script           PENDING
-│  ├─ Force push to remote             PENDING
-│  └─ Notify team                      PENDING
+ Phase 2: Git Cleanup                READY
+�   Execute cleanup script           PENDING
+�   Force push to remote             PENDING
+�   Notify team                      PENDING
 
 IMMEDIATELY AFTER CLEANUP:
-├─ Rotate Credentials                  PENDING
-│  ├─ PostgreSQL password              PENDING
-│  ├─ Redis password                   PENDING
-│  ├─ SECRET_KEY                       PENDING
-│  └─ JWT_SECRET                       PENDING
+ Rotate Credentials                  PENDING
+�   PostgreSQL password              PENDING
+�   Redis password                   PENDING
+�   SECRET_KEY                       PENDING
+�   JWT_SECRET                       PENDING
 
 WITHIN 48 HOURS:
-└─ Verification & Completion           PENDING
-   ├─ Team re-clones repository        PENDING
-   ├─ All systems tested               PENDING
-   ├─ Incident documented              PENDING
-   └─ Remediation verified             PENDING
+ Verification & Completion           PENDING
+    Team re-clones repository        PENDING
+    All systems tested               PENDING
+    Incident documented              PENDING
+    Remediation verified             PENDING
 ```
 
 ---
@@ -317,8 +317,8 @@ WITHIN 48 HOURS:
 - backend/scripts/seed_permissions_and_roles.py (removed hardcoded credentials)
 
 ### Files Moved (2 files)
-- .env.backup.20260127_112452 (→ /opt/lsc_secure_backups/)
-- .env.example.backup.20260127_112452 (→ /opt/lsc_secure_backups/)
+- .env.backup.20260127_112452 ( /opt/lsc_secure_backups/)
+- .env.example.backup.20260127_112452 ( /opt/lsc_secure_backups/)
 
 ### Git Commit
 - Commit: ec171d9e

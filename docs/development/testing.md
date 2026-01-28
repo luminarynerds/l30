@@ -73,16 +73,16 @@ The LSC Library System uses a comprehensive testing strategy:
 
 ```
 backend/
-├── app/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-    ├── conftest.py           # Shared fixtures
-    ├── test_auth.py          # Authentication tests
-    ├── test_catalog.py       # Catalog tests
-    ├── test_circulation.py   # Circulation tests
-    └── test_fine_generation.py
+ app/
+�    models/
+�    services/
+�    api/
+ tests/
+     conftest.py           # Shared fixtures
+     test_auth.py          # Authentication tests
+     test_catalog.py       # Catalog tests
+     test_circulation.py   # Circulation tests
+     test_fine_generation.py
 ```
 
 ### Writing Unit Tests
@@ -536,22 +536,22 @@ pytest tests/ --junit-xml=report.xml
 
 ```
 frontend/
-├── src/
-│   ├── components/
-│   │   ├── Button.tsx
-│   │   └── __tests__/
-│   │       └── Button.test.tsx
-│   ├── pages/
-│   │   ├── LoginPage.tsx
-│   │   └── __tests__/
-│   │       └── LoginPage.test.tsx
-│   └── utils/
-│       ├── formatDate.ts
-│       └── __tests__/
-│           └── formatDate.test.ts
-└── e2e/
-    ├── login.spec.ts
-    └── checkout.spec.ts
+ src/
+�    components/
+�   �    Button.tsx
+�   �    __tests__/
+�   �        Button.test.tsx
+�    pages/
+�   �    LoginPage.tsx
+�   �    __tests__/
+�   �        LoginPage.test.tsx
+�    utils/
+�        formatDate.ts
+�        __tests__/
+�            formatDate.test.ts
+ e2e/
+     login.spec.ts
+     checkout.spec.ts
 ```
 
 ### Unit Tests (Vitest)

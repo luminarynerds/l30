@@ -38,74 +38,74 @@
 
 ```
 /opt/lsc/
-├── DEPLOYMENT_SUMMARY.txt                    (this file)
-│   └── Quick reference and checklist
-├── DEPLOYMENT_READY.md                       
-│   └── Complete step-by-step deployment guide
-├── DEPLOYMENT_VERIFICATION_REPORT.md
-│   └── Detailed verification of all components
-└── DEPLOYMENT_INDEX.md
-    └── This index
+ DEPLOYMENT_SUMMARY.txt                    (this file)
+�    Quick reference and checklist
+ DEPLOYMENT_READY.md                       
+�    Complete step-by-step deployment guide
+ DEPLOYMENT_VERIFICATION_REPORT.md
+�    Detailed verification of all components
+ DEPLOYMENT_INDEX.md
+     This index
 ```
 
 ### Automation Scripts
 
 ```
 /opt/lsc/scripts/
-├── smoke_test.sh                            (NEW - 11.7 KB)
-│   └── 12 verification tests, safe to run anytime
-├── deploy_updates.sh                        (NEW - 15.9 KB)
-│   └── Automated deployment with rollback
-└── [other existing scripts]
+ smoke_test.sh                            (NEW - 11.7 KB)
+�    12 verification tests, safe to run anytime
+ deploy_updates.sh                        (NEW - 15.9 KB)
+�    Automated deployment with rollback
+ [other existing scripts]
 ```
 
 ### Implementation Code
 
 ```
 /opt/lsc/backend/app/
-├── services/
-│   ├── scheduler_service.py                 (MODIFIED)
-│   │   ├── init_scheduler()
-│   │   ├── shutdown_scheduler()
-│   │   ├── calculate_daily_overdue_fines()
-│   │   ├── expire_old_holds()
-│   │   └── send_overdue_notifications()
-│   ├── fine_policy_service.py              (ENHANCED)
-│   │   └── apply_fine_policy()
-│   ├── fine_service.py                     (ENHANCED)
-│   └── unified_circulation_service.py      (NEW)
-│       ├── checkout_item()
-│       ├── return_checkout()
-│       └── renew_checkout()
-├── schemas/
-│   └── fine.py                             (ENHANCED)
-│       ├── FineResponse
-│       ├── FineCreate
-│       ├── FineUpdate
-│       ├── FinePayment
-│       └── FineWaive
-└── main.py                                 (MODIFIED)
-    ├── scheduler import
-    ├── init_scheduler()
-    └── shutdown_scheduler()
+ services/
+�    scheduler_service.py                 (MODIFIED)
+�   �    init_scheduler()
+�   �    shutdown_scheduler()
+�   �    calculate_daily_overdue_fines()
+�   �    expire_old_holds()
+�   �    send_overdue_notifications()
+�    fine_policy_service.py              (ENHANCED)
+�   �    apply_fine_policy()
+�    fine_service.py                     (ENHANCED)
+�    unified_circulation_service.py      (NEW)
+�        checkout_item()
+�        return_checkout()
+�        renew_checkout()
+ schemas/
+�    fine.py                             (ENHANCED)
+�        FineResponse
+�        FineCreate
+�        FineUpdate
+�        FinePayment
+�        FineWaive
+ main.py                                 (MODIFIED)
+     scheduler import
+     init_scheduler()
+     shutdown_scheduler()
 ```
 
 ### Database Migrations
 
 ```
 /opt/lsc/backend/alembic/versions/
-└── a1b2c3d4e5f6_add_performance_indexes_circulation_fines.py
-    └── 24 new performance indexes
+ a1b2c3d4e5f6_add_performance_indexes_circulation_fines.py
+     24 new performance indexes
 ```
 
 ### Tests
 
 ```
 /opt/lsc/backend/tests/
-├── test_hold_expiration_scheduler.py        (13 tests)
-├── test_scheduler_fine_calculation.py       (13 tests)
-├── unit/test_fine_calculation.py
-└── integration/test_auth_endpoints.py
+ test_hold_expiration_scheduler.py        (13 tests)
+ test_scheduler_fine_calculation.py       (13 tests)
+ unit/test_fine_calculation.py
+ integration/test_auth_endpoints.py
 ```
 
 ---

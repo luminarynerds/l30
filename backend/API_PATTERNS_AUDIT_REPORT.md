@@ -209,12 +209,12 @@ return {
 #### Type 3: Single vs. Bulk Operations
 ```python
 # Single item
-GET /users/me → UserResponse
-DELETE /items/{id} → {"ok": true}
+GET /users/me  UserResponse
+DELETE /items/{id}  {"ok": true}
 
 # Collection
-GET /users → UserListResponse
-POST /users → UserResponse  # Inconsistent!
+GET /users  UserListResponse
+POST /users  UserResponse  # Inconsistent!
 ```
 
 ---
@@ -264,15 +264,15 @@ POST /users → UserResponse  # Inconsistent!
 
 ### RFC 7231 / HTTP Semantics
 - **Status:** Partially Compliant
-- Safe methods (GET) used correctly ✓
-- Idempotent methods (PUT, DELETE) used correctly ✓
-- POST semantics sometimes violated (should not be for retrieval) ⚠
+- Safe methods (GET) used correctly 
+- Idempotent methods (PUT, DELETE) used correctly 
+- POST semantics sometimes violated (should not be for retrieval) 
 
 ### REST Resource Naming
 - **Status:** Non-Compliant
-- Should prefer nouns over verbs ✗
-- Inconsistent collection vs. item patterns ✗
-- No standard for sub-resources ✗
+- Should prefer nouns over verbs 
+- Inconsistent collection vs. item patterns 
+- No standard for sub-resources 
 
 ### JSON:API Specification
 - **Status:** Not Implemented

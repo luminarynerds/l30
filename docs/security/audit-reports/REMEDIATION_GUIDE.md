@@ -25,7 +25,7 @@
 Check who has access to this repository:
 ```bash
 # If using GitHub
-# Go to: Settings → Collaborators → view list
+# Go to: Settings  Collaborators  view list
 # Check GitHub organization members
 # Check deploy key access
 

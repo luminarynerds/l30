@@ -379,26 +379,26 @@ Also available at `/opt/lsc/`:
 
 ```
 /opt/lsc/training/
-├── README.md (this file)
-├── STAFF_QUICK_START.md
-├── SYSTEM_ACCESS.md
-├── CIRCULATION_GUIDE.md
-├── PATRON_MANAGEMENT_GUIDE.md
-├── CATALOG_MANAGEMENT_GUIDE.md
-├── ADMIN_GUIDE.md
-├── TROUBLESHOOTING_GUIDE.md
-├── VIDEO_TRAINING_PLAN.md
-├── TEST_SCENARIOS.md
-├── TRAINING_SCHEDULE_TEMPLATE.md
-├── COMPETENCY_CHECKLIST.md
-└── /videos/ (to be created)
-    ├── module1_getting_started/
-    ├── module2_circulation/
-    ├── module3_patron_management/
-    ├── module4_catalog/
-    ├── module5_reporting/
-    ├── module6_advanced_features/
-    └── module7_security_troubleshooting/
+ README.md (this file)
+ STAFF_QUICK_START.md
+ SYSTEM_ACCESS.md
+ CIRCULATION_GUIDE.md
+ PATRON_MANAGEMENT_GUIDE.md
+ CATALOG_MANAGEMENT_GUIDE.md
+ ADMIN_GUIDE.md
+ TROUBLESHOOTING_GUIDE.md
+ VIDEO_TRAINING_PLAN.md
+ TEST_SCENARIOS.md
+ TRAINING_SCHEDULE_TEMPLATE.md
+ COMPETENCY_CHECKLIST.md
+ /videos/ (to be created)
+     module1_getting_started/
+     module2_circulation/
+     module3_patron_management/
+     module4_catalog/
+     module5_reporting/
+     module6_advanced_features/
+     module7_security_troubleshooting/
 ```
 
 ---

@@ -279,22 +279,22 @@ Any portion of a day over the due date counts as a full day:
 
 ```
 Graph of fine creation timeline:
-┌─────────────────────────────────────────┐
-│ Fine Creation (2 AM Daily)              │
-├─────────────────────────────────────────┤
-│ 1. Find overdue checkouts               │
-│ 2. Apply fine policies                  │
-│ 3. Create/update fine records           │
-│ 4. Update checkout status               │
-└─────────────────────────────────────────┘
-         ↓
-┌─────────────────────────────────────────┐
-│ Overdue Notification (6 AM Daily)       │
-├─────────────────────────────────────────┤
-│ 1. Find users with overdue items        │
-│ 2. Build notification email             │
-│ 3. Send to user email                   │
-└─────────────────────────────────────────┘
+
+� Fine Creation (2 AM Daily)              �
+�
+� 1. Find overdue checkouts               �
+� 2. Apply fine policies                  �
+� 3. Create/update fine records           �
+� 4. Update checkout status               �
+
+         
+
+� Overdue Notification (6 AM Daily)       �
+�
+� 1. Find users with overdue items        �
+� 2. Build notification email             �
+� 3. Send to user email                   �
+
 ```
 
 ### Fine Payment
@@ -312,8 +312,8 @@ fine = await record_fine_payment(
 )
 
 # Status automatically updated:
-# - Full payment → status = "paid"
-# - Partial payment → status = "partial"
+# - Full payment  status = "paid"
+# - Partial payment  status = "partial"
 ```
 
 ### Fine Waiver
@@ -329,7 +329,7 @@ fine = await waive_fine(
     reason="Waived due to library error",
 )
 
-# Status → "waived"
+# Status  "waived"
 # Record who waived it and when
 ```
 

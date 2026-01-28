@@ -8,13 +8,13 @@ Two specialized components for the Little Schitt Creek Library resource website,
 
 ```
 src/components/
-├── TrustedLink.tsx                     # Main component (198 lines)
-├── ExitStrategySection.tsx             # Main component (245 lines)
-├── COMPONENT_USAGE_GUIDE.md            # Complete documentation
-├── INTEGRATION_REFERENCE.md            # This file
-└── examples/
-    ├── TrustedLinkExamples.tsx         # 9 ready-to-use examples
-    └── ExitStrategyExamples.tsx        # 10 ready-to-use examples
+ TrustedLink.tsx                     # Main component (198 lines)
+ ExitStrategySection.tsx             # Main component (245 lines)
+ COMPONENT_USAGE_GUIDE.md            # Complete documentation
+ INTEGRATION_REFERENCE.md            # This file
+ examples/
+     TrustedLinkExamples.tsx         # 9 ready-to-use examples
+     ExitStrategyExamples.tsx        # 10 ready-to-use examples
 ```
 
 ---
@@ -700,7 +700,7 @@ test('TrustedLink opens in new tab', async ({ page }) => {
 1. Use semantic HTML: `<article>`, `<button>`, `<a>`
 2. Add ARIA labels for icons: `aria-label`, `aria-hidden`
 3. Test with actual screen reader (NVDA, JAWS, VoiceOver)
-4. Check heading hierarchy: `<h1>` → `<h2>` → `<h3>`
+4. Check heading hierarchy: `<h1>`  `<h2>`  `<h3>`
 
 ### Focus Issues
 

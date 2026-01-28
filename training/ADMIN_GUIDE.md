@@ -213,29 +213,29 @@ Permissions control what staff can do:
 **Circulation Staff Role**:
 ```
 Circulation:
-├─ View: Checkouts, Returns, Holds, Fines
-├─ Create: Checkouts, Holds, Place Holds
-├─ Edit: Patron fines (waive, adjust)
-└─ Delete: None
+ View: Checkouts, Returns, Holds, Fines
+ Create: Checkouts, Holds, Place Holds
+ Edit: Patron fines (waive, adjust)
+ Delete: None
 
 Patrons:
-├─ View: Patron accounts, Fines, Reading history
-├─ Create: New patrons
-├─ Edit: Patron information
-└─ Delete: None
+ View: Patron accounts, Fines, Reading history
+ Create: New patrons
+ Edit: Patron information
+ Delete: None
 
 Catalog:
-├─ View: Search catalog, View item details
-├─ Create: None
-├─ Edit: None
-└─ Delete: None
+ View: Search catalog, View item details
+ Create: None
+ Edit: None
+ Delete: None
 
 Reports:
-├─ View: Circulation reports only
-└─ Create: Generate circulation reports
+ View: Circulation reports only
+ Create: Generate circulation reports
 
 Admin:
-└─ No access
+ No access
 ```
 
 **Reference Librarian Role**:
@@ -243,17 +243,17 @@ Admin:
 All Circulation Staff permissions PLUS:
 
 Catalog:
-├─ View: Full catalog access
-└─ Create: Add items to catalog
+ View: Full catalog access
+ Create: Add items to catalog
 
 Learning:
-├─ View: Courses, lessons, programs
-├─ Create: Create new programs
-└─ Edit: Edit program content
+ View: Courses, lessons, programs
+ Create: Create new programs
+ Edit: Edit program content
 
 Research:
-├─ View: Databases, archives
-└─ Access: All research tools
+ View: Databases, archives
+ Access: All research tools
 ```
 
 **Admin Role**:

@@ -33,18 +33,18 @@
 
 | Feature | Status | Details |
 |---------|--------|---------|
-| User Table | ✓ | Desktop/Mobile responsive |
-| Search | ✓ | Real-time, debounced |
-| Pagination | ✓ | 20 users per page |
-| Add User | ✓ | Modal with validation |
-| Edit User | ✓ | Update name/role/status |
-| Delete User | ✓ | With confirmation |
-| Lock/Unlock | ✓ | Toggle account access |
-| Dark Mode | ✓ | Full support |
-| Mobile | ✓ | Card-based layout |
-| Error Handling | ✓ | With retry |
-| Loading States | ✓ | Spinner + skeleton |
-| Toast Notifications | ✓ | Success/error feedback |
+| User Table |  | Desktop/Mobile responsive |
+| Search |  | Real-time, debounced |
+| Pagination |  | 20 users per page |
+| Add User |  | Modal with validation |
+| Edit User |  | Update name/role/status |
+| Delete User |  | With confirmation |
+| Lock/Unlock |  | Toggle account access |
+| Dark Mode |  | Full support |
+| Mobile |  | Card-based layout |
+| Error Handling |  | With retry |
+| Loading States |  | Spinner + skeleton |
+| Toast Notifications |  | Success/error feedback |
 
 ## Quick Integration
 

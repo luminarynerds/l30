@@ -7,21 +7,21 @@ This document outlines strategies for implementing off-site backups to protect a
 ## Backup Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                  Local Backup System                         │
-│  /opt/lsc/backups (30-day retention, daily rotation)        │
-└──────────────────┬──────────────────────────────────────────┘
-                   │
-        ┌──────────┼──────────┬──────────┐
-        │          │          │          │
+
+�                  Local Backup System                         �
+�  /opt/lsc/backups (30-day retention, daily rotation)        �
+
+                   �
+        �
+        �          �          �          �
         v          v          v          v
-    ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
-    │  AWS   │ │  GCS   │ │ B2 API │ │Local   │
-    │  S3    │ │ Cloud  │ │Backblaze│ │Archive │
-    │        │ │ Storage│ │  B2    │ │Storage │
-    └────────┘ └────────┘ └────────┘ └────────┘
-        │          │          │          │
-        └──────────┴──────────┴──────────┘
+       
+    �  AWS   � �  GCS   � � B2 API � �Local   �
+    �  S3    � � Cloud  � �Backblaze� �Archive �
+    �        � � Storage� �  B2    � �Storage �
+       
+        �          �          �          �
+        
              |
         Monthly Archive
         (Immutable backup)

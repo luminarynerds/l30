@@ -3,10 +3,10 @@
 ## Quick Navigation
 
 ### Start Here
-1. **New to these components?** → Read [RESOURCE_COMPONENTS_README.md](#main-readme)
-2. **Want quick examples?** → Check [QUICK_REFERENCE.md](#quick-reference) or `/examples/` folder
-3. **Setting up in project?** → Follow [INTEGRATION_REFERENCE.md](#integration-reference)
-4. **Need complete docs?** → Read [COMPONENT_USAGE_GUIDE.md](#usage-guide)
+1. **New to these components?**  Read [RESOURCE_COMPONENTS_README.md](#main-readme)
+2. **Want quick examples?**  Check [QUICK_REFERENCE.md](#quick-reference) or `/examples/` folder
+3. **Setting up in project?**  Follow [INTEGRATION_REFERENCE.md](#integration-reference)
+4. **Need complete docs?**  Read [COMPONENT_USAGE_GUIDE.md](#usage-guide)
 
 ---
 
@@ -14,23 +14,23 @@
 
 ```
 /opt/lsc/frontend/src/components/
-│
-├── Core Components (443 lines total)
-│   ├── TrustedLink.tsx (198 lines)
-│   └── ExitStrategySection.tsx (245 lines)
-│
-├── Documentation (3,500+ lines)
-│   ├── INDEX.md (this file - navigation guide)
-│   ├── RESOURCE_COMPONENTS_README.md (main overview)
-│   ├── QUICK_REFERENCE.md (5-min reference)
-│   ├── COMPONENT_USAGE_GUIDE.md (complete docs)
-│   ├── INTEGRATION_REFERENCE.md (setup & integration)
-│   └── IMPLEMENTATION_SUMMARY.md (feature summary)
-│
-└── Examples (900+ lines)
-    └── examples/
-        ├── TrustedLinkExamples.tsx (500+ lines, 9 examples)
-        └── ExitStrategyExamples.tsx (450+ lines, 10 examples)
+�
+ Core Components (443 lines total)
+�    TrustedLink.tsx (198 lines)
+�    ExitStrategySection.tsx (245 lines)
+�
+ Documentation (3,500+ lines)
+�    INDEX.md (this file - navigation guide)
+�    RESOURCE_COMPONENTS_README.md (main overview)
+�    QUICK_REFERENCE.md (5-min reference)
+�    COMPONENT_USAGE_GUIDE.md (complete docs)
+�    INTEGRATION_REFERENCE.md (setup & integration)
+�    IMPLEMENTATION_SUMMARY.md (feature summary)
+�
+ Examples (900+ lines)
+     examples/
+         TrustedLinkExamples.tsx (500+ lines, 9 examples)
+         ExitStrategyExamples.tsx (450+ lines, 10 examples)
 ```
 
 ---
@@ -322,44 +322,44 @@ Trial cancellation/subscription management information displayed in an accessibl
 ## By Use Case
 
 ### "I need to display resources"
-→ Read [QUICK_REFERENCE.md](#quick-reference)
-→ Check `examples/TrustedLinkExamples.tsx`
-→ Copy `ResourceGridLayout` or `SearchableResources`
+ Read [QUICK_REFERENCE.md](#quick-reference)
+ Check `examples/TrustedLinkExamples.tsx`
+ Copy `ResourceGridLayout` or `SearchableResources`
 
 ### "I need to show trial cancellation info"
-→ Read [QUICK_REFERENCE.md](#quick-reference)
-→ Check `examples/ExitStrategyExamples.tsx`
-→ Copy `GrammarlyTrialExit` or adapt service name
+ Read [QUICK_REFERENCE.md](#quick-reference)
+ Check `examples/ExitStrategyExamples.tsx`
+ Copy `GrammarlyTrialExit` or adapt service name
 
 ### "I need to combine both components"
-→ Check `examples/ExitStrategyExamples.tsx`
-→ Look at `ServiceDetailWithExit` example
-→ Combine TrustedLink + ExitStrategySection
+ Check `examples/ExitStrategyExamples.tsx`
+ Look at `ServiceDetailWithExit` example
+ Combine TrustedLink + ExitStrategySection
 
 ### "I need to customize colors/styles"
-→ Read [INTEGRATION_REFERENCE.md](#integration-reference) colors section
-→ Check Tailwind configuration section
-→ Extend color palette as needed
+ Read [INTEGRATION_REFERENCE.md](#integration-reference) colors section
+ Check Tailwind configuration section
+ Extend color palette as needed
 
 ### "I need accessibility compliance"
-→ Read [COMPONENT_USAGE_GUIDE.md](#usage-guide) accessibility section
-→ Check [INTEGRATION_REFERENCE.md](#integration-reference) accessibility section
-→ Run axe or jest-axe tests
+ Read [COMPONENT_USAGE_GUIDE.md](#usage-guide) accessibility section
+ Check [INTEGRATION_REFERENCE.md](#integration-reference) accessibility section
+ Run axe or jest-axe tests
 
 ### "I need dark mode support"
-→ Both components support automatically
-→ Just add `dark` class to html root
-→ No additional configuration needed
+ Both components support automatically
+ Just add `dark` class to html root
+ No additional configuration needed
 
 ### "I need it responsive"
-→ Both components are mobile-first
-→ Test on various screen sizes
-→ Refer to responsive design section in [COMPONENT_USAGE_GUIDE.md](#usage-guide)
+ Both components are mobile-first
+ Test on various screen sizes
+ Refer to responsive design section in [COMPONENT_USAGE_GUIDE.md](#usage-guide)
 
 ### "I need TypeScript types"
-→ TypeScript types are built-in
-→ Check types section in [INTEGRATION_REFERENCE.md](#integration-reference)
-→ Import types from components as needed
+ TypeScript types are built-in
+ Check types section in [INTEGRATION_REFERENCE.md](#integration-reference)
+ Import types from components as needed
 
 ---
 
@@ -464,60 +464,60 @@ Component: `TrialResourceCard`
 ### For Different Needs
 
 **"How do I use TrustedLink?"**
-→ QUICK_REFERENCE.md or COMPONENT_USAGE_GUIDE.md
+ QUICK_REFERENCE.md or COMPONENT_USAGE_GUIDE.md
 
 **"How do I customize colors?"**
-→ INTEGRATION_REFERENCE.md (colors section)
+ INTEGRATION_REFERENCE.md (colors section)
 
 **"How do I make it accessible?"**
-→ COMPONENT_USAGE_GUIDE.md (accessibility section)
+ COMPONENT_USAGE_GUIDE.md (accessibility section)
 
 **"How do I test it?"**
-→ COMPONENT_USAGE_GUIDE.md (testing section) or INTEGRATION_REFERENCE.md
+ COMPONENT_USAGE_GUIDE.md (testing section) or INTEGRATION_REFERENCE.md
 
 **"I need an example like..."**
-→ Check examples/ folder - 19 examples to choose from
+ Check examples/ folder - 19 examples to choose from
 
 **"How do I integrate this?"**
-→ INTEGRATION_REFERENCE.md (setup section)
+ INTEGRATION_REFERENCE.md (setup section)
 
 **"What about dark mode?"**
-→ COMPONENT_USAGE_GUIDE.md (dark mode section)
+ COMPONENT_USAGE_GUIDE.md (dark mode section)
 
 **"Is it mobile friendly?"**
-→ Yes! See COMPONENT_USAGE_GUIDE.md (mobile section)
+ Yes! See COMPONENT_USAGE_GUIDE.md (mobile section)
 
 **"Do I need TypeScript?"**
-→ Types included, but optional - see INTEGRATION_REFERENCE.md
+ Types included, but optional - see INTEGRATION_REFERENCE.md
 
 ---
 
 ## Quality Checklist
 
 ### Code Quality
-✓ TypeScript strict mode
-✓ ESLint compliant
-✓ Prettier formatted
-✓ Comprehensive JSDoc comments
+ TypeScript strict mode
+ ESLint compliant
+ Prettier formatted
+ Comprehensive JSDoc comments
 
 ### Accessibility
-✓ WCAG 2.1 AA Level
-✓ Fully keyboard navigable
-✓ Screen reader optimized
-✓ 4.5:1+ color contrast
+ WCAG 2.1 AA Level
+ Fully keyboard navigable
+ Screen reader optimized
+ 4.5:1+ color contrast
 
 ### Performance
-✓ <16 KB combined
-✓ <50ms render time
-✓ <10ms re-render
-✓ 95+ Lighthouse score
+ <16 KB combined
+ <50ms render time
+ <10ms re-render
+ 95+ Lighthouse score
 
 ### Documentation
-✓ 3,500+ lines of docs
-✓ 19 usage examples
-✓ Complete API reference
-✓ Integration guides
-✓ Troubleshooting sections
+ 3,500+ lines of docs
+ 19 usage examples
+ Complete API reference
+ Integration guides
+ Troubleshooting sections
 
 ---
 
