@@ -1,0 +1,211 @@
+/**
+ * ContextualHelp Component
+ * In-section help callouts with contextual guidance and action buttons
+ * Replaces scattered "Need help?" boxes with accessible, semantic alert containers
+ */
+
+import React from 'react'
+import { AlertCircle, HelpCircle, CheckCircle, Info, X } from 'lucide-react'
+import { clsx } from '../utils/helpers'
+
+export type ContextualHelpType = 'stuck' | 'info' | 'success' | 'tip'
+
+interface ContextualHelpProps {
+  type?: ContextualHelpType
+  title: string
+  message: string
+  actionLabel?: string
+  actionUrl?: string
+  onAction?: () => void
+  onClose?: () => void
+  isDismissible?: boolean
+  ariaLive?: 'polite' | 'assertive'
+}
+
+/**
+ * Helper function to get icon based on help type
+ */
+function getHelpIcon(
+  type: ContextualHelpType
+): React.ReactNode {
+  const iconProps = { className: 'w-5 h-5', 'aria-hidden': 'true' }
+
+  switch (type) {
+    case 'stuck':
+      return <AlertCircle {...iconProps} />
+    case 'info':
+      return <Info {...iconProps} />
+    case 'success':
+      return <CheckCircle {...iconProps} />
+    case 'tip':
+      return <HelpCircle {...iconProps} />
+    default:
+      return <HelpCircle {...iconProps} />
+  }
+}
+
+/**
+ * Helper function to get styling based on help type
+ */
+function getHelpStyles(type: ContextualHelpType): {
+  container: string
+  icon: string
+  title: string
+  text: string
+  button: string
+} {
+  const styles = {
+    stuck: {
+      container:
+        'bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 dark:border-amber-600',
+      icon: 'text-amber-600 dark:text-amber-500',
+      title: 'text-amber-900 dark:text-amber-100',
+      text: 'text-amber-800 dark:text-amber-200',
+      button:
+        'bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-700 dark:hover:bg-amber-600',
+    },
+    info: {
+      container:
+        'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-600',
+      icon: 'text-blue-600 dark:text-blue-500',
+      title: 'text-blue-900 dark:text-blue-100',
+      text: 'text-blue-800 dark:text-blue-200',
+      button:
+        'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600',
+    },
+    success: {
+      container:
+        'bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 dark:border-green-600',
+      icon: 'text-green-600 dark:text-green-500',
+      title: 'text-green-900 dark:text-green-100',
+      text: 'text-green-800 dark:text-green-200',
+      button:
+        'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-600',
+    },
+    tip: {
+      container:
+        'bg-violet-50 dark:bg-violet-900/20 border-l-4 border-violet-500 dark:border-violet-600',
+      icon: 'text-violet-600 dark:text-violet-500',
+      title: 'text-violet-900 dark:text-violet-100',
+      text: 'text-violet-800 dark:text-violet-200',
+      button:
+        'bg-violet-600 hover:bg-violet-700 text-white dark:bg-violet-700 dark:hover:bg-violet-600',
+    },
+  }
+
+  return styles[type] || styles.info
+}
+
+/**
+ * Map help type to ARIA role
+ */
+function getAriaRole(type: ContextualHelpType): string {
+  switch (type) {
+    case 'stuck':
+      return 'alert'
+    case 'success':
+      return 'status'
+    default:
+      return 'region'
+  }
+}
+
+/**
+ * ContextualHelp - Alert-style callout for contextual guidance
+ * Used inline within steps or sections to provide just-in-time help
+ */
+export function ContextualHelp({
+  type = 'info',
+  title,
+  message,
+  actionLabel,
+  actionUrl,
+  onAction,
+  onClose,
+  isDismissible = true,
+  ariaLive = 'polite',
+}: ContextualHelpProps): React.ReactElement {
+  const [isDismissed, setIsDismissed] = React.useState(false)
+
+  const handleClose = () => {
+    setIsDismissed(true)
+    onClose?.()
+  }
+
+  if (isDismissed) {
+    return <div role="status" className="sr-only">Help message dismissed</div>
+  }
+
+  const styles = getHelpStyles(type)
+  const icon = getHelpIcon(type)
+  const role = getAriaRole(type)
+
+  const handleAction = () => {
+    if (actionUrl) {
+      window.location.href = actionUrl
+    } else if (onAction) {
+      onAction()
+    }
+  }
+
+  return (
+    <aside
+      className={clsx(
+        'rounded-lg p-4 flex gap-4 transition-all duration-200',
+        styles.container
+      )}
+      role={role}
+      aria-live={ariaLive}
+      aria-label={title}
+    >
+      {/* Icon container */}
+      <div className="flex-shrink-0 pt-0.5">
+        <div className={styles.icon}>{icon}</div>
+      </div>
+
+      {/* Content container */}
+      <div className="flex-1 min-w-0">
+        {/* Title */}
+        <h3 className={clsx('text-sm font-semibold mb-1', styles.title)}>
+          {title}
+        </h3>
+
+        {/* Message */}
+        <p className={clsx('text-sm mb-3 leading-relaxed', styles.text)}>
+          {message}
+        </p>
+
+        {/* Action button or link */}
+        {(actionLabel || actionUrl || onAction) && (
+          <button
+            onClick={handleAction}
+            className={clsx(
+              'inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-transparent focus:ring-current',
+              styles.button
+            )}
+            aria-label={`${actionLabel || 'Get help'} - ${title}`}
+          >
+            {actionLabel || 'Get Help'}
+          </button>
+        )}
+      </div>
+
+      {/* Close button */}
+      {isDismissible && (
+        <button
+          onClick={handleClose}
+          className={clsx(
+            'flex-shrink-0 p-1 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-current',
+            'hover:bg-black/10 dark:hover:bg-white/10'
+          )}
+          aria-label="Dismiss help message"
+          title="Dismiss"
+        >
+          <X className={clsx('w-4 h-4', styles.icon)} aria-hidden="true" />
+        </button>
+      )}
+    </aside>
+  )
+}
+
+export default ContextualHelp

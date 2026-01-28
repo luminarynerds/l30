@@ -64,12 +64,12 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : checkouts.length === 0 ? (
         <div className="text-center py-12">
           <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70">No active checkouts</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -93,7 +93,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                     </p>
                   )}
                   <div className="flex items-center gap-4 mt-3 text-sm">
-                    <div className="flex items-center gap-1 text-lsc-dark/70">
+                    <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Calendar className="w-4 h-4" />
                       <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
                     </div>

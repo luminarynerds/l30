@@ -136,9 +136,9 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
             {formatDate(item.submitted_at)}
           </span>
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40" />
+            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40" />
+            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
           )}
         </div>
       </button>
@@ -194,7 +194,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
   if (!ebook) {
     return (
-      <div className="p-6 text-center text-lsc-dark/60">
+      <div className="p-6 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
         Failed to load book details
       </div>
     )
@@ -458,9 +458,9 @@ function AuthorVerificationCard({ author, onVerify }: {
             {formatDate(author.created_at)}
           </span>
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40" />
+            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40" />
+            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
           )}
         </div>
       </button>
@@ -738,7 +738,7 @@ function MARCEditModal({ ebookId, onClose }: {
             </div>
           </div>
         ) : (
-          <div className="p-8 text-center text-lsc-dark/60">
+          <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
             Failed to load MARC data
           </div>
         )}

@@ -147,7 +147,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -177,7 +177,7 @@ export default function LoginPage(): React.ReactElement {
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder="LSC123456"
                   />
-                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
                     Your library card number starts with LSC
                   </p>
                 </div>
@@ -202,7 +202,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
                       aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -256,7 +256,7 @@ export default function LoginPage(): React.ReactElement {
         </div>
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
           Need help? <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Contact us</a>
         </p>
       </div>

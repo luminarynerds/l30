@@ -58,7 +58,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision: str = 'p2q3r4s5t6u7'
-down_revision: Union[str, None] = 'n1o2t3i4f5y6_add_patron_notifications'
+down_revision: Union[str, None] = 'n1o2t3i4f5y6'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

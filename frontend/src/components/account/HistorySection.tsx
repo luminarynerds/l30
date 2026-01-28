@@ -50,12 +50,12 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : history.length === 0 ? (
         <div className="text-center py-12">
           <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70">No checkout history</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -69,7 +69,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                   by {item.item_author}
                 </p>
               )}
-              <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70">
+              <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span>Checked out: {formatDate(item.checked_out_at)}</span>
                 {item.returned_at && <span>Returned: {formatDate(item.returned_at)}</span>}
               </div>

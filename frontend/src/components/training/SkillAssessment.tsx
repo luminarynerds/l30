@@ -322,7 +322,7 @@ export const SkillAssessment: React.FC<Props> = ({
               } cursor-move bg-lsc-white dark:bg-earth-800 transition`}
             >
               <div className="flex gap-4">
-                <GripVertical aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-lsc-dark/70" />
+                <GripVertical aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <div className="flex-1">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{question.question}</p>
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

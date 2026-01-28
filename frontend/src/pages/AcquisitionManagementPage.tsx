@@ -264,8 +264,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   {vendors.map((v) => (
                     <tr key={v.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
                       <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{v.name}</td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{v.email}</td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{v.phone || '-'}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.email}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.phone || '-'}</td>
                       <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
                         <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit vendor ${v.name}`}>
@@ -299,10 +299,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   {orders.map((o) => (
                     <tr key={o.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
                       <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{o.po_number}</td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{o.vendor_name || 'N/A'}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{o.vendor_name || 'N/A'}</td>
                       <td className="px-4 py-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">${o.total_amount.toLocaleString()}</td>
                       <td className="px-4 py-3"><span className="px-2 py-1 text-xs rounded bg-lsc-cream text-lsc-dark">{o.status}</span></td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70">{new Date(o.order_date).toLocaleDateString()}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(o.order_date).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
                         <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit order ${o.po_number}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
@@ -331,11 +331,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-lsc-dark/60">Balance</p>
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Balance</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">${f.balance.toLocaleString()}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-lsc-dark/60">Allocated</p>
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Allocated</p>
                     <p className="text-2xl font-bold text-lsc-orange">${f.allocated.toLocaleString()}</p>
                   </div>
                 </div>

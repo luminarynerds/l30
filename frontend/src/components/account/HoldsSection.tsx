@@ -56,12 +56,12 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : holds.length === 0 ? (
         <div className="text-center py-12">
           <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70">No active holds</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -91,7 +91,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                   {hold.item_author && (
                     <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
                       <span>Placed: {formatDate(hold.created_at)}</span>
