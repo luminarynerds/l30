@@ -9,7 +9,7 @@ Provides endpoints for:
 """
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -81,7 +81,7 @@ async def generate_certificate(
     )
     db.add(certificate)
 
-    enrollment.completed_at = datetime.utcnow()
+    enrollment.completed_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(certificate)
@@ -303,7 +303,7 @@ async def download_certificate_pdf(
     )
     content.append(
         Paragraph(
-            f"Verify at: https://lsc.atlaslms.org/api/v1/learning/certificates/{certificate.certificate_number}/verify",
+            f"Verify at: https://littleschitt.com/api/v1/learning/certificates/{certificate.certificate_number}/verify",
             footer_style,
         )
     )

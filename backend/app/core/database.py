@@ -20,7 +20,7 @@ if "postgresql" in settings.database_url.lower():
     engine_kwargs["pool_recycle"] = 3600  # Recycle connections after 1 hour
     # Connection-level timeouts and SSL security
     connect_args = {
-        "connect_timeout": 10,  # Connection establishment timeout
+        "timeout": 10,  # Connection establishment timeout (asyncpg uses 'timeout' not 'connect_timeout')
         "command_timeout": 60,  # Query execution timeout
     }
     # Enforce SSL in production for data-in-transit encryption

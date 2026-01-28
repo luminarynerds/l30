@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, UserCircle, Briefcase, Search, Heart } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -160,21 +160,13 @@ export default function Layout(): React.ReactElement {
                 </button>
               )}
 
-              <LanguageSwitcher />
               <button
                 onClick={toggleTheme}
-                className="ml-2 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
+                className="ml-3 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
                 aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
               >
                 {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
               </button>
-              <Link
-                to="/accessibility"
-                className="ml-2 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
-                aria-label={t('header.accessibilitySettings')}
-              >
-                <UserCircle aria-hidden="true" className="w-5 h-5" />
-              </Link>
             </div>
 
           </div>
@@ -246,9 +238,25 @@ export default function Layout(): React.ReactElement {
             </nav>
           </div>
 
+          {/* Settings bar */}
+          <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6 pb-6">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <LanguageSwitcher />
+              <Link
+                to="/accessibility"
+                className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
+                aria-label={t('header.accessibilitySettings')}
+              >
+                <User aria-hidden="true" className="w-4 h-4" />
+                <span>{t('accessibility.title')}</span>
+              </Link>
+            </div>
+          </div>
+
           {/* Copyright */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
             <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">{t('footer.copyright')}</p>
+            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{t('footer.poweredBy')}</p>
           </div>
         </div>
       </footer>

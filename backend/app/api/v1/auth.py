@@ -541,7 +541,9 @@ async def forgot_password(
 
 
 @router.post("/reset-password", response_model=MessageResponse)
+@limiter.limit("5/hour")
 async def reset_password(
+    request: Request,
     reset_request: ResetPasswordRequest, db: AsyncSession = Depends(get_db)
 ):
     """Reset password using token from email."""
