@@ -257,10 +257,11 @@ export default function DocumentsSection({
 
         <div className="flex flex-wrap gap-2">
           <div>
-            <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
+            <label htmlFor="documents-category-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
               Category:
             </label>
             <select
+              id="documents-category-filter"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
               className="px-3 py-1 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"

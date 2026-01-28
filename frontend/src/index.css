@@ -344,6 +344,20 @@ textarea:focus-visible,
   background: rgba(245, 166, 64, 0.1);
 }
 
+/* WCAG 2.1 SC 1.4.1 - Links must be distinguishable by more than color alone */
+/* Ensure inline links in text blocks have underlines */
+p a:not([class*="btn"]):not([class*="button"]),
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+p a:not([class*="btn"]):not([class*="button"]):hover,
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* Prose styling for lesson content */
 .prose {
   max-width: 65ch;

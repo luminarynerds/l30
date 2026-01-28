@@ -223,7 +223,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="patrons" />
 
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -899,7 +899,7 @@ export default function StaffPatronsPage(): React.ReactElement {
               )}
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   )

@@ -266,10 +266,11 @@ export default function EditPurchaseOrderModal({
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="po-vendor-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Vendor
                 </label>
                 <select
+                  id="po-vendor-select"
                   value={poData.vendor_id}
                   onChange={(e) => setPoData({ ...poData, vendor_id: parseInt(e.target.value) })}
                   disabled={!isEditable || loading}
@@ -283,10 +284,11 @@ export default function EditPurchaseOrderModal({
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="po-fund-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Fund
                 </label>
                 <select
+                  id="po-fund-select"
                   value={poData.fund_id}
                   onChange={(e) => setPoData({ ...poData, fund_id: parseInt(e.target.value) })}
                   disabled={!isEditable || loading}

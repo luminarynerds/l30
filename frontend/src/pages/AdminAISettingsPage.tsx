@@ -318,8 +318,9 @@ export default function AdminAISettingsPage() {
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4 space-y-4">
               <div className="grid md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Model</label>
+                  <label htmlFor="ai-model-select" className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Model</label>
                   <select
+                    id="ai-model-select"
                     value={briefConfig.model || ""}
                     onChange={(e) => setBriefConfig({ ...briefConfig, model: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"

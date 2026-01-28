@@ -216,7 +216,7 @@ export default function CirculationReportsPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="reports" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -318,11 +318,12 @@ export default function CirculationReportsPage(): React.ReactElement {
 
                   {/* Item Category Filter */}
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                    <label htmlFor="item-category-filter" className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                       <Tag className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                       Item Category
                     </label>
                     <select
+                      id="item-category-filter"
                       value={filters.itemCategory}
                       onChange={(e) => setFilters({ ...filters, itemCategory: e.target.value })}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -738,7 +739,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   )

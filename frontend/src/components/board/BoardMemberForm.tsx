@@ -203,10 +203,11 @@ export default function BoardMemberForm({
           {/* Role and Position */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="board-member-role" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 Role *
               </label>
               <select
+                id="board-member-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}

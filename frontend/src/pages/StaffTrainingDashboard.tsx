@@ -368,7 +368,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="training" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Center</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage your training and skill development</p>
@@ -539,8 +539,9 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50" />
                 </div>
                 <div className="flex items-center gap-2">
+                  <label htmlFor="status-filter" className="sr-only">Filter by status</label>
                   <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70" />
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-2xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50">
+                  <select id="status-filter" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-2xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50">
                     <option value="all">All Status</option>
                     <option value="completed">Completed</option>
                     <option value="in_progress">In Progress</option>
@@ -673,7 +674,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           </div>
           </>
           )}
-        </main>
+        </section>
       </div>
     </div>
   );

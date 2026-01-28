@@ -245,7 +245,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="dashboard" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between">
             <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/60 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
             <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"><RefreshCw aria-hidden="true" className="w-4 h-4" />Refresh</button>
@@ -289,7 +289,7 @@ export default function StaffDashboardPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   )
