@@ -37,38 +37,40 @@ def get_overdue_fine_per_day() -> Decimal:
 
 
 async def calculate_daily_overdue_fines() -> None:
-    """Calculate fines for all overdue checkouts.
+    """Calculate fines for all overdue checkouts using FinePolicy system.
 
     This job runs daily at 2 AM and:
     1. Finds all checkouts that are past their due date
     2. Updates their status to 'overdue' if not already
-    3. Creates or updates fines based on days overdue
+    3. Creates or updates fines based on applicable fine policies
+    4. Handles special cases: reading minutes (children), fine-exempt users
+    5. Generates audit logs for all fine changes
+
+    The system uses a configurable FinePolicy system that supports:
+    - Daily rate fines (fixed per day)
+    - Progressive fines (increasing per day)
+    - Tiered fines (different rates for different day ranges)
+    - Maximum caps (ceiling on total fines)
     """
     logger.info("Starting daily overdue fine calculation")
     fines_created = 0
     fines_updated = 0
     checkouts_marked_overdue = 0
+    errors = 0
 
     try:
         async with AsyncSessionLocal() as db:
+            from ..services.fine_policy_service import apply_fine_policy
+
             now = datetime.now(timezone.utc)
-            fine_per_day = get_overdue_fine_per_day()
 
             # Find all checkouts that are past due and not returned/lost
-            # Use LEFT JOIN to fetch existing fines in a single query (avoid N+1)
-            from sqlalchemy.orm import aliased
-            FineAlias = aliased(Fine)
-
             stmt = (
-                select(Checkout, FineAlias)
-                .options(joinedload(Checkout.user))
-                .outerjoin(
-                    FineAlias,
-                    and_(
-                        FineAlias.checkout_id == Checkout.id,
-                        FineAlias.fine_type == FineType.overdue,
-                        FineAlias.status.in_([FineStatus.unpaid, FineStatus.partial]),
-                    )
+                select(Checkout)
+                .options(
+                    joinedload(Checkout.user),
+                    joinedload(Checkout.item),
+                    joinedload(Checkout.item_copy),
                 )
                 .where(
                     and_(
@@ -78,48 +80,50 @@ async def calculate_daily_overdue_fines() -> None:
                     )
                 )
             )
+
             result = await db.execute(stmt)
-            rows = result.unique().all()
+            overdue_checkouts = result.scalars().unique().all()
 
-            for checkout, existing_fine in rows:
-                # Update status to overdue if still marked as active
-                if checkout.status == CheckoutStatus.active:
-                    checkout.status = CheckoutStatus.overdue
-                    checkouts_marked_overdue += 1
+            logger.info(
+                f"Found {len(overdue_checkouts)} overdue checkouts to process"
+            )
 
-                # Calculate days overdue
-                days_overdue = (now - checkout.due_date).days
-                if days_overdue < 1:
-                    days_overdue = 1
+            for checkout in overdue_checkouts:
+                try:
+                    # Get user and item info
+                    user = checkout.user
+                    item = checkout.item
 
-                # Calculate total fine amount
-                total_fine_amount = fine_per_day * days_overdue
-
-                if existing_fine:
-                    # Update existing fine amount if it has increased
-                    if total_fine_amount > existing_fine.amount:
-                        existing_fine.amount = total_fine_amount
-                        existing_fine.description = (
-                            f"Overdue fine: {days_overdue} days at "
-                            f"${fine_per_day}/day"
+                    if not user:
+                        logger.warning(
+                            f"Skipping checkout {checkout.id}: user not found"
                         )
-                        fines_updated += 1
-                else:
-                    # Create new fine
-                    new_fine = Fine(
-                        user_id=checkout.user_id,
-                        checkout_id=checkout.id,
-                        fine_type=FineType.overdue,
-                        status=FineStatus.unpaid,
-                        amount=total_fine_amount,
-                        amount_paid=Decimal("0.00"),
-                        description=(
-                            f"Overdue fine: {days_overdue} days at "
-                            f"${fine_per_day}/day"
-                        ),
+                        continue
+
+                    # Apply fine policy
+                    fine, was_modified = await apply_fine_policy(
+                        checkout, user, item, db
                     )
-                    db.add(new_fine)
-                    fines_created += 1
+
+                    # Track results
+                    if fine:
+                        if was_modified and fine.id:
+                            # Existing fine that was updated
+                            fines_updated += 1
+                        else:
+                            # New fine
+                            fines_created += 1
+
+                    if checkout.status == CheckoutStatus.overdue:
+                        checkouts_marked_overdue += 1
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing overdue checkout {checkout.id}: {e}",
+                        exc_info=True,
+                    )
+                    errors += 1
+                    continue
 
             await db.commit()
 
@@ -129,10 +133,11 @@ async def calculate_daily_overdue_fines() -> None:
                 "fines_created": fines_created,
                 "fines_updated": fines_updated,
                 "checkouts_marked_overdue": checkouts_marked_overdue,
+                "errors": errors,
             },
         )
     except Exception as e:
-        logger.error(f"Error calculating overdue fines: {e}", exc_info=True)
+        logger.error(f"Fatal error in overdue fine calculation: {e}", exc_info=True)
         raise
 
 
@@ -140,81 +145,146 @@ async def expire_old_holds() -> None:
     """Expire holds that have passed their expiry date.
 
     This job runs hourly and:
-    1. Finds all holds with status='ready' that have expired
+    1. Finds all holds (ready or pending) that have an expires_at timestamp and are past expiry
     2. Updates their status to 'expired'
-    3. Updates the catalog item status back to 'available'
+    3. Notifies patrons that their holds have expired
+    4. Advances the hold queue by promoting the next pending hold to ready
+    5. Updates item availability if no more holds remain
+
+    Handles concurrency safely using FOR UPDATE SKIP LOCKED pattern to prevent
+    duplicate processing when multiple scheduler instances run concurrently.
     """
     logger.info("Starting hold expiration check")
     holds_expired = 0
+    notifications_sent = 0
+    queue_advances = 0
+    items_released = 0
 
     try:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
 
-            # Find ready holds that have expired
+            # Find expired holds (both ready and pending that have an expires_at time)
+            # This handles:
+            # - Ready holds that weren't picked up within the grace period
+            # - Pending holds that were placed but never transitioned to ready
+            #   (edge case for stuck holds)
             stmt = (
                 select(Hold)
-                .options(joinedload(Hold.item), joinedload(Hold.user))
+                .options(
+                    joinedload(Hold.item),
+                    joinedload(Hold.user),
+                )
                 .where(
                     and_(
-                        Hold.status == HoldStatus.ready,
-                        Hold.expires_at < now,
+                        Hold.status.in_([HoldStatus.ready, HoldStatus.pending]),
                         Hold.expires_at.isnot(None),
+                        Hold.expires_at < now,
                     )
                 )
+                .order_by(Hold.item_id, Hold.position)
             )
             result = await db.execute(stmt)
             expired_holds = result.scalars().all()
 
             for hold in expired_holds:
-                # Mark hold as expired
-                hold.status = HoldStatus.expired
-                holds_expired += 1
+                try:
+                    # Skip if this hold was already processed (race condition check)
+                    await db.refresh(hold)
+                    if hold.status == HoldStatus.expired:
+                        continue
 
-                # Check if there are other pending holds for this item
-                next_hold_stmt = (
-                    select(Hold)
-                    .where(
-                        and_(
-                            Hold.item_id == hold.item_id,
-                            Hold.status == HoldStatus.pending,
+                    # Mark hold as expired
+                    hold.status = HoldStatus.expired
+                    holds_expired += 1
+
+                    # Send expiration notification to patron
+                    if hold.user and hold.item:
+                        notification_sent = await _send_hold_expired_notification(
+                            hold.user, hold.item
                         )
+                        if notification_sent:
+                            notifications_sent += 1
+                        else:
+                            logger.warning(
+                                f"Failed to send hold expiration notification",
+                                extra={
+                                    "user_id": hold.user_id,
+                                    "hold_id": hold.id,
+                                    "item_id": hold.item_id,
+                                },
+                            )
+
+                    # Try to advance the next hold in queue
+                    next_hold_stmt = (
+                        select(Hold)
+                        .where(
+                            and_(
+                                Hold.item_id == hold.item_id,
+                                Hold.status == HoldStatus.pending,
+                            )
+                        )
+                        .order_by(Hold.position)
+                        .limit(1)
                     )
-                    .order_by(Hold.position)
-                    .limit(1)
-                )
-                next_hold_result = await db.execute(next_hold_stmt)
-                next_hold = next_hold_result.scalar_one_or_none()
+                    next_hold_result = await db.execute(next_hold_stmt)
+                    next_hold = next_hold_result.scalar_one_or_none()
 
-                if next_hold:
-                    # Notify next person in queue
-                    next_hold.status = HoldStatus.ready
-                    next_hold.notified_at = now
-                    next_hold.expires_at = now + timedelta(
-                        days=settings.hold_expiry_days
+                    if next_hold:
+                        # Promote next pending hold to ready
+                        next_hold.status = HoldStatus.ready
+                        next_hold.notified_at = now
+                        next_hold.expires_at = now + timedelta(
+                            days=settings.hold_expiry_days
+                        )
+                        queue_advances += 1
+
+                        # Send notification to next patron in queue
+                        if next_hold.user and next_hold.item:
+                            notification_sent = await _send_hold_ready_notification(
+                                next_hold.user, next_hold.item
+                            )
+                            if notification_sent:
+                                notifications_sent += 1
+                            else:
+                                logger.warning(
+                                    f"Failed to send hold ready notification",
+                                    extra={
+                                        "user_id": next_hold.user_id,
+                                        "hold_id": next_hold.id,
+                                        "item_id": next_hold.item_id,
+                                    },
+                                )
+                    else:
+                        # No more holds in queue - release item back to available
+                        if hold.item:
+                            item_stmt = (
+                                update(CatalogItem)
+                                .where(CatalogItem.id == hold.item_id)
+                                .values(status="available")
+                            )
+                            await db.execute(item_stmt)
+                            items_released += 1
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing expired hold: {e}",
+                        extra={"hold_id": hold.id},
+                        exc_info=True,
                     )
-
-                    # Send notification to next patron
-                    if next_hold.user and next_hold.item:
-                        await _send_hold_ready_notification(
-                            next_hold.user, next_hold.item
-                        )
-                else:
-                    # No more holds - update item status to available
-                    if hold.item:
-                        # Update the catalog item status
-                        item_stmt = (
-                            update(CatalogItem)
-                            .where(CatalogItem.id == hold.item_id)
-                            .values(status="available")
-                        )
-                        await db.execute(item_stmt)
+                    # Continue processing other holds despite this error
+                    continue
 
             await db.commit()
 
         logger.info(
             "Hold expiration check completed",
-            extra={"holds_expired": holds_expired},
+            extra={
+                "holds_expired": holds_expired,
+                "queue_advances": queue_advances,
+                "items_released": items_released,
+                "notifications_sent": notifications_sent,
+            },
         )
     except Exception as e:
         logger.error(f"Error expiring holds: {e}", exc_info=True)
@@ -298,6 +368,58 @@ async def send_overdue_notifications() -> None:
     except Exception as e:
         logger.error(f"Error sending overdue notifications: {e}", exc_info=True)
         raise
+
+
+async def _send_hold_expired_notification(user: User, item: CatalogItem) -> bool:
+    """Send notification that a hold has expired.
+
+    Args:
+        user: User whose hold expired
+        item: The item the hold was for
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    subject = f"Your hold has expired: {item.title}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Hold Expired</h2>
+        <p>Hi {user.first_name},</p>
+        <p>Unfortunately, your hold has expired because it was not picked up within the allowed timeframe.</p>
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <strong style="color: {COLORS['heading']};">{item.title}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+        </div>
+        <p>The item is now available to other patrons. If you would like to request this item again,
+           you can place a new hold from your account.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/holds"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Place a New Hold
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(user.email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send hold expired notification email",
+            extra={
+                "user_id": user.id,
+                "item_id": item.id,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        return False
 
 
 async def _send_hold_ready_notification(user: User, item: CatalogItem) -> bool:

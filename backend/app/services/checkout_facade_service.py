@@ -1,0 +1,494 @@
+"""
+Checkout Facade Service - Orchestrates complex circulation operations
+
+Builds on unified_circulation_service.py to provide:
+- Staff checkout/checkin operations
+- Checkout listing with advanced filtering
+- Hold and override renewal management
+- Lost item detection and processing
+
+Consolidates business logic from staff_circulation.py router.
+Addresses: 7 database queries
+"""
+
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional, Tuple
+
+from fastapi import HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.authorization import get_checkout_duration, get_user_role_settings
+from ..core.cache import invalidate_catalog_cache
+from ..models.catalog import CatalogItem, ItemStatus
+from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.user import User
+from ..schemas.circulation import CheckoutResponse
+from .unified_circulation_service import (
+    build_checkout_response,
+    checkout_item,
+    utc_now,
+)
+
+logger = logging.getLogger(__name__)
+
+HOLD_EXPIRY_DAYS = 7
+
+
+async def get_user_hold_expiry(user: User, db: AsyncSession) -> int:
+    """Get hold expiry in days based on user role settings."""
+    settings = await get_user_role_settings(user, db)
+    return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
+
+
+class CheckoutFacadeService:
+    """
+    Business logic facade for staff circulation operations.
+
+    Provides thin wrapper around unified_circulation_service with additional
+    staff-specific operations like checkin-by-barcode and listing.
+    """
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    # =========================================================================
+    # Staff Checkout/Checkin
+    # =========================================================================
+
+    async def staff_checkout(
+        self,
+        patron_id: int,
+        barcode: str,
+        staff_user: User,
+    ) -> CheckoutResponse:
+        """
+        Staff checkout an item FOR a patron.
+
+        Args:
+            patron_id: Patron ID
+            barcode: Item barcode
+            staff_user: Staff user performing checkout
+
+        Returns:
+            CheckoutResponse
+
+        Raises:
+            HTTPException on validation failures
+        """
+        # Fetch patron
+        patron_result = await self.db.execute(
+            select(User).where(User.id == patron_id)
+        )
+        patron = patron_result.scalar_one_or_none()
+
+        if not patron:
+            raise HTTPException(status_code=404, detail="Patron not found")
+        if not patron.is_active:
+            raise HTTPException(status_code=400, detail="Patron account is blocked")
+
+        # Fetch item by barcode
+        item_result = await self.db.execute(
+            select(CatalogItem).where(CatalogItem.barcode == barcode)
+        )
+        item = item_result.scalar_one_or_none()
+
+        if not item:
+            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
+        # Use unified service with staff override
+        checkout_response, _ = await checkout_item(
+            patron=patron,
+            item_id=item.id,
+            db=self.db,
+            is_staff_operation=True,
+        )
+
+        return checkout_response
+
+    async def staff_checkin(
+        self,
+        checkout_id: int,
+        staff_user: User,
+    ) -> dict:
+        """
+        Staff check-in any item by checkout ID.
+
+        Args:
+            checkout_id: Checkout ID
+            staff_user: Staff user performing checkin
+
+        Returns:
+            Dictionary with message and checkout response
+
+        Raises:
+            HTTPException on validation failures
+        """
+        result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
+        checkout = result.scalar_one_or_none()
+
+        if not checkout:
+            raise HTTPException(status_code=404, detail="Checkout not found")
+
+        if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
+            raise HTTPException(status_code=400, detail="This checkout is not active")
+
+        item_result = await self.db.execute(
+            select(CatalogItem).where(CatalogItem.id == checkout.item_id)
+        )
+        item = item_result.scalar_one_or_none()
+
+        checkout.status = CheckoutStatus.returned
+        checkout.returned_at = utc_now()
+
+        # Process any expired holds first
+        from .lifecycle import process_expired_holds
+
+        await process_expired_holds(self.db, item_id=checkout.item_id)
+
+        hold_result = await self.db.execute(
+            select(Hold)
+            .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
+            .order_by(Hold.position)
+        )
+        next_hold = hold_result.scalar_one_or_none()
+
+        if next_hold:
+            item.status = ItemStatus.on_hold
+            next_hold.status = HoldStatus.ready
+            next_hold.notified_at = utc_now()
+            hold_user_result = await self.db.execute(
+                select(User).where(User.id == next_hold.user_id)
+            )
+            hold_user = hold_user_result.scalar_one_or_none()
+            hold_expiry = (
+                await get_user_hold_expiry(hold_user, self.db)
+                if hold_user
+                else HOLD_EXPIRY_DAYS
+            )
+            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+        else:
+            item.status = ItemStatus.available
+
+        await self.db.commit()
+        await self.db.refresh(checkout)
+
+        # Invalidate cache
+        await invalidate_catalog_cache()
+
+        # Send notification if hold became ready
+        if next_hold and item:
+            await self._notify_hold_ready(next_hold, item)
+
+        return {
+            "message": "Item checked in successfully",
+            "checkout": CheckoutResponse(
+                id=checkout.id,
+                user_id=checkout.user_id,
+                item_id=checkout.item_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                item_title=item.title if item else None,
+                item_author=item.author if item else None,
+            ),
+        }
+
+    async def staff_checkin_barcode(
+        self,
+        barcode: str,
+        staff_user: User,
+    ) -> dict:
+        """
+        Staff check-in item by barcode.
+
+        Args:
+            barcode: Item barcode
+            staff_user: Staff user performing checkin
+
+        Returns:
+            Dictionary with message and checkout response
+
+        Raises:
+            HTTPException on validation failures
+        """
+        item_result = await self.db.execute(
+            select(CatalogItem).where(CatalogItem.barcode == barcode)
+        )
+        item = item_result.scalar_one_or_none()
+
+        if not item:
+            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
+        checkout_result = await self.db.execute(
+            select(Checkout).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+        )
+        checkout = checkout_result.scalar_one_or_none()
+
+        if not checkout:
+            raise HTTPException(
+                status_code=404, detail="No active checkout found for this item"
+            )
+
+        # Check and create overdue fine
+        from .circulation import check_and_create_overdue_fine
+
+        await check_and_create_overdue_fine(checkout, self.db)
+
+        checkout.status = CheckoutStatus.returned
+        checkout.returned_at = utc_now()
+
+        # Process expired holds
+        from .lifecycle import process_expired_holds
+
+        await process_expired_holds(self.db, item_id=item.id)
+
+        hold_result = await self.db.execute(
+            select(Hold)
+            .where(Hold.item_id == item.id, Hold.status == HoldStatus.pending)
+            .order_by(Hold.position)
+        )
+        next_hold = hold_result.scalar_one_or_none()
+
+        if next_hold:
+            item.status = ItemStatus.on_hold
+            next_hold.status = HoldStatus.ready
+            next_hold.notified_at = utc_now()
+            hold_user_result = await self.db.execute(
+                select(User).where(User.id == next_hold.user_id)
+            )
+            hold_user = hold_user_result.scalar_one_or_none()
+            hold_expiry = (
+                await get_user_hold_expiry(hold_user, self.db)
+                if hold_user
+                else HOLD_EXPIRY_DAYS
+            )
+            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+        else:
+            item.status = ItemStatus.available
+
+        await self.db.commit()
+        await self.db.refresh(checkout)
+
+        # Invalidate cache
+        await invalidate_catalog_cache()
+
+        # Send notification
+        if next_hold:
+            await self._notify_hold_ready(next_hold, item)
+
+        return {
+            "message": "Item checked in successfully",
+            "checkout": CheckoutResponse(
+                id=checkout.id,
+                user_id=checkout.user_id,
+                item_id=checkout.item_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                item_title=item.title,
+                item_author=item.author,
+            ),
+        }
+
+    # =========================================================================
+    # Checkout Listing
+    # =========================================================================
+
+    async def list_checkouts(
+        self,
+        patron_id: Optional[int] = None,
+        status: Optional[CheckoutStatus] = None,
+        overdue_only: bool = False,
+        limit: int = 50,
+        offset: int = 0,
+        staff_user: Optional[User] = None,
+    ) -> dict:
+        """
+        List all active checkouts with filters.
+
+        Args:
+            patron_id: Filter by patron ID
+            status: Filter by status
+            overdue_only: Only show overdue checkouts
+            limit: Items per page
+            offset: Pagination offset
+            staff_user: Staff user (for authorization)
+
+        Returns:
+            Dictionary with checkouts and total_count
+
+        Raises:
+            HTTPException on authorization failures
+        """
+        query = (
+            select(Checkout, CatalogItem, User)
+            .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+            .join(User, Checkout.user_id == User.id)
+        )
+        count_query = select(func.count(Checkout.id))
+
+        if status:
+            query = query.where(Checkout.status == status)
+            count_query = count_query.where(Checkout.status == status)
+        else:
+            query = query.where(
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            )
+            count_query = count_query.where(
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            )
+
+        if patron_id:
+            query = query.where(Checkout.user_id == patron_id)
+            count_query = count_query.where(Checkout.user_id == patron_id)
+
+        if overdue_only:
+            now = utc_now()
+            query = query.where(Checkout.due_date < now)
+            count_query = count_query.where(Checkout.due_date < now)
+
+        total_result = await self.db.execute(count_query)
+        total_count = total_result.scalar() or 0
+
+        result = await self.db.execute(
+            query.order_by(Checkout.due_date).offset(offset).limit(limit)
+        )
+        rows = result.all()
+
+        checkouts = [
+            CheckoutResponse(
+                id=checkout.id,
+                user_id=checkout.user_id,
+                item_id=checkout.item_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                item_title=item.title,
+                item_author=item.author,
+            )
+            for checkout, item, user in rows
+        ]
+
+        return {"checkouts": checkouts, "total_count": total_count}
+
+    # =========================================================================
+    # Override Renewal
+    # =========================================================================
+
+    async def staff_override_renew(
+        self,
+        checkout_id: int,
+        staff_user: User,
+    ) -> CheckoutResponse:
+        """
+        Staff can renew a checkout even if there are holds on the item.
+
+        Args:
+            checkout_id: Checkout ID
+            staff_user: Staff user performing renewal
+
+        Returns:
+            Updated CheckoutResponse
+
+        Raises:
+            HTTPException on validation failures
+        """
+        result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
+        checkout = result.scalar_one_or_none()
+
+        if not checkout:
+            raise HTTPException(status_code=404, detail="Checkout not found")
+
+        if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
+            raise HTTPException(
+                status_code=400, detail="Only active checkouts can be renewed"
+            )
+
+        patron_result = await self.db.execute(
+            select(User).where(User.id == checkout.user_id)
+        )
+        patron = patron_result.scalar_one_or_none()
+
+        loan_period = await get_checkout_duration(patron, self.db) if patron else 21
+
+        item_result = await self.db.execute(
+            select(CatalogItem).where(CatalogItem.id == checkout.item_id)
+        )
+        item = item_result.scalar_one_or_none()
+
+        # Calculate new due date from NOW (not old due date) to handle overdue renewals
+        checkout.due_date = utc_now() + timedelta(days=loan_period)
+        checkout.renewal_count += 1
+        checkout.status = CheckoutStatus.active
+
+        await self.db.commit()
+        await self.db.refresh(checkout)
+
+        return CheckoutResponse(
+            id=checkout.id,
+            user_id=checkout.user_id,
+            item_id=checkout.item_id,
+            status=checkout.status,
+            checked_out_at=checkout.checked_out_at,
+            due_date=checkout.due_date,
+            returned_at=checkout.returned_at,
+            renewal_count=checkout.renewal_count,
+            item_title=item.title if item else None,
+            item_author=item.author if item else None,
+        )
+
+    # =========================================================================
+    # Helper Methods
+    # =========================================================================
+
+    async def _notify_hold_ready(
+        self,
+        hold: Hold,
+        item: CatalogItem,
+    ) -> bool:
+        """
+        Send notification to patron when their hold becomes ready.
+
+        Args:
+            hold: The Hold that is now ready
+            item: The CatalogItem being held
+
+        Returns:
+            True if notification was sent successfully
+        """
+        from ..core.email import send_hold_ready_notification
+
+        patron_result = await self.db.execute(select(User).where(User.id == hold.user_id))
+        patron = patron_result.scalar_one_or_none()
+
+        if not patron or not patron.email:
+            return False
+
+        expires_at_formatted = (
+            hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "7 days from now"
+        )
+
+        try:
+            return await send_hold_ready_notification(
+                to_email=patron.email,
+                first_name=patron.first_name,
+                book_title=item.title,
+                book_author=item.author,
+                pickup_location=item.location,
+                expires_at=expires_at_formatted,
+            )
+        except Exception as e:
+            logger.error(f"Failed to send hold ready notification: {e}", exc_info=True)
+            return False
