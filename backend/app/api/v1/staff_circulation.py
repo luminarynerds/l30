@@ -233,59 +233,65 @@ async def list_all_checkouts(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get all active checkouts with filters."""
-    query = (
-        select(Checkout, CatalogItem, User)
-        .join(CatalogItem, Checkout.item_id == CatalogItem.id)
-        .join(User, Checkout.user_id == User.id)
-    )
-    count_query = select(func.count(Checkout.id))
+    """
+    Get all checkouts with advanced filtering.
 
-    if status:
-        query = query.where(Checkout.status == status)
-        count_query = count_query.where(Checkout.status == status)
-    else:
-        query = query.where(
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+    Delegates to CheckoutFacadeService to handle:
+    - Query construction with joins
+    - Filtering by status, patron, overdue
+    - Pagination
+    - Total count calculation
+
+    Args:
+        patron_id: Optional filter by patron ID
+        status: Optional filter by checkout status
+        overdue_only: If True, only return overdue checkouts
+        limit: Items per page (1-200)
+        offset: Pagination offset
+        staff_user: Authenticated staff user
+        db: Database session
+
+    Returns:
+        CheckoutListResponse with checkouts and total_count
+
+    Raises:
+        HTTPException: 400 for invalid query parameters
+    """
+    try:
+        logger.info(
+            f"List checkouts requested: patron_id={patron_id}, status={status}, "
+            f"overdue_only={overdue_only}, limit={limit}, offset={offset}, "
+            f"staff_id={staff_user.id}"
         )
-        count_query = count_query.where(
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+
+        facade_service = CheckoutFacadeService(db)
+        result = await facade_service.list_checkouts(
+            patron_id=patron_id,
+            status=status,
+            overdue_only=overdue_only,
+            limit=limit,
+            offset=offset,
+            staff_user=staff_user,
         )
 
-    if patron_id:
-        query = query.where(Checkout.user_id == patron_id)
-        count_query = count_query.where(Checkout.user_id == patron_id)
-
-    if overdue_only:
-        now = utc_now()
-        query = query.where(Checkout.due_date < now)
-        count_query = count_query.where(Checkout.due_date < now)
-
-    total_result = await db.execute(count_query)
-    total_count = total_result.scalar() or 0
-
-    result = await db.execute(
-        query.order_by(Checkout.due_date).offset(offset).limit(limit)
-    )
-    rows = result.all()
-
-    checkouts = [
-        CheckoutResponse(
-            id=checkout.id,
-            user_id=checkout.user_id,
-            item_id=checkout.item_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            item_title=item.title,
-            item_author=item.author,
+        logger.info(
+            f"List checkouts completed: returned {len(result['checkouts'])} of "
+            f"{result['total_count']} total"
         )
-        for checkout, item, user in rows
-    ]
+        return CheckoutListResponse(
+            checkouts=result["checkouts"],
+            total_count=result["total_count"]
+        )
 
-    return CheckoutListResponse(checkouts=checkouts, total_count=total_count)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(
+            f"List checkouts failed: patron_id={patron_id}, status={status}, "
+            f"error={str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(status_code=500, detail="Internal server error listing checkouts")
 
 
 @router.post("/override-renew/{checkout_id}", response_model=CheckoutResponse)
@@ -294,48 +300,55 @@ async def staff_override_renew(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff can renew a checkout even if there are holds on the item."""
-    result = await db.execute(select(Checkout).where(Checkout.id == checkout_id))
-    checkout = result.scalar_one_or_none()
+    """
+    Staff renew checkout bypassing hold restrictions.
 
-    if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+    Delegates to CheckoutFacadeService to handle:
+    - Checkout validation and status check
+    - Patron lookup for loan period
+    - Item lookup for response
+    - Due date calculation (from current time)
+    - Renewal count increment
+    - Database mutations
 
-    if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(
-            status_code=400, detail="Only active checkouts can be renewed"
+    Args:
+        checkout_id: ID of the checkout to renew
+        staff_user: Authenticated staff user
+        db: Database session
+
+    Returns:
+        CheckoutResponse with updated checkout details
+
+    Raises:
+        HTTPException: 404 if checkout not found
+        HTTPException: 400 if checkout is not active/overdue
+    """
+    try:
+        logger.info(
+            f"Staff override renew initiated: checkout_id={checkout_id}, "
+            f"staff_id={staff_user.id}"
         )
 
-    patron_result = await db.execute(select(User).where(User.id == checkout.user_id))
-    patron = patron_result.scalar_one_or_none()
+        facade_service = CheckoutFacadeService(db)
+        result = await facade_service.staff_override_renew(
+            checkout_id=checkout_id,
+            staff_user=staff_user,
+        )
 
-    loan_period = await get_checkout_duration(patron, db) if patron else LOAN_PERIOD_DAYS
+        logger.info(
+            f"Staff override renew completed: checkout_id={checkout_id}, "
+            f"new_due_date={result.due_date}"
+        )
+        return result
 
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
-    )
-    item = item_result.scalar_one_or_none()
-
-    # Calculate new due date from NOW (not old due date) to handle overdue renewals correctly
-    checkout.due_date = utc_now() + timedelta(days=loan_period)
-    checkout.renewal_count += 1
-    checkout.status = CheckoutStatus.active
-
-    await db.commit()
-    await db.refresh(checkout)
-
-    return CheckoutResponse(
-        id=checkout.id,
-        user_id=checkout.user_id,
-        item_id=checkout.item_id,
-        status=checkout.status,
-        checked_out_at=checkout.checked_out_at,
-        due_date=checkout.due_date,
-        returned_at=checkout.returned_at,
-        renewal_count=checkout.renewal_count,
-        item_title=item.title if item else None,
-        item_author=item.author if item else None,
-    )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(
+            f"Staff override renew failed: checkout_id={checkout_id}, error={str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(status_code=500, detail="Internal server error during renewal")
 
 
 # ============================================================================
