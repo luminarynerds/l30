@@ -10,9 +10,18 @@ from pathlib import Path
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-# Set environment variables
-os.environ["DATABASE_URL"] = "postgresql+asyncpg://lsc:wJqDEkgqPDYKOvr07Hwc-wodhwc@database:5432/lsc_library"
-os.environ["SECRET_KEY"] = "yNL-hzgijBE7QCi_rrgdUEK0Ec5FDdihzYeE7IOzdYA"
+# Load environment variables from .env file or use system environment
+# These credentials should be provided via environment variables, not hardcoded
+if not os.getenv("DATABASE_URL"):
+    raise ValueError(
+        "DATABASE_URL environment variable is required. "
+        "Please set it before running migrations."
+    )
+if not os.getenv("SECRET_KEY"):
+    raise ValueError(
+        "SECRET_KEY environment variable is required. "
+        "Please set it before running migrations."
+    )
 
 # Now run alembic
 from alembic.config import Config
