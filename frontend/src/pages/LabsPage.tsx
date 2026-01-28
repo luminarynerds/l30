@@ -3,10 +3,11 @@
  * "Learn by playing, not by reading"
  */
 import { Link } from 'react-router-dom';
-import { 
+import {
   Camera, MessageSquareWarning, Wand2, PenTool,
-  Clock, ArrowRight, Zap
+  Clock, ArrowRight, Zap, GraduationCap
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const LABS = [
   {
@@ -56,6 +57,8 @@ const LABS = [
 ];
 
 export default function LabsPage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -69,10 +72,29 @@ export default function LabsPage() {
             AI Learning Labs
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-            Quick, fun games that teach you how AI really works. 
+            Quick, fun games that teach you how AI really works.
             No lectures, no quizzes—just play and learn.
           </p>
         </div>
+
+        {/* Registration prompt for unauthenticated users */}
+        {!isAuthenticated && (
+          <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+              <p className="text-lsc-dark dark:text-lsc-cream">
+                <span className="font-medium">Earn badges as you play!</span>{' '}
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Create a free account to track your progress and achievements.</span>
+              </p>
+            </div>
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2 rounded-2xl font-medium whitespace-nowrap"
+            >
+              Sign Up Free
+            </Link>
+          </div>
+        )}
 
         {/* Labs Grid */}
         <div className="grid md:grid-cols-2 gap-6">

@@ -53,18 +53,23 @@ export default function CourseDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (id && isAuthenticated) {
+    if (id) {
+      // Fetch course details - public endpoint for patron-level courses
       api.get(`/api/v1/learning/courses/${id}`).then(data => { setCourse(data); if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id])); }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
-      api.get('/api/v1/learning/my-courses').then(courses => {
-        const myCourse = courses.find((c: any) => c.course.id === Number(id));
-        setIsEnrolled(!!myCourse);
-        if (myCourse?.enrollment?.completed_at) {
-          setHasCertificate(true);
-        }
-      }).catch((err) => {
-        console.error('Failed to load enrollment status:', err);
-        setError('Unable to load enrollment status');
-      });
+
+      // Only fetch enrollment status for authenticated users
+      if (isAuthenticated) {
+        api.get('/api/v1/learning/my-courses').then(courses => {
+          const myCourse = courses.find((c: any) => c.course.id === Number(id));
+          setIsEnrolled(!!myCourse);
+          if (myCourse?.enrollment?.completed_at) {
+            setHasCertificate(true);
+          }
+        }).catch((err) => {
+          console.error('Failed to load enrollment status:', err);
+        });
+      }
+
       // Fetch course reviews (mock data for now - in production this would be a real API)
       // Simulating API response with mock data
       setRatingSummary({
@@ -202,7 +207,17 @@ export default function CourseDetailPage() {
                   </>
                 )}
               </div>
-            ) : <button onClick={handleEnroll} disabled={enrolling} className="bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-2xl font-medium">{enrolling ? 'Enrolling...' : 'Enroll Now - Free'}</button>}
+            ) : isAuthenticated ? (
+              <button onClick={handleEnroll} disabled={enrolling} className="bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-2xl font-medium">{enrolling ? 'Enrolling...' : 'Enroll Now - Free'}</button>
+            ) : (
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium">
+                  Sign In to Enroll - Free
+                  <ChevronRight aria-hidden="true" className="w-5 h-5" />
+                </Link>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Create a free account to take this course</p>
+              </div>
+            )}
           </div>
         </div>
 
