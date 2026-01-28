@@ -12,7 +12,12 @@ import {
   Calendar,
   Building,
   Accessibility,
-  Heart
+  Heart,
+  Trophy,
+  Bot,
+  Bell,
+  BookMarked,
+  GraduationCap
 } from 'lucide-react'
 
 export interface FAQItem {
@@ -1036,6 +1041,471 @@ export const faqCategories: FAQCategory[] = [
             </ul>
             <p className="mt-4 text-sm">
               Read our full <Link to="/privacy" className="text-lsc-orange hover:underline">Privacy Policy</Link> for details.
+            </p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'reading-programs',
+    title: 'Reading Programs & Rewards',
+    icon: <Trophy className="w-5 h-5" />,
+    description: 'Reading challenges, badges, and the Read to Reduce program',
+    items: [
+      {
+        question: 'What is the Read to Reduce program?',
+        quickAnswer: 'Kids can reduce overdue fines by logging reading minutes!',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+              <strong>Read to Reduce</strong> is our program that lets children reduce overdue fines by logging their reading time!
+            </p>
+            <p className="font-medium mt-4">How it works:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>Log reading minutes</strong> in your account or the app</li>
+              <li><strong>Earn credits</strong> that reduce any overdue fines</li>
+              <li><strong>No limit</strong> on how much you can read!</li>
+            </ul>
+            <p className="font-medium mt-4">Who can participate:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Children and teens with library cards</li>
+              <li>Available year-round</li>
+            </ul>
+            <p className="mt-4 text-sm">
+              Visit your <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link> to start logging reading time.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I log my reading time?',
+        quickAnswer: 'Use the Reading Log in your account or the mobile app.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">3 ways to log reading:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Log in to your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> and go to Reading Log</li>
+              <li>Use our mobile app</li>
+              <li>Ask staff at the circulation desk</li>
+            </ol>
+            <p className="font-medium mt-4">What to log:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Number of minutes read</li>
+              <li>What you read (book title, optional)</li>
+              <li>Date of reading session</li>
+            </ul>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Tip:</strong> Log your reading regularly to build up your streak!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What are reading badges?',
+        quickAnswer: 'Digital achievements you earn for reading milestones!',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Reading badges</strong> are fun achievements you can earn by reaching reading goals!</p>
+            <p className="font-medium mt-4">Examples of badges:</p>
+            <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Bookworm</strong> — Read for 100 minutes
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Dragon Slayer</strong> — Finish 5 books
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Reading Champion</strong> — 30-day streak
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Genre Explorer</strong> — Read from 5 genres
+              </div>
+            </div>
+            <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.</p>
+          </div>
+        ),
+      },
+      {
+        question: 'What are reading streaks?',
+        quickAnswer: 'Track how many days in a row you read!',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Reading streaks</strong> track consecutive days of reading.</p>
+            <p className="font-medium mt-4">Streak milestones:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>3-day streak</strong> — Getting started!</li>
+              <li><strong>7-day streak</strong> — One week strong!</li>
+              <li><strong>30-day streak</strong> — Reading Champion badge</li>
+            </ul>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Keep your streak alive!</strong> Log at least a few minutes of reading each day to maintain your streak.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What is Summer Reading?',
+        quickAnswer: 'Annual reading challenge with prizes for all ages!',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Summer Reading</strong> is our annual reading challenge running June through August.</p>
+            <p className="font-medium mt-4">What you get:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>Free registration</strong> — sign up online or in person</li>
+              <li><strong>Reading goals</strong> — track your progress</li>
+              <li><strong>Prizes</strong> — earn rewards for reaching milestones</li>
+              <li><strong>Special events</strong> — programs just for participants</li>
+            </ul>
+            <p className="font-medium mt-4">Programs for:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Kids (ages 0-12)</li>
+              <li>Teens (ages 13-17)</li>
+              <li>Adults</li>
+            </ul>
+            <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link> for registration dates.</p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'ai-tools',
+    title: 'AI Tools & Assistants',
+    icon: <Bot className="w-5 h-5" />,
+    description: 'Ernie, book recommendations, and AI-powered library help',
+    items: [
+      {
+        question: 'Who is Ernie?',
+        quickAnswer: 'Our friendly AI library assistant who can help with questions!',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Ernie</strong> is our AI-powered library mascot and assistant!
+            </p>
+            <p className="font-medium mt-4">Ernie can help you:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>Find books and materials</li>
+              <li>Answer questions about library services</li>
+              <li>Get reading recommendations</li>
+              <li>Learn about programs and events</li>
+            </ul>
+            <p className="mt-4 text-sm">
+              Chat with Ernie on our website or ask staff about our AI tools!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What AI tools does the library offer?',
+        quickAnswer: 'Reader Advisory, Writing Assistant, and more AI-powered help.',
+        answer: (
+          <div className="space-y-3">
+            <p>We offer several free AI tools to help patrons:</p>
+            <div className="grid gap-2 text-sm mt-2">
+              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Ernie</strong> — General library assistant
+              </div>
+              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Reader Advisory</strong> — Get personalized book recommendations
+              </div>
+              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Writing Assistant</strong> — Help with writing projects
+              </div>
+            </div>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Note:</strong> AI tools are free with your library card. Your conversations are private and not stored.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I get book recommendations?',
+        quickAnswer: 'Use our Reader Advisory AI or ask a librarian!',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">Ways to get recommendations:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>Reader Advisory AI</strong> — Tell it what you like and get personalized suggestions</li>
+              <li><strong>Ask a Librarian</strong> — Our staff love recommending books!</li>
+              <li><strong>Read-Alikes</strong> — Find similar books in our catalog</li>
+              <li><strong>Staff Picks</strong> — Browse curated recommendations</li>
+            </ul>
+            <p className="mt-4 text-sm">
+              Visit our <Link to="/help" className="text-lsc-orange hover:underline">Knowledge Base</Link> for Read-Alikes and more.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Is my AI chat history private?',
+        quickAnswer: 'Yes! Conversations are not stored after your session.',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+              <strong>Your privacy is protected.</strong> AI conversations are not stored or used for training.
+            </p>
+            <p className="font-medium mt-4">What we protect:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Conversations are deleted after your session</li>
+              <li>We don't track what you ask</li>
+              <li>Your reading preferences stay private</li>
+            </ul>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'account-features',
+    title: 'Account Features',
+    icon: <BookMarked className="w-5 h-5" />,
+    description: 'Favorites, reading lists, author following, and notifications',
+    items: [
+      {
+        question: 'How do I save favorites?',
+        quickAnswer: 'Click the heart icon on any item to save it to your favorites.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">To save a favorite:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Find an item in the catalog</li>
+              <li>Click the <strong>heart icon</strong></li>
+              <li>It's saved to your favorites!</li>
+            </ol>
+            <p className="mt-4 text-sm">
+              View all your favorites in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Can I create reading lists?',
+        quickAnswer: 'Yes! Create custom lists to organize books you want to read.',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Reading lists</strong> help you organize books you want to read.</p>
+            <p className="font-medium mt-4">What you can do:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>Create multiple lists</strong> — "Summer Reads," "Book Club," etc.</li>
+              <li><strong>Add items</strong> from the catalog</li>
+              <li><strong>Share lists</strong> with friends (optional)</li>
+              <li><strong>Track progress</strong> on what you've read</li>
+            </ul>
+            <p className="mt-4 text-sm">
+              Manage your lists in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link>.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What is Author Following?',
+        quickAnswer: 'Get notified when your favorite authors release new books!',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Author Following</strong> lets you track your favorite authors and get notified about new releases!
+            </p>
+            <p className="font-medium mt-4">How it works:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Find an author in the catalog</li>
+              <li>Click <strong>"Follow"</strong></li>
+              <li>Get notified when they release new books</li>
+            </ol>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Release Radar:</strong> Check your Release Radar to see upcoming books from authors you follow!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I manage my notification preferences?',
+        quickAnswer: 'Go to Account Settings to customize what notifications you receive.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">Notifications you can customize:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>Due date reminders</strong> — choose how many days before</li>
+              <li><strong>Hold ready</strong> — when your hold is available</li>
+              <li><strong>Hold expiring</strong> — reminder to pick up holds</li>
+              <li><strong>Overdue notices</strong></li>
+              <li><strong>Fine notices</strong></li>
+              <li><strong>New releases</strong> from followed authors</li>
+            </ul>
+            <p className="font-medium mt-4">To update:</p>
+            <ol className="list-decimal list-inside space-y-1 ml-2">
+              <li>Go to your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link></li>
+              <li>Click <strong>Settings</strong></li>
+              <li>Select <strong>Notification Preferences</strong></li>
+            </ol>
+          </div>
+        ),
+      },
+      {
+        question: 'Can I export or delete my data?',
+        quickAnswer: 'Yes! You can export all your data or request account deletion.',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+              <strong>You control your data.</strong> We support your right to data portability and deletion.
+            </p>
+            <p className="font-medium mt-4">Data export:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Download all your personal data</li>
+              <li>Includes reading history, holds, preferences</li>
+              <li>Available in your Account Settings</li>
+            </ul>
+            <p className="font-medium mt-4">Account deletion:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Request full account deletion</li>
+              <li>All personal data is removed</li>
+              <li>Process takes up to 30 days</li>
+            </ul>
+            <p className="mt-4 text-sm">
+              Contact us at <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a> or visit Account Settings.
+            </p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'learning',
+    title: 'Learning & Courses',
+    icon: <GraduationCap className="w-5 h-5" />,
+    description: 'Online courses, certificates, and educational resources',
+    items: [
+      {
+        question: 'Does the library offer online courses?',
+        quickAnswer: 'Yes! Free courses on many topics with your library card.',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Yes!</strong> We offer free online courses through our Learn portal.</p>
+            <p className="font-medium mt-4">Course topics include:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Digital literacy and computer skills</li>
+              <li>Professional development</li>
+              <li>Creative skills</li>
+              <li>And more!</li>
+            </ul>
+            <p className="font-medium mt-4">Also available:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li><strong>LinkedIn Learning</strong> — thousands of professional courses</li>
+              <li><strong>Mango Languages</strong> — learn 70+ languages</li>
+            </ul>
+            <p className="text-sm mt-3">
+              Visit our <Link to="/learn" className="text-lsc-orange hover:underline">Learn page</Link> to browse courses.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I earn certificates?',
+        quickAnswer: 'Complete a course and download your certificate!',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">To earn a certificate:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Enroll in a course</li>
+              <li>Complete all lessons and quizzes</li>
+              <li>Download your certificate</li>
+            </ol>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Certificates are verifiable!</strong> Share your certificate link with employers or schools.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What are the AI Labs?',
+        quickAnswer: 'Fun interactive activities to learn about AI and misinformation.',
+        answer: (
+          <div className="space-y-3">
+            <p>Our <strong>AI Labs</strong> are interactive learning experiences:</p>
+            <div className="grid gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>"AI Said What"</strong> — Learn how AI generates text
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>"Who Wrote This"</strong> — Guess if text is AI or human
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>"Real or Fake"</strong> — Spot misinformation
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>"Fix This Prompt"</strong> — Learn prompt engineering
+              </div>
+            </div>
+            <p className="text-sm mt-3">
+              Try them in our <Link to="/learn" className="text-lsc-orange hover:underline">Learn section</Link>!
+            </p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'indie-catalog',
+    title: 'Indie Authors & eBooks',
+    icon: <BookOpen className="w-5 h-5" />,
+    description: 'Discover and support independent authors',
+    items: [
+      {
+        question: 'What is the Indie Catalog?',
+        quickAnswer: 'A collection of eBooks from independent and self-published authors.',
+        answer: (
+          <div className="space-y-3">
+            <p>Our <strong>Indie Catalog</strong> features eBooks from independent and self-published authors.</p>
+            <p className="font-medium mt-4">What you'll find:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>Unique stories from diverse voices</li>
+              <li>Multiple genres and categories</li>
+              <li>Curated collections</li>
+              <li>Author profiles</li>
+            </ul>
+            <p className="text-sm mt-3">
+              Browse the <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link> to discover new authors!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I access indie eBooks?',
+        quickAnswer: 'Browse the Indie Catalog on our website — free with your library card!',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">To read indie eBooks:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link></li>
+              <li>Browse or search for books</li>
+              <li>Click to read — no app needed!</li>
+            </ol>
+            <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+              <strong>Free!</strong> All indie eBooks are available at no cost with your library card.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Can I publish my book in the Indie Catalog?',
+        quickAnswer: 'Yes! Authors can submit their eBooks for inclusion.',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Yes!</strong> We welcome submissions from independent authors.</p>
+            <p className="font-medium mt-4">Requirements:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>You must be the author or have publishing rights</li>
+              <li>eBook format (ePub or PDF)</li>
+              <li>Appropriate for public library audiences</li>
+            </ul>
+            <p className="font-medium mt-4">Process:</p>
+            <ol className="list-decimal list-inside space-y-1 ml-2">
+              <li>Submit through our author portal</li>
+              <li>Staff reviews your submission</li>
+              <li>If approved, your book is added to the catalog</li>
+            </ol>
+            <p className="mt-4 text-sm">
+              <Link to="/contact" className="text-lsc-orange hover:underline">Contact us</Link> for author submission information.
             </p>
           </div>
         ),
