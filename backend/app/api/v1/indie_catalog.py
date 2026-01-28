@@ -238,7 +238,7 @@ async def get_ebook_recommendations(
 @router.get("/trending")
 async def get_trending_ebooks(
     genre: Optional[str] = Query(None, max_length=100),
-    period: str = Query("7d", regex="^(7d|30d|90d)$"),
+    period: str = Query("7d", pattern="^(7d|30d|90d)$"),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
 ):

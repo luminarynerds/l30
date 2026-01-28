@@ -32,6 +32,12 @@ from ...schemas.board import (ActionItemCreate, ActionItemResponse,
                               VoteCastResponse)
 from ...services.meeting_prep_service import (MeetingPrepService,
                                               get_meeting_prep_service)
+from ...services.board_service import (
+    create_board_member, update_board_member,
+    create_meeting, update_meeting, cancel_meeting,
+    add_agenda_item, create_minutes, approve_minutes,
+    record_vote, create_action_item
+)
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/board", tags=["board"])
@@ -140,7 +146,7 @@ async def get_approved_minutes(
 
 
 @router.post("/members", response_model=BoardMemberResponse)
-async def create_board_member(
+async def create_board_member_endpoint(
     member: BoardMemberCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -149,15 +155,13 @@ async def create_board_member(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    db_member = BoardMember(**member.model_dump())
-    db.add(db_member)
-    await db.commit()
-    await db.refresh(db_member)
+    # Delegate to service layer
+    db_member = await create_board_member(member.model_dump(), db)
     return db_member
 
 
 @router.put("/members/{member_id}", response_model=BoardMemberResponse)
-async def update_board_member(
+async def update_board_member_endpoint(
     member_id: int,
     member: BoardMemberUpdate,
     current_user: User = Depends(get_current_user),
@@ -167,21 +171,13 @@ async def update_board_member(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
-    db_member = result.scalar_one_or_none()
-    if not db_member:
-        raise HTTPException(status_code=404, detail="Board member not found")
-
-    for key, value in member.model_dump(exclude_unset=True).items():
-        setattr(db_member, key, value)
-    db_member.updated_at = datetime.now(timezone.utc)
-    await db.commit()
-    await db.refresh(db_member)
+    # Delegate to service layer
+    db_member = await update_board_member(member_id, member.model_dump(exclude_unset=True), db)
     return db_member
 
 
 @router.post("/meetings", response_model=BoardMeetingResponse)
-async def create_meeting(
+async def create_meeting_endpoint(
     meeting: BoardMeetingCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -190,10 +186,9 @@ async def create_meeting(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    db_meeting = BoardMeeting(**meeting.model_dump(), created_by_id=current_user.id)
-    db.add(db_meeting)
-    await db.commit()
-    await db.refresh(db_meeting)
+    # Delegate to service layer
+    from ...services.board_service import create_meeting as create_meeting_svc
+    db_meeting = await create_meeting_svc(meeting.model_dump(), current_user.id, db)
     return db_meeting
 
 
