@@ -23,7 +23,7 @@ from ...schemas.learning import (
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource
 )
 from .auth import get_current_user, get_current_user_optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
@@ -484,12 +484,12 @@ async def track_external_resource_click(
     enrollment = existing.scalar_one_or_none()
 
     if enrollment:
-        enrollment.clicked_at = datetime.utcnow()
+        enrollment.clicked_at = datetime.now(timezone.utc)
     else:
         enrollment = ExternalResourceEnrollment(
             user_id=current_user.id,
             external_resource_id=resource_id,
-            clicked_at=datetime.utcnow()
+            clicked_at=datetime.now(timezone.utc)
         )
 
     db.add(enrollment)
@@ -525,12 +525,12 @@ async def mark_external_resource_complete(
             user_id=current_user.id,
             external_resource_id=resource_id,
             completed=True,
-            completion_date=datetime.utcnow(),
-            clicked_at=datetime.utcnow()
+            completion_date=datetime.now(timezone.utc),
+            clicked_at=datetime.now(timezone.utc)
         )
     else:
         enrollment.completed = True
-        enrollment.completion_date = datetime.utcnow()
+        enrollment.completion_date = datetime.now(timezone.utc)
 
     db.add(enrollment)
     await db.commit()

@@ -4,12 +4,12 @@ import logging
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.learning import Course
+from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module
 from ...models.learning_path import LearningPath, PathCourse, PathEnrollment
 from ...models.user import User, UserRole
 from ...schemas.learning_path import (BulkAddCoursesRequest,
@@ -165,8 +165,12 @@ async def enroll_in_path(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Enroll in a learning path."""
-    path = await LearningPathService.get_path(db, path_id)
+    """Enroll in a learning path.
+
+    Validates that the user can access the first course in the path
+    when prerequisites enforcement is enabled.
+    """
+    path = await LearningPathService.get_path(db, path_id, load_courses=True)
 
     if not path:
         raise HTTPException(
@@ -178,6 +182,64 @@ async def enroll_in_path(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot enroll in unpublished path",
         )
+
+    # Validate prerequisites if enforcement is enabled
+    if path.enforce_prerequisites and path.path_courses:
+        sorted_courses = sorted(path.path_courses, key=lambda x: x.sort_order)
+        first_course = sorted_courses[0] if sorted_courses else None
+
+        if first_course and first_course.prerequisite_course_ids:
+            # Check if the first course has external prerequisites
+            # User must have completed these courses before enrolling
+            for prereq_id in first_course.prerequisite_course_ids:
+                # Check if prerequisite course exists and user has completed it
+                prereq_result = await db.execute(
+                    select(Course).where(Course.id == prereq_id)
+                )
+                prereq_course = prereq_result.scalar_one_or_none()
+
+                if prereq_course:
+                    # Check if user has completed this prerequisite course
+                    # Get enrollment for prerequisite course
+                    enrollment_result = await db.execute(
+                        select(Enrollment).where(
+                            Enrollment.user_id == current_user.id,
+                            Enrollment.course_id == prereq_id
+                        )
+                    )
+                    prereq_enrollment = enrollment_result.scalar_one_or_none()
+
+                    if not prereq_enrollment:
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"You must complete the prerequisite course '{prereq_course.title}' before enrolling in this learning path"
+                        )
+
+                    # Check if user has completed all lessons in the prerequisite course
+                    total_lessons_result = await db.execute(
+                        select(func.count(Lesson.id))
+                        .join(Module, Lesson.module_id == Module.id)
+                        .where(Module.course_id == prereq_id)
+                    )
+                    total_lessons = total_lessons_result.scalar() or 0
+
+                    completed_lessons_result = await db.execute(
+                        select(func.count(LessonProgress.id))
+                        .join(Lesson, LessonProgress.lesson_id == Lesson.id)
+                        .join(Module, Lesson.module_id == Module.id)
+                        .where(
+                            Module.course_id == prereq_id,
+                            LessonProgress.user_id == current_user.id,
+                            LessonProgress.status == "completed"
+                        )
+                    )
+                    completed_lessons = completed_lessons_result.scalar() or 0
+
+                    if total_lessons > 0 and completed_lessons < total_lessons:
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"You must complete all lessons in '{prereq_course.title}' before enrolling in this learning path"
+                        )
 
     enrollment = await LearningPathService.enroll_user(db, current_user.id, path_id)
     return PathEnrollmentResponse.from_orm(enrollment)
