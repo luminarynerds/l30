@@ -16,11 +16,40 @@ A comprehensive Integrated Library System (ILS) for managing library operations 
 
 ## 📚 Documentation
 
-- **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Step-by-step production deployment guide
-- **[SECURITY.md](./SECURITY.md)** - Security practices, incident response, compliance
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)** - System design, database schema, API documentation
-- **[MONITORING.md](./MONITORING.md)** - Error tracking, structured logging, performance monitoring
-- **[RUNBOOKS.md](./RUNBOOKS.md)** - Operational quick reference, troubleshooting, emergency procedures
+All documentation has been reorganized in the `/docs/` directory for better organization:
+
+**Getting Started:**
+- **[Getting Started Guide](/docs/guides/getting-started.md)** - Quick start in 5 minutes
+- **[Quick Reference](/docs/guides/quick-reference.md)** - Command cheatsheet and common tasks
+- **[Troubleshooting](/docs/guides/troubleshooting.md)** - Solutions to common issues
+
+**Architecture & Design:**
+- **[Architecture Overview](/docs/architecture/overview.md)** - System design and tech stack
+- **[Backend Architecture](/docs/architecture/backend.md)** - API structure and patterns
+- **[Frontend Architecture](/docs/architecture/frontend.md)** - React components and state
+- **[Database Schema](/docs/architecture/database.md)** - Data model and relationships
+- **[Authentication](/docs/architecture/authentication.md)** - Auth flow and security
+- **[Design Decisions](/docs/architecture/design-decisions.md)** - Why we chose each technology
+
+**Operations & Deployment:**
+- **[Deployment Guide](/docs/operations/DEPLOYMENT.md)** - Production deployment
+- **[Runbooks](/docs/operations/RUNBOOKS.md)** - Emergency procedures and operations
+- **[Monitoring](/docs/operations/monitoring/)** - System monitoring and alerting
+- **[Backup & Recovery](/docs/operations/backup/)** - Backup procedures and disaster recovery
+
+**Development:**
+- **[Development Setup](/docs/development/setup.md)** - Local development environment
+- **[Testing Guide](/docs/development/testing.md)** - Writing and running tests
+- **[Contributing](/docs/development/CONTRIBUTING.md)** - How to contribute code
+
+**Security:**
+- **[Security Overview](/docs/security/overview.md)** - Security architecture and principles
+- **[Security Practices](/docs/security/practices.md)** - Password policies, access control
+- **[Secrets Management](/docs/security/secrets-management.md)** - Managing credentials safely
+- **[Incident Response](/docs/security/incident-response.md)** - Security incident procedures
+- **[Compliance](/docs/security/compliance.md)** - GDPR, FERPA, ADA compliance
+
+**Full Documentation Index:** [/docs/index.md](/docs/index.md)
 
 ## 🚀 Quick Start (Development)
 
@@ -179,12 +208,10 @@ docker-compose -f docker-compose.yml up -d
 
 ## 🐛 Troubleshooting
 
-For common issues and solutions, see [RUNBOOKS.md](./RUNBOOKS.md):
-- Service health checks
-- Emergency procedures
-- Database operations
-- Performance troubleshooting
-- Log analysis
+For common issues and solutions:
+- **[Troubleshooting Guide](/docs/guides/troubleshooting.md)** - Common problems and solutions
+- **[Runbooks](/docs/operations/RUNBOOKS.md)** - Emergency procedures and operations
+- **[Quick Reference](/docs/guides/quick-reference.md)** - Command cheatsheet
 
 ## 📞 Support
 
