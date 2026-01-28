@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { useLanguage } from '../../../i18n';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { applyThemeClasses, removeThemeClasses } from '../utils/cssApplicator';
-import { logger } from '@/lib/logger';
+import { logger } from '@/utils/logger';
 
 /**
  * Hook to apply accessibility settings to the DOM

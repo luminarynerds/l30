@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Events Types ====================
 
@@ -65,37 +65,46 @@ export interface EventCreate {
 // ==================== Events Functions ====================
 
 export async function getEvents(filters: EventFilters = {}): Promise<EventsResult> {
-  const params = new URLSearchParams()
+  try {
+    const params = new URLSearchParams()
 
-  // Default upcoming to true if not specified
-  params.set('upcoming', String(filters.upcoming !== undefined ? filters.upcoming : true))
+    // Default upcoming to true if not specified
+    params.set('upcoming', String(filters.upcoming !== undefined ? filters.upcoming : true))
 
-  if (filters.category) params.set('category', filters.category)
-  if (filters.audience) params.set('audience', filters.audience)
-  if (filters.page) params.set('page', String(filters.page))
-  if (filters.per_page) params.set('per_page', String(filters.per_page))
+    if (filters.category) params.set('category', filters.category)
+    if (filters.audience) params.set('audience', filters.audience)
+    if (filters.page) params.set('page', String(filters.page))
+    if (filters.per_page) params.set('per_page', String(filters.per_page))
 
-  const res = await fetch(`${API_BASE}/events?${params}`)
-  if (!res.ok) throw new Error('Failed to fetch events')
-  return res.json()
+    return await fetchApi<EventsResult>(`/events?${params}`)
+  } catch {
+    throw new Error('Failed to fetch events')
+  }
 }
 
 export async function registerForEvent(eventId: number, data: RegistrationCreate): Promise<Registration> {
-  const res = await fetch(`${API_BASE}/events/${eventId}/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Registration failed' }))
-    throw new Error(error.detail || 'Registration failed')
+  try {
+    return await fetchApi<Registration>(`/events/${eventId}/register`, {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Registration failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function cancelRegistration(eventId: number, registrationId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/events/${eventId}/register/${registrationId}`, { method: 'DELETE' })
-  if (!res.ok) throw new Error('Failed to cancel registration')
+  try {
+    await fetchApi<void>(`/events/${eventId}/register/${registrationId}`, {
+      method: 'DELETE',
+      skipJsonParse: true,
+    })
+  } catch {
+    throw new Error('Failed to cancel registration')
+  }
 }
 
 export async function createEvent(token: string, data: EventCreate): Promise<Event> {
@@ -104,19 +113,18 @@ export async function createEvent(token: string, data: EventCreate): Promise<Eve
     max_attendees: data.max_attendees ? Number(data.max_attendees) : null,
   }
 
-  const res = await fetch(`${API_BASE}/events`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to create event' }))
-    throw new Error(error.detail || 'Failed to create event')
+  try {
+    return await fetchApi<Event>('/events', {
+      method: 'POST',
+      token,
+      body: payload,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create event')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateEvent(token: string, eventId: number, data: EventCreate): Promise<Event> {
@@ -125,30 +133,31 @@ export async function updateEvent(token: string, eventId: number, data: EventCre
     max_attendees: data.max_attendees ? Number(data.max_attendees) : null,
   }
 
-  const res = await fetch(`${API_BASE}/events/${eventId}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to update event' }))
-    throw new Error(error.detail || 'Failed to update event')
+  try {
+    return await fetchApi<Event>(`/events/${eventId}`, {
+      method: 'PUT',
+      token,
+      body: payload,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update event')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteEvent(token: string, eventId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/events/${eventId}`, {
-    method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-  })
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Failed to delete event' }))
-    throw new Error(error.detail || 'Failed to delete event')
+  try {
+    await fetchApi<void>(`/events/${eventId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete event')
+    }
+    throw error
   }
 }

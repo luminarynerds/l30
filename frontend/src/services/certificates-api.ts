@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -19,41 +19,49 @@ export interface CertificateVerification {
   message: string
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string, options?: RequestInit) {
-  const token = getAccessToken()
-  const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
-  }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (options?.body) headers['Content-Type'] = 'application/json'
-
-  const res = await fetch(url, { ...options, headers })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.status === 204 ? null : res.json()
-}
-
 // Certificate API
 export async function issueCertificate(courseId: number): Promise<Certificate> {
-  return authFetch(`${API_BASE}/learning/courses/${courseId}/certificate`, {
-    method: 'POST',
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Certificate>(`/learning/courses/${courseId}/certificate`, {
+      method: 'POST',
+      token: token || undefined,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getMyCertificates(): Promise<Certificate[]> {
-  return authFetch(`${API_BASE}/learning/certificates`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Certificate[]>('/learning/certificates', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function verifyCertificate(certificateNumber: string): Promise<CertificateVerification> {
-  return authFetch(`${API_BASE}/learning/certificates/${encodeURIComponent(certificateNumber)}/verify`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<CertificateVerification>(`/learning/certificates/${encodeURIComponent(certificateNumber)}/verify`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function downloadCertificate(courseId: number): Promise<Blob> {
   const token = getAccessToken()
-  const res = await fetch(`${API_BASE}/learning/certificates/${courseId}/download`, {
+  const res = await fetch(`/api/v1/learning/certificates/${courseId}/download`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
   if (!res.ok) throw new Error('Download failed')

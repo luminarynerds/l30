@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types for circulation reports
@@ -114,19 +114,6 @@ export interface DailyDetailsParams {
   date: string
 }
 
-// Helper function for authenticated requests
-async function authFetch<T>(url: string): Promise<T> {
-  const token = getAccessToken()
-  const res = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || `Request failed with status ${res.status}`)
-  }
-  return res.json()
-}
-
 // Build query string from params object
 function buildQueryString(params?: Record<string, unknown>): string {
   if (!params || Object.keys(params).length === 0) {
@@ -148,7 +135,15 @@ function buildQueryString(params?: Record<string, unknown>): string {
  * @returns Daily stats including checkouts, returns, active checkouts, and overdue count
  */
 export async function getDailyStats(): Promise<DailyStats> {
-  return authFetch<DailyStats>(`${API_BASE}/reports/circulation/daily`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<DailyStats>('/reports/circulation/daily', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -156,7 +151,15 @@ export async function getDailyStats(): Promise<DailyStats> {
  * @returns Hold stats including pending holds, ready for pickup, and average wait days
  */
 export async function getHoldsStats(): Promise<HoldStats> {
-  return authFetch<HoldStats>(`${API_BASE}/reports/circulation/holds`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<HoldStats>('/reports/circulation/holds', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -164,7 +167,15 @@ export async function getHoldsStats(): Promise<HoldStats> {
  * @returns Fine stats including outstanding total, paid this month, waived this month, and patron count
  */
 export async function getFineStats(): Promise<FineStats> {
-  return authFetch<FineStats>(`${API_BASE}/reports/circulation/fines`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<FineStats>('/reports/circulation/fines', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -173,11 +184,17 @@ export async function getFineStats(): Promise<FineStats> {
  * @returns List of most popular items with checkout counts
  */
 export async function getPopularItems(params?: PopularItemsParams): Promise<PopularItem[]> {
+  const token = getAccessToken()
   const query = buildQueryString(params)
-  const response = await authFetch<PopularItemsResponse>(
-    `${API_BASE}/reports/circulation/popular${query}`
-  )
-  return response.items || []
+  try {
+    const response = await fetchApi<PopularItemsResponse>(`/reports/circulation/popular${query}`, { token: token || undefined })
+    return response.items || []
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -186,11 +203,17 @@ export async function getPopularItems(params?: PopularItemsParams): Promise<Popu
  * @returns List of items that are currently overdue
  */
 export async function getOverdueItems(params?: OverdueItemsParams): Promise<OverdueItem[]> {
+  const token = getAccessToken()
   const query = buildQueryString(params)
-  const response = await authFetch<OverdueItemsResponse>(
-    `${API_BASE}/reports/circulation/overdue${query}`
-  )
-  return response.items || []
+  try {
+    const response = await fetchApi<OverdueItemsResponse>(`/reports/circulation/overdue${query}`, { token: token || undefined })
+    return response.items || []
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -199,11 +222,17 @@ export async function getOverdueItems(params?: OverdueItemsParams): Promise<Over
  * @returns Historical trend data for checkouts over time
  */
 export async function getCirculationTrends(params?: CirculationTrendsParams): Promise<TrendDataPoint[]> {
+  const token = getAccessToken()
   const query = buildQueryString(params)
-  const response = await authFetch<CirculationTrendsResponse>(
-    `${API_BASE}/reports/circulation/trends${query}`
-  )
-  return response.data || []
+  try {
+    const response = await fetchApi<CirculationTrendsResponse>(`/reports/circulation/trends${query}`, { token: token || undefined })
+    return response.data || []
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -212,10 +241,16 @@ export async function getCirculationTrends(params?: CirculationTrendsParams): Pr
  * @returns Detailed breakdown of checkouts and returns for that day
  */
 export async function getDailyDetails(params: DailyDetailsParams): Promise<DailyDrillDownData> {
+  const token = getAccessToken()
   const query = buildQueryString(params)
-  return authFetch<DailyDrillDownData>(
-    `${API_BASE}/reports/circulation/daily-details${query}`
-  )
+  try {
+    return await fetchApi<DailyDrillDownData>(`/reports/circulation/daily-details${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -226,11 +261,17 @@ export async function getDailyDetails(params: DailyDetailsParams): Promise<Daily
 export async function getCirculationTrendsWithComparison(
   params?: CirculationTrendsParams
 ): Promise<ComparisonTrendDataPoint[]> {
+  const token = getAccessToken()
   const query = buildQueryString(params)
-  const response = await authFetch<{ data: ComparisonTrendDataPoint[] }>(
-    `${API_BASE}/reports/circulation/trends${query}`
-  )
-  return response.data || []
+  try {
+    const response = await fetchApi<{ data: ComparisonTrendDataPoint[] }>(`/reports/circulation/trends${query}`, { token: token || undefined })
+    return response.data || []
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
@@ -238,7 +279,15 @@ export async function getCirculationTrendsWithComparison(
  * @returns Summary of inventory including total copies, titles, and condition breakdown
  */
 export async function getInventorySummary(): Promise<InventorySummary> {
-  return authFetch<InventorySummary>(`${API_BASE}/reports/inventory/summary`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<InventorySummary>('/reports/inventory/summary', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
 }
 
 /**
