@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { validateAndMergeSettings } from '../utils/cssApplicator';
-import { logger } from '@/lib/logger';
+import { logger } from '@/utils/logger';
 
 const STORAGE_KEY = 'accessibility-settings';
 

@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== AI Tools & Chat Types ====================
 
@@ -38,12 +38,14 @@ export interface AITool {
 // ==================== AI Tools & Chat Functions ====================
 
 export async function getAITool(toolId: string): Promise<AITool> {
-  const res = await fetch(`${API_BASE}/ai-tools/${toolId}`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch AI tool' }))
-    throw new Error(err.detail || 'Failed to fetch AI tool')
+  try {
+    return await fetchApi<AITool>(`/ai-tools/${toolId}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch AI tool')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function sendChatMessage(
@@ -51,19 +53,18 @@ export async function sendChatMessage(
   message: string,
   conversationHistory?: ChatMessage[]
 ): Promise<ChatResponse> {
-  const res = await fetch(`${API_BASE}/ai-tools/${toolId}/chat`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      message,
-      conversation_history: conversationHistory || [],
-    }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to get chat response' }))
-    throw new Error(err.detail || 'Failed to get chat response')
+  try {
+    return await fetchApi<ChatResponse>(`/ai-tools/${toolId}/chat`, {
+      method: 'POST',
+      body: {
+        message,
+        conversation_history: conversationHistory || [],
+      },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to get chat response')
+    }
+    throw error
   }
-  return res.json()
 }

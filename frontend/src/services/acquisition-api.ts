@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -117,23 +117,6 @@ export interface SelectionListCreateData {
   source?: string
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string, options?: RequestInit) {
-  const token = getAccessToken()
-  const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
-  }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (options?.body) headers['Content-Type'] = 'application/json'
-
-  const res = await fetch(url, { ...options, headers })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.status === 204 ? null : res.json()
-}
-
 // Funds API
 export async function getFunds(params?: {
   fiscal_year?: number
@@ -141,38 +124,81 @@ export async function getFunds(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: Fund[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.fiscal_year) searchParams.set('fiscal_year', params.fiscal_year.toString())
   if (params?.status) searchParams.set('status', params.status)
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/acquisition/funds${query}`)
+  try {
+    return await fetchApi<{ items: Fund[]; total: number }>(`/acquisition/funds${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getFund(id: number): Promise<Fund> {
-  return authFetch(`${API_BASE}/acquisition/funds/${id}`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Fund>(`/acquisition/funds/${id}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function createFund(data: FundCreateData): Promise<Fund> {
-  return authFetch(`${API_BASE}/acquisition/funds`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Fund>('/acquisition/funds', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateFund(id: number, data: FundUpdateData): Promise<Fund> {
-  return authFetch(`${API_BASE}/acquisition/funds/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Fund>(`/acquisition/funds/${id}`, {
+      method: 'PATCH',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function rolloverFunds(data: { source_fiscal_year: number; target_fiscal_year: number }): Promise<{ message: string; funds_created: number }> {
-  return authFetch(`${API_BASE}/acquisition/funds/rollover`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string; funds_created: number }>('/acquisition/funds/rollover', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // Vendors API
@@ -182,31 +208,65 @@ export async function getVendors(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: Vendor[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.status) searchParams.set('status', params.status)
   if (params?.q) searchParams.set('q', params.q)
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/acquisition/vendors${query}`)
+  try {
+    return await fetchApi<{ items: Vendor[]; total: number }>(`/acquisition/vendors${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getVendor(id: number): Promise<Vendor> {
-  return authFetch(`${API_BASE}/acquisition/vendors/${id}`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function createVendor(data: VendorCreateData): Promise<Vendor> {
-  return authFetch(`${API_BASE}/acquisition/vendors`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Vendor>('/acquisition/vendors', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateVendor(id: number, data: VendorUpdateData): Promise<Vendor> {
-  return authFetch(`${API_BASE}/acquisition/vendors/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, {
+      method: 'PATCH',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // Selection List API
@@ -216,33 +276,69 @@ export async function getSelectionList(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: SelectionListItem[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.status) searchParams.set('status', params.status)
   if (params?.priority) searchParams.set('priority', params.priority)
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/acquisition/selection-list${query}`)
+  try {
+    return await fetchApi<{ items: SelectionListItem[]; total: number }>(`/acquisition/selection-list${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function addToSelectionList(data: SelectionListCreateData): Promise<SelectionListItem> {
-  return authFetch(`${API_BASE}/acquisition/selection-list`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<SelectionListItem>('/acquisition/selection-list', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function removeFromSelectionList(id: number): Promise<void> {
-  return authFetch(`${API_BASE}/acquisition/selection-list/${id}`, {
-    method: 'DELETE',
-  })
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/acquisition/selection-list/${id}`, {
+      method: 'DELETE',
+      token: token || undefined,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function convertSelectionToPO(data: { item_ids: number[]; vendor_id: number; fund_id: number }): Promise<{ purchase_order_id: number; message: string }> {
-  return authFetch(`${API_BASE}/acquisition/selection-list/convert-to-po`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ purchase_order_id: number; message: string }>('/acquisition/selection-list/convert-to-po', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // External Search API
@@ -251,9 +347,17 @@ export async function searchExternalCatalogs(params: {
   source?: string
   isbn?: string
 }): Promise<{ results: ExternalSearchResult[]; sources_searched: string[] }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   searchParams.set('q', params.q)
   if (params?.source) searchParams.set('source', params.source)
   if (params?.isbn) searchParams.set('isbn', params.isbn)
-  return authFetch(`${API_BASE}/acquisition/external-search?${searchParams}`)
+  try {
+    return await fetchApi<{ results: ExternalSearchResult[]; sources_searched: string[] }>(`/acquisition/external-search?${searchParams}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }

@@ -48,10 +48,10 @@ export function getAuthErrorMessage(error: unknown): {
 
   // Handle object with message property
   if (error && typeof error === 'object' && 'message' in error) {
-    const errorMessage = (error as any).message
-    if (typeof errorMessage === 'string') {
+    const errorObj = error as { message: unknown }
+    if (typeof errorObj.message === 'string') {
       return {
-        message: errorMessage,
+        message: errorObj.message,
         isRetryable: false,
       }
     }

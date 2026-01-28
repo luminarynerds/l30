@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 // Types
@@ -73,23 +73,6 @@ export interface PathCourseUpdateData {
   required?: boolean
 }
 
-// Helper function for authenticated requests
-async function authFetch(url: string, options?: RequestInit) {
-  const token = getAccessToken()
-  const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
-  }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (options?.body) headers['Content-Type'] = 'application/json'
-
-  const res = await fetch(url, { ...options, headers })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Request failed')
-  }
-  return res.status === 204 ? null : res.json()
-}
-
 // Public API
 export async function getLearningPaths(params?: {
   difficulty_level?: string
@@ -97,73 +80,171 @@ export async function getLearningPaths(params?: {
   page?: number
   per_page?: number
 }): Promise<{ items: LearningPath[]; total: number }> {
+  const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.difficulty_level) searchParams.set('difficulty_level', params.difficulty_level)
   if (params?.status) searchParams.set('status', params.status)
   if (params?.page) searchParams.set('page', params.page.toString())
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
-  return authFetch(`${API_BASE}/learning-paths${query}`)
+  try {
+    return await fetchApi<{ items: LearningPath[]; total: number }>(`/learning-paths${query}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getLearningPath(id: number): Promise<LearningPathDetail> {
-  return authFetch(`${API_BASE}/learning-paths/${id}`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathDetail>(`/learning-paths/${id}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function enrollInLearningPath(pathId: number): Promise<LearningPathEnrollment> {
-  return authFetch(`${API_BASE}/learning-paths/${pathId}/enroll`, {
-    method: 'POST',
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathEnrollment>(`/learning-paths/${pathId}/enroll`, {
+      method: 'POST',
+      token: token || undefined,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function getMyLearningPathEnrollments(): Promise<LearningPathEnrollment[]> {
-  return authFetch(`${API_BASE}/learning-paths/enrollments/my`)
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathEnrollment[]>('/learning-paths/enrollments/my', { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateLearningPathProgress(pathId: number, data: { course_id: number; completed: boolean }): Promise<LearningPathEnrollment> {
-  return authFetch(`${API_BASE}/learning-paths/${pathId}/progress`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathEnrollment>(`/learning-paths/${pathId}/progress`, {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 // Admin API
 export async function createLearningPath(data: LearningPathCreateData): Promise<LearningPath> {
-  return authFetch(`${API_BASE}/learning-paths`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPath>('/learning-paths', {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updateLearningPath(id: number, data: LearningPathUpdateData): Promise<LearningPath> {
-  return authFetch(`${API_BASE}/learning-paths/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPath>(`/learning-paths/${id}`, {
+      method: 'PUT',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function deleteLearningPath(id: number): Promise<void> {
-  return authFetch(`${API_BASE}/learning-paths/${id}`, {
-    method: 'DELETE',
-  })
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/learning-paths/${id}`, {
+      method: 'DELETE',
+      token: token || undefined,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function addCourseToPath(pathId: number, data: PathCourseCreateData): Promise<LearningPathCourse> {
-  return authFetch(`${API_BASE}/learning-paths/${pathId}/courses`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathCourse>(`/learning-paths/${pathId}/courses`, {
+      method: 'POST',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function updatePathCourse(pathCourseId: number, data: PathCourseUpdateData): Promise<LearningPathCourse> {
-  return authFetch(`${API_BASE}/learning-paths/courses/${pathCourseId}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  })
+  const token = getAccessToken()
+  try {
+    return await fetchApi<LearningPathCourse>(`/learning-paths/courses/${pathCourseId}`, {
+      method: 'PUT',
+      token: token || undefined,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }
 
 export async function removePathCourse(pathCourseId: number): Promise<void> {
-  return authFetch(`${API_BASE}/learning-paths/courses/${pathCourseId}`, {
-    method: 'DELETE',
-  })
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/learning-paths/courses/${pathCourseId}`, {
+      method: 'DELETE',
+      token: token || undefined,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
 }

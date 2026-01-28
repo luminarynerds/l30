@@ -1,4 +1,5 @@
-import { API_BASE, MessageResponse } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
+import { MessageResponse } from './types'
 
 // ==================== Auth Types ====================
 
@@ -59,151 +60,166 @@ export async function login(email: string, password: string): Promise<TokenRespo
   const formData = new URLSearchParams()
   formData.append('username', email)
   formData.append('password', password)
-  const res = await fetch(`${API_BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: formData,
-    credentials: 'include', // Required for httpOnly cookie handling
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Login failed' }))
-    if (res.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
-    if (res.status === 429) throw new Error('Too many login attempts. Please wait a minute.')
-    throw new Error(err.detail || 'Login failed')
+
+  try {
+    return await fetchApi<TokenResponse>('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
+      if (error.status === 429) throw new Error('Too many login attempts. Please wait a minute.')
+      throw new Error(error.detail || 'Login failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function register(data: RegisterData): Promise<User> {
-  const res = await fetch(`${API_BASE}/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Registration failed' }))
-    throw new Error(err.detail || 'Registration failed')
+  try {
+    return await fetchApi<User>('/auth/register', {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Registration failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function logout(token: string): Promise<void> {
   // Refresh token is sent automatically via httpOnly cookie
-  await fetch(`${API_BASE}/auth/logout`, {
+  await fetchApi('/auth/logout', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    credentials: 'include', // Required for httpOnly cookie handling
+    token,
+    skipJsonParse: true,
   })
 }
 
 export async function refreshAccessToken(): Promise<RefreshTokenResponse> {
   // Refresh token is sent automatically via httpOnly cookie
-  const res = await fetch(`${API_BASE}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include', // Required for httpOnly cookie handling
-  })
-  if (!res.ok) throw new Error('Failed to refresh token')
-  return res.json()
+  try {
+    return await fetchApi<RefreshTokenResponse>('/auth/refresh', {
+      method: 'POST',
+    })
+  } catch {
+    throw new Error('Failed to refresh token')
+  }
 }
 
 export async function forgotPassword(email: string): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/forgot-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Failed to send reset email')
+  try {
+    return await fetchApi<MessageResponse>('/auth/forgot-password', {
+      method: 'POST',
+      body: { email },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send reset email')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function resetPassword(token: string, newPassword: string): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/reset-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, new_password: newPassword }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Reset failed' }))
-    throw new Error(err.detail || 'Failed to reset password')
+  try {
+    return await fetchApi<MessageResponse>('/auth/reset-password', {
+      method: 'POST',
+      body: { token, new_password: newPassword },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to reset password')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function verifyEmail(token: string): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/verify-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Verification failed' }))
-    throw new Error(err.detail || 'Failed to verify email')
+  try {
+    return await fetchApi<MessageResponse>('/auth/verify-email', {
+      method: 'POST',
+      body: { token },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to verify email')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function resendVerification(email: string): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/resend-verification`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || 'Failed to resend verification')
+  try {
+    return await fetchApi<MessageResponse>('/auth/resend-verification', {
+      method: 'POST',
+      body: { email },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to resend verification')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function changePassword(token: string, currentPassword: string, newPassword: string): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/change-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Change failed' }))
-    throw new Error(err.detail || 'Failed to change password')
+  try {
+    return await fetchApi<MessageResponse>('/auth/change-password', {
+      method: 'POST',
+      token,
+      body: { current_password: currentPassword, new_password: newPassword },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to change password')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getSessions(token: string): Promise<{ sessions: Session[] }> {
-  const res = await fetch(`${API_BASE}/auth/sessions`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) throw new Error('Failed to get sessions')
-  return res.json()
+  try {
+    return await fetchApi<{ sessions: Session[] }>('/auth/sessions', { token })
+  } catch {
+    throw new Error('Failed to get sessions')
+  }
 }
 
 export async function revokeSession(token: string, sessionId: number): Promise<MessageResponse> {
-  const res = await fetch(`${API_BASE}/auth/sessions/${sessionId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) throw new Error('Failed to revoke session')
-  return res.json()
+  try {
+    return await fetchApi<MessageResponse>(`/auth/sessions/${sessionId}`, {
+      method: 'DELETE',
+      token,
+    })
+  } catch {
+    throw new Error('Failed to revoke session')
+  }
 }
 
 export async function getMe(token: string): Promise<User> {
-  const res = await fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to get user profile')
-  return res.json()
+  try {
+    return await fetchApi<User>('/auth/me', { token })
+  } catch {
+    throw new Error('Failed to get user profile')
+  }
 }
 
 export async function updateMe(token: string, data: UpdateProfileData): Promise<User> {
-  const res = await fetch(`${API_BASE}/auth/me`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Update failed' }))
-    throw new Error(err.detail || 'Update failed')
+  try {
+    return await fetchApi<User>('/auth/me', {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Update failed')
+    }
+    throw error
   }
-  return res.json()
 }

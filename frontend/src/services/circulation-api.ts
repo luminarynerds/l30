@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Circulation Types ====================
 
@@ -53,73 +53,88 @@ export interface HoldResponse {
 // ==================== Circulation Functions ====================
 
 export async function getMyCheckouts(token: string): Promise<Checkout[]> {
-  const res = await fetch(`${API_BASE}/circulation/checkouts`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch checkouts')
-  return res.json()
+  try {
+    return await fetchApi<Checkout[]>('/circulation/checkouts', { token })
+  } catch {
+    throw new Error('Failed to fetch checkouts')
+  }
 }
 
 export async function getMyHolds(token: string): Promise<Hold[]> {
-  const res = await fetch(`${API_BASE}/circulation/holds`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch holds')
-  return res.json()
+  try {
+    return await fetchApi<Hold[]>('/circulation/holds', { token })
+  } catch {
+    throw new Error('Failed to fetch holds')
+  }
 }
 
 export async function renewCheckout(token: string, checkoutId: number): Promise<Checkout> {
-  const res = await fetch(`${API_BASE}/circulation/renew/${checkoutId}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Renewal failed' }))
-    throw new Error(err.detail || 'Renewal failed')
+  try {
+    return await fetchApi<Checkout>(`/circulation/renew/${checkoutId}`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Renewal failed')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function cancelHold(token: string, holdId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/circulation/holds/${holdId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to cancel hold' }))
-    throw new Error(err.detail || 'Failed to cancel hold')
+  try {
+    await fetchApi(`/circulation/holds/${holdId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to cancel hold')
+    }
+    throw error
   }
 }
 
 export async function getMyHistory(token: string): Promise<Checkout[]> {
-  const res = await fetch(`${API_BASE}/circulation/history`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch history')
-  return res.json()
+  try {
+    return await fetchApi<Checkout[]>('/circulation/history', { token })
+  } catch {
+    throw new Error('Failed to fetch history')
+  }
 }
 
 export async function getMyFines(token: string): Promise<Fine[]> {
-  const res = await fetch(`${API_BASE}/circulation/fines`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch fines')
-  return res.json()
+  try {
+    return await fetchApi<Fine[]>('/circulation/fines', { token })
+  } catch {
+    throw new Error('Failed to fetch fines')
+  }
 }
 
 export async function getMyFinesSummary(token: string): Promise<FinesSummary> {
-  const res = await fetch(`${API_BASE}/circulation/fines/summary`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error('Failed to fetch fines summary')
-  return res.json()
+  try {
+    return await fetchApi<FinesSummary>('/circulation/fines/summary', { token })
+  } catch {
+    throw new Error('Failed to fetch fines summary')
+  }
 }
 
 // placeHold moved from catalog-api (uses /circulation/holds endpoint)
 export async function placeHold(token: string, itemId: number): Promise<HoldResponse> {
-  const res = await fetch(`${API_BASE}/circulation/holds`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ item_id: itemId })
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to place hold' }))
-    throw new Error(err.detail || 'Failed to place hold')
+  try {
+    return await fetchApi<HoldResponse>('/circulation/holds', {
+      method: 'POST',
+      token,
+      body: { item_id: itemId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to place hold')
+    }
+    throw error
   }
-  return res.json()
 }
 
 // ==================== Self-Checkout Functions ====================
@@ -139,29 +154,30 @@ export interface SelfCheckoutItem {
 }
 
 export async function lookupItemByBarcode(barcode: string): Promise<SelfCheckoutItem> {
-  const res = await fetch(`${API_BASE}/catalog/barcode/${encodeURIComponent(barcode)}`)
-  if (!res.ok) {
-    if (res.status === 404) {
-      throw new Error('Item not found with that barcode')
+  try {
+    return await fetchApi<SelfCheckoutItem>(`/catalog/barcode/${encodeURIComponent(barcode)}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error('Item not found with that barcode')
+      }
+      throw new Error(error.detail || 'Failed to look up item')
     }
-    const err = await res.json().catch(() => ({ detail: 'Failed to look up item' }))
-    throw new Error(err.detail || 'Failed to look up item')
+    throw error
   }
-  return res.json()
 }
 
 export async function selfCheckoutItem(token: string, itemId: number): Promise<Checkout> {
-  const res = await fetch(`${API_BASE}/circulation/checkout`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ item_id: itemId }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Checkout failed' }))
-    throw new Error(err.detail || 'Checkout failed')
+  try {
+    return await fetchApi<Checkout>('/circulation/checkout', {
+      method: 'POST',
+      token,
+      body: { item_id: itemId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Checkout failed')
+    }
+    throw error
   }
-  return res.json()
 }

@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Lifecycle Types ====================
 
@@ -44,23 +44,23 @@ export interface LifecycleTimeline {
 // ==================== Lifecycle Functions ====================
 
 export async function getItemCopyLifecycle(token: string, copyId: number): Promise<LifecycleTimeline> {
-  const res = await fetch(`${API_BASE}/lifecycle/item-copy/${copyId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch lifecycle' }))
-    throw new Error(err.detail || 'Failed to fetch lifecycle')
+  try {
+    return await fetchApi<LifecycleTimeline>(`/lifecycle/item-copy/${copyId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch lifecycle')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getCatalogItemLifecycle(token: string, itemId: number): Promise<LifecycleTimeline[]> {
-  const res = await fetch(`${API_BASE}/lifecycle/item/${itemId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch lifecycle' }))
-    throw new Error(err.detail || 'Failed to fetch lifecycle')
+  try {
+    return await fetchApi<LifecycleTimeline[]>(`/lifecycle/item/${itemId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch lifecycle')
+    }
+    throw error
   }
-  return res.json()
 }
