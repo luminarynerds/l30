@@ -164,6 +164,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
             />
           </div>
           <select
+            id="vendors-status-filter"
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"

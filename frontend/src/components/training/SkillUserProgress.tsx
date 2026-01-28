@@ -132,6 +132,8 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
         <div className="flex items-center gap-2">
           <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70" />
           <select
+            id="proficiency-level-filter"
+            aria-label="Filter by proficiency level"
             value={filters.proficiency}
             onChange={(e) =>
               setFilters((prev) => ({
