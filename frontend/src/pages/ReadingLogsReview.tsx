@@ -103,7 +103,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="reports" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -234,7 +234,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               </div>
             )}
           </div>
-        </main>
+        </section>
       </div>
 
       {/* Reject Modal */}

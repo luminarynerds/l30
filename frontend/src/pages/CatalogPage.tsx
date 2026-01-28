@@ -749,7 +749,7 @@ export default function CatalogPage(): React.ReactElement {
           aria-label="Search filters"
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Refine Results</h3>
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Refine Results</h2>
             {hasActiveFilters && (
               <button
                 onClick={handleClearFilters}
