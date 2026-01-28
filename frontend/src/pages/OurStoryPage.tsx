@@ -4,6 +4,7 @@ import {
   BookOpen, ArrowRight, MapPin, Clock
 } from "lucide-react";
 import api from "../services/api";
+import { RichTextDisplay } from "../components/RichTextEditor";
 
 interface TimelineEvent {
   year: number;
@@ -283,9 +284,9 @@ export default function OurStoryPage() {
                           {goal.title}
                         </h3>
                         {goal.description && (
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3 line-clamp-2">
-                            {goal.description}
-                          </p>
+                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                            <RichTextDisplay content={goal.description} />
+                          </div>
                         )}
 
                         {/* Progress bar */}
