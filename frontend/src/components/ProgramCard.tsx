@@ -82,11 +82,11 @@ export default function ProgramCard({
           </p>
         )}
 
-        {/* Info grid */}
-        <div className="grid grid-cols-2 gap-3 py-3 px-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+        {/* Info grid - stack to single column on very small screens */}
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 py-3 px-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-            <div className="text-sm min-w-0">
+            <div className="text-sm min-w-0 flex-1">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Duration</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">
                 {formatDate(program.start_date)} – {formatDate(program.end_date)}
@@ -96,23 +96,23 @@ export default function ProgramCard({
 
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-            <div className="text-sm">
+            <div className="text-sm min-w-0 flex-1">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Age Group</div>
-              <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{ageDisplay}</div>
+              <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{ageDisplay}</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Target className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-            <div className="text-sm">
+            <div className="text-sm min-w-0 flex-1">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Goal</div>
-              <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{goalDisplay}</div>
+              <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{goalDisplay}</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-            <div className="text-sm">
+            <div className="text-sm min-w-0 flex-1">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Participants</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{program.registration_count}</div>
             </div>
