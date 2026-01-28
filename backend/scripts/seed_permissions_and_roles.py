@@ -26,7 +26,15 @@ from sqlalchemy.orm import sessionmaker
 from app.models.permission import Permission, RolePermission, RoleSettings
 from app.models.user import UserRole
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:[REMOVED-ROTATED-SECRET]@database:5432/lsc_library")
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+# Validate that DATABASE_URL is provided
+if not DATABASE_URL:
+    raise ValueError(
+        "DATABASE_URL environment variable is required. "
+        "Please set it before running this script. "
+        "Format: postgresql+asyncpg://user:password@host:port/database_name"
+    )
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
