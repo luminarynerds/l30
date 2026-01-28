@@ -39,7 +39,7 @@ export default function Breadcrumbs(): React.ReactElement | null {
             ) : (
               <Link
                 to={crumb.path}
-                className="text-lsc-orange dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+                className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
               >
                 {crumb.label}
               </Link>

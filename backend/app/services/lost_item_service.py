@@ -11,7 +11,7 @@ When an item is marked lost:
 - Optionally, the patron is notified via email
 """
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import List, Optional
 
@@ -75,7 +75,7 @@ async def get_overdue_items_for_lost_processing(
     if threshold_days is None:
         threshold_days = settings.lost_item_threshold_days
 
-    threshold_date = datetime.now() - timedelta(days=threshold_days)
+    threshold_date = datetime.now(timezone.utc) - timedelta(days=threshold_days)
 
     # Find active/overdue checkouts where due_date is older than threshold
     # Use skip_locked to prevent duplicate processing by concurrent workers
@@ -197,7 +197,7 @@ async def process_single_lost_item(
         replacement_cost = Decimal(str(settings.lost_item_default_replacement_cost))
 
     # Calculate days overdue
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     if checkout.due_date.tzinfo:
         now = datetime.now(checkout.due_date.tzinfo)
     days_overdue = (now - checkout.due_date).days
@@ -305,7 +305,7 @@ async def process_lost_items(
             if dry_run:
                 # In dry run mode, calculate what would happen
                 cost = replacement_cost or Decimal(str(settings.lost_item_default_replacement_cost))
-                now = datetime.now()
+                now = datetime.now(timezone.utc)
                 if checkout.due_date.tzinfo:
                     now = datetime.now(checkout.due_date.tzinfo)
                 days_overdue = (now - checkout.due_date).days

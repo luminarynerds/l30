@@ -71,7 +71,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           )}
           {is_enrolled && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">{enrollment_progress}%</div>
+              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{enrollment_progress}%</div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Complete</div>
             </div>
           )}

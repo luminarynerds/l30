@@ -68,7 +68,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                     : 'bg-lsc-cream dark:bg-lsc-brown'
                   }
                 `}>
-                  {Icon && <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-dark/50" />}
+                  {Icon && <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/50" />}
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">

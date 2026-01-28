@@ -95,8 +95,16 @@ export function validatePhone(phone: string): { isValid: boolean; error?: string
     return { isValid: true }
   }
 
-  // Accept various phone formats: (123) 456-7890, 123-456-7890, 1234567890, etc.
-  const phoneRegex = /^[\d\s\-\+\(\)]{10,}$/
+  // Count actual digits (remove all non-digit characters)
+  const digitsOnly = phone.replace(/\D/g, '');
+
+  // Must have between 10-15 digits
+  if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+    return { isValid: false, error: 'Phone number must contain 10-15 digits' }
+  }
+
+  // Check overall format (allows spaces, dashes, plus, parentheses)
+  const phoneRegex = /^[\d\s\-\+\(\)]{10,20}$/
   if (!phoneRegex.test(phone)) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PHONE_INVALID }
   }

@@ -54,7 +54,7 @@ export default function ProgramCard({
         {/* Header with type and badge */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium text-lsc-orange dark:text-lsc-orange mb-1">
+            <div className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
               {programTypeLabel}
             </div>
             <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream break-words">
@@ -64,8 +64,8 @@ export default function ProgramCard({
           {isRegistered && (
             <div className="flex-shrink-0">
               <div className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full">
-                <CheckCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
-                <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange">Joined</span>
+                <CheckCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">Joined</span>
               </div>
             </div>
           )}
@@ -81,7 +81,7 @@ export default function ProgramCard({
         {/* Info grid */}
         <div className="grid grid-cols-2 gap-3 py-3 px-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-lsc-orange dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <Calendar className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm min-w-0">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Duration</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">
@@ -91,7 +91,7 @@ export default function ProgramCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Age Group</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{ageDisplay}</div>
@@ -99,7 +99,7 @@ export default function ProgramCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-lsc-orange dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <Target className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Goal</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{goalDisplay}</div>
@@ -107,7 +107,7 @@ export default function ProgramCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm">
               <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Participants</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{program.registration_count}</div>
@@ -117,7 +117,7 @@ export default function ProgramCard({
 
         {/* Status indicator */}
         {!program.is_active && (
-          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange text-xs font-medium rounded-lg">
+          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-lg">
             ⏸️ Not currently active
           </div>
         )}

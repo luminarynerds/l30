@@ -264,3 +264,69 @@ async def block_unblock_patron(
     await db.commit()
     await db.refresh(patron)
     return patron
+
+
+# =============================================================================
+# Staff User Management Endpoints
+# =============================================================================
+
+
+class StaffListResponse(BaseModel):
+    staff: list[UserResponse]
+    total_count: int
+
+
+@router.get("", response_model=StaffListResponse)
+async def list_staff(
+    search: Optional[str] = Query(None, description="Search by name or email"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all staff members (STAFF, ADMIN, SUPER_ADMIN roles)."""
+    query = select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
+    count_query = select(func.count(User.id)).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
+
+    if search:
+        search_filter = or_(
+            User.first_name.ilike(f"%{search}%"),
+            User.last_name.ilike(f"%{search}%"),
+            User.email.ilike(f"%{search}%"),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    total_result = await db.execute(count_query)
+    total_count = total_result.scalar() or 0
+
+    result = await db.execute(
+        query.order_by(User.last_name, User.first_name).offset(offset).limit(limit)
+    )
+    staff = result.scalars().all()
+
+    return StaffListResponse(
+        staff=[UserResponse.model_validate(s) for s in staff],
+        total_count=total_count,
+    )
+
+
+@router.get("/{staff_id}", response_model=UserResponse)
+async def get_staff_member(
+    staff_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get specific staff member information."""
+    result = await db.execute(
+        select(User).where(
+            User.id == staff_id,
+            User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN])
+        )
+    )
+    staff = result.scalar_one_or_none()
+
+    if not staff:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+
+    return staff

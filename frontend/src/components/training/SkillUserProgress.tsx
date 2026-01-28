@@ -25,12 +25,12 @@ const PROFICIENCY_COLORS: Record<ProficiencyLevel, { bg: string; text: string; d
   },
   intermediate: {
     bg: 'bg-lsc-cream dark:bg-lsc-dark/30',
-    text: 'text-lsc-orange dark:text-lsc-orange',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
     dot: 'bg-lsc-orange',
   },
   advanced: {
     bg: 'bg-lsc-cream dark:bg-lsc-brown/30',
-    text: 'text-lsc-orange dark:text-lsc-orange',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
     dot: 'bg-lsc-orange',
   },
 };
@@ -132,6 +132,8 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
         <div className="flex items-center gap-2">
           <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70" />
           <select
+            id="proficiency-level-filter"
+            aria-label="Filter by proficiency level"
             value={filters.proficiency}
             onChange={(e) =>
               setFilters((prev) => ({
@@ -152,7 +154,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       {/* Loading state */}
       {loading && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
         </div>
       )}
 
@@ -281,7 +283,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
         </div>
         <button
           onClick={onClose}
-          className="rounded-xl border border-lsc-border px-6 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-dark/70 dark:hover:bg-lsc-brown transition-colors"
+          className="rounded-xl border border-lsc-border px-6 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/70 dark:hover:bg-lsc-brown transition-colors"
         >
           Close
         </button>

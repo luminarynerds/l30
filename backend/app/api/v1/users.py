@@ -18,7 +18,7 @@ from app.schemas.user import UserResponse
 from .auth import get_current_user
 from .dependencies import require_admin
 
-router = APIRouter()
+router = APIRouter(prefix="/users", tags=["users"])
 
 
 # =============================================================================

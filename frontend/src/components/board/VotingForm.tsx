@@ -125,10 +125,11 @@ export default function VotingForm({
 
           {/* Status */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Status
             </label>
             <select
+              id="vote-status"
               name="status"
               value={formData.status}
               onChange={handleChange}

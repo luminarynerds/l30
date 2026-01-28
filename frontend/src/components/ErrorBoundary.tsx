@@ -96,7 +96,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <strong>Contact us</strong> - If the problem continues, please email{' '}
                   <a
                     href="mailto:howdy@littleschitt.com"
-                    className="text-lsc-orange dark:text-lsc-orange hover:underline font-medium"
+                    className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                   >
                     howdy@littleschitt.com
                   </a>

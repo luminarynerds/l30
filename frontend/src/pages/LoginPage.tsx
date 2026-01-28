@@ -122,6 +122,7 @@ export default function LoginPage(): React.ReactElement {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder="your.email@example.com"
+                    maxLength={254}
                   />
                 </div>
 
@@ -243,7 +244,7 @@ export default function LoginPage(): React.ReactElement {
             <div className="space-y-3 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
               <p className="text-lsc-dark/70 dark:text-lsc-border">
                 Don't have an account?{' '}
-                <a href="/register" className="text-lsc-orange dark:text-lsc-orange font-medium hover:underline">
+                <a href="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
                   Create one now
                 </a>
               </p>
@@ -256,7 +257,7 @@ export default function LoginPage(): React.ReactElement {
 
         {/* Footer */}
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
-          Need help? <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange">Contact us</a>
+          Need help? <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Contact us</a>
         </p>
       </div>
     </div>

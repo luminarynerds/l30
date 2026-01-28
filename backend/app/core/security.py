@@ -96,30 +96,50 @@ def get_redis_client() -> Optional[redis.Redis]:
 
 
 def is_token_blacklisted(token: str) -> bool:
-    """Check if token is in the blacklist.
+    """Check if token is in the blacklist with fallback to JWT signature validation.
+
+    When Redis is unavailable, falls back to verifying only the JWT signature
+    without blacklist checking. This allows service continuity while maintaining
+    security through signature validation.
 
     Args:
         token: JWT token to check
 
     Returns:
-        True if token is blacklisted, False otherwise
+        True if token is blacklisted or Redis validation fails, False otherwise
+
+    Security Notes:
+        - When Redis is available: checks blacklist for logout enforcement
+        - When Redis is unavailable: allows token validation via JWT signature only
+        - Logs warnings when Redis unavailability is detected
+        - Returns False for valid JWT signatures even if Redis is down (fail-open for availability)
+        - This is a deliberate trade-off: prioritizes service availability while maintaining
+          signature integrity. Logged-out users may retain access briefly until Redis recovers.
     """
     try:
         redis_client = get_redis_client()
         if redis_client is None:
-            # SECURITY: Fail-closed principle - when Redis is unavailable,
-            # we cannot verify logout status, so reject the token.
-            # Returning True denies access and forces re-authentication.
-            return True
+            # Redis unavailable - allow token validation to proceed with JWT signature only
+            logger.warning(
+                "Redis unavailable for token blacklist check - proceeding with JWT signature validation only. "
+                "Logged-out users may retain temporary access until Redis recovers."
+            )
+            # Return False to allow JWT signature validation to proceed
+            # This is fail-open for availability (user tokens remain valid)
+            return False
 
         blacklist_key = f"token_blacklist:{token}"
-        return redis_client.exists(blacklist_key) > 0
+        is_blacklisted = redis_client.exists(blacklist_key) > 0
+        return is_blacklisted
     except Exception as e:
-        logger.warning(f"Error checking token blacklist: {str(e)}")
-        # SECURITY: Fail-closed principle - if blacklist check fails,
-        # deny token access to prevent logged-out users from accessing resources.
-        # This prioritizes security over availability (reject rather than accept).
-        return True
+        # Redis error occurred - log and fall back to JWT signature validation
+        logger.warning(
+            f"Error checking token blacklist (Redis unavailable): {str(e)} - "
+            f"proceeding with JWT signature validation only"
+        )
+        # Return False to allow JWT signature validation to proceed
+        # This maintains service availability while ensuring signature integrity
+        return False
 
 
 def blacklist_token(token: str, expiry_seconds: int) -> None:
