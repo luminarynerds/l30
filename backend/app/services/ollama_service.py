@@ -7,7 +7,9 @@ from typing import Optional
 
 import httpx
 
-OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Load Ollama URL from environment with sensible default
+# Can be overridden by OLLAMA_BASE_URL environment variable
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 logger = logging.getLogger(__name__)
 

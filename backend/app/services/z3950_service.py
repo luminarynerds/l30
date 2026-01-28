@@ -6,34 +6,71 @@ like OCLC WorldCat and Library of Congress for copy cataloging.
 
 Note: Requires PyZ3950 library. Install with: pip install PyZ3950
 Alternative: zoom library for modern Z39.50 access
+
+Configuration is loaded from environment variables:
+- Z3950_LOC_HOST, Z3950_LOC_PORT, Z3950_LOC_DATABASE
+- Z3950_OCLC_HOST, Z3950_OCLC_PORT, Z3950_OCLC_DATABASE
+- Z3950_OCLC_REQUIRES_AUTH
 """
+import json
 import logging
+import os
 from typing import Optional, List, Dict
 from pymarc import Record
 
 logger = logging.getLogger(__name__)
 
-# Z39.50 connection settings for major sources
-Z3950_SOURCES = {
-    "loc": {
+
+def _load_z3950_sources() -> Dict:
+    """
+    Load Z39.50 sources from environment variables.
+
+    Supports both individual environment variables and a JSON_encoded
+    Z3950_SOURCES_JSON variable for flexibility.
+
+    Returns:
+        Dictionary of Z39.50 source configurations
+    """
+    # First, try to load from JSON environment variable for advanced use cases
+    z3950_json_str = os.getenv("Z3950_SOURCES_JSON")
+    if z3950_json_str:
+        try:
+            return json.loads(z3950_json_str)
+        except json.JSONDecodeError as e:
+            logger.warning(f"Failed to parse Z3950_SOURCES_JSON: {e}")
+
+    # Fall back to individual environment variables with sensible defaults
+    sources = {}
+
+    # Library of Congress configuration
+    loc_config = {
         "name": "Library of Congress",
-        "host": "lx2.loc.gov",
-        "port": 210,
-        "database": "VOYAGER",
+        "host": os.getenv("Z3950_LOC_HOST", "lx2.loc.gov"),
+        "port": int(os.getenv("Z3950_LOC_PORT", "210")),
+        "database": os.getenv("Z3950_LOC_DATABASE", "VOYAGER"),
         "syntax": "USMARC",
         "encoding": "UTF-8",
-    },
-    "oclc": {
+    }
+    sources["loc"] = loc_config
+
+    # OCLC WorldCat configuration
+    oclc_config = {
         "name": "OCLC WorldCat",
-        "host": "z3950.oclc.org",
-        "port": 210,
-        "database": "OLUCWorldCat",
+        "host": os.getenv("Z3950_OCLC_HOST", "z3950.oclc.org"),
+        "port": int(os.getenv("Z3950_OCLC_PORT", "210")),
+        "database": os.getenv("Z3950_OCLC_DATABASE", "OLUCWorldCat"),
         "syntax": "USMARC",
         "encoding": "UTF-8",
         # Note: OCLC requires authentication/subscription
-        "requires_auth": True,
-    },
-}
+        "requires_auth": os.getenv("Z3950_OCLC_REQUIRES_AUTH", "true").lower() == "true",
+    }
+    sources["oclc"] = oclc_config
+
+    return sources
+
+
+# Z39.50 connection settings for major sources - loaded from environment
+Z3950_SOURCES = _load_z3950_sources()
 
 
 class Z3950Service:

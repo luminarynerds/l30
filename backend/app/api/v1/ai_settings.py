@@ -10,7 +10,10 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-OLLAMA_DEFAULT_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Load Ollama URL from environment with sensible default
+# Configuration should be set via OLLAMA_BASE_URL environment variable
+# This is centralized in app/core/config.py Settings class
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 from ...core.database import get_db
 from ...models.ai_config import AIConfiguration
