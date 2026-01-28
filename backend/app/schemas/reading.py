@@ -192,3 +192,66 @@ class ProgramProgressResponse(BaseModel):
     total_pages: int
     days_participated: int
     completion_percentage: float
+
+
+# ============================================================================
+# Leaderboard Schemas
+# ============================================================================
+
+
+class LeaderboardEntry(BaseModel):
+    """Schema for a single leaderboard entry."""
+
+    rank: int
+    user_id: int
+    display_name: str  # Anonymized or display name
+    total_books: int
+    total_minutes: int
+    total_pages: int
+    achievement_count: int
+    current_streak: int
+    completion_percentage: float
+
+    class Config:
+        from_attributes = True
+
+
+class LeaderboardResponse(BaseModel):
+    """Schema for program leaderboard response."""
+
+    program_id: int
+    program_name: str
+    leaderboard_type: str  # "books", "minutes", "pages", "achievements"
+    entries: List[LeaderboardEntry]
+    total_participants: int
+    user_rank: Optional[int] = None  # Current user's rank if authenticated
+
+
+class BadgeProgressResponse(BaseModel):
+    """Schema for badge progress."""
+
+    badge_id: str
+    name: str
+    description: str
+    type: str
+    threshold: int
+    current: int
+    progress_percentage: float
+    earned: bool
+    earned_at: Optional[datetime] = None
+
+
+class NewAchievementResponse(BaseModel):
+    """Schema for newly earned achievement notification."""
+
+    achievement: ReadingAchievementResponse
+    is_new: bool = True
+
+
+class StreakInfoResponse(BaseModel):
+    """Schema for streak information."""
+
+    current_streak: int
+    longest_streak: int
+    last_log_date: Optional[date] = None
+    streak_at_risk: bool = False  # True if user hasn't logged today

@@ -643,3 +643,427 @@ async def get_program_progress(
         days_participated=days_participated,
         completion_percentage=min(round(completion, 2), 100.0),
     )
+
+
+# ============================================================================
+# Leaderboard Endpoints (Upgrade 2)
+# ============================================================================
+
+
+class LeaderboardEntry(BaseModel):
+    """Single leaderboard entry."""
+
+    rank: int
+    user_id: int
+    display_name: str
+    total_books: int
+    total_minutes: int
+    total_pages: int
+    achievement_count: int
+    current_streak: int
+    completion_percentage: float
+
+
+class LeaderboardResponse(BaseModel):
+    """Program leaderboard response."""
+
+    program_id: int
+    program_name: str
+    leaderboard_type: str
+    entries: List[LeaderboardEntry]
+    total_participants: int
+    user_rank: Optional[int] = None
+
+
+@router.get("/programs/{program_id}/leaderboard", response_model=LeaderboardResponse)
+@limiter.limit("60/minute")
+async def get_program_leaderboard(
+    request: Request,
+    program_id: int,
+    sort_by: str = Query("minutes", description="Sort by: minutes, books, pages, achievements"),
+    limit: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+):
+    """
+    Get leaderboard for a reading program.
+    Shows top participants ranked by reading activity.
+    """
+    # Get program
+    program_result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == program_id)
+    )
+    program = program_result.scalar_one_or_none()
+
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+
+    # Validate sort_by
+    valid_sort = ["minutes", "books", "pages", "achievements"]
+    if sort_by not in valid_sort:
+        raise HTTPException(status_code=400, detail=f"sort_by must be one of: {valid_sort}")
+
+    # Get all registrations with user info
+    registrations_result = await db.execute(
+        select(ReadingRegistration)
+        .options(selectinload(ReadingRegistration.user))
+        .where(ReadingRegistration.program_id == program_id)
+    )
+    registrations = registrations_result.scalars().all()
+
+    if not registrations:
+        return LeaderboardResponse(
+            program_id=program_id,
+            program_name=program.name,
+            leaderboard_type=sort_by,
+            entries=[],
+            total_participants=0,
+            user_rank=None,
+        )
+
+    reg_ids = [r.id for r in registrations]
+
+    # Batch query for reading stats
+    stats_result = await db.execute(
+        select(
+            ReadingLogEntry.registration_id,
+            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
+            func.sum(ReadingLogEntry.books_read).label("total_books"),
+            func.sum(ReadingLogEntry.pages_read).label("total_pages"),
+        )
+        .where(ReadingLogEntry.registration_id.in_(reg_ids))
+        .group_by(ReadingLogEntry.registration_id)
+    )
+    stats_map = {
+        row[0]: {"minutes": int(row[1] or 0), "books": int(row[2] or 0), "pages": int(row[3] or 0)}
+        for row in stats_result.all()
+    }
+
+    # Batch query for achievement counts
+    ach_result = await db.execute(
+        select(
+            ReadingAchievement.user_id,
+            func.count(ReadingAchievement.id).label("count"),
+        )
+        .where(ReadingAchievement.program_id == program_id)
+        .group_by(ReadingAchievement.user_id)
+    )
+    ach_map = {row[0]: row[1] for row in ach_result.all()}
+
+    # Calculate streak for each registration
+    def calculate_streak(reg_id: int) -> int:
+        # Simplified streak calculation (days with entries)
+        return 0  # Will be enhanced in Upgrade 3
+
+    # Build leaderboard entries
+    entries_data = []
+    for reg in registrations:
+        stats = stats_map.get(reg.id, {"minutes": 0, "books": 0, "pages": 0})
+        ach_count = ach_map.get(reg.user_id, 0)
+
+        # Calculate completion
+        completion = 0.0
+        if reg.goal_target and reg.goal_target > 0:
+            if program.reading_goal_type == "minutes":
+                completion = (stats["minutes"] / reg.goal_target) * 100
+            elif program.reading_goal_type == "books":
+                completion = (stats["books"] / reg.goal_target) * 100
+            elif program.reading_goal_type == "pages":
+                completion = (stats["pages"] / reg.goal_target) * 100
+
+        # Get display name (anonymized for privacy)
+        display_name = f"Reader #{reg.user_id % 10000:04d}"
+        if hasattr(reg, "user") and reg.user:
+            if reg.user.first_name:
+                display_name = f"{reg.user.first_name[:1]}***"
+
+        entries_data.append({
+            "user_id": reg.user_id,
+            "registration_id": reg.id,
+            "display_name": display_name,
+            "total_minutes": stats["minutes"],
+            "total_books": stats["books"],
+            "total_pages": stats["pages"],
+            "achievement_count": ach_count,
+            "current_streak": calculate_streak(reg.id),
+            "completion_percentage": min(round(completion, 2), 100.0),
+        })
+
+    # Sort by selected metric
+    sort_key = {
+        "minutes": lambda x: x["total_minutes"],
+        "books": lambda x: x["total_books"],
+        "pages": lambda x: x["total_pages"],
+        "achievements": lambda x: x["achievement_count"],
+    }[sort_by]
+
+    entries_data.sort(key=sort_key, reverse=True)
+
+    # Assign ranks and find current user's rank
+    user_rank = None
+    entries = []
+    for i, entry in enumerate(entries_data[:limit], 1):
+        entries.append(LeaderboardEntry(
+            rank=i,
+            user_id=entry["user_id"],
+            display_name=entry["display_name"],
+            total_books=entry["total_books"],
+            total_minutes=entry["total_minutes"],
+            total_pages=entry["total_pages"],
+            achievement_count=entry["achievement_count"],
+            current_streak=entry["current_streak"],
+            completion_percentage=entry["completion_percentage"],
+        ))
+
+    # Find current user's rank (even if not in top results)
+    if current_user:
+        for i, entry in enumerate(entries_data, 1):
+            if entry["user_id"] == current_user.id:
+                user_rank = i
+                break
+
+    return LeaderboardResponse(
+        program_id=program_id,
+        program_name=program.name,
+        leaderboard_type=sort_by,
+        entries=entries,
+        total_participants=len(registrations),
+        user_rank=user_rank,
+    )
+
+
+# ============================================================================
+# Streak Tracking Endpoints (Upgrade 3)
+# ============================================================================
+
+
+class StreakInfoResponse(BaseModel):
+    """Streak information for a registration."""
+
+    current_streak: int
+    longest_streak: int
+    last_log_date: Optional[date] = None
+    streak_at_risk: bool = False
+    days_until_streak_lost: int = 1
+
+
+@router.get("/registrations/{registration_id}/streak", response_model=StreakInfoResponse)
+async def get_registration_streak(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get streak information for a reading registration.
+    Tracks consecutive days of reading activity.
+    """
+    # Get registration
+    reg_result = await db.execute(
+        select(ReadingRegistration).where(ReadingRegistration.id == registration_id)
+    )
+    registration = reg_result.scalar_one_or_none()
+
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    # Check access
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if not is_staff and registration.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Cannot view other users' streaks")
+
+    # Get all log entry dates
+    entries_result = await db.execute(
+        select(ReadingLogEntry.logged_at)
+        .where(ReadingLogEntry.registration_id == registration_id)
+        .order_by(ReadingLogEntry.logged_at.desc())
+    )
+    log_dates = [row[0].date() for row in entries_result.all()]
+
+    if not log_dates:
+        return StreakInfoResponse(
+            current_streak=0,
+            longest_streak=0,
+            last_log_date=None,
+            streak_at_risk=False,
+            days_until_streak_lost=1,
+        )
+
+    # Get unique dates sorted
+    unique_dates = sorted(set(log_dates), reverse=True)
+    last_log = unique_dates[0]
+    today = date.today()
+
+    # Calculate current streak
+    current_streak = 0
+    days_gap = (today - last_log).days
+
+    if days_gap <= 1:  # Logged today or yesterday
+        current_streak = 1
+        check_date = last_log
+        for i in range(1, len(unique_dates)):
+            expected = check_date - __import__('datetime').timedelta(days=1)
+            if unique_dates[i] == expected:
+                current_streak += 1
+                check_date = unique_dates[i]
+            else:
+                break
+
+    # Calculate longest streak (scan all dates)
+    longest_streak = 0
+    if unique_dates:
+        streak = 1
+        sorted_asc = sorted(unique_dates)
+        for i in range(1, len(sorted_asc)):
+            if (sorted_asc[i] - sorted_asc[i-1]).days == 1:
+                streak += 1
+            else:
+                longest_streak = max(longest_streak, streak)
+                streak = 1
+        longest_streak = max(longest_streak, streak)
+
+    # Determine if streak is at risk
+    streak_at_risk = days_gap == 1 and current_streak > 0
+    days_until_lost = max(0, 2 - days_gap) if current_streak > 0 else 1
+
+    return StreakInfoResponse(
+        current_streak=current_streak,
+        longest_streak=max(longest_streak, current_streak),
+        last_log_date=last_log,
+        streak_at_risk=streak_at_risk,
+        days_until_streak_lost=days_until_lost,
+    )
+
+
+# ============================================================================
+# Achievement Integration (connects to Upgrade 1)
+# ============================================================================
+
+
+class BadgeProgressResponse(BaseModel):
+    """Progress towards earning a badge."""
+
+    badge_id: str
+    name: str
+    description: str
+    type: str
+    threshold: int
+    current: int
+    progress_percentage: float
+    earned: bool
+    earned_at: Optional[datetime] = None
+
+
+@router.get("/registrations/{registration_id}/badges", response_model=List[BadgeProgressResponse])
+async def get_badge_progress(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get progress towards all available badges for a registration.
+    Shows both earned and in-progress badges.
+    """
+    from ...services.reading_achievement_service import ReadingAchievementService
+
+    # Get registration
+    reg_result = await db.execute(
+        select(ReadingRegistration).where(ReadingRegistration.id == registration_id)
+    )
+    registration = reg_result.scalar_one_or_none()
+
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    # Check access
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if not is_staff and registration.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Cannot view other users' badges")
+
+    # Use achievement service to get progress
+    service = ReadingAchievementService(db)
+    progress = await service.get_user_achievement_progress(
+        registration.user_id, registration.program_id, registration_id
+    )
+
+    return [BadgeProgressResponse(**p) for p in progress]
+
+
+@router.post("/log-entries-with-achievements", response_model=dict, status_code=201)
+async def create_log_entry_with_achievements(
+    entry: ReadingLogEntryCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Log reading activity and automatically check for new achievements.
+    Returns the log entry and any newly earned badges.
+    """
+    from ...services.reading_achievement_service import ReadingAchievementService
+
+    # Check if registration exists and belongs to user
+    reg_result = await db.execute(
+        select(ReadingRegistration).where(
+            ReadingRegistration.id == entry.registration_id
+        )
+    )
+    registration = reg_result.scalar_one_or_none()
+
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    # Staff can log for anyone, patrons can only log for themselves
+    is_staff = current_user.role in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+    ]
+    if not is_staff and registration.user_id != current_user.id:
+        raise HTTPException(
+            status_code=403, detail="Can only log for your own registrations"
+        )
+
+    # Get the program and validate it's still accepting entries
+    program_result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
+    )
+    program = program_result.scalar_one_or_none()
+
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+
+    if not program.is_active:
+        raise HTTPException(
+            status_code=400, detail="This program is no longer active"
+        )
+
+    today = date.today()
+    if today < program.start_date:
+        raise HTTPException(
+            status_code=400,
+            detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
+        )
+    if today > program.end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="This program has ended and is no longer accepting reading logs",
+        )
+
+    # Create log entry
+    db_entry = ReadingLogEntry(**entry.model_dump())
+    db.add(db_entry)
+    await db.commit()
+    await db.refresh(db_entry)
+
+    # Check for new achievements
+    service = ReadingAchievementService(db)
+    new_achievements = await service.check_and_award_achievements(
+        registration.user_id, registration.program_id, registration.id
+    )
+
+    return {
+        "log_entry": ReadingLogEntryResponse.model_validate(db_entry),
+        "new_achievements": [
+            ReadingAchievementResponse.model_validate(a) for a in new_achievements
+        ],
+        "achievements_earned": len(new_achievements),
+    }
