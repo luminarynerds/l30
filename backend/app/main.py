@@ -15,7 +15,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
-                     lifecycle, notifications, organization_features,
+                     library_agents, lifecycle, notifications, organization_features,
                      permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, roles, staff,
                      staff_catalog, staff_circulation, staff_dashboard,
@@ -176,6 +176,7 @@ app.include_router(reports.router, prefix="/api/v1")
 app.include_router(training.router, prefix="/api/v1")
 app.include_router(ai_settings.router, prefix="/api/v1")
 app.include_router(strategic.router, prefix="/api/v1")
+app.include_router(library_agents.router, prefix="/api/v1")
 app.include_router(reading.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
