@@ -57,3 +57,7 @@ from .strategic import (
     StrategicPlan, StrategicGoal, StrategicMilestone,
     PlanStatus, GoalStatus
 )
+from .ai_agents import (
+    LibraryAgent, AgentConversation, AgentKnowledgeBase, AgentAnalytics,
+    AgentDepartment, AgentPersonality
+)

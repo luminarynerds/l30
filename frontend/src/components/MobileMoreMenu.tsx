@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, User, LogIn, LogOut, Monitor } from 'lucide-react'
+import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, User, LogIn, LogOut, Monitor, MessageCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -60,6 +60,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     { to: '/programs', label: 'Reading Programs', icon: GraduationCap },
     { to: '/digital', label: 'Digital Resources', icon: Monitor },
     { to: '/ai', label: 'AI Tools', icon: Sparkles },
+    { to: '/ask-librarian', label: 'Ask a Librarian', icon: MessageCircle },
     { to: '/learn', label: 'Learn', icon: Sparkles },
     { to: '/accessibility', label: 'Accessibility', icon: UserCircle },
   ]
