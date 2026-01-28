@@ -1,61 +1,59 @@
 # API Error Handling Guide
 
-This document describes the standardized error response format and error handling patterns used throughout the LSC API v1.
+**What this guide covers:**
+How errors are formatted and returned by the LSC API.
 
-## Table of Contents
+---
 
-1. [Overview](#overview)
-2. [Error Response Format](#error-response-format)
-3. [Error Codes](#error-codes)
-4. [Exception Classes](#exception-classes)
-5. [Usage Examples](#usage-examples)
-6. [HTTP Status Codes](#http-status-codes)
-7. [Best Practices](#best-practices)
+## Quick Facts
 
-## Overview
+**All errors follow the same format:**
+- Machine-readable code (example: `USER_NOT_FOUND`)
+- Human-readable message (example: "User not found")
+- HTTP status code (example: 404)
+- Timestamp of when the error happened
 
-All API errors follow a consistent response format that includes:
+**Optional extras:**
+- Request ID (helps find issues in logs)
+- Details about the specific problem
 
-- **error_code** (string): Machine-readable error identifier for programmatic handling
-- **message** (string): Human-readable error message
-- **status_code** (integer): HTTP status code of the error
-- **timestamp** (string): ISO 8601 formatted timestamp when the error occurred
-- **request_id** (string, optional): Correlation ID for tracking requests through logs
-- **details** (object, optional): Additional context (field errors, nested details, etc.)
+---
 
 ## Error Response Format
 
-All error responses follow this structure:
+**Example:**
 
 ```json
 {
   "error": {
-    "code": "ERROR_CODE",
-    "message": "Human-readable error message",
-    "status_code": 400,
+    "code": "USER_NOT_FOUND",
+    "message": "User not found",
+    "status_code": 404,
     "timestamp": "2026-01-28T10:30:45.123456+00:00",
-    "request_id": "req_550e8400_e29b_41d4_a716",
-    "details": [
-      {
-        "field": "email",
-        "message": "Invalid format",
-        "code": "INVALID_FORMAT"
-      }
-    ]
+    "request_id": "req_550e8400_e29b_41d4_a716"
   }
 }
 ```
 
-### Response Fields
+---
 
-| Field | Type | Description | Required |
-|-------|------|-------------|----------|
-| error.code | string | Machine-readable error code | Yes |
-| error.message | string | Human-readable error message | Yes |
-| error.status_code | integer | HTTP status code (400-599) | Yes |
-| error.timestamp | string | ISO 8601 formatted datetime | Yes |
-| error.request_id | string | Correlation ID for tracking | No |
-| error.details | array | Additional error context | No |
+## Response Fields
+
+**Always included:**
+
+| Field | What it is | Example |
+|-------|-----------|---------|
+| `code` | Machine-readable error | `USER_NOT_FOUND` |
+| `message` | Plain English message | `User not found` |
+| `status_code` | HTTP status | `404` |
+| `timestamp` | When error happened | `2026-01-28T10:30:45Z` |
+
+**Sometimes included:**
+
+| Field | What it is |
+|-------|-----------|
+| `request_id` | ID for finding this error in logs |
+| `details` | Specific field or problem information |
 
 ## Error Codes
 
