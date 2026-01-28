@@ -12,6 +12,12 @@ export { AccessibleModal } from './AccessibleModal';
 export { ContinueLearningCard } from './ContinueLearningCard';
 export { UserStatsCard } from './UserStatsCard';
 
+// Quick Wins - Micro Lessons & Alerts
+export { MicroLessonCard, MicroLessonList } from './MicroLessonCard';
+export type { MicroLesson } from './MicroLessonCard';
+export { WhatsNewBanner, useWhatsNewAnnouncements } from './WhatsNewBanner';
+export type { TrainingAnnouncement, AnnouncementType } from './WhatsNewBanner';
+
 // Lesson Experience
 export { FormatPicker } from './FormatPicker';
 export type { ContentFormat } from './FormatPicker';
