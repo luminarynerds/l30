@@ -109,6 +109,7 @@ const SelectionListPage = lazy(() => import('./pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('./pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('./pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('./pages/CertificateVerificationPage'))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -166,6 +167,7 @@ export default function App(): React.ReactElement {
                       <Route path="ai" element={<AIToolsPage />} />
                       <Route path="accessibility" element={<AccessibilityPage />} />
                       <Route path="account" element={<AccountPage />} />
+                      <Route path="notifications" element={<NotificationsPage />} />
                       <Route path="business" element={<BusinessResourcesPage />} />
                       <Route path="legal" element={<LegalResourcesPage />} />
                       <Route path="community" element={<CommunityResourcesPage />} />
