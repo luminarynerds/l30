@@ -246,9 +246,9 @@ pytest tests/test_workflow_hold_lifecycle.py -v --durations=0
 ## Expected Results After Phase 1
 
 ### Coverage Improvements
-- Background job coverage: 0% → 70%
-- Workflow coverage: 20% → 80%
-- Overall test count: 40 files → 42 files (+78 tests)
+- Background job coverage: 0%  70%
+- Workflow coverage: 20%  80%
+- Overall test count: 40 files  42 files (+78 tests)
 
 ### Bug Detection
 - Fine calculation logic: ~15 potential bugs prevented
@@ -257,8 +257,8 @@ pytest tests/test_workflow_hold_lifecycle.py -v --durations=0
 - Notification sending: ~10 failure mode bugs prevented
 
 ### Production Impact
-- Confidence in daily fine jobs: 30% → 95%
-- Confidence in hold queue: 40% → 90%
+- Confidence in daily fine jobs: 30%  95%
+- Confidence in hold queue: 40%  90%
 - Reduces P1 incidents by estimated ~25%
 
 ---

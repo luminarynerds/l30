@@ -1,21 +1,21 @@
 # LSC Library Neurodivergent-Friendly & Accessible UI - Implementation Status
 
-## ✅ Completed
+##  Completed
 
 ### 1. Core Infrastructure Ported
-- **neurodivergent-presets.ts** → Copied to `/opt/lsc-library/frontend/src/lib/`
-- **neurodivergent-settings types** → Copied to `/opt/lsc-library/frontend/src/types/`
-- **Accessibility feature directory** → Copied to `/opt/lsc-library/frontend/src/features/accessibility/`
+- **neurodivergent-presets.ts**  Copied to `/opt/lsc-library/frontend/src/lib/`
+- **neurodivergent-settings types**  Copied to `/opt/lsc-library/frontend/src/types/`
+- **Accessibility feature directory**  Copied to `/opt/lsc-library/frontend/src/features/accessibility/`
   - Includes: AccessibilityContext, AccessibilityPanel, hooks, config, types, utils
-- **PresetSwitcher component** → Created at `/opt/lsc-library/frontend/src/components/PresetSwitcher.tsx`
-- **App.tsx** → Updated to include AccessibilityProvider wrapper
+- **PresetSwitcher component**  Created at `/opt/lsc-library/frontend/src/components/PresetSwitcher.tsx`
+- **App.tsx**  Updated to include AccessibilityProvider wrapper
 
 ### 2. Features Available
 - 5 neurodivergent presets: Calm Mode, Focus Mode, Explorer Mode, Calm Browsing, Minimal Interaction
 - 8 setting categories: Executive Function, Sensory, Focus, Processing, Anxiety, Control, Interest, Practical
 - Comprehensive accessibility settings infrastructure
 
-## ⚠️ Needs Attention
+##  Needs Attention
 
 ### 1. Missing Dependencies
 The accessibility feature from lscrls has dependencies that don't exist in lsc-library:
@@ -48,12 +48,12 @@ The accessibility feature from lscrls has dependencies that don't exist in lsc-l
 - Keyboard shortcuts not wired up
 
 ### 3. Copy Updates (In Progress)
-- ❌ HomePage.tsx - needs warm, welcoming copy
-- ❌ AboutPage.tsx - needs honest staff bios with personality
-- ❌ ContactPage.tsx - needs friendly, transparent language
-- ❌ AccessibilityPage.tsx - needs plain language explanations
+-  HomePage.tsx - needs warm, welcoming copy
+-  AboutPage.tsx - needs honest staff bios with personality
+-  ContactPage.tsx - needs friendly, transparent language
+-  AccessibilityPage.tsx - needs plain language explanations
 
-## 📋 Next Steps (Priority Order)
+##  Next Steps (Priority Order)
 
 ### High Priority
 1. **Fix build errors** - Stub out missing dependencies so frontend builds
@@ -70,7 +70,7 @@ The accessibility feature from lscrls has dependencies that don't exist in lsc-l
 8. **Add i18n** - If multilingual support needed
 9. **Analytics** - Track which presets users prefer
 
-## 🎯 Quick Wins
+##  Quick Wins
 
 ### To get homepage working TODAY:
 1. Create stubs in `/opt/lsc-library/frontend/src/lib/logger.ts`:
@@ -95,7 +95,7 @@ The accessibility feature from lscrls has dependencies that don't exist in lsc-l
 
 5. Add simple accessibility button to Layout header
 
-## 📝 Key Copy Differences (lscrls vs lsc-library)
+##  Key Copy Differences (lscrls vs lsc-library)
 
 | Element | lscrls (Good) | lsc-library (Update) |
 |---------|---------------|----------------------|
@@ -105,7 +105,7 @@ The accessibility feature from lscrls has dependencies that don't exist in lsc-l
 | About page | Honest, transparent history | Standard library description |
 | Accessibility page | Plain language, welcoming | Technical, formal |
 
-## 🎨 Verbiage Principles (from lscrls)
+##  Verbiage Principles (from lscrls)
 
 1. **Honest**: "still leaks," "not in the budget, nobody cares"
 2. **Personal**: Staff quirks, real personalities
@@ -113,7 +113,7 @@ The accessibility feature from lscrls has dependencies that don't exist in lsc-l
 4. **Welcoming**: "What are you looking for?" not "Search our catalog"
 5. **Accessible**: Plain language, no jargon
 
-## 🔗 Files to Reference
+##  Files to Reference
 
 - **lscrls About page**: `/opt/lscrls/frontend/src/pages/lscrl/LSCRLAbout.tsx`
 - **lscrls Landing page**: `/opt/lscrls/frontend/src/pages/LittleSchittCreekLanding.tsx`

@@ -325,47 +325,47 @@ Service Level: -65% (243 lines of duplication eliminated)
 
 ```
 UnifiedCirculationService
-├── checkout_item(patron, item_id, db, is_staff_operation)
-│   ├─ Fine check (if not is_staff_operation)
-│   ├─ Checkout limit validation
-│   ├─ Item status check + hold handling
-│   └─ Response building + cache invalidation
-│
-├── checkin_item(checkout_id, patron_id, db, send_notifications)
-│   ├─ Access control (patron can only checkin their own)
-│   ├─ Status validation
-│   ├─ Fine creation (if overdue)
-│   ├─ _process_hold_queue()
-│   ├─ _send_hold_notification() (if send_notifications)
-│   └─ Cache invalidation
-│
-├── checkin_by_barcode(barcode, db, send_notifications)
-│   ├─ Item lookup by barcode
-│   ├─ Active checkout lookup
-│   ├─ Fine creation
-│   ├─ _process_hold_queue()
-│   ├─ _send_hold_notification() (if send_notifications)
-│   └─ Cache invalidation
-│
-├── renew_checkout(checkout_id, patron_id, db, allow_override)
-│   ├─ Fine check (if not allow_override)
-│   ├─ Status validation
-│   ├─ Due date extension
-│   └─ Response building
-│
-├── _process_hold_queue(item, db) [INTERNAL]
-│   ├─ process_expired_holds()
-│   ├─ Promote next pending hold to ready
-│   ├─ Set hold expiry date
-│   └─ Update item status
-│
-├── _send_hold_notification(hold, item, db) [INTERNAL]
-│   └─ Send email to patron
-│
-└── Helpers
-    ├─ build_checkout_response()
-    ├─ get_user_hold_expiry()
-    └─ utc_now()
+ checkout_item(patron, item_id, db, is_staff_operation)
+�    Fine check (if not is_staff_operation)
+�    Checkout limit validation
+�    Item status check + hold handling
+�    Response building + cache invalidation
+�
+ checkin_item(checkout_id, patron_id, db, send_notifications)
+�    Access control (patron can only checkin their own)
+�    Status validation
+�    Fine creation (if overdue)
+�    _process_hold_queue()
+�    _send_hold_notification() (if send_notifications)
+�    Cache invalidation
+�
+ checkin_by_barcode(barcode, db, send_notifications)
+�    Item lookup by barcode
+�    Active checkout lookup
+�    Fine creation
+�    _process_hold_queue()
+�    _send_hold_notification() (if send_notifications)
+�    Cache invalidation
+�
+ renew_checkout(checkout_id, patron_id, db, allow_override)
+�    Fine check (if not allow_override)
+�    Status validation
+�    Due date extension
+�    Response building
+�
+ _process_hold_queue(item, db) [INTERNAL]
+�    process_expired_holds()
+�    Promote next pending hold to ready
+�    Set hold expiry date
+�    Update item status
+�
+ _send_hold_notification(hold, item, db) [INTERNAL]
+�    Send email to patron
+�
+ Helpers
+     build_checkout_response()
+     get_user_hold_expiry()
+     utc_now()
 ```
 
 ---

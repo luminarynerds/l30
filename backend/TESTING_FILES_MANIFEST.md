@@ -291,20 +291,20 @@ pytest tests/chaos/test_chaos_resilience.py -v --tb=short
 
 ### System Strengths
 
-✓ External service degradation handled well
-✓ Network failure resilience working
-✓ Circuit breaker pattern implemented correctly
-✓ Handles 100+ concurrent requests
-✓ Graceful degradation excellent
-✓ Cache fallback to DB working
+ External service degradation handled well
+ Network failure resilience working
+ Circuit breaker pattern implemented correctly
+ Handles 100+ concurrent requests
+ Graceful degradation excellent
+ Cache fallback to DB working
 
 ### System Weaknesses
 
-✗ Database resilience testing blocked
-✗ No distributed rate limiting
-✗ No active health checking
-✗ No database timeout enforcement
-✗ No cache warming on recovery
+ Database resilience testing blocked
+ No distributed rate limiting
+ No active health checking
+ No database timeout enforcement
+ No cache warming on recovery
 
 ### Resilience Score: 72/100
 
@@ -316,15 +316,15 @@ pytest tests/chaos/test_chaos_resilience.py -v --tb=short
 
 ```
 /opt/lsc/backend/
-├── tests/
-│   ├── chaos/
-│   │   ├── __init__.py
-│   │   └── test_chaos_resilience.py (32 tests)
-│   └── conftest.py (needs fix at line 48)
-├── CHAOS_RESILIENCE_REPORT.md (18 KB)
-├── FAILURE_ANALYSIS.md (20+ KB)
-├── RESILIENCE_SUMMARY.md (10 KB)
-└── TESTING_FILES_MANIFEST.md (this file)
+ tests/
+�    chaos/
+�   �    __init__.py
+�   �    test_chaos_resilience.py (32 tests)
+�    conftest.py (needs fix at line 48)
+ CHAOS_RESILIENCE_REPORT.md (18 KB)
+ FAILURE_ANALYSIS.md (20+ KB)
+ RESILIENCE_SUMMARY.md (10 KB)
+ TESTING_FILES_MANIFEST.md (this file)
 ```
 
 ---

@@ -49,10 +49,10 @@ docker exec <backend-container-name> python /app/scripts/seed_patron_courses.py
    - Topics: Library services, getting a card, finding books
 
 Both courses are:
-- ✅ Neurodivergent-friendly (clear language, calm pacing, self-paced)
-- ✅ Accessible (text-based, structured)
-- ✅ Published and ready for patron enrollment
-- ✅ Include XP rewards and completion tracking
+-  Neurodivergent-friendly (clear language, calm pacing, self-paced)
+-  Accessible (text-based, structured)
+-  Published and ready for patron enrollment
+-  Include XP rewards and completion tracking
 
 ### Option 2: Create Courses via Admin UI
 
@@ -100,26 +100,26 @@ After seeding/creating patron courses:
 
 ## Files Modified/Created
 
-- ✅ **Created:** `backend/scripts/seed_patron_courses.py` - Seed script for 2 patron courses
-- ✅ **Created:** `TRAINING_SETUP.md` - This documentation
+-  **Created:** `backend/scripts/seed_patron_courses.py` - Seed script for 2 patron courses
+-  **Created:** `TRAINING_SETUP.md` - This documentation
 
 ## What's Already Wired Up
 
 Everything else is already connected:
 
-- ✅ API endpoints registered (`/api/v1/learning`, `/api/v1/learning-paths`, `/api/v1/training`)
-- ✅ Database tables created (39 learning-related tables)
-- ✅ Frontend routes defined (`/learn`, `/learn/catalog`, `/learn/course/:id`)
-- ✅ Components implemented (LearnPage, CourseDetailPage, LessonViewerPage, etc.)
-- ✅ Navigation links present (main nav includes "Learn" link)
-- ✅ Authentication/authorization working
-- ✅ Course enrollment system functional
-- ✅ Progress tracking implemented
-- ✅ Quiz system ready (70% passing threshold)
-- ✅ Certificate generation working
-- ✅ Gamification integrated (XP, achievements, streaks)
-- ✅ Learning paths system operational
-- ✅ Skills/gap analysis for staff development ready
+-  API endpoints registered (`/api/v1/learning`, `/api/v1/learning-paths`, `/api/v1/training`)
+-  Database tables created (39 learning-related tables)
+-  Frontend routes defined (`/learn`, `/learn/catalog`, `/learn/course/:id`)
+-  Components implemented (LearnPage, CourseDetailPage, LessonViewerPage, etc.)
+-  Navigation links present (main nav includes "Learn" link)
+-  Authentication/authorization working
+-  Course enrollment system functional
+-  Progress tracking implemented
+-  Quiz system ready (70% passing threshold)
+-  Certificate generation working
+-  Gamification integrated (XP, achievements, streaks)
+-  Learning paths system operational
+-  Skills/gap analysis for staff development ready
 
 ## Next Steps
 
@@ -220,4 +220,4 @@ AND title IN ('Course Name 1', 'Course Name 2');
 ---
 
 **Created:** January 16, 2026
-**Status:** ✅ Solution Ready - Awaiting Seed Script Execution
+**Status:**  Solution Ready - Awaiting Seed Script Execution

@@ -133,14 +133,14 @@ EBOOK: Quantum Dreams
 Genre: Science Fiction
 Average Rating: 4.5 stars
 Total Reviews: 12
-────────────────────────────────────────────────────────────────────────
-1. ⭐⭐⭐⭐⭐ (5/5)
+
+1.  (5/5)
    By: Alice Smith
    Date: 2026-01-27
    Review: Absolutely loved this book! The world-building was...
    Helpful: 8
 
-2. ⭐⭐⭐⭐ (4/5)
+2.  (4/5)
    By: Bob Jones
    Date: 2026-01-26
    Review: Really enjoyed it, though the pacing was a bit fast
@@ -194,16 +194,16 @@ mv /opt/lsc/backend/show_quantum_dreams.py /opt/lsc/backend/archived_scripts/
 ## Impact Analysis
 
 **If not cleaned up**:
-- ✗ Scripts will crash if anyone runs them
-- ✗ Confusion about what reviews feature is doing
-- ✗ Technical debt
-- ✓ No runtime impact (they're not imported by main app)
+-  Scripts will crash if anyone runs them
+-  Confusion about what reviews feature is doing
+-  Technical debt
+-  No runtime impact (they're not imported by main app)
 
 **If cleaned up**:
-- ✓ Cleaner codebase
-- ✓ No confusing broken references
-- ✓ Clear intent (reviews feature is disabled)
-- ✓ Removes maintenance burden
+-  Cleaner codebase
+-  No confusing broken references
+-  Clear intent (reviews feature is disabled)
+-  Removes maintenance burden
 
 ---
 

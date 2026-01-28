@@ -83,10 +83,10 @@ Consolidated 1,683 lines of duplicated circulation logic from two files into one
 - Related files reference
 
 **Code Examples**:
-- Checkout endpoint consolidation (40 lines → 10 lines each)
+- Checkout endpoint consolidation (40 lines  10 lines each)
 - Fine check consolidation (remove from 3 locations)
 - Hold queue consolidation (remove from 4 locations)
-- Response builder consolidation (6 instances → 1)
+- Response builder consolidation (6 instances  1)
 
 ### 5. Quick Reference Card
 **File**: `/opt/lsc/backend/CIRCULATION_REFACTORING_QUICK_REFERENCE.txt` (400+ lines)
@@ -124,11 +124,11 @@ Duplication Eliminated: 100% (243+ lines of exact duplicates)
 ```
 
 ### Consolidation Points
-- Response builders: 6 instances → 1 (50+ lines saved)
-- Hold queue logic: 4 instances → 1 (40+ lines saved)
-- Fine checks: 3 instances → 1 parameterized (20+ lines saved)
-- Checkout limits: 2 instances → 1 (20+ lines saved)
-- Helper functions: 2 instances → 1 shared import (15+ lines saved)
+- Response builders: 6 instances  1 (50+ lines saved)
+- Hold queue logic: 4 instances  1 (40+ lines saved)
+- Fine checks: 3 instances  1 parameterized (20+ lines saved)
+- Checkout limits: 2 instances  1 (20+ lines saved)
+- Helper functions: 2 instances  1 shared import (15+ lines saved)
 
 ### Testing Impact
 - Before: 6+ endpoint implementations requiring individual testing

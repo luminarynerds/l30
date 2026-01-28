@@ -271,10 +271,10 @@ curl -X GET "http://localhost:8000/api/v1/staff/reports/circulation?report_date=
 
 | File | Changes | Type | Status |
 |------|---------|------|--------|
-| `/opt/lsc/backend/app/api/v1/catalog.py` | Added `/items` GET endpoint (lines 38-146) | Feature Add | ✓ FIXED |
-| `/opt/lsc/backend/app/api/v1/circulation.py` | Added `/holds/active` GET endpoint (lines 944-1010) | Feature Add | ✓ FIXED |
-| `/opt/lsc/backend/app/api/v1/staff_catalog.py` | Added `/catalog/items` GET endpoint (lines 33-82) | Feature Add | ✓ FIXED |
-| `/opt/lsc/backend/app/api/v1/staff_reports.py` | Added `UserRole` import (line 18) | Bug Fix | ✓ FIXED |
+| `/opt/lsc/backend/app/api/v1/catalog.py` | Added `/items` GET endpoint (lines 38-146) | Feature Add |  FIXED |
+| `/opt/lsc/backend/app/api/v1/circulation.py` | Added `/holds/active` GET endpoint (lines 944-1010) | Feature Add |  FIXED |
+| `/opt/lsc/backend/app/api/v1/staff_catalog.py` | Added `/catalog/items` GET endpoint (lines 33-82) | Feature Add |  FIXED |
+| `/opt/lsc/backend/app/api/v1/staff_reports.py` | Added `UserRole` import (line 18) | Bug Fix |  FIXED |
 
 ### Lines of Code Changed
 - **Total new endpoints added:** 3
@@ -371,10 +371,10 @@ All modified files have been verified:
 
 ```bash
 # Syntax validation
-✓ python3 -m py_compile /opt/lsc/backend/app/api/v1/catalog.py
-✓ python3 -m py_compile /opt/lsc/backend/app/api/v1/circulation.py
-✓ python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_catalog.py
-✓ python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_reports.py
+ python3 -m py_compile /opt/lsc/backend/app/api/v1/catalog.py
+ python3 -m py_compile /opt/lsc/backend/app/api/v1/circulation.py
+ python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_catalog.py
+ python3 -m py_compile /opt/lsc/backend/app/api/v1/staff_reports.py
 ```
 
 **All files compile without errors.**

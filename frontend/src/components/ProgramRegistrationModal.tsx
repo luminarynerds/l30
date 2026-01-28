@@ -140,12 +140,12 @@ export default function ProgramRegistrationModal({
                 )}
 
                 <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-2xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  <p className="mb-2 font-medium">✨ What happens next:</p>
-                  <ul className="space-y-1 text-xs">
-                    <li>✓ You'll join the program and start tracking your reading</li>
-                    <li>✓ Log your reading entries to track progress toward your goal</li>
-                    <li>✓ Earn badges and achievements as you reach milestones</li>
-                    <li>✓ Check your progress anytime from your dashboard</li>
+                  <p className="mb-2 font-medium">What happens next:</p>
+                  <ul className="space-y-1 text-xs list-disc list-inside">
+                    <li>You'll join the program and start tracking your reading</li>
+                    <li>Log your reading entries to track progress toward your goal</li>
+                    <li>Earn badges and achievements as you reach milestones</li>
+                    <li>Check your progress anytime from your dashboard</li>
                   </ul>
                 </div>
 

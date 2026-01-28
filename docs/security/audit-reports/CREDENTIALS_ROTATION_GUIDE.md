@@ -115,9 +115,9 @@ try:
     engine = create_engine(database_url)
     with engine.connect() as connection:
         result = connection.execute(text("SELECT 1"))
-        print("✓ Database connection successful")
+        print(" Database connection successful")
 except Exception as e:
-    print(f"✗ Database connection failed: {e}")
+    print(f" Database connection failed: {e}")
     exit(1)
 EOF
 ```
@@ -129,9 +129,9 @@ docker-compose exec backend python scripts/run_migration.py
 
 # Check for any errors
 if [ $? -eq 0 ]; then
-  echo "✓ Migrations successful"
+  echo " Migrations successful"
 else
-  echo "✗ Migration failed - rollback and check credentials"
+  echo " Migration failed - rollback and check credentials"
   exit 1
 fi
 ```
@@ -238,9 +238,9 @@ redis_url = os.getenv("REDIS_URL")
 try:
     r = redis.from_url(redis_url, decode_responses=True)
     r.ping()
-    print("✓ Redis connection successful")
+    print(" Redis connection successful")
 except Exception as e:
-    print(f"✗ Redis connection failed: {e}")
+    print(f" Redis connection failed: {e}")
     exit(1)
 EOF
 ```
@@ -253,7 +253,7 @@ AUTH "$NEW_REDIS_PASSWORD"
 FLUSHDB
 EOF
 
-echo "✓ Sessions cleared - users will need to re-login"
+echo " Sessions cleared - users will need to re-login"
 ```
 
 **Step 7: Test Application Features Using Redis**
@@ -309,7 +309,7 @@ grep SECRET_KEY .env.production
 # This forces all users to re-login
 docker-compose exec redis redis-cli FLUSHDB
 
-echo "⚠ All user sessions cleared - users will be logged out"
+echo " All user sessions cleared - users will be logged out"
 ```
 
 **Step 4: Restart Backend Service**
@@ -510,10 +510,10 @@ docker-compose restart redis backend frontend
 echo "Verifying connections..."
 sleep 5
 docker-compose exec backend python3 -c \
-  "import redis; r = redis.from_url('$REDIS_URL'); r.ping(); print('✓ All credentials rotated successfully')"
+  "import redis; r = redis.from_url('$REDIS_URL'); r.ping(); print(' All credentials rotated successfully')"
 
 echo ""
-echo "✓ Rotation complete!"
+echo " Rotation complete!"
 echo "Users will need to re-login"
 ```
 

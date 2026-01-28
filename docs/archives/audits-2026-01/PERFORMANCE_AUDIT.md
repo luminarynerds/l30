@@ -377,10 +377,10 @@ async def refresh_all_authors(background_tasks: BackgroundTasks, ...):
 ### Recommended Architecture
 
 ```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  Request Handler │ --> │  Task Queue      │ --> │  Worker Process │
-│  (Fast Response) │     │  (Redis/Celery)  │     │  (Background)   │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
+          
+�  Request Handler � --> �  Task Queue      � --> �  Worker Process �
+�  (Fast Response) �     �  (Redis/Celery)  �     �  (Background)   �
+          
 ```
 
 For simpler cases, use FastAPI BackgroundTasks:

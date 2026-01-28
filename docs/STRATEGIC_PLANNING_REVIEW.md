@@ -22,7 +22,7 @@ The Strategic Planning module is a well-structured feature that enables the libr
 
 **Plan Management**
 - Multi-year strategic plan creation with mission, vision, values
-- Plan lifecycle (draft → active → completed → archived)
+- Plan lifecycle (draft  active  completed  archived)
 - Import/export plans as JSON for backup
 
 **Goal Tracking**

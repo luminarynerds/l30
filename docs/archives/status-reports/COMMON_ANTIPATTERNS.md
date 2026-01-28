@@ -2,34 +2,34 @@
 
 ## **Database/SQL Patterns**
 
-### 🔴 HIGH RISK
+###  HIGH RISK
 
 1. **Aggregate Functions with FOR UPDATE**
    ```python
-   # ❌ WRONG - PostgreSQL doesn't allow this
+   #  WRONG - PostgreSQL doesn't allow this
    select(func.count()).with_for_update()
 
-   # ✅ CORRECT - Select rows first, then count in Python
+   #  CORRECT - Select rows first, then count in Python
    result = select(Model.id).with_for_update()
    count = len(result.scalars().all())
    ```
 
 2. **GROUP BY with FOR UPDATE**
    ```python
-   # ❌ WRONG
+   #  WRONG
    select(Model.status, func.count()).group_by(Model.status).with_for_update()
 
-   # ✅ CORRECT - Don't use FOR UPDATE with aggregates
+   #  CORRECT - Don't use FOR UPDATE with aggregates
    select(Model.status, func.count()).group_by(Model.status)
    ```
 
 3. **N+1 Query Problem**
    ```python
-   # ❌ WRONG - Makes 100+ queries
+   #  WRONG - Makes 100+ queries
    for user in users:
        checkouts = await db.execute(select(Checkout).where(Checkout.user_id == user.id))
 
-   # ✅ CORRECT - Single query with join
+   #  CORRECT - Single query with join
    users_with_checkouts = await db.execute(
        select(User).options(selectinload(User.checkouts))
    )
@@ -39,14 +39,14 @@
 
 ## **Redis/Cache Patterns**
 
-### 🟠 MEDIUM RISK
+###  MEDIUM RISK
 
 4. **Redis Operations Without Error Handling**
    ```python
-   # ❌ RISKY - Redis might be down
+   #  RISKY - Redis might be down
    cache_value = redis.get(key)
 
-   # ✅ CORRECT - Handle Redis failures gracefully
+   #  CORRECT - Handle Redis failures gracefully
    try:
        cache_value = redis.get(key)
    except Exception:
@@ -56,10 +56,10 @@
 
 5. **Wrong Redis URL Format**
    ```python
-   # ❌ WRONG - Password when Redis has no auth
+   #  WRONG - Password when Redis has no auth
    REDIS_URL = "redis://:password@redis:6379"
 
-   # ✅ CORRECT - No password for internal Docker network
+   #  CORRECT - No password for internal Docker network
    REDIS_URL = "redis://redis:6379/0"
    ```
 
@@ -67,26 +67,26 @@
 
 ## **Async/Concurrency Patterns**
 
-### 🟡 MEDIUM RISK
+###  MEDIUM RISK
 
 6. **Blocking Sleep in Async Function**
    ```python
-   # ❌ WRONG - Blocks entire event loop
+   #  WRONG - Blocks entire event loop
    async def my_function():
        time.sleep(5)
 
-   # ✅ CORRECT - Non-blocking async sleep
+   #  CORRECT - Non-blocking async sleep
    async def my_function():
        await asyncio.sleep(5)
    ```
 
 7. **Synchronous Database Calls in Async Functions**
    ```python
-   # ❌ WRONG
+   #  WRONG
    async def get_user(db):
        user = db.query(User).first()  # Synchronous!
 
-   # ✅ CORRECT
+   #  CORRECT
    async def get_user(db):
        result = await db.execute(select(User))
        user = result.scalar_one_or_none()
@@ -96,34 +96,34 @@
 
 ## **Security Patterns**
 
-### 🔴 CRITICAL RISK
+###  CRITICAL RISK
 
 8. **Hardcoded Secrets**
    ```python
-   # ❌ WRONG - Never commit secrets
+   #  WRONG - Never commit secrets
    SECRET_KEY = "my-secret-key-12345"
 
-   # ✅ CORRECT - Use environment variables
+   #  CORRECT - Use environment variables
    SECRET_KEY = os.getenv("SECRET_KEY")
    ```
 
 9. **SQL Injection (rare with ORM but possible)**
    ```python
-   # ❌ WRONG - Raw SQL with string formatting
+   #  WRONG - Raw SQL with string formatting
    db.execute(f"SELECT * FROM users WHERE email = '{email}'")
 
-   # ✅ CORRECT - Use parameterized queries
+   #  CORRECT - Use parameterized queries
    db.execute(text("SELECT * FROM users WHERE email = :email"), {"email": email})
    ```
 
 10. **Missing Authentication**
     ```python
-    # ❌ WRONG - No auth check
+    #  WRONG - No auth check
     @router.delete("/admin/delete-all")
     async def delete_everything():
         ...
 
-    # ✅ CORRECT - Require auth and role check
+    #  CORRECT - Require auth and role check
     @router.delete("/admin/delete-all")
     async def delete_everything(
         current_user: User = Depends(require_admin_role)
@@ -135,31 +135,31 @@
 
 ## **Configuration Patterns**
 
-### 🟡 MEDIUM RISK
+###  MEDIUM RISK
 
 11. **Environment/Container Mismatch**
     ```bash
-    # ❌ WRONG - .env.prod has password, Redis container doesn't
+    #  WRONG - .env.prod has password, Redis container doesn't
     REDIS_URL=redis://:password@redis:6379
 
-    # ✅ CORRECT - Match container configuration
+    #  CORRECT - Match container configuration
     REDIS_URL=redis://redis:6379/0
     ```
 
 12. **Docker Volume Not Mounted**
     ```yaml
-    # ❌ WRONG - Code changes don't appear in container
+    #  WRONG - Code changes don't appear in container
     backend:
       image: lsc-backend:latest
       # No volumes!
 
-    # ✅ CORRECT (development) - Mount code
+    #  CORRECT (development) - Mount code
     backend:
       image: lsc-backend:latest
       volumes:
         - ./backend:/app
 
-    # ✅ CORRECT (production) - Rebuild image
+    #  CORRECT (production) - Rebuild image
     docker-compose build backend
     docker-compose up -d backend
     ```
@@ -168,14 +168,14 @@
 
 ## **API/HTTP Patterns**
 
-### 🟢 LOW RISK (but good to fix)
+###  LOW RISK (but good to fix)
 
 13. **Missing Error Messages**
     ```python
-    # ❌ POOR UX
+    #  POOR UX
     raise HTTPException(status_code=400)
 
-    # ✅ GOOD UX
+    #  GOOD UX
     raise HTTPException(
         status_code=400,
         detail="You have reached your hold limit (5). Cancel a hold to place a new one."
@@ -184,11 +184,11 @@
 
 14. **Returning Internal Errors**
     ```python
-    # ❌ WRONG - Leaks implementation details
+    #  WRONG - Leaks implementation details
     except Exception as e:
         return {"error": str(e)}
 
-    # ✅ CORRECT - Generic error to user, log details internally
+    #  CORRECT - Generic error to user, log details internally
     except Exception as e:
         logger.error(f"Internal error: {e}", exc_info=True)
         return {"error": "An unexpected error occurred"}

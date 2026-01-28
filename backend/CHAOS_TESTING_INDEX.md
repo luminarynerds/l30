@@ -300,16 +300,16 @@ All files in `/opt/lsc/backend/`:
 
 ```
 /opt/lsc/backend/
-├── EXECUTIVE_SUMMARY.txt (START HERE)
-├── RESILIENCE_SUMMARY.md (DEVELOPER QUICK REFERENCE)
-├── CHAOS_RESILIENCE_REPORT.md (TECHNICAL REPORT)
-├── FAILURE_ANALYSIS.md (IMPLEMENTATION GUIDE)
-├── TESTING_FILES_MANIFEST.md (NAVIGATION)
-├── CHAOS_TESTING_INDEX.md (THIS FILE)
-├── tests/
-│   └── chaos/
-│       ├── __init__.py
-│       └── test_chaos_resilience.py (32 TESTS)
+ EXECUTIVE_SUMMARY.txt (START HERE)
+ RESILIENCE_SUMMARY.md (DEVELOPER QUICK REFERENCE)
+ CHAOS_RESILIENCE_REPORT.md (TECHNICAL REPORT)
+ FAILURE_ANALYSIS.md (IMPLEMENTATION GUIDE)
+ TESTING_FILES_MANIFEST.md (NAVIGATION)
+ CHAOS_TESTING_INDEX.md (THIS FILE)
+ tests/
+�    chaos/
+�        __init__.py
+�        test_chaos_resilience.py (32 TESTS)
 ```
 
 ---
@@ -318,11 +318,11 @@ All files in `/opt/lsc/backend/`:
 
 ```
 EXECUTIVE_SUMMARY.txt (5 min read)
-    ↓
-    ├─→ Need action items? → RESILIENCE_SUMMARY.md
-    ├─→ Need details? → CHAOS_RESILIENCE_REPORT.md
-    ├─→ Need to fix code? → FAILURE_ANALYSIS.md
-    └─→ Need to navigate? → TESTING_FILES_MANIFEST.md
+    
+     Need action items?  RESILIENCE_SUMMARY.md
+     Need details?  CHAOS_RESILIENCE_REPORT.md
+     Need to fix code?  FAILURE_ANALYSIS.md
+     Need to navigate?  TESTING_FILES_MANIFEST.md
 
 After fixes, expect:
 - Test Pass Rate: 100% (32/32)

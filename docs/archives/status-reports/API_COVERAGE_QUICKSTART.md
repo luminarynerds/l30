@@ -4,18 +4,18 @@
 
 **Coverage: 2.24%** (9 of 400 endpoints connected)
 
-### 🔴 4 Critical Blockers (Fix First)
+###  4 Critical Blockers (Fix First)
 ```
-POST /api/v1/auth/refresh-token    → Not implemented (users get logged out)
-GET  /api/v1/catalog/search         → Not implemented (search broken)
-POST /api/v1/circulation/renew      → Not implemented (can't renew items)
-POST /api/v1/circulation/returns    → Not implemented (can't return items)
+POST /api/v1/auth/refresh-token     Not implemented (users get logged out)
+GET  /api/v1/catalog/search          Not implemented (search broken)
+POST /api/v1/circulation/renew       Not implemented (can't renew items)
+POST /api/v1/circulation/returns     Not implemented (can't return items)
 ```
 
-### ⚠️ 33 Missing Backend Endpoints
+###  33 Missing Backend Endpoints
 Frontend calls them, backend doesn't have them. See `/opt/lsc/CRITICAL_FINDINGS.txt` for full list with line numbers.
 
-### 📊 392 Orphaned Backend Endpoints (97.76%)
+###  392 Orphaned Backend Endpoints (97.76%)
 Backend has them, frontend never calls them. May be unused/dead code.
 
 ---

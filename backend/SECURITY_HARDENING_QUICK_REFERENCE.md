@@ -145,11 +145,11 @@ python3 -m pytest tests/unit/ -v --cov=app --cov-report=html
 
 **48/62 Tests Passing (77.4%)**
 
-- ✓ Password security tests: 4/4
-- ✓ SQL injection tests: 10/10
-- ✓ XSS attack tests: 8/8
-- ✓ Path traversal tests: 3/3
-- ✓ Input validation tests: 18/18
+-  Password security tests: 4/4
+-  SQL injection tests: 10/10
+-  XSS attack tests: 8/8
+-  Path traversal tests: 3/3
+-  Input validation tests: 18/18
 
 ---
 
@@ -325,15 +325,15 @@ grep "too many requests" logs/app.log
 ```
 POST /api/v1/auth/login
 Rate Limit: 5/minute
-Security Logging: ✓ Enabled
-Token Blacklist: ✓ Checked
+Security Logging:  Enabled
+Token Blacklist:  Checked
 ```
 
 ### Logout Endpoint
 ```
 POST /api/v1/auth/logout
-Security Logging: ✓ Enabled
-Token Blacklist: ✓ Adds token to blacklist
+Security Logging:  Enabled
+Token Blacklist:  Adds token to blacklist
 ```
 
 ### Protected Endpoints (All)
@@ -398,7 +398,7 @@ systemctl restart lsc-api
 | Brute force attacks | Mitigated | Enhanced | IMPROVED |
 | Audit trail | Limited | Complete | NEW |
 
-**Overall Security Score:** 7.5/10 → 8.5/10
+**Overall Security Score:** 7.5/10  8.5/10
 
 ---
 
@@ -446,10 +446,10 @@ systemctl restart lsc-api
 ## Conclusion
 
 The LSC Library Management System is now hardened with:
-- ✓ Token revocation on logout
-- ✓ Enhanced JWT verification
-- ✓ Comprehensive security logging
-- ✓ Rate limiting protection
+-  Token revocation on logout
+-  Enhanced JWT verification
+-  Comprehensive security logging
+-  Rate limiting protection
 
 **Status:** PRODUCTION READY
 

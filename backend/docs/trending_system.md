@@ -29,14 +29,14 @@ The trending system dynamically calculates and displays trending indie ebooks ba
 ## Trending Score Formula
 
 ```
-trending_score = (borrows_last_7_days Ã— 3) + (borrows_last_30_days Ã— 1) + (average_rating Ã— 2)
+trending_score = (borrows_last_7_days Ã 3) + (borrows_last_30_days Ã 1) + (average_rating Ã 2)
 ```
 
 ### Formula Rationale
 
-- **7-day borrows Ã— 3**: Recent activity is weighted heavily to catch fast-rising books
-- **30-day borrows Ã— 1**: Provides context for sustained popularity
-- **Average rating Ã— 2**: Quality factor ensures good books are surfaced
+- **7-day borrows Ã 3**: Recent activity is weighted heavily to catch fast-rising books
+- **30-day borrows Ã 1**: Provides context for sustained popularity
+- **Average rating Ã 2**: Quality factor ensures good books are surfaced
 
 ### Example Calculation
 
@@ -46,7 +46,7 @@ Book: "The Digital Frontier"
 - Average rating: 4.5 stars
 
 ```
-trending_score = (15 Ã— 3) + (45 Ã— 1) + (4.5 Ã— 2)
+trending_score = (15 Ã 3) + (45 Ã 1) + (4.5 Ã 2)
                = 45 + 45 + 9
                = 99
 ```

@@ -69,18 +69,18 @@ Your password must:
 
 **Strong password examples**:
 ```
-✓ Library@Schitt2026
-✓ ReadingBooks123
-✓ Patron$Help2026
+ Library@Schitt2026
+ ReadingBooks123
+ Patron$Help2026
 ```
 
 **Weak password examples**:
 ```
-✗ password123 (no uppercase)
-✗ PASSWORD123 (no lowercase)
-✗ Password (no number)
-✗ 12345678 (no letters)
-✗ January2026 (dictionary word)
+ password123 (no uppercase)
+ PASSWORD123 (no lowercase)
+ Password (no number)
+ 12345678 (no letters)
+ January2026 (dictionary word)
 ```
 
 ### Changing Your Password

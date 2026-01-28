@@ -239,9 +239,9 @@ POST /api/v1/board/votes/1/record
 Vote Item: "Approve 2026 Operating Budget"
 Status: CLOSED - Motion Passed
 
-For (6)          [████████████████████░░░░░░░░] 75%
-Against (1)      [████░░░░░░░░░░░░░░░░░░░░░░░░░] 12.5%
-Abstain (1)      [████░░░░░░░░░░░░░░░░░░░░░░░░░] 12.5%
+For (6)          [] 75%
+Against (1)      [] 12.5%
+Abstain (1)      [] 12.5%
 
 Total Votes: 8
 ```
@@ -540,16 +540,16 @@ export function formatFileSize(bytes: number): string {
 export function getFileIcon(filename: string) {
   const ext = filename.split('.').pop()?.toLowerCase()
   const iconMap: Record<string, string> = {
-    pdf: '📄',
-    doc: '📝',
-    docx: '📝',
-    xls: '📊',
-    xlsx: '📊',
-    ppt: '🎞️',
-    pptx: '🎞️',
-    txt: '📄',
+    pdf: '',
+    doc: '',
+    docx: '',
+    xls: '',
+    xlsx: '',
+    ppt: '',
+    pptx: '',
+    txt: '',
   }
-  return iconMap[ext || ''] || '📎'
+  return iconMap[ext || ''] || ''
 }
 
 export function canDownloadDocument(doc: any): boolean {
@@ -559,7 +559,7 @@ export function canDownloadDocument(doc: any): boolean {
 
 // Usage
 const size = formatFileSize(document.file_size) // "2.5 MB"
-const icon = getFileIcon(document.filename) // "📊"
+const icon = getFileIcon(document.filename) // ""
 ```
 
 ## Testing Examples

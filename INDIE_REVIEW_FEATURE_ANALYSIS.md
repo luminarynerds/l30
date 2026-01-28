@@ -153,10 +153,10 @@ While a dedicated review model doesn't exist, there IS a way ratings are being c
 ### 8. User-Facing Impact
 
 **Current Issues**:
-1. ✗ No book reviews visible on public detail pages
-2. ✗ No review text storage
-3. ✗ No user attribution for reviews
-4. ✓ Rating numbers still work (via borrow returns)
+1.  No book reviews visible on public detail pages
+2.  No review text storage
+3.  No user attribution for reviews
+4.  Rating numbers still work (via borrow returns)
 
 **Frontend Expectation**:
 The UI shows "(rating_count reviews)" and has a dedicated reviews section, but this will always be empty.
@@ -282,13 +282,13 @@ The TODO in `indie_discovery.py:302` should either:
 
 | Component | Status | Issue |
 |-----------|--------|-------|
-| Backend Model `IndieEbookReview` | ✗ Missing | Intentionally removed to fix crashes |
-| Backend Endpoint `/book/{slug}/reviews` | ✓ Exists but Disabled | Returns empty list |
-| Frontend API Call `getPublicBookReviews()` | ✓ Exists | Calls disabled endpoint |
-| Frontend Review Display `ReviewCard` | ✓ Exists | Renders nothing (no data) |
-| UI Shows "(X reviews)" | ✓ Exists | Always shows 0 |
-| Rating Collection (via borrows) | ✓ Works | Indirect, text-less ratings |
-| Utility Scripts | ✗ Broken | Reference non-existent model |
+| Backend Model `IndieEbookReview` |  Missing | Intentionally removed to fix crashes |
+| Backend Endpoint `/book/{slug}/reviews` |  Exists but Disabled | Returns empty list |
+| Frontend API Call `getPublicBookReviews()` |  Exists | Calls disabled endpoint |
+| Frontend Review Display `ReviewCard` |  Exists | Renders nothing (no data) |
+| UI Shows "(X reviews)" |  Exists | Always shows 0 |
+| Rating Collection (via borrows) |  Works | Indirect, text-less ratings |
+| Utility Scripts |  Broken | Reference non-existent model |
 
 ## Decision Matrix
 

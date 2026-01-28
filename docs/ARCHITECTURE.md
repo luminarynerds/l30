@@ -742,26 +742,26 @@ All errors follow a consistent format:
 ### 1. User & Access Management
 
 ```
-┌─────────────────────────────────────┐
-│              users                   │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ email (UNIQUE)                      │
-│ hashed_password                     │
-│ first_name, last_name               │
-│ library_card (UNIQUE)               │
-│ role (ENUM)                         │
-│ phone, address                      │
-│ is_active, email_verified           │
-│ failed_login_attempts               │
-│ locked_until                        │
-│ created_at, updated_at              │
-└─────────────────────────────────────┘
-         │
-         ├─── refresh_tokens (1:N)
-         ├─── password_history (1:N)
-         ├─── user_preferences (1:1)
-         └─── permissions (N:N via role)
+
+�              users                   �
+�
+� id (PK)                             �
+� email (UNIQUE)                      �
+� hashed_password                     �
+� first_name, last_name               �
+� library_card (UNIQUE)               �
+� role (ENUM)                         �
+� phone, address                      �
+� is_active, email_verified           �
+� failed_login_attempts               �
+� locked_until                        �
+� created_at, updated_at              �
+
+         �
+          refresh_tokens (1:N)
+          password_history (1:N)
+          user_preferences (1:1)
+          permissions (N:N via role)
 ```
 
 **User Roles:**
@@ -770,277 +770,277 @@ All errors follow a consistent format:
 ### 2. Catalog & Inventory
 
 ```
-┌─────────────────────────────────────┐
-│          catalog_items              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ title, author                       │
-│ isbn (UNIQUE)                       │
-│ item_type (ENUM)                    │
-│ publication_year                    │
-│ subjects, location                  │
-│ status (ENUM)                       │
-│ created_at, updated_at              │
-└─────────────────────────────────────┘
-         │
-         └──── item_copies (1:N)
-                    │
-                    ├─── condition_changes (1:N)
-                    ├─── checkouts (1:N)
-                    └─── lifecycle_events (1:N)
 
-┌─────────────────────────────────────┐
-│           item_copies               │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ catalog_item_id (FK)                │
-│ barcode (UNIQUE)                    │
-│ copy_number                         │
-│ condition (ENUM)                    │
-│ location                            │
-│ acquisition_source (ENUM)           │
-│ acquisition_date                    │
-│ created_at                          │
-└─────────────────────────────────────┘
+�          catalog_items              �
+�
+� id (PK)                             �
+� title, author                       �
+� isbn (UNIQUE)                       �
+� item_type (ENUM)                    �
+� publication_year                    �
+� subjects, location                  �
+� status (ENUM)                       �
+� created_at, updated_at              �
+
+         �
+          item_copies (1:N)
+                    �
+                     condition_changes (1:N)
+                     checkouts (1:N)
+                     lifecycle_events (1:N)
+
+
+�           item_copies               �
+�
+� id (PK)                             �
+� catalog_item_id (FK)                �
+� barcode (UNIQUE)                    �
+� copy_number                         �
+� condition (ENUM)                    �
+� location                            �
+� acquisition_source (ENUM)           �
+� acquisition_date                    �
+� created_at                          �
+
 ```
 
 ### 3. Circulation
 
 ```
-┌─────────────────────────────────────┐
-│            checkouts                │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ item_id (FK)                        │
-│ status (ENUM)                       │
-│ checked_out_at                      │
-│ due_date                            │
-│ returned_at                         │
-│ renewal_count                       │
-└─────────────────────────────────────┘
+
+�            checkouts                �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� item_id (FK)                        �
+� status (ENUM)                       �
+� checked_out_at                      �
+� due_date                            �
+� returned_at                         �
+� renewal_count                       �
+
 UNIQUE: (item_id) WHERE status = 'active'
 
-┌─────────────────────────────────────┐
-│              holds                  │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ item_id (FK)                        │
-│ status (ENUM)                       │
-│ position                            │
-│ created_at                          │
-│ notified_at                         │
-│ expires_at                          │
-└─────────────────────────────────────┘
+
+�              holds                  �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� item_id (FK)                        �
+� status (ENUM)                       �
+� position                            �
+� created_at                          �
+� notified_at                         �
+� expires_at                          �
+
 UNIQUE: (user_id, item_id) WHERE status IN ('pending', 'ready')
 
-┌─────────────────────────────────────┐
-│              fines                  │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ checkout_id (FK, nullable)          │
-│ fine_type (ENUM)                    │
-│ status (ENUM)                       │
-│ amount                              │
-│ amount_paid                         │
-│ description                         │
-│ created_at                          │
-└─────────────────────────────────────┘
+
+�              fines                  �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� checkout_id (FK, nullable)          �
+� fine_type (ENUM)                    �
+� status (ENUM)                       �
+� amount                              �
+� amount_paid                         �
+� description                         �
+� created_at                          �
+
 ```
 
 ### 4. Learning Platform
 
 ```
-┌─────────────────────────────────────┐
-│             courses                 │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ title, description                  │
-│ access_level (ENUM)                 │
-│ is_published                        │
-│ created_at, updated_at              │
-└─────────────────────────────────────┘
-         │
-         └──── modules (1:N)
-                    │
-                    └──── lessons (1:N)
-                               │
-                               ├─── lesson_variants (1:N)
-                               ├─── quiz_questions (1:N)
-                               └─── lesson_progress (N:N via users)
 
-┌─────────────────────────────────────┐
-│           enrollments               │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ course_id (FK)                      │
-│ enrolled_at                         │
-│ completed_at                        │
-└─────────────────────────────────────┘
+�             courses                 �
+�
+� id (PK)                             �
+� title, description                  �
+� access_level (ENUM)                 �
+� is_published                        �
+� created_at, updated_at              �
+
+         �
+          modules (1:N)
+                    �
+                     lessons (1:N)
+                               �
+                                lesson_variants (1:N)
+                                quiz_questions (1:N)
+                                lesson_progress (N:N via users)
+
+
+�           enrollments               �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� course_id (FK)                      �
+� enrolled_at                         �
+� completed_at                        �
+
 UNIQUE: (user_id, course_id)
 ```
 
 ### 5. Reading Programs (Gamification)
 
 ```
-┌─────────────────────────────────────┐
-│          reading_logs               │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ minutes                             │
-│ book_title, book_author             │
-│ reading_date                        │
-│ notes                               │
-│ status (ENUM)                       │
-│ created_at                          │
-└─────────────────────────────────────┘
 
-┌─────────────────────────────────────┐
-│          reading_stats              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK, UNIQUE)                │
-│ streak                              │
-│ longest_streak                      │
-│ xp                                  │
-│ level                               │
-│ total_approved_minutes              │
-│ total_submissions                   │
-│ unique_books                        │
-│ last_log_date                       │
-└─────────────────────────────────────┘
+�          reading_logs               �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� minutes                             �
+� book_title, book_author             �
+� reading_date                        �
+� notes                               �
+� status (ENUM)                       �
+� created_at                          �
 
-┌─────────────────────────────────────┐
-│          achievements               │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ slug (UNIQUE)                       │
-│ name                                │
-│ description                         │
-│ icon                                │
-│ xp                                  │
-└─────────────────────────────────────┘
-         │
-         └──── user_achievements (N:N via users)
+
+
+�          reading_stats              �
+�
+� id (PK)                             �
+� user_id (FK, UNIQUE)                �
+� streak                              �
+� longest_streak                      �
+� xp                                  �
+� level                               �
+� total_approved_minutes              �
+� total_submissions                   �
+� unique_books                        �
+� last_log_date                       �
+
+
+
+�          achievements               �
+�
+� id (PK)                             �
+� slug (UNIQUE)                       �
+� name                                �
+� description                         �
+� icon                                �
+� xp                                  �
+
+         �
+          user_achievements (N:N via users)
 ```
 
 ### 6. Events
 
 ```
-┌─────────────────────────────────────┐
-│             events                  │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ title, description                  │
-│ start_time, end_time                │
-│ location                            │
-│ category, audience                  │
-│ max_attendees                       │
-│ registration_required               │
-│ is_published                        │
-│ created_at                          │
-└─────────────────────────────────────┘
-         │
-         └──── event_registrations (1:N)
+
+�             events                  �
+�
+� id (PK)                             �
+� title, description                  �
+� start_time, end_time                �
+� location                            �
+� category, audience                  �
+� max_attendees                       �
+� registration_required               �
+� is_published                        �
+� created_at                          �
+
+         �
+          event_registrations (1:N)
 ```
 
 ### 7. Acquisition & Funds
 
 ```
-┌─────────────────────────────────────┐
-│              funds                  │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ code (UNIQUE)                       │
-│ name, description                   │
-│ fiscal_year                         │
-│ allocated_amount                    │
-│ spent_amount                        │
-│ encumbered_amount                   │
-│ status (ENUM)                       │
-│ created_at                          │
-└─────────────────────────────────────┘
 
-┌─────────────────────────────────────┐
-│            vendors                  │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ name, code                          │
-│ contact_name                        │
-│ email, phone                        │
-│ address                             │
-│ is_active                           │
-└─────────────────────────────────────┘
+�              funds                  �
+�
+� id (PK)                             �
+� code (UNIQUE)                       �
+� name, description                   �
+� fiscal_year                         �
+� allocated_amount                    �
+� spent_amount                        �
+� encumbered_amount                   �
+� status (ENUM)                       �
+� created_at                          �
 
-┌─────────────────────────────────────┐
-│        purchase_orders              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ vendor_id (FK)                      │
-│ fund_id (FK)                        │
-│ status (ENUM)                       │
-│ total_amount                        │
-│ created_by (FK)                     │
-│ approved_by (FK)                    │
-│ created_at, approved_at             │
-└─────────────────────────────────────┘
+
+
+�            vendors                  �
+�
+� id (PK)                             �
+� name, code                          �
+� contact_name                        �
+� email, phone                        �
+� address                             �
+� is_active                           �
+
+
+
+�        purchase_orders              �
+�
+� id (PK)                             �
+� vendor_id (FK)                      �
+� fund_id (FK)                        �
+� status (ENUM)                       �
+� total_amount                        �
+� created_by (FK)                     �
+� approved_by (FK)                    �
+� created_at, approved_at             �
+
 ```
 
 ### 8. Board Management
 
 ```
-┌─────────────────────────────────────┐
-│          board_members              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK)                        │
-│ position                            │
-│ term_start, term_end                │
-│ is_active                           │
-└─────────────────────────────────────┘
 
-┌─────────────────────────────────────┐
-│         board_meetings              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ meeting_type (ENUM)                 │
-│ scheduled_date                      │
-│ location                            │
-│ status (ENUM)                       │
-│ agenda_items (JSONB)                │
-└─────────────────────────────────────┘
-         │
-         ├─── minutes (1:1)
-         ├─── votes (1:N)
-         ├─── action_items (1:N)
-         └─── attendance (1:N)
+�          board_members              �
+�
+� id (PK)                             �
+� user_id (FK)                        �
+� position                            �
+� term_start, term_end                �
+� is_active                           �
+
+
+
+�         board_meetings              �
+�
+� id (PK)                             �
+� meeting_type (ENUM)                 �
+� scheduled_date                      �
+� location                            �
+� status (ENUM)                       �
+� agenda_items (JSONB)                �
+
+         �
+          minutes (1:1)
+          votes (1:N)
+          action_items (1:N)
+          attendance (1:N)
 ```
 
 ### 9. Indie Author Portal
 
 ```
-┌─────────────────────────────────────┐
-│          indie_authors              │
-├─────────────────────────────────────┤
-│ id (PK)                             │
-│ user_id (FK, UNIQUE)                │
-│ pen_name                            │
-│ bio                                 │
-│ website_url                         │
-│ verification_status (ENUM)          │
-│ trust_level                         │
-│ created_at                          │
-└─────────────────────────────────────┘
-         │
-         └──── indie_ebooks (1:N)
-                    │
-                    ├─── ebook_versions (1:N)
-                    ├─── ebook_borrows (1:N)
-                    └─── ebook_reviews (1:N)
+
+�          indie_authors              �
+�
+� id (PK)                             �
+� user_id (FK, UNIQUE)                �
+� pen_name                            �
+� bio                                 �
+� website_url                         �
+� verification_status (ENUM)          �
+� trust_level                         �
+� created_at                          �
+
+         �
+          indie_ebooks (1:N)
+                    �
+                     ebook_versions (1:N)
+                     ebook_borrows (1:N)
+                     ebook_reviews (1:N)
 ```
 
 ---
@@ -1089,25 +1089,25 @@ UNIQUE: (user_id, course_id)
 
 ```
 /src
-├── components/           # Shared UI components (28 files)
-│   ├── acquisition/      # Purchase order modals
-│   ├── board/           # Board management (12 files)
-│   ├── charts/          # Data visualization
-│   ├── learning-paths/  # Learning path components
-│   └── training/        # Training system + neurodivergent subfolder
-├── contexts/            # State management (5 providers)
-├── features/            # Feature-based modules
-│   └── accessibility/   # Accessibility feature (4,221 lines)
-├── hooks/               # Custom React hooks
-├── pages/               # Page components (88 files)
-│   ├── board/          # Board-related pages
-│   └── labs/           # AI literacy labs
-├── services/            # API clients (22 files)
-├── theme/              # Theme configuration
-├── types/              # TypeScript definitions
-├── utils/              # Utility functions
-├── i18n/               # Internationalization
-└── constants/          # Application constants
+ components/           # Shared UI components (28 files)
+�    acquisition/      # Purchase order modals
+�    board/           # Board management (12 files)
+�    charts/          # Data visualization
+�    learning-paths/  # Learning path components
+�    training/        # Training system + neurodivergent subfolder
+ contexts/            # State management (5 providers)
+ features/            # Feature-based modules
+�    accessibility/   # Accessibility feature (4,221 lines)
+ hooks/               # Custom React hooks
+ pages/               # Page components (88 files)
+�    board/          # Board-related pages
+�    labs/           # AI literacy labs
+ services/            # API clients (22 files)
+ theme/              # Theme configuration
+ types/              # TypeScript definitions
+ utils/              # Utility functions
+ i18n/               # Internationalization
+ constants/          # Application constants
 ```
 
 ---
@@ -1116,35 +1116,35 @@ UNIQUE: (user_id, course_id)
 
 ```
 App (App.tsx)
-├── QueryClientProvider (TanStack React Query)
-├── AuthProvider
-├── OrganizationFeaturesProvider
-├── AccessibilityProvider
-├── PreferencesProvider
-├── ErrorBoundary
-└── BrowserRouter
-    ├── ScrollToTop
-    └── Routes
-        ├── Auth Routes (no layout)
-        │   ├── LoginPage
-        │   ├── RegisterPage
-        │   ├── ForgotPasswordPage
-        │   ├── ResetPasswordPage
-        │   └── VerifyEmailPage
-        │
-        └── Main Routes with Layout
-            └── Layout
-                ├── Header (Navigation)
-                │   ├── Desktop Navigation
-                │   │   ├── NavDropdown (Browse)
-                │   │   ├── NavDropdown (Programs)
-                │   │   └── AuthModals
-                │   └── Mobile Navigation
-                │       ├── Bottom Nav Bar
-                │       └── MobileMoreMenu
-                ├── Main Content (Outlet)
-                │   └── [Page Components]
-                └── Footer
+ QueryClientProvider (TanStack React Query)
+ AuthProvider
+ OrganizationFeaturesProvider
+ AccessibilityProvider
+ PreferencesProvider
+ ErrorBoundary
+ BrowserRouter
+     ScrollToTop
+     Routes
+         Auth Routes (no layout)
+        �    LoginPage
+        �    RegisterPage
+        �    ForgotPasswordPage
+        �    ResetPasswordPage
+        �    VerifyEmailPage
+        �
+         Main Routes with Layout
+             Layout
+                 Header (Navigation)
+                �    Desktop Navigation
+                �   �    NavDropdown (Browse)
+                �   �    NavDropdown (Programs)
+                �   �    AuthModals
+                �    Mobile Navigation
+                �        Bottom Nav Bar
+                �        MobileMoreMenu
+                 Main Content (Outlet)
+                �    [Page Components]
+                 Footer
 ```
 
 ---
@@ -1216,27 +1216,27 @@ const { settings, updateSetting } = useNeurodivergentSettings()
 
 ```
 features/accessibility/
-├── context/AccessibilityContext.tsx
-├── components/
-│   ├── AccessibilityPanel.tsx
-│   ├── AccessibilityButton.tsx
-│   ├── controls/
-│   │   ├── ButtonGroup.tsx
-│   │   └── ToggleSwitch.tsx
-│   └── sections/
-│       ├── LanguageSection.tsx
-│       ├── FontSection.tsx
-│       ├── SpacingSection.tsx
-│       ├── ThemeSection.tsx
-│       └── ColorBlindSection.tsx
-├── hooks/
-│   ├── useAccessibility.ts
-│   ├── useSettingsPersistence.ts
-│   └── useColorBlindMode.ts
-├── config/
-│   ├── defaults.config.ts
-│   └── theme.config.ts
-└── types/accessibility.types.ts
+ context/AccessibilityContext.tsx
+ components/
+�    AccessibilityPanel.tsx
+�    AccessibilityButton.tsx
+�    controls/
+�   �    ButtonGroup.tsx
+�   �    ToggleSwitch.tsx
+�    sections/
+�        LanguageSection.tsx
+�        FontSection.tsx
+�        SpacingSection.tsx
+�        ThemeSection.tsx
+�        ColorBlindSection.tsx
+ hooks/
+�    useAccessibility.ts
+�    useSettingsPersistence.ts
+�    useColorBlindMode.ts
+ config/
+�    defaults.config.ts
+�    theme.config.ts
+ types/accessibility.types.ts
 ```
 
 **Supported Settings:**
@@ -1255,21 +1255,21 @@ features/accessibility/
 
 ```
 services/
-├── api.ts (base exports)
-├── auth-api.ts
-├── catalog-api.ts
-├── events-api.ts
-├── circulation-api.ts
-├── inventory-api.ts
-├── acquisition-api.ts
-├── analytics-api.ts
-├── training-api.ts
-├── learning-paths-api.ts
-├── staff-api.ts
-├── indie-api.ts
-├── community-api.ts
-├── ai-tools-api.ts
-└── ...
+ api.ts (base exports)
+ auth-api.ts
+ catalog-api.ts
+ events-api.ts
+ circulation-api.ts
+ inventory-api.ts
+ acquisition-api.ts
+ analytics-api.ts
+ training-api.ts
+ learning-paths-api.ts
+ staff-api.ts
+ indie-api.ts
+ community-api.ts
+ ai-tools-api.ts
+ ...
 ```
 
 ---
@@ -1427,7 +1427,7 @@ The system uses GitHub Actions for CI/CD with Docker containerization.
 ### 2. backend-tests.yml - Backend Testing
 - **Triggers:** Push/PR to main/develop (backend/** paths)
 - **Services:** PostgreSQL, Redis
-- **Jobs:** pytest with coverage → Codecov
+- **Jobs:** pytest with coverage  Codecov
 
 ### 3. frontend-build.yml - Frontend Build
 - **Triggers:** Push/PR to main/develop (frontend/** paths)
@@ -1543,33 +1543,33 @@ Validates:
 
 ```
 Code Push
-    ↓
+    
 GitHub Actions
-├── ci.yml (frontend tests)
-├── backend-tests.yml (backend tests)
-├── lint.yml (code quality)
-├── security-scan.yml (security)
-└── public-pages-tests.yml (E2E, a11y)
-    ↓
+ ci.yml (frontend tests)
+ backend-tests.yml (backend tests)
+ lint.yml (code quality)
+ security-scan.yml (security)
+ public-pages-tests.yml (E2E, a11y)
+    
 All Checks Pass?
-    ↓
+    
 PR Merged to main
-    ↓
+    
 Manual Deployment
-    ↓
+    
 validate-deployment.sh
-    ↓
+    
 deploy.sh
-├── Stop services
-├── Build images
-├── Start containers
-├── Run migrations
-└── Health checks
-    ↓
+ Stop services
+ Build images
+ Start containers
+ Run migrations
+ Health checks
+    
 health-check.sh (verify)
-    ↓
+    
 Application Live
-    ↓
+    
 backup-restore.sh (scheduled)
 ```
 

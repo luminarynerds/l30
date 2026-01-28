@@ -36,79 +36,79 @@
 
 ```
 docs/
-├── README.md (this file)          # Documentation hub and navigation
-├── index.md                       # Searchable documentation index
-│
-├── guides/                        # User-focused guides
-│   ├── getting-started.md         # New developer onboarding
-│   ├── quick-reference.md         # Common tasks and commands
-│   └── troubleshooting.md         # Common issues and solutions
-│
-├── architecture/                  # System design documentation
-│   ├── overview.md                # High-level architecture
-│   ├── backend.md                 # Backend architecture details
-│   ├── frontend.md                # Frontend architecture details
-│   ├── database.md                # Database schema and design
-│   ├── authentication.md          # Auth flow and security
-│   └── design-decisions.md        # ADRs and technical choices
-│
-├── api/                           # API documentation
-│   ├── overview.md                # API design principles
-│   ├── authentication.md          # Auth endpoints
-│   ├── catalog.md                 # Catalog endpoints
-│   ├── circulation.md             # Circulation endpoints
-│   ├── staff.md                   # Staff endpoints
-│   └── schemas.md                 # Request/response schemas
-│
-├── development/                   # Development documentation
-│   ├── contributing.md            # Contribution guidelines
-│   ├── setup.md                   # Development environment setup
-│   ├── testing.md                 # Testing strategies and tools
-│   ├── code-style.md              # Code standards and linting
-│   └── ci-cd.md                   # Pipeline configuration
-│
-├── operations/                    # Operations documentation
-│   ├── deployment.md              # Deployment procedures
-│   ├── deployment-checklist.md    # Pre-deployment checks
-│   ├── production-checklist.md    # Production readiness
-│   ├── runbooks.md                # Incident response procedures
-│   ├── monitoring/                # Monitoring documentation
-│   │   ├── overview.md            # Monitoring strategy
-│   │   ├── sentry.md              # Error tracking setup
-│   │   ├── logging.md             # Structured logging
-│   │   ├── dashboards.md          # Dashboard configuration
-│   │   └── commands.md            # Monitoring command reference
-│   ├── backup/                    # Backup and recovery
-│   │   ├── procedures.md          # Backup procedures
-│   │   └── offsite-setup.md       # Offsite backup configuration
-│   └── training-setup.md          # Training environment setup
-│
-├── security/                      # Security documentation
-│   ├── overview.md                # Security architecture
-│   ├── practices.md               # Security best practices
-│   ├── incident-response.md       # Security incident procedures
-│   ├── compliance.md              # Security compliance
-│   ├── secrets-management.md      # Secrets handling
-│   └── audit-reports/             # Security audit reports (archived)
-│       └── 2026-01/               # January 2026 audits
-│
-├── features/                      # Feature documentation
-│   ├── events-admin.md            # Event administration
-│   ├── learning-system.md         # Learning paths and courses
-│   ├── governance.md              # Board governance tools
-│   └── acquisitions.md            # Purchase order system
-│
-├── archives/                      # Historical documentation
-│   ├── README.md                  # Archive organization guide
-│   ├── audits-2026-01/            # January 2026 audits
-│   ├── security-assessments/      # Security assessment reports
-│   ├── deployment-history/        # Historical deployment docs
-│   ├── status-reports/            # Project completion reports
-│   └── refactoring/               # Refactoring summaries
-│
-└── release-notes/                 # Release documentation
-    ├── v1.0.md                    # Version 1.0 release notes
-    └── template.md                # Release notes template
+ README.md (this file)          # Documentation hub and navigation
+ index.md                       # Searchable documentation index
+�
+ guides/                        # User-focused guides
+�    getting-started.md         # New developer onboarding
+�    quick-reference.md         # Common tasks and commands
+�    troubleshooting.md         # Common issues and solutions
+�
+ architecture/                  # System design documentation
+�    overview.md                # High-level architecture
+�    backend.md                 # Backend architecture details
+�    frontend.md                # Frontend architecture details
+�    database.md                # Database schema and design
+�    authentication.md          # Auth flow and security
+�    design-decisions.md        # ADRs and technical choices
+�
+ api/                           # API documentation
+�    overview.md                # API design principles
+�    authentication.md          # Auth endpoints
+�    catalog.md                 # Catalog endpoints
+�    circulation.md             # Circulation endpoints
+�    staff.md                   # Staff endpoints
+�    schemas.md                 # Request/response schemas
+�
+ development/                   # Development documentation
+�    contributing.md            # Contribution guidelines
+�    setup.md                   # Development environment setup
+�    testing.md                 # Testing strategies and tools
+�    code-style.md              # Code standards and linting
+�    ci-cd.md                   # Pipeline configuration
+�
+ operations/                    # Operations documentation
+�    deployment.md              # Deployment procedures
+�    deployment-checklist.md    # Pre-deployment checks
+�    production-checklist.md    # Production readiness
+�    runbooks.md                # Incident response procedures
+�    monitoring/                # Monitoring documentation
+�   �    overview.md            # Monitoring strategy
+�   �    sentry.md              # Error tracking setup
+�   �    logging.md             # Structured logging
+�   �    dashboards.md          # Dashboard configuration
+�   �    commands.md            # Monitoring command reference
+�    backup/                    # Backup and recovery
+�   �    procedures.md          # Backup procedures
+�   �    offsite-setup.md       # Offsite backup configuration
+�    training-setup.md          # Training environment setup
+�
+ security/                      # Security documentation
+�    overview.md                # Security architecture
+�    practices.md               # Security best practices
+�    incident-response.md       # Security incident procedures
+�    compliance.md              # Security compliance
+�    secrets-management.md      # Secrets handling
+�    audit-reports/             # Security audit reports (archived)
+�        2026-01/               # January 2026 audits
+�
+ features/                      # Feature documentation
+�    events-admin.md            # Event administration
+�    learning-system.md         # Learning paths and courses
+�    governance.md              # Board governance tools
+�    acquisitions.md            # Purchase order system
+�
+ archives/                      # Historical documentation
+�    README.md                  # Archive organization guide
+�    audits-2026-01/            # January 2026 audits
+�    security-assessments/      # Security assessment reports
+�    deployment-history/        # Historical deployment docs
+�    status-reports/            # Project completion reports
+�    refactoring/               # Refactoring summaries
+�
+ release-notes/                 # Release documentation
+     v1.0.md                    # Version 1.0 release notes
+     template.md                # Release notes template
 ```
 
 ---
@@ -169,7 +169,7 @@ Completed audits, assessments, status reports, and superseded documentation pres
 
 **Structure:**
 - Start with table of contents for docs > 100 lines
-- Use consistent heading hierarchy (# → ## → ###)
+- Use consistent heading hierarchy (#  ##  ###)
 - Include "Last Updated" date in major documents
 - Link to related documents
 

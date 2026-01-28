@@ -57,13 +57,13 @@ This document outlines the strategy for migrating the LSC API from its current i
 ### Tasks
 
 ```
-□ Review and approve API_DESIGN_GUIDELINES.md
-□ Review and approve response schemas
-□ Create code review checklist
-□ Set up development environment
-□ Create endpoint migration template
-□ Schedule team training session
-□ Create FAQ document
+ Review and approve API_DESIGN_GUIDELINES.md
+ Review and approve response schemas
+ Create code review checklist
+ Set up development environment
+ Create endpoint migration template
+ Schedule team training session
+ Create FAQ document
 ```
 
 ---
@@ -326,7 +326,7 @@ For each endpoint:
 ### Testing Activities
 
 #### 1. Integration Testing
-- [ ] Full workflow tests (create → read → update → delete)
+- [ ] Full workflow tests (create  read  update  delete)
 - [ ] Pagination tests (first page, middle page, last page, edge cases)
 - [ ] Error scenario tests (404, 403, 400, etc.)
 - [ ] Role-based access tests
@@ -360,16 +360,16 @@ For each endpoint:
 ### QA Checklist
 
 ```
-□ All 60+ endpoints tested
-□ Pagination works across all list endpoints
-□ Error responses standardized
-□ HTTP status codes correct
-□ Response times acceptable
-□ No breaking changes for clients
-□ Documentation complete and accurate
-□ OpenAPI spec valid
-□ All tests passing
-□ Performance baselines maintained
+ All 60+ endpoints tested
+ Pagination works across all list endpoints
+ Error responses standardized
+ HTTP status codes correct
+ Response times acceptable
+ No breaking changes for clients
+ Documentation complete and accurate
+ OpenAPI spec valid
+ All tests passing
+ Performance baselines maintained
 ```
 
 ---
@@ -554,7 +554,7 @@ After:
 - [ ] OpenAPI spec valid and passing validation
 
 ### Quality Metrics
-- [ ] Response time: No regression (±5%)
+- [ ] Response time: No regression (�5%)
 - [ ] Error rate: No increase
 - [ ] API uptime: 99.9%+ maintained
 - [ ] Documentation quality: Excellent coverage
@@ -614,21 +614,21 @@ New utilities to create:
 
 ```
 app/
-├── api/v1/
-│   ├── auth.py           # Reference implementation
-│   ├── users.py          # Reference implementation
-│   ├── catalog.py        # Reference implementation
-│   ├── circulation.py    # Reference implementation
-│   └── ...
-├── core/
-│   ├── response_utils.py # NEW: Response utilities
-│   └── ...
-├── schemas/
-│   ├── common.py         # NEW: Standard schemas
-│   └── ...
-└── middleware/
-    ├── error_handling.py # NEW: Error handling
-    └── request_tracking.py # NEW: Request IDs
+ api/v1/
+�    auth.py           # Reference implementation
+�    users.py          # Reference implementation
+�    catalog.py        # Reference implementation
+�    circulation.py    # Reference implementation
+�    ...
+ core/
+�    response_utils.py # NEW: Response utilities
+�    ...
+ schemas/
+�    common.py         # NEW: Standard schemas
+�    ...
+ middleware/
+     error_handling.py # NEW: Error handling
+     request_tracking.py # NEW: Request IDs
 ```
 
 ---

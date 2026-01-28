@@ -8,13 +8,13 @@ Three production-ready React components for displaying step-by-step guides and w
 
 ```
 /opt/lsc/frontend/src/components/
-├── StepByStepGuide.tsx              (8.4 KB)  - Numbered steps with progress
-├── WorkflowCard.tsx                 (5.4 KB)  - Collapsible card container
-├── ContextualHelp.tsx               (5.8 KB)  - Alert-style help callouts
-├── GuidanceComponents.ts            (365 B)   - Central export file
-├── GuidanceComponentsExample.tsx     (11 KB)   - Full working example
-├── GUIDANCE_COMPONENTS_README.md     - Complete API documentation
-└── IMPLEMENTATION_GUIDE.md          - Integration guide with examples
+ StepByStepGuide.tsx              (8.4 KB)  - Numbered steps with progress
+ WorkflowCard.tsx                 (5.4 KB)  - Collapsible card container
+ ContextualHelp.tsx               (5.8 KB)  - Alert-style help callouts
+ GuidanceComponents.ts            (365 B)   - Central export file
+ GuidanceComponentsExample.tsx     (11 KB)   - Full working example
+ GUIDANCE_COMPONENTS_README.md     - Complete API documentation
+ IMPLEMENTATION_GUIDE.md          - Integration guide with examples
 ```
 
 ## Component Overview

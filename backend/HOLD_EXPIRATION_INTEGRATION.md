@@ -7,53 +7,53 @@ This guide shows developers and system administrators how the hold expiration jo
 ## Architecture Overview
 
 ```
-┌────────────────────────────────────────────────────────────────┐
-│                    Application Startup                          │
-├────────────────────────────────────────────────────────────────┤
-│  app/main.py:                                                   │
-│  - FastAPI application initialization                           │
-│  - Scheduler initialization via lifespan events                 │
-└────────────────────────┬───────────────────────────────────────┘
-                         │
+
+�                    Application Startup                          �
+�
+�  app/main.py:                                                   �
+�  - FastAPI application initialization                           �
+�  - Scheduler initialization via lifespan events                 �
+
+                         �
                          v
-        ┌────────────────────────────────────┐
-        │   init_scheduler()                  │
-        │   (scheduler_service.py:530-593)   │
-        ├────────────────────────────────────┤
-        │ Creates AsyncIOScheduler            │
-        │ Registers all jobs:                 │
-        │  - daily_fine_calculation          │
-        │  - hourly_hold_expiration    <--   │
-        │  - daily_overdue_notifications     │
-        │  - daily_data_retention            │
-        └────────────┬───────────────────────┘
-                     │
+        
+        �   init_scheduler()                  �
+        �   (scheduler_service.py:530-593)   �
+        �
+        � Creates AsyncIOScheduler            �
+        � Registers all jobs:                 �
+        �  - daily_fine_calculation          �
+        �  - hourly_hold_expiration    <--   �
+        �  - daily_overdue_notifications     �
+        �  - daily_data_retention            �
+        
+                     �
                      v
-        ┌────────────────────────────────────┐
-        │ APScheduler CronTrigger             │
-        │ minute=0 (every hour at :00)        │
-        └────────────┬───────────────────────┘
-                     │
+        
+        � APScheduler CronTrigger             �
+        � minute=0 (every hour at :00)        �
+        
+                     �
                      v
-        ┌────────────────────────────────────┐
-        │  expire_old_holds()                 │
-        │  (scheduler_service.py:144-286)    │
-        ├────────────────────────────────────┤
-        │ For each expired hold:              │
-        │ 1. Mark as expired                 │
-        │ 2. Send notification               │
-        │ 3. Advance queue                   │
-        │ 4. Release items                   │
-        │ 5. Log metrics                     │
-        └────────────┬───────────────────────┘
-                     │
+        
+        �  expire_old_holds()                 �
+        �  (scheduler_service.py:144-286)    �
+        �
+        � For each expired hold:              �
+        � 1. Mark as expired                 �
+        � 2. Send notification               �
+        � 3. Advance queue                   �
+        � 4. Release items                   �
+        � 5. Log metrics                     �
+        
+                     �
                      v
-        ┌────────────────────────────────────┐
-        │ Database Transactions               │
-        │ - Update hold status               │
-        │ - Update item availability         │
-        │ - Log changes                      │
-        └────────────────────────────────────┘
+        
+        � Database Transactions               �
+        � - Update hold status               �
+        � - Update item availability         �
+        � - Log changes                      �
+        
 ```
 
 ## Code Integration Points

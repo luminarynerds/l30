@@ -19,10 +19,10 @@ This package contains a **comprehensive testing strategy** for the LSC Library S
 ## The Problem (From Audit)
 
 **Current State**: 40 test files covering 350+ tests
-- Unit tests: ✓ Good (11 files)
-- Integration tests: ✓ Good (12 files)
-- Background jobs: ✗ CRITICAL (1 file - only hold expiration)
-- Workflows: ✗ CRITICAL (2 files - incomplete)
+- Unit tests:  Good (11 files)
+- Integration tests:  Good (12 files)
+- Background jobs:  CRITICAL (1 file - only hold expiration)
+- Workflows:  CRITICAL (2 files - incomplete)
 
 **Critical Gaps**:
 - `calculate_daily_overdue_fines()` - **0 tests** for most complex job
@@ -43,12 +43,12 @@ This package contains a **comprehensive testing strategy** for the LSC Library S
 Implement +78 tests covering most critical operations:
 
 **Files to Create**:
-1. ✓ `tests/test_scheduler_fine_calculation.py` - **32 tests** (DONE)
+1.  `tests/test_scheduler_fine_calculation.py` - **32 tests** (DONE)
    - Fine creation, updates, calculations
    - Role-based exemptions
    - Error handling
 
-2. ✓ `tests/test_workflow_hold_lifecycle.py` - **18 tests** (DONE)
+2.  `tests/test_workflow_hold_lifecycle.py` - **18 tests** (DONE)
    - Complete hold queue lifecycle
    - Notifications and expiration
    - Queue advancement
@@ -194,15 +194,15 @@ await expire_old_holds()
 ## Expected Results
 
 ### After Phase 1 (2 weeks)
-- Test count: 40 → 42 files (+78 tests)
-- Background job coverage: 0% → 70%
-- Workflow coverage: 20% → 80%
+- Test count: 40  42 files (+78 tests)
+- Background job coverage: 0%  70%
+- Workflow coverage: 20%  80%
 - Bugs prevented: ~25-30 before production
 
 ### After Phase 3 (4 weeks)
-- Test count: 40 → 50 files (+130 tests)
-- Background job coverage: 0% → 90%
-- Critical path coverage: 50% → 95%
+- Test count: 40  50 files (+130 tests)
+- Background job coverage: 0%  90%
+- Critical path coverage: 50%  95%
 - P1 incident reduction: ~25%
 
 ---
@@ -346,11 +346,11 @@ For test execution issues:
 ## Summary
 
 You have **5 documents + 2 test files** providing:
-- ✓ Gap analysis (what's missing)
-- ✓ Comprehensive strategy (how to test)
-- ✓ Implementation roadmap (when to build)
-- ✓ Working examples (production-ready code)
-- ✓ Quick reference (this file)
+-  Gap analysis (what's missing)
+-  Comprehensive strategy (how to test)
+-  Implementation roadmap (when to build)
+-  Working examples (production-ready code)
+-  Quick reference (this file)
 
 **Total**: 4,000+ lines of documentation + 1,000+ lines of code
 **Effort**: 1-2 engineers, 3-4 weeks for full implementation

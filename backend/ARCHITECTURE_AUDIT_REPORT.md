@@ -102,56 +102,56 @@
 
 | Line | Module | Prefix | Status |
 |------|--------|--------|--------|
-| 156 | auth | `/api/v1` | ✓ OK |
-| 157 | catalog | `/api/v1` | ✓ OK |
-| 158 | events | `/api/v1` | ✓ OK |
-| 159 | circulation | `/api/v1` | ✓ OK |
-| 160 | learning | `/api/v1` | ✓ OK |
-| 161 | staff | `/api/v1` | ✓ OK |
-| 162 | reading_minutes | `/api/v1` | ✓ OK |
-| 163 | cohorts | `/api/v1` | ✓ OK |
-| 164 | board | `/api/v1` | ✓ OK |
-| 165 | acquisition | `/api/v1` | ✓ OK |
-| 166 | inventory | `/api/v1` | ✓ OK |
-| 167 | reports | `/api/v1` | ✓ OK |
-| 168 | training | `/api/v1` | ✓ OK |
-| 169 | ai_settings | `/api/v1` | ✓ OK |
-| 170 | strategic | `/api/v1` | ✓ OK |
-| 171 | reading | `/api/v1` | ✓ OK |
-| 172 | reading_programs | `/api/v1` | ✓ OK |
-| 173 | releases | `/api/v1` | ✓ OK |
-| 174 | favorites | `/api/v1` | ✓ OK |
-| 175 | lifecycle | `/api/v1` | ✓ OK |
-| 176 | ai_tools | `/api/v1` | ✓ OK |
-| 177 | knowledge_base | `/api/v1` | ✓ OK |
-| 178 | announcements | `/api/v1` | ✓ OK |
-| 179 | community | `/api/v1` | ✓ OK |
-| 180 | organization_features | `/api/v1` | ✓ OK |
-| 181 | learning_paths | `/api/v1` | ✓ OK |
-| 182 | indie_authors | `/api/v1` | ✓ OK |
-| 183 | indie_ebooks | `/api/v1` | ✓ OK |
-| 184 | indie_review | `/api/v1` | ✓ OK |
-| 185 | indie_catalog | `/api/v1` | ✓ OK |
-| 186 | indie_lending | `/api/v1` | ✓ OK |
-| 187 | indie_marc | `/api/v1` | ✓ OK |
-| 190 | acquisition_vendors | `/api/v1` | ✓ OK |
-| 191 | acquisition_selection | `/api/v1` | ✓ OK |
-| 192 | acquisition_po | `/api/v1` | ✓ OK |
-| 193 | acquisition_external | `/api/v1` | ✓ OK |
-| 196 | staff_circulation | `/api/v1` | ✓ OK |
-| 197 | staff_fines | `/api/v1` | ✓ OK |
-| 198 | staff_catalog | `/api/v1` | ✓ OK |
-| 199 | staff_reports | `/api/v1` | ✓ OK |
-| 200 | staff_dashboard | `/api/v1` | ✓ OK |
-| 203 | learning_lessons | `/api/v1` | ✓ OK |
-| 204 | learning_quizzes | `/api/v1` | ✓ OK |
-| 205 | learning_certificates | `/api/v1` | ✓ OK |
-| 206 | learning_gamification | `/api/v1` | ✓ OK |
-| 209 | users | `/api/v1` | ✓ OK (see issue below) |
-| 210 | users | `/api/v1/admin` | ⚠ DUPLICATE |
-| 211 | roles | `/api/v1` | ✓ OK |
-| 212 | permissions | `/api/v1` | ✓ OK |
-| 215 | privacy | `/api/v1` | ✓ OK |
+| 156 | auth | `/api/v1` |  OK |
+| 157 | catalog | `/api/v1` |  OK |
+| 158 | events | `/api/v1` |  OK |
+| 159 | circulation | `/api/v1` |  OK |
+| 160 | learning | `/api/v1` |  OK |
+| 161 | staff | `/api/v1` |  OK |
+| 162 | reading_minutes | `/api/v1` |  OK |
+| 163 | cohorts | `/api/v1` |  OK |
+| 164 | board | `/api/v1` |  OK |
+| 165 | acquisition | `/api/v1` |  OK |
+| 166 | inventory | `/api/v1` |  OK |
+| 167 | reports | `/api/v1` |  OK |
+| 168 | training | `/api/v1` |  OK |
+| 169 | ai_settings | `/api/v1` |  OK |
+| 170 | strategic | `/api/v1` |  OK |
+| 171 | reading | `/api/v1` |  OK |
+| 172 | reading_programs | `/api/v1` |  OK |
+| 173 | releases | `/api/v1` |  OK |
+| 174 | favorites | `/api/v1` |  OK |
+| 175 | lifecycle | `/api/v1` |  OK |
+| 176 | ai_tools | `/api/v1` |  OK |
+| 177 | knowledge_base | `/api/v1` |  OK |
+| 178 | announcements | `/api/v1` |  OK |
+| 179 | community | `/api/v1` |  OK |
+| 180 | organization_features | `/api/v1` |  OK |
+| 181 | learning_paths | `/api/v1` |  OK |
+| 182 | indie_authors | `/api/v1` |  OK |
+| 183 | indie_ebooks | `/api/v1` |  OK |
+| 184 | indie_review | `/api/v1` |  OK |
+| 185 | indie_catalog | `/api/v1` |  OK |
+| 186 | indie_lending | `/api/v1` |  OK |
+| 187 | indie_marc | `/api/v1` |  OK |
+| 190 | acquisition_vendors | `/api/v1` |  OK |
+| 191 | acquisition_selection | `/api/v1` |  OK |
+| 192 | acquisition_po | `/api/v1` |  OK |
+| 193 | acquisition_external | `/api/v1` |  OK |
+| 196 | staff_circulation | `/api/v1` |  OK |
+| 197 | staff_fines | `/api/v1` |  OK |
+| 198 | staff_catalog | `/api/v1` |  OK |
+| 199 | staff_reports | `/api/v1` |  OK |
+| 200 | staff_dashboard | `/api/v1` |  OK |
+| 203 | learning_lessons | `/api/v1` |  OK |
+| 204 | learning_quizzes | `/api/v1` |  OK |
+| 205 | learning_certificates | `/api/v1` |  OK |
+| 206 | learning_gamification | `/api/v1` |  OK |
+| 209 | users | `/api/v1` |  OK (see issue below) |
+| 210 | users | `/api/v1/admin` |  DUPLICATE |
+| 211 | roles | `/api/v1` |  OK |
+| 212 | permissions | `/api/v1` |  OK |
+| 215 | privacy | `/api/v1` |  OK |
 
 ---
 
@@ -159,48 +159,48 @@
 
 ### Tested Endpoints Status
 
-#### 1. GET `/api/v1/users` ✓ FOUND
+#### 1. GET `/api/v1/users`  FOUND
 - **File:** `/opt/lsc/backend/app/api/v1/users.py`
 - **Line:** 72-108
 - **Function:** `list_users()`
 - **Router Prefix:** `/users`
 - **Registration Prefix:** `/api/v1`
 - **Full Path:** `/api/v1/users`
-- **Status:** Working ✓
+- **Status:** Working 
 - **Auth Required:** Admin role (via `require_admin` dependency)
 - **Response:** `UserListResponse` (paginated list of users)
 
-#### 2. GET `/api/v1/users/me` ✓ FOUND
+#### 2. GET `/api/v1/users/me`  FOUND
 - **File:** `/opt/lsc/backend/app/api/v1/users.py`
 - **Line:** 61-64
 - **Function:** `get_current_user_profile()`
 - **Router Prefix:** `/users`
 - **Endpoint Path:** `/me`
 - **Full Path:** `/api/v1/users/me`
-- **Status:** Working ✓
+- **Status:** Working 
 - **Auth Required:** Any authenticated user
 - **Response:** `UserResponse` (current user's profile)
 
-#### 3. GET `/api/v1/staff` ✗ DOES NOT EXIST
+#### 3. GET `/api/v1/staff`  DOES NOT EXIST
 - **File:** `/opt/lsc/backend/app/api/v1/staff.py`
 - **Issue:** No base endpoint defined at root of router
 - **What Exists:**
-  - GET `/api/v1/staff/patrons` ✓
-  - GET `/api/v1/staff/patrons/{patron_id}` ✓
-  - PUT `/api/v1/staff/patrons/{patron_id}` ✓
-  - POST `/api/v1/staff/patrons/{patron_id}/block` ✓
+  - GET `/api/v1/staff/patrons` 
+  - GET `/api/v1/staff/patrons/{patron_id}` 
+  - PUT `/api/v1/staff/patrons/{patron_id}` 
+  - POST `/api/v1/staff/patrons/{patron_id}/block` 
 - **Reason:** `staff.py` only defines sub-routes under `/patrons`, not a base `/` endpoint
 - **Impact:** Attempting GET `/api/v1/staff` returns 404 (this is expected behavior)
 - **Recommendation:** Either add a base endpoint or document that only sub-paths exist
 
-#### 4. GET `/api/v1/circulation/checkouts/active` ✓ FOUND
+#### 4. GET `/api/v1/circulation/checkouts/active`  FOUND
 - **File:** `/opt/lsc/backend/app/api/v1/circulation.py`
 - **Line:** 697-748
 - **Function:** `get_active_checkouts()`
 - **Router Prefix:** `/circulation`
 - **Endpoint Path:** `/checkouts/active`
 - **Full Path:** `/api/v1/circulation/checkouts/active`
-- **Status:** Working ✓
+- **Status:** Working 
 - **Auth Required:** Any authenticated user
 - **Response:** `List[CheckoutResponse]` (paginated)
 - **Filter:** Returns only active and overdue checkouts
@@ -209,12 +209,12 @@
 
 | Endpoint | Path | Status | Auth |
 |----------|------|--------|------|
-| List checkouts | `/api/v1/circulation/checkouts` | ✓ | User |
-| Checkout history | `/api/v1/circulation/history` | ✓ | User |
-| Get fines | `/api/v1/circulation/fines` | ✓ | User |
-| Get holds | `/api/v1/circulation/holds` | ✓ | User |
-| List patrons | `/api/v1/staff/patrons` | ✓ | Staff |
-| Patron details | `/api/v1/staff/patrons/{id}` | ✓ | Staff |
+| List checkouts | `/api/v1/circulation/checkouts` |  | User |
+| Checkout history | `/api/v1/circulation/history` |  | User |
+| Get fines | `/api/v1/circulation/fines` |  | User |
+| Get holds | `/api/v1/circulation/holds` |  | User |
+| List patrons | `/api/v1/staff/patrons` |  | Staff |
+| Patron details | `/api/v1/staff/patrons/{id}` |  | Staff |
 
 ---
 
@@ -246,14 +246,14 @@ router = APIRouter(prefix="/users", tags=["users"])
 - Both paths serve the exact same functions
 
 **Current Paths Created:**
-- `GET /api/v1/users` → list_users()
-- `POST /api/v1/users` → create_user()
-- `GET /api/v1/users/me` → get_current_user_profile()
-- `GET /api/v1/users/{user_id}` → get_user()
-- `PUT /api/v1/users/{user_id}` → update_user()
-- `DELETE /api/v1/users/{user_id}` → deactivate_user()
-- `POST /api/v1/users/{user_id}/lock` → lock_user()
-- `POST /api/v1/users/{user_id}/unlock` → unlock_user()
+- `GET /api/v1/users`  list_users()
+- `POST /api/v1/users`  create_user()
+- `GET /api/v1/users/me`  get_current_user_profile()
+- `GET /api/v1/users/{user_id}`  get_user()
+- `PUT /api/v1/users/{user_id}`  update_user()
+- `DELETE /api/v1/users/{user_id}`  deactivate_user()
+- `POST /api/v1/users/{user_id}/lock`  lock_user()
+- `POST /api/v1/users/{user_id}/unlock`  unlock_user()
 
 AND identical ones at `/api/v1/admin/users/*`
 
@@ -317,7 +317,7 @@ app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
 ### ISSUE 4: No Atlas References (CLEAR)
 
-**Finding:** ✓ CONFIRMED - No Atlas references found
+**Finding:**  CONFIRMED - No Atlas references found
 
 **Search Results:**
 - Searched entire `/opt/lsc/backend/app` directory
@@ -477,12 +477,12 @@ app.include_router(z3950_cataloging.router, prefix="/api/v1")
 | Category | Count | Status |
 |----------|-------|--------|
 | **Router Files** | 54 | - |
-| **Registered Routers** | 49 | ✓ OK |
-| **Unregistered Routers** | 5 | ⚠ 3 Need Registration |
-| **Duplicate Registrations** | 1 | ⚠ Users (needs decision) |
-| **404 Endpoints Tested** | 5 | ✓ 4 Found, 1 Expected Missing |
-| **Critical Issues** | 3 | ⚠ Require Action |
-| **Atlas References** | 0 | ✓ Clear |
+| **Registered Routers** | 49 |  OK |
+| **Unregistered Routers** | 5 |  3 Need Registration |
+| **Duplicate Registrations** | 1 |  Users (needs decision) |
+| **404 Endpoints Tested** | 5 |  4 Found, 1 Expected Missing |
+| **Critical Issues** | 3 |  Require Action |
+| **Atlas References** | 0 |  Clear |
 
 ---
 

@@ -639,7 +639,7 @@ Object.defineProperty(window, 'localStorage', {
 ### Success Criteria Covered
 
 #### SC 2.5.8: Target Size (Level AAA)
-- Minimum 44Ã—44px touch targets
+- Minimum 44Ã44px touch targets
 - Tested in: Button, TouchTarget, EnhancedFormField, MobileMoreMenu, Layout
 - All interactive elements verified
 

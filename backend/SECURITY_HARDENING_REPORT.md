@@ -293,21 +293,21 @@ pytest tests/unit/test_auth.py tests/unit/test_validation.py \
 
 | Category | Count | Result |
 |---|---|---|
-| PASSED | 48 | ✓ |
-| FAILED | 12 | ✗ |
-| ERRORS | 2 | ✗ |
+| PASSED | 48 |  |
+| FAILED | 12 |  |
+| ERRORS | 2 |  |
 | TOTAL | 62 | - |
 | Pass Rate | 77.4% | Good |
 
 **Key Passing Tests:**
-- ✓ Password hashing and verification (4/4)
-- ✓ SQL injection detection (10/10)
-- ✓ XSS attack detection (8/8)
-- ✓ Path traversal detection (3/3)
-- ✓ Null byte injection detection (2/2)
-- ✓ Input length validation (4/4)
-- ✓ Schema validation (3/3)
-- ✓ Password complexity rules (3/3)
+-  Password hashing and verification (4/4)
+-  SQL injection detection (10/10)
+-  XSS attack detection (8/8)
+-  Path traversal detection (3/3)
+-  Null byte injection detection (2/2)
+-  Input length validation (4/4)
+-  Schema validation (3/3)
+-  Password complexity rules (3/3)
 
 **Failing Tests:** (Pre-existing test suite issues, not security vulnerabilities)
 - Password validation test assertions mismatch
@@ -443,7 +443,7 @@ search_filter = or_(
 )
 ```
 
-**Verification Result:** ✓ SECURE
+**Verification Result:**  SECURE
 
 ---
 
@@ -506,7 +506,7 @@ def validate_password_enhanced(password: str) -> None:
 
 **Fix Applied:** `/opt/lsc/backend/app/core/input_validation.py` (updated Jan 23)
 
-**Verification Test:** ✓ PASSING
+**Verification Test:**  PASSING
 - Backslash path traversal detection: PASSED
 - Forward slash path traversal detection: PASSED
 - Multi-level traversal detection: PASSED
@@ -519,7 +519,7 @@ def validate_password_enhanced(password: str) -> None:
 
 **Fix Applied:** `/opt/lsc/backend/app/schemas/user.py` (with Field constraints)
 
-**Verification Test:** ✓ PASSING
+**Verification Test:**  PASSING
 - Name field length validation: PASSED
 - Field exceeds max length: PASSED
 

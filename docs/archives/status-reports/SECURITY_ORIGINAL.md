@@ -60,29 +60,29 @@
 
 ```
 PATRON (default)
-├─ View own profile
-├─ Search catalog
-├─ Create checkouts/holds
-├─ View own fines
-└─ Manage own account
+ View own profile
+ Search catalog
+ Create checkouts/holds
+ View own fines
+ Manage own account
 
 STAFF
-├─ All PATRON permissions
-├─ Process checkouts/returns
-├─ Manage patrons
-├─ View circulation reports
-├─ Generate fines
-└─ Manage inventory
+ All PATRON permissions
+ Process checkouts/returns
+ Manage patrons
+ View circulation reports
+ Generate fines
+ Manage inventory
 
 ADMIN
-├─ All STAFF permissions
-├─ Manage staff users
-├─ System configuration
-├─ Access logs
-└─ Financial reports
+ All STAFF permissions
+ Manage staff users
+ System configuration
+ Access logs
+ Financial reports
 
 SUPER_ADMIN
-└─ All permissions (use sparingly)
+ All permissions (use sparingly)
 ```
 
 ### Authorization Enforcement

@@ -348,13 +348,13 @@ This provides no schema validation or type hints in OpenAPI.
 ### Example: Checkout Operations
 ```python
 # Different response structures for related operations
-POST   /circulation/checkout          → CheckoutResponse
-POST   /circulation/checkin           → CheckoutResponse
-POST   /circulation/return/{id}       → CheckoutResponse
-GET    /circulation/checkouts         → List[CheckoutResponse]
-GET    /circulation/checkouts/active  → List[CheckoutResponse]
-GET    /circulation/history           → List[CheckoutResponse]
-POST   /circulation/renew/{id}        → CheckoutResponse
+POST   /circulation/checkout           CheckoutResponse
+POST   /circulation/checkin            CheckoutResponse
+POST   /circulation/return/{id}        CheckoutResponse
+GET    /circulation/checkouts          List[CheckoutResponse]
+GET    /circulation/checkouts/active   List[CheckoutResponse]
+GET    /circulation/history            List[CheckoutResponse]
+POST   /circulation/renew/{id}         CheckoutResponse
 ```
 
 **Positive**: All use same model
