@@ -37,7 +37,7 @@ export default function LearningSettingsPage() {
         {/* Header */}
         <Link
           to="/learn"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange hover:underline mb-6"
+          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Learning
@@ -74,7 +74,7 @@ export default function LearningSettingsPage() {
                 >
                   <Icon aria-hidden="true" className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-                  {preferences.theme === value && <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />}
+                  {preferences.theme === value && <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />}
                 </button>
               ))}
             </div>
@@ -102,8 +102,8 @@ export default function LearningSettingsPage() {
                   }`}
                 >
                   <span style={{ fontSize: size }} className="font-medium text-lsc-dark dark:text-lsc-cream">Aa</span>
-                  <span className="text-sm text-lsc-dark dark:text-lsc-dark/50">{label}</span>
-                  {preferences.font_size === value && <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />}
+                  <span className="text-sm text-lsc-dark dark:text-lsc-cream/50">{label}</span>
+                  {preferences.font_size === value && <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />}
                 </button>
               ))}
             </div>
@@ -223,7 +223,7 @@ export default function LearningSettingsPage() {
                     <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{desc}</p>
                   </div>
                   {preferences.focus_mode === value && (
-                    <Check aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                    <Check aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   )}
                 </button>
               ))}
@@ -283,7 +283,7 @@ export default function LearningSettingsPage() {
                 >
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
                   {preferences.preferred_content_variant === value && (
-                    <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+                    <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                   )}
                 </button>
               ))}

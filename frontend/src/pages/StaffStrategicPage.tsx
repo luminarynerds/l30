@@ -49,7 +49,7 @@ const departmentColors: Record<string, string> = {
   "Adult Services": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
   "Technical Services": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
   "Circulation": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-  "Administration": "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange",
+  "Administration": "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
   "Outreach": "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300",
   default: "bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-cream/80",
 };
@@ -212,7 +212,7 @@ export default function StaffStrategicPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
-              <BarChart3 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange" />
+              <BarChart3 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalProgress}%</p>

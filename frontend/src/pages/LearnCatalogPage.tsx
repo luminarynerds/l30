@@ -22,7 +22,7 @@ type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
 
 const ACCESS_BADGES = {
   patron: { label: 'Public', icon: Users, color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
-  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange' },
+  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light' },
   admin: { label: 'Admin Only', icon: Shield, color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
 };
 
@@ -115,7 +115,7 @@ export default function LearnCatalogPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
-            <GraduationCap aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange dark:text-lsc-orange mb-4" />
+            <GraduationCap aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to browse courses</h2>
             <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium mt-4">Sign In or Register</Link>
           </div>
@@ -318,7 +318,7 @@ export default function LearnCatalogPage() {
                     )}
                   </div>
                   <div className="p-5">
-                    <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:text-lsc-orange">{course.title}</h3>
+                    <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:text-lsc-orange-light">{course.title}</h3>
                     <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 line-clamp-2">{course.description}</p>
                     <div className="mt-4 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.lesson_count} lessons</span>

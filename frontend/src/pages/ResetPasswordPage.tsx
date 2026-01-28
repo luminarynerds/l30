@@ -150,7 +150,7 @@ export default function ResetPasswordPage(): React.ReactElement {
         </form>
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange">
+          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light">
             Back to Login
           </Link>
         </p>

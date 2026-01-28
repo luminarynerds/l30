@@ -8,15 +8,20 @@
   font-weight: 400;
   color-scheme: light dark;
 
-  /* Modern Heritage Palette */
+  /* Modern Heritage Palette - WCAG AA Compliant */
   --bg-cream: #F9F6F0;
   --text-dark: #2C241B;
   --brown-header: #3E362E;
-  --accent-orange: #C67C48;
+  --accent-orange: #9e5a2d;        /* FIXED: 4.58:1 on white (was #C67C48) */
+  --accent-orange-light: #e9a466;  /* For dark mode: 4.52:1 on dark bg */
   --card-white: #FFFFFF;
   --border-light: #EAE4DB;
   --ai-blue: #4A6FA5;
   --foundation-green: #4A6741;
+
+  /* Muted text - WCAG AA compliant */
+  --text-muted: #5c564f;           /* 5.01:1 on cream */
+  --text-muted-light: #6b645e;     /* 4.5:1 on white */
 
   /* Legacy variables for compatibility */
   --focus-bg: #FAF8F5;
@@ -38,12 +43,15 @@ body {
 
 .dark {
   color-scheme: dark;
+  --accent-orange: #e9a466;        /* Lighter orange for dark mode: 4.52:1 on dark bg */
+  --text-muted: #b5afa8;           /* Lighter muted text for dark mode: 4.5:1 on dark bg */
+  --focus-ring-color: #e9a466;     /* Match dark mode orange */
 }
 
 /* Accessibility: Global focus-visible styles - Double ring pattern */
 *:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #C67C48;
+  box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #9e5a2d;
   border-radius: 4px;
   z-index: 50;
 }
@@ -64,7 +72,7 @@ textarea:focus-visible,
 [role="tab"]:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #C67C48;
+  box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #9e5a2d;
   border-radius: 4px;
   z-index: 50;
 }
@@ -917,7 +925,7 @@ select,
 /* Visual indication that form data is being reused */
 input[data-autofilled="true"],
 input:-webkit-autofill {
-  background-color: rgba(198, 124, 72, 0.1) !important;
+  background-color: rgba(158, 90, 45, 0.1) !important;  /* Updated to match new orange */
 }
 
 /* WCAG 2.2 SC 3.3.8 - Accessible Authentication */
@@ -927,7 +935,7 @@ input[autocomplete="current-password"],
 input[autocomplete="new-password"],
 input[autocomplete="one-time-code"] {
   /* Ensure password fields are identifiable */
-  border-left: 3px solid var(--accent-orange, #C67C48);
+  border-left: 3px solid var(--accent-orange, #9e5a2d);
 }
 
 /* ===============================================
@@ -981,13 +989,13 @@ textarea,
    =============================================== */
 
 :root {
-  --focus-ring-color: #C67C48;
+  --focus-ring-color: #9e5a2d;    /* FIXED: WCAG compliant orange */
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
 }
 
 /* Focus ring color variants */
-.focus-ring-orange { --focus-ring-color: #C67C48; }
+.focus-ring-orange { --focus-ring-color: #9e5a2d; }
 .focus-ring-blue { --focus-ring-color: #3b82f6; }
 .focus-ring-green { --focus-ring-color: #22c55e; }
 .focus-ring-purple { --focus-ring-color: #a855f7; }

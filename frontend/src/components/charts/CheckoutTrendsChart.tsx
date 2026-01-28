@@ -46,12 +46,12 @@ export default function CheckoutTrendsChart({
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-lsc-dark/70 dark:text-lsc-dark/70">{entry.name}:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{entry.name}:</span>
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{entry.value}</span>
             </div>
           ))}
           {onDataPointClick && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-dark/50 mt-2 italic">
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 italic">
               Click for details
             </p>
           )}
