@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
-                     acquisition_selection, acquisition_vendors, ai_settings,
+                     acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, catalog, circulation,
                      cohorts, community, events, favorites, indie_authors,
                      indie_catalog, indie_ebooks, indie_lending, indie_marc,
@@ -27,6 +27,7 @@ from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
+from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 
 # Initialize logging and monitoring
@@ -132,6 +133,11 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # Security headers middleware (runs last, added first)
 app.add_middleware(SecurityHeadersMiddleware)
 
+# Endpoint tracking middleware (if enabled in settings)
+if settings.enable_endpoint_tracking:
+    app.add_middleware(EndpointTrackerMiddleware)
+    logger.info("Endpoint tracking middleware enabled")
+
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
 
@@ -154,6 +160,7 @@ app.add_middleware(
 )
 
 # Routers
+app.include_router(admin.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
