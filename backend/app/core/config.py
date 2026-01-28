@@ -107,6 +107,11 @@ class Settings(BaseSettings):
     hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
     overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
 
+    # Endpoint Tracking & Monitoring
+    enable_endpoint_tracking: bool = Field(
+        default=True, alias="ENABLE_ENDPOINT_TRACKING"
+    )
+
     # Lost Item Detection
     lost_item_threshold_days: int = Field(
         default=30, alias="LOST_ITEM_THRESHOLD_DAYS"
