@@ -29,18 +29,18 @@ LSC Library implements a three-layer monitoring strategy:
 ### Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   FastAPI Application                       │
-│                                                             │
-│  Request → Logging Middleware → Route → Logging Middleware │
-│            (captures metadata)      ↓    (duration + status)
-│                                   Sentry                    │
-│                              (on exceptions)                │
-└─────────────────────────────────────────────────────────────┘
-         ↓                                    ↓
+
+�                   FastAPI Application                       �
+�                                                             �
+�  Request  Logging Middleware  Route  Logging Middleware �
+�            (captures metadata)          (duration + status)
+�                                   Sentry                    �
+�                              (on exceptions)                �
+
+                                             
     JSON Logs                           Error Events
     (stdout/file)                       (sentry.io)
-         ↓                                    ↓
+                                             
     Log Aggregation                    Sentry Dashboard
     (CloudWatch/ELK)                  (Issues, Performance)
 ```
@@ -63,7 +63,7 @@ LSC Library implements a three-layer monitoring strategy:
 
 ```bash
 # In Sentry dashboard:
-# 1. Click "Projects" → "Create Project"
+# 1. Click "Projects"  "Create Project"
 # 2. Select "FastAPI" as platform
 # 3. Name it "lsc-production" or "lsc-staging"
 # 4. Copy the DSN shown
@@ -90,12 +90,12 @@ docker-compose restart backend
 #### View Issues
 
 ```
-Sentry Dashboard → Issues Tab
-├─ Issue list (most recent first)
-├─ Filter by status (Unresolved, Resolved, Ignored)
-├─ Filter by environment (production, staging)
-├─ Filter by release (v1.0.0, v1.0.1, etc.)
-└─ Filter by team member
+Sentry Dashboard  Issues Tab
+ Issue list (most recent first)
+ Filter by status (Unresolved, Resolved, Ignored)
+ Filter by environment (production, staging)
+ Filter by release (v1.0.0, v1.0.1, etc.)
+ Filter by team member
 ```
 
 #### Analyze Issue Details
@@ -133,12 +133,12 @@ For each issue, Sentry provides:
 #### Set Up Alert Rules
 
 ```
-Sentry → Settings → Projects → [Your Project] → Alerts
+Sentry  Settings  Projects  [Your Project]  Alerts
 
 Create alert for:
-1. "All Errors" → Action: Send email to ops team
-2. "Error count in 5 min > 10" → Page on-call engineer
-3. "Transaction duration > 1s" → Alert to Slack #performance
+1. "All Errors"  Action: Send email to ops team
+2. "Error count in 5 min > 10"  Page on-call engineer
+3. "Transaction duration > 1s"  Alert to Slack #performance
 ```
 
 #### Alert Conditions Examples
@@ -209,18 +209,18 @@ LOG_LEVEL=DEBUG   # For development
 Logs are written to 3 locations:
 
 1. stdout
-   └─ docker-compose logs backend
-   └─ CloudWatch (if running on AWS)
-   └─ CloudLogging (if running on GCP)
+    docker-compose logs backend
+    CloudWatch (if running on AWS)
+    CloudLogging (if running on GCP)
 
 2. logs/app.log
-   └─ All application logs (rotating, 100MB max)
-   └─ Useful for: Historical analysis, debugging
-   └─ Mount as Docker volume for persistence
+    All application logs (rotating, 100MB max)
+    Useful for: Historical analysis, debugging
+    Mount as Docker volume for persistence
 
 3. logs/error.log
-   └─ ERROR and above only (rotating, 100MB max)
-   └─ Useful for: Quick error search
+    ERROR and above only (rotating, 100MB max)
+    Useful for: Quick error search
 ```
 
 ### Searching JSON Logs
@@ -251,19 +251,19 @@ docker-compose logs backend | jq 'select(.user_id=="user_123")'
 
 **AWS CloudWatch:**
 ```
-CloudWatch Logs → Log Insights → Query
+CloudWatch Logs  Log Insights  Query
 Query: fields @timestamp, level, message, user_id | filter level="ERROR"
 ```
 
 **Google Cloud Logging:**
 ```
-Cloud Logging → Logs Explorer
+Cloud Logging  Logs Explorer
 Query: resource.type="cloud_run" AND severity="ERROR"
 ```
 
 **Datadog:**
 ```
-Logs → Search
+Logs  Search
 Query: level:ERROR path:"/api/v1/circulation*"
 ```
 
@@ -437,7 +437,7 @@ docker-compose logs --since=1h backend | grep -i "pool\|connection"
 
 ```
 Endpoint                          P95 Target    P99 Target
-─────────────────────────────────────────────────────────
+
 GET /api/v1/catalog/search        200ms         500ms
 POST /api/v1/circulation/checkout  300ms         800ms
 GET /api/v1/users/{id}/profile     100ms         300ms
@@ -452,24 +452,24 @@ POST /api/v1/auth/login            400ms         1000ms (includes password hashi
 
 ```
 CRITICAL (Page on-call)
-├─ Error rate > 5% (many users affected)
-├─ Response time P95 > 5 seconds
-├─ Database down / connection pool exhausted
-├─ Out of disk space (< 10% free)
-└─ Out of memory (> 90% used)
+ Error rate > 5% (many users affected)
+ Response time P95 > 5 seconds
+ Database down / connection pool exhausted
+ Out of disk space (< 10% free)
+ Out of memory (> 90% used)
 
 HIGH (Slack notification)
-├─ Error rate > 1%
-├─ Response time P95 > 1 second
-├─ New error type in production
-├─ Memory usage > 80%
-└─ Disk usage > 70%
+ Error rate > 1%
+ Response time P95 > 1 second
+ New error type in production
+ Memory usage > 80%
+ Disk usage > 70%
 
 MEDIUM (Log and track)
-├─ Error rate > 0.5%
-├─ Response time P95 > 500ms
-├─ Specific endpoint slow (>1s)
-└─ Authentication failures spike
+ Error rate > 0.5%
+ Response time P95 > 500ms
+ Specific endpoint slow (>1s)
+ Authentication failures spike
 ```
 
 ### Setting Up Alerts
@@ -477,11 +477,11 @@ MEDIUM (Log and track)
 #### Option 1: Sentry Alerts
 
 ```
-Sentry → Settings → Projects → [Project] → Alerts
-├─ All Errors → Send to Slack #errors
-├─ Spike detection → Page engineer
-├─ New issue → Assign to on-call
-└─ Performance → Alert if transactions > 1s
+Sentry  Settings  Projects  [Project]  Alerts
+ All Errors  Send to Slack #errors
+ Spike detection  Page engineer
+ New issue  Assign to on-call
+ Performance  Alert if transactions > 1s
 ```
 
 #### Option 2: Cloud Monitoring
@@ -532,12 +532,12 @@ fi
 ### Sentry Performance Dashboard
 
 ```
-Sentry → Performance Tab
-├─ Transaction list (slowest first)
-├─ Error rate trend
-├─ Response time distribution
-├─ Top affected endpoints
-└─ Performance by release
+Sentry  Performance Tab
+ Transaction list (slowest first)
+ Error rate trend
+ Response time distribution
+ Top affected endpoints
+ Performance by release
 ```
 
 ### Custom Dashboards
@@ -569,7 +569,7 @@ Sentry → Performance Tab
 #### CloudWatch Insights Dashboard
 
 ```
-CloudWatch → Dashboards → Create
+CloudWatch  Dashboards  Create
 Add widgets:
 - Line chart: response time over time
 - Area chart: error count by endpoint

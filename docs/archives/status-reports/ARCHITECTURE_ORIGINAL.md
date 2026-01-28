@@ -70,34 +70,34 @@ LSC Library is a full-stack Integrated Library System (ILS) that manages circula
 ## Architecture Diagram
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                      Internet / Browser                      │
-└────────────────────────┬──────────────────────────────────────┘
-                         │ HTTPS
-                         ▼
-        ┌────────────────────────────────────┐
-        │      Nginx Reverse Proxy            │
-        │   - SSL/TLS Termination            │
-        │   - Static File Serving            │
-        │   - Request Routing                │
-        └────┬──────────────────────┬────────┘
-             │                      │
-      ┌──────▼──────┐    ┌──────────▼──────┐
-      │  Frontend    │    │  Backend API    │
-      │  (React SPA) │    │  (FastAPI)      │
-      │  Port 80     │    │  Port 8000      │
-      └──────┬──────┘    └──────┬──────────┘
-             │                  │
-             │    ┌─────────────┼─────────────┐
-             │    │             │             │
-             │    ▼             ▼             ▼
-             │  ┌──────────┐  ┌────────┐  ┌────────┐
-             │  │PostgreSQL│  │ Redis  │  │ Files  │
-             │  │ Database │  │ Cache  │  │Storage │
-             │  │Pgvector  │  │        │  │        │
-             │  └──────────┘  └────────┘  └────────┘
-             │
-             └─ (Can be served from same server)
+
+�                      Internet / Browser                      �
+
+                         � HTTPS
+                         �
+        
+        �      Nginx Reverse Proxy            �
+        �   - SSL/TLS Termination            �
+        �   - Static File Serving            �
+        �   - Request Routing                �
+        
+             �                      �
+      �    �
+      �  Frontend    �    �  Backend API    �
+      �  (React SPA) �    �  (FastAPI)      �
+      �  Port 80     �    �  Port 8000      �
+          
+             �                  �
+             �    �
+             �    �             �             �
+             �    �             �             �
+             �      
+             �  �PostgreSQL�  � Redis  �  � Files  �
+             �  � Database �  � Cache  �  �Storage �
+             �  �Pgvector  �  �        �  �        �
+             �      
+             �
+              (Can be served from same server)
 
 All services in isolated Docker containers on private network.
 Public internet access: Only Nginx (ports 80, 443)
@@ -111,54 +111,54 @@ Public internet access: Only Nginx (ports 80, 443)
 
 ```
 backend/
-├── app/
-│   ├── main.py                 # FastAPI app entry point
-│   ├── api/
-│   │   └── v1/                 # API v1 routes (22 modules)
-│   │       ├── auth.py         # Authentication (8 endpoints)
-│   │       ├── catalog.py      # Search & discovery (6 endpoints)
-│   │       ├── circulation.py  # Checkouts & holds (10 endpoints)
-│   │       ├── staff.py        # Staff operations (25 endpoints)
-│   │       ├── reports.py      # Analytics (17 endpoints)
-│   │       ├── acquisition.py  # Purchasing (20 endpoints)
-│   │       └── ...13 more modules
-│   ├── models/                 # SQLAlchemy ORM models (39 total)
-│   │   ├── user.py             # User, UserRole
-│   │   ├── circulation.py      # Checkout, Hold, CheckoutStatus
-│   │   ├── fine.py             # Fine, FineStatus, FineType
-│   │   ├── catalog.py          # CatalogItem, ItemStatus
-│   │   └── ...more models
-│   ├── schemas/                # Pydantic request/response models
-│   │   ├── user.py
-│   │   ├── circulation.py
-│   │   └── ...more schemas
-│   ├── services/               # Business logic layer
-│   │   ├── analytics_service.py
-│   │   ├── po_pdf.py           # PDF generation
-│   │   ├── google_books_fetcher.py
-│   │   └── ...more services
-│   ├── core/                   # Cross-cutting concerns
-│   │   ├── config.py           # Settings, environment variables
-│   │   ├── database.py         # Database connection & session
-│   │   ├── security.py         # Password hashing, JWT tokens
-│   │   ├── rate_limit.py       # Rate limiting configuration
-│   │   └── email.py            # Email sending
-│   └── templates/              # Email templates
-│
-├── tests/                      # Test suite
-│   ├── conftest.py             # Pytest fixtures & configuration
-│   ├── unit/                   # Unit tests
-│   │   ├── test_auth.py        # Password hashing, tokens
-│   │   ├── test_models.py      # ORM model validation
-│   │   └── test_validation.py  # Schema validation
-│   └── integration/            # Integration tests
-│       ├── test_auth_endpoints.py
-│       ├── test_circulation_endpoints.py
-│       └── ...more endpoint tests
-│
-├── alembic/                    # Database migrations
-├── pyproject.toml              # Dependencies & configuration
-└── Dockerfile                  # Container image
+ app/
+�    main.py                 # FastAPI app entry point
+�    api/
+�   �    v1/                 # API v1 routes (22 modules)
+�   �        auth.py         # Authentication (8 endpoints)
+�   �        catalog.py      # Search & discovery (6 endpoints)
+�   �        circulation.py  # Checkouts & holds (10 endpoints)
+�   �        staff.py        # Staff operations (25 endpoints)
+�   �        reports.py      # Analytics (17 endpoints)
+�   �        acquisition.py  # Purchasing (20 endpoints)
+�   �        ...13 more modules
+�    models/                 # SQLAlchemy ORM models (39 total)
+�   �    user.py             # User, UserRole
+�   �    circulation.py      # Checkout, Hold, CheckoutStatus
+�   �    fine.py             # Fine, FineStatus, FineType
+�   �    catalog.py          # CatalogItem, ItemStatus
+�   �    ...more models
+�    schemas/                # Pydantic request/response models
+�   �    user.py
+�   �    circulation.py
+�   �    ...more schemas
+�    services/               # Business logic layer
+�   �    analytics_service.py
+�   �    po_pdf.py           # PDF generation
+�   �    google_books_fetcher.py
+�   �    ...more services
+�    core/                   # Cross-cutting concerns
+�   �    config.py           # Settings, environment variables
+�   �    database.py         # Database connection & session
+�   �    security.py         # Password hashing, JWT tokens
+�   �    rate_limit.py       # Rate limiting configuration
+�   �    email.py            # Email sending
+�    templates/              # Email templates
+�
+ tests/                      # Test suite
+�    conftest.py             # Pytest fixtures & configuration
+�    unit/                   # Unit tests
+�   �    test_auth.py        # Password hashing, tokens
+�   �    test_models.py      # ORM model validation
+�   �    test_validation.py  # Schema validation
+�    integration/            # Integration tests
+�        test_auth_endpoints.py
+�        test_circulation_endpoints.py
+�        ...more endpoint tests
+�
+ alembic/                    # Database migrations
+ pyproject.toml              # Dependencies & configuration
+ Dockerfile                  # Container image
 ```
 
 ### Request Flow
@@ -218,42 +218,42 @@ async def get_current_user(
 
 ```
 frontend/src/
-├── main.tsx                    # Vite entry point
-├── App.tsx                     # Root component
-├── pages/                      # Route pages (50+ components)
-│   ├── HomePage.tsx
-│   ├── CatalogPage.tsx        # Book search & discovery
-│   ├── CheckoutPage.tsx       # My checkouts & holds
-│   ├── AccountPage.tsx        # User profile
-│   ├── StaffPage.tsx          # Staff dashboard
-│   └── ...more pages
-├── components/                 # Reusable components
-│   ├── Layout.tsx             # App header/footer
-│   ├── Navbar.tsx
-│   ├── SearchBox.tsx
-│   ├── ItemCard.tsx
-│   └── ...more components
-├── services/                   # API client
-│   └── api.ts                 # Centralized API calls
-├── contexts/                   # Global state
-│   ├── AuthContext.tsx        # User authentication
-│   ├── PreferencesContext.tsx
-│   └── FeaturesContext.tsx    # Feature flags
-├── hooks/                      # Custom React hooks
-│   ├── useAuth.ts
-│   ├── useLocalStorage.ts
-│   └── ...more hooks
-├── features/                   # Feature modules
-│   ├── accessibility/
-│   └── ...more features
-├── utils/                      # Utility functions
-└── styles/                     # Global styles (Tailwind)
+ main.tsx                    # Vite entry point
+ App.tsx                     # Root component
+ pages/                      # Route pages (50+ components)
+�    HomePage.tsx
+�    CatalogPage.tsx        # Book search & discovery
+�    CheckoutPage.tsx       # My checkouts & holds
+�    AccountPage.tsx        # User profile
+�    StaffPage.tsx          # Staff dashboard
+�    ...more pages
+ components/                 # Reusable components
+�    Layout.tsx             # App header/footer
+�    Navbar.tsx
+�    SearchBox.tsx
+�    ItemCard.tsx
+�    ...more components
+ services/                   # API client
+�    api.ts                 # Centralized API calls
+ contexts/                   # Global state
+�    AuthContext.tsx        # User authentication
+�    PreferencesContext.tsx
+�    FeaturesContext.tsx    # Feature flags
+ hooks/                      # Custom React hooks
+�    useAuth.ts
+�    useLocalStorage.ts
+�    ...more hooks
+ features/                   # Feature modules
+�    accessibility/
+�    ...more features
+ utils/                      # Utility functions
+ styles/                     # Global styles (Tailwind)
 
 tests/
-└── __tests__/                  # Test files
-    ├── api.test.ts            # API client tests
-    ├── components/            # Component tests
-    └── setup.ts               # Test configuration
+ __tests__/                  # Test files
+     api.test.ts            # API client tests
+     components/            # Component tests
+     setup.ts               # Test configuration
 ```
 
 ### State Management
@@ -348,19 +348,19 @@ export const api = {
 ### Key Relationships
 
 ```
-User ──┬─→ Checkout ──→ CatalogItem
-       ├─→ Hold ──→ CatalogItem
-       ├─→ Fine
-       ├─→ BoardMember
-       └─→ CourseLearner
+User  Checkout  CatalogItem
+        Hold  CatalogItem
+        Fine
+        BoardMember
+        CourseLearner
 
-CatalogItem ──→ ItemCopy ──→ Checkout
-            ├─→ Hold
-            └─→ Tags
+CatalogItem  ItemCopy  Checkout
+             Hold
+             Tags
 
-PurchaseOrder ──→ Vendor
-              ├─→ Fund
-              └─→ PurchaseOrderItem ──→ CatalogItem
+PurchaseOrder  Vendor
+               Fund
+               PurchaseOrderItem  CatalogItem
 ```
 
 ### Indexes for Performance
@@ -431,65 +431,65 @@ Token must be included in Authorization header for protected endpoints.
 
 ## Authentication Flow
 
-### Registration → Login → Access Flow
+### Registration  Login  Access Flow
 
 ```
 1. User Registration
    POST /api/v1/auth/register
    {email, password, first_name, last_name}
-   ↓
+   
    Validate email & password
    Hash password with bcrypt
    Create user in database
    Send verification email
-   ↓
+   
    Response: {access_token, refresh_token, user}
 
 2. Email Verification
    PATCH /api/v1/auth/verify-email?token=<token>
-   ↓
+   
    Mark email_verified = true
-   ↓
+   
    User can now fully access system
 
 3. Login
    POST /api/v1/auth/login
    {username: email, password}
-   ↓
+   
    Look up user by email
    Verify password with bcrypt
    Check if account locked (>5 failed attempts)
    Generate access token (15 min expiry)
    Generate refresh token (7 day expiry)
-   ↓
+   
    Response: {access_token, refresh_token, token_type}
 
 4. API Access
    GET /api/v1/users/me
    Header: Authorization: Bearer <access_token>
-   ↓
+   
    Validate token signature
    Check token expiry
    Look up user from token
    Return user data
-   ↓
+   
    Response: {id, email, role, ...}
 
 5. Token Refresh (before expiry)
    POST /api/v1/auth/refresh
    {refresh_token}
-   ↓
+   
    Validate refresh token
    Generate new access token
-   ↓
+   
    Response: {access_token, token_type}
 
 6. Logout
    POST /api/v1/auth/logout
-   ↓
+   
    Invalidate session (if stored)
    Frontend deletes tokens
-   ↓
+   
    Response: {ok: true}
 ```
 
@@ -524,42 +524,42 @@ Signed with: HS256 algorithm + SECRET_KEY
 ```
 Network: lsc_network (internal)
 
-┌─────────────────────────────────────────────────┐
-│ postgres:16-pgvector                            │
-│ - Port: 5432 (internal only)                    │
-│ - Volume: lsc_postgres_data                     │
-│ - Health: pg_isready every 5s                   │
-└─────────────────────────────────────────────────┘
 
-┌─────────────────────────────────────────────────┐
-│ redis:7-alpine                                  │
-│ - Port: 6379 (internal only)                    │
-│ - Volume: lsc_redis_data                        │
-│ - Health: redis-cli ping every 5s               │
-└─────────────────────────────────────────────────┘
+� postgres:16-pgvector                            �
+� - Port: 5432 (internal only)                    �
+� - Volume: lsc_postgres_data                     �
+� - Health: pg_isready every 5s                   �
 
-┌─────────────────────────────────────────────────┐
-│ FastAPI Backend                                 │
-│ - Port: 8000 (internal only)                    │
-│ - Depends on: postgres, redis (healthy)         │
-│ - Health: curl /health every 30s                │
-│ - Environment: All from .env                    │
-└─────────────────────────────────────────────────┘
 
-┌─────────────────────────────────────────────────┐
-│ React Frontend (Nginx)                          │
-│ - Port: 80 (internal to nginx)                  │
-│ - Serves: Static SPA + proxies /api → backend   │
-│ - Health: curl / every 30s                      │
-└─────────────────────────────────────────────────┘
 
-┌─────────────────────────────────────────────────┐
-│ Nginx Reverse Proxy                             │
-│ - Port: 8080 (public HTTP)                      │
-│ - Port: 8443 (public HTTPS)                     │
-│ - Routes: / → frontend, /api/ → backend         │
-│ - SSL: Cloudflare (or local cert)               │
-└─────────────────────────────────────────────────┘
+� redis:7-alpine                                  �
+� - Port: 6379 (internal only)                    �
+� - Volume: lsc_redis_data                        �
+� - Health: redis-cli ping every 5s               �
+
+
+
+� FastAPI Backend                                 �
+� - Port: 8000 (internal only)                    �
+� - Depends on: postgres, redis (healthy)         �
+� - Health: curl /health every 30s                �
+� - Environment: All from .env                    �
+
+
+
+� React Frontend (Nginx)                          �
+� - Port: 80 (internal to nginx)                  �
+� - Serves: Static SPA + proxies /api  backend   �
+� - Health: curl / every 30s                      �
+
+
+
+� Nginx Reverse Proxy                             �
+� - Port: 8080 (public HTTP)                      �
+� - Port: 8443 (public HTTPS)                     �
+� - Routes: /  frontend, /api/  backend         �
+� - SSL: Cloudflare (or local cert)               �
+
 ```
 
 ---
@@ -568,41 +568,41 @@ Network: lsc_network (internal)
 
 ### Why FastAPI?
 
-✅ **Async/Await Native** - Non-blocking I/O for concurrent requests
-✅ **Automatic OpenAPI** - Self-documenting API
-✅ **Pydantic Integration** - Type safety + validation
-✅ **Performance** - One of fastest Python frameworks
-✅ **Easy Testing** - TestClient built-in
+ **Async/Await Native** - Non-blocking I/O for concurrent requests
+ **Automatic OpenAPI** - Self-documenting API
+ **Pydantic Integration** - Type safety + validation
+ **Performance** - One of fastest Python frameworks
+ **Easy Testing** - TestClient built-in
 
 ### Why React?
 
-✅ **Component Reusability** - DRY, modular UI
-✅ **Community** - Largest ecosystem of libraries
-✅ **Performance** - Virtual DOM, efficient updates
-✅ **Developer Experience** - Hot reload, dev tools
-✅ **Job Market** - Many developers know React
+ **Component Reusability** - DRY, modular UI
+ **Community** - Largest ecosystem of libraries
+ **Performance** - Virtual DOM, efficient updates
+ **Developer Experience** - Hot reload, dev tools
+ **Job Market** - Many developers know React
 
 ### Why PostgreSQL?
 
-✅ **Reliability** - ACID transactions, data integrity
-✅ **Features** - JSONB, arrays, custom types
-✅ **Scalability** - Handles millions of records
-✅ **pgvector** - Vector similarity for AI features (future)
-✅ **Open Source** - No licensing costs
+ **Reliability** - ACID transactions, data integrity
+ **Features** - JSONB, arrays, custom types
+ **Scalability** - Handles millions of records
+ **pgvector** - Vector similarity for AI features (future)
+ **Open Source** - No licensing costs
 
 ### Why SQLAlchemy 2.0?
 
-✅ **Async Support** - async/await compatible
-✅ **Type Safety** - Mypy compatible
-✅ **ORM + Core** - Flexible query building
-✅ **Maintainability** - Active development
+ **Async Support** - async/await compatible
+ **Type Safety** - Mypy compatible
+ **ORM + Core** - Flexible query building
+ **Maintainability** - Active development
 
 ### Why Docker?
 
-✅ **Reproducibility** - Same environment everywhere
-✅ **Isolation** - Services don't interfere
-✅ **Scaling** - Easy horizontal scaling
-✅ **DevOps** - Industry standard
+ **Reproducibility** - Same environment everywhere
+ **Isolation** - Services don't interfere
+ **Scaling** - Easy horizontal scaling
+ **DevOps** - Industry standard
 
 ---
 
@@ -619,8 +619,8 @@ Nginx load balances requests across instances.
 **Add Read Replicas:**
 ```
 PostgreSQL Primary
-    └─ Replica 1 (read-only)
-    └─ Replica 2 (read-only)
+     Replica 1 (read-only)
+     Replica 2 (read-only)
 ```
 Direct SELECT queries to replicas for reporting.
 
@@ -663,10 +663,10 @@ Elasticsearch/Solr for full-text catalog search
 - CPU/RAM utilization
 
 **Scaling Triggers:**
-- P95 latency > 500ms → Scale backend
-- Error rate > 1% → Investigate issue
-- DB connections near max → Scale database
-- Redis memory > 80% → Increase cache size
+- P95 latency > 500ms  Scale backend
+- Error rate > 1%  Investigate issue
+- DB connections near max  Scale database
+- Redis memory > 80%  Increase cache size
 
 ---
 

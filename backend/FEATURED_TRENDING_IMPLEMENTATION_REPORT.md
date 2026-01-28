@@ -31,12 +31,12 @@ After analyzing the current database schema and codebase, **the featured/trendin
 
 ### What's Missing
 
-- ❌ No `is_featured` flag on catalog items
-- ❌ No `is_staff_pick` flag on catalog items
-- ❌ No `trending_score` or `popularity_score` fields
-- ❌ No curated collections system
-- ❌ No API endpoints for featured/trending queries
-- ❌ No featured/trending management interface
+-  No `is_featured` flag on catalog items
+-  No `is_staff_pick` flag on catalog items
+-  No `trending_score` or `popularity_score` fields
+-  No curated collections system
+-  No API endpoints for featured/trending queries
+-  No featured/trending management interface
 
 ## Recommended Implementation: Hybrid Approach
 
@@ -796,10 +796,10 @@ POST /api/v1/admin/collections/{id}/items
 
 The featured/trending system does NOT currently exist in the database. This report provides a complete implementation plan that:
 
-1. ✅ Adds simple boolean flags for featured/staff picks
-2. ✅ Creates flexible collections system for curated lists
-3. ✅ Calculates trending dynamically from circulation data
-4. ✅ Provides admin endpoints for management
-5. ✅ Provides user endpoints for discovery
+1.  Adds simple boolean flags for featured/staff picks
+2.  Creates flexible collections system for curated lists
+3.  Calculates trending dynamically from circulation data
+4.  Provides admin endpoints for management
+5.  Provides user endpoints for discovery
 
 The hybrid approach balances simplicity, flexibility, and performance while building on the existing infrastructure (circulation tracking, new-arrivals endpoint).

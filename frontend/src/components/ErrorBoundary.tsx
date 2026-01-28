@@ -1,5 +1,5 @@
 import { Component, ReactNode } from 'react'
-import { RefreshCw, Home, Info, Shield } from 'lucide-react'
+import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
 
 interface Props {
   children: ReactNode
@@ -51,7 +51,9 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 max-w-2xl w-full">
             {/* Icon and Title */}
             <div className="text-center mb-6">
-              <div className="text-6xl mb-4" role="img" aria-label="Library books">📚</div>
+              <div className="mb-4 flex justify-center">
+                <BookOpen className="w-16 h-16 text-lsc-orange" aria-hidden="true" />
+              </div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
                 Something unexpected happened
               </h1>

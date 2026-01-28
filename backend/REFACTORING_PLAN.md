@@ -109,19 +109,19 @@ Split into 2 focused modules:
 #### API Endpoint Files (5 strategic + 2 indie = 7)
 ```
 /opt/lsc/backend/app/api/v1/
-├── strategic_plans.py              (250 lines)  - Plan management
-├── strategic_goals.py              (280 lines)  - Goal operations
-├── strategic_milestones.py         (180 lines)  - Milestone tracking
-├── strategic_board.py              (550 lines)  - Analytics & reports
-├── strategic_admin.py              (650 lines)  - Admin & templates
-├── indie_discovery_search.py       (700 lines)  - Book discovery & SEO
-└── indie_discovery_collections.py  (400 lines)  - Collections & feeds
+ strategic_plans.py              (250 lines)  - Plan management
+ strategic_goals.py              (280 lines)  - Goal operations
+ strategic_milestones.py         (180 lines)  - Milestone tracking
+ strategic_board.py              (550 lines)  - Analytics & reports
+ strategic_admin.py              (650 lines)  - Admin & templates
+ indie_discovery_search.py       (700 lines)  - Book discovery & SEO
+ indie_discovery_collections.py  (400 lines)  - Collections & feeds
 ```
 
 #### Service Files (1 new)
 ```
 /opt/lsc/backend/app/services/
-└── indie_ebook_borrowing_service.py (150 lines)  - Lending operations
+ indie_ebook_borrowing_service.py (150 lines)  - Lending operations
 ```
 
 **Total New Lines**: ~3,760 (refactored from ~2,800 in originals)
@@ -191,14 +191,14 @@ All endpoints under `/indie/public` prefix:
 ### Size Reduction
 | Metric | Before | After | Change |
 |--------|--------|-------|--------|
-| strategic.py | 2,209 lines | 5 files × 250-650 | Distributed |
-| indie_discovery.py | 800 lines | 2 files × 400-700 | Distributed |
+| strategic.py | 2,209 lines | 5 files � 250-650 | Distributed |
+| indie_discovery.py | 800 lines | 2 files � 400-700 | Distributed |
 | Largest file | 2,209 | 700 | -68% |
 | Average file | 900 | 380 | -58% |
 
 ### Organization Improvement
-- **Modules**: 2 → 9 (clearer responsibility)
-- **Functions/module**: 25 → 8 (more focused)
+- **Modules**: 2  9 (clearer responsibility)
+- **Functions/module**: 25  8 (more focused)
 - **Code cohesion**: Increased (related functions together)
 - **Coupling**: Decreased (modules are independent)
 
@@ -318,7 +318,7 @@ If critical issues arise:
 - **Classes**: PlanBase, PlanCreate, PlanUpdate, PlanResponse, PlanSummary, PaginatedPlanSummary
 - **Functions**: 7 endpoints
 - **Dependencies**: strategic_service, StrategicPlan model
-- **Key Concept**: Plan lifecycle (create → activate → archive → delete)
+- **Key Concept**: Plan lifecycle (create  activate  archive  delete)
 
 ### strategic_goals.py
 - **Classes**: GoalBase, GoalCreate, GoalUpdate, GoalResponse, PaginatedGoalResponse, ProgressUpdateRequest

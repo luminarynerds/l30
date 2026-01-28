@@ -17,8 +17,8 @@
 - [ ] **Files:** 20+ files (see list below)
 - [ ] **Task:** Global find/replace for all datetime handling
 - [ ] **Changes:**
-  - [ ] Replace `datetime.now()` → `datetime.now(timezone.utc)`
-  - [ ] Replace `datetime.utcnow()` → `datetime.now(timezone.utc)`
+  - [ ] Replace `datetime.now()`  `datetime.now(timezone.utc)`
+  - [ ] Replace `datetime.utcnow()`  `datetime.now(timezone.utc)`
   - [ ] Add `from datetime import timezone` imports
 - [ ] **Locations to fix:**
   - [ ] `/opt/lsc/backend/app/api/v1/circulation.py` (Line 75 - critical)

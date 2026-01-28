@@ -35,7 +35,7 @@ For ebook X:
 3. For each candidate book:
    - Count how many users borrowed both X and the candidate (shared_borrows)
    - Get the candidate's average rating
-   - Calculate score: (shared_borrows Ã— 2) + (avg_rating Ã— 1)
+   - Calculate score: (shared_borrows Ã 2) + (avg_rating Ã 1)
 4. Exclude the original book X
 5. Sort by score descending
 6. Return top N (default 5)
@@ -80,7 +80,7 @@ For ebook X:
 1. Get the genre of X
 2. Find popular books in the same genre
 3. For each candidate:
-   - Score: (total_borrows Ã— 2) + (avg_rating Ã— 1)
+   - Score: (total_borrows Ã 2) + (avg_rating Ã 1)
 4. Exclude the original book X
 5. Sort by score descending
 6. Return top N
@@ -104,7 +104,7 @@ For user Y:
 1. Get all books user Y has borrowed
 2. Find users who borrowed the same books (similar users)
 3. Find books borrowed by similar users
-4. Aggregate and score: (recommendation_strength Ã— 2) + (avg_rating Ã— 1)
+4. Aggregate and score: (recommendation_strength Ã 2) + (avg_rating Ã 1)
 5. Optionally exclude books Y already borrowed
 6. Sort by score descending
 7. Return top N (default 10)
@@ -112,7 +112,7 @@ For user Y:
 
 **Fallback:**
 - If user has no borrow history, return popular books overall
-- Sorted by: (total_borrows Ã— 2) + (avg_rating Ã— 1)
+- Sorted by: (total_borrows Ã 2) + (avg_rating Ã 1)
 
 ## API Endpoints
 

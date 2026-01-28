@@ -144,9 +144,9 @@ export default function InventoryManagementPage(): React.ReactElement {
       if (result.status === 'found') {
         toast.success(`Found: ${result.title}`)
       } else if (result.status === 'unexpected') {
-        toast.success(`Unexpected item: ${result.title}`, { icon: '⚠️' })
+        toast(`Unexpected item: ${result.title}`, { icon: '!' })
       } else {
-        toast(`Already scanned: ${result.title}`, { icon: 'ℹ️' })
+        toast(`Already scanned: ${result.title}`)
       }
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audit', selectedAudit?.id] })
       setAuditBarcode('')

@@ -7,24 +7,24 @@ A dynamic trending system has been implemented for indie ebooks that calculates 
 ## Trending Score Formula
 
 ```
-Score = (borrows_last_7_days Ã— 3) + (borrows_last_30_days Ã— 1) + (average_rating Ã— 2)
+Score = (borrows_last_7_days Ã 3) + (borrows_last_30_days Ã 1) + (average_rating Ã 2)
 ```
 
 **Rationale:**
 - Recent activity (7 days) is weighted 3x to identify "hot" trending books
 - Extended activity (30 days) provides context for sustained popularity
-- Average rating (Ã—2) ensures quality books trend higher
+- Average rating (Ã2) ensures quality books trend higher
 
 **Example Calculations:**
 
 1. Recently Popular Book: 50 borrows (7d) + 100 borrows (30d) + 4.5 rating
-   - Score: (50 Ã— 3) + (100 Ã— 1) + (4.5 Ã— 2) = **259.0**
+   - Score: (50 Ã 3) + (100 Ã 1) + (4.5 Ã 2) = **259.0**
 
 2. Older Popular Book: 5 borrows (7d) + 80 borrows (30d) + 4.8 rating
-   - Score: (5 Ã— 3) + (80 Ã— 1) + (4.8 Ã— 2) = **104.6**
+   - Score: (5 Ã 3) + (80 Ã 1) + (4.8 Ã 2) = **104.6**
 
 3. New High-Quality Book: 20 borrows (7d) + 20 borrows (30d) + 5.0 rating
-   - Score: (20 Ã— 3) + (20 Ã— 1) + (5.0 Ã— 2) = **90.0**
+   - Score: (20 Ã 3) + (20 Ã 1) + (5.0 Ã 2) = **90.0**
 
 ## Implementation Components
 
@@ -386,13 +386,13 @@ curl "http://localhost:8000/api/v1/indie/trending?period=90d"
 
 The trending system is fully implemented and ready for production use. It provides:
 
-âœ… Real-time trending calculations with efficient caching
-âœ… Multiple time periods (7d, 30d, 90d) for different trending views
-âœ… Genre-specific trending for discovery
-âœ… Integration with main catalog for seamless browsing
-âœ… Background job for periodic score updates
-âœ… Comprehensive logging and monitoring
-âœ… Scalable architecture with Redis caching
-âœ… Well-tested with verification scripts
+ Real-time trending calculations with efficient caching
+ Multiple time periods (7d, 30d, 90d) for different trending views
+ Genre-specific trending for discovery
+ Integration with main catalog for seamless browsing
+ Background job for periodic score updates
+ Comprehensive logging and monitoring
+ Scalable architecture with Redis caching
+ Well-tested with verification scripts
 
 The system prioritizes recent activity while considering quality ratings, making it ideal for discovering popular and high-quality indie ebooks.

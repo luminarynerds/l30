@@ -29,32 +29,32 @@ Executed aggressive authentication and security testing on the LSC Library Manag
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_hash_password_empty_string | ✅ PASSED | Empty passwords are hashed correctly |
-| test_hash_password_very_long | ❌ FAILED | 10MB password handling |
-| test_hash_password_special_chars | ❌ FAILED | Special character handling |
-| test_password_verification_timing_safe | ✅ PASSED | Timing attack protection |
-| test_password_multiple_hash_same_password_different_hashes | ✅ PASSED | Salt randomization |
-| test_verify_password_with_corrupted_hash | ❌ FAILED | Corrupted hash handling |
+| test_hash_password_empty_string |  PASSED | Empty passwords are hashed correctly |
+| test_hash_password_very_long |  FAILED | 10MB password handling |
+| test_hash_password_special_chars |  FAILED | Special character handling |
+| test_password_verification_timing_safe |  PASSED | Timing attack protection |
+| test_password_multiple_hash_same_password_different_hashes |  PASSED | Salt randomization |
+| test_verify_password_with_corrupted_hash |  FAILED | Corrupted hash handling |
 
 #### Failed Test Details:
 
 **1. test_hash_password_very_long**
 - **Issue:** Test expects error message to contain "length" or "too long", but actual error is "password exceeds maximum allowed size"
 - **Root Cause:** Passlib library enforces MAX_PASSWORD_SIZE limit and raises `PasswordSizeError`
-- **Security Impact:** ✅ POSITIVE - System properly rejects excessively large passwords (DoS protection)
+- **Security Impact:**  POSITIVE - System properly rejects excessively large passwords (DoS protection)
 - **Recommendation:** Update test assertion to accept "exceeds", "maximum", or "size" in error message
 
 **2. test_hash_password_special_chars**
 - **Issue:** Password containing null byte (`\x00`) causes `PasswordValueError`
 - **Error:** "bcrypt does not allow NULL bytes in password"
 - **Root Cause:** Bcrypt library explicitly forbids NULL bytes to prevent truncation attacks
-- **Security Impact:** ✅ POSITIVE - This is correct security behavior
+- **Security Impact:**  POSITIVE - This is correct security behavior
 - **Recommendation:** Update test to expect this exception for null-byte passwords, or filter null bytes in password validation
 
 **3. test_verify_password_with_corrupted_hash**
 - **Issue:** Test expects error message with "invalid" or "hash", but gets "salt too small (bcrypt requires exactly 22 chars)"
 - **Root Cause:** Assertion is too restrictive; the error is valid but message differs
-- **Security Impact:** ✅ NEUTRAL - System correctly rejects corrupted hashes
+- **Security Impact:**  NEUTRAL - System correctly rejects corrupted hashes
 - **Recommendation:** Update test to accept "salt" or "bcrypt" in error messages
 
 ---
@@ -65,14 +65,14 @@ Executed aggressive authentication and security testing on the LSC Library Manag
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_create_access_token_standard | ✅ PASSED | Basic token creation works |
-| test_token_expired_boundary | ❌ FAILED | Token expiry boundary testing |
-| test_token_with_missing_claims | ❌ FAILED | Missing claims validation |
-| test_token_none_algorithm_attack | ❌ FAILED | "none" algorithm attack prevention |
-| test_token_with_wrong_signature_key | ❌ FAILED | Wrong key signature detection |
-| test_token_hs256_rs256_algorithm_confusion | ❌ FAILED | Algorithm confusion attack |
-| test_token_very_large_payload | ✅ PASSED | Large payload handling |
-| test_token_claim_injection | ❌ FAILED | Claim injection attempts |
+| test_create_access_token_standard |  PASSED | Basic token creation works |
+| test_token_expired_boundary |  FAILED | Token expiry boundary testing |
+| test_token_with_missing_claims |  FAILED | Missing claims validation |
+| test_token_none_algorithm_attack |  FAILED | "none" algorithm attack prevention |
+| test_token_with_wrong_signature_key |  FAILED | Wrong key signature detection |
+| test_token_hs256_rs256_algorithm_confusion |  FAILED | Algorithm confusion attack |
+| test_token_very_large_payload |  PASSED | Large payload handling |
+| test_token_claim_injection |  FAILED | Claim injection attempts |
 
 #### Critical Issue - Missing Function:
 
@@ -80,7 +80,7 @@ Executed aggressive authentication and security testing on the LSC Library Manag
 - **Error:** `ImportError: cannot import name 'verify_token' from 'app.core.security'`
 - **Root Cause:** The security module (`/opt/lsc/backend/app/core/security.py`) does NOT have a `verify_token()` function
 - **Current Implementation:** Only has `decode_token()` which returns subject or None
-- **Security Impact:** ⚠️ CRITICAL - Without proper token verification, the following vulnerabilities may exist:
+- **Security Impact:**  CRITICAL - Without proper token verification, the following vulnerabilities may exist:
   - No explicit expiry validation (relies on jwt.decode to handle it)
   - No algorithm verification enforcement
   - No missing claims validation
@@ -91,7 +91,7 @@ Executed aggressive authentication and security testing on the LSC Library Manag
 - hash_password(password: str) -> str
 - verify_password(plain_password: str, hashed_password: str) -> bool
 - create_access_token(subject: str | Any, expires_delta: timedelta | None = None) -> str
-- decode_token(token: str) -> str | None  # ⚠️ Only this, not verify_token()
+- decode_token(token: str) -> str | None  #  Only this, not verify_token()
 - create_refresh_token() -> str
 - create_reset_token() -> str
 - create_verification_token() -> str
@@ -112,11 +112,11 @@ Executed aggressive authentication and security testing on the LSC Library Manag
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_patron_cannot_access_staff_endpoints | ⚠️ ERROR | Patron role restriction |
-| test_patron_cannot_escalate_to_staff | ⚠️ ERROR | Privilege escalation prevention |
-| test_staff_cannot_escalate_to_admin | ⚠️ ERROR | Staff-to-admin escalation |
-| test_token_for_deleted_user_rejected | ⚠️ ERROR | Deleted user token validation |
-| test_concurrent_role_changes | ⚠️ ERROR | Race condition in role changes |
+| test_patron_cannot_access_staff_endpoints |  ERROR | Patron role restriction |
+| test_patron_cannot_escalate_to_staff |  ERROR | Privilege escalation prevention |
+| test_staff_cannot_escalate_to_admin |  ERROR | Staff-to-admin escalation |
+| test_token_for_deleted_user_rejected |  ERROR | Deleted user token validation |
+| test_concurrent_role_changes |  ERROR | Race condition in role changes |
 
 #### Error Details:
 
@@ -133,7 +133,7 @@ engine = create_async_engine(
     TEST_DATABASE_URL,
     echo=False,
     future=True,
-    connect_args={"check_same_thread": False},  # ❌ Only valid for SQLite
+    connect_args={"check_same_thread": False},  #  Only valid for SQLite
 )
 
 # Recommended fix:
@@ -157,9 +157,9 @@ engine = create_async_engine(
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_multiple_concurrent_sessions_same_user | ⚠️ ERROR | Concurrent session handling |
-| test_logout_invalidates_token_backend | ⚠️ ERROR | Token invalidation on logout |
-| test_token_refresh_edge_case | ⚠️ ERROR | Token refresh boundary cases |
+| test_multiple_concurrent_sessions_same_user |  ERROR | Concurrent session handling |
+| test_logout_invalidates_token_backend |  ERROR | Token invalidation on logout |
+| test_token_refresh_edge_case |  ERROR | Token refresh boundary cases |
 
 **Same database connection error as Authorization tests above.**
 
@@ -171,9 +171,9 @@ engine = create_async_engine(
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_password_reset_token_expiry | ⚠️ ERROR | Reset token expiration |
-| test_password_reset_token_reuse | ⚠️ ERROR | Token reuse prevention |
-| test_brute_force_password_reset | ⚠️ ERROR | Brute force protection |
+| test_password_reset_token_expiry |  ERROR | Reset token expiration |
+| test_password_reset_token_reuse |  ERROR | Token reuse prevention |
+| test_brute_force_password_reset |  ERROR | Brute force protection |
 
 **Same database connection error as above.**
 
@@ -185,8 +185,8 @@ engine = create_async_engine(
 
 | Test Name | Status | Description |
 |-----------|--------|-------------|
-| test_email_verification_token_double_verify | ⚠️ ERROR | Double verification prevention |
-| test_email_verification_spoofing | ⚠️ ERROR | Email spoofing prevention |
+| test_email_verification_token_double_verify |  ERROR | Double verification prevention |
+| test_email_verification_spoofing |  ERROR | Email spoofing prevention |
 
 **Same database connection error as above.**
 
@@ -194,7 +194,7 @@ engine = create_async_engine(
 
 ## Critical Security Findings
 
-### 🔴 HIGH PRIORITY
+###  HIGH PRIORITY
 
 1. **Missing `verify_token()` Function**
    - **Severity:** CRITICAL
@@ -208,7 +208,7 @@ engine = create_async_engine(
    - **Risk:** Cannot validate authorization, session management, or token lifecycle
    - **Action Required:** Fix `conftest.py` database connection configuration
 
-### 🟡 MEDIUM PRIORITY
+###  MEDIUM PRIORITY
 
 3. **Null Byte in Passwords**
    - **Severity:** MEDIUM
@@ -225,7 +225,7 @@ engine = create_async_engine(
 
 ## Dependency Analysis
 
-### Installed Test Dependencies ✅
+### Installed Test Dependencies 
 
 ```
 pytest==9.0.2
@@ -313,7 +313,7 @@ All required testing dependencies are properly installed.
 
 ## Test Infrastructure Status
 
-### ✅ Working Components
+###  Working Components
 - pytest configuration
 - Test discovery
 - Basic unit tests (non-database)
@@ -321,7 +321,7 @@ All required testing dependencies are properly installed.
 - Token creation
 - Test file organization
 
-### ❌ Broken Components
+###  Broken Components
 - Database test fixtures (PostgreSQL connection)
 - Integration tests requiring database
 - Client fixture for API endpoint testing

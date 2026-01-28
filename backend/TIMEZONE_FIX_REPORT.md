@@ -132,8 +132,8 @@ if self.ends_at:
 ## Replacement Pattern Applied
 
 ### Standard Replacements
-- `datetime.utcnow()` → `datetime.now(timezone.utc)`
-- `datetime.now()` (in comparisons) → `datetime.now(timezone.utc)`
+- `datetime.utcnow()`  `datetime.now(timezone.utc)`
+- `datetime.now()` (in comparisons)  `datetime.now(timezone.utc)`
 
 ### Import Changes
 All affected files updated with:
@@ -254,11 +254,11 @@ This ensures:
 
 All CRITICAL timezone-naive datetime bugs have been successfully fixed across the entire backend codebase. The fixes ensure:
 
-✅ Proper timezone-aware datetime comparisons
-✅ Correct business logic execution
-✅ No data corruption from timezone mismatches
-✅ Full backward compatibility
-✅ 100% syntax validation passed
-✅ Zero remaining critical issues
+ Proper timezone-aware datetime comparisons
+ Correct business logic execution
+ No data corruption from timezone mismatches
+ Full backward compatibility
+ 100% syntax validation passed
+ Zero remaining critical issues
 
 The codebase is now timezone-safe and ready for production deployment.

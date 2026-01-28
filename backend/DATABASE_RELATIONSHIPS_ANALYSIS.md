@@ -10,28 +10,28 @@ The LSC Library System database layer is **comprehensively designed** with 89 mo
 
 ## 1. Critical Workflow Relationships
 
-### 1.1 Circulation Workflow (User → Checkout → Item → Fine → Hold)
+### 1.1 Circulation Workflow (User  Checkout  Item  Fine  Hold)
 
 ```
 User (patron)
-├── Checkout (checkout/return events)
-│   ├── CatalogItem (legacy support)
-│   ├── ItemCopy (individual copy tracking)
-│   ├── Fine (overdue fines)
-│   └── [Related] Holds (item waiting list)
-├── Hold (requested items)
-│   └── CatalogItem (requested item)
-├── Fine (all fines)
-│   └── Checkout (original checkout, if applicable)
-└── RefreshToken (authentication)
+ Checkout (checkout/return events)
+�    CatalogItem (legacy support)
+�    ItemCopy (individual copy tracking)
+�    Fine (overdue fines)
+�    [Related] Holds (item waiting list)
+ Hold (requested items)
+�    CatalogItem (requested item)
+ Fine (all fines)
+�    Checkout (original checkout, if applicable)
+ RefreshToken (authentication)
 ```
 
 **Analysis:**
-- ✓ User model has proper relationships to `checkouts` and `holds` (backref)
-- ✓ Checkout tracks both legacy `item_id` (CatalogItem) and new `item_copy_id` (ItemCopy)
-- ✓ Foreign key: `user_id` on Checkout uses `SET NULL` on delete (preserves audit trail)
-- ✓ Foreign key: `item_id` and `item_copy_id` use `SET NULL` (preserves checkout history)
-- ⚠ **Issue**: Dual item tracking (item_id + item_copy_id) during migration period
+-  User model has proper relationships to `checkouts` and `holds` (backref)
+-  Checkout tracks both legacy `item_id` (CatalogItem) and new `item_copy_id` (ItemCopy)
+-  Foreign key: `user_id` on Checkout uses `SET NULL` on delete (preserves audit trail)
+-  Foreign key: `item_id` and `item_copy_id` use `SET NULL` (preserves checkout history)
+-  **Issue**: Dual item tracking (item_id + item_copy_id) during migration period
   - **Status**: Intentional for backward compatibility
   - **Risk**: Queries must handle both nullable columns
   - **Resolution**: Post-migration, remove item_id and consolidate on item_copy_id
@@ -40,25 +40,25 @@ User (patron)
 
 ```
 Fine
-├── User (who owes the fine)
-├── Checkout (original checkout that created fine)
-└── Waived_by User (staff who waived it)
+ User (who owes the fine)
+ Checkout (original checkout that created fine)
+ Waived_by User (staff who waived it)
 ```
 
 **Analysis:**
-- ✓ Fine.user_id → User with `SET NULL` (preserves fine records for accounting)
-- ✓ Fine.checkout_id → Checkout with `SET NULL` (allows orphaned fines for non-checkout reasons)
-- ✓ Fine.waived_by_id → User with `SET NULL` (staff who waived it)
-- ✓ FineStatus enum: unpaid, paid, waived, partial
-- ✓ FineType enum: overdue, lost_item, damaged_item, other
-- ✓ Fine.amount and Fine.amount_paid track payments
-- ✓ Proper timestamp tracking: created_at, paid_at, waived_at
+-  Fine.user_id  User with `SET NULL` (preserves fine records for accounting)
+-  Fine.checkout_id  Checkout with `SET NULL` (allows orphaned fines for non-checkout reasons)
+-  Fine.waived_by_id  User with `SET NULL` (staff who waived it)
+-  FineStatus enum: unpaid, paid, waived, partial
+-  FineType enum: overdue, lost_item, damaged_item, other
+-  Fine.amount and Fine.amount_paid track payments
+-  Proper timestamp tracking: created_at, paid_at, waived_at
 
 **Completeness Check:**
-- ✓ Overdue fine generation covered by Checkout.due_date and CheckoutStatus.overdue
-- ✓ Lost/damaged fines supported via FineType enum
-- ✓ Payment tracking with amount_paid column
-- ⚠ **Missing**: Fine payment history (payment_id relationships)
+-  Overdue fine generation covered by Checkout.due_date and CheckoutStatus.overdue
+-  Lost/damaged fines supported via FineType enum
+-  Payment tracking with amount_paid column
+-  **Missing**: Fine payment history (payment_id relationships)
   - **Workaround**: Fine.amount_paid tracks total, but no payment ledger
   - **Recommendation**: Consider adding Payment table for audit trail
 
@@ -66,21 +66,21 @@ Fine
 
 ```
 Hold
-├── User (who placed the hold)
-├── CatalogItem (what they're holding)
-└── HoldStatus (pending → ready → fulfilled)
+ User (who placed the hold)
+ CatalogItem (what they're holding)
+ HoldStatus (pending  ready  fulfilled)
 ```
 
 **Analysis:**
-- ✓ Hold structure supports queue management (position column)
-- ✓ Partial unique index prevents duplicate active holds: `UNIQUE ON (user_id, item_id) WHERE status IN ('pending', 'ready')`
-- ✓ HoldStatus enum: pending, ready, fulfilled, cancelled, expired
-- ✓ Proper timestamp tracking: created_at, notified_at, expires_at
-- ✓ Composite indexes for: user_id + status, item_id + status + position
+-  Hold structure supports queue management (position column)
+-  Partial unique index prevents duplicate active holds: `UNIQUE ON (user_id, item_id) WHERE status IN ('pending', 'ready')`
+-  HoldStatus enum: pending, ready, fulfilled, cancelled, expired
+-  Proper timestamp tracking: created_at, notified_at, expires_at
+-  Composite indexes for: user_id + status, item_id + status + position
 
 **Potential Issues:**
-- ⚠ **No expiration mechanism**: expires_at column exists but requires application logic to process
-- ⚠ **No auto-expiration**: Database doesn't enforce expiration (requires cron job)
+-  **No expiration mechanism**: expires_at column exists but requires application logic to process
+-  **No auto-expiration**: Database doesn't enforce expiration (requires cron job)
 
 ---
 
@@ -90,36 +90,36 @@ Hold
 
 ```
 CatalogItem (bibliographic record)
-├── ItemCopy (individual physical copies)
-│   ├── ConditionChange (damage/repair history)
-│   ├── Checkout (circulation history)
-│   └── AuditScan (inventory audit tracking)
-├── CatalogingQueue (cataloging workflow)
-├── Favorite (patron bookmarks)
-├── ListItem (reading lists)
-├── Checkout (legacy, to be deprecated)
-└── Hold (patron holds)
+ ItemCopy (individual physical copies)
+�    ConditionChange (damage/repair history)
+�    Checkout (circulation history)
+�    AuditScan (inventory audit tracking)
+ CatalogingQueue (cataloging workflow)
+ Favorite (patron bookmarks)
+ ListItem (reading lists)
+ Checkout (legacy, to be deprecated)
+ Hold (patron holds)
 ```
 
 **Model Completeness:**
 
 | Feature | Model | Field | Status |
 |---------|-------|-------|--------|
-| Basic Metadata | CatalogItem | title, author, isbn | ✓ |
-| Classification | CatalogItem | call_number, dewey_decimal, lc_classification | ✓ |
-| MARC Support | CatalogItem | cataloged_at, cataloged_by_id | ✓ (via cataloging_status) |
-| Item Type | CatalogItem | item_type (book/audiobook/ebook/dvd/cd/magazine/game) | ✓ |
-| Availability Status | CatalogItem | status (available/checked_out/on_hold/in_transit/lost/damaged) | ✓ |
-| Copy Tracking | ItemCopy | barcode, copy_number, condition | ✓ |
-| Acquisition Info | ItemCopy | acquisition_date, acquisition_source, purchase_order_item_id | ✓ |
-| Condition History | ConditionChange | previous_condition, new_condition, damage_type | ✓ |
-| Location Tracking | ItemCopy | location (simple string) | ⚠ Not hierarchical |
+| Basic Metadata | CatalogItem | title, author, isbn |  |
+| Classification | CatalogItem | call_number, dewey_decimal, lc_classification |  |
+| MARC Support | CatalogItem | cataloged_at, cataloged_by_id |  (via cataloging_status) |
+| Item Type | CatalogItem | item_type (book/audiobook/ebook/dvd/cd/magazine/game) |  |
+| Availability Status | CatalogItem | status (available/checked_out/on_hold/in_transit/lost/damaged) |  |
+| Copy Tracking | ItemCopy | barcode, copy_number, condition |  |
+| Acquisition Info | ItemCopy | acquisition_date, acquisition_source, purchase_order_item_id |  |
+| Condition History | ConditionChange | previous_condition, new_condition, damage_type |  |
+| Location Tracking | ItemCopy | location (simple string) |  Not hierarchical |
 
 **Analysis:**
-- ✓ Proper separation: CatalogItem (bibliographic) vs ItemCopy (physical)
-- ✓ CatalogingStatus tracks cataloging workflow: uncataloged → in_progress → cataloged
-- ✓ Condition management through ConditionChange with damage types
-- ⚠ **Missing**: Location hierarchy (branch/section/shelf levels)
+-  Proper separation: CatalogItem (bibliographic) vs ItemCopy (physical)
+-  CatalogingStatus tracks cataloging workflow: uncataloged  in_progress  cataloged
+-  Condition management through ConditionChange with damage types
+-  **Missing**: Location hierarchy (branch/section/shelf levels)
   - Current: Simple string in ItemCopy.location
   - Recommendation: Consider Location model with parent_location_id for hierarchy
 
@@ -127,19 +127,19 @@ CatalogItem (bibliographic record)
 
 ```
 InventoryAudit
-├── AuditScan (individual item scans)
-│   ├── ItemCopy (what was scanned)
-│   └── scanned_by User (staff who scanned)
-├── created_by User (who initiated audit)
-└── Counters: items_expected, items_found, items_missing, items_misplaced
+ AuditScan (individual item scans)
+�    ItemCopy (what was scanned)
+�    scanned_by User (staff who scanned)
+ created_by User (who initiated audit)
+ Counters: items_expected, items_found, items_missing, items_misplaced
 ```
 
 **Analysis:**
-- ✓ Audit sessions track scope (location_filter)
-- ✓ Individual scans record found_at_location vs expected location
-- ✓ is_misplaced flag for inventory discrepancies
-- ✓ Metadata: started_at, completed_at
-- ✓ Statistics: items_expected, items_found, items_missing, items_misplaced
+-  Audit sessions track scope (location_filter)
+-  Individual scans record found_at_location vs expected location
+-  is_misplaced flag for inventory discrepancies
+-  Metadata: started_at, completed_at
+-  Statistics: items_expected, items_found, items_missing, items_misplaced
 
 ---
 
@@ -149,33 +149,33 @@ InventoryAudit
 
 ```
 Fund (fiscal year budget)
-└── PurchaseOrder (spending against fund)
-    └── PurchaseOrderItem (individual line items)
-        └── CatalogItem (created on receipt)
-            └── ItemCopy (physical copies created)
-                └── CatalogingQueue (cataloging workflow)
+ PurchaseOrder (spending against fund)
+     PurchaseOrderItem (individual line items)
+         CatalogItem (created on receipt)
+             ItemCopy (physical copies created)
+                 CatalogingQueue (cataloging workflow)
 ```
 
 **Model Completeness:**
 
 | Feature | Model | Field | Status |
 |---------|-------|-------|--------|
-| Fund Allocation | Fund | allocated_amount, fiscal_year | ✓ |
-| Fund Tracking | Fund | encumbered_amount, spent_amount | ✓ |
-| Fund Status | Fund | status (active/inactive/closed) | ✓ |
-| PO Workflow | PurchaseOrder | status (draft→pending_approval→approved→rejected→submitted→received) | ✓ |
-| Approval Chain | PurchaseOrder | approved_by_id, approved_at, rejection_notes | ✓ |
-| Vendor Management | Vendor | name, contact_name, email, phone, address | ✓ |
-| Selection List | SelectionListItem | title, author, isbn, priority, requested_by_id | ✓ |
-| Cataloging Queue | CatalogingQueue | status, priority, assigned_to_id | ✓ |
+| Fund Allocation | Fund | allocated_amount, fiscal_year |  |
+| Fund Tracking | Fund | encumbered_amount, spent_amount |  |
+| Fund Status | Fund | status (active/inactive/closed) |  |
+| PO Workflow | PurchaseOrder | status (draftpending_approvalapprovedrejectedsubmittedreceived) |  |
+| Approval Chain | PurchaseOrder | approved_by_id, approved_at, rejection_notes |  |
+| Vendor Management | Vendor | name, contact_name, email, phone, address |  |
+| Selection List | SelectionListItem | title, author, isbn, priority, requested_by_id |  |
+| Cataloging Queue | CatalogingQueue | status, priority, assigned_to_id |  |
 
 **Analysis:**
-- ✓ Complete budget tracking with encumbered vs spent amounts
-- ✓ PurchaseOrder links Fund → Vendor with foreign key constraints
-- ✓ Proper approval workflow with user tracking
-- ✓ Selection list supports external sources (Open Library, Google Books)
-- ✓ CatalogingQueue integrates with acquisition workflow
-- ⚠ **Missing Ondelete Strategy**:
+-  Complete budget tracking with encumbered vs spent amounts
+-  PurchaseOrder links Fund  Vendor with foreign key constraints
+-  Proper approval workflow with user tracking
+-  Selection list supports external sources (Open Library, Google Books)
+-  CatalogingQueue integrates with acquisition workflow
+-  **Missing Ondelete Strategy**:
   - PurchaseOrder.vendor_id: Missing (defaults to RESTRICT)
   - PurchaseOrder.fund_id: Missing (defaults to RESTRICT)
   - CatalogingQueue.catalog_item_id: Missing (defaults to RESTRICT)
@@ -188,31 +188,31 @@ Fund (fiscal year budget)
 
 ```
 User
-├── Role (SUPER_ADMIN, ADMIN, STAFF, PATRON, CHILD, BOOKMOBILE, HOMEBOND)
-├── RefreshToken (session management)
-├── PasswordHistory (prevent reuse)
-├── COPPA Fields (parental_guardian_id, parental_consent_given, parental_consent_date)
-├── Account Lockout (failed_login_attempts, locked_until)
-├── Email Verification (email_verified, verification_token)
-├── Password Reset (reset_token, reset_token_expires)
-└── GDPR Deletion (deletion_requested_at, deletion_scheduled_for)
+ Role (SUPER_ADMIN, ADMIN, STAFF, PATRON, CHILD, BOOKMOBILE, HOMEBOND)
+ RefreshToken (session management)
+ PasswordHistory (prevent reuse)
+ COPPA Fields (parental_guardian_id, parental_consent_given, parental_consent_date)
+ Account Lockout (failed_login_attempts, locked_until)
+ Email Verification (email_verified, verification_token)
+ Password Reset (reset_token, reset_token_expires)
+ GDPR Deletion (deletion_requested_at, deletion_scheduled_for)
 ```
 
 **Analysis:**
-- ✓ 7 user roles support different access levels
-- ✓ COPPA compliance with parental consent tracking
-- ✓ Account lockout mechanism with timestamp
-- ✓ Email verification tokens
-- ✓ Password reset flow with expiring tokens
-- ✓ GDPR right-to-deletion with scheduled deletion
-- ✓ Password history prevents reuse
-- ✓ Proper foreign key constraints on RefreshToken and PasswordHistory with CASCADE delete
-- ✓ reading_minutes tracking for children's programs
+-  7 user roles support different access levels
+-  COPPA compliance with parental consent tracking
+-  Account lockout mechanism with timestamp
+-  Email verification tokens
+-  Password reset flow with expiring tokens
+-  GDPR right-to-deletion with scheduled deletion
+-  Password history prevents reuse
+-  Proper foreign key constraints on RefreshToken and PasswordHistory with CASCADE delete
+-  reading_minutes tracking for children's programs
 
 **Strengths:**
-- ✓ Security: Password history, token expiration, account lockout
-- ✓ Compliance: COPPA, GDPR, parental consent
-- ✓ Session Management: RefreshToken with device info and IP tracking
+-  Security: Password history, token expiration, account lockout
+-  Compliance: COPPA, GDPR, parental consent
+-  Session Management: RefreshToken with device info and IP tracking
 
 ---
 
@@ -222,45 +222,45 @@ User
 
 ```
 NotificationPreferences (per user)
-├── email_checkout_receipt
-├── email_due_date_reminder (with days before due)
-├── email_overdue_notice (with escalation intervals)
-├── email_hold_ready
-├── email_hold_expiring
-├── email_fine_notice
-└── Custom intervals (overdue_notice_intervals: [1, 7, 14])
+ email_checkout_receipt
+ email_due_date_reminder (with days before due)
+ email_overdue_notice (with escalation intervals)
+ email_hold_ready
+ email_hold_expiring
+ email_fine_notice
+ Custom intervals (overdue_notice_intervals: [1, 7, 14])
 
 NotificationQueue (pending notifications)
-├── notification_type
-├── status (pending, sent, failed, cancelled)
-├── scheduled_for (when to send)
-├── retry_count
-└── context_data (JSON)
+ notification_type
+ status (pending, sent, failed, cancelled)
+ scheduled_for (when to send)
+ retry_count
+ context_data (JSON)
 
 NotificationHistory (audit trail)
-├── notification_type
-├── sent_at
-├── success flag
-└── context_data
+ notification_type
+ sent_at
+ success flag
+ context_data
 ```
 
 **Analysis:**
-- ✓ Per-user preference tracking with fine-grained controls
-- ✓ Configurable reminder timing (due_date_reminder_days, hold_expiring_reminder_days)
-- ✓ Escalating overdue notices via JSON array
-- ✓ Queue management with status tracking and retry logic
-- ✓ Full audit trail in NotificationHistory
-- ✓ Context data stored as JSON for flexibility
+-  Per-user preference tracking with fine-grained controls
+-  Configurable reminder timing (due_date_reminder_days, hold_expiring_reminder_days)
+-  Escalating overdue notices via JSON array
+-  Queue management with status tracking and retry logic
+-  Full audit trail in NotificationHistory
+-  Context data stored as JSON for flexibility
 
 **Notification Types Supported:**
-- CHECKOUT_RECEIPT ✓
-- DUE_DATE_REMINDER ✓
-- OVERDUE_NOTICE ✓
-- HOLD_READY ✓
-- HOLD_EXPIRING ✓
-- HOLD_CANCELLED ✓
-- FINE_NOTICE ✓
-- ACCOUNT_LOCKED ✓
+- CHECKOUT_RECEIPT 
+- DUE_DATE_REMINDER 
+- OVERDUE_NOTICE 
+- HOLD_READY 
+- HOLD_EXPIRING 
+- HOLD_CANCELLED 
+- FINE_NOTICE 
+- ACCOUNT_LOCKED 
 
 ---
 
@@ -279,7 +279,7 @@ NotificationHistory (audit trail)
 | Fine | checkout_id | checkouts | SET NULL | Supports non-checkout fines |
 | Hold | user_id | users | SET NULL | Preserves hold history |
 | Hold | item_id | catalog_items | SET NULL | Historical holds |
-| ItemCopy | catalog_item_id | catalog_items | (none) | ⚠ Probably should be CASCADE or RESTRICT |
+| ItemCopy | catalog_item_id | catalog_items | (none) |  Probably should be CASCADE or RESTRICT |
 
 ### 6.2 Missing OnDelete Strategies (Potential Issues)
 
@@ -325,9 +325,9 @@ WHERE status IN ('pending', 'ready')
 ```
 
 **Analysis:**
-- ✓ Composite indexes for common query patterns
-- ✓ Partial indexes reduce index size and improve write performance
-- ✓ Foreign key columns generally indexed
+-  Composite indexes for common query patterns
+-  Partial indexes reduce index size and improve write performance
+-  Foreign key columns generally indexed
 - Total indexed columns: 260
 - Composite indexes: 7
 
@@ -341,22 +341,22 @@ WHERE status IN ('pending', 'ready')
 
 | Feature | Field | Status |
 |---------|-------|--------|
-| Age Threshold | COPPA_AGE_THRESHOLD = 13 | ✓ |
-| Age Calculation | User.age property | ✓ |
-| Minor Detection | User.is_minor property | ✓ |
-| Consent Tracking | User.parental_consent_given | ✓ |
-| Consent Date | User.parental_consent_date | ✓ |
-| Consent Email | User.parental_consent_email | ✓ |
-| Verification Token | User.parental_consent_token | ✓ |
-| Token Expiration | User.parental_consent_token_expires | ✓ |
-| Parent/Guardian Link | User.parent_guardian_id | ✓ |
-| Parent Relationship | User.parent_guardian, User.children | ✓ |
+| Age Threshold | COPPA_AGE_THRESHOLD = 13 |  |
+| Age Calculation | User.age property |  |
+| Minor Detection | User.is_minor property |  |
+| Consent Tracking | User.parental_consent_given |  |
+| Consent Date | User.parental_consent_date |  |
+| Consent Email | User.parental_consent_email |  |
+| Verification Token | User.parental_consent_token |  |
+| Token Expiration | User.parental_consent_token_expires |  |
+| Parent/Guardian Link | User.parent_guardian_id |  |
+| Parent Relationship | User.parent_guardian, User.children |  |
 
 **Analysis:**
-- ✓ Comprehensive COPPA implementation
-- ✓ Parental consent workflow with email and token
-- ✓ Token expiration prevents consent reuse
-- ✓ Self-referential User relationship for parent-child tracking
+-  Comprehensive COPPA implementation
+-  Parental consent workflow with email and token
+-  Token expiration prevents consent reuse
+-  Self-referential User relationship for parent-child tracking
 
 ### 8.2 GDPR Compliance (Data Deletion)
 
@@ -364,24 +364,24 @@ WHERE status IN ('pending', 'ready')
 
 | Feature | Field | Status |
 |---------|-------|--------|
-| Deletion Request | User.deletion_requested_at | ✓ |
-| Scheduled Deletion | User.deletion_scheduled_for | ✓ |
-| Right to Erasure | deletion_requested_at tracking | ✓ |
+| Deletion Request | User.deletion_requested_at |  |
+| Scheduled Deletion | User.deletion_scheduled_for |  |
+| Right to Erasure | deletion_requested_at tracking |  |
 
 **Analysis:**
-- ✓ Timestamps track deletion requests
-- ⚠ **Missing**: Actual deletion logic in application
-- ⚠ **Missing**: Cascade deletion strategy (should data be removed or anonymized?)
+-  Timestamps track deletion requests
+-  **Missing**: Actual deletion logic in application
+-  **Missing**: Cascade deletion strategy (should data be removed or anonymized?)
 
 ### 8.3 Privacy Settings
 
 | Feature | Field | Status |
 |--------|-------|--------|
-| Reading History | User.track_reading_history | ✓ |
+| Reading History | User.track_reading_history |  |
 
 **Analysis:**
-- ✓ Opt-in flag for reading history tracking
-- ⚠ **Missing**: Other privacy preferences (profile visibility, etc.)
+-  Opt-in flag for reading history tracking
+-  **Missing**: Other privacy preferences (profile visibility, etc.)
 
 ---
 
@@ -391,29 +391,29 @@ WHERE status IN ('pending', 'ready')
 
 | Workflow | Status | Notes |
 |----------|--------|-------|
-| **User Registration** | ✓ Complete | Email verification, COPPA compliance, parental consent |
-| **Patron Authentication** | ✓ Complete | Passwords, tokens, lockout, account recovery |
-| **Item Checkout** | ✓ Complete | User → ItemCopy, due dates, renewal tracking |
-| **Item Return** | ✓ Complete | Status tracking, return dates |
-| **Hold Management** | ✓ Complete | Queues, expiration, notifications |
-| **Overdue Processing** | ✓ Complete | Fine generation, reading minutes tracking |
-| **Fine Management** | ✓ Complete | Multiple fine types, payment tracking, waivers |
-| **Cataloging** | ✓ Complete | Queue management, MARC fields, priority assignment |
-| **Acquisition** | ✓ Complete | Fund management, purchase orders, vendor tracking |
-| **Inventory Audit** | ✓ Complete | Condition tracking, missing item detection |
-| **Notifications** | ✓ Complete | Multi-type, configurable, queue-based |
+| **User Registration** |  Complete | Email verification, COPPA compliance, parental consent |
+| **Patron Authentication** |  Complete | Passwords, tokens, lockout, account recovery |
+| **Item Checkout** |  Complete | User  ItemCopy, due dates, renewal tracking |
+| **Item Return** |  Complete | Status tracking, return dates |
+| **Hold Management** |  Complete | Queues, expiration, notifications |
+| **Overdue Processing** |  Complete | Fine generation, reading minutes tracking |
+| **Fine Management** |  Complete | Multiple fine types, payment tracking, waivers |
+| **Cataloging** |  Complete | Queue management, MARC fields, priority assignment |
+| **Acquisition** |  Complete | Fund management, purchase orders, vendor tracking |
+| **Inventory Audit** |  Complete | Condition tracking, missing item detection |
+| **Notifications** |  Complete | Multi-type, configurable, queue-based |
 
 ### 9.2 Extended Features
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| **Indie Author Integration** | ✓ Present | IndieEbook, IndieAuthor, submission reviews |
-| **Reading Programs** | ✓ Present | ReadingProgram, ReadingRegistration, ReadingLog |
-| **Learning Management** | ✓ Present | Course, Enrollment, Certificate, LearningPath |
-| **Board Management** | ✓ Present | Meetings, votes, attendance, minutes, documents |
-| **Collections/Reading Lists** | ✓ Present | ReadingList, ListItem with sharing |
-| **Gamification** | ✓ Present | Achievement, UserAchievement, LabCompletion |
-| **Community Features** | ✓ Present | Events, comments, author follows |
+| **Indie Author Integration** |  Present | IndieEbook, IndieAuthor, submission reviews |
+| **Reading Programs** |  Present | ReadingProgram, ReadingRegistration, ReadingLog |
+| **Learning Management** |  Present | Course, Enrollment, Certificate, LearningPath |
+| **Board Management** |  Present | Meetings, votes, attendance, minutes, documents |
+| **Collections/Reading Lists** |  Present | ReadingList, ListItem with sharing |
+| **Gamification** |  Present | Achievement, UserAchievement, LabCompletion |
+| **Community Features** |  Present | Events, comments, author follows |
 
 ---
 
@@ -453,10 +453,10 @@ WHERE status IN ('pending', 'ready')
 
 ### 10.3 Performance Recommendations
 
-1. ✓ Current indexing strategy is solid
-2. ⚠ Consider partial indexes on more large tables (NotificationQueue)
-3. ⚠ Monitor queries filtering on NotificationStatus and NotificationType
-4. ✓ Composite indexes on (user_id, status) patterns are good
+1.  Current indexing strategy is solid
+2.  Consider partial indexes on more large tables (NotificationQueue)
+3.  Monitor queries filtering on NotificationStatus and NotificationType
+4.  Composite indexes on (user_id, status) patterns are good
 
 ---
 
@@ -481,11 +481,11 @@ The database schema appears to have **evolved through multiple migration iterati
 
 ### 11.2 Schema Evolution Quality
 
-- ✓ Uses Alembic for version control
-- ✓ Migration files preserve history
-- ✓ Proper use of CASCADE, SET NULL for data safety
-- ⚠ Multiple merge migrations suggest branch-based development
-- ✓ No destructive migrations found (no DROP TABLE without backup)
+-  Uses Alembic for version control
+-  Migration files preserve history
+-  Proper use of CASCADE, SET NULL for data safety
+-  Multiple merge migrations suggest branch-based development
+-  No destructive migrations found (no DROP TABLE without backup)
 
 ---
 

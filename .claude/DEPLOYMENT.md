@@ -1,4 +1,4 @@
-# 🚀 LSC Deployment Guide for Claude Agents
+#  LSC Deployment Guide for Claude Agents
 
 ## Quick Deploy Commands
 
@@ -47,7 +47,7 @@ curl -I https://littleschitt.com
 docker compose logs -f --tail=50
 ```
 
-## ⚠️ Docker Caching Prevention
+##  Docker Caching Prevention
 
 **IMPORTANT**: Docker caches aggressively. User changes won't appear unless you:
 
@@ -130,11 +130,11 @@ docker compose up -d  # Restart
 
 ## Security Reminders
 
-- ✅ Ports bound to 127.0.0.1 only
-- ✅ SSL through system nginx
-- ✅ Environment variables in .env.prod
-- ⚠️ Never expose Docker ports to 0.0.0.0
-- ⚠️ Always check: `docker port lsc-nginx`
+-  Ports bound to 127.0.0.1 only
+-  SSL through system nginx
+-  Environment variables in .env.prod
+-  Never expose Docker ports to 0.0.0.0
+-  Always check: `docker port lsc-nginx`
 
 ---
 *For general server info, see: /root/CLAUDE_AGENT_README.md*

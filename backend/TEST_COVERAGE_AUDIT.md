@@ -67,10 +67,10 @@
 ### 2. Workflow Integration Tests (CRITICAL)
 **Missing:**
 - Complete checkout-to-return-to-fine workflow
-- Hold queue progression (placement → ready → expiration → pickup)
+- Hold queue progression (placement  ready  expiration  pickup)
 - Multi-item checkout with partial returns
-- Fine payment → fine cancellation → removal workflow
-- Patron account lifecycle (registration → checkout → overdue → payment → account update)
+- Fine payment  fine cancellation  removal workflow
+- Patron account lifecycle (registration  checkout  overdue  payment  account update)
 
 ### 3. Notification System (MEDIUM)
 **Missing:**

@@ -7,10 +7,10 @@ interface ProgramFiltersProps {
 }
 
 const PROGRAM_TYPES = [
-  { value: 'summer', label: '☀️ Summer Reading' },
-  { value: 'winter', label: '❄️ Winter Reading' },
-  { value: 'year_round', label: '📚 Year-Round' },
-  { value: 'special', label: '🎉 Special Challenge' },
+  { value: 'summer', label: 'Summer Reading' },
+  { value: 'winter', label: 'Winter Reading' },
+  { value: 'year_round', label: 'Year-Round' },
+  { value: 'special', label: 'Special Challenge' },
 ] as const
 
 export default function ProgramFilters({ filters, onChange }: ProgramFiltersProps): React.ReactElement {

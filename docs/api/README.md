@@ -12,7 +12,7 @@ This is the comprehensive API reference for the Lakeside Community Library syste
 
 ## Documentation Sections
 
-### 📚 Core Documentation
+###  Core Documentation
 
 | Document | Description | Endpoints |
 |----------|-------------|-----------|
@@ -23,7 +23,7 @@ This is the comprehensive API reference for the Lakeside Community Library syste
 | **[Staff](staff.md)** | Staff operations for patron management and circulation | 13 endpoints |
 | **[Schemas](schemas.md)** | Data models, request/response structures, validation rules | N/A |
 
-### 🎯 Quick Reference
+###  Quick Reference
 
 #### By User Type
 
@@ -103,7 +103,7 @@ See [Authentication](authentication.md) for complete details.
 
 ## Key Features
 
-### 🔐 Security
+###  Security
 - JWT-based authentication with refresh tokens
 - HttpOnly cookie support for XSS protection
 - Token blacklisting on logout
@@ -111,19 +111,19 @@ See [Authentication](authentication.md) for complete details.
 - Password complexity requirements
 - Password history (prevents reuse)
 
-### 📊 Performance
+###  Performance
 - Redis caching for catalog searches (5-min TTL)
 - Pagination on all list endpoints
 - Database query optimization with SELECT FOR UPDATE
 - Eager loading to prevent N+1 queries
 
-### 🛡️ Data Protection
+###  Data Protection
 - GDPR compliance (data deletion)
 - COPPA compliance (parental consent)
 - Reading history privacy controls
 - Secure password hashing (bcrypt)
 
-### 🔄 Reliability
+###  Reliability
 - Rate limiting on sensitive endpoints
 - Automatic hold expiration processing
 - Automatic overdue fine calculation
@@ -134,12 +134,12 @@ See [Authentication](authentication.md) for complete details.
 
 ### Patron Workflow
 ```
-Register → Verify Email → Login → Search Catalog → Checkout/Hold → Renew → Return
+Register  Verify Email  Login  Search Catalog  Checkout/Hold  Renew  Return
 ```
 
 ### Staff Workflow
 ```
-Login → Search Patron → View Details → Checkout for Patron → Manage Fines
+Login  Search Patron  View Details  Checkout for Patron  Manage Fines
 ```
 
 ## Interactive Documentation

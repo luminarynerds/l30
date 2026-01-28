@@ -136,7 +136,7 @@ script-src 'self';
 - **Required:** Proper mem_limit, mem_reservation, and cpus directives
 
 ### Status
-**/opt/lsc/docker-compose.prod.yml:** ✅ ALREADY CONFIGURED CORRECTLY
+**/opt/lsc/docker-compose.prod.yml:**  ALREADY CONFIGURED CORRECTLY
 
 All services already have proper resource limits:
 - database: mem_limit 2g, mem_reservation 1g, cpus 2
@@ -160,7 +160,7 @@ docker inspect <container> --format='{{.HostConfig.Memory}}'
 - **Required:** maxmemory limit with eviction policy
 
 ### Status
-**/opt/lsc/docker-compose.prod.yml:** ✅ ALREADY CONFIGURED CORRECTLY
+**/opt/lsc/docker-compose.prod.yml:**  ALREADY CONFIGURED CORRECTLY
 
 Line 43:
 ```yaml
@@ -197,8 +197,8 @@ command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemo
 ```
 Manual backup created: /opt/lsc/backups/lsc_library_20260127_112832.sql.gz
 Size: 46KB
-Gzip integrity: ✅ PASSED
-SQL content: ✅ PASSED
+Gzip integrity:  PASSED
+SQL content:  PASSED
 ```
 
 **Corrupted backup removed:** lsc_library_20260127_110653.sql.gz (20 bytes)
@@ -276,13 +276,13 @@ docker inspect lsc-redis-prod --format='{{.HostConfig.Memory}}'
 All original configuration files backed up to:
 ```
 /opt/lsc/backups/security-fixes-20260127-112503/
-├── Dockerfile.prod              # LSC nginx Dockerfile
-├── nginx.prod.conf              # LSC nginx config
-├── docker-compose.prod.yml      # LSC compose file
-├── atlas-Dockerfile             # Atlas nginx Dockerfile
-├── atlas-docker-compose.prod.yml # Atlas compose file
-├── backup-cron.sh               # Backup cron script
-└── backup-restore.sh            # Backup/restore script
+ Dockerfile.prod              # LSC nginx Dockerfile
+ nginx.prod.conf              # LSC nginx config
+ docker-compose.prod.yml      # LSC compose file
+ atlas-Dockerfile             # Atlas nginx Dockerfile
+ atlas-docker-compose.prod.yml # Atlas compose file
+ backup-cron.sh               # Backup cron script
+ backup-restore.sh            # Backup/restore script
 ```
 
 ---
@@ -312,20 +312,20 @@ All original configuration files backed up to:
 ## Risk Assessment
 
 ### Before Fixes
-- ❌ Nginx running as root (container escape risk)
-- ❌ HSTS only 5 minutes (MITM vulnerable)
-- ❌ CSP allows unsafe-inline/eval (XSS vulnerable)
-- ✅ Resource limits configured
-- ✅ Redis memory limits set
-- ✅ Backup validation working
+-  Nginx running as root (container escape risk)
+-  HSTS only 5 minutes (MITM vulnerable)
+-  CSP allows unsafe-inline/eval (XSS vulnerable)
+-  Resource limits configured
+-  Redis memory limits set
+-  Backup validation working
 
 ### After Fixes (Pending Rebuild)
-- ✅ Nginx runs as non-root user
-- ✅ HSTS set to 1 year with preload
-- ✅ CSP removes unsafe directives
-- ✅ Resource limits enforced
-- ✅ Redis memory managed
-- ✅ Backup integrity verified
+-  Nginx runs as non-root user
+-  HSTS set to 1 year with preload
+-  CSP removes unsafe directives
+-  Resource limits enforced
+-  Redis memory managed
+-  Backup integrity verified
 
 ---
 

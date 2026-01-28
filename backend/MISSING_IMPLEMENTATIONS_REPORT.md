@@ -30,10 +30,10 @@ class Hold(Base):
 ```
 
 **Problem:**
-- ✓ Database schema supports expiration tracking
-- ✗ No automatic expiration logic
-- ✗ No background job to update expired holds
-- ✗ No notification when hold expires
+-  Database schema supports expiration tracking
+-  No automatic expiration logic
+-  No background job to update expired holds
+-  No notification when hold expires
 
 **Missing Implementation:**
 ```python
@@ -75,10 +75,10 @@ class Fine(Base):
 ```
 
 **Problem:**
-- ✓ Schema supports tracking overdue items
-- ✗ No automatic fine generation job
-- ✗ No daily overdue detection
-- ✓ Reading minutes tracking exists but requires logic to:
+-  Schema supports tracking overdue items
+-  No automatic fine generation job
+-  No daily overdue detection
+-  Reading minutes tracking exists but requires logic to:
   - Track when items are overdue by day
   - Add reading minutes for children
   - Clear when items are returned
@@ -133,10 +133,10 @@ class Fine(Base):
 ```
 
 **Problem:**
-- ✗ No configuration for fine rates
-- ✗ No automatic amount calculation based on days overdue
-- ✗ No daily fine cap
-- ✗ No policy for children vs adults
+-  No configuration for fine rates
+-  No automatic amount calculation based on days overdue
+-  No daily fine cap
+-  No policy for children vs adults
 
 **Missing Models:**
 ```python
@@ -176,11 +176,11 @@ class Checkout(Base):
 ```
 
 **Problem:**
-- ✓ Tracks number of renewals
-- ✗ No renewal history (when they occurred)
-- ✗ No configuration for max renewals
-- ✗ No auto-renewal policies
-- ✗ No renewal count limits by item type
+-  Tracks number of renewals
+-  No renewal history (when they occurred)
+-  No configuration for max renewals
+-  No auto-renewal policies
+-  No renewal count limits by item type
 
 **Missing Implementations:**
 
@@ -226,10 +226,10 @@ class ItemCopy(Base):
 ```
 
 **Problem:**
-- ✓ CatalogItem tracks status
-- ✗ ItemCopy doesn't track individual copy status
-- ✗ Statuses may become out of sync with actual checkouts
-- ✗ No mechanism to rebuild status from checkouts
+-  CatalogItem tracks status
+-  ItemCopy doesn't track individual copy status
+-  Statuses may become out of sync with actual checkouts
+-  No mechanism to rebuild status from checkouts
 
 **Missing Implementation:**
 
@@ -246,9 +246,9 @@ class ItemCopyStatus(Base):
 # Missing trigger/job:
 def sync_item_status():
     """Update CatalogItem status based on ItemCopy statuses"""
-    # If all copies are checked_out/on_hold → item unavailable
-    # If no copies available → item unavailable
-    # If at least one copy available → item available
+    # If all copies are checked_out/on_hold  item unavailable
+    # If no copies available  item unavailable
+    # If at least one copy available  item available
 ```
 
 **Query Needed:**
@@ -398,8 +398,8 @@ class LibraryLocation(Base):
     name = Column(String(100))  # "Adult Fiction", "Reference"
     parent_location_id = Column(Integer, FK("library_locations.id"))
 
-    # Hierarchy: Branch → Section → Subsection → Shelf
-    # Example: Main → Adult Fiction → A-Z → Shelf 3
+    # Hierarchy: Branch  Section  Subsection  Shelf
+    # Example: Main  Adult Fiction  A-Z  Shelf 3
 
     code = Column(String(20))  # "AF-A-3"
     description = Column(String(500))

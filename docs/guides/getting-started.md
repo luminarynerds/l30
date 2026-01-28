@@ -133,11 +133,11 @@ docker-compose ps
 
 # Expected output:
 # NAME                COMMAND                  SERVICE    STATUS
-# lsc-backend         "uvicorn app.main:ap…"   backend    Up
-# lsc-database        "docker-entrypoint.s…"   database   Up (healthy)
-# lsc-frontend        "nginx -g 'daemon of…"   frontend   Up
-# lsc-nginx           "nginx -g 'daemon of…"   nginx      Up
-# lsc-redis           "redis-server --requ…"   redis      Up (healthy)
+# lsc-backend         "uvicorn app.main:ap"   backend    Up
+# lsc-database        "docker-entrypoint.s"   database   Up (healthy)
+# lsc-frontend        "nginx -g 'daemon of"   frontend   Up
+# lsc-nginx           "nginx -g 'daemon of"   nginx      Up
+# lsc-redis           "redis-server --requ"   redis      Up (healthy)
 ```
 
 ### View Service Logs

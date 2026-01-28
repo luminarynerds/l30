@@ -49,11 +49,11 @@ When you log in, you see your **Staff Dashboard** with:
 ### Main Navigation Menu (Top Left)
 ```
 Dashboard (home icon)
-├── Circulation (checkout/return)
-├── Patrons (patron management)
-├── Catalog (book/item management)
-├── Reports (statistics and analytics)
-└── Admin (for admin staff only)
+ Circulation (checkout/return)
+ Patrons (patron management)
+ Catalog (book/item management)
+ Reports (statistics and analytics)
+ Admin (for admin staff only)
 ```
 
 ### User Menu (Top Right)

@@ -541,27 +541,27 @@ result = await facade_service.staff_checkout(
 
 ```
 Module Header (9 lines)
-├── Docstring (4 lines)
-├── Imports (21 lines)
-├── Logger setup (2 lines)
-│
+ Docstring (4 lines)
+ Imports (21 lines)
+ Logger setup (2 lines)
+�
 Request/Response Models (12 lines)
-├── StaffCheckout
-├── StaffCheckin
-└── CheckoutListResponse
-│
+ StaffCheckout
+ StaffCheckin
+ CheckoutListResponse
+�
 Endpoints (295 lines total)
-├── POST /staff/checkout (57 lines)
-├── POST /staff/checkin/{checkout_id} (54 lines)
-├── POST /staff/checkin-barcode (56 lines)
-├── GET /staff/checkouts (69 lines)
-└── POST /staff/override-renew/{checkout_id} (55 lines)
-│
+ POST /staff/checkout (57 lines)
+ POST /staff/checkin/{checkout_id} (54 lines)
+ POST /staff/checkin-barcode (56 lines)
+ GET /staff/checkouts (69 lines)
+ POST /staff/override-renew/{checkout_id} (55 lines)
+�
 Lost Items Endpoints (212 lines)
-├── GET /lost-items/preview
-├── GET /lost-items/count
-├── POST /lost-items/process
-└── GET /lost-items/settings
+ GET /lost-items/preview
+ GET /lost-items/count
+ POST /lost-items/process
+ GET /lost-items/settings
 
 TOTAL: 565 lines
 ```

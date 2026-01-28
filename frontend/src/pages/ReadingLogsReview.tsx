@@ -78,7 +78,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       
       if (!res.ok) throw new Error("Failed to review")
       
-      toast.success(approved ? "Reading log approved! ✅" : "Reading log rejected")
+      toast.success(approved ? "Reading log approved!" : "Reading log rejected")
       setShowRejectModal(null)
       setRejectionReason("")
       fetchData()
@@ -185,8 +185,9 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                           </span>
                         </div>
                         {log.book_title && (
-                          <p className="text-lsc-dark dark:text-lsc-cream/80">
-                            📖 {log.book_title}
+                          <p className="text-lsc-dark dark:text-lsc-cream/80 flex items-center gap-1">
+                            <Book className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                            {log.book_title}
                             {log.book_author && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> by {log.book_author}</span>}
                           </p>
                         )}

@@ -54,8 +54,8 @@ Comprehensive testing strategy created for LSC Library System with focus on crit
 **File**: `/opt/lsc/backend/IMPLEMENTATION_PLAN.md`
 
 **Phase 1 (Week 1 - Critical)**:
-- ✓ test_scheduler_fine_calculation.py (32 tests)
-- ✓ test_workflow_hold_lifecycle.py (18 tests)
+-  test_scheduler_fine_calculation.py (32 tests)
+-  test_workflow_hold_lifecycle.py (18 tests)
 - Pending: test_scheduler_overdue_notifications.py (18 tests)
 - Pending: test_workflow_checkout_to_payment.py (20 tests)
 - **Target**: +78 tests covering 90% of critical paths
@@ -71,8 +71,8 @@ Comprehensive testing strategy created for LSC Library System with focus on crit
 - **Target**: +20 tests for edge cases
 
 **Expected Outcomes**:
-- Background job coverage: 0% → 90%
-- Overall test count: 40 files → 50 files
+- Background job coverage: 0%  90%
+- Overall test count: 40 files  50 files
 - P1 incident reduction: ~25%
 
 ---
@@ -84,29 +84,29 @@ Comprehensive testing strategy created for LSC Library System with focus on crit
 
 ```
 TestFineCalculationBasics (6 tests)
-├─ test_create_fine_for_overdue_checkout
-├─ test_do_not_create_fine_for_returned_checkout
-├─ test_do_not_create_fine_for_item_not_yet_due
-├─ test_mark_checkout_as_overdue
-├─ test_handle_missing_user_gracefully
-└─ test_handle_missing_item_gracefully
+ test_create_fine_for_overdue_checkout
+ test_do_not_create_fine_for_returned_checkout
+ test_do_not_create_fine_for_item_not_yet_due
+ test_mark_checkout_as_overdue
+ test_handle_missing_user_gracefully
+ test_handle_missing_item_gracefully
 
 TestFineAccrual (2 tests)
-├─ test_fine_amount_matches_days_overdue
-└─ test_fine_updated_on_subsequent_runs
+ test_fine_amount_matches_days_overdue
+ test_fine_updated_on_subsequent_runs
 
 TestFineExemptions (2 tests)
-├─ test_children_reading_minutes_exemption
-└─ test_fine_exempt_user_no_fines
+ test_children_reading_minutes_exemption
+ test_fine_exempt_user_no_fines
 
 TestEdgeCasesAndErrors (4 tests)
-├─ test_handle_missing_user_gracefully
-├─ test_handle_missing_item_gracefully
-├─ test_job_metrics_logged
-└─ test_partial_failure_continues_processing
+ test_handle_missing_user_gracefully
+ test_handle_missing_item_gracefully
+ test_job_metrics_logged
+ test_partial_failure_continues_processing
 
 TestIdempotency (2 tests)
-└─ test_running_job_twice_no_duplicate_fines
+ test_running_job_twice_no_duplicate_fines
 ```
 
 **Coverage**:
@@ -126,30 +126,30 @@ TestIdempotency (2 tests)
 
 ```
 TestHoldPlacement (2 tests)
-├─ test_place_hold_on_available_item
-└─ test_place_hold_on_checked_out_item
+ test_place_hold_on_available_item
+ test_place_hold_on_checked_out_item
 
 TestHoldQueueing (2 tests)
-├─ test_multiple_holds_ordered_by_position
-└─ test_first_pending_hold_promoted_when_item_returned
+ test_multiple_holds_ordered_by_position
+ test_first_pending_hold_promoted_when_item_returned
 
 TestHoldNotifications (2 tests)
-├─ test_ready_notification_sent_when_hold_promoted
-└─ test_expiration_notification_sent_when_hold_expires
+ test_ready_notification_sent_when_hold_promoted
+ test_expiration_notification_sent_when_hold_expires
 
 TestHoldExpiration (3 tests)
-├─ test_ready_hold_expires_after_grace_period
-├─ test_item_released_when_last_hold_expires
-└─ test_next_hold_promoted_when_first_hold_expires
+ test_ready_hold_expires_after_grace_period
+ test_item_released_when_last_hold_expires
+ test_next_hold_promoted_when_first_hold_expires
 
 TestHoldFulfillment (1 test)
-└─ test_hold_marked_fulfilled_when_checked_out
+ test_hold_marked_fulfilled_when_checked_out
 ```
 
 **Coverage**:
 - Hold placement on available/checked-out items
 - Queue ordering and position tracking
-- Hold promotion workflow (pending → ready)
+- Hold promotion workflow (pending  ready)
 - Notification sending at lifecycle milestones
 - Hold expiration and item release
 - Queue advancement cascades
@@ -297,11 +297,11 @@ pytest tests/test_scheduler_fine_calculation.py -v --tb=short
 ## Success Criteria - Post Implementation
 
 After implementing all 3 phases:
-- Test count: 40 → 50 files (+130 tests)
-- Background job coverage: 0% → 90%
-- Critical path coverage: 50% → 95%
+- Test count: 40  50 files (+130 tests)
+- Background job coverage: 0%  90%
+- Critical path coverage: 50%  95%
 - Expected P1 incident reduction: ~25%
-- Developer confidence in background jobs: 30% → 95%
+- Developer confidence in background jobs: 30%  95%
 
 **Estimated Timeline**: 3 weeks for full implementation
 **Team Size**: 1-2 engineers

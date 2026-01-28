@@ -111,8 +111,8 @@ curl -X GET "http://localhost:8000/api/v1/indie/ebooks/42/recommendations?limit=
 **Explanation:**
 - Book #42 has been borrowed by many users
 - System found 5 similar books based on co-borrowing patterns
-- Score = (shared_borrows √ó 2) + (avg_rating √ó 1)
-- Book #87 has highest score: (11 √ó 2) + 4.5 = 24.5
+- Score = (shared_borrows √ 2) + (avg_rating √ 1)
+- Book #87 has highest score: (11 √ 2) + 4.5 = 24.5
 - Book #156 has no available copies (shows waitlist in UI)
 
 ---
@@ -829,7 +829,7 @@ function EbookRecommendations({ ebookId }) {
             <h3>{book.title}</h3>
             <p>by {book.author_pen_name}</p>
             <div className="rating">
-              {book.avg_rating ? `‚≠ê ${book.avg_rating.toFixed(1)}` : 'No ratings yet'}
+              {book.avg_rating ? ` ${book.avg_rating.toFixed(1)}` : 'No ratings yet'}
             </div>
             <div className="availability">
               {book.available_copies > 0 ? (

@@ -6,11 +6,11 @@ The curated collections system for organizing indie ebooks into themed lists has
 ## Implementation Status: COMPLETE
 
 All required components have been implemented:
-- ✅ Database tables and migrations
-- ✅ SQLAlchemy models
-- ✅ Pydantic schemas
-- ✅ API endpoints (public and admin)
-- ✅ Seed script for sample data
+-  Database tables and migrations
+-  SQLAlchemy models
+-  Pydantic schemas
+-  API endpoints (public and admin)
+-  Seed script for sample data
 
 ---
 
@@ -41,7 +41,7 @@ All required components have been implemented:
 - Index on `collection_type`
 
 **Foreign Keys**:
-- `created_by_id` → `users.id` (CASCADE delete)
+- `created_by_id`  `users.id` (CASCADE delete)
 
 #### `collection_items` Table
 - `id` (Integer, PK) - Primary key
@@ -58,8 +58,8 @@ All required components have been implemented:
 - Unique constraint on (`collection_id`, `ebook_id`)
 
 **Foreign Keys**:
-- `collection_id` → `collections.id` (CASCADE delete)
-- `ebook_id` → `indie_ebooks.id` (CASCADE delete)
+- `collection_id`  `collections.id` (CASCADE delete)
+- `ebook_id`  `indie_ebooks.id` (CASCADE delete)
 
 ---
 
@@ -292,7 +292,7 @@ Creates 4 sample collections with appropriate books to demonstrate the system.
 #### 1. BookTok Favorites
 - **Slug**: `booktok-favorites`
 - **Type**: `curated`
-- **Criteria**: Books with high ratings (≥4.0) or first 4 approved books
+- **Criteria**: Books with high ratings (4.0) or first 4 approved books
 - **Items**: 4 books
 - **Curator Note**: "Reader favorite with exceptional ratings!"
 
@@ -306,7 +306,7 @@ Creates 4 sample collections with appropriate books to demonstrate the system.
 #### 3. Hidden Gems
 - **Slug**: `hidden-gems`
 - **Type**: `curated`
-- **Criteria**: Books with <50 borrows but rating ≥3.8, or lowest borrow counts
+- **Criteria**: Books with <50 borrows but rating 3.8, or lowest borrow counts
 - **Items**: 4 books
 - **Curator Note**: "Don't let this gem pass you by!"
 
@@ -446,7 +446,7 @@ curl -X DELETE "http://localhost:8000/api/v1/indie/admin/collections/1/items/42"
 - Error responses (404, 400, 403)
 
 ### End-to-End Tests Should Cover
-- Complete workflow: create collection → add items → retrieve → update → delete
+- Complete workflow: create collection  add items  retrieve  update  delete
 - Seed script execution
 - Database state after operations
 - API response structure validation
@@ -501,14 +501,14 @@ Watch for:
 
 The curated collections system is **fully implemented and production-ready**. All required components are in place:
 
-- ✅ Database schema with proper indexes and constraints
-- ✅ SQLAlchemy models with relationships
-- ✅ Comprehensive Pydantic schemas
-- ✅ Complete REST API (public + admin endpoints)
-- ✅ Seed script with 4 sample collections
-- ✅ Proper authentication and authorization
-- ✅ Input validation and error handling
-- ✅ Performance optimizations
+-  Database schema with proper indexes and constraints
+-  SQLAlchemy models with relationships
+-  Comprehensive Pydantic schemas
+-  Complete REST API (public + admin endpoints)
+-  Seed script with 4 sample collections
+-  Proper authentication and authorization
+-  Input validation and error handling
+-  Performance optimizations
 
 The system follows best practices for:
 - RESTful API design

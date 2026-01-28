@@ -324,30 +324,30 @@ Complete production-grade deployment infrastructure has been set up for the Litt
 
 ```
 /opt/lsc/
-├── docker-compose.prod.yml           # Production Docker Compose
-├── .env.production                   # Production environment (TEMPLATE)
-├── .env.staging                      # Staging environment (TEMPLATE)
-├── DEPLOYMENT_GUIDE.md               # Comprehensive deployment guide
-├── DEPLOYMENT_INFRASTRUCTURE_SUMMARY.md # This file
-├── PRODUCTION_CHECKLIST.md           # Detailed deployment checklist
-│
-├── backend/
-│   ├── Dockerfile.prod               # Multi-stage backend build
-│   └── pyproject.toml                # Updated with gunicorn
-│
-├── frontend/
-│   └── Dockerfile.prod               # Multi-stage frontend build
-│
-├── nginx/
-│   ├── Dockerfile.prod               # Production nginx image
-│   └── nginx.prod.conf               # Production nginx config
-│
-└── scripts/
-    ├── README.md                     # Scripts documentation
-    ├── validate-deployment.sh        # Pre-deployment validation
-    ├── deploy.sh                     # Automated deployment
-    ├── health-check.sh               # Health monitoring
-    └── backup-restore.sh             # Backup and restore management
+ docker-compose.prod.yml           # Production Docker Compose
+ .env.production                   # Production environment (TEMPLATE)
+ .env.staging                      # Staging environment (TEMPLATE)
+ DEPLOYMENT_GUIDE.md               # Comprehensive deployment guide
+ DEPLOYMENT_INFRASTRUCTURE_SUMMARY.md # This file
+ PRODUCTION_CHECKLIST.md           # Detailed deployment checklist
+�
+ backend/
+�    Dockerfile.prod               # Multi-stage backend build
+�    pyproject.toml                # Updated with gunicorn
+�
+ frontend/
+�    Dockerfile.prod               # Multi-stage frontend build
+�
+ nginx/
+�    Dockerfile.prod               # Production nginx image
+�    nginx.prod.conf               # Production nginx config
+�
+ scripts/
+     README.md                     # Scripts documentation
+     validate-deployment.sh        # Pre-deployment validation
+     deploy.sh                     # Automated deployment
+     health-check.sh               # Health monitoring
+     backup-restore.sh             # Backup and restore management
 ```
 
 ---

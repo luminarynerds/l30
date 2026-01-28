@@ -327,7 +327,7 @@ export B2_BUCKET="lsc-backups-prod"
 
 1. Create Slack webhook:
    - Go to https://api.slack.com/apps
-   - Create new app → "From scratch"
+   - Create new app  "From scratch"
    - Enable Incoming Webhooks
    - Create new webhook to your channel
 

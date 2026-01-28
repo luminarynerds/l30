@@ -152,11 +152,11 @@ Comprehensive 500+ line documentation covering:
 
 ```
 2:00 AM (UTC)
-    ↓
+    
 Scheduler triggers calculate_daily_overdue_fines()
-    ↓
+    
 Query overdue checkouts (due_date < now)
-    ↓
+    
 For each checkout:
   1. Find applicable FinePolicy
   2. Calculate days overdue (with grace period)
@@ -166,11 +166,11 @@ For each checkout:
      - Otherwise: calculate fine amount
   4. Create new Fine or update existing
   5. Update checkout status to "overdue"
-    ↓
+    
 Commit all changes to database
-    ↓
+    
 6:00 AM (UTC)
-    ↓
+    
 Send overdue notifications to affected users
 ```
 
@@ -239,8 +239,8 @@ Optional delay before fines start:
 
 ### 6. Fine Payment Support
 
-- Full payments → "paid"
-- Partial payments → "partial"
+- Full payments  "paid"
+- Partial payments  "partial"
 - Payment method tracking
 - Audit trail
 
@@ -254,20 +254,20 @@ Optional delay before fines start:
 
 ```
 Scheduler (2 AM Daily)
-    ↓
+    
 calculate_daily_overdue_fines()
-    ↓
+    
 fine_policy_service.apply_fine_policy()
-    ├── find_applicable_policy()
-    ├── calculate_overdue_days()
-    ├── calculate_fine_amount()
-    └── Create/Update Fine
-    ↓
+     find_applicable_policy()
+     calculate_overdue_days()
+     calculate_fine_amount()
+     Create/Update Fine
+    
 Database
-    ├── fine_policies (configuration)
-    ├── fines (created fine records)
-    └── checkouts (status updated)
-    ↓
+     fine_policies (configuration)
+     fines (created fine records)
+     checkouts (status updated)
+    
 Email Notification (6 AM Daily)
 ```
 
@@ -394,10 +394,10 @@ RoleSettings(
 ### Calculation
 
 Without system:
-- 1,000 overdue items/month × 5 days × $0.25 = $0 collected
+- 1,000 overdue items/month � 5 days � $0.25 = $0 collected
 
 With system:
-- Same 1,000 items × 5 days × $0.25 = $1,250/month
+- Same 1,000 items � 5 days � $0.25 = $1,250/month
 - Annual impact: ~$15,000
 
 Plus:
@@ -443,7 +443,7 @@ Plus:
 
 ## Implementation Status
 
-✅ **COMPLETE AND TESTED**
+ **COMPLETE AND TESTED**
 
 All components:
 - Implemented

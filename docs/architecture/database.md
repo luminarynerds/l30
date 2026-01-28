@@ -49,19 +49,19 @@
 ## Key Relationships
 
 ```
-User ──┬─→ Checkout ──→ CatalogItem
-       ├─→ Hold ──→ CatalogItem
-       ├─→ Fine
-       ├─→ BoardMember
-       └─→ CourseLearner
+User  Checkout  CatalogItem
+        Hold  CatalogItem
+        Fine
+        BoardMember
+        CourseLearner
 
-CatalogItem ──→ ItemCopy ──→ Checkout
-            ├─→ Hold
-            └─→ Tags
+CatalogItem  ItemCopy  Checkout
+             Hold
+             Tags
 
-PurchaseOrder ──→ Vendor
-              ├─→ Fund
-              └─→ PurchaseOrderItem ──→ CatalogItem
+PurchaseOrder  Vendor
+               Fund
+               PurchaseOrderItem  CatalogItem
 ```
 
 ---

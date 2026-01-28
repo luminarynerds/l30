@@ -1,64 +1,64 @@
 # LSC Library - Authentication Flow
 
-## Registration → Login → Access Flow
+## Registration  Login  Access Flow
 
 ```
 1. User Registration
    POST /api/v1/auth/register
    {email, password, first_name, last_name}
-   ↓
+   
    Validate email & password
    Hash password with bcrypt
    Create user in database
    Send verification email
-   ↓
+   
    Response: {access_token, refresh_token, user}
 
 2. Email Verification
    PATCH /api/v1/auth/verify-email?token=<token>
-   ↓
+   
    Mark email_verified = true
-   ↓
+   
    User can now fully access system
 
 3. Login
    POST /api/v1/auth/login
    {username: email, password}
-   ↓
+   
    Look up user by email
    Verify password with bcrypt
    Check if account locked (>5 failed attempts)
    Generate access token (15 min expiry)
    Generate refresh token (7 day expiry)
-   ↓
+   
    Response: {access_token, refresh_token, token_type}
 
 4. API Access
    GET /api/v1/users/me
    Header: Authorization: Bearer <access_token>
-   ↓
+   
    Validate token signature
    Check token expiry
    Look up user from token
    Return user data
-   ↓
+   
    Response: {id, email, role, ...}
 
 5. Token Refresh (before expiry)
    POST /api/v1/auth/refresh
    {refresh_token}
-   ↓
+   
    Validate refresh token
    Generate new access token
-   ↓
+   
    Response: {access_token, token_type}
 
 6. Logout
    POST /api/v1/auth/logout
-   ↓
+   
    Invalidate session (if stored)
    Frontend deletes tokens
-   ↓
+   
    Response: {ok: true}
 ```
 
@@ -96,29 +96,29 @@
 
 ```
 PATRON (default)
-├─ View own profile
-├─ Search catalog
-├─ Create checkouts/holds
-├─ View own fines
-└─ Manage own account
+ View own profile
+ Search catalog
+ Create checkouts/holds
+ View own fines
+ Manage own account
 
 STAFF
-├─ All PATRON permissions
-├─ Process checkouts/returns
-├─ Manage patrons
-├─ View circulation reports
-├─ Generate fines
-└─ Manage inventory
+ All PATRON permissions
+ Process checkouts/returns
+ Manage patrons
+ View circulation reports
+ Generate fines
+ Manage inventory
 
 ADMIN
-├─ All STAFF permissions
-├─ Manage staff users
-├─ System configuration
-├─ Access logs
-└─ Financial reports
+ All STAFF permissions
+ Manage staff users
+ System configuration
+ Access logs
+ Financial reports
 
 SUPER_ADMIN
-└─ All permissions (use sparingly)
+ All permissions (use sparingly)
 ```
 
 ---
@@ -179,28 +179,28 @@ async def staff_dashboard(
 1. User Requests Reset
    POST /api/v1/auth/forgot-password
    {email}
-   ↓
+   
    Generate reset token (1 hour expiry)
    Send reset email with link
-   ↓
+   
    Response: {message: "Email sent"}
 
 2. User Clicks Link
    GET /reset-password?token=<token>
-   ↓
+   
    Frontend validates token format
    Shows password reset form
 
 3. User Submits New Password
    POST /api/v1/auth/reset-password
    {token, new_password}
-   ↓
+   
    Validate token (not expired, not used)
    Validate new password requirements
    Hash new password
    Update user record
    Mark token as used
-   ↓
+   
    Response: {message: "Password reset successful"}
 ```
 

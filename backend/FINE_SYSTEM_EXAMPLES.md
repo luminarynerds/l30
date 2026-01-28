@@ -303,8 +303,8 @@ policy = await create_or_update_fine_policy(
 # Current time: Jan 17, 2024, 6:00 PM
 # Time overdue: 25 hours
 
-# Without grace: 25 hours / 24 = 1.04 days → rounds up to 2 days
-# With 24-hour grace: (25 - 24) / 24 = 0.04 hours → rounds up to 1 day
+# Without grace: 25 hours / 24 = 1.04 days  rounds up to 2 days
+# With 24-hour grace: (25 - 24) / 24 = 0.04 hours  rounds up to 1 day
 
 # So fine is $0.25 instead of $0.50
 ```
@@ -343,7 +343,7 @@ checkout = Checkout(
 )
 
 days = await calculate_overdue_days(checkout, policy)
-# Calculation: 1 hour / 24 = 0.042 days → ceil = 1 day
+# Calculation: 1 hour / 24 = 0.042 days  ceil = 1 day
 # Result: 1 day overdue
 
 fine = calculate_fine_amount(policy, days)

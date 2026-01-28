@@ -302,31 +302,31 @@ Enhanced documentation with step-by-step setup guide.
 
 1. **Secret Generation & Length:**
    ```bash
-   SECRET_KEY length: 64 characters ✓
-   JWT_SECRET length: 64 characters ✓
-   REDIS_PASSWORD length: 43 characters ✓
+   SECRET_KEY length: 64 characters 
+   JWT_SECRET length: 64 characters 
+   REDIS_PASSWORD length: 43 characters 
    ```
 
 2. **File Permissions:**
    ```bash
-   /opt/lsc/.env: -rw------- (600) ✓
-   .env is in .gitignore ✓
+   /opt/lsc/.env: -rw------- (600) 
+   .env is in .gitignore 
    ```
 
 3. **Redis URL Format:**
    ```bash
-   REDIS_URL: redis://:PASSWORD@redis:6379/0 ✓
+   REDIS_URL: redis://:PASSWORD@redis:6379/0 
    ```
 
 4. **SQL Injection Escaping:**
-   - Normal search: "test" → "test" ✓
-   - Wildcard percent: "test%" → "test\\%" ✓
-   - Wildcard underscore: "test_" → "test\\_" ✓
-   - Combined: "%_%" → "\\%\\_\\%" ✓
+   - Normal search: "test"  "test" 
+   - Wildcard percent: "test%"  "test\\%" 
+   - Wildcard underscore: "test_"  "test\\_" 
+   - Combined: "%_%"  "\\%\\_\\%" 
 
 5. **Docker Compose Redis Config:**
-   - No fallback password in command ✓
-   - No fallback password in healthcheck ✓
+   - No fallback password in command 
+   - No fallback password in healthcheck 
 
 ---
 

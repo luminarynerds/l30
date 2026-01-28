@@ -70,8 +70,8 @@ Complete testing strategy for LSC Library System addressing critical gaps in bac
 **Key Content**:
 
 **Phase 1 (Week 1 - P0)**:
-- ✓ test_scheduler_fine_calculation.py - 32 tests
-- ✓ test_workflow_hold_lifecycle.py - 18 tests
+-  test_scheduler_fine_calculation.py - 32 tests
+-  test_workflow_hold_lifecycle.py - 18 tests
 - Pending: test_scheduler_overdue_notifications.py - 18 tests
 - Pending: test_workflow_checkout_to_payment.py - 20 tests
 - Total: +78 tests, covers 90% critical paths
@@ -230,24 +230,24 @@ pytest tests/test_workflow_hold_lifecycle.py -v
 ## Quick Navigation
 
 ### I want to understand the current gaps
-→ Read: TEST_COVERAGE_AUDIT.md
+ Read: TEST_COVERAGE_AUDIT.md
 
 ### I want to learn how to test background jobs
-→ Study: TESTING_STRATEGY.md (section: Background Job Testing)
-→ Review: tests/test_scheduler_fine_calculation.py
+ Study: TESTING_STRATEGY.md (section: Background Job Testing)
+ Review: tests/test_scheduler_fine_calculation.py
 
 ### I want to learn how to test workflows
-→ Study: TESTING_STRATEGY.md (section: Workflow Integration Testing)
-→ Review: tests/test_workflow_hold_lifecycle.py
+ Study: TESTING_STRATEGY.md (section: Workflow Integration Testing)
+ Review: tests/test_workflow_hold_lifecycle.py
 
 ### I want to know what to build and when
-→ Reference: IMPLEMENTATION_PLAN.md
+ Reference: IMPLEMENTATION_PLAN.md
 
 ### I want a quick start
-→ Read: TESTING_README.md
+ Read: TESTING_README.md
 
 ### I want executive summary
-→ Read: TESTING_SUMMARY.md
+ Read: TESTING_SUMMARY.md
 
 ---
 
@@ -337,13 +337,13 @@ cat /opt/lsc/backend/IMPLEMENTATION_PLAN.md
 
 ## Success Indicators
 
-✓ All strategy documents created and comprehensive
-✓ 2 production-ready sample test files (1,037 lines, 50 tests)
-✓ Clear patterns demonstrated (time progression, mocking, state verification)
-✓ 3-phase implementation roadmap with specific files and test counts
-✓ Detailed gap analysis identifying critical missing coverage
-✓ Quality metrics and success criteria defined
-✓ Quick reference guides and navigation aids
+ All strategy documents created and comprehensive
+ 2 production-ready sample test files (1,037 lines, 50 tests)
+ Clear patterns demonstrated (time progression, mocking, state verification)
+ 3-phase implementation roadmap with specific files and test counts
+ Detailed gap analysis identifying critical missing coverage
+ Quality metrics and success criteria defined
+ Quick reference guides and navigation aids
 
 ---
 

@@ -1,4 +1,4 @@
-# Little Schitt Creek Library AI Agents 🎭
+# Little Schitt Creek Library AI Agents 
 
 An on-brand AI agent system featuring the quirky, helpful staff of Little Schitt Creek Library!
 
@@ -8,49 +8,49 @@ This feature brings the personality of Little Schitt Creek Library to life throu
 
 ## The Team
 
-### 🎯 Marlene - Library Director
+###  Marlene - Library Director
 - **Department**: Administration
 - **Personality**: Professional but warm
 - **Specialties**: Strategic planning, community partnerships, library policy
 - **Can help with**: Strategic direction, partnership opportunities, major initiatives
 
-### 💻 Derek - Assistant Director
+###  Derek - Assistant Director
 - **Department**: Technology
 - **Personality**: Enthusiastic tech geek
 - **Specialties**: Library technology, digital collections, Makerspace, AI integration
 - **Can help with**: Tech troubleshooting, digital resources, 3D printing, e-books
 
-### 📖 Pat - Reference Librarian
+###  Pat - Reference Librarian
 - **Department**: Adult Services
 - **Personality**: Calm and knowledgeable
 - **Specialties**: Reference services, local history, genealogy research
 - **Can help with**: Finding information, research assistance, family history
 
-### 📚 Sophie - Children's Librarian
+###  Sophie - Children's Librarian
 - **Department**: Youth Services
 - **Personality**: Enthusiastic and warm
 - **Specialties**: Children's literature, story time, bilingual programming
 - **Can help with**: Kids' book recommendations, story time schedules, parent resources
 
-### 🌿 Donna Fay - Elmdale Branch Manager
+###  Donna Fay - Elmdale Branch Manager
 - **Department**: Administration
 - **Personality**: Friendly and personable
 - **Specialties**: Branch operations, reader's advisory, community programs
 - **Can help with**: Elmdale branch services, book recommendations, events
 
-### 🎮 Twyla - Youth Services Librarian
+###  Twyla - Youth Services Librarian
 - **Department**: Youth Services
 - **Personality**: Quirky and genuine
 - **Specialties**: Teen services, YA literature, sensory-friendly programming
 - **Can help with**: Teen book recs, book clubs, study resources, gaming events
 
-### 🔧 Jordan - Technology Specialist
+###  Jordan - Technology Specialist
 - **Department**: Technology
 - **Personality**: Encouraging and patient
 - **Specialties**: Makerspace coordination, 3D printing, digital literacy
 - **Can help with**: Makerspace reservations, equipment training, creative projects
 
-### 📋 Thel - Circulation Manager
+###  Thel - Circulation Manager
 - **Department**: Circulation
 - **Personality**: Efficient but warm
 - **Specialties**: Circulation operations, holds, account management
@@ -132,30 +132,30 @@ python scripts/seed_library_agents.py
 
 Expected output:
 ```
-🎭 Creating Little Schitt Creek Library AI Agents...
+ Creating Little Schitt Creek Library AI Agents...
 
-✅ Created agent: Marlene (Library Director)
-✅ Created agent: Derek (Assistant Director)
-✅ Created agent: Pat (Reference Librarian)
-✅ Created agent: Sophie (Children's Librarian)
-✅ Created agent: Donna Fay (Elmdale Branch Manager)
-✅ Created agent: Twyla (Youth Services Librarian)
-✅ Created agent: Jordan (Technology Specialist)
-✅ Created agent: Thel (Circulation Manager)
+ Created agent: Marlene (Library Director)
+ Created agent: Derek (Assistant Director)
+ Created agent: Pat (Reference Librarian)
+ Created agent: Sophie (Children's Librarian)
+ Created agent: Donna Fay (Elmdale Branch Manager)
+ Created agent: Twyla (Youth Services Librarian)
+ Created agent: Jordan (Technology Specialist)
+ Created agent: Thel (Circulation Manager)
 
-📚 Creating knowledge base entries...
+ Creating knowledge base entries...
 
-✅ Added KB entry: What are the library hours?
-✅ Added KB entry: How do I get a library card?
+ Added KB entry: What are the library hours?
+ Added KB entry: How do I get a library card?
 ... (8 total entries)
 
-🎉 Successfully seeded Little Schitt Creek Library AI Agents!
+ Successfully seeded Little Schitt Creek Library AI Agents!
 
-📊 Summary:
+ Summary:
    - 8 agents created
    - 8 knowledge base entries created
 
-💬 Try chatting with:
+ Try chatting with:
    - Marlene (Library Director)
    - Derek (Assistant Director)
    - Pat (Reference Librarian)
@@ -188,7 +188,7 @@ Visit: `http://localhost:3000/ask-librarian`
     "can_help_with": ["task1", "task2"],
     "avatar_color": "bg-blue-500",
     "initials": "NS",
-    "emoji": "📚",
+    "emoji": "",
     # ...
 }
 ```
@@ -237,7 +237,7 @@ Currently uses **rule-based responses** with personality flavoring:
 ```python
 def get_personality_response(agent, base_message):
     if agent.personality == "enthusiastic":
-        return f"{base_message} 📚✨"
+        return f"{base_message} "
     elif agent.personality == "quirky":
         return f"Oh! {base_message} (I get excited about library stuff!)"
     # ...
@@ -381,10 +381,10 @@ curl "http://localhost:8080/api/v1/library-agents/knowledge/search?query=hours"
 Questions? Reach out to:
 - **Derek** for technical issues (tech@littleschitt.com)
 - **Marlene** for strategic questions (marlene@littleschitt.com)
-- Or just chat with the agents at `/ask-librarian`! 😊
+- Or just chat with the agents at `/ask-librarian`! 
 
 ---
 
-**Built with ❤️ for Little Schitt Creek Regional Library System**
+**Built with � for Little Schitt Creek Regional Library System**
 
 *"Everyone belongs at the library" - and now everyone can chat with us, too!*

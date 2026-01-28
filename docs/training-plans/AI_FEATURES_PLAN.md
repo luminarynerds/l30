@@ -333,17 +333,17 @@ CREATE TABLE recommendation_feedback (
 
 ```
 User Question
-      ↓
+      
 [Query Understanding]
-      ↓
-[Vector Search] → Knowledge Base (policies, FAQs, catalog)
-      ↓
-[Context Retrieval] → Top 5 relevant documents
-      ↓
-[LLM Generation] → Answer with citations
-      ↓
-[Safety Filter] → Remove any PII, validate accuracy
-      ↓
+      
+[Vector Search]  Knowledge Base (policies, FAQs, catalog)
+      
+[Context Retrieval]  Top 5 relevant documents
+      
+[LLM Generation]  Answer with citations
+      
+[Safety Filter]  Remove any PII, validate accuracy
+      
 Response to User
 ```
 

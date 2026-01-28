@@ -77,7 +77,7 @@ npm run test -- --run
 npm run test:coverage
 
 # Check test results
-echo "✓ All tests must pass before deployment"
+echo " All tests must pass before deployment"
 ```
 
 ### 1.3 Security Checklist
@@ -228,10 +228,10 @@ alembic upgrade head
 
 # Verify migration success
 if [ $? -eq 0 ]; then
-    echo "✓ Migrations completed successfully"
+    echo " Migrations completed successfully"
     alembic current
 else
-    echo "✗ Migration failed! DO NOT PROCEED"
+    echo " Migration failed! DO NOT PROCEED"
     exit 1
 fi
 ```
@@ -417,7 +417,7 @@ assert len(settings.jwt_secret) >= 32, "JWT_SECRET too short"
 assert settings.redis_password, "REDIS_PASSWORD must be set"
 assert "https://" in settings.frontend_url, "FRONTEND_URL must use HTTPS"
 
-print("✓ All environment variables validated")
+print(" All environment variables validated")
 EOF
 ```
 
@@ -645,10 +645,10 @@ NODE_ENV=production npm run build
 
 # Verify build
 if [ -d "dist" ] && [ -f "dist/index.html" ]; then
-    echo "✓ Frontend build successful"
+    echo " Frontend build successful"
     ls -lh dist/
 else
-    echo "✗ Frontend build failed!"
+    echo " Frontend build failed!"
     exit 1
 fi
 
@@ -1298,14 +1298,14 @@ We apologize for the inconvenience.
 - [ ] Take code backup (5 minutes)
 - [ ] Verify all backups (5 minutes)
 
-**Checkpoint:** All backups verified ✓
+**Checkpoint:** All backups verified 
 
 ### Hour 0:25 - Dependency Installation
 - [ ] Backend: Install PyZ3950 and update packages (10 minutes)
 - [ ] Frontend: Update npm packages (5 minutes)
 - [ ] Verify installations (5 minutes)
 
-**Checkpoint:** Dependencies installed ✓
+**Checkpoint:** Dependencies installed 
 
 ### Hour 0:45 - Database Migrations
 - [ ] Verify current database state (2 minutes)
@@ -1314,7 +1314,7 @@ We apologize for the inconvenience.
 - [ ] Verify migration success (5 minutes)
 - [ ] Run post-migration validation queries (5 minutes)
 
-**Checkpoint:** Database migrated successfully ✓
+**Checkpoint:** Database migrated successfully 
 
 ### Hour 1:10 - Code Deployment
 - [ ] Deploy backend code (10 minutes)
@@ -1323,7 +1323,7 @@ We apologize for the inconvenience.
 - [ ] Restart services (5 minutes)
 - [ ] Verify services started (5 minutes)
 
-**Checkpoint:** Code deployed ✓
+**Checkpoint:** Code deployed 
 
 ### Hour 1:50 - Configuration & Background Jobs
 - [ ] Update environment variables (5 minutes)
@@ -1331,7 +1331,7 @@ We apologize for the inconvenience.
 - [ ] Restart nginx (2 minutes)
 - [ ] Verify configurations (3 minutes)
 
-**Checkpoint:** Configuration complete ✓
+**Checkpoint:** Configuration complete 
 
 ### Hour 2:05 - Post-Deployment Verification
 - [ ] Run health checks (5 minutes)
@@ -1340,7 +1340,7 @@ We apologize for the inconvenience.
 - [ ] Monitor logs for errors (5 minutes)
 - [ ] Performance smoke tests (5 minutes)
 
-**Checkpoint:** All verifications passed ✓
+**Checkpoint:** All verifications passed 
 
 ### Hour 2:50 - Resume Operations
 - [ ] Remove maintenance page
@@ -1348,7 +1348,7 @@ We apologize for the inconvenience.
 - [ ] Announce deployment completion
 - [ ] Document any issues encountered
 
-**Checkpoint:** Deployment complete! ✓
+**Checkpoint:** Deployment complete! 
 
 ### Hour 3:00 - Post-Deployment Monitoring
 - [ ] Monitor error rates for 1 hour
@@ -1454,15 +1454,15 @@ Great news! The LSC Library System maintenance is complete.
 The library catalog is now available with exciting new features:
 
 For Users:
-✓ Faster catalog searches
-✓ Email notification preferences
-✓ Multi-language support (English, Spanish, French, German, Russian, Chinese, Arabic)
-✓ Improved mobile experience
+ Faster catalog searches
+ Email notification preferences
+ Multi-language support (English, Spanish, French, German, Russian, Chinese, Arabic)
+ Improved mobile experience
 
 For Staff:
-✓ Z39.50 copy cataloging from Library of Congress
-✓ Enhanced performance monitoring
-✓ Better patron notification management
+ Z39.50 copy cataloging from Library of Congress
+ Enhanced performance monitoring
+ Better patron notification management
 
 What's Next:
 - Check your notification preferences: Account > Notifications

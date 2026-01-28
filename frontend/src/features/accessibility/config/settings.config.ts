@@ -117,19 +117,19 @@ export const THEME_OPTIONS: SettingOption<Theme>[] = [
     value: 'light',
     label: 'Light',
     description: 'Light color scheme',
-    icon: '☀️',
+    icon: 'sun',
   },
   {
     value: 'dark',
     label: 'Dark',
     description: 'Dark color scheme',
-    icon: '🌙',
+    icon: 'moon',
   },
   {
     value: 'high-contrast',
     label: 'High Contrast',
     description: 'Maximum contrast',
-    icon: '⚫⚪',
+    icon: 'contrast',
   },
 ] as const;
 

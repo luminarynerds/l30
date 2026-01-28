@@ -155,7 +155,7 @@ Fines/Payments: Indefinite (financial records)
 
 | Data Type | Documented Retention | Actual Implementation |
 |-----------|---------------------|----------------------|
-| Inactive accounts | 3 years → archive | **None** - kept forever |
+| Inactive accounts | 3 years  archive | **None** - kept forever |
 | Completed checkouts | 7 years | **None** - kept forever |
 | Reading logs | Not specified | **None** - kept forever |
 | Session tokens | Token expiry | Expiry exists but old tokens not purged |
