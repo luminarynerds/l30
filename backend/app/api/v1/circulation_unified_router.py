@@ -12,6 +12,7 @@ Pattern used here should replace both circulation.py and staff_circulation.py ro
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -88,7 +89,7 @@ async def staff_checkout_endpoint(
     Uses same service with is_staff_operation=True.
     """
     patron_result = await db.execute(
-        "SELECT * FROM users WHERE id = ?", [patron_id]
+        select(User).where(User.id == patron_id)
     )
     patron = patron_result.scalar_one_or_none()
     if not patron:
