@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart, MessageCircle } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -38,6 +38,7 @@ export default function Layout(): React.ReactElement {
     { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
     { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
     { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
+    { to: '/ask-librarian', label: 'Ask a Librarian', icon: MessageCircle },
     { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
   ]
 
@@ -262,7 +263,7 @@ export default function Layout(): React.ReactElement {
           {/* Copyright */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
             <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">{t('footer.copyright')}</p>
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{t('footer.poweredBy')}</p>
+            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">Powered by The Unhinged Librarian, Coffee, & Cannabis</p>
           </div>
         </div>
       </footer>

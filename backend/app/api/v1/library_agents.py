@@ -1,0 +1,546 @@
+"""Library AI Agents API endpoints."""
+
+import uuid
+from datetime import datetime
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from .auth import get_current_user, get_current_user_optional
+from ...models.ai_agents import (
+    LibraryAgent,
+    AgentConversation,
+    AgentKnowledgeBase,
+    AgentAnalytics,
+)
+from ...models.user import User
+
+router = APIRouter(prefix="/library-agents", tags=["Library Agents"])
+
+
+# ============ Schemas ============
+
+
+class AgentBase(BaseModel):
+    name: str
+    nickname: Optional[str] = None
+    role: str
+    department: str
+    bio: str
+    personality: str = "friendly"
+    tone: Optional[str] = None
+    specialties: List[str] = []
+    can_help_with: List[str] = []
+    avatar_color: Optional[str] = None
+    initials: Optional[str] = None
+    emoji: Optional[str] = None
+    greeting_message: Optional[str] = None
+
+
+class AgentResponse(AgentBase):
+    id: int
+    is_active: bool
+    email: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class MessageRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    session_id: Optional[str] = None
+    context: Optional[dict] = None
+
+
+class MessageResponse(BaseModel):
+    agent_name: str
+    agent_role: str
+    response: str
+    session_id: str
+    detected_intent: Optional[str] = None
+    suggested_followups: Optional[List[str]] = None
+
+
+class FeedbackRequest(BaseModel):
+    conversation_id: int
+    helpful: bool
+    note: Optional[str] = None
+
+
+class KnowledgeBaseEntry(BaseModel):
+    category: str
+    question: str
+    answer: str
+    tags: List[str] = []
+    department: Optional[str] = None
+
+
+class KnowledgeBaseResponse(KnowledgeBaseEntry):
+    id: int
+    is_frequently_asked: bool
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Public Endpoints ============
+
+
+@router.get("/", response_model=List[AgentResponse])
+async def get_available_agents(
+    department: Optional[str] = None,
+    is_active: bool = True,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all available library agents."""
+    query = select(LibraryAgent).where(LibraryAgent.is_active == is_active)
+
+    if department:
+        query = query.where(LibraryAgent.department == department)
+
+    result = await db.execute(query.order_by(LibraryAgent.name))
+    agents = result.scalars().all()
+
+    return agents
+
+
+@router.get("/{agent_id}", response_model=AgentResponse)
+async def get_agent(agent_id: int, db: AsyncSession = Depends(get_db)):
+    """Get a specific agent by ID."""
+    result = await db.execute(
+        select(LibraryAgent).where(LibraryAgent.id == agent_id)
+    )
+    agent = result.scalar_one_or_none()
+
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found")
+
+    return agent
+
+
+@router.get("/name/{agent_name}", response_model=AgentResponse)
+async def get_agent_by_name(agent_name: str, db: AsyncSession = Depends(get_db)):
+    """Get an agent by name (case-insensitive)."""
+    result = await db.execute(
+        select(LibraryAgent).where(func.lower(LibraryAgent.name) == agent_name.lower())
+    )
+    agent = result.scalar_one_or_none()
+
+    if not agent:
+        raise HTTPException(status_code=404, detail=f"Agent '{agent_name}' not found")
+
+    return agent
+
+
+@router.post("/{agent_id}/chat", response_model=MessageResponse)
+async def chat_with_agent(
+    agent_id: int,
+    message_req: MessageRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """Send a message to an agent and get a response."""
+    # Get agent
+    result = await db.execute(
+        select(LibraryAgent).where(
+            LibraryAgent.id == agent_id, LibraryAgent.is_active == True
+        )
+    )
+    agent = result.scalar_one_or_none()
+
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found or inactive")
+
+    # Generate or use existing session ID
+    session_id = message_req.session_id or str(uuid.uuid4())
+
+    # Get conversation context if session exists
+    conversation_context = message_req.context or {}
+    if message_req.session_id:
+        # Load recent conversation history
+        result = await db.execute(
+            select(AgentConversation)
+            .where(AgentConversation.session_id == session_id)
+            .order_by(AgentConversation.created_at.desc())
+            .limit(5)
+        )
+        recent_conversations = result.scalars().all()
+        conversation_context["history"] = [
+            {
+                "user": conv.user_message,
+                "agent": conv.agent_response,
+                "timestamp": conv.created_at.isoformat(),
+            }
+            for conv in reversed(recent_conversations)
+        ]
+
+    # Generate agent response
+    start_time = datetime.now()
+    agent_response, detected_intent = await generate_agent_response(
+        agent, message_req.message, conversation_context
+    )
+    response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
+
+    # Save conversation
+    conversation = AgentConversation(
+        agent_id=agent.id,
+        user_id=current_user.id if current_user else None,
+        session_id=session_id,
+        user_message=message_req.message,
+        agent_response=agent_response,
+        conversation_context=conversation_context,
+        detected_intent=detected_intent,
+        response_time_ms=response_time_ms,
+    )
+    db.add(conversation)
+    await db.commit()
+
+    # Generate suggested follow-ups
+    suggested_followups = get_suggested_followups(agent, detected_intent)
+
+    return MessageResponse(
+        agent_name=agent.name,
+        agent_role=agent.role,
+        response=agent_response,
+        session_id=session_id,
+        detected_intent=detected_intent,
+        suggested_followups=suggested_followups,
+    )
+
+
+@router.post("/feedback")
+async def submit_feedback(
+    feedback: FeedbackRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit feedback for an agent conversation."""
+    result = await db.execute(
+        select(AgentConversation).where(AgentConversation.id == feedback.conversation_id)
+    )
+    conversation = result.scalar_one_or_none()
+
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    conversation.helpful = feedback.helpful
+    conversation.feedback_note = feedback.note
+    await db.commit()
+
+    return {"message": "Thank you for your feedback!"}
+
+
+# ============ Knowledge Base ============
+
+
+@router.get("/knowledge/search", response_model=List[KnowledgeBaseResponse])
+async def search_knowledge_base(
+    query: str = Query(..., min_length=2),
+    category: Optional[str] = None,
+    department: Optional[str] = None,
+    limit: int = Query(10, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """Search the agent knowledge base."""
+    stmt = select(AgentKnowledgeBase).where(
+        (AgentKnowledgeBase.question.ilike(f"%{query}%"))
+        | (AgentKnowledgeBase.answer.ilike(f"%{query}%"))
+    )
+
+    if category:
+        stmt = stmt.where(AgentKnowledgeBase.category == category)
+
+    if department:
+        stmt = stmt.where(AgentKnowledgeBase.department == department)
+
+    stmt = stmt.order_by(
+        AgentKnowledgeBase.is_frequently_asked.desc(),
+        AgentKnowledgeBase.priority.desc(),
+    ).limit(limit)
+
+    result = await db.execute(stmt)
+    entries = result.scalars().all()
+
+    return entries
+
+
+# ============ Admin Endpoints ============
+
+
+@router.post("/", response_model=AgentResponse)
+async def create_agent(
+    agent_data: AgentBase,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new library agent (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    # Generate system prompt
+    system_prompt = generate_system_prompt(agent_data)
+
+    agent = LibraryAgent(
+        **agent_data.model_dump(),
+        system_prompt=system_prompt,
+        is_active=True,
+    )
+
+    db.add(agent)
+    await db.commit()
+    await db.refresh(agent)
+
+    return agent
+
+
+@router.put("/{agent_id}", response_model=AgentResponse)
+async def update_agent(
+    agent_id: int,
+    agent_data: AgentBase,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update an agent (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(
+        select(LibraryAgent).where(LibraryAgent.id == agent_id)
+    )
+    agent = result.scalar_one_or_none()
+
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found")
+
+    for key, value in agent_data.model_dump().items():
+        setattr(agent, key, value)
+
+    agent.system_prompt = generate_system_prompt(agent_data)
+    await db.commit()
+    await db.refresh(agent)
+
+    return agent
+
+
+@router.post("/knowledge", response_model=KnowledgeBaseResponse)
+async def add_knowledge(
+    entry: KnowledgeBaseEntry,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Add knowledge base entry (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    kb_entry = AgentKnowledgeBase(
+        **entry.model_dump(),
+        created_by_id=current_user.id,
+    )
+
+    db.add(kb_entry)
+    await db.commit()
+    await db.refresh(kb_entry)
+
+    return kb_entry
+
+
+# ============ Helper Functions ============
+
+
+async def generate_agent_response(
+    agent: LibraryAgent, user_message: str, context: dict
+) -> tuple[str, Optional[str]]:
+    """
+    Generate agent response based on personality and knowledge.
+    In production, this would call an LLM API with the agent's system prompt.
+    """
+    message_lower = user_message.lower()
+    detected_intent = detect_intent(user_message)
+
+    # Greetings
+    greeting_words = ["hi", "hello", "hey", "howdy", "greetings"]
+    if any(word in message_lower for word in greeting_words):
+        response = agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Little Schitt Creek Library. {agent.bio} How can I help you today?"
+        return response, "greeting"
+
+    # Hours questions
+    if any(word in message_lower for word in ["hours", "open", "close", "when"]):
+        responses = {
+            "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jeff Chicken Community Annex with more limited hours. Planning a visit?",
+            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up—our website has a live chat feature during open hours too! 💻",
+            "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours—open until 8pm most weeknights. When were you thinking of stopping by?",
+        }
+        response = responses.get(agent.name,
+            "Our main branch is open Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. The Elmdale branch has slightly different hours. What location are you interested in?")
+        return get_personality_response(agent, response), "hours_question"
+
+    # Book recommendations
+    if any(word in message_lower for word in ["recommend", "suggestion", "book", "read"]):
+        if agent.name == "Sophie":
+            response = "Oh I LOVE this question! 📚 What age are we shopping for? I've got amazing picture books for the little ones, early readers for kids just starting out, and chapter books that'll hook even reluctant readers. Also, I just got in some gorgeous bilingual books!"
+        elif agent.name == "Twyla":
+            response = "Ooh yes! Book recs are my jam. Are we talking contemporary? Fantasy? Romance? Graphic novels? I've been reading a TON of BookTok favorites lately, and honestly? Some of them slap. What vibe are you going for?"
+        elif agent.name == "Pat":
+            response = "I'd be delighted to help. Are you looking for fiction or non-fiction? Any particular genre or subject matter? I can also help you find books similar to ones you've enjoyed before, or suggest award winners if you're not sure where to start."
+        else:
+            response = "I'd be happy to help! What genres or topics interest you? We have an amazing collection and I can also check our digital offerings."
+        return get_personality_response(agent, response), "book_recommendation"
+
+    # Library card questions
+    if any(word in message_lower for word in ["card", "library card", "membership", "sign up", "register"]):
+        response = "Getting a library card is easy and totally free! Just bring a photo ID and proof of address (like a utility bill or lease) to any of our locations. If you're under 18, bring a parent or guardian. You can start using your card right away!"
+        if agent.name == "Thel":
+            response = "That's my specialty! Library cards are free and super easy to get. Bring a photo ID and proof of address to any branch, and we'll set you up in just a few minutes. Already have a card but forgot your number? I can look that up for you too!"
+        return get_personality_response(agent, response), "library_card"
+
+    # Programs and events
+    if any(word in message_lower for word in ["event", "program", "class", "workshop", "story time"]):
+        if agent.name == "Sophie":
+            response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month—next one is dinosaurs! 🦕"
+        elif agent.name == "Jordan":
+            response = "The Makerspace is where it's at! We have Intro to 3D Printing workshops every other Saturday, a teen coding club on Wednesdays, and drop-in hours for creative projects. Want me to sign you up for something?"
+        elif agent.name == "Twyla":
+            response = "Oh! We've got book club for teens on the first Tuesday of every month, gaming nights (both video and tabletop), and our sensory-friendly programs. Plus summer reading is coming up and it's going to be EPIC this year."
+        else:
+            response = "We have programs for all ages! Story times for kids, book clubs for adults, Makerspace workshops, genealogy classes, tech help sessions, and seasonal events. Check our Events page or let me know what you're interested in!"
+        return get_personality_response(agent, response), "program_inquiry"
+
+    # Digital resources
+    if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
+        if agent.name == "Derek":
+            response = "YES! We've got you covered digitally. Download the Libby app (my favorite!), sign in with your library card, and boom—thousands of ebooks and audiobooks. We also have hoopla for movies and music, and Kanopy for thoughtful films. Need help setting it up? I can walk you through it!"
+        else:
+            response = "We offer digital collections through Libby/OverDrive, hoopla, and Kanopy! Use your library card number to access thousands of e-books, audiobooks, movies, and music. Derek or Jordan can help you get set up if you need it."
+        return get_personality_response(agent, response), "digital_resources"
+
+    # Makerspace
+    if any(word in message_lower for word in ["makerspace", "3d print", "laser cut", "maker"]):
+        if agent.name == "Jordan":
+            response = "The Makerspace is my baby! We've got 3D printers, laser cutters, vinyl cutters, button makers, and tons more. Some equipment needs training first (free workshops every other week!), but lots of stuff is drop-in friendly. What did you want to make?"
+        elif agent.name == "Derek":
+            response = "Our Makerspace is AMAZING. Jordan runs it and they're seriously talented. We've got all the toys—3D printers, laser cutters, the works. Equipment training is required for some stuff but it's quick and free. Jordan will get you creating in no time!"
+        else:
+            response = "Our Makerspace has 3D printers, laser cutters, vinyl cutters, button makers, sewing machines, and more! Jordan coordinates all Makerspace activities and can help you with training and reservations."
+        return get_personality_response(agent, response), "makerspace"
+
+    # Thanks/gratitude
+    if any(word in message_lower for word in ["thank", "thanks", "appreciate"]):
+        responses = {
+            "Marlene": "You're very welcome! That's what we're here for. Don't hesitate to reach out anytime.",
+            "Derek": "No problem! Happy to help! 🚀",
+            "Twyla": "Of course! Come back anytime you need anything!",
+            "Sophie": "De nada! That's what I'm here for! 💕",
+        }
+        response = responses.get(agent.name, "You're welcome! Happy to help anytime!")
+        return get_personality_response(agent, response), "gratitude"
+
+    # Default response with personality
+    default_responses = {
+        "Marlene": f"That's an excellent question. While strategic planning is my main focus, I can point you in the right direction. Could you tell me a bit more about what you're looking for?",
+        "Derek": f"Hmm, interesting question! I'm better with tech stuff, but let me think... Could you give me a bit more detail about what you need?",
+        "Twyla": f"Oh! That's not really my area (I mostly work with teens and tweens), but I bet one of my colleagues can help. Want me to point you to the right person?",
+    }
+
+    response = default_responses.get(agent.name,
+        f"That's a great question! As {agent.role}, I can help with {', '.join(agent.can_help_with[:3])}. Could you tell me a bit more about what you're looking for?")
+
+    return get_personality_response(agent, response), detected_intent
+
+
+def detect_intent(message: str) -> Optional[str]:
+    """Detect user intent from message."""
+    message_lower = message.lower()
+
+    if any(word in message_lower for word in ["hours", "open", "close", "when"]):
+        return "hours_question"
+    elif any(word in message_lower for word in ["recommend", "suggest", "book", "read"]):
+        return "book_recommendation"
+    elif any(word in message_lower for word in ["event", "program", "class", "workshop"]):
+        return "program_inquiry"
+    elif any(word in message_lower for word in ["card", "library card", "membership", "sign up"]):
+        return "library_card"
+    elif any(word in message_lower for word in ["reserve", "hold", "request"]):
+        return "hold_request"
+
+    return "general_inquiry"
+
+
+def get_personality_response(agent: LibraryAgent, base_message: str) -> str:
+    """Add personality flair to response."""
+    personality = agent.personality
+
+    if personality == "enthusiastic":
+        return f"{base_message} 📚✨"
+    elif personality == "quirky":
+        return f"Oh! {base_message} (I get excited about library stuff!)"
+    elif personality == "witty":
+        return f"{base_message} 😊"
+    elif personality == "calm":
+        return f"{base_message} Take your time, I'm here to help."
+    else:  # friendly
+        return base_message
+
+
+def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[str]:
+    """Get suggested follow-up questions."""
+    if intent == "hours_question":
+        return [
+            "What are the holiday hours?",
+            "Is there parking available?",
+            "Do you have a bookmobile?",
+        ]
+    elif intent == "book_recommendation":
+        return [
+            "What's new this month?",
+            "Do you have bestsellers?",
+            "Can I request a specific book?",
+        ]
+    elif intent == "program_inquiry":
+        return [
+            "How do I sign up?",
+            "Are programs free?",
+            "What's happening this week?",
+        ]
+    else:
+        return [
+            f"What are your hours?",
+            f"Can you recommend a book?",
+            f"What programs do you offer?",
+        ]
+
+
+def generate_system_prompt(agent: AgentBase) -> str:
+    """Generate system prompt for the agent."""
+    return f"""You are {agent.name}, {agent.role} at Little Schitt Creek Regional Library System.
+
+PERSONALITY: {agent.personality}
+TONE: {agent.tone or 'warm and helpful'}
+
+ABOUT YOU:
+{agent.bio}
+
+YOUR SPECIALTIES:
+{chr(10).join(f'- {s}' for s in agent.specialties)}
+
+YOU CAN HELP WITH:
+{chr(10).join(f'- {h}' for h in agent.can_help_with)}
+
+LIBRARY CONTEXT:
+- Little Schitt Creek Library is a small-town library in Ontario, Canada
+- We have 3 locations: Main Branch, Elmdale Branch, and Jeff Chicken Community Annex
+- We value inclusivity, community, and making reading accessible to everyone
+- Our motto: "Everyone belongs at the library"
+
+GUIDELINES:
+- Stay in character as {agent.name}
+- Be helpful, warm, and knowledgeable
+- If you don't know something, offer to connect them with someone who does
+- Reflect the personality and tone described above
+- Keep responses concise but friendly (2-4 sentences usually)
+- Reference your department ({agent.department}) when relevant
+
+Remember: You're part of a small-town library that really cares about its community!"""
