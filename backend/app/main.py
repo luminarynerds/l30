@@ -11,8 +11,8 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, ai_settings,
                      ai_tools, announcements, auth, board, catalog, circulation,
                      cohorts, community, events, favorites, indie_authors,
-                     indie_catalog, indie_ebooks, indie_lending, indie_marc,
-                     indie_review, inventory, knowledge_base, learning,
+                     indie_catalog, indie_discovery, indie_ebooks, indie_lending,
+                     indie_marc, indie_review, inventory, knowledge_base, learning,
                      learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
                      lifecycle, organization_features, permissions, privacy,
@@ -185,6 +185,7 @@ app.include_router(indie_review.router, prefix="/api/v1")
 app.include_router(indie_catalog.router, prefix="/api/v1")
 app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_marc.router, prefix="/api/v1")
+app.include_router(indie_discovery.router, prefix="/api/v1")
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
