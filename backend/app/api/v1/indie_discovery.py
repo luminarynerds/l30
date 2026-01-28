@@ -543,7 +543,7 @@ async def get_genre_page(
     genre: str,
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    sort: str = Query("popular", regex="^(popular|new|rating)$"),
+    sort: str = Query("popular", pattern="^(popular|new|rating)$"),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -950,7 +950,7 @@ async def get_atom_feed(
 @router.get("/embed/book/{book_id}", response_class=HTMLResponse)
 async def get_book_embed_widget(
     book_id: int,
-    theme: str = Query("light", regex="^(light|dark)$"),
+    theme: str = Query("light", pattern="^(light|dark)$"),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -1047,7 +1047,7 @@ async def get_book_embed_widget(
 @router.get("/embed/author/{author_id}", response_class=HTMLResponse)
 async def get_author_embed_widget(
     author_id: int,
-    theme: str = Query("light", regex="^(light|dark)$"),
+    theme: str = Query("light", pattern="^(light|dark)$"),
     db: AsyncSession = Depends(get_db)
 ):
     """
