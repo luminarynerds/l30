@@ -364,26 +364,37 @@ async def get_active_plan(db: AsyncSession = Depends(get_db)):
     return plan
 
 
-@router.get("/plans", response_model=List[PlanSummary])
+@router.get("/plans", response_model=PaginatedPlanSummary)
 async def list_plans(
     status: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all strategic plans. Public sees only active, staff sees all."""
+    """List all strategic plans with pagination. Public sees only active, staff sees all."""
     query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
+    count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
     if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
+        count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
     elif status:
         query = query.where(StrategicPlan.status == status)
+        count_query = count_query.where(StrategicPlan.status == status)
 
-    query = query.order_by(StrategicPlan.period_start.desc())
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(page_size)
     result = await db.execute(query)
     plans = result.scalars().all()
 
-    return [
+    items = [
         PlanSummary(
             id=p.id,
             title=p.title,
@@ -397,6 +408,14 @@ async def list_plans(
         )
         for p in plans
     ]
+
+    return PaginatedPlanSummary(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
 
 
 @router.get("/plans/{plan_id}", response_model=PlanResponse)
@@ -543,6 +562,51 @@ async def create_goal(
     await db.commit()
     await db.refresh(goal)
     return goal
+
+
+@router.get("/plans/{plan_id}/goals", response_model=PaginatedGoalResponse)
+async def list_goals(
+    plan_id: int,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+):
+    """List goals for a plan with pagination."""
+    # Verify plan exists
+    plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    if not plan_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    query = select(StrategicGoal).where(StrategicGoal.plan_id == plan_id)
+    count_query = select(func.count(StrategicGoal.id)).where(StrategicGoal.plan_id == plan_id)
+
+    # Apply filters
+    if status:
+        query = query.where(StrategicGoal.status == status)
+        count_query = count_query.where(StrategicGoal.status == status)
+    if category:
+        query = query.where(StrategicGoal.category == category)
+        count_query = count_query.where(StrategicGoal.category == category)
+
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(page_size)
+    result = await db.execute(query)
+    goals = result.scalars().all()
+
+    return PaginatedGoalResponse(
+        items=[GoalResponse.model_validate(g) for g in goals],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
 
 
 @router.put("/goals/{goal_id}", response_model=GoalResponse)

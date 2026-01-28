@@ -3,11 +3,12 @@ import { useAuth } from "../contexts/AuthContext";
 import {
   Target, Plus, Edit2, Trash2, Save, X, Upload, Download,
   Star, Image, FileText, Eye, EyeOff, Sparkles,
-  Award, Clock, Building2, Users, Layers, Copy
+  Award, Clock, Building2, Users, Layers, Copy, MessageCircle
 } from "lucide-react";
 import api from "../services/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
+import StrategicComments, { CommentCountBadge } from "../components/StrategicComments";
 
 interface TimelineEvent {
   year: number;
@@ -45,6 +46,7 @@ interface Goal {
   is_public: boolean;
   staff_can_update: boolean;
   metrics?: { name: string; current: number; target: number; unit?: string }[];
+  comment_count?: number;
 }
 
 interface TemplateMetric {
@@ -134,6 +136,7 @@ export default function StrategicAdminPage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [viewingGoalId, setViewingGoalId] = useState<number | null>(null);
 
   // Milestones
   const [milestones, setMilestones] = useState<Milestone[]>([]);
