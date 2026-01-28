@@ -388,7 +388,7 @@ export default function AdminAISettingsPage() {
                   onChange={(e) => setBriefConfig({ ...briefConfig, enabled: e.target.checked })}
                   className="rounded"
                 />
-                <label htmlFor="enabled" className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                <label htmlFor="enabled" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Enable AI brief generation
                 </label>
               </div>
@@ -506,7 +506,7 @@ export default function AdminAISettingsPage() {
               <div className="grid md:grid-cols-4 gap-4">
                 <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4 text-center">
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_generations}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total Generations</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Generations</p>
                 </div>
                 <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-4 text-center">
                   <p className="text-2xl font-bold text-green-700 dark:text-green-300">{stats.completed}</p>

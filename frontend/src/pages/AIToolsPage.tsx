@@ -88,8 +88,8 @@ const readingMoods = [
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
     'available': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-    'in-library': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange',
-    'coming-soon': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange',
+    'in-library': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
+    'coming-soon': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
   }
   const labels = {
     'available': 'Available now',
@@ -123,7 +123,7 @@ function AIToolCard({ tool, expanded, onToggle }: {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {tool.name}
           </h3>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange italic mt-0.5">
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light italic mt-0.5">
             {tool.tagline}
           </p>
         </div>
@@ -231,7 +231,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-3">
-          <Sparkles aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+          <Sparkles aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
         </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
           AI at the Library
@@ -449,7 +449,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* How We Steer It */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             How We Steer It
           </h2>
@@ -579,7 +579,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* Try It Out */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Try It Out
           </h2>
@@ -591,7 +591,7 @@ export default function AIToolsPage(): React.ReactElement {
           {/* Ask Ernie Demo */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex flex-col h-96">
             <div className="flex items-center gap-2 mb-4">
-              <Cat aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+              <Cat aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Ask Ernie
               </h3>
@@ -602,7 +602,7 @@ export default function AIToolsPage(): React.ReactElement {
             <div className="flex-1 overflow-y-auto mb-4 space-y-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-4">
               {ernieMessages.length === 0 ? (
                 <div className="text-center py-8">
-                  <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange mx-auto mb-3 opacity-50" />
+                  <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Ask me about library hours, events, getting a card, or the wifi password.
                   </p>
@@ -669,7 +669,7 @@ export default function AIToolsPage(): React.ReactElement {
           {/* Reading Recommendations Demo */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
-              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 What Should I Read Next?
               </h3>
@@ -825,7 +825,7 @@ export default function AIToolsPage(): React.ReactElement {
           </a>
           <a
             href="/contact"
-            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded-2xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-orange"
+            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded-2xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-orange"
           >
             Get in Touch
           </a>

@@ -314,7 +314,7 @@ function ProgramsTable({
                 </td>
                 <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream">
                   {program.total_minutes_read + program.total_books_read > 0 ? (
-                    <span className="text-lsc-orange dark:text-lsc-orange font-medium">
+                    <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
                       {program.total_minutes_read} min, {program.total_books_read} books
                     </span>
                   ) : (

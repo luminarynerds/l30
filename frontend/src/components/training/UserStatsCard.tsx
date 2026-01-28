@@ -36,7 +36,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
       {/* Level & XP */}
       <div className="flex items-center gap-4 mb-6">
         <div className="w-16 h-16 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
-          <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">
+          <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
             {stats.level}
           </span>
         </div>

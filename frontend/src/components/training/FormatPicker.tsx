@@ -93,7 +93,7 @@ export function FormatPicker({
               className={clsx(
                 'flex items-center gap-2 px-3 py-1.5 rounded-2xl text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange border-2 border-lsc-500'
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-500'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
               )}
             >
@@ -131,26 +131,26 @@ export function FormatPicker({
               )}
             >
               {isPreferred && (
-                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-dark/50 px-2 py-0.5 rounded-full">
+                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-cream/50 px-2 py-0.5 rounded-full">
                   your fave
                 </span>
               )}
 
               <Icon className={clsx(
                 'w-6 h-6',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
               )} />
 
               <span className={clsx(
                 'font-medium text-sm',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'
+                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream'
               )}>
                 {config.label}
               </span>
 
               <span className={clsx(
                 'text-xs text-center',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
               )}>
                 {config.description}
               </span>
@@ -159,7 +159,7 @@ export function FormatPicker({
         })}
       </div>
 
-      <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70 mt-4 text-center">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 text-center">
         Pick whatever works for your brain today. You can switch anytime.
       </p>
     </div>

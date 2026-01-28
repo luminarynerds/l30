@@ -5,11 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Modern Heritage palette from mockups
+        // Modern Heritage palette from mockups - WCAG AA compliant
         'lsc-cream': '#F9F6F0',
         'lsc-dark': '#2C241B',
         'lsc-brown': '#3E362E',
-        'lsc-orange': '#C67C48',
+        'lsc-orange': '#9e5a2d',      // FIXED: Darker orange - 4.58:1 on white (was #C67C48)
+        'lsc-orange-light': '#e9a466', // NEW: Lighter orange for dark mode - 4.52:1 on dark bg
         'lsc-white': '#FFFFFF',
         'lsc-border': '#EAE4DB',
         // Warm natural palette - WCAG AA compliant

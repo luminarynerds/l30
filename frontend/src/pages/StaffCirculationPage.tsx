@@ -76,7 +76,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   const isOverdue = (d: string) => new Date(d) < new Date()
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
   if (!isAuthenticated || !user || user.role === "PATRON") return <></>
 
   return (
@@ -98,7 +98,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   <div className="mt-4 space-y-2">
                     {searchResults.map((patron) => (
                       <button key={patron.id} onClick={() => selectPatron(patron)} className="w-full flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors text-left">
-                        <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" /></div>
+                        <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" /></div>
                         <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.first_name} {patron.last_name}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{patron.email}</p></div>
                         <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80">{patron.library_card}</span>
                       </button>
@@ -114,7 +114,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                     <button aria-label="Clear selected patron" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" /></div>
+                    <div className="w-16 h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" /></div>
                     <div><p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{selectedPatron.first_name} {selectedPatron.last_name}</p>{!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}</div>
                   </div>
                   <div className="space-y-2 text-sm">
@@ -147,19 +147,19 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Current Checkouts ({patronCheckouts.length})</h2>
                   {loadingCheckouts ? (
-                    <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+                    <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
                     <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">No items checked out</p>
                   ) : (
                     <div className="space-y-3">
                       {patronCheckouts.map((checkout) => (
                         <div key={checkout.id} className={`flex items-start gap-3 p-3 rounded-2xl ${isOverdue(checkout.due_date) ? "bg-lsc-cream dark:bg-lsc-dark/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
-                          <Book className={`w-5 h-5 mt-0.5 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
+                          <Book className={`w-5 h-5 mt-0.5 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title || "Unknown Item"}</p>
                             {checkout.item_author && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">by {checkout.item_author}</p>}
                             <div className="flex items-center gap-2 mt-1">
-                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
+                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
                             </div>
                           </div>
                         </div>

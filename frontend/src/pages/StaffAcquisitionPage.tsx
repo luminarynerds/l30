@@ -53,7 +53,7 @@ const getStatusBadge = (status: string) => {
   const styles: Record<string, string> = {
     new: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
     owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange",
+    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
   }
   return styles[status] || "bg-gray-100 text-gray-700"
 }

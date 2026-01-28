@@ -110,7 +110,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Read to Reduce Reviews
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Approve children's reading logs to reduce their overdue minutes
               </p>
             </div>
@@ -132,7 +132,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Pending Reviews</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Reviews</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.pending_reviews}</p>
                   </div>
                 </div>
@@ -143,7 +143,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Approved This Month</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Approved This Month</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.approved_minutes_this_month} min</p>
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Active Participants</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Participants</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.active_participants}</p>
                   </div>
                 </div>
@@ -180,7 +180,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {log.minutes} minutes
                           </span>
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             on {new Date(log.reading_date).toLocaleDateString()}
                           </span>
                         </div>
@@ -195,7 +195,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             "{log.notes}"
                           </p>
                         )}
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-dark/70 mt-2">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                           Submitted {new Date(log.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -204,7 +204,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                         <button
                           onClick={() => handleReview(log.id, true)}
                           disabled={reviewingId === log.id}
-                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-dark/50 rounded-2xl transition-colors disabled:opacity-50"
+                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/50 rounded-2xl transition-colors disabled:opacity-50"
                           title="Approve"
                         >
                           {reviewingId === log.id ? (
@@ -227,7 +227,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-dark/70">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-cream0" />
                 <p className="font-medium">All caught up!</p>
                 <p className="text-sm">No pending reading logs to review.</p>
@@ -260,7 +260,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   setShowRejectModal(null)
                   setRejectionReason("")
                 }}
-                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-dark/70 dark:hover:bg-lsc-brown rounded-2xl transition-colors"
+                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-2xl transition-colors"
               >
                 Cancel
               </button>

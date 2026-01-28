@@ -199,7 +199,7 @@ function ItemCard({
                 }}
               />
             ) : null}
-            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-dark/50" />
+            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-cream/50" />
           </div>
         )}
 
@@ -225,7 +225,7 @@ function ItemCard({
 
           {/* Format and Status badges with icons */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange rounded flex items-center gap-1">
+            <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light rounded flex items-center gap-1">
               {formatIcon}
               {formatLabel}
             </span>
@@ -233,7 +233,7 @@ function ItemCard({
               'text-xs px-2 py-1 rounded',
               item.status === 'available'
                 ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
-                : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange'
+                : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
             )}>
               {item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}
             </span>
@@ -287,7 +287,7 @@ function ItemCard({
                   onSpeak(speakableText)
                 }
               }}
-              className="mt-2 text-xs text-lsc-orange dark:text-lsc-orange hover:underline flex items-center gap-1"
+              className="mt-2 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
               aria-label={isSpeaking ? 'Stop reading aloud' : 'Read item description aloud'}
             >
               {isSpeaking ? (

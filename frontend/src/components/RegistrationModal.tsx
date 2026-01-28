@@ -99,7 +99,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
           <div className="p-4">
             {success ? (
               <div className="text-center py-6">
-                <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange mx-auto mb-4" />
+                <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   {registrationStatus === 'waitlisted' ? 'Added to Waitlist' : "You're Registered!"}
                 </h3>
@@ -131,7 +131,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     })}
                   </p>
                   {event.spots_remaining !== null && (
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange mt-1">
+                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
                       {event.spots_remaining > 0
                         ? `${event.spots_remaining} spots remaining`
                         : 'Event is full - join waitlist'}
