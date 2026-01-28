@@ -239,7 +239,7 @@ export default function StaffPatronsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -250,7 +250,7 @@ export default function StaffPatronsPage(): React.ReactElement {
               </div>
               <div className="flex gap-2">
                 <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" />
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <select
                     value={statusFilter}
                     onChange={(e) => {

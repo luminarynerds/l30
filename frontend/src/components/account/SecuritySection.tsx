@@ -200,12 +200,12 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
           {sessionsLoading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
           ) : sessions.length === 0 ? (
             <div className="text-center py-8">
               <Monitor className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70">No active sessions</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
             </div>
           ) : (
             <div className="space-y-3">

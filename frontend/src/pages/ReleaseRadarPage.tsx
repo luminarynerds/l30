@@ -274,7 +274,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                         <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-2xl shadow-sm flex-shrink-0" />
                       ) : (
                         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center flex-shrink-0">
-                          <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/50" />
+                          <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/50 dark:text-lsc-cream/50" />
                         </div>
                       )}
 
@@ -299,7 +299,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                             </span>
                           )}
                           {item.book.publisher && (
-                            <span className="text-lsc-dark/70">{item.book.publisher}</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{item.book.publisher}</span>
                           )}
                         </div>
                       </div>
@@ -344,12 +344,12 @@ export default function ReleaseRadarPage(): React.ReactElement {
                         <img src={author.image_url} alt={`Photo of ${author.name}`} className="w-10 h-10 rounded-full object-cover" />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                          <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/50" />
+                          <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
                         </div>
                       )}
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{author.name}</p>
-                        <p className="text-xs text-lsc-dark/70">{author.source === "local" ? `${author.follower_count} followers` : "From Google Books"}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{author.source === "local" ? `${author.follower_count} followers` : "From Google Books"}</p>
                       </div>
                     </div>
                     <button
@@ -382,12 +382,12 @@ export default function ReleaseRadarPage(): React.ReactElement {
                           <img src={follow.author.image_url} alt={`Photo of ${follow.author.name}`} className="w-12 h-12 rounded-full object-cover" />
                         ) : (
                           <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                            <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/50" />
+                            <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/50" />
                           </div>
                         )}
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{follow.author.name}</p>
-                          <div className="flex items-center gap-2 text-xs text-lsc-dark/70">
+                          <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             <span>{follow.author.follower_count} followers</span>
                             {follow.notify_on_release && <Bell aria-hidden="true" className="w-3 h-3" />}
                           </div>

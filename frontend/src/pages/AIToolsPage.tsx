@@ -24,15 +24,15 @@ const aiTools: AITool[] = [
   {
     name: 'AI Writing Assistant',
     tagline: 'Your words stay yours.',
-    description: 'Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.',
+    description: 'Stuck on that cover letter? Having writer\'s block at 2 AM? Get help brainstorming, editing, or drafting without selling your soul to Big Tech. Runs entirely on library computers. What you write stays between you and us (and definitely not with OpenAI).',
     icon: PenTool,
     status: 'in-library',
-    iconColor: 'text-green-600 dark:text-green-400',
+    iconColor: 'text-lsc-orange',
   },
   {
     name: 'What Should I Read Next?',
     tagline: 'Better than "customers also bought."',
-    description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
+    description: 'Tired of algorithmic book recommendations that make no sense? Tell us what you loved (or hated), and we\'ll suggest something actually good. No tracking, no ads, just genuine recommendations from someone who actually reads.',
     icon: BookOpen,
     status: 'available',
     iconColor: 'text-lsc-orange',
@@ -40,7 +40,7 @@ const aiTools: AITool[] = [
   {
     name: 'Ask Ernie',
     tagline: 'Reference help with cattitude.',
-    description: 'Quick answers about library hours, events, your account, and basic reference questions. Ernie judges silently.',
+    description: 'Questions about library hours? WiFi password? How to find that book you vaguely remember? Ernie\'s got you covered. Available 24/7 because Ernie never sleeps. (Ernie also judges your questions silently, but he\'ll help anyway.)',
     icon: Cat,
     status: 'available',
     iconColor: 'text-lsc-orange',
@@ -48,34 +48,34 @@ const aiTools: AITool[] = [
   {
     name: 'Seed Library Helper',
     tagline: 'From our Master Gardeners to your garden.',
-    description: 'Planting guides, growing tips, and troubleshooting for seeds from our seed library. Powered by local knowledge.',
+    description: 'Kill every plant you touch? Our Master Gardeners have compiled decades of knowledge into this tool. Get planting guides, growing tips, and troubleshooting for seeds from our collection. Local knowledge that actually works in our climate.',
     icon: Sprout,
     status: 'coming-soon',
-    iconColor: 'text-green-500 dark:text-green-400',
+    iconColor: 'text-lsc-orange',
   },
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
-    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
+    description: 'Point your phone at Main Street and watch Little Schitt Creek come alive as it was 50 years ago. Augmented reality walking tours that make history tangible. Derek built this partly to prove it was possible. It worked.',
     icon: MapPin,
     status: 'available',
-    iconColor: 'text-purple-500 dark:text-purple-400',
+    iconColor: 'text-lsc-orange',
   },
   {
     name: 'Immersive Content Creation',
     tagline: 'Create in virtual space.',
-    description: 'Use VR/AR tools to create art, music, and stories in immersive environments. Build virtual worlds or enhance real spaces with digital elements.',
+    description: 'Build virtual worlds. Make digital art. Tell stories in 3D. Our VR/AR tools let creators (local businesses, artists, students) make things that blow people\'s minds. No experience necessary. Just imagination.',
     icon: Palette,
     status: 'coming-soon',
-    iconColor: 'text-pink-500 dark:text-pink-400',
+    iconColor: 'text-lsc-orange',
   },
   {
     name: 'AI Podcasting Assistant',
     tagline: 'From idea to episode.',
-    description: 'Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.',
+    description: 'Have a story to tell but no equipment? No editing skills? Our AI assistant handles script writing, voice cloning, and audio editing. Perfect for local creators, small businesses, and storytellers who are tired of their ideas staying in their heads.',
     icon: Headphones,
     status: 'available',
-    iconColor: 'text-indigo-500 dark:text-indigo-400',
+    iconColor: 'text-lsc-orange',
   },
 ]
 
@@ -87,7 +87,7 @@ const readingMoods = [
 
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
-    'available': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+    'available': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
     'in-library': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
     'coming-soon': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
   }
@@ -227,36 +227,29 @@ export default function AIToolsPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-3">
           <Sparkles aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+        <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
           AI at the Library
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
           Smart tools that run locally, respect your privacy, and actually help.
         </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 max-w-2xl mx-auto">
           Built by library people for library people. We promise no buzzwords.
         </p>
-        {/* Status badge - inline with content */}
-        <div className="flex justify-center mt-4">
-          <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
-            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            Open until 6 PM today
-          </div>
-        </div>
       </div>
 
       {/* AI Promise */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8 md:p-12">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-2">
           Our AI Promise
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-8 text-base">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-8 text-base max-w-2xl mx-auto">
           The boring legal version is in our privacy policy. Here's the human version.
         </p>
         <div className="grid md:grid-cols-3 gap-6">
@@ -450,11 +443,11 @@ export default function AIToolsPage(): React.ReactElement {
       <section>
         <div className="flex items-center gap-2 mb-4">
           <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             How We Steer It
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-8">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-8 max-w-2xl">
           The AI doesn't just work out of the box. Derek spent months configuring it to be useful, safe, and true to our values. Here's what that actually looks like.
         </p>
 
@@ -580,11 +573,11 @@ export default function AIToolsPage(): React.ReactElement {
       <section>
         <div className="flex items-center gap-2 mb-4">
           <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Try It Out
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6 max-w-2xl">
           These demos show what our AI tools can do. The full versions are even better.
         </p>
         <div className="grid md:grid-cols-2 gap-6">
@@ -697,10 +690,10 @@ export default function AIToolsPage(): React.ReactElement {
 
       {/* All AI Tools */}
       <section>
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           All AI Tools
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6 max-w-2xl">
           Click any tool to learn more about what it does and how it works.
         </p>
         <div className="space-y-3">
@@ -717,10 +710,10 @@ export default function AIToolsPage(): React.ReactElement {
 
       {/* Technical Specs */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8 md:p-12">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-2">
           Technical Specs
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-8 text-base">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-8 text-base max-w-2xl mx-auto">
           The nerdy details, if you care.
         </p>
         <div className="space-y-4 max-w-2xl mx-auto">
@@ -749,10 +742,10 @@ export default function AIToolsPage(): React.ReactElement {
 
       {/* FAQ */}
       <section>
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Questions People Actually Ask
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6 max-w-2xl">
           And honest answers
         </p>
         <div className="space-y-4">
@@ -809,10 +802,10 @@ export default function AIToolsPage(): React.ReactElement {
 
       {/* Ready to Try It */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl p-8 md:p-12 text-center">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Ready to Try It?
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-base">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-base max-w-2xl mx-auto">
           Come to the library and ask any staff member. We'll show you around. Ernie will judge you regardless.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -821,7 +814,7 @@ export default function AIToolsPage(): React.ReactElement {
             className="inline-flex items-center justify-center px-6 py-3 bg-lsc-orange text-lsc-white rounded-2xl font-semibold hover:bg-lsc-orange/90 transition-colors"
           >
             All Digital Resources
-            <span className="ml-2">&gt;</span>
+            <span className="ml-2">→</span>
           </a>
           <a
             href="/contact"

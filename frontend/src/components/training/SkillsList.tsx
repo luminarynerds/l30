@@ -108,13 +108,13 @@ export const SkillsList: React.FC<{
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 space-y-3">
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70" />
+          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder="Search skills by name..."
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream dark:placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
@@ -122,7 +122,7 @@ export const SkillsList: React.FC<{
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {/* Category Filter */}
           <div className="flex items-center gap-2">
-            <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70" />
+            <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <select
               id="skills-category-filter"
               aria-label="Filter by category"

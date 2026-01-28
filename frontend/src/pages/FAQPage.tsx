@@ -45,7 +45,7 @@ export default function FAQPage(): React.ReactElement {
   const totalQuestions = faqCategories.reduce((acc, cat) => acc + cat.items.length, 0)
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">

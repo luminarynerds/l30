@@ -18,7 +18,7 @@ Expected performance improvement:
 - Hold queue queries: 40-70% faster
 
 Revision ID: perf001
-Revises: a58748924639
+Revises: n1o2t3i4f5y6
 Create Date: 2026-01-27 12:06:53.861099
 """
 from typing import Sequence, Union
@@ -27,7 +27,7 @@ import sqlalchemy as sa
 
 
 revision: str = 'perf001'
-down_revision: Union[str, None] = 'a58748924639'
+down_revision: Union[str, None] = 'n1o2t3i4f5y6'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
