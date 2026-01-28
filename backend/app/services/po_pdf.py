@@ -1,6 +1,6 @@
 """Purchase Order PDF generation using ReportLab"""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from io import BytesIO
 

@@ -5,7 +5,7 @@ Provides endpoints for:
 - Circulation statistics
 - Popular items report
 """
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ...models.user import User
+from ...models.user import User, UserRole
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-reports"])
@@ -70,7 +70,7 @@ async def get_circulation_report(
     )
     returns_today = returns_result.scalar() or 0
 
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     overdue_result = await db.execute(
         select(func.count(Checkout.id)).where(
             Checkout.status == CheckoutStatus.active, Checkout.due_date < now
@@ -112,7 +112,7 @@ async def get_popular_items(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the most popular items based on checkout count."""
-    cutoff_date = datetime.now() - timedelta(days=days)
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
 
     result = await db.execute(
         select(

@@ -10,13 +10,14 @@ Provides endpoints for:
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.user import User, UserRole
 from ...models.indie_author import IndieEbook, EbookSubmissionStatus
 from ...schemas.indie_author import (
@@ -146,7 +147,9 @@ async def update_ebook_marc_data(
 
 
 @router.get("/staff/ebooks/{ebook_id}/marc/export")
+@limiter.limit("20/hour")
 async def export_single_marc_record(
+    request: Request,
     ebook_id: int,
     format: str = Query("marc21", pattern=r"^(marc21|marcxml|dublin_core)$"),
     staff: User = Depends(require_staff),
@@ -159,6 +162,8 @@ async def export_single_marc_record(
     - marc21: Binary MARC21 format (.mrc)
     - marcxml: MARC XML format (.xml)
     - dublin_core: Dublin Core XML format (.xml)
+
+    Rate Limit: 20 requests per hour (MARC file generation is CPU-intensive)
     """
     result = await db.execute(
         select(IndieEbook)
@@ -208,7 +213,9 @@ async def export_single_marc_record(
 
 
 @router.post("/staff/marc/export-batch")
+@limiter.limit("10/hour")
 async def export_batch_marc_records(
+    request: Request,
     export_request: MARCExportRequest,
     staff: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
@@ -217,6 +224,8 @@ async def export_batch_marc_records(
     Export multiple ebook MARC records in a single file.
 
     Useful for bulk import into ILS systems.
+
+    Rate Limit: 10 requests per hour (batch MARC file generation is CPU and memory-intensive)
     """
     # Fetch all requested ebooks
     result = await db.execute(

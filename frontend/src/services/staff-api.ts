@@ -246,10 +246,10 @@ export interface UpdateUserData {
 
 export async function searchUsers(token: string, query?: string, page = 1, perPage = 20): Promise<UserSearchResult> {
   const params = new URLSearchParams()
-  if (query) params.set('q', query)
+  if (query) params.set('search', query)
   params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
-  const res = await fetch(`${API_BASE}/admin/users?${params}`, {
+  params.set('limit', perPage.toString())
+  const res = await fetch(`${API_BASE}/users?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   if (!res.ok) {
@@ -260,7 +260,7 @@ export async function searchUsers(token: string, query?: string, page = 1, perPa
 }
 
 export async function getUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/admin/users/${userId}`, {
+  const res = await fetch(`${API_BASE}/users/${userId}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   if (!res.ok) {
@@ -271,7 +271,7 @@ export async function getUser(token: string, userId: number): Promise<AdminUser>
 }
 
 export async function createUser(token: string, data: CreateUserData): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/admin/users`, {
+  const res = await fetch(`${API_BASE}/users`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(data),
@@ -284,7 +284,7 @@ export async function createUser(token: string, data: CreateUserData): Promise<A
 }
 
 export async function updateUser(token: string, userId: number, data: UpdateUserData): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/admin/users/${userId}`, {
+  const res = await fetch(`${API_BASE}/users/${userId}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(data),
@@ -297,7 +297,7 @@ export async function updateUser(token: string, userId: number, data: UpdateUser
 }
 
 export async function deleteUser(token: string, userId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/admin/users/${userId}`, {
+  const res = await fetch(`${API_BASE}/users/${userId}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -308,7 +308,7 @@ export async function deleteUser(token: string, userId: number): Promise<void> {
 }
 
 export async function lockUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/admin/users/${userId}/lock`, {
+  const res = await fetch(`${API_BASE}/users/${userId}/lock`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -320,7 +320,7 @@ export async function lockUser(token: string, userId: number): Promise<AdminUser
 }
 
 export async function unlockUser(token: string, userId: number): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/admin/users/${userId}/unlock`, {
+  const res = await fetch(`${API_BASE}/users/${userId}/unlock`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   })

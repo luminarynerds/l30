@@ -29,12 +29,13 @@ def _ensure_admin(current_user: User) -> None:
 @router.get("", response_model=OrganizationFeaturesResponse)
 async def get_organization_features(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ) -> OrganizationFeaturesResponse:
     """
     Get organization-wide feature settings.
 
-    Available to all authenticated users (they need to know what features are enabled).
+    Public endpoint - no authentication required.
+    Frontend needs this data before login to render available features correctly.
+    Contains only non-sensitive feature flags and configuration.
     """
     features = await OrganizationFeaturesService.get_or_create_features(db)
     return OrganizationFeaturesResponse.from_orm(features)

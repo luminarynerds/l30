@@ -1,0 +1,315 @@
+================================================================================
+CRITICAL SECURITY ISSUES - MUST FIX BEFORE PRODUCTION DEPLOYMENT
+================================================================================
+Date: 2026-01-27
+Status: BLOCKING GO-LIVE
+
+================================================================================
+ISSUE #1: CRITICAL - Synchronous Database Access in Async Context
+================================================================================
+Location: /opt/lsc/backend/app/core/timezone_utils.py (Line 136)
+Risk Level: CRITICAL
+Category: Performance/Reliability
+
+Problem:
+  Uses synchronous .query() in async application - will block event loop
+  and cause entire application to become unresponsive
+
+Current Code:
+  def get_branch_timezone(db, branch_id: str) -> str | None:
+      branch = db.query(LibraryBranch).filter(...).first()
+      return branch.timezone if branch else None
+
+Fix:
+  async def get_branch_timezone(db: AsyncSession, branch_id: str) -> str | None:
+      result = await db.execute(
+          select(LibraryBranch).where(LibraryBranch.id == UUID(branch_id))
+      )
+      branch = result.scalar_one_or_none()
+      return branch.timezone if branch else None
+
+Impact If Not Fixed:
+  - Complete application lockup under concurrent load
+  - All requests timeout (60-second command timeout)
+  - Cascading failure of entire service
+  - Impossible to use in production
+
+Priority: EMERGENCY - Fix before testing!
+
+================================================================================
+ISSUE #2: CRITICAL - Timezone-Naive Datetime Comparisons (20+ locations)
+================================================================================
+Location: Multiple files
+  - /opt/lsc/backend/app/api/v1/circulation.py:75
+  - /opt/lsc/backend/app/api/v1/ai_tools.py (multiple)
+  - /opt/lsc/backend/app/api/v1/announcements.py (multiple)
+  - /opt/lsc/backend/app/api/v1/strategic.py (multiple)
+  - /opt/lsc/backend/app/api/v1/health.py (multiple)
+  - /opt/lsc/backend/app/api/v1/board/voting.py
+
+Risk Level: CRITICAL
+Category: Data Integrity
+
+Problem:
+  Comparing timezone-naive datetimes with timezone-aware datetimes
+  causes undefined behavior, incorrect business logic, data corruption
+
+Example Issue in circulation.py:
+  now = datetime.now()  # Naive (no timezone)
+  if hold.expires_at >= now:  # expires_at is timezone-aware
+      return False
+
+If server is UTC-8:
+  - Hold expires at: 2026-01-27 15:00:00+00:00 (UTC)
+  - Comparison uses: 2026-01-27 15:00:00 (naive = local time)
+  - Holds expire 8 hours EARLY
+  - Patrons lose holds unexpectedly
+  - Voting periods become incorrect
+  - Fine calculations fail
+
+Global Fix:
+  Replace all instances of:
+    datetime.now()  ->  datetime.now(timezone.utc)
+    datetime.utcnow()  ->  datetime.now(timezone.utc)
+
+  Add import:
+    from datetime import timezone
+
+  Locations to fix (20+ instances):
+    /opt/lsc/backend/app/api/v1/ai_tools.py - Search for datetime.utcnow()
+    /opt/lsc/backend/app/api/v1/announcements.py - Multiple instances
+    /opt/lsc/backend/app/api/v1/strategic.py - Multiple instances
+    /opt/lsc/backend/app/api/v1/health.py - Multiple instances
+    /opt/lsc/backend/app/api/v1/board/voting.py - Critical for voting!
+    /opt/lsc/backend/app/api/v1/board/documents.py - Line 81
+
+Priority: EMERGENCY - Core business logic depends on correct datetime handling
+
+Impact If Not Fixed:
+  - Holds expire at wrong times
+  - Voting periods broken
+  - Fine calculations incorrect
+  - Inventory availability wrong
+  - Cascading data corruption
+
+================================================================================
+ISSUE #3: HIGH - Unsafe Dynamic Attribute Setting (setattr)
+================================================================================
+Location: /opt/lsc/backend/app/api/v1/auth.py (Lines 852-858)
+  and 20+ other files with same pattern
+
+Risk Level: HIGH
+Category: Input Validation / Privilege Escalation
+
+Problem:
+  Uses blindly setattr() without whitelist - allows modification of
+  protected fields like is_active, role, password_hash, etc.
+
+Current Code:
+  update_data = user_update.model_dump(exclude_unset=True)
+  for field, value in update_data.items():
+      setattr(current_user, field, value)  # DANGEROUS!
+
+Exploitation:
+  PUT /api/v1/auth/me
+  {
+    "first_name": "Hacker",
+    "is_active": true,
+    "parental_consent_given": true,
+    "email_verified": true
+  }
+
+Fix (use whitelist):
+  ALLOWED_FIELDS = {'first_name', 'last_name', 'phone', 'address'}
+
+  update_data = user_update.model_dump(exclude_unset=True)
+  for field in ALLOWED_FIELDS:
+      if field in update_data:
+          setattr(current_user, field, update_data[field])
+
+Affected Files (apply same fix to all):
+  - /opt/lsc/backend/app/api/v1/auth.py:855
+  - /opt/lsc/backend/app/api/v1/acquisition.py
+  - /opt/lsc/backend/app/api/v1/acquisition_po.py (2 instances)
+  - /opt/lsc/backend/app/api/v1/ai_tools.py
+  - /opt/lsc/backend/app/api/v1/announcements.py
+  - /opt/lsc/backend/app/api/v1/catalog.py
+  - /opt/lsc/backend/app/api/v1/community.py
+  - /opt/lsc/backend/app/api/v1/events.py
+  - /opt/lsc/backend/app/api/v1/indie_authors.py
+  - And others
+
+Priority: HIGH - Blocks deployment
+
+Impact If Not Fixed:
+  - Users can escalate privileges
+  - Users can activate/deactivate accounts
+  - Users can modify verification status
+  - Complete authorization bypass
+
+================================================================================
+ISSUE #4: HIGH - Race Condition in Hold Position Updates
+================================================================================
+Location: /opt/lsc/backend/app/api/v1/circulation.py (Lines 88-99)
+
+Risk Level: HIGH
+Category: Race Condition / Data Integrity
+
+Problem:
+  Multiple UPDATE statements instead of atomic operation
+  Two concurrent expirations can corrupt hold positions
+
+Current Code:
+  for remaining_hold in remaining_holds.scalars().all():
+      remaining_hold.position -= 1  # Multiple UPDATE statements
+
+Scenario:
+  1. Hold A at position 1 expires
+  2. Hold B at position 2 and C at position 3 need decrement
+  3. Two concurrent expirations both fetch position=2
+  4. Both decrement to position=1
+  5. Now B and C have duplicate position=1
+  6. Queue order corrupted forever
+
+Fix (use atomic UPDATE):
+  await db.execute(
+      update(Hold)
+      .where(
+          Hold.item_id == hold.item_id,
+          Hold.position > hold.position,
+          Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+      )
+      .values(position=Hold.position - 1)
+  )
+
+Priority: HIGH - Data integrity issue
+
+Impact If Not Fixed:
+  - Hold queue becomes corrupted
+  - Wrong patrons get notified for items
+  - Can't recover position order without manual DB intervention
+  - Inventory management becomes unreliable
+
+================================================================================
+ISSUE #5: HIGH - Authorization Bypass via String Hardcoding
+================================================================================
+Location: /opt/lsc/backend/app/api/v1/board/documents.py (Lines 51, 70)
+
+Risk Level: HIGH
+Category: Authorization
+
+Problem:
+  Uses hardcoded strings instead of UserRole enum
+  Not synchronized if enum values change
+
+Current Code:
+  if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+      raise HTTPException(status_code=403, detail="Staff access required")
+
+Fix:
+  from .dependencies import require_staff
+
+  @router.post("/documents", response_model=BoardDocumentResponse)
+  async def upload_document(
+      document: BoardDocumentCreate,
+      current_user: User = Depends(require_staff),  # Proper dependency
+      db: AsyncSession = Depends(get_db),
+  ):
+
+Priority: HIGH - Authorization inconsistency
+
+Impact If Not Fixed:
+  - Authorization logic becomes fragile
+  - Refactoring enum breaks authorization silently
+  - No type checking
+
+================================================================================
+ISSUE #6: HIGH - Role Escalation in User Update
+================================================================================
+Location: /opt/lsc/backend/app/api/v1/users.py (Lines 167-195)
+
+Risk Level: HIGH
+Category: Authorization
+
+Problem:
+  Only checks SUPER_ADMIN promotion, not demotion
+  Admin can demote other admins with no checks
+
+Current Code:
+  if "role" in update_data and update_data["role"] == UserRole.SUPER_ADMIN:
+      if admin_user.role != UserRole.SUPER_ADMIN:
+          raise HTTPException(...)
+
+  # BUT: No check for demoting SUPER_ADMIN users!
+  for field, value in update_data.items():
+      setattr(user, field, value)
+
+Exploitation:
+  Admin can demote competing SUPER_ADMIN:
+  PUT /api/v1/admin/users/5
+  {"role": "ADMIN"}  # Demotes SUPER_ADMIN to ADMIN - NO CHECK!
+
+Fix:
+  if "role" in update_data:
+      new_role = update_data["role"]
+      if user.role == UserRole.SUPER_ADMIN:
+          if admin_user.role != UserRole.SUPER_ADMIN:
+              raise HTTPException(
+                  status_code=403,
+                  detail="Cannot modify SUPER_ADMIN user"
+              )
+
+Priority: HIGH - Privilege escalation
+
+Impact If Not Fixed:
+  - Admins can demote each other
+  - SUPER_ADMIN privileges can be removed
+  - No audit trail of privilege changes
+
+================================================================================
+REMEDIATION CHECKLIST
+================================================================================
+
+Before Any Testing:
+  [ ] Fix CRITICAL #1 - make get_branch_timezone() async
+  [ ] Fix CRITICAL #2 - replace all datetime.now() and datetime.utcnow()
+  [ ] Verify no datetime.utcnow() or naive datetime.now() remain
+
+Before Production Deployment:
+  [ ] Fix HIGH #3 - add whitelist to all setattr() calls
+  [ ] Fix HIGH #4 - use atomic UPDATE for hold positions
+  [ ] Fix HIGH #5 - use UserRole enum consistently
+  [ ] Fix HIGH #6 - protect SUPER_ADMIN demotion
+  [ ] Fix HIGH #7 - fix board/voting datetime handling
+
+Additional Pre-Deployment Fixes:
+  [ ] Add MAX_OFFSET limit to pagination endpoints (MEDIUM #8)
+  [ ] Disable API docs in production (MEDIUM #10)
+  [ ] Disable /docs and /redoc endpoints in main.py
+
+================================================================================
+TESTING AFTER FIXES
+================================================================================
+
+Critical Test Cases:
+  1. Concurrent hold expirations - verify position uniqueness
+  2. Timezone datetime comparisons - verify UTC handling
+  3. Role escalation attempts - verify privilege checks
+  4. User update with invalid fields - verify whitelist works
+  5. Pagination with extreme offsets - verify limits enforced
+  6. Admin demotion attempts - verify SUPER_ADMIN protection
+  7. Logout with Redis unavailable - verify proper error handling
+
+Load Test:
+  - Verify timezone_utils doesn't block event loop
+  - Verify no timeouts under concurrent requests
+  - Verify no event loop blocking issues
+
+================================================================================
+CONTACT FOR QUESTIONS
+================================================================================
+This security scan identified critical vulnerabilities that MUST be fixed
+before production deployment. Do not proceed to go-live until all CRITICAL
+and HIGH issues are resolved.
+
+Full report available in: /opt/lsc/SECURITY_SCAN_2026-01-27.md

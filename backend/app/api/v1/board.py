@@ -1,6 +1,6 @@
 """Board governance API endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -74,7 +74,7 @@ async def get_public_meetings(
     """Get public meeting schedule."""
     query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
     if upcoming_only:
-        query = query.where(BoardMeeting.scheduled_date >= datetime.utcnow())
+        query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
 
     result = await db.execute(query)
@@ -174,7 +174,7 @@ async def update_board_member(
 
     for key, value in member.model_dump(exclude_unset=True).items():
         setattr(db_member, key, value)
-    db_member.updated_at = datetime.utcnow()
+    db_member.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_member)
     return db_member
@@ -215,7 +215,7 @@ async def update_meeting(
 
     for key, value in meeting.model_dump(exclude_unset=True).items():
         setattr(db_meeting, key, value)
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_meeting)
     return db_meeting
@@ -239,7 +239,7 @@ async def cancel_meeting(
 
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Meeting cancelled"}
 
@@ -315,7 +315,7 @@ async def create_minutes(
         for key, value in minutes.model_dump(exclude_unset=True).items():
             if key != "meeting_id":
                 setattr(existing, key, value)
-        existing.updated_at = datetime.utcnow()
+        existing.updated_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(existing)
         return existing
@@ -365,7 +365,7 @@ async def approve_minutes(
         )
 
     db_minutes.approved = True
-    db_minutes.approved_at = datetime.utcnow()
+    db_minutes.approved_at = datetime.now(timezone.utc)
     db_minutes.approved_by_id = current_user.id
     db_minutes.approval_vote_result = vote_result
     db_minutes.status = "approved"
@@ -489,14 +489,17 @@ async def open_vote(
         )
 
     # Enforce vote timing - cannot open before opens_at
-    if db_vote.opens_at and datetime.utcnow() < db_vote.opens_at.replace(tzinfo=None):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
-        )
+    if db_vote.opens_at:
+        # Ensure opens_at is timezone-aware for proper comparison
+        opens_at_aware = db_vote.opens_at if db_vote.opens_at.tzinfo else db_vote.opens_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) < opens_at_aware:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
+            )
 
     db_vote.status = "open"
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Vote opened"}
 
@@ -538,7 +541,7 @@ async def close_vote(
     db_vote.final_tally_no = no_count
     db_vote.final_tally_abstain = abstain_count
     db_vote.closed_by_id = current_user.id
-    db_vote.closed_at_actual = datetime.utcnow()
+    db_vote.closed_at_actual = datetime.now(timezone.utc)
 
     # Determine if passed based on vote type
     # Quorum counts all participants (including abstentions) - members who are present
@@ -561,7 +564,7 @@ async def close_vote(
     else:
         db_vote.passed = False  # Failed quorum
 
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {
         "message": "Vote closed",
@@ -614,9 +617,9 @@ async def publish_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     db_doc.status = "published"
-    db_doc.published_date = datetime.utcnow()
+    db_doc.published_date = datetime.now(timezone.utc)
     db_doc.published_by_id = current_user.id
-    db_doc.updated_at = datetime.utcnow()
+    db_doc.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Document published"}
 
@@ -840,10 +843,10 @@ async def check_in_attendee(
         raise HTTPException(status_code=400, detail="Attendee already checked in")
 
     db_attendance.attendance_status = checkin.attendance_status
-    db_attendance.checked_in_at = datetime.utcnow()
+    db_attendance.checked_in_at = datetime.now(timezone.utc)
     db_attendance.attended_remotely = checkin.attended_remotely
     db_attendance.remote_connection_method = checkin.remote_connection_method
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_attendance)
@@ -879,10 +882,10 @@ async def check_out_attendee(
     if db_attendance.checked_out_at:
         raise HTTPException(status_code=400, detail="Attendee already checked out")
 
-    db_attendance.checked_out_at = datetime.utcnow()
+    db_attendance.checked_out_at = datetime.now(timezone.utc)
     if db_attendance.attendance_status == "present":
         db_attendance.attendance_status = "left_early"
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_attendance)
@@ -918,7 +921,7 @@ async def mark_absent(
     db_attendance.absence_reason = reason
     if excused:
         db_attendance.excused_by_id = current_user.id
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     return {"message": f"Attendee marked as {'excused' if excused else 'absent'}"}
@@ -1093,7 +1096,7 @@ async def update_action_item(
 
     for key, value in action_item.model_dump(exclude_unset=True).items():
         setattr(db_action, key, value)
-    db_action.updated_at = datetime.utcnow()
+    db_action.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_action)
@@ -1144,15 +1147,15 @@ async def update_action_item_status(
 
     db_action.status = new_status
     if status_update.notes:
-        db_action.notes = (db_action.notes or "") + f"\n[{datetime.utcnow().isoformat()}] {status_update.notes}"
+        db_action.notes = (db_action.notes or "") + f"\n[{datetime.now(timezone.utc).isoformat()}] {status_update.notes}"
 
     if new_status == "completed":
-        db_action.completed_at = datetime.utcnow()
+        db_action.completed_at = datetime.now(timezone.utc)
         db_action.progress_percentage = 100
     elif new_status == "in_progress" and db_action.progress_percentage == 0:
         db_action.progress_percentage = 10
 
-    db_action.updated_at = datetime.utcnow()
+    db_action.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_action)
     return db_action

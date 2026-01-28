@@ -1,6 +1,6 @@
 """Board meeting management endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -30,7 +30,7 @@ async def get_public_meetings(
     """Get public meeting schedule."""
     query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
     if upcoming_only:
-        query = query.where(BoardMeeting.scheduled_date >= datetime.utcnow())
+        query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
 
     result = await db.execute(query)
@@ -97,7 +97,7 @@ async def update_meeting(
 
     for key, value in meeting.model_dump(exclude_unset=True).items():
         setattr(db_meeting, key, value)
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_meeting)
     return db_meeting
@@ -121,7 +121,7 @@ async def cancel_meeting(
 
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Meeting cancelled"}
 
