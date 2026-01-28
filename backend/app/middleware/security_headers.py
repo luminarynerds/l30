@@ -70,10 +70,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # This work is tracked for future implementation.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline'; "  # See documentation above - accepted risk
-            "style-src 'self' 'unsafe-inline'; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; "  # See documentation above - accepted risk
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "img-src 'self' data: https:; "
-            "font-src 'self' data:; "
+            "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
             "connect-src 'self' https:; "
             "frame-ancestors 'self'; "
             "base-uri 'self'; "

@@ -1,0 +1,3005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Coverage Report</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 8px 8px 0 0; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 30px; background: #f9f9f9; }
+        .metric { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .metric-value { font-size: 32px; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .metric-label { color: #666; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .coverage-circle { width: 150px; height: 150px; margin: 20px auto; position: relative; }
+        .coverage-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 36px; font-weight: bold; color: #F44336; }
+        .section { padding: 30px; border-top: 1px solid #eee; }
+        .section h2 { font-size: 20px; color: #333; margin-bottom: 20px; }
+        .endpoint { background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 4px; border-left: 4px solid #667eea; }
+        .endpoint .method { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; margin-right: 10px; }
+        .method-get { background: #4CAF50; color: white; }
+        .method-post { background: #2196F3; color: white; }
+        .method-put { background: #FF9800; color: white; }
+        .method-delete { background: #F44336; color: white; }
+        .method-patch { background: #9C27B0; color: white; }
+        .endpoint .path { font-family: monospace; font-size: 14px; color: #333; }
+        .endpoint .info { font-size: 12px; color: #666; margin-top: 5px; }
+        .orphaned { border-left-color: #F44336; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>API Endpoint Coverage Report</h1>
+            <p>Generated on 2026-01-28 01:13:24</p>
+        </div>
+
+        <div class="summary">
+            <div class="metric">
+                <div class="metric-value">400</div>
+                <div class="metric-label">Backend Endpoints</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">133</div>
+                <div class="metric-label">Frontend Calls</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">19</div>
+                <div class="metric-label">Matched</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" style="color: #F44336;">4.8%</div>
+                <div class="metric-label">Coverage</div>
+            </div>
+        </div>
+
+        <div class="section"><h2>Uncovered Endpoints (381)</h2>
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/items/{item_id}</span>
+                <div class="info">File: api/v1/acquisition_po.py:283 | Function: delete_purchase_order_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/acquisition/selection-list/{item_id}</span>
+                <div class="info">File: api/v1/acquisition_selection.py:105 | Function: remove_selection_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/ai-tools/admin/tools/{tool_id}</span>
+                <div class="info">File: api/v1/ai_tools.py:426 | Function: delete_ai_tool</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/auth/sessions/{session_id}</span>
+                <div class="info">File: api/v1/auth.py:755 | Function: revoke_session</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/board/action-items/{action_item_id}</span>
+                <div class="info">File: api/v1/board.py:1164 | Function: delete_action_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/brief</span>
+                <div class="info">File: api/v1/board.py:718 | Function: delete_meeting_brief</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/catalog/{item_id}</span>
+                <div class="info">File: api/v1/catalog.py:332 | Function: delete_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/circulation/holds/{hold_id}</span>
+                <div class="info">File: api/v1/circulation.py:1181 | Function: cancel_hold</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/cohorts/{cohort_id}</span>
+                <div class="info">File: api/v1/cohorts.py:299 | Function: delete_cohort</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/cohorts/{cohort_id}/members/{user_id}</span>
+                <div class="info">File: api/v1/cohorts.py:385 | Function: remove_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/community/admin/staff/{staff_id}</span>
+                <div class="info">File: api/v1/community.py:266 | Function: delete_staff_bio</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/events/{event_id}</span>
+                <div class="info">File: api/v1/events.py:188 | Function: delete_event</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/events/{event_id}/register/{registration_id}</span>
+                <div class="info">File: api/v1/events.py:329 | Function: cancel_registration</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/events/{event_id}/registrations/{registration_id}/admin</span>
+                <div class="info">File: api/v1/events.py:390 | Function: staff_cancel_registration</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/favorites/{catalog_item_id}</span>
+                <div class="info">File: api/v1/favorites.py:78 | Function: remove_favorite</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_ebooks.py:677 | Function: delete_my_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/knowledge/admin/entries/{entry_id}</span>
+                <div class="info">File: api/v1/knowledge_base.py:353 | Function: delete_knowledge_entry</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/learning-paths/courses/{path_course_id}</span>
+                <div class="info">File: api/v1/learning_paths.py:390 | Function: remove_course_from_path</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/learning-paths/{path_id}</span>
+                <div class="info">File: api/v1/learning_paths.py:330 | Function: delete_learning_path</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/learning/courses/{course_id}</span>
+                <div class="info">File: api/v1/learning.py:189 | Function: delete_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/lists/{list_id}</span>
+                <div class="info">File: api/v1/favorites.py:189 | Function: delete_list</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/privacy/account</span>
+                <div class="info">File: api/v1/privacy.py:438 | Function: delete_my_account</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/reading-programs/programs/{program_id}</span>
+                <div class="info">File: api/v1/reading_programs.py:275 | Function: delete_reading_program</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/releases/authors/{author_id}/follow</span>
+                <div class="info">File: api/v1/releases.py:186 | Function: unfollow_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/roles/{role_id}</span>
+                <div class="info">File: api/v1/roles.py:194 | Function: delete_role</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/roles/{role_id}/permissions/{permission_id}</span>
+                <div class="info">File: api/v1/roles.py:271 | Function: remove_permission_from_role</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/staff/catalog/{item_id}</span>
+                <div class="info">File: api/v1/staff_catalog.py:187 | Function: staff_delete_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/strategic/goals/{goal_id}</span>
+                <div class="info">File: api/v1/strategic.py:424 | Function: delete_goal</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/strategic/milestones/{milestone_id}</span>
+                <div class="info">File: api/v1/strategic.py:689 | Function: delete_milestone</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}</span>
+                <div class="info">File: api/v1/strategic.py:300 | Function: delete_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/training/skills/{skill_id}</span>
+                <div class="info">File: api/v1/training.py:202 | Function: delete_skill</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/training/skills/{skill_id}/questions/{question_id}</span>
+                <div class="info">File: api/v1/training.py:345 | Function: delete_skill_question</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/users/{user_id}</span>
+                <div class="info">File: api/v1/users.py:198 | Function: deactivate_user</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/external-search</span>
+                <div class="info">File: api/v1/acquisition_external.py:29 | Function: search_external_catalogs</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/funds</span>
+                <div class="info">File: api/v1/acquisition.py:55 | Function: list_funds</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/funds/{fund_id}</span>
+                <div class="info">File: api/v1/acquisition.py:116 | Function: get_fund</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/purchase-orders</span>
+                <div class="info">File: api/v1/acquisition_po.py:71 | Function: list_purchase_orders</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}</span>
+                <div class="info">File: api/v1/acquisition_po.py:194 | Function: get_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/pdf</span>
+                <div class="info">File: api/v1/acquisition_po.py:784 | Function: download_purchase_order_pdf</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/selection-list</span>
+                <div class="info">File: api/v1/acquisition_selection.py:37 | Function: list_selection_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/vendors</span>
+                <div class="info">File: api/v1/acquisition_vendors.py:27 | Function: list_vendors</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/acquisition/vendors/{vendor_id}</span>
+                <div class="info">File: api/v1/acquisition_vendors.py:88 | Function: get_vendor</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/ai/configs</span>
+                <div class="info">File: api/v1/ai_settings.py:75 | Function: get_all_configs</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/ai/configs/{config_key}</span>
+                <div class="info">File: api/v1/ai_settings.py:89 | Function: get_config</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/ai/ollama/status</span>
+                <div class="info">File: api/v1/ai_settings.py:133 | Function: get_ollama_status</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/ai/stats</span>
+                <div class="info">File: api/v1/ai_settings.py:292 | Function: get_ai_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/ai-tools/admin/tools/stats/summary</span>
+                <div class="info">File: api/v1/ai_tools.py:448 | Function: get_tools_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/ai-tools/{tool_id}</span>
+                <div class="info">File: api/v1/ai_tools.py:221 | Function: get_ai_tool</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/announcements/admin/announcements/stats/summary</span>
+                <div class="info">File: api/v1/announcements.py:326 | Function: get_announcement_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/announcements/{announcement_id}</span>
+                <div class="info">File: api/v1/announcements.py:185 | Function: get_announcement</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/action-items</span>
+                <div class="info">File: api/v1/board.py:1009 | Function: get_all_action_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/documents</span>
+                <div class="info">File: api/v1/board.py:106 | Function: get_public_documents</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings</span>
+                <div class="info">File: api/v1/board.py:68 | Function: get_public_meetings</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}</span>
+                <div class="info">File: api/v1/board.py:84 | Function: get_public_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/action-items</span>
+                <div class="info">File: api/v1/board.py:981 | Function: get_meeting_action_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/agenda</span>
+                <div class="info">File: api/v1/board.py:94 | Function: get_meeting_agenda</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/attendance</span>
+                <div class="info">File: api/v1/board.py:743 | Function: get_meeting_attendance</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/brief</span>
+                <div class="info">File: api/v1/board.py:672 | Function: get_meeting_brief</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/checklist</span>
+                <div class="info">File: api/v1/board.py:695 | Function: get_meeting_checklist</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/quorum</span>
+                <div class="info">File: api/v1/board.py:930 | Function: check_meeting_quorum</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/members</span>
+                <div class="info">File: api/v1/board.py:43 | Function: get_board_members</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/members/{member_id}</span>
+                <div class="info">File: api/v1/board.py:58 | Function: get_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/minutes</span>
+                <div class="info">File: api/v1/board.py:124 | Function: get_approved_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/board/votes</span>
+                <div class="info">File: api/v1/board.py:398 | Function: get_votes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/barcode/{barcode}</span>
+                <div class="info">File: api/v1/catalog.py:259 | Function: get_catalog_item_by_barcode</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/export/marc</span>
+                <div class="info">File: api/v1/catalog.py:620 | Function: export_catalog_marc_batch</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/items</span>
+                <div class="info">File: api/v1/catalog.py:38 | Function: list_catalog_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/special/new-arrivals</span>
+                <div class="info">File: api/v1/catalog.py:513 | Function: get_new_arrivals</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/{item_id}</span>
+                <div class="info">File: api/v1/catalog.py:274 | Function: get_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/{item_id}/marc</span>
+                <div class="info">File: api/v1/catalog.py:555 | Function: export_item_marc</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cataloging/subjects/autocomplete</span>
+                <div class="info">File: api/v1/lcsh.py:27 | Function: autocomplete_subjects</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cataloging/subjects/browse</span>
+                <div class="info">File: api/v1/lcsh.py:96 | Function: browse_subjects</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cataloging/subjects/validate</span>
+                <div class="info">File: api/v1/lcsh.py:59 | Function: validate_subject</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cataloging/z3950/record/{control_number}</span>
+                <div class="info">File: api/v1/z3950_cataloging.py:138 | Function: get_z3950_record</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cataloging/z3950/sources</span>
+                <div class="info">File: api/v1/z3950_cataloging.py:100 | Function: get_z3950_sources</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/circulation/checkouts/active</span>
+                <div class="info">File: api/v1/circulation.py:699 | Function: get_active_checkouts</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/circulation/holds/active</span>
+                <div class="info">File: api/v1/circulation.py:946 | Function: get_active_holds</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/cohorts/{cohort_id}</span>
+                <div class="info">File: api/v1/cohorts.py:198 | Function: get_cohort</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/staff/{staff_id}</span>
+                <div class="info">File: api/v1/community.py:201 | Function: get_staff_bio</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/documents</span>
+                <div class="info">File: api/v1/board/documents.py:23 | Function: get_public_documents</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events/{event_id}</span>
+                <div class="info">File: api/v1/events.py:106 | Function: get_event</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events/{event_id}/registrations</span>
+                <div class="info">File: api/v1/events.py:279 | Function: get_event_registrations</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/health</span>
+                <div class="info">File: api/v1/health.py:22 | Function: health_check</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/health/detailed</span>
+                <div class="info">File: api/v1/health.py:181 | Function: detailed_health_check</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/health/live</span>
+                <div class="info">File: api/v1/health.py:41 | Function: liveness_check</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/health/ready</span>
+                <div class="info">File: api/v1/health.py:58 | Function: readiness_check</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/health/startup</span>
+                <div class="info">File: api/v1/health.py:139 | Function: startup_check</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/authors/me</span>
+                <div class="info">File: api/v1/indie_authors.py:102 | Function: get_my_author_profile</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/authors/me/dashboard</span>
+                <div class="info">File: api/v1/indie_authors.py:130 | Function: get_author_dashboard</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/authors/{author_id}</span>
+                <div class="info">File: api/v1/indie_catalog.py:170 | Function: get_author_public_profile</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/borrows/active</span>
+                <div class="info">File: api/v1/indie_lending.py:79 | Function: get_active_borrows</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/cache/metrics</span>
+                <div class="info">File: api/v1/indie_catalog.py:274 | Function: get_cache_metrics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/catalog</span>
+                <div class="info">File: api/v1/indie_catalog.py:37 | Function: browse_indie_catalog</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/catalog/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_catalog.py:130 | Function: get_catalog_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/catalog/{ebook_id}/recommendations</span>
+                <div class="info">File: api/v1/indie_catalog.py:193 | Function: get_ebook_recommendations</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/download/{access_token}</span>
+                <div class="info">File: api/v1/indie_lending.py:208 | Function: download_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine</span>
+                <div class="info">File: api/v1/indie_ebooks.py:225 | Function: list_my_ebooks</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_ebooks.py:247 | Function: get_my_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/versions</span>
+                <div class="info">File: api/v1/indie_ebooks.py:522 | Function: get_ebook_versions</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/versions/{version_id}</span>
+                <div class="info">File: api/v1/indie_ebooks.py:554 | Function: get_ebook_version</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/authors/pending</span>
+                <div class="info">File: api/v1/indie_review.py:194 | Function: get_pending_author_verifications</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_review.py:103 | Function: get_ebook_for_review</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/{ebook_id}/marc</span>
+                <div class="info">File: api/v1/indie_marc.py:49 | Function: get_ebook_marc_data</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/{ebook_id}/marc/export</span>
+                <div class="info">File: api/v1/indie_marc.py:149 | Function: export_single_marc_record</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/marc/pending-cataloging</span>
+                <div class="info">File: api/v1/indie_marc.py:288 | Function: get_pending_cataloging</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/review-queue</span>
+                <div class="info">File: api/v1/indie_review.py:51 | Function: get_staff_review_queue</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/trending</span>
+                <div class="info">File: api/v1/indie_catalog.py:238 | Function: get_trending_ebooks</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/inventory/audits</span>
+                <div class="info">File: api/v1/inventory.py:531 | Function: list_audits</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/inventory/audits/{audit_id}</span>
+                <div class="info">File: api/v1/inventory.py:598 | Function: get_audit</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/inventory/copies</span>
+                <div class="info">File: api/v1/inventory.py:118 | Function: list_copies</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/inventory/copies/{copy_id}</span>
+                <div class="info">File: api/v1/inventory.py:169 | Function: get_copy</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/inventory/lookup/{barcode}</span>
+                <div class="info">File: api/v1/inventory.py:749 | Function: lookup_barcode</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/knowledge/admin/entries/stats/summary</span>
+                <div class="info">File: api/v1/knowledge_base.py:376 | Function: get_knowledge_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/knowledge/faqs</span>
+                <div class="info">File: api/v1/knowledge_base.py:218 | Function: get_faqs</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/knowledge/read-alikes</span>
+                <div class="info">File: api/v1/knowledge_base.py:179 | Function: get_read_alikes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/knowledge/{entry_id}</span>
+                <div class="info">File: api/v1/knowledge_base.py:247 | Function: get_knowledge_entry</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning-paths/enrollments/my</span>
+                <div class="info">File: api/v1/learning_paths.py:186 | Function: get_my_enrollments</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning-paths/{path_id}</span>
+                <div class="info">File: api/v1/learning_paths.py:73 | Function: get_learning_path_detail</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/achievements</span>
+                <div class="info">File: api/v1/learning_gamification.py:95 | Function: get_all_achievements</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/certificates</span>
+                <div class="info">File: api/v1/learning_certificates.py:99 | Function: list_certificates</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/certificates/{cert_number}/verify</span>
+                <div class="info">File: api/v1/learning_certificates.py:125 | Function: verify_certificate</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/certificates/{course_id}/download</span>
+                <div class="info">File: api/v1/learning_certificates.py:150 | Function: download_certificate_pdf</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/courses</span>
+                <div class="info">File: api/v1/learning.py:50 | Function: list_courses</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/courses/{course_id}</span>
+                <div class="info">File: api/v1/learning.py:109 | Function: get_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}</span>
+                <div class="info">File: api/v1/learning_lessons.py:46 | Function: get_lesson</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}/quiz/attempts</span>
+                <div class="info">File: api/v1/learning_quizzes.py:367 | Function: get_quiz_attempts</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/my-achievements</span>
+                <div class="info">File: api/v1/learning_gamification.py:68 | Function: get_my_achievements</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/my-courses</span>
+                <div class="info">File: api/v1/learning.py:246 | Function: list_my_courses</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/preferences</span>
+                <div class="info">File: api/v1/learning_lessons.py:148 | Function: get_preferences</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/stats</span>
+                <div class="info">File: api/v1/learning_gamification.py:33 | Function: get_my_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lifecycle/item-copy/{copy_id}</span>
+                <div class="info">File: api/v1/lifecycle.py:59 | Function: get_item_copy_lifecycle</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lifecycle/item/{item_id}</span>
+                <div class="info">File: api/v1/lifecycle.py:131 | Function: get_catalog_item_lifecycle</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lists/{list_id}</span>
+                <div class="info">File: api/v1/favorites.py:143 | Function: get_list</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/meetings</span>
+                <div class="info">File: api/v1/board/meetings.py:24 | Function: get_public_meetings</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/meetings/{meeting_id}</span>
+                <div class="info">File: api/v1/board/meetings.py:40 | Function: get_public_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/meetings/{meeting_id}/agenda</span>
+                <div class="info">File: api/v1/board/meetings.py:50 | Function: get_meeting_agenda</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/members</span>
+                <div class="info">File: api/v1/board/members.py:22 | Function: get_board_members</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/members/{member_id}</span>
+                <div class="info">File: api/v1/board/members.py:37 | Function: get_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/minutes</span>
+                <div class="info">File: api/v1/board/minutes.py:23 | Function: get_approved_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/organization-features/check/{feature_name}</span>
+                <div class="info">File: api/v1/organization_features.py:64 | Function: check_feature_enabled</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/permissions/{permission_id}</span>
+                <div class="info">File: api/v1/permissions.py:56 | Function: get_permission</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/privacy/children</span>
+                <div class="info">File: api/v1/privacy.py:248 | Function: get_my_children</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/privacy/export</span>
+                <div class="info">File: api/v1/privacy.py:277 | Function: export_my_data</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-minutes/leaderboard</span>
+                <div class="info">File: api/v1/reading_minutes.py:168 | Function: get_reading_leaderboard</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-minutes/status</span>
+                <div class="info">File: api/v1/reading_minutes.py:47 | Function: get_reading_minutes_status</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/log-entries/my</span>
+                <div class="info">File: api/v1/reading_programs.py:529 | Function: get_my_log_entries</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/programs/{program_id}</span>
+                <div class="info">File: api/v1/reading_programs.py:173 | Function: get_reading_program</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/progress/{registration_id}</span>
+                <div class="info">File: api/v1/reading_programs.py:566 | Function: get_program_progress</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/achievements</span>
+                <div class="info">File: api/v1/reading.py:397 | Function: get_achievements</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/balance</span>
+                <div class="info">File: api/v1/reading.py:260 | Function: get_reading_balance</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/community</span>
+                <div class="info">File: api/v1/reading.py:432 | Function: get_community_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/leaderboard</span>
+                <div class="info">File: api/v1/reading.py:475 | Function: get_reading_leaderboard</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/logs</span>
+                <div class="info">File: api/v1/reading.py:353 | Function: get_my_reading_logs</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/my-stats</span>
+                <div class="info">File: api/v1/reading.py:372 | Function: get_my_reading_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/pending</span>
+                <div class="info">File: api/v1/reading.py:637 | Function: get_pending_logs</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/stats</span>
+                <div class="info">File: api/v1/reading.py:714 | Function: get_program_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/verify/{code}</span>
+                <div class="info">File: api/v1/reading.py:598 | Function: verify_reading_report</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/releases/authors</span>
+                <div class="info">File: api/v1/releases.py:117 | Function: list_followed_authors</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/releases/authors/search</span>
+                <div class="info">File: api/v1/releases.py:61 | Function: search_authors</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/releases/librarian/releases</span>
+                <div class="info">File: api/v1/releases.py:363 | Function: get_librarian_releases</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/releases/my-releases</span>
+                <div class="info">File: api/v1/releases.py:265 | Function: get_my_releases</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/releases/staff/authors</span>
+                <div class="info">File: api/v1/releases.py:643 | Function: list_all_authors</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/circulation</span>
+                <div class="info">File: api/v1/reports.py:400 | Function: get_circulation_analytics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/circulation-trends</span>
+                <div class="info">File: api/v1/reports.py:522 | Function: get_circulation_trends</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/collection-health</span>
+                <div class="info">File: api/v1/reports.py:439 | Function: get_collection_health_analytics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/dashboard</span>
+                <div class="info">File: api/v1/reports.py:358 | Function: get_analytics_dashboard</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/drifting-items</span>
+                <div class="info">File: api/v1/reports.py:726 | Function: get_drifting_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/fines</span>
+                <div class="info">File: api/v1/reports.py:451 | Function: get_fine_analytics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/patron-engagement</span>
+                <div class="info">File: api/v1/reports.py:426 | Function: get_patron_engagement_analytics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/popular-items</span>
+                <div class="info">File: api/v1/reports.py:464 | Function: get_popular_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/reading</span>
+                <div class="info">File: api/v1/reports.py:413 | Function: get_reading_analytics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/analytics/top-readers</span>
+                <div class="info">File: api/v1/reports.py:600 | Function: get_top_readers</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/daily</span>
+                <div class="info">File: api/v1/reports.py:43 | Function: get_daily_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/fines</span>
+                <div class="info">File: api/v1/reports.py:238 | Function: get_fine_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/holds</span>
+                <div class="info">File: api/v1/reports.py:196 | Function: get_hold_stats</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/overdue</span>
+                <div class="info">File: api/v1/reports.py:94 | Function: get_overdue_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/popular</span>
+                <div class="info">File: api/v1/reports.py:143 | Function: get_popular_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/circulation/trends</span>
+                <div class="info">File: api/v1/reports.py:287 | Function: get_circulation_trends</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reports/inventory/summary</span>
+                <div class="info">File: api/v1/reports.py:324 | Function: get_inventory_summary</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/{role_id}</span>
+                <div class="info">File: api/v1/roles.py:125 | Function: get_role</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/cache/metrics</span>
+                <div class="info">File: api/v1/staff_dashboard.py:252 | Function: get_all_cache_metrics</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/catalog/items</span>
+                <div class="info">File: api/v1/staff_catalog.py:33 | Function: staff_list_catalog_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/catalog/{item_id}</span>
+                <div class="info">File: api/v1/staff_catalog.py:151 | Function: staff_get_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/checkouts</span>
+                <div class="info">File: api/v1/staff_circulation.py:371 | Function: list_all_checkouts</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/dashboard/activity</span>
+                <div class="info">File: api/v1/staff_dashboard.py:59 | Function: get_dashboard_activity</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/fines</span>
+                <div class="info">File: api/v1/staff_fines.py:30 | Function: list_fines</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/lost-items/count</span>
+                <div class="info">File: api/v1/staff_circulation.py:611 | Function: get_lost_items_count</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/lost-items/preview</span>
+                <div class="info">File: api/v1/staff_circulation.py:559 | Function: preview_lost_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/lost-items/settings</span>
+                <div class="info">File: api/v1/staff_circulation.py:685 | Function: get_lost_item_settings</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons</span>
+                <div class="info">File: api/v1/staff.py:66 | Function: list_patrons</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/{patron_id}</span>
+                <div class="info">File: api/v1/staff.py:109 | Function: get_patron_detail</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/reports/circulation</span>
+                <div class="info">File: api/v1/staff_reports.py:45 | Function: get_circulation_report</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/reports/popular</span>
+                <div class="info">File: api/v1/staff_reports.py:107 | Function: get_popular_items</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/{staff_id}</span>
+                <div class="info">File: api/v1/staff.py:314 | Function: get_staff_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/dashboard</span>
+                <div class="info">File: api/v1/strategic.py:446 | Function: get_strategic_dashboard</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/our-story</span>
+                <div class="info">File: api/v1/strategic.py:713 | Function: get_our_story</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/plans</span>
+                <div class="info">File: api/v1/strategic.py:167 | Function: list_plans</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/plans/active</span>
+                <div class="info">File: api/v1/strategic.py:153 | Function: get_active_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}</span>
+                <div class="info">File: api/v1/strategic.py:202 | Function: get_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}/export</span>
+                <div class="info">File: api/v1/strategic.py:789 | Function: export_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}/milestones</span>
+                <div class="info">File: api/v1/strategic.py:613 | Function: list_milestones</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/strategic/staff/my-goals</span>
+                <div class="info">File: api/v1/strategic.py:960 | Function: get_staff_goals</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/training/skills</span>
+                <div class="info">File: api/v1/training.py:111 | Function: list_skills</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/training/skills/gap-analysis</span>
+                <div class="info">File: api/v1/training.py:227 | Function: get_skill_gap_analysis</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/training/skills/{skill_id}</span>
+                <div class="info">File: api/v1/training.py:135 | Function: get_skill</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/training/skills/{skill_id}/questions</span>
+                <div class="info">File: api/v1/training.py:307 | Function: get_skill_questions</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/training/skills/{skill_id}/users</span>
+                <div class="info">File: api/v1/training.py:412 | Function: get_skill_users</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/users/me</span>
+                <div class="info">File: api/v1/users.py:61 | Function: get_current_user_profile</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/users/{user_id}</span>
+                <div class="info">File: api/v1/users.py:153 | Function: get_user</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/votes</span>
+                <div class="info">File: api/v1/board/voting.py:42 | Function: get_votes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/funds/{fund_id}</span>
+                <div class="info">File: api/v1/acquisition.py:132 | Function: update_fund</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}</span>
+                <div class="info">File: api/v1/acquisition_po.py:218 | Function: update_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/approve</span>
+                <div class="info">File: api/v1/acquisition_po.py:464 | Function: approve_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/items/{item_id}</span>
+                <div class="info">File: api/v1/acquisition_po.py:340 | Function: update_purchase_order_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/receive</span>
+                <div class="info">File: api/v1/acquisition_po.py:624 | Function: receive_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/reject</span>
+                <div class="info">File: api/v1/acquisition_po.py:515 | Function: reject_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/submit</span>
+                <div class="info">File: api/v1/acquisition_po.py:577 | Function: submit_to_vendor</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/acquisition/vendors/{vendor_id}</span>
+                <div class="info">File: api/v1/acquisition_vendors.py:104 | Function: update_vendor</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/catalog/{item_id}</span>
+                <div class="info">File: api/v1/catalog.py:306 | Function: update_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/indie/authors/me</span>
+                <div class="info">File: api/v1/indie_authors.py:111 | Function: update_my_author_profile</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_ebooks.py:258 | Function: update_my_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/lending</span>
+                <div class="info">File: api/v1/indie_ebooks.py:473 | Function: update_ebook_lending_config</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/indie/staff/ebooks/{ebook_id}/marc</span>
+                <div class="info">File: api/v1/indie_marc.py:86 | Function: update_ebook_marc_data</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/inventory/copies/{copy_id}</span>
+                <div class="info">File: api/v1/inventory.py:249 | Function: update_copy</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-patch">PATCH</span>
+                <span class="path">/api/v1/lists/{list_id}</span>
+                <div class="info">File: api/v1/favorites.py:162 | Function: update_list</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/funds</span>
+                <div class="info">File: api/v1/acquisition.py:95 | Function: create_fund</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/funds/rollover</span>
+                <div class="info">File: api/v1/acquisition.py:165 | Function: rollover_funds</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/purchase-orders</span>
+                <div class="info">File: api/v1/acquisition_po.py:121 | Function: create_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/email-vendor</span>
+                <div class="info">File: api/v1/acquisition_po.py:825 | Function: email_purchase_order_to_vendor</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/purchase-orders/{po_id}/items</span>
+                <div class="info">File: api/v1/acquisition_po.py:247 | Function: add_po_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/selection-list</span>
+                <div class="info">File: api/v1/acquisition_selection.py:86 | Function: add_selection_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/selection-list/convert-to-po</span>
+                <div class="info">File: api/v1/acquisition_selection.py:126 | Function: convert_to_purchase_order</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/acquisition/vendors</span>
+                <div class="info">File: api/v1/acquisition_vendors.py:72 | Function: create_vendor</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/admin/ai/ollama/pull-model</span>
+                <div class="info">File: api/v1/ai_settings.py:251 | Function: pull_ollama_model</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/admin/ai/test-generation</span>
+                <div class="info">File: api/v1/ai_settings.py:180 | Function: test_generation</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/ai-tools/{tool_id}/chat</span>
+                <div class="info">File: api/v1/ai_tools.py:256 | Function: chat_with_ai_tool</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/change-password</span>
+                <div class="info">File: api/v1/auth.py:778 | Function: change_password</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/forgot-password</span>
+                <div class="info">File: api/v1/auth.py:484 | Function: forgot_password</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/login</span>
+                <div class="info">File: api/v1/auth.py:228 | Function: login</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/logout</span>
+                <div class="info">File: api/v1/auth.py:355 | Function: logout</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/refresh</span>
+                <div class="info">File: api/v1/auth.py:429 | Function: refresh_token</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/register</span>
+                <div class="info">File: api/v1/auth.py:181 | Function: register</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/resend-verification</span>
+                <div class="info">File: api/v1/auth.py:687 | Function: resend_verification</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/reset-password</span>
+                <div class="info">File: api/v1/auth.py:543 | Function: reset_password</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/auth/verify-email</span>
+                <div class="info">File: api/v1/auth.py:660 | Function: verify_email</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/action-items/{action_item_id}/status</span>
+                <div class="info">File: api/v1/board.py:1115 | Function: update_action_item_status</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/documents</span>
+                <div class="info">File: api/v1/board.py:583 | Function: upload_document</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/documents/{document_id}/publish</span>
+                <div class="info">File: api/v1/board.py:602 | Function: publish_document</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings</span>
+                <div class="info">File: api/v1/board.py:183 | Function: create_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/action-items</span>
+                <div class="info">File: api/v1/board.py:1043 | Function: create_action_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/agenda</span>
+                <div class="info">File: api/v1/board.py:247 | Function: add_agenda_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/attendance</span>
+                <div class="info">File: api/v1/board.py:770 | Function: add_attendance_record</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/absent</span>
+                <div class="info">File: api/v1/board.py:895 | Function: mark_absent</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin</span>
+                <div class="info">File: api/v1/board.py:818 | Function: check_in_attendee</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout</span>
+                <div class="info">File: api/v1/board.py:856 | Function: check_out_attendee</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/brief</span>
+                <div class="info">File: api/v1/board.py:630 | Function: generate_meeting_brief</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/cancel</span>
+                <div class="info">File: api/v1/board.py:224 | Function: cancel_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/minutes</span>
+                <div class="info">File: api/v1/board.py:279 | Function: create_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}/minutes/approve</span>
+                <div class="info">File: api/v1/board.py:336 | Function: approve_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/members</span>
+                <div class="info">File: api/v1/board.py:142 | Function: create_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/votes</span>
+                <div class="info">File: api/v1/board.py:379 | Function: create_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/votes/{vote_id}/cast</span>
+                <div class="info">File: api/v1/board.py:414 | Function: cast_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/votes/{vote_id}/close</span>
+                <div class="info">File: api/v1/board.py:507 | Function: close_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/board/votes/{vote_id}/open</span>
+                <div class="info">File: api/v1/board.py:469 | Function: open_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/catalog/advanced-search</span>
+                <div class="info">File: api/v1/catalog.py:353 | Function: advanced_catalog_search</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/cataloging/z3950/search</span>
+                <div class="info">File: api/v1/z3950_cataloging.py:27 | Function: search_z3950</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/checkin</span>
+                <div class="info">File: api/v1/circulation.py:520 | Function: checkin_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/checkout</span>
+                <div class="info">File: api/v1/circulation.py:410 | Function: checkout_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/holds</span>
+                <div class="info">File: api/v1/circulation.py:1014 | Function: place_hold</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/holds/process-expired</span>
+                <div class="info">File: api/v1/circulation.py:386 | Function: process_expired_holds_endpoint</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/jobs/process-expired-holds</span>
+                <div class="info">File: api/v1/circulation.py:1361 | Function: job_process_expired_holds</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/jobs/process-overdue-fines</span>
+                <div class="info">File: api/v1/circulation.py:1388 | Function: job_process_overdue_fines</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/renew/{checkout_id}</span>
+                <div class="info">File: api/v1/circulation.py:1249 | Function: renew_checkout</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/circulation/return/{checkout_id}</span>
+                <div class="info">File: api/v1/circulation.py:611 | Function: return_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/documents</span>
+                <div class="info">File: api/v1/board/documents.py:44 | Function: upload_document</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/documents/{document_id}/publish</span>
+                <div class="info">File: api/v1/board/documents.py:63 | Function: publish_document</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/events/{event_id}/register</span>
+                <div class="info">File: api/v1/events.py:205 | Function: register_for_event</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/authors/register</span>
+                <div class="info">File: api/v1/indie_authors.py:60 | Function: register_as_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/borrow</span>
+                <div class="info">File: api/v1/indie_lending.py:41 | Function: borrow_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/borrows/{borrow_id}/return</span>
+                <div class="info">File: api/v1/indie_lending.py:115 | Function: return_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/ebooks</span>
+                <div class="info">File: api/v1/indie_ebooks.py:189 | Function: create_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/submit</span>
+                <div class="info">File: api/v1/indie_ebooks.py:427 | Function: submit_ebook_for_review</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/unpublish</span>
+                <div class="info">File: api/v1/indie_ebooks.py:494 | Function: unpublish_ebook</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/upload</span>
+                <div class="info">File: api/v1/indie_ebooks.py:320 | Function: upload_ebook_file</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/ebooks/mine/{ebook_id}/versions/revert</span>
+                <div class="info">File: api/v1/indie_ebooks.py:582 | Function: revert_ebook_to_version</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/staff/authors/{author_id}/verify</span>
+                <div class="info">File: api/v1/indie_review.py:210 | Function: verify_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/staff/ebooks/{ebook_id}/review</span>
+                <div class="info">File: api/v1/indie_review.py:122 | Function: submit_staff_review</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/staff/marc/export-batch</span>
+                <div class="info">File: api/v1/indie_marc.py:215 | Function: export_batch_marc_records</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/indie/waitlist/{ebook_id}</span>
+                <div class="info">File: api/v1/indie_lending.py:162 | Function: join_waitlist</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/audits</span>
+                <div class="info">File: api/v1/inventory.py:566 | Function: create_audit</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/audits/{audit_id}/complete</span>
+                <div class="info">File: api/v1/inventory.py:715 | Function: complete_audit</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/audits/{audit_id}/scan</span>
+                <div class="info">File: api/v1/inventory.py:621 | Function: scan_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/copies</span>
+                <div class="info">File: api/v1/inventory.py:193 | Function: create_copy</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/copies/{copy_id}/condition</span>
+                <div class="info">File: api/v1/inventory.py:467 | Function: log_condition_change</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/copies/{copy_id}/repair</span>
+                <div class="info">File: api/v1/inventory.py:366 | Function: repair_copy</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/inventory/copies/{copy_id}/withdraw</span>
+                <div class="info">File: api/v1/inventory.py:315 | Function: withdraw_copy</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/knowledge/{entry_id}/helpful</span>
+                <div class="info">File: api/v1/knowledge_base.py:269 | Function: mark_entry_helpful</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning-paths/{path_id}/enroll</span>
+                <div class="info">File: api/v1/learning_paths.py:162 | Function: enroll_in_path</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning-paths/{path_id}/progress</span>
+                <div class="info">File: api/v1/learning_paths.py:262 | Function: update_course_progress</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/courses</span>
+                <div class="info">File: api/v1/learning.py:146 | Function: create_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/courses/{course_id}/certificate</span>
+                <div class="info">File: api/v1/learning_certificates.py:30 | Function: generate_certificate</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/courses/{course_id}/enroll</span>
+                <div class="info">File: api/v1/learning.py:213 | Function: enroll_in_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}/complete</span>
+                <div class="info">File: api/v1/learning_lessons.py:108 | Function: complete_lesson</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}/quiz/attempt</span>
+                <div class="info">File: api/v1/learning_quizzes.py:209 | Function: submit_quiz_attempt</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}/quiz/start</span>
+                <div class="info">File: api/v1/learning_quizzes.py:133 | Function: start_quiz_attempt</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/learning/lessons/{lesson_id}/quiz/submit</span>
+                <div class="info">File: api/v1/learning_quizzes.py:45 | Function: submit_quiz</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/meetings</span>
+                <div class="info">File: api/v1/board/meetings.py:65 | Function: create_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/meetings/{meeting_id}/agenda</span>
+                <div class="info">File: api/v1/board/meetings.py:129 | Function: add_agenda_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/meetings/{meeting_id}/cancel</span>
+                <div class="info">File: api/v1/board/meetings.py:106 | Function: cancel_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/meetings/{meeting_id}/minutes</span>
+                <div class="info">File: api/v1/board/minutes.py:41 | Function: create_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/meetings/{meeting_id}/minutes/approve</span>
+                <div class="info">File: api/v1/board/minutes.py:98 | Function: approve_minutes</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/members</span>
+                <div class="info">File: api/v1/board/members.py:50 | Function: create_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/privacy/account/cancel-deletion</span>
+                <div class="info">File: api/v1/privacy.py:585 | Function: cancel_account_deletion</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/privacy/account/request-deletion</span>
+                <div class="info">File: api/v1/privacy.py:562 | Function: request_account_deletion</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/privacy/child/consent</span>
+                <div class="info">File: api/v1/privacy.py:169 | Function: grant_parental_consent</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/privacy/child/register</span>
+                <div class="info">File: api/v1/privacy.py:89 | Function: register_child_account</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/privacy/child/resend-consent</span>
+                <div class="info">File: api/v1/privacy.py:209 | Function: resend_parental_consent</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading-minutes/log</span>
+                <div class="info">File: api/v1/reading_minutes.py:85 | Function: log_reading_time</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading-programs/log-entries</span>
+                <div class="info">File: api/v1/reading_programs.py:464 | Function: create_log_entry</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading-programs/programs</span>
+                <div class="info">File: api/v1/reading_programs.py:52 | Function: create_reading_program</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading/export</span>
+                <div class="info">File: api/v1/reading.py:516 | Function: create_reading_export</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading/log</span>
+                <div class="info">File: api/v1/reading.py:291 | Function: submit_reading_log</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/reading/{log_id}/review</span>
+                <div class="info">File: api/v1/reading.py:658 | Function: review_reading_log</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/authors/create-and-follow</span>
+                <div class="info">File: api/v1/releases.py:210 | Function: create_and_follow_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/authors/{author_id}/follow</span>
+                <div class="info">File: api/v1/releases.py:148 | Function: follow_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/librarian/create-po</span>
+                <div class="info">File: api/v1/releases.py:441 | Function: create_po_from_releases</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/librarian/refresh-all</span>
+                <div class="info">File: api/v1/releases.py:577 | Function: refresh_all_authors</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/librarian/refresh-author/{author_id}</span>
+                <div class="info">File: api/v1/releases.py:560 | Function: refresh_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/releases/staff/authors</span>
+                <div class="info">File: api/v1/releases.py:626 | Function: create_author</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/roles/{role_id}/permissions/{permission_id}</span>
+                <div class="info">File: api/v1/roles.py:222 | Function: add_permission_to_role</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/catalog</span>
+                <div class="info">File: api/v1/staff_catalog.py:137 | Function: staff_create_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/checkin-barcode</span>
+                <div class="info">File: api/v1/staff_circulation.py:290 | Function: staff_checkin_barcode</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/checkin/{checkout_id}</span>
+                <div class="info">File: api/v1/staff_circulation.py:223 | Function: staff_checkin</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/checkout</span>
+                <div class="info">File: api/v1/staff_circulation.py:110 | Function: staff_checkout</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/fines</span>
+                <div class="info">File: api/v1/staff_fines.py:100 | Function: create_fine</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/fines/{fine_id}/pay</span>
+                <div class="info">File: api/v1/staff_fines.py:217 | Function: record_payment</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/fines/{fine_id}/waive</span>
+                <div class="info">File: api/v1/staff_fines.py:163 | Function: waive_fine</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/lost-items/process</span>
+                <div class="info">File: api/v1/staff_circulation.py:636 | Function: process_lost_items_endpoint</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/override-renew/{checkout_id}</span>
+                <div class="info">File: api/v1/staff_circulation.py:436 | Function: staff_override_renew</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/staff/patrons/{patron_id}/block</span>
+                <div class="info">File: api/v1/staff.py:246 | Function: block_unblock_patron</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/goals/{goal_id}/progress</span>
+                <div class="info">File: api/v1/strategic.py:379 | Function: update_goal_progress</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/import</span>
+                <div class="info">File: api/v1/strategic.py:872 | Function: import_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/plans</span>
+                <div class="info">File: api/v1/strategic.py:219 | Function: create_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}/activate</span>
+                <div class="info">File: api/v1/strategic.py:271 | Function: activate_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}/goals</span>
+                <div class="info">File: api/v1/strategic.py:327 | Function: create_goal</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}/milestones</span>
+                <div class="info">File: api/v1/strategic.py:638 | Function: create_milestone</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/training/skills</span>
+                <div class="info">File: api/v1/training.py:151 | Function: create_skill</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/training/skills/{skill_id}/questions</span>
+                <div class="info">File: api/v1/training.py:322 | Function: add_skill_question</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/training/skills/{skill_id}/questions/reorder</span>
+                <div class="info">File: api/v1/training.py:373 | Function: reorder_skill_questions</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/users/{user_id}/lock</span>
+                <div class="info">File: api/v1/users.py:220 | Function: lock_user</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/users/{user_id}/unlock</span>
+                <div class="info">File: api/v1/users.py:246 | Function: unlock_user</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/votes</span>
+                <div class="info">File: api/v1/board/voting.py:23 | Function: create_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/votes/{vote_id}/cast</span>
+                <div class="info">File: api/v1/board/voting.py:58 | Function: cast_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/votes/{vote_id}/close</span>
+                <div class="info">File: api/v1/board/voting.py:151 | Function: close_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/votes/{vote_id}/open</span>
+                <div class="info">File: api/v1/board/voting.py:113 | Function: open_vote</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/admin/ai/configs/{config_key}</span>
+                <div class="info">File: api/v1/ai_settings.py:107 | Function: update_config</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/ai-tools/admin/tools/{tool_id}</span>
+                <div class="info">File: api/v1/ai_tools.py:394 | Function: update_ai_tool</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/auth/me</span>
+                <div class="info">File: api/v1/auth.py:847 | Function: update_me</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/board/action-items/{action_item_id}</span>
+                <div class="info">File: api/v1/board.py:1079 | Function: update_action_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/board/meetings/{meeting_id}</span>
+                <div class="info">File: api/v1/board.py:200 | Function: update_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/board/members/{member_id}</span>
+                <div class="info">File: api/v1/board.py:159 | Function: update_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/cohorts/{cohort_id}</span>
+                <div class="info">File: api/v1/cohorts.py:261 | Function: update_cohort</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/community/admin/staff/{staff_id}</span>
+                <div class="info">File: api/v1/community.py:237 | Function: update_staff_bio</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/events/{event_id}</span>
+                <div class="info">File: api/v1/events.py:153 | Function: update_event</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/knowledge/admin/entries/{entry_id}</span>
+                <div class="info">File: api/v1/knowledge_base.py:322 | Function: update_knowledge_entry</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/learning-paths/courses/{path_course_id}</span>
+                <div class="info">File: api/v1/learning_paths.py:368 | Function: update_path_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/learning-paths/{path_id}</span>
+                <div class="info">File: api/v1/learning_paths.py:308 | Function: update_learning_path</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/learning/courses/{course_id}</span>
+                <div class="info">File: api/v1/learning.py:163 | Function: update_course</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/learning/preferences</span>
+                <div class="info">File: api/v1/learning_lessons.py:167 | Function: update_preferences</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/meetings/{meeting_id}</span>
+                <div class="info">File: api/v1/board/meetings.py:82 | Function: update_meeting</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/members/{member_id}</span>
+                <div class="info">File: api/v1/board/members.py:67 | Function: update_board_member</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/notifications/preferences</span>
+                <div class="info">File: api/v1/notifications.py:41 | Function: update_notification_preferences</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/reading-programs/programs/{program_id}</span>
+                <div class="info">File: api/v1/reading_programs.py:218 | Function: update_reading_program</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/roles/{role_id}</span>
+                <div class="info">File: api/v1/roles.py:166 | Function: update_role</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/staff/catalog/{item_id}</span>
+                <div class="info">File: api/v1/staff_catalog.py:165 | Function: staff_update_catalog_item</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/staff/patrons/{patron_id}</span>
+                <div class="info">File: api/v1/staff.py:221 | Function: update_patron</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/strategic/goals/{goal_id}</span>
+                <div class="info">File: api/v1/strategic.py:348 | Function: update_goal</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/strategic/milestones/{milestone_id}</span>
+                <div class="info">File: api/v1/strategic.py:662 | Function: update_milestone</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/strategic/plans/{plan_id}</span>
+                <div class="info">File: api/v1/strategic.py:242 | Function: update_plan</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/training/skills/{skill_id}</span>
+                <div class="info">File: api/v1/training.py:175 | Function: update_skill</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method method-put">PUT</span>
+                <span class="path">/api/v1/users/{user_id}</span>
+                <div class="info">File: api/v1/users.py:167 | Function: update_user</div>
+            </div>
+            </div>
+        <div class="section"><h2>Orphaned API Calls (109)</h2>
+            <div class="endpoint orphaned">
+                <span class="method method-delete">DELETE</span>
+                <span class="path">/api/v1/events/${eventId}/register/${registrationId}</span>
+                <div class="info">File: src/services/events-api.ts:97 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users</span>
+                <div class="info">File: src/services/staff-api.ts:274 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users/${userId}</span>
+                <div class="info">File: src/services/staff-api.ts:263 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users/${userId}</span>
+                <div class="info">File: src/services/staff-api.ts:287 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users/${userId}</span>
+                <div class="info">File: src/services/staff-api.ts:300 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users/${userId}/lock</span>
+                <div class="info">File: src/services/staff-api.ts:311 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users/${userId}/unlock</span>
+                <div class="info">File: src/services/staff-api.ts:323 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/admin/users?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:252 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/ai-tools/${toolId}</span>
+                <div class="info">File: src/services/ai-tools-api.ts:41 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/ai-tools/${toolId}/chat</span>
+                <div class="info">File: src/services/ai-tools-api.ts:54 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/authors/${authorId}</span>
+                <div class="info">File: src/services/indie-api.ts:238 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/borrows/${borrowId}/return</span>
+                <div class="info">File: src/services/indie-api.ts:386 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/catalog/${ebookId}</span>
+                <div class="info">File: src/services/indie-api.ts:363 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/catalog?${searchParams}</span>
+                <div class="info">File: src/services/indie-api.ts:358 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine${params}</span>
+                <div class="info">File: src/services/indie-api.ts:265 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}</span>
+                <div class="info">File: src/services/indie-api.ts:272 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}</span>
+                <div class="info">File: src/services/indie-api.ts:290 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}/lending</span>
+                <div class="info">File: src/services/indie-api.ts:324 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}/submit</span>
+                <div class="info">File: src/services/indie-api.ts:312 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}/unpublish</span>
+                <div class="info">File: src/services/indie-api.ts:333 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/ebooks/mine/${ebookId}/upload</span>
+                <div class="info">File: src/services/indie-api.ts:303 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/authors/${authorId}/verify</span>
+                <div class="info">File: src/services/indie-api.ts:451 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/${ebookId}</span>
+                <div class="info">File: src/services/indie-api.ts:421 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/${ebookId}/marc</span>
+                <div class="info">File: src/services/indie-api.ts:495 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/${ebookId}/marc</span>
+                <div class="info">File: src/services/indie-api.ts:507 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/ebooks/${ebookId}/review</span>
+                <div class="info">File: src/services/indie-api.ts:432 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}</span>
+                <div class="info">File: src/services/indie-api.ts:543 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/staff/review-queue?page=${page}&per_page=${perPage}</span>
+                <div class="info">File: src/services/indie-api.ts:414 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/indie/waitlist/${ebookId}</span>
+                <div class="info">File: src/services/indie-api.ts:395 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/change-password</span>
+                <div class="info">File: src/services/auth-api.ts:163 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/forgot-password</span>
+                <div class="info">File: src/services/auth-api.ts:111 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/login</span>
+                <div class="info">File: src/services/auth-api.ts:62 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/logout</span>
+                <div class="info">File: src/services/auth-api.ts:92 | Function: logout</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/refresh</span>
+                <div class="info">File: src/services/auth-api.ts:101 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/register</span>
+                <div class="info">File: src/services/auth-api.ts:78 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/resend-verification</span>
+                <div class="info">File: src/services/auth-api.ts:150 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/reset-password</span>
+                <div class="info">File: src/services/auth-api.ts:124 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/sessions/${sessionId}</span>
+                <div class="info">File: src/services/auth-api.ts:184 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/auth/verify-email</span>
+                <div class="info">File: src/services/auth-api.ts:137 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/${id}</span>
+                <div class="info">File: src/services/catalog-api.ts:44 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog/barcode/${encodeURIComponent(barcode)}</span>
+                <div class="info">File: src/services/circulation-api.ts:142 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/catalog?${params}</span>
+                <div class="info">File: src/services/catalog-api.ts:38 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/circulation/checkout</span>
+                <div class="info">File: src/services/circulation-api.ts:154 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/circulation/holds/${holdId}</span>
+                <div class="info">File: src/services/circulation-api.ts:80 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/circulation/renew/${checkoutId}</span>
+                <div class="info">File: src/services/circulation-api.ts:68 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/admin/cookie</span>
+                <div class="info">File: src/services/community-api.ts:186 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/admin/ernie</span>
+                <div class="info">File: src/services/community-api.ts:154 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/admin/staff</span>
+                <div class="info">File: src/services/community-api.ts:98 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/admin/staff/${staffId}</span>
+                <div class="info">File: src/services/community-api.ts:111 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/admin/staff/${staffId}</span>
+                <div class="info">File: src/services/community-api.ts:124 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/community/staff/${staffId}</span>
+                <div class="info">File: src/services/community-api.ts:89 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events</span>
+                <div class="info">File: src/services/events-api.ts:107 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events/${eventId}</span>
+                <div class="info">File: src/services/events-api.ts:128 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events/${eventId}</span>
+                <div class="info">File: src/services/events-api.ts:144 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events/${eventId}/register</span>
+                <div class="info">File: src/services/events-api.ts:84 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/events?${params}</span>
+                <div class="info">File: src/services/events-api.ts:78 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/favorites/${catalogItemId}</span>
+                <div class="info">File: src/services/collections-api.ts:57 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/learning/certificates/${courseId}/download</span>
+                <div class="info">File: src/services/certificates-api.ts:56 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lifecycle/item-copy/${copyId}</span>
+                <div class="info">File: src/services/lifecycle-api.ts:47 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lifecycle/item/${itemId}</span>
+                <div class="info">File: src/services/lifecycle-api.ts:58 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lists/${listId}</span>
+                <div class="info">File: src/services/collections-api.ts:90 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lists/${listId}</span>
+                <div class="info">File: src/services/collections-api.ts:101 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lists/${listId}/items</span>
+                <div class="info">File: src/services/collections-api.ts:112 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/lists/${listId}/items/${catalogItemId}</span>
+                <div class="info">File: src/services/collections-api.ts:125 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/permissions</span>
+                <div class="info">File: src/services/staff-api.ts:560 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/log-entries</span>
+                <div class="info">File: src/services/reading-programs-api.ts:150 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/programs/${programId}</span>
+                <div class="info">File: src/services/reading-programs-api.ts:102 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/programs/${programId}</span>
+                <div class="info">File: src/services/reading-programs-api.ts:215 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/programs/${programId}</span>
+                <div class="info">File: src/services/reading-programs-api.ts:231 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/programs?${params}</span>
+                <div class="info">File: src/services/reading-programs-api.ts:96 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/progress/${registrationId}</span>
+                <div class="info">File: src/services/reading-programs-api.ts:166 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading-programs/registrations</span>
+                <div class="info">File: src/services/reading-programs-api.ts:111 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/reading/export?${searchParams}</span>
+                <div class="info">File: src/services/reading-gamification-api.ts:151 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles</span>
+                <div class="info">File: src/services/staff-api.ts:500 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles</span>
+                <div class="info">File: src/services/staff-api.ts:522 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/${roleId}</span>
+                <div class="info">File: src/services/staff-api.ts:511 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/${roleId}</span>
+                <div class="info">File: src/services/staff-api.ts:535 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/${roleId}</span>
+                <div class="info">File: src/services/staff-api.ts:548 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/${roleId}/permissions/${permissionId}</span>
+                <div class="info">File: src/services/staff-api.ts:571 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/roles/${roleId}/permissions/${permissionId}</span>
+                <div class="info">File: src/services/staff-api.ts:583 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff</span>
+                <div class="info">File: src/services/staff-api.ts:462 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}</span>
+                <div class="info">File: src/services/staff-api.ts:451 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}</span>
+                <div class="info">File: src/services/staff-api.ts:475 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}</span>
+                <div class="info">File: src/services/staff-api.ts:488 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/performance/evaluations</span>
+                <div class="info">File: src/services/staff-api.ts:693 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/performance/evaluations?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:682 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/performance/metrics</span>
+                <div class="info">File: src/services/staff-api.ts:665 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/performance/metrics?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:654 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/training</span>
+                <div class="info">File: src/services/staff-api.ts:722 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/training/${trainingId}</span>
+                <div class="info">File: src/services/staff-api.ts:735 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/training/${trainingId}</span>
+                <div class="info">File: src/services/staff-api.ts:748 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/${staffId}/training?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:711 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/catalog/${itemId}</span>
+                <div class="info">File: src/services/staff-api.ts:187 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/catalog/${itemId}</span>
+                <div class="info">File: src/services/staff-api.ts:200 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/checkin-barcode</span>
+                <div class="info">File: src/services/staff-api.ts:155 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/checkout</span>
+                <div class="info">File: src/services/staff-api.ts:142 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/circulation/overdue</span>
+                <div class="info">File: src/services/staff-api.ts:168 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/dashboard/activity?limit=${limit}</span>
+                <div class="info">File: src/services/staff-api.ts:80 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/${patronId}</span>
+                <div class="info">File: src/services/staff-api.ts:98 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/${patronId}</span>
+                <div class="info">File: src/services/staff-api.ts:104 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/${patronId}/block</span>
+                <div class="info">File: src/services/staff-api.ts:117 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/${patronId}/checkouts</span>
+                <div class="info">File: src/services/staff-api.ts:130 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons/${patronId}/holds</span>
+                <div class="info">File: src/services/staff-api.ts:136 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/patrons?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:92 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/schedules</span>
+                <div class="info">File: src/services/staff-api.ts:612 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/schedules/${scheduleId}</span>
+                <div class="info">File: src/services/staff-api.ts:625 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/schedules/${scheduleId}</span>
+                <div class="info">File: src/services/staff-api.ts:638 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff/schedules?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:601 | Function: res</div>
+            </div>
+            
+            <div class="endpoint orphaned">
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/staff?${params}</span>
+                <div class="info">File: src/services/staff-api.ts:440 | Function: res</div>
+            </div>
+            </div>
+    </div>
+</body>
+</html>
