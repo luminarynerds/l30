@@ -1,0 +1,808 @@
+"""
+Purchase Order Facade Service - Orchestrates complex PO operations
+
+Consolidates business logic extracted from acquisition_po.py router:
+- PO CRUD operations with validation
+- PO workflow (draft -> pending approval -> approved -> submitted -> received)
+- Budget encumbrance and spending tracking
+- Item receiving with catalog creation and lifecycle events
+- Email notifications and PDF generation coordination
+
+Addresses: 38 database queries in acquisition_po.py
+"""
+
+import asyncio
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from typing import List, Optional
+
+from fastapi import HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.config import get_settings
+from ..core.email import send_email
+from ..core.input_validation import input_validator
+from ..models.acquisition import (
+    Fund,
+    FundStatus,
+    PurchaseOrder,
+    PurchaseOrderItem,
+    PurchaseOrderStatus,
+)
+from ..models.lifecycle import LifecycleEventType
+from ..models.user import User, UserRole
+from ..schemas.acquisition import (
+    POItemCreate,
+    POItemResponse,
+    POItemUpdate,
+    PurchaseOrderCreate,
+    PurchaseOrderDetail,
+    PurchaseOrderResponse,
+    PurchaseOrderUpdate,
+    ReceiveItemsRequest,
+    RejectionRequest,
+)
+from ..services.email_templates import (
+    render_po_approved_email,
+    render_po_rejected_email,
+    render_po_submitted_email,
+    render_vendor_email,
+)
+from .repositories.po_repository import PORepository
+
+
+class POFacadeService:
+    """
+    Business logic facade for Purchase Order operations.
+
+    Separates HTTP concerns from business rules, database access, and external services.
+    """
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.repo = PORepository()
+        self.settings = get_settings()
+
+    # =========================================================================
+    # Authorization Helpers
+    # =========================================================================
+
+    def _require_staff(self, user: User) -> None:
+        """Verify user is staff or higher."""
+        if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+            raise HTTPException(status_code=403, detail="Staff access required")
+
+    def _require_director(self, user: User) -> None:
+        """Verify user is director (admin or super admin)."""
+        if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+            raise HTTPException(
+                status_code=403, detail="Director access required for approvals"
+            )
+
+    def _require_owner_or_director(self, user: User, po_created_by_id: int) -> None:
+        """Verify user is PO creator or director."""
+        if (
+            user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+            and user.id != po_created_by_id
+        ):
+            raise HTTPException(
+                status_code=403, detail="Not authorized to modify this purchase order"
+            )
+
+    # =========================================================================
+    # PO CRUD Operations
+    # =========================================================================
+
+    async def list_purchase_orders(
+        self,
+        status: Optional[PurchaseOrderStatus] = None,
+        vendor_id: Optional[int] = None,
+        fund_id: Optional[int] = None,
+        page: int = 1,
+        per_page: int = 20,
+        current_user: Optional[User] = None,
+    ) -> dict:
+        """
+        List purchase orders with filters and pagination.
+
+        Args:
+            status: Optional status filter
+            vendor_id: Optional vendor filter
+            fund_id: Optional fund filter
+            page: Page number (1-indexed)
+            per_page: Items per page
+            current_user: Current user (for authorization)
+
+        Returns:
+            Dictionary with items, total, page, per_page
+        """
+        if current_user:
+            self._require_staff(current_user)
+
+        orders, total = await self.repo.list_purchase_orders(
+            self.db,
+            status=status,
+            vendor_id=vendor_id,
+            fund_id=fund_id,
+            page=page,
+            per_page=per_page,
+        )
+
+        return {
+            "items": [PurchaseOrderResponse.model_validate(o) for o in orders],
+            "total": total,
+            "page": page,
+            "per_page": per_page,
+        }
+
+    async def create_purchase_order(
+        self,
+        po_in: PurchaseOrderCreate,
+        current_user: User,
+    ) -> PurchaseOrderResponse:
+        """
+        Create a new purchase order.
+
+        Args:
+            po_in: Purchase order creation schema
+            current_user: User creating the PO
+
+        Returns:
+            Created PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        # Validate fund exists and is active
+        fund = await self.repo.get_fund_by_id(self.db, po_in.fund_id)
+        if not fund:
+            raise HTTPException(status_code=404, detail="Fund not found")
+        if fund.status != FundStatus.ACTIVE:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}",
+            )
+
+        # Validate order date matches fund fiscal year
+        order_date = po_in.order_date or date.today()
+        if order_date.year != fund.fiscal_year:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})",
+            )
+
+        # Generate PO number
+        po_count = await self.repo.get_po_count(self.db)
+        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{po_count + 1:04d}"
+
+        # Validate and sanitize notes
+        sanitized_notes = po_in.notes
+        if po_in.notes:
+            validation = input_validator._validate_string_field("note", po_in.notes)
+            if not validation.is_valid:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid notes: {', '.join(validation.errors)}",
+                )
+            sanitized_notes = validation.sanitized_input
+
+        po = PurchaseOrder(
+            po_number=po_number,
+            vendor_id=po_in.vendor_id,
+            fund_id=po_in.fund_id,
+            order_date=order_date,
+            expected_delivery=po_in.expected_delivery,
+            notes=sanitized_notes,
+            created_by_id=current_user.id,
+        )
+        self.db.add(po)
+        await self.db.flush()
+
+        # Add items if provided
+        total = Decimal("0.00")
+        if po_in.items:
+            for item_in in po_in.items:
+                po_item = PurchaseOrderItem(
+                    purchase_order_id=po.id,
+                    **item_in.model_dump(),
+                )
+                self.db.add(po_item)
+                total += Decimal(str(item_in.quantity)) * item_in.unit_price
+
+        po.total_amount = total
+        await self.db.commit()
+        await self.db.refresh(po)
+        return PurchaseOrderResponse.model_validate(po)
+
+    async def get_purchase_order(
+        self,
+        po_id: int,
+        current_user: User,
+    ) -> PurchaseOrderDetail:
+        """
+        Get purchase order details with items.
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user
+
+        Returns:
+            PurchaseOrderDetail
+
+        Raises:
+            HTTPException if not found
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_items=True,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        return PurchaseOrderDetail.model_validate(po)
+
+    async def update_purchase_order(
+        self,
+        po_id: int,
+        po_in: PurchaseOrderUpdate,
+        current_user: User,
+    ) -> PurchaseOrderResponse:
+        """
+        Update a purchase order (draft only).
+
+        Args:
+            po_id: Purchase order ID
+            po_in: Update schema
+            current_user: Current user
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise HTTPException(status_code=400, detail="Can only update draft orders")
+
+        for field, value in po_in.model_dump(exclude_unset=True).items():
+            setattr(po, field, value)
+
+        await self.db.commit()
+        await self.db.refresh(po)
+        return PurchaseOrderResponse.model_validate(po)
+
+    # =========================================================================
+    # PO Items
+    # =========================================================================
+
+    async def add_po_item(
+        self,
+        po_id: int,
+        item_in: POItemCreate,
+        current_user: User,
+    ) -> POItemResponse:
+        """
+        Add item to purchase order.
+
+        Args:
+            po_id: Purchase order ID
+            item_in: Item creation schema
+            current_user: Current user
+
+        Returns:
+            Created POItem
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise HTTPException(
+                status_code=400, detail="Can only add items to draft orders"
+            )
+
+        po_item = PurchaseOrderItem(
+            purchase_order_id=po_id,
+            **item_in.model_dump(),
+        )
+        self.db.add(po_item)
+
+        # Update total
+        po.total_amount = (po.total_amount or Decimal("0.00")) + (
+            Decimal(str(item_in.quantity)) * item_in.unit_price
+        )
+
+        await self.db.commit()
+        await self.db.refresh(po_item)
+        return POItemResponse.model_validate(po_item)
+
+    async def delete_po_item(
+        self,
+        po_id: int,
+        item_id: int,
+        current_user: User,
+    ) -> None:
+        """
+        Delete item from draft purchase order.
+
+        Args:
+            po_id: Purchase order ID
+            item_id: Item ID
+            current_user: Current user
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        self._require_owner_or_director(current_user, po.created_by_id)
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise HTTPException(
+                status_code=400,
+                detail="Can only delete items from purchase orders in DRAFT status",
+            )
+
+        item = await self.repo.get_po_item_by_id(self.db, item_id, po_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="Line item not found")
+
+        await self.db.delete(item)
+
+        # Recalculate total
+        items = await self.repo.get_po_items_by_po_id(self.db, po_id)
+        po.total_amount = sum(
+            Decimal(str(i.quantity)) * i.unit_price for i in items if i.id != item_id
+        )
+
+        await self.db.commit()
+
+    async def update_po_item(
+        self,
+        po_id: int,
+        item_id: int,
+        item_update: POItemUpdate,
+        current_user: User,
+    ) -> POItemResponse:
+        """
+        Update item in draft purchase order.
+
+        Args:
+            po_id: Purchase order ID
+            item_id: Item ID
+            item_update: Update schema
+            current_user: Current user
+
+        Returns:
+            Updated POItem
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        self._require_owner_or_director(current_user, po.created_by_id)
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise HTTPException(
+                status_code=400,
+                detail="Can only update items in purchase orders in DRAFT status",
+            )
+
+        item = await self.repo.get_po_item_by_id(self.db, item_id, po_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="Line item not found")
+
+        update_data = item_update.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(item, field, value)
+
+        # Recalculate PO total
+        items = await self.repo.get_po_items_by_po_id(self.db, po_id)
+        po.total_amount = sum(Decimal(str(i.quantity)) * i.unit_price for i in items)
+
+        await self.db.commit()
+        await self.db.refresh(item)
+        return POItemResponse.model_validate(item)
+
+    # =========================================================================
+    # PO Workflow
+    # =========================================================================
+
+    async def submit_for_approval(
+        self,
+        po_id: int,
+        current_user: User,
+        notify_directors_callback=None,
+    ) -> PurchaseOrderResponse:
+        """
+        Submit purchase order for approval.
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user
+            notify_directors_callback: Async callback to send approval notifications
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_items=True,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise HTTPException(status_code=400, detail="Can only submit draft orders")
+
+        if not po.items:
+            raise HTTPException(status_code=400, detail="Cannot submit order without items")
+
+        po.status = PurchaseOrderStatus.PENDING_APPROVAL
+        await self.db.commit()
+        await self.db.refresh(po)
+
+        # Notify directors via callback if provided
+        if notify_directors_callback:
+            await notify_directors_callback(po)
+
+        return PurchaseOrderResponse.model_validate(po)
+
+    async def approve_purchase_order(
+        self,
+        po_id: int,
+        current_user: User,
+        notify_creator_callback=None,
+    ) -> PurchaseOrderResponse:
+        """
+        Approve a purchase order (director only).
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user (must be director)
+            notify_creator_callback: Async callback to notify creator
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_director(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.PENDING_APPROVAL:
+            raise HTTPException(status_code=400, detail="Order is not pending approval")
+
+        po.status = PurchaseOrderStatus.APPROVED
+        po.approved_by_id = current_user.id
+        po.approved_at = datetime.now(timezone.utc)
+
+        await self.db.commit()
+        await self.db.refresh(po)
+
+        # Notify creator via callback if provided
+        if notify_creator_callback:
+            approved_by_name = f"{current_user.first_name} {current_user.last_name}"
+            await notify_creator_callback(po, approved_by_name)
+
+        return PurchaseOrderResponse.model_validate(po)
+
+    async def reject_purchase_order(
+        self,
+        po_id: int,
+        request: RejectionRequest,
+        current_user: User,
+        notify_creator_callback=None,
+    ) -> PurchaseOrderResponse:
+        """
+        Reject a purchase order (director only).
+
+        Args:
+            po_id: Purchase order ID
+            request: Rejection request with notes
+            current_user: Current user (must be director)
+            notify_creator_callback: Async callback to notify creator
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_director(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.PENDING_APPROVAL:
+            raise HTTPException(status_code=400, detail="Order is not pending approval")
+
+        # Validate and sanitize rejection notes
+        sanitized_notes = request.notes
+        if request.notes:
+            validation = input_validator._validate_string_field("note", request.notes)
+            if not validation.is_valid:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid rejection notes: {', '.join(validation.errors)}",
+                )
+            sanitized_notes = validation.sanitized_input
+
+        po.status = PurchaseOrderStatus.REJECTED
+        po.rejection_notes = sanitized_notes
+
+        await self.db.commit()
+        await self.db.refresh(po)
+
+        # Notify creator via callback if provided
+        if notify_creator_callback:
+            rejected_by_name = f"{current_user.first_name} {current_user.last_name}"
+            await notify_creator_callback(po, rejected_by_name)
+
+        return PurchaseOrderResponse.model_validate(po)
+
+    async def submit_to_vendor(
+        self,
+        po_id: int,
+        current_user: User,
+    ) -> PurchaseOrderResponse:
+        """
+        Submit approved order to vendor (encumbers budget).
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status != PurchaseOrderStatus.APPROVED:
+            raise HTTPException(status_code=400, detail="Order must be approved first")
+
+        # Validate fund is active
+        fund = po.fund
+        if fund.status != FundStatus.ACTIVE:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot submit PO - fund '{fund.code}' is {fund.status.value}",
+            )
+
+        # Encumber budget
+        if fund.available_amount < po.total_amount:
+            raise HTTPException(status_code=400, detail="Insufficient funds available")
+
+        fund.encumbered_amount = (
+            fund.encumbered_amount or Decimal("0.00")
+        ) + po.total_amount
+        po.status = PurchaseOrderStatus.SUBMITTED
+
+        await self.db.commit()
+        await self.db.refresh(po)
+        return PurchaseOrderResponse.model_validate(po)
+
+    # =========================================================================
+    # Receiving
+    # =========================================================================
+
+    async def receive_order(
+        self,
+        po_id: int,
+        request: ReceiveItemsRequest,
+        current_user: User,
+        create_lifecycle_event_callback=None,
+    ) -> PurchaseOrderResponse:
+        """
+        Receive items from vendor.
+
+        Creates catalog items, item copies, lifecycle events, and updates budget.
+
+        Args:
+            po_id: Purchase order ID
+            request: Receive items request
+            current_user: Current user
+            create_lifecycle_event_callback: Callback to create lifecycle events
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_items=True,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status not in [
+            PurchaseOrderStatus.SUBMITTED,
+            PurchaseOrderStatus.PARTIALLY_RECEIVED,
+        ]:
+            raise HTTPException(
+                status_code=400, detail="Order must be submitted to receive items"
+            )
+
+        # Validate fund is not closed
+        if po.fund and po.fund.status == FundStatus.CLOSED:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot receive items - fund '{po.fund.code}' is closed. "
+                "Reopen the fund first or transfer the PO to an active fund.",
+            )
+
+        try:
+            received_value = Decimal("0.00")
+            all_received = True
+
+            for recv in request.items:
+                item_id = recv.get("item_id")
+                qty = recv.get("received_quantity", 0)
+
+                po_item = next((i for i in po.items if i.id == item_id), None)
+                if not po_item:
+                    continue
+
+                po_item.received_quantity = (po_item.received_quantity or 0) + qty
+                received_value += Decimal(str(qty)) * po_item.unit_price
+
+                # Find or create catalog item
+                catalog_item = None
+                if po_item.catalog_item_id:
+                    catalog_item = await self.repo.get_catalog_item_by_id(
+                        self.db, po_item.catalog_item_id
+                    )
+
+                if not catalog_item:
+                    catalog_item = await self.repo.create_catalog_item(
+                        self.db,
+                        title=po_item.title,
+                        author=po_item.author,
+                        isbn=po_item.isbn,
+                    )
+                    po_item.catalog_item_id = catalog_item.id
+
+                # Create item copies
+                for copy_num in range(qty):
+                    from .po_pdf import generate_barcode
+
+                    barcode = generate_barcode()
+
+                    copy_number = (
+                        await self.repo.get_item_copy_count_for_catalog(
+                            self.db, catalog_item.id
+                        )
+                    ) + 1
+
+                    item_copy = await self.repo.create_item_copy(
+                        self.db,
+                        catalog_item_id=catalog_item.id,
+                        barcode=barcode,
+                        copy_number=copy_number,
+                        condition="new",
+                        acquisition_source="purchase",
+                        purchase_order_item_id=po_item.id,
+                        replacement_cost=po_item.unit_price,
+                    )
+
+                    # Lifecycle events via callback if provided
+                    if create_lifecycle_event_callback:
+                        await create_lifecycle_event_callback(
+                            item_copy_id=item_copy.id,
+                            event_type=LifecycleEventType.ORDERED,
+                            description=f"Ordered from {po.vendor.name if po.vendor else 'vendor'} via {po.po_number}",
+                            metadata={
+                                "po_number": po.po_number,
+                                "po_id": po.id,
+                                "vendor_id": po.vendor_id,
+                                "vendor_name": po.vendor.name if po.vendor else None,
+                                "unit_price": float(po_item.unit_price),
+                                "fund_code": po.fund.code if po.fund else None,
+                            },
+                            performed_by_id=current_user.id,
+                            related_po_id=po.id,
+                        )
+
+                        await create_lifecycle_event_callback(
+                            item_copy_id=item_copy.id,
+                            event_type=LifecycleEventType.RECEIVED,
+                            description=f"Received from {po.vendor.name if po.vendor else 'vendor'}",
+                            metadata={
+                                "po_number": po.po_number,
+                                "received_date": date.today().isoformat(),
+                                "condition": "new",
+                            },
+                            performed_by_id=current_user.id,
+                            related_po_id=po.id,
+                        )
+
+                if not po_item.is_fully_received:
+                    all_received = False
+
+            # Update fund
+            fund = po.fund
+            fund.encumbered_amount = (
+                fund.encumbered_amount or Decimal("0.00")
+            ) - received_value
+            fund.spent_amount = (fund.spent_amount or Decimal("0.00")) + received_value
+
+            # Update PO status
+            po.status = (
+                PurchaseOrderStatus.RECEIVED
+                if all_received
+                else PurchaseOrderStatus.PARTIALLY_RECEIVED
+            )
+            if all_received:
+                po.actual_delivery = date.today()
+
+            await self.db.commit()
+            await self.db.refresh(po)
+            return PurchaseOrderResponse.model_validate(po)
+        except Exception as e:
+            await self.db.rollback()
+            raise HTTPException(
+                status_code=500, detail=f"Failed to receive order: {str(e)}"
+            )
