@@ -7,7 +7,7 @@ Provides endpoints for:
 - Quiz results
 """
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -102,15 +102,15 @@ async def submit_quiz(
         progress.quiz_score = int(percentage)
         if passed:
             progress.status = "completed"
-            progress.completed_at = datetime.utcnow()
+            progress.completed_at = datetime.now(timezone.utc)
     else:
         progress = LessonProgress(
             user_id=current_user.id,
             lesson_id=lesson_id,
             status="completed" if passed else "in_progress",
             quiz_score=int(percentage),
-            started_at=datetime.utcnow(),
-            completed_at=datetime.utcnow() if passed else None,
+            started_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(timezone.utc) if passed else None,
         )
         db.add(progress)
 
@@ -293,7 +293,7 @@ async def submit_quiz_attempt(
     attempt.score = correct_count
     attempt.passed = passed
     attempt.answers = answer_records
-    attempt.completed_at = datetime.utcnow()
+    attempt.completed_at = datetime.now(timezone.utc)
 
     xp_earned = 0
 
@@ -310,7 +310,7 @@ async def submit_quiz_attempt(
             if progress.status != "completed":
                 xp_earned = lesson.xp_reward or 10
                 progress.status = "completed"
-                progress.completed_at = datetime.utcnow()
+                progress.completed_at = datetime.now(timezone.utc)
             progress.quiz_score = int(percentage)
         else:
             xp_earned = lesson.xp_reward or 10
@@ -319,8 +319,8 @@ async def submit_quiz_attempt(
                 lesson_id=lesson_id,
                 status="completed",
                 quiz_score=int(percentage),
-                started_at=datetime.utcnow(),
-                completed_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(timezone.utc),
             )
             db.add(progress)
 
@@ -342,7 +342,7 @@ async def submit_quiz_attempt(
                 lesson_id=lesson_id,
                 status="in_progress",
                 quiz_score=int(percentage),
-                started_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
             )
             db.add(progress)
 

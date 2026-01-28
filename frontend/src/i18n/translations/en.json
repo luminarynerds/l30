@@ -97,7 +97,8 @@
     "timesMonThu": "9 AM – 8 PM",
     "timesFriSat": "10 AM – 6 PM",
     "timesSunday": "1 PM – 5 PM",
-    "copyright": "© 2026 Little Schitt Creek Regional Library"
+    "copyright": "© 2026 Little Schitt Creek Regional Library",
+    "poweredBy": "Powered by The Unhinged Library"
   },
   "catalog": {
     "title": "Catalog",

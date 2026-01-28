@@ -225,8 +225,8 @@ export default function StaffManagementPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Role</label>
-                  <select value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <label htmlFor="staff-role-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Role</label>
+                  <select id="staff-role-select" value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     {ROLES.map((r) => (
                       <option key={r} value={r}>
                         {r}

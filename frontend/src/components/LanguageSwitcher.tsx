@@ -41,8 +41,12 @@ export default function LanguageSwitcher() {
   }, [isOpen])
 
   const handleLanguageChange = (lang: Language) => {
-    setLanguage(lang)
-    setIsOpen(false)
+    console.log('[LanguageSwitcher] Changing language to:', lang)
+    // Save to localStorage immediately
+    localStorage.setItem('lsc-language-preference', lang)
+    console.log('[LanguageSwitcher] Saved to localStorage, reloading...')
+    // Reload page to apply language change
+    window.location.reload()
   }
 
   const currentLanguage = languages[language]
@@ -79,7 +83,7 @@ export default function LanguageSwitcher() {
                 className={clsx(
                   'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors',
                   isActive
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange'
+                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
                 )}
                 role="menuitem"

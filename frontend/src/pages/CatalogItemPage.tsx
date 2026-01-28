@@ -85,7 +85,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'checked_out':
       return {
         label: 'Checked Out',
-        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange/50',
+        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light/50',
         description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
@@ -364,7 +364,7 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
                 'inline-block mt-1 text-xs px-2 py-0.5 rounded',
                 similarItem.status === 'available'
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange'
+                  : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
               )}>
                 {similarItem.status === 'available' ? 'Available' : similarItem.status.replace('_', ' ')}
               </span>
@@ -546,7 +546,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label="Loading item details">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
   }
@@ -563,7 +563,7 @@ export default function CatalogItemPage(): React.ReactElement {
         </p>
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange hover:underline"
+          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Catalog
@@ -584,7 +584,7 @@ export default function CatalogItemPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange hover:underline"
+          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Catalog
@@ -753,7 +753,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border font-medium',
                       isFavorited
                         ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/50 dark:text-lsc-dark/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
+                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
                       reduceMotion ? 'transition-none' : 'transition-colors'
                     )}
                     aria-pressed={isFavorited}
@@ -818,7 +818,7 @@ export default function CatalogItemPage(): React.ReactElement {
                                     {list.name}
                                   </span>
                                   {isInList && (
-                                    <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange flex-shrink-0" />
+                                    <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
                                   )}
                                 </button>
                               )
@@ -830,7 +830,7 @@ export default function CatalogItemPage(): React.ReactElement {
                         <div className="border-t border-lsc-border dark:border-earth-700">
                           <button
                             onClick={handleCreateNewList}
-                            className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange font-medium"
+                            className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
                           >
                             <Plus aria-hidden="true" className="w-4 h-4" />
                             Create New List
@@ -939,7 +939,7 @@ export default function CatalogItemPage(): React.ReactElement {
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           Similar Items
         </h2>
         <SimilarItems item={item} />

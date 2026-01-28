@@ -366,7 +366,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   <input type="email" placeholder="Email *" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
                   <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                   <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <select value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select id="vendor-status-select" aria-label="Vendor status" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -375,7 +375,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               {activeTab === 'orders' && (
                 <>
                   <input type="text" placeholder="PO Number *" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select id="order-vendor-select" aria-label="Order vendor" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value={0}>Select Vendor</option>
                     {vendors.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -384,7 +384,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                     ))}
                   </select>
                   <input type="number" placeholder="Total Amount *" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select id="order-status-select" aria-label="Order status" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as any })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="draft">Draft</option>
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>

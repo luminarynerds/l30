@@ -61,7 +61,7 @@ interface ResourceCard {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: 'Federal Resources',
-    icon: <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'SBA - Small Business Administration', url: 'https://www.sba.gov' },
       { name: 'SCORE Mentorship', url: 'https://www.score.org' },
@@ -70,7 +70,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'State Resources',
-    icon: <Building2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Building2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Ontario Business Registry', url: 'https://www.ontario.ca/page/business' },
       { name: 'Small Business Enterprise Centre', url: 'https://www.ontario.ca/page/small-business-enterprise-centre' },
@@ -79,7 +79,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Learning & Training',
-    icon: <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'LinkedIn Learning (Library Access)', url: '#' },
       { name: 'Coursera for Business', url: 'https://www.coursera.org/business' },
@@ -88,7 +88,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Market Research',
-    icon: <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Census Business Builder', url: 'https://www.census.gov/data/data-tools/cbb.html' },
       { name: 'Statistics Canada', url: 'https://www.statcan.gc.ca' },
@@ -401,7 +401,7 @@ function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
       )
     case 'in-library':
       return (
-        <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded text-xs font-medium">
+        <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
           In-Library Only
         </span>
       )
@@ -443,7 +443,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
     if (filtered.length === 0) {
       return (
         <div className="text-center py-12">
-          <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-4" />
+          <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No resources match your search.</p>
         </div>
       )
@@ -456,7 +456,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 flex flex-col"
           >
             <div className="flex items-start justify-between mb-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange">
+              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange-light">
                 {resource.icon}
               </div>
               {getAccessBadge(resource.access)}
@@ -467,7 +467,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               {resource.features.map((feature) => (
                 <span
                   key={feature}
-                  className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange rounded text-xs"
+                  className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"
                 >
                   {feature}
                 </span>
@@ -497,7 +497,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Building2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+              <Building2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -515,7 +515,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Business Resources
             </h2>
@@ -537,7 +537,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -559,7 +559,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange'
+                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -603,7 +603,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Career Services Hours</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange text-sm">
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Career counseling available Tuesday-Thursday, 10 AM - 4 PM. Walk-ins welcome, appointments preferred.
                 Call (613) 555-1234 or stop by the reference desk to schedule.
               </p>
@@ -615,8 +615,8 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {activeTab === 'smallbiz' && (
           <div>
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-orange/50 mb-2">SCORE Mentorship Available</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange text-sm">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-orange-light/50 mb-2">SCORE Mentorship Available</h3>
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Free one-on-one business mentoring available at the library on the 2nd and 4th Tuesday of each month.
                 Call to schedule your appointment with an experienced business mentor.
               </p>
@@ -633,7 +633,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 >
                   <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{partner.name}</h4>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{partner.description}</p>
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 space-y-1 mb-4">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 mb-4">
                     <p className="flex items-center gap-2">
                       <MapPin aria-hidden="true" className="w-4 h-4" />
                       {partner.address}
@@ -647,7 +647,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     {partner.services.map((service) => (
                       <span
                         key={service}
-                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange rounded text-xs"
+                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"
                       >
                         {service}
                       </span>
@@ -687,12 +687,12 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <h4 className="font-semibold text-lsc-dark dark:text-earth-50">{room.name}</h4>
-                    <span className="px-2 py-1 bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange rounded text-xs font-medium">
+                    <span className="px-2 py-1 bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
                       {room.hourlyRate}
                     </span>
                   </div>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{room.features}</p>
-                  <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mb-3">
+                  <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     <Users aria-hidden="true" className="w-4 h-4" />
                     <span>{room.capacity}</span>
                   </div>
@@ -700,7 +700,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     {room.equipment.map((item) => (
                       <span
                         key={item}
-                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange rounded text-xs"
+                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"
                       >
                         {item}
                       </span>
@@ -722,13 +722,13 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange">
+                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange-light">
                       {tech.icon}
                     </div>
                     <h4 className="font-semibold text-lsc-dark dark:text-earth-50">{tech.name}</h4>
                   </div>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{tech.description}</p>
-                  <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange">{tech.pricing}</p>
+                  <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">{tech.pricing}</p>
                 </div>
               ))}
             </div>
@@ -736,7 +736,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             {/* Room Booking Info */}
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
               <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4 flex items-center gap-2">
-                <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Room Reservation Information
               </h3>
               <div className="grid md:grid-cols-2 gap-6">
@@ -785,7 +785,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         {event.audience && (
-                          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange uppercase tracking-wide">
+                          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light uppercase tracking-wide">
                             {event.audience}
                           </span>
                         )}
@@ -851,7 +851,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               ))
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-3" />
+                <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
                   No upcoming business workshops scheduled.
                 </p>

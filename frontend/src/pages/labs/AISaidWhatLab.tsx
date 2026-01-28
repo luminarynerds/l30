@@ -106,7 +106,7 @@ export default function AISaidWhatLab() {
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Nice Work!
             </h1>
-            <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange mb-4">
+            <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-4">
               {score.correct} / {score.total}
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
@@ -116,7 +116,7 @@ export default function AISaidWhatLab() {
             </p>
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
               <p className="font-medium text-lsc-dark dark:text-lsc-border mb-2">What you learned:</p>
-              <ul className="text-sm text-lsc-orange dark:text-lsc-dark/50 space-y-1">
+              <ul className="text-sm text-lsc-orange dark:text-lsc-cream/50 space-y-1">
                 <li>• AI confidently makes up "facts" - always verify important info</li>
                 <li>• Specific details (dates, names) are often fabricated</li>
                 <li>• Even true-sounding claims need checking</li>

@@ -4,7 +4,7 @@ Handles fetching, deduplication, and storage of book releases.
 """
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from rapidfuzz import fuzz
@@ -152,7 +152,7 @@ class ReleaseIngestionService:
                 stats.errors += 1
 
         # Update author's last scanned time
-        author.last_scanned_at = datetime.now()
+        author.last_scanned_at = datetime.now(timezone.utc)
 
         return stats
 

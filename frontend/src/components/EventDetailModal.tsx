@@ -89,7 +89,7 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
           {/* Date & Time */}
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange mt-0.5" />
+              <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                   {formatDate(event.start_time)}
@@ -104,7 +104,7 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
             {/* Location */}
             {event.location && (
               <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange mt-0.5" />
+                <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Location</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.location}</p>
@@ -120,7 +120,7 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
             {/* Capacity */}
             {event.max_attendees !== null && (
               <div className="flex items-start gap-3">
-                <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange mt-0.5" />
+                <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Capacity</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{spotsInfo}</p>
@@ -151,7 +151,7 @@ export default function EventDetailModal({ event, onClose, onRegister }: EventDe
                 onClick={() => onRegister(event)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-medium transition-colors ${
                   isFull
-                    ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange'
+                    ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light'
                     : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                 }`}
               >

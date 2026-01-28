@@ -210,10 +210,11 @@ export default function EditUserModal({
 
             {/* Role */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="edit-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Role *
               </label>
               <select
+                id="edit-user-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
@@ -238,10 +239,11 @@ export default function EditUserModal({
 
             {/* Status */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="edit-user-status" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Status
               </label>
               <select
+                id="edit-user-status"
                 name="is_active"
                 value={formData.is_active ? 'active' : 'inactive'}
                 onChange={(e) =>

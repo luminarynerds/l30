@@ -125,7 +125,7 @@ export default function HomePage(): React.ReactElement {
               className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
             >
               <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-                <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
@@ -157,7 +157,7 @@ export default function HomePage(): React.ReactElement {
               className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all border border-lsc-border hover:border-lsc-orange dark:border-earth-700 dark:hover:border-lsc-orange"
             >
               <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center mb-4', item.bgColor)}>
-                <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+                <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors mb-1">
                 {item.title}
@@ -165,7 +165,7 @@ export default function HomePage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 {item.description}
               </p>
-              <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium opacity-0 group-hover:opacity-100 transition-opacity">
                 Learn more <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </div>
             </Link>
@@ -184,10 +184,10 @@ export default function HomePage(): React.ReactElement {
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
                 <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange font-medium">
+                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                     {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
-                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange">
+                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {new Date(upcomingEvent.start_time).getDate()}
                   </span>
                 </div>
@@ -200,14 +200,14 @@ export default function HomePage(): React.ReactElement {
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   {upcomingEvent.location && `• ${upcomingEvent.location}`}
                 </p>
-                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1">
+                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1">
                   See all events <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               </div>
             </div>
           ) : (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              No upcoming events scheduled. <Link to="/events" className="text-lsc-orange dark:text-lsc-orange hover:underline">View all events</Link>
+              No upcoming events scheduled. <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">View all events</Link>
             </p>
           )}
         </div>
@@ -220,7 +220,7 @@ export default function HomePage(): React.ReactElement {
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">The Great Gatsby</p>
@@ -229,7 +229,7 @@ export default function HomePage(): React.ReactElement {
             </div>
             <div className="flex items-center gap-3">
               <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">Dune</p>
@@ -237,7 +237,7 @@ export default function HomePage(): React.ReactElement {
               </div>
             </div>
           </div>
-          <Link to="/catalog" className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
+          <Link to="/catalog" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
             Browse the full catalog <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         </div>

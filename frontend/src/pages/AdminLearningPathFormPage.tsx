@@ -100,8 +100,9 @@ export default function AdminLearningPathFormPage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Status</label>
+            <label htmlFor="learning-path-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Status</label>
             <select
+              id="learning-path-status"
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -113,8 +114,9 @@ export default function AdminLearningPathFormPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Difficulty</label>
+            <label htmlFor="learning-path-difficulty" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Difficulty</label>
             <select
+              id="learning-path-difficulty"
               value={formData.difficulty}
               onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

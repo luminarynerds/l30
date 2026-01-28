@@ -34,7 +34,7 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
       <div className="flex gap-4">
         <div className="text-center flex-shrink-0">
           <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex flex-col items-center justify-center">
-            <span className="text-xs text-lsc-orange dark:text-lsc-orange font-medium">
+            <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
               {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
             </span>
             <span className="text-xl font-bold text-lsc-orange dark:text-lsc-cream">
@@ -78,8 +78,8 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
             {spotsInfo && (
               <span className={`text-xs px-2 py-1 rounded ${
                 event.spots_remaining === 0
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange'
-                  : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange'
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light'
+                  : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
               }`}>
                 {spotsInfo}
               </span>
@@ -100,7 +100,7 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
               }}
               className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                 event.spots_remaining === 0
-                  ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange border-2 border-lsc-orange'
+                  ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
                   : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
               }`}
             >
@@ -204,7 +204,7 @@ export default function EventsPage(): React.ReactElement {
           <p>No events found matching your filters.</p>
           <button
             onClick={() => setFilters({})}
-            className="mt-4 text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+            className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
             Clear filters
           </button>
