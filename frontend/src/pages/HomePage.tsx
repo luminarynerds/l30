@@ -4,7 +4,7 @@ import { getEvents } from '@/services/api'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
   CreditCard, ArrowRight,
-  Cpu, Building2, Scale, Users, Laptop
+  Cpu, Building2, Scale, Users, Laptop, MessageCircle
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
@@ -34,6 +34,12 @@ const quickLinks = [
     title: 'Digital Resources',
     description: 'Stream, read, learn from home',
     link: '/digital',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Ask a Librarian',
+    description: 'Chat with our AI staff anytime',
+    link: '/ask-librarian',
   },
   {
     icon: Cpu,

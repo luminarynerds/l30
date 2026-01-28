@@ -77,6 +77,7 @@ const AdminLearningPathsPage = lazy(() => import('../pages/AdminLearningPathsPag
 const AdminLearningPathFormPage = lazy(() => import('../pages/AdminLearningPathFormPage'))
 const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const StrategicAdminPage = lazy(() => import('../pages/StrategicAdminPage'))
+const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 // Public pages
 const AboutPage = lazy(() => import('../pages/AboutPage'))
 const OurStoryPage = lazy(() => import('../pages/OurStoryPage'))
@@ -208,6 +209,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/users" element={<AdminUsersPage />} />
               <Route path="admin/events" element={<EventManagementPage />} />
               <Route path="strategic-plan" element={<StrategicPlanPage />} />
+              <Route path="ask-librarian" element={<AskLibrarianPage />} />
               <Route path="admin/board" element={<BoardManagementPage />} />
               <Route path="admin/staff" element={<StaffManagementPage />} />
               <Route path="admin/financial" element={<FinancialReportsPage />} />
