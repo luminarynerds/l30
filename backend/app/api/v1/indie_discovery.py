@@ -459,10 +459,7 @@ async def get_discovery_page(
         .options(selectinload(IndieEbook.author))
         .where(
             base_filter,
-            or_(
-                IndieEbook.featured == True,
-                IndieEbook.ai_quality_score >= 85
-            )
+            IndieEbook.ai_quality_score >= 85
         )
         .order_by(desc(IndieEbook.average_rating))
         .limit(6)
