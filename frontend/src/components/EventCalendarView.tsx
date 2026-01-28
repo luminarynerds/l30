@@ -52,7 +52,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
     const dayEvents = eventsByDay[day] || []
     const hasEvents = dayEvents.length > 0
 
-    const cellClass = 'p-2 min-h-[100px] border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors ' +
+    const cellClass = 'p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px] border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors ' +
       (isToday ? 'bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange ' : '') +
       (hasEvents ? 'bg-lsc-cream dark:bg-lsc-brown/10' : 'bg-white dark:bg-earth-800')
 
@@ -90,37 +90,47 @@ const EventCalendarView = React.memo(function EventCalendarView({
   const monthName = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-sm p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+    <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-6">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {monthName}
         </h2>
-        <div className="flex items-center gap-2">
-          <button onClick={goToToday} className="px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button onClick={goToToday} className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
             Today
           </button>
-          <button onClick={goToPreviousMonth} aria-label="Previous month" className="p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-            <ChevronLeft className="w-5 h-5" />
+          <button onClick={goToPreviousMonth} aria-label="Previous month" className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
-          <button onClick={goToNextMonth} aria-label="Next month" className="p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-            <ChevronRight className="w-5 h-5" />
+          <button onClick={goToNextMonth} aria-label="Next month" className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-0 mb-2">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-          <div key={day} className="p-2 text-center text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/80">
-            {day}
+      {/* Mobile hint */}
+      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2 sm:hidden">
+        Swipe to see full calendar →
+      </p>
+
+      {/* Scrollable calendar wrapper for mobile */}
+      <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="min-w-[480px] sm:min-w-0">
+          <div className="grid grid-cols-7 gap-0 mb-2">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+              <div key={day} className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/80">
+                {day}
+              </div>
+            ))}
           </div>
-        ))}
+
+          <div className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700">
+            {calendarDays}
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700">
-        {calendarDays}
-      </div>
-
-      <div className="mt-4 flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+      <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange rounded" />
           <span>Today</span>

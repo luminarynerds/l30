@@ -28,77 +28,81 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
 
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer"
+      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow cursor-pointer"
       onClick={onClick}
     >
-      <div className="flex gap-4">
-        <div className="text-center flex-shrink-0">
-          <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex flex-col items-center justify-center">
-            <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
-              {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
-            </span>
-            <span className="text-xl font-bold text-lsc-orange dark:text-lsc-cream">
-              {new Date(event.start_time).getDate()}
-            </span>
+      <div className="flex flex-col sm:flex-row gap-4">
+        {/* Top row: Date badge + Content */}
+        <div className="flex gap-4 flex-1 min-w-0">
+          <div className="text-center flex-shrink-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex flex-col items-center justify-center">
+              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+              </span>
+              <span className="text-lg sm:text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+                {new Date(event.start_time).getDate()}
+              </span>
+            </div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream">
+              {event.title}
+            </h3>
+            <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+              <span className="flex items-center gap-1">
+                <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                {formatTime(event.start_time)}
+              </span>
+              {event.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span className="truncate max-w-[120px] sm:max-w-none">{event.location}</span>
+                </span>
+              )}
+              {event.audience && (
+                <span className="flex items-center gap-1">
+                  <Users aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  {event.audience}
+                </span>
+              )}
+            </div>
+            {event.description && (
+              <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                {event.description}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {event.category && (
+                <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded">
+                  {event.category}
+                </span>
+              )}
+              {spotsInfo && (
+                <span className={`text-xs px-2 py-1 rounded ${
+                  event.spots_remaining === 0
+                    ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light'
+                    : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                }`}>
+                  {spotsInfo}
+                </span>
+              )}
+              {event.registration_count > 0 && (
+                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                  {event.registration_count} registered
+                </span>
+              )}
+            </div>
           </div>
         </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
-            {event.title}
-          </h3>
-          <div className="flex flex-wrap gap-3 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
-            <span className="flex items-center gap-1">
-              <Clock aria-hidden="true" className="w-4 h-4" />
-              {formatTime(event.start_time)}
-            </span>
-            {event.location && (
-              <span className="flex items-center gap-1">
-                <MapPin aria-hidden="true" className="w-4 h-4" />
-                {event.location}
-              </span>
-            )}
-            {event.audience && (
-              <span className="flex items-center gap-1">
-                <Users aria-hidden="true" className="w-4 h-4" />
-                {event.audience}
-              </span>
-            )}
-          </div>
-          {event.description && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
-              {event.description}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-2 mt-3">
-            {event.category && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded">
-                {event.category}
-              </span>
-            )}
-            {spotsInfo && (
-              <span className={`text-xs px-2 py-1 rounded ${
-                event.spots_remaining === 0
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light'
-                  : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
-              }`}>
-                {spotsInfo}
-              </span>
-            )}
-            {event.registration_count > 0 && (
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
-                {event.registration_count} registered
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex-shrink-0">
-          {event.registration_required && (
+        {/* Register button - full width on mobile, inline on desktop */}
+        {event.registration_required && (
+          <div className="flex-shrink-0 sm:self-start">
             <button
               onClick={(e) => {
                 e.stopPropagation()
                 onRegister(event)
               }}
-              className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
+              className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                 event.spots_remaining === 0
                   ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
                   : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
@@ -107,8 +111,8 @@ function EventCard({ event, onRegister, onClick }: { event: Event; onRegister: (
               <UserPlus aria-hidden="true" className="w-4 h-4" />
               {event.spots_remaining === 0 ? 'Waitlist' : 'Register'}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -136,13 +140,13 @@ export default function EventsPage(): React.ReactElement {
         </p>
       </div>
 
-      <div className="flex justify-between items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <EventFilters filters={filters} onChange={setFilters} />
-        
-        <div className="flex gap-2" role="group" aria-label="View mode">
+
+        <div className="flex gap-2 self-start sm:self-auto" role="group" aria-label="View mode">
           <button
             onClick={() => setViewMode('list')}
-            className={'flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'list' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
+            className={'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'list' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
             aria-pressed={viewMode === 'list'}
           >
             <List className="w-4 h-4" />
@@ -150,7 +154,7 @@ export default function EventsPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setViewMode('calendar')}
-            className={'flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'calendar' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
+            className={'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ' + (viewMode === 'calendar' ? 'bg-lsc-orange text-white font-semibold' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown')}
             aria-pressed={viewMode === 'calendar'}
           >
             <Calendar className="w-4 h-4" />
