@@ -1,40 +1,44 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import {
-  getMyCheckouts,
-  getMyHolds,
-  getMyHistory,
-  getMyFinesSummary,
-  renewCheckout,
-  cancelHold,
-  getMyFavorites,
-  removeFavorite,
-  getMyLists,
-  deleteList,
   lookupItemByBarcode,
   selfCheckoutItem,
-  changePassword,
-  getSessions,
-  revokeSession,
-  getNotificationPreferences,
-  updateNotificationPreferences,
   Checkout,
-  Hold,
-  FinesSummary,
-  Favorite,
-  ReadingList,
   SelfCheckoutItem,
-  Session,
-  NotificationPreferences,
 } from '../services/api'
 import {
-  User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
-  Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2,
-  ScanBarcode, CheckCircle, XCircle, MapPin, BookOpen, Key, Smartphone, Monitor,
+  User, LogIn, UserPlus, LogOut, ScanBarcode,
+  Loader2, AlertCircle, Settings, Bell, Shield, History,
+  Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
+  CheckCircle, XCircle, MapPin, BookOpen,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import {
+  OverviewSection,
+  CheckoutsSection,
+  HoldsSection,
+  FavoritesSection,
+  ListsSection,
+  HistorySection,
+  NotificationsSection,
+  SecuritySection,
+  SettingsSection,
+} from '../components/account'
+import {
+  useCheckouts,
+  useHolds,
+  useHistory,
+  useFavorites,
+  useReadingLists,
+  useFinesSummary,
+} from '../hooks/useAccountData'
+import {
+  useSessions,
+  usePasswordChange,
+  PasswordFormData,
+} from '../hooks/useSecurity'
+import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
@@ -46,22 +50,16 @@ export default function AccountPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<AccountTab>('overview')
   const [showPassword, setShowPassword] = useState(false)
 
-  const [checkouts, setCheckouts] = useState<Checkout[]>([])
-  const [holds, setHolds] = useState<Hold[]>([])
-  const [history, setHistory] = useState<Checkout[]>([])
-  const [favorites, setFavorites] = useState<Favorite[]>([])
-  const [lists, setLists] = useState<ReadingList[]>([])
-  const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
-
-  const [checkoutsLoading, setCheckoutsLoading] = useState(false)
-  const [holdsLoading, setHoldsLoading] = useState(false)
-  const [historyLoading, setHistoryLoading] = useState(false)
-  const [favoritesLoading, setFavoritesLoading] = useState(false)
-  const [listsLoading, setListsLoading] = useState(false)
-  const [renewingId, setRenewingId] = useState<number | null>(null)
-  const [cancellingId, setCancellingId] = useState<number | null>(null)
-  const [removingFavId, setRemovingFavId] = useState<number | null>(null)
-  const [deletingListId, setDeletingListId] = useState<number | null>(null)
+  // Use custom hooks for data management
+  const checkouts = useCheckouts(token)
+  const holds = useHolds(token)
+  const history = useHistory(token)
+  const favorites = useFavorites(token)
+  const lists = useReadingLists(token)
+  const finesSummary = useFinesSummary(token)
+  const notificationPrefs = useNotificationPreferences(token)
+  const sessions = useSessions(token)
+  const passwordChange = usePasswordChange(token)
 
   // Self-checkout state
   const [barcodeInput, setBarcodeInput] = useState('')
@@ -74,266 +72,39 @@ export default function AccountPage(): React.ReactElement {
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Notification preferences state
-  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences | null>(null)
-  const [notificationPrefsLoading, setNotificationPrefsLoading] = useState(false)
-  const [notificationPrefsSaving, setNotificationPrefsSaving] = useState(false)
-
-  // Security state
-  const [sessions, setSessions] = useState<Session[]>([])
-  const [sessionsLoading, setSessionsLoading] = useState(false)
-  const [revokingSessionId, setRevokingSessionId] = useState<number | null>(null)
-  const [passwordFormData, setPasswordFormData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [isChangingPassword, setIsChangingPassword] = useState(false)
-
-  const fetchCheckouts = useCallback(async () => {
-    if (!token) return
-    setCheckoutsLoading(true)
-    try {
-      const data = await getMyCheckouts(token)
-      setCheckouts(data)
-    } catch (err) {
-      toast.error('Unable to load your checkouts. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setCheckoutsLoading(false)
-    }
-  }, [token])
-
-  const fetchHolds = useCallback(async () => {
-    if (!token) return
-    setHoldsLoading(true)
-    try {
-      const data = await getMyHolds(token)
-      setHolds(data)
-    } catch (err) {
-      toast.error('Unable to load your holds. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setHoldsLoading(false)
-    }
-  }, [token])
-
-  const fetchHistory = useCallback(async () => {
-    if (!token) return
-    setHistoryLoading(true)
-    try {
-      const data = await getMyHistory(token)
-      setHistory(data)
-    } catch (err) {
-      toast.error('Unable to load your reading history. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setHistoryLoading(false)
-    }
-  }, [token])
-
-  const fetchFavorites = useCallback(async () => {
-    if (!token) return
-    setFavoritesLoading(true)
-    try {
-      const data = await getMyFavorites(token)
-      setFavorites(data)
-    } catch (err) {
-      toast.error('Unable to load your favorites. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setFavoritesLoading(false)
-    }
-  }, [token])
-
-  const fetchLists = useCallback(async () => {
-    if (!token) return
-    setListsLoading(true)
-    try {
-      const data = await getMyLists(token)
-      setLists(data)
-    } catch (err) {
-      toast.error('Unable to load your reading lists. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setListsLoading(false)
-    }
-  }, [token])
-
-  const fetchFines = useCallback(async () => {
-    if (!token) return
-    try {
-      const data = await getMyFinesSummary(token)
-      setFinesSummary(data)
-    } catch (err) {
-      console.error('Failed to load fines:', err)
-    }
-  }, [token])
-
-  const fetchNotificationPreferences = useCallback(async () => {
-    if (!token) return
-    setNotificationPrefsLoading(true)
-    try {
-      const data = await getNotificationPreferences(token)
-      setNotificationPrefs(data)
-    } catch (err) {
-      toast.error('Unable to load notification preferences. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setNotificationPrefsLoading(false)
-    }
-  }, [token])
-
+  // Initial data loading
   useEffect(() => {
     if (isAuthenticated && token) {
-      fetchCheckouts()
-      fetchHolds()
-      fetchFines()
+      checkouts.fetch()
+      holds.fetch()
+      finesSummary.fetch()
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines])
+  }, [isAuthenticated, token])
 
+  // Load data when tabs are activated
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
-      fetchFavorites()
+      favorites.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchFavorites])
+  }, [isAuthenticated, token, activeTab])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'lists') {
-      fetchLists()
+      lists.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchLists])
+  }, [isAuthenticated, token, activeTab])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'notifications') {
-      fetchNotificationPreferences()
+      notificationPrefs.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchNotificationPreferences])
+  }, [isAuthenticated, token, activeTab])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'security') {
-      fetchSessions()
+      sessions.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchSessions])
-
-  const handleRenew = async (checkoutId: number) => {
-    if (!token) return
-    setRenewingId(checkoutId)
-    try {
-      await renewCheckout(token, checkoutId)
-      toast.success('Item renewed successfully')
-      await fetchCheckouts()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to renew item')
-    } finally {
-      setRenewingId(null)
-    }
-  }
-
-  const handleCancelHold = async (holdId: number) => {
-    if (!token) return
-    setCancellingId(holdId)
-    try {
-      await cancelHold(token, holdId)
-      toast.success('Hold cancelled')
-      await fetchHolds()
-    } catch (err) {
-      toast.error('Unable to cancel this hold. Please try again or contact the library at (613) 555-1234.')
-    } finally {
-      setCancellingId(null)
-    }
-  }
-
-  const handleRemoveFavorite = async (catalogItemId: number) => {
-    if (!token) return
-    setRemovingFavId(catalogItemId)
-    try {
-      await removeFavorite(token, catalogItemId)
-      toast.success('Removed from favorites')
-      await fetchFavorites()
-    } catch (err) {
-      toast.error('Unable to remove from favorites. Please try again in a moment.')
-    } finally {
-      setRemovingFavId(null)
-    }
-  }
-
-  const handleDeleteList = async (listId: number) => {
-    if (!token) return
-    setDeletingListId(listId)
-    try {
-      await deleteList(token, listId)
-      toast.success('List deleted')
-      await fetchLists()
-    } catch (err) {
-      toast.error('Failed to delete list')
-    } finally {
-      setDeletingListId(null)
-    }
-  }
-
-  const handleUpdateNotificationPreference = async (field: string, value: boolean | number | number[]) => {
-    if (!token) return
-    setNotificationPrefsSaving(true)
-    try {
-      const result = await updateNotificationPreferences(token, { [field]: value })
-      setNotificationPrefs(result.preferences)
-      toast.success('Notification preferences updated')
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update notification preferences')
-      // Refresh to revert to server state
-      await fetchNotificationPreferences()
-    } finally {
-      setNotificationPrefsSaving(false)
-    }
-  }
-
-  const fetchSessions = useCallback(async () => {
-    if (!token) return
-    setSessionsLoading(true)
-    try {
-      const data = await getSessions(token)
-      setSessions(data.sessions)
-    } catch (err) {
-      toast.error('Unable to load active sessions')
-    } finally {
-      setSessionsLoading(false)
-    }
-  }, [token])
-
-  const handleRevokeSession = async (sessionId: number) => {
-    if (!token) return
-    setRevokingSessionId(sessionId)
-    try {
-      await revokeSession(token, sessionId)
-      toast.success('Session revoked successfully')
-      await fetchSessions()
-    } catch (err) {
-      toast.error('Failed to revoke session')
-    } finally {
-      setRevokingSessionId(null)
-    }
-  }
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!token) return
-
-    // Validate passwords
-    if (passwordFormData.newPassword !== passwordFormData.confirmPassword) {
-      toast.error('New passwords do not match')
-      return
-    }
-
-    if (passwordFormData.newPassword.length < 8) {
-      toast.error('Password must be at least 8 characters long')
-      return
-    }
-
-    setIsChangingPassword(true)
-    try {
-      await changePassword(token, passwordFormData.currentPassword, passwordFormData.newPassword)
-      toast.success('Password changed successfully')
-      setPasswordFormData({ currentPassword: '', newPassword: '', confirmPassword: '' })
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to change password')
-    } finally {
-      setIsChangingPassword(false)
-    }
-  }
+  }, [isAuthenticated, token, activeTab])
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -343,7 +114,12 @@ export default function AccountPage(): React.ReactElement {
         await login(formData.email, formData.password)
         toast.success('Logged in successfully')
       } else {
-        await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
+        await register({
+          email: formData.email,
+          password: formData.password,
+          first_name: formData.first_name,
+          last_name: formData.last_name,
+        })
         toast.success('Account created successfully')
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
@@ -363,12 +139,17 @@ export default function AccountPage(): React.ReactElement {
     }
   }
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  }
-
-  const isOverdue = (dueDate: string) => {
-    return new Date(dueDate) < new Date()
+  const handlePasswordChange = async (
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ) => {
+    const success = await passwordChange.change({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    })
+    return success
   }
 
   if (isLoading) {
@@ -535,6 +316,16 @@ export default function AccountPage(): React.ReactElement {
           <div className="lg:col-span-3">
             <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
               {activeTab === 'overview' && (
+                <OverviewSection
+                  checkouts={checkouts.checkouts}
+                  checkoutsLoading={checkouts.loading}
+                  holds={holds.holds}
+                  holdsLoading={holds.loading}
+                  finesSummary={finesSummary.finesSummary}
+                />
+              )}
+
+              {activeTab === 'self-checkout' && selfCheckoutEnabled && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
                   

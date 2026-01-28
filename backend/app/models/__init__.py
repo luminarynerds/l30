@@ -53,3 +53,7 @@ from .notification import (
     NotificationPreferences, NotificationQueue, NotificationHistory,
     NotificationType, NotificationStatus
 )
+from .strategic import (
+    StrategicPlan, StrategicGoal, StrategicMilestone,
+    PlanStatus, GoalStatus
+)

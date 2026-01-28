@@ -621,7 +621,8 @@ async def get_top_readers(
     query = (
         select(
             ReadingRegistration.user_id,
-            User.full_name,
+            User.first_name,
+            User.last_name,
             User.email,
             func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
             func.sum(ReadingLogEntry.books_read).label("total_books"),
@@ -634,7 +635,7 @@ async def get_top_readers(
         query = query.where(ReadingLogEntry.logged_at >= since)
 
     query = (
-        query.group_by(ReadingRegistration.user_id, User.full_name, User.email)
+        query.group_by(ReadingRegistration.user_id, User.first_name, User.last_name, User.email)
         .order_by(func.sum(ReadingLogEntry.minutes_read).desc())
         .limit(limit)
     )
@@ -693,12 +694,12 @@ async def get_top_readers(
     readers = [
         TopReader(
             user_id=user_id,
-            user_name=full_name or email,
+            user_name=f"{first_name} {last_name}" if first_name and last_name else email,
             total_minutes=int(total_minutes or 0),
             total_books=int(total_books or 0),
             reading_streak=streaks_by_user.get(user_id, 0),
         )
-        for user_id, full_name, email, total_minutes, total_books in reader_stats
+        for user_id, first_name, last_name, email, total_minutes, total_books in reader_stats
         if user_id
     ]
 
