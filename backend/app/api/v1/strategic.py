@@ -3,16 +3,20 @@
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.strategic import (GoalStatus, PlanStatus, StrategicGoal,
-                                 StrategicMilestone, StrategicPlan)
+from ...models.strategic import (GoalStatus, PlanStatus, StrategicAttachment,
+                                 StrategicComment, StrategicGoal,
+                                 StrategicGoalTemplate, StrategicMilestone,
+                                 StrategicNotification, StrategicPlan)
 from ...models.user import User
+import uuid
+import os
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
@@ -128,6 +132,202 @@ class ProgressUpdateRequest(BaseModel):
     progress: int = Field(..., ge=0, le=100)
     note: Optional[str] = None
     status: Optional[str] = None
+
+
+# ============ Pagination Schemas ============
+
+
+class PaginatedPlanSummary(BaseModel):
+    """Paginated list of plan summaries."""
+    items: List[PlanSummary]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class PaginatedGoalResponse(BaseModel):
+    """Paginated list of goals."""
+    items: List[GoalResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+# ============ Comment Schemas ============
+
+
+class CommentBase(BaseModel):
+    content: str
+    parent_id: Optional[int] = None
+
+
+class CommentCreate(CommentBase):
+    pass
+
+
+class CommentUpdate(BaseModel):
+    content: str
+
+
+class CommentUserInfo(BaseModel):
+    id: int
+    email: str
+    name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CommentResponse(BaseModel):
+    id: int
+    goal_id: int
+    user_id: int
+    content: str
+    parent_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    user: Optional[CommentUserInfo] = None
+    replies: List["CommentResponse"] = []
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Notification Schemas ============
+
+
+class NotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    notification_type: str
+    title: str
+    message: Optional[str] = None
+    link: Optional[str] = None
+    related_goal_id: Optional[int] = None
+    related_milestone_id: Optional[int] = None
+    is_read: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UnreadCountResponse(BaseModel):
+    unread_count: int
+
+
+# ============ Attachment Schemas ============
+
+
+class AttachmentResponse(BaseModel):
+    id: int
+    goal_id: Optional[int] = None
+    milestone_id: Optional[int] = None
+    filename: str
+    file_url: str
+    file_type: Optional[str] = None
+    file_size: Optional[int] = None
+    uploaded_by_id: Optional[int] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Analytics Schemas ============
+
+
+class GoalStatusBreakdown(BaseModel):
+    not_started: int = 0
+    on_track: int = 0
+    at_risk: int = 0
+    delayed: int = 0
+    completed: int = 0
+
+
+class DepartmentBreakdown(BaseModel):
+    department: str
+    count: int
+    progress: int
+
+
+class CategoryBreakdown(BaseModel):
+    category: str
+    count: int
+    progress: int
+
+
+class RecentProgressUpdate(BaseModel):
+    goal_id: int
+    goal_title: str
+    progress: int
+    note: Optional[str] = None
+    updated_at: str
+    updated_by: Optional[str] = None
+
+
+class UpcomingDeadline(BaseModel):
+    goal_id: int
+    title: str
+    target_date: datetime
+    progress: int
+    status: str
+    days_remaining: int
+
+
+class AtRiskGoal(BaseModel):
+    id: int
+    title: str
+    status: str
+    progress: int
+    target_date: Optional[datetime] = None
+    reason: str
+
+
+class AnalyticsResponse(BaseModel):
+    overall_progress: int
+    goals_by_status: GoalStatusBreakdown
+    goals_by_department: List[DepartmentBreakdown]
+    goals_by_category: List[CategoryBreakdown]
+    recent_progress_updates: List[RecentProgressUpdate]
+    upcoming_deadlines: List[UpcomingDeadline]
+    at_risk_goals: List[AtRiskGoal]
+    total_goals: int
+    plan_period: Optional[str] = None
+
+
+# ============ Board Report Schema ============
+
+
+class BoardReportGoal(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    department: Optional[str] = None
+    progress: int
+    status: str
+    target_date: Optional[datetime] = None
+    owner: Optional[str] = None
+    recent_updates: List[dict] = []
+
+
+class BoardReportResponse(BaseModel):
+    generated_at: datetime
+    plan_id: int
+    plan_title: str
+    plan_period: str
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    overall_progress: int
+    status_summary: GoalStatusBreakdown
+    goals_by_category: dict
+    goals: List[BoardReportGoal]
+    milestones: List[dict]
+    key_achievements: List[str]
+    areas_of_concern: List[str]
 
 
 # ============ Helper Functions ============
@@ -438,6 +638,42 @@ async def delete_goal(
     await db.delete(goal)
     await db.commit()
     return {"message": "Goal deleted"}
+
+
+class ReorderGoalsRequest(BaseModel):
+    goal_ids: List[int]
+
+
+@router.put("/plans/{plan_id}/goals/reorder")
+async def reorder_goals(
+    plan_id: int,
+    reorder_data: ReorderGoalsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reorder goals within a plan (admin only)."""
+    require_admin(current_user)
+
+    # Verify plan exists
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    # Update display_order for each goal
+    for index, goal_id in enumerate(reorder_data.goal_ids):
+        result = await db.execute(
+            select(StrategicGoal).where(
+                StrategicGoal.id == goal_id, StrategicGoal.plan_id == plan_id
+            )
+        )
+        goal = result.scalar_one_or_none()
+        if goal:
+            goal.display_order = index
+            goal.updated_at = datetime.utcnow()
+
+    await db.commit()
+    return {"message": "Goals reordered successfully"}
 
 
 # ============ Dashboard Endpoint ============
@@ -1001,4 +1237,229 @@ async def get_staff_goals(
         "plan_title": plan.title,
         "mission": plan.mission,
         "goals": staff_goals,
+    }
+
+
+# ============ Goal Template Schemas ============
+
+
+class TemplateMetricSchema(BaseModel):
+    name: str
+    unit: Optional[str] = None
+    target_placeholder: Optional[str] = None
+
+
+class TemplateBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: List[dict] = []
+    is_system_template: bool = False
+
+
+class TemplateCreate(TemplateBase):
+    pass
+
+
+class TemplateUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: Optional[List[dict]] = None
+    is_system_template: Optional[bool] = None
+
+
+class TemplateResponse(TemplateBase):
+    id: int
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Goal Template Endpoints ============
+
+
+@router.get("/templates", response_model=List[TemplateResponse])
+async def list_templates(
+    category: Optional[str] = None,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all goal templates."""
+    query = select(StrategicGoalTemplate)
+    if category:
+        query = query.where(StrategicGoalTemplate.category == category)
+    query = query.order_by(StrategicGoalTemplate.name)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get("/templates/{template_id}", response_model=TemplateResponse)
+async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
+    """Get a specific goal template."""
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return template
+
+
+@router.post("/templates", response_model=TemplateResponse)
+async def create_template(
+    template_data: TemplateCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new goal template (admin only)."""
+    require_admin(current_user)
+
+    template = StrategicGoalTemplate(**template_data.model_dump())
+    db.add(template)
+    await db.commit()
+    await db.refresh(template)
+    return template
+
+
+@router.put("/templates/{template_id}", response_model=TemplateResponse)
+async def update_template(
+    template_id: int,
+    template_data: TemplateUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a goal template (admin only)."""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    update_data = template_data.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(template, field, value)
+
+    await db.commit()
+    await db.refresh(template)
+    return template
+
+
+@router.delete("/templates/{template_id}")
+async def delete_template(
+    template_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a goal template (admin only)."""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    await db.delete(template)
+    await db.commit()
+    return {"message": "Template deleted"}
+
+
+@router.post("/templates/seed")
+async def seed_default_templates(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Seed default goal templates (admin only)."""
+    require_admin(current_user)
+
+    default_templates = [
+        {
+            "name": "Increase Library Card Registration",
+            "description": "A goal focused on growing the number of library card holders in the community through outreach, partnerships, and promotional campaigns.",
+            "category": "Community",
+            "suggested_timeline_months": 12,
+            "default_metrics": [
+                {"name": "New registrations", "unit": "cards", "target_placeholder": "1000"},
+                {"name": "Outreach events held", "unit": "events", "target_placeholder": "12"},
+                {"name": "Partner organizations", "unit": "partners", "target_placeholder": "5"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Expand Digital Collection",
+            "description": "Enhance the library's digital offerings including e-books, audiobooks, streaming services, and online databases to meet patron demand.",
+            "category": "Technology",
+            "suggested_timeline_months": 18,
+            "default_metrics": [
+                {"name": "Digital titles added", "unit": "titles", "target_placeholder": "5000"},
+                {"name": "Digital circulation increase", "unit": "%", "target_placeholder": "25"},
+                {"name": "New digital services", "unit": "services", "target_placeholder": "3"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Launch New Program",
+            "description": "Develop and launch a new library program to serve community needs, including planning, piloting, and full implementation.",
+            "category": "Programming",
+            "suggested_timeline_months": 6,
+            "default_metrics": [
+                {"name": "Program sessions held", "unit": "sessions", "target_placeholder": "24"},
+                {"name": "Participants reached", "unit": "people", "target_placeholder": "200"},
+                {"name": "Satisfaction rating", "unit": "%", "target_placeholder": "90"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Improve Facility",
+            "description": "Upgrade library facilities to better serve patrons, including renovations, accessibility improvements, and new amenities.",
+            "category": "Facilities",
+            "suggested_timeline_months": 24,
+            "default_metrics": [
+                {"name": "Square footage improved", "unit": "sq ft", "target_placeholder": "1000"},
+                {"name": "ADA compliance items", "unit": "items", "target_placeholder": "10"},
+                {"name": "Patron satisfaction", "unit": "%", "target_placeholder": "85"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Staff Training Initiative",
+            "description": "Comprehensive staff development program to enhance skills, knowledge, and service quality across all departments.",
+            "category": "Staff Development",
+            "suggested_timeline_months": 12,
+            "default_metrics": [
+                {"name": "Training hours per staff", "unit": "hours", "target_placeholder": "40"},
+                {"name": "Staff completing program", "unit": "%", "target_placeholder": "100"},
+                {"name": "New certifications earned", "unit": "certifications", "target_placeholder": "15"},
+            ],
+            "is_system_template": True,
+        },
+    ]
+
+    created_count = 0
+    for template_data in default_templates:
+        # Check if template with same name already exists
+        result = await db.execute(
+            select(StrategicGoalTemplate).where(
+                StrategicGoalTemplate.name == template_data["name"]
+            )
+        )
+        existing = result.scalar_one_or_none()
+        if not existing:
+            template = StrategicGoalTemplate(**template_data)
+            db.add(template)
+            created_count += 1
+
+    await db.commit()
+    return {
+        "message": f"Seeded {created_count} default templates",
+        "total_templates": len(default_templates),
+        "created": created_count,
+        "skipped": len(default_templates) - created_count,
     }

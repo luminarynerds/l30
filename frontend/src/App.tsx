@@ -82,6 +82,7 @@ const AdminLearningPathsPage = lazy(() => import('./pages/AdminLearningPathsPage
 const AdminLearningPathFormPage = lazy(() => import('./pages/AdminLearningPathFormPage'))
 const StrategicPlanPage = lazy(() => import('./pages/StrategicPlanPage'))
 const StrategicAdminPage = lazy(() => import('./pages/StrategicAdminPage'))
+const StrategicAnalyticsPage = lazy(() => import('./pages/StrategicAnalyticsPage'))
 // Public pages
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const OurStoryPage = lazy(() => import('./pages/OurStoryPage'))
@@ -218,6 +219,7 @@ export default function App(): React.ReactElement {
                       <Route path="admin/learning-paths/new" element={<AdminLearningPathFormPage />} />
                       <Route path="admin/learning-paths/:id/edit" element={<AdminLearningPathFormPage />} />
                       <Route path="admin/strategic" element={<StrategicAdminPage />} />
+                      <Route path="admin/strategic/analytics" element={<StrategicAnalyticsPage />} />
                       <Route path="admin/users" element={<AdminUsersPage />} />
                       <Route path="admin/events" element={<EventManagementPage />} />
                       <Route path="strategic-plan" element={<StrategicPlanPage />} />

@@ -9,6 +9,7 @@ import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
 import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
+import NotificationsDropdown from './NotificationsDropdown'
 import { clsx } from '../utils/helpers'
 
 export default function Layout(): React.ReactElement {
@@ -158,6 +159,10 @@ export default function Layout(): React.ReactElement {
                   <LogIn aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.login')}
                 </button>
+              )}
+
+              {isAuthenticated && (
+                <NotificationsDropdown className="ml-3" />
               )}
 
               <LanguageSwitcher />
