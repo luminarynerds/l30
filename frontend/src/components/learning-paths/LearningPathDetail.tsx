@@ -1,6 +1,7 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { CourseInPathCard } from "./CourseInPathCard";
-import { Clock, BookOpen, CheckCircle } from "lucide-react";
+import { Clock, BookOpen, CheckCircle, ChevronRight } from "lucide-react";
 
 interface Course {
   id: number;
@@ -24,6 +25,7 @@ interface LearningPathDetailProps {
   courses: Course[];
   is_enrolled: boolean;
   enrollment_progress: number;
+  isAuthenticated?: boolean;
   onEnroll?: () => void;
 }
 
@@ -38,6 +40,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   courses,
   is_enrolled,
   enrollment_progress,
+  isAuthenticated = true,
   onEnroll,
 }) => {
   const difficultyColors = {
@@ -61,13 +64,22 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
               </span>
             )}
           </div>
-          {!is_enrolled && onEnroll && (
+          {!is_enrolled && isAuthenticated && onEnroll && (
             <button
               onClick={onEnroll}
               className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
             >
               Enroll Now
             </button>
+          )}
+          {!is_enrolled && !isAuthenticated && (
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+            >
+              Sign In to Enroll
+              <ChevronRight className="w-5 h-5" />
+            </Link>
           )}
           {is_enrolled && (
             <div className="text-center">
