@@ -5,7 +5,7 @@ Provides endpoints for:
 - Selection list (wishlist) management
 - Converting selection items to purchase orders
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query

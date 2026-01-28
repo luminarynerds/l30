@@ -1,0 +1,278 @@
+import { API_BASE } from './types'
+import { getAccessToken } from '../utils/tokenStore'
+
+// Types for circulation reports
+export interface DailyStats {
+  date: string
+  checkouts_today: number
+  returns_today: number
+  active_checkouts: number
+  overdue_count: number
+}
+
+export interface HoldStats {
+  pending_holds: number
+  ready_for_pickup: number
+  avg_wait_days: number | null
+}
+
+export interface FineStats {
+  outstanding_total: number
+  paid_this_month: number
+  waived_this_month: number
+  patrons_with_fines: number
+}
+
+export interface PopularItem {
+  catalog_item_id: number
+  title: string
+  author: string
+  checkout_count: number
+  item_type?: string // Optional for backward compatibility with basic endpoint
+}
+
+export interface OverdueItem {
+  checkout_id: number
+  patron_name: string
+  patron_email: string
+  item_title: string
+  due_date: string
+  days_overdue: number
+}
+
+export interface TrendDataPoint {
+  date: string
+  checkouts: number
+}
+
+export interface InventorySummary {
+  total_copies: number
+  total_titles: number
+  by_condition: Record<string, number>
+}
+
+export interface PopularItemsResponse {
+  items: PopularItem[]
+}
+
+export interface OverdueItemsResponse {
+  items: OverdueItem[]
+}
+
+export interface CirculationTrendsResponse {
+  data: TrendDataPoint[]
+}
+
+// Day-specific drill-down types
+export interface CheckoutDetail {
+  checkout_id: number
+  item_title: string
+  item_author: string
+  patron_name: string
+  checked_out_at: string
+}
+
+export interface ReturnDetail {
+  checkout_id: number
+  item_title: string
+  item_author: string
+  patron_name: string
+  returned_at: string
+}
+
+export interface DailyDrillDownData {
+  date: string
+  checkouts: CheckoutDetail[]
+  returns: ReturnDetail[]
+  patron_count: number
+}
+
+// Comparison types
+export interface ComparisonTrendDataPoint extends TrendDataPoint {
+  checkouts_previous?: number
+  checkouts_previous_year?: number
+}
+
+// Request parameter types
+export interface PopularItemsParams {
+  days?: number
+  limit?: number
+}
+
+export interface OverdueItemsParams {
+  per_page?: number
+  page?: number
+}
+
+export interface CirculationTrendsParams {
+  days?: number
+  compare_previous_period?: boolean
+  compare_previous_year?: boolean
+}
+
+export interface DailyDetailsParams {
+  date: string
+}
+
+// Helper function for authenticated requests
+async function authFetch<T>(url: string): Promise<T> {
+  const token = getAccessToken()
+  const res = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
+    throw new Error(err.detail || `Request failed with status ${res.status}`)
+  }
+  return res.json()
+}
+
+// Build query string from params object
+function buildQueryString(params?: Record<string, unknown>): string {
+  if (!params || Object.keys(params).length === 0) {
+    return ''
+  }
+  const searchParams = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      searchParams.set(key, String(value))
+    }
+  })
+  return searchParams.toString() ? `?${searchParams}` : ''
+}
+
+// Circulation Reports API Functions
+
+/**
+ * Get daily circulation statistics
+ * @returns Daily stats including checkouts, returns, active checkouts, and overdue count
+ */
+export async function getDailyStats(): Promise<DailyStats> {
+  return authFetch<DailyStats>(`${API_BASE}/reports/circulation/daily`)
+}
+
+/**
+ * Get hold statistics
+ * @returns Hold stats including pending holds, ready for pickup, and average wait days
+ */
+export async function getHoldsStats(): Promise<HoldStats> {
+  return authFetch<HoldStats>(`${API_BASE}/reports/circulation/holds`)
+}
+
+/**
+ * Get fine statistics
+ * @returns Fine stats including outstanding total, paid this month, waived this month, and patron count
+ */
+export async function getFineStats(): Promise<FineStats> {
+  return authFetch<FineStats>(`${API_BASE}/reports/circulation/fines`)
+}
+
+/**
+ * Get popular items
+ * @param params Optional parameters: days (time period to analyze), limit (max items to return)
+ * @returns List of most popular items with checkout counts
+ */
+export async function getPopularItems(params?: PopularItemsParams): Promise<PopularItem[]> {
+  const query = buildQueryString(params)
+  const response = await authFetch<PopularItemsResponse>(
+    `${API_BASE}/reports/circulation/popular${query}`
+  )
+  return response.items || []
+}
+
+/**
+ * Get overdue items
+ * @param params Optional parameters: per_page (items per page), page (page number)
+ * @returns List of items that are currently overdue
+ */
+export async function getOverdueItems(params?: OverdueItemsParams): Promise<OverdueItem[]> {
+  const query = buildQueryString(params)
+  const response = await authFetch<OverdueItemsResponse>(
+    `${API_BASE}/reports/circulation/overdue${query}`
+  )
+  return response.items || []
+}
+
+/**
+ * Get circulation trends
+ * @param params Optional parameters: days (time period to analyze), comparison options
+ * @returns Historical trend data for checkouts over time
+ */
+export async function getCirculationTrends(params?: CirculationTrendsParams): Promise<TrendDataPoint[]> {
+  const query = buildQueryString(params)
+  const response = await authFetch<CirculationTrendsResponse>(
+    `${API_BASE}/reports/circulation/trends${query}`
+  )
+  return response.data || []
+}
+
+/**
+ * Get detailed activity for a specific day
+ * @param params Date parameter
+ * @returns Detailed breakdown of checkouts and returns for that day
+ */
+export async function getDailyDetails(params: DailyDetailsParams): Promise<DailyDrillDownData> {
+  const query = buildQueryString(params)
+  return authFetch<DailyDrillDownData>(
+    `${API_BASE}/reports/circulation/daily-details${query}`
+  )
+}
+
+/**
+ * Get circulation trends with comparison data
+ * @param params Parameters including comparison options
+ * @returns Trend data with optional comparison data series
+ */
+export async function getCirculationTrendsWithComparison(
+  params?: CirculationTrendsParams
+): Promise<ComparisonTrendDataPoint[]> {
+  const query = buildQueryString(params)
+  const response = await authFetch<{ data: ComparisonTrendDataPoint[] }>(
+    `${API_BASE}/reports/circulation/trends${query}`
+  )
+  return response.data || []
+}
+
+/**
+ * Get inventory summary
+ * @returns Summary of inventory including total copies, titles, and condition breakdown
+ */
+export async function getInventorySummary(): Promise<InventorySummary> {
+  return authFetch<InventorySummary>(`${API_BASE}/reports/inventory/summary`)
+}
+
+/**
+ * Fetch all circulation report data in parallel
+ * Convenience function for fetching all reports at once with consistent error handling
+ * @param trendDays Number of days to analyze for trends and popular items
+ * @returns Object containing all report data
+ */
+export async function fetchAllCirculationReports(trendDays: number = 30): Promise<{
+  daily: DailyStats
+  holds: HoldStats
+  fines: FineStats
+  popular: PopularItem[]
+  overdue: OverdueItem[]
+  trends: TrendDataPoint[]
+  inventory: InventorySummary
+}> {
+  const [daily, holds, fines, popular, overdue, trends, inventory] = await Promise.all([
+    getDailyStats(),
+    getHoldsStats(),
+    getFineStats(),
+    getPopularItems({ days: trendDays, limit: 10 }),
+    getOverdueItems({ per_page: 10 }),
+    getCirculationTrends({ days: trendDays }),
+    getInventorySummary(),
+  ])
+
+  return {
+    daily,
+    holds,
+    fines,
+    popular,
+    overdue,
+    trends,
+    inventory,
+  }
+}

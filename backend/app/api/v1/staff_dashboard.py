@@ -5,7 +5,7 @@ Provides endpoints for:
 - Dashboard activity feed
 - Dashboard statistics
 """
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
 
@@ -121,7 +121,7 @@ async def get_dashboard_stats(
     """Get statistics for staff dashboard"""
     from sqlalchemy import case, literal_column
 
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     today_start = datetime.combine(date.today(), datetime.min.time())
     today_end = datetime.combine(date.today(), datetime.max.time())
     thirty_days_ago = now - timedelta(days=30)

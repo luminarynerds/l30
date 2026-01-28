@@ -1,6 +1,6 @@
 """Announcements API - Library-wide notifications for patrons"""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -136,7 +136,7 @@ async def list_announcements(
 
     # Filter by active status and dates
     if active_only:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         query = query.where(Announcement.active == True)
 
         # Filter by start/end dates
@@ -333,7 +333,7 @@ async def get_announcement_stats(
     result = await db.execute(select(Announcement))
     announcements = result.scalars().all()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     active_count = sum(1 for a in announcements if is_announcement_active(a, now))
     scheduled_count = sum(1 for a in announcements if a.starts_at and a.starts_at > now)
 

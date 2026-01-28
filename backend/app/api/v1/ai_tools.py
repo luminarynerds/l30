@@ -1,7 +1,7 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 import httpx
@@ -324,7 +324,7 @@ async def chat_with_ai_tool(
 
                 # Update usage stats
                 tool.usage_count += 1
-                tool.last_used_at = datetime.utcnow()
+                tool.last_used_at = datetime.now(timezone.utc)
                 await db.commit()
 
                 return ChatResponse(

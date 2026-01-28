@@ -6,7 +6,7 @@ Provides endpoints for:
 - Payment processing
 - Fine waiving
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 
@@ -186,7 +186,7 @@ async def waive_fine(
     patron = patron_result.scalar_one_or_none()
 
     fine.status = FineStatus.waived
-    fine.waived_at = datetime.now()
+    fine.waived_at = datetime.now(timezone.utc)
     fine.waived_by_id = staff_user.id
     fine.notes = (fine.notes or "") + f"\nWaived: {waive_data.reason}"
 
@@ -252,7 +252,7 @@ async def record_payment(
 
     if remaining_balance == 0:
         fine.status = FineStatus.paid
-        fine.paid_at = datetime.now()
+        fine.paid_at = datetime.now(timezone.utc)
     else:
         fine.status = FineStatus.partial
 
