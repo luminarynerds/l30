@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
+import { useAuth } from "../contexts/AuthContext";
 import api from "../services/api";
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [path, setPath] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export default function LearningPathDetailPage() {
         ← Back to Learning Paths
       </button>
 
-      <LearningPathDetail {...path} onEnroll={handleEnroll} />
+      <LearningPathDetail {...path} isAuthenticated={isAuthenticated} onEnroll={handleEnroll} />
     </div>
   );
 }
