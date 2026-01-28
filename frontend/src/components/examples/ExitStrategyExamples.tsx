@@ -14,7 +14,7 @@ import ExitStrategySection from '../ExitStrategySection'
 
 export function GrammarlyTrialExit() {
   const handleGrammarlyStop = () => {
-    console.log('User acknowledged Grammarly exit strategy')
+    // Exit strategy acknowledged
   }
 
   return (
