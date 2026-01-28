@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Community Types ====================
 
@@ -77,120 +77,144 @@ export interface CookieOfTheWeekCreate {
 
 // Staff Bios
 export async function getStaffBios(): Promise<StaffBio[]> {
-  const res = await fetch(`${API_BASE}/community/staff`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch staff bios' }))
-    throw new Error(err.detail || 'Failed to fetch staff bios')
+  try {
+    return await fetchApi<StaffBio[]>('/community/staff')
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch staff bios')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getStaffBio(staffId: number): Promise<StaffBio> {
-  const res = await fetch(`${API_BASE}/community/staff/${staffId}`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch staff bio' }))
-    throw new Error(err.detail || 'Failed to fetch staff bio')
+  try {
+    return await fetchApi<StaffBio>(`/community/staff/${staffId}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch staff bio')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function createStaffBio(token: string, data: StaffBioCreate): Promise<StaffBio> {
-  const res = await fetch(`${API_BASE}/community/admin/staff`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create staff bio' }))
-    throw new Error(err.detail || 'Failed to create staff bio')
+  try {
+    return await fetchApi<StaffBio>('/community/admin/staff', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create staff bio')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateStaffBio(token: string, staffId: number, data: StaffBioUpdate): Promise<StaffBio> {
-  const res = await fetch(`${API_BASE}/community/admin/staff/${staffId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to update staff bio' }))
-    throw new Error(err.detail || 'Failed to update staff bio')
+  try {
+    return await fetchApi<StaffBio>(`/community/admin/staff/${staffId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update staff bio')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteStaffBio(token: string, staffId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/community/admin/staff/${staffId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete staff bio' }))
-    throw new Error(err.detail || 'Failed to delete staff bio')
+  try {
+    await fetchApi<void>(`/community/admin/staff/${staffId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete staff bio')
+    }
+    throw error
   }
 }
 
 // Ernie Sightings
 export async function getLatestErnieSighting(): Promise<ErnieSighting> {
-  const res = await fetch(`${API_BASE}/community/ernie`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch Ernie sighting' }))
-    throw new Error(err.detail || 'Failed to fetch Ernie sighting')
+  try {
+    return await fetchApi<ErnieSighting>('/community/ernie')
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch Ernie sighting')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getErnieSightingHistory(): Promise<ErnieSighting[]> {
-  const res = await fetch(`${API_BASE}/community/ernie/history`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch Ernie history' }))
-    throw new Error(err.detail || 'Failed to fetch Ernie history')
+  try {
+    return await fetchApi<ErnieSighting[]>('/community/ernie/history')
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch Ernie history')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function reportErnieSighting(token: string, data: ErnieSightingCreate): Promise<ErnieSighting> {
-  const res = await fetch(`${API_BASE}/community/admin/ernie`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to report Ernie sighting' }))
-    throw new Error(err.detail || 'Failed to report Ernie sighting')
+  try {
+    return await fetchApi<ErnieSighting>('/community/admin/ernie', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to report Ernie sighting')
+    }
+    throw error
   }
-  return res.json()
 }
 
 // Cookie of the Week
 export async function getCurrentCookie(): Promise<CookieOfTheWeek> {
-  const res = await fetch(`${API_BASE}/community/cookie`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch cookie' }))
-    throw new Error(err.detail || 'Failed to fetch cookie')
+  try {
+    return await fetchApi<CookieOfTheWeek>('/community/cookie')
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch cookie')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getCookieHistory(): Promise<CookieOfTheWeek[]> {
-  const res = await fetch(`${API_BASE}/community/cookie/history`)
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to fetch cookie history' }))
-    throw new Error(err.detail || 'Failed to fetch cookie history')
+  try {
+    return await fetchApi<CookieOfTheWeek[]>('/community/cookie/history')
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch cookie history')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function setCookieOfTheWeek(token: string, data: CookieOfTheWeekCreate): Promise<CookieOfTheWeek> {
-  const res = await fetch(`${API_BASE}/community/admin/cookie`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to set cookie' }))
-    throw new Error(err.detail || 'Failed to set cookie')
+  try {
+    return await fetchApi<CookieOfTheWeek>('/community/admin/cookie', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to set cookie')
+    }
+    throw error
   }
-  return res.json()
 }

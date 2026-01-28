@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Catalog Types ====================
 
@@ -35,16 +35,21 @@ export async function searchCatalog(query: string, page = 1): Promise<CatalogSea
   if (query) params.set('q', query)
   params.set('page', page.toString())
   params.set('per_page', '20')
-  const res = await fetch(`${API_BASE}/catalog?${params}`)
-  if (!res.ok) throw new Error('Failed to search catalog')
-  return res.json()
+
+  try {
+    return await fetchApi<CatalogSearchResult>(`/catalog?${params}`)
+  } catch {
+    throw new Error('Failed to search catalog')
+  }
 }
 
 export async function getCatalogItem(id: number): Promise<CatalogItem> {
-  const res = await fetch(`${API_BASE}/catalog/${id}`)
-  if (!res.ok) {
-    if (res.status === 404) throw new Error('Item not found')
+  try {
+    return await fetchApi<CatalogItem>(`/catalog/${id}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 404) throw new Error('Item not found')
+    }
     throw new Error('Failed to fetch catalog item')
   }
-  return res.json()
 }

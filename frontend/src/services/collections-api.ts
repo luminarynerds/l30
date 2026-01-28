@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import type { CatalogItem } from './catalog-api'
 
 // ==================== Collections Types ====================
@@ -33,101 +33,119 @@ export interface ReadingListWithItems extends ReadingList {
 
 // Favorites
 export async function getMyFavorites(token: string): Promise<Favorite[]> {
-  const res = await fetch(`${API_BASE}/favorites`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) return []
-  return res.json()
+  try {
+    return await fetchApi<Favorite[]>('/favorites', { token })
+  } catch {
+    return []
+  }
 }
 
 export async function addFavorite(token: string, catalogItemId: number): Promise<Favorite> {
-  const res = await fetch(`${API_BASE}/favorites`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ catalog_item_id: catalogItemId }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to add favorite' }))
-    throw new Error(err.detail || 'Failed to add favorite')
+  try {
+    return await fetchApi<Favorite>('/favorites', {
+      method: 'POST',
+      token,
+      body: { catalog_item_id: catalogItemId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add favorite')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function removeFavorite(token: string, catalogItemId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/favorites/${catalogItemId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to remove favorite' }))
-    throw new Error(err.detail || 'Failed to remove favorite')
+  try {
+    await fetchApi<void>(`/favorites/${catalogItemId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove favorite')
+    }
+    throw error
   }
 }
 
 // Reading Lists
 export async function getMyLists(token: string): Promise<ReadingList[]> {
-  const res = await fetch(`${API_BASE}/lists`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) return []
-  return res.json()
+  try {
+    return await fetchApi<ReadingList[]>('/lists', { token })
+  } catch {
+    return []
+  }
 }
 
 export async function createList(token: string, name: string, description?: string): Promise<ReadingList> {
-  const res = await fetch(`${API_BASE}/lists`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ name, description: description || null }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to create list' }))
-    throw new Error(err.detail || 'Failed to create list')
+  try {
+    return await fetchApi<ReadingList>('/lists', {
+      method: 'POST',
+      token,
+      body: { name, description: description || null },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create list')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function getList(token: string, listId: number): Promise<ReadingListWithItems> {
-  const res = await fetch(`${API_BASE}/lists/${listId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'List not found' }))
-    throw new Error(err.detail || 'List not found')
+  try {
+    return await fetchApi<ReadingListWithItems>(`/lists/${listId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'List not found')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function deleteList(token: string, listId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/lists/${listId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to delete list' }))
-    throw new Error(err.detail || 'Failed to delete list')
+  try {
+    await fetchApi<void>(`/lists/${listId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete list')
+    }
+    throw error
   }
 }
 
 export async function addToList(token: string, listId: number, catalogItemId: number): Promise<ListItem> {
-  const res = await fetch(`${API_BASE}/lists/${listId}/items`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ catalog_item_id: catalogItemId }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to add to list' }))
-    throw new Error(err.detail || 'Failed to add to list')
+  try {
+    return await fetchApi<ListItem>(`/lists/${listId}/items`, {
+      method: 'POST',
+      token,
+      body: { catalog_item_id: catalogItemId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add to list')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function removeFromList(token: string, listId: number, catalogItemId: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/lists/${listId}/items/${catalogItemId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to remove from list' }))
-    throw new Error(err.detail || 'Failed to remove from list')
+  try {
+    await fetchApi<void>(`/lists/${listId}/items/${catalogItemId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove from list')
+    }
+    throw error
   }
 }

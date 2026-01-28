@@ -1,4 +1,4 @@
-import { API_BASE } from './types'
+import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Notification Types ====================
 
@@ -32,28 +32,30 @@ export interface UpdateNotificationPreferencesData {
 // ==================== Notification Functions ====================
 
 export async function getNotificationPreferences(token: string): Promise<NotificationPreferences> {
-  const res = await fetch(`${API_BASE}/notifications/preferences`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Failed to get preferences' }))
-    throw new Error(err.detail || 'Failed to get notification preferences')
+  try {
+    return await fetchApi<NotificationPreferences>('/notifications/preferences', { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to get notification preferences')
+    }
+    throw error
   }
-  return res.json()
 }
 
 export async function updateNotificationPreferences(
   token: string,
   data: UpdateNotificationPreferencesData
 ): Promise<{ ok: boolean; message: string; preferences: NotificationPreferences }> {
-  const res = await fetch(`${API_BASE}/notifications/preferences`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Update failed' }))
-    throw new Error(err.detail || 'Failed to update notification preferences')
+  try {
+    return await fetchApi<{ ok: boolean; message: string; preferences: NotificationPreferences }>('/notifications/preferences', {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update notification preferences')
+    }
+    throw error
   }
-  return res.json()
 }

@@ -10,6 +10,16 @@ import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 
+// Achievement type definition
+interface Achievement {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  xp_value: number;
+  earned_at?: string;
+}
+
 // Icon mapping for achievement categories
 const CATEGORY_ICONS: Record<string, typeof Award> = {
   course: Trophy,
@@ -90,8 +100,8 @@ export default function AchievementsPage() {
   const totalCount = allAchievements?.length || 0;
 
   // Group achievements by category
-  const byCategory: Record<string, typeof allAchievements> = {};
-  allAchievements?.forEach((a: any) => {
+  const byCategory: Record<string, Achievement[]> = {};
+  (allAchievements as Achievement[] | undefined)?.forEach((a) => {
     const cat = a.category || 'other';
     if (!byCategory[cat]) byCategory[cat] = [];
     byCategory[cat].push(a);
@@ -108,7 +118,7 @@ export default function AchievementsPage() {
   // Total XP from achievements
   const totalXP = myAchievements?.reduce((sum, a) => sum + (a.xp_value || 0), 0) || 0;
 
-  const handleShare = async (achievement: any) => {
+  const handleShare = async (achievement: Achievement) => {
     const shareText = `I just earned the "${achievement.name}" badge on the Library Learning Center!`;
     if (navigator.share) {
       try {
@@ -184,7 +194,7 @@ export default function AchievementsPage() {
                   Recently Earned
                 </h2>
                 <div className="flex gap-4 overflow-x-auto pb-2">
-                  {recentlyEarned.map((achievement: any) => {
+                  {recentlyEarned.map((achievement) => {
                     const Icon = CATEGORY_ICONS[achievement.category] || Award;
                     const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
                     return (
@@ -217,7 +227,7 @@ export default function AchievementsPage() {
             {Object.entries(byCategory).map(([category, achievements]) => {
               const Icon = CATEGORY_ICONS[category] || Award;
               const colorClass = CATEGORY_COLORS[category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
-              const earnedInCategory = (achievements as any[]).filter(a => earnedIds.has(a.id)).length;
+              const earnedInCategory = achievements.filter(a => earnedIds.has(a.id)).length;
 
               return (
                 <section key={category}>
@@ -232,12 +242,12 @@ export default function AchievementsPage() {
                       </p>
                     </div>
                     <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                      {earnedInCategory}/{(achievements as any[]).length}
+                      {earnedInCategory}/{achievements.length}
                     </span>
                   </div>
                   
                   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {(achievements as any[]).map((achievement) => {
+                    {achievements.map((achievement) => {
                       const earned = earnedIds.has(achievement.id);
                       const earnedData = myAchievements?.find(a => a.id === achievement.id);
                       

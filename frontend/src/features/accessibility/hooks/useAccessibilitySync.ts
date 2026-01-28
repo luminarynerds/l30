@@ -8,7 +8,7 @@ import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { validateAndMergeSettings } from '../utils/cssApplicator';
 import { rawApi } from '../../../utils/api';
-import { logger } from '@/lib/logger';
+import { logger } from '@/utils/logger';
 
 const API_BASE = '/api/v1';
 const SYNC_DEBOUNCE_MS = 1000; // Wait 1s after last change before syncing
@@ -60,7 +60,7 @@ export function useAccessibilitySync({
       if (!data || typeof data !== 'object') {
         return null;
       }
-      const settings = (data as any).accessibility_settings;
+      const settings = (data as { accessibility_settings?: AccessibilitySettings }).accessibility_settings;
       // Return null if settings is not a valid object
       if (!settings || typeof settings !== 'object') {
         return null;
@@ -189,7 +189,7 @@ export function useMergePreferencesOnLogin(
 
       if (response.ok) {
         const data = await response.json();
-        const apiSettings = ((data as any)?.accessibility_settings) || DEFAULT_SETTINGS;
+        const apiSettings = ((data as { accessibility_settings?: AccessibilitySettings })?.accessibility_settings) || DEFAULT_SETTINGS;
         // Prompt user to choose
         onMergePrompt(localSettings, apiSettings);
       }
