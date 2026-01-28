@@ -3,7 +3,7 @@ import { useAuth } from "../contexts/AuthContext";
 import {
   Target, Plus, Edit2, Trash2, Save, X, Upload, Download,
   Star, Image, FileText, Eye, EyeOff, Sparkles,
-  Award, Clock, Building2, Users
+  Award, Clock, Building2, Users, Layers, Copy
 } from "lucide-react";
 import api from "../services/api";
 import toast from "react-hot-toast";
@@ -47,6 +47,22 @@ interface Goal {
   metrics?: { name: string; current: number; target: number; unit?: string }[];
 }
 
+interface TemplateMetric {
+  name: string;
+  unit?: string;
+  target_placeholder?: string;
+}
+
+interface GoalTemplate {
+  id?: number;
+  name: string;
+  description?: string;
+  category?: string;
+  suggested_timeline_months?: number;
+  default_metrics: TemplateMetric[];
+  is_system_template: boolean;
+}
+
 interface Plan {
   id?: number;
   title: string;
@@ -68,6 +84,7 @@ const tabs = [
   { id: "plan", label: "Plan Details", icon: Target },
   { id: "goals", label: "Goals", icon: FileText },
   { id: "milestones", label: "Milestones", icon: Award },
+  { id: "templates", label: "Templates", icon: Layers },
   { id: "history", label: "History Timeline", icon: Clock },
   { id: "import", label: "Import/Export", icon: Upload },
 ];
@@ -130,13 +147,22 @@ export default function StrategicAdminPage() {
   // Import
   const [importJson, setImportJson] = useState("");
 
+  // Templates
+  const [templates, setTemplates] = useState<GoalTemplate[]>([]);
+  const [editingTemplate, setEditingTemplate] = useState<GoalTemplate | null>(null);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
+  const [newMetric, setNewMetric] = useState<TemplateMetric>({ name: "", unit: "", target_placeholder: "" });
+
   // Delete confirmations
   const [deleteGoalConfirm, setDeleteGoalConfirm] = useState<{ id: number; title: string } | null>(null);
   const [deleteMilestoneConfirm, setDeleteMilestoneConfirm] = useState<{ id: number; title: string } | null>(null);
+  const [deleteTemplateConfirm, setDeleteTemplateConfirm] = useState<{ id: number; name: string } | null>(null);
 
   useEffect(() => {
     if (!isAdmin) return;
     fetchPlans();
+    fetchTemplates();
   }, [isAdmin]);
 
   useEffect(() => {
@@ -177,6 +203,15 @@ export default function StrategicAdminPage() {
       });
       setGoals(planRes.goals || []);
       setMilestones(milestonesRes || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const fetchTemplates = async () => {
+    try {
+      const res = await api.get("/api/v1/strategic/templates");
+      setTemplates(res);
     } catch (err) {
       console.error(err);
     }
@@ -326,6 +361,107 @@ export default function StrategicAdminPage() {
     } catch (err) {
       toast.error("Failed to delete milestone");
     }
+  };
+
+  // Template operations
+  const openTemplateModal = (template?: GoalTemplate) => {
+    setEditingTemplate(template || {
+      name: "",
+      description: "",
+      category: "",
+      suggested_timeline_months: 12,
+      default_metrics: [],
+      is_system_template: false,
+    });
+    setShowTemplateModal(true);
+  };
+
+  const saveTemplate = async () => {
+    if (!editingTemplate) return;
+    try {
+      if (editingTemplate.id) {
+        await api.put(`/api/v1/strategic/templates/${editingTemplate.id}`, editingTemplate);
+        toast.success("Template updated");
+      } else {
+        await api.post("/api/v1/strategic/templates", editingTemplate);
+        toast.success("Template created");
+      }
+      setShowTemplateModal(false);
+      fetchTemplates();
+    } catch (err) {
+      toast.error("Failed to save template");
+    }
+  };
+
+  const deleteTemplate = async (templateId: number) => {
+    try {
+      await api.delete(`/api/v1/strategic/templates/${templateId}`);
+      toast.success("Template deleted");
+      setDeleteTemplateConfirm(null);
+      fetchTemplates();
+    } catch (err) {
+      toast.error("Failed to delete template");
+    }
+  };
+
+  const seedTemplates = async () => {
+    try {
+      const res = await api.post("/api/v1/strategic/templates/seed");
+      toast.success(`${res.created} templates seeded`);
+      fetchTemplates();
+    } catch (err) {
+      toast.error("Failed to seed templates");
+    }
+  };
+
+  const addTemplateMetric = () => {
+    if (!editingTemplate || !newMetric.name.trim()) return;
+    setEditingTemplate({
+      ...editingTemplate,
+      default_metrics: [...editingTemplate.default_metrics, { ...newMetric }],
+    });
+    setNewMetric({ name: "", unit: "", target_placeholder: "" });
+  };
+
+  const removeTemplateMetric = (index: number) => {
+    if (!editingTemplate) return;
+    setEditingTemplate({
+      ...editingTemplate,
+      default_metrics: editingTemplate.default_metrics.filter((_, i) => i !== index),
+    });
+  };
+
+  const createGoalFromTemplate = (template: GoalTemplate) => {
+    // Calculate target date based on suggested timeline
+    const targetDate = new Date();
+    if (template.suggested_timeline_months) {
+      targetDate.setMonth(targetDate.getMonth() + template.suggested_timeline_months);
+    }
+
+    // Convert template metrics to goal metrics
+    const metrics = template.default_metrics.map(m => ({
+      name: m.name,
+      current: 0,
+      target: m.target_placeholder ? parseFloat(m.target_placeholder) || 0 : 0,
+      unit: m.unit || "",
+    }));
+
+    setEditingGoal({
+      title: template.name,
+      description: template.description || "",
+      public_description: "",
+      category: template.category || "",
+      department: "",
+      target_date: targetDate.toISOString().split("T")[0],
+      progress: 0,
+      status: "not_started",
+      priority: 3,
+      is_public: true,
+      staff_can_update: false,
+      metrics,
+    });
+    setShowTemplateSelector(false);
+    setShowGoalModal(true);
   };
 
   // Timeline operations
