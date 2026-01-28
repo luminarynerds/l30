@@ -33,14 +33,14 @@ Expected Performance Improvement:
 - Estimated 99%+ reduction in database queries for these endpoints
 
 Revision ID: m1n2o3p4q5r6
-Revises: perf001_add_composite_performance_indexes
+Revises: perf001
 Create Date: 2026-01-28
 """
 from typing import Sequence, Union
 from alembic import op
 
 revision: str = 'm1n2o3p4q5r6'
-down_revision: Union[str, None] = 'perf001_add_composite_performance_indexes'
+down_revision: Union[str, None] = 'perf001'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

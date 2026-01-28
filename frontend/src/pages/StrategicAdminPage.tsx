@@ -916,7 +916,7 @@ export default function StrategicAdminPage() {
                       {goal.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" /></span>
                       )}
                       {goal.staff_can_update && (
                         <span title="Staff can update"><Users className="h-4 w-4 text-blue-600" aria-hidden="true" /></span>
@@ -947,7 +947,7 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1 flex-shrink-0">
                     <button
                       onClick={() => setViewingGoalId(viewingGoalId === goal.id ? null : goal.id!)}
-                      className={`p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded ${viewingGoalId === goal.id ? "text-lsc-orange bg-lsc-cream dark:bg-lsc-brown" : "text-lsc-dark/70"}`}
+                      className={`p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded ${viewingGoalId === goal.id ? "text-lsc-orange bg-lsc-cream dark:bg-lsc-brown" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`}
                       aria-label={`${viewingGoalId === goal.id ? "Hide" : "View"} comments for ${goal.title}`}
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -996,13 +996,13 @@ export default function StrategicAdminPage() {
                 <div key={milestone.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/50"}`} />
+                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/50 dark:text-lsc-cream/50"}`} />
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
                       {milestone.is_featured && <Star className="h-4 w-4 text-lsc-orange" aria-hidden="true" />}
                       {milestone.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" /></span>
                       )}
                     </div>
                     {milestone.celebration_text && (

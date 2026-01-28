@@ -24,6 +24,10 @@ export type { ContentFormat } from './FormatPicker';
 export { LessonViewer } from './LessonViewer';
 export { QuizPlayer } from './QuizPlayer';
 
+// External Resources
+export { default as ExternalResourceCard } from './ExternalResourceCard';
+export { default as ExternalResourcesSection } from './ExternalResourcesSection';
+
 // Neurodivergent Features
 export {
   GentleProgress,

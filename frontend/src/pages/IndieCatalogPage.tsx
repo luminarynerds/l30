@@ -300,7 +300,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
             <input
               type="text"
               value={searchQuery}

@@ -57,12 +57,12 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : lists.length === 0 ? (
         <div className="text-center py-12">
           <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70">No reading lists yet</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -79,7 +79,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                   {list.description && (
                     <p className="text-lsc-dark/70 text-sm mt-1">{list.description}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-1">
                       <Book className="w-4 h-4" />
                       <span>

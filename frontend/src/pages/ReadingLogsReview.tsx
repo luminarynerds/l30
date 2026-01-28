@@ -187,7 +187,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                         {log.book_title && (
                           <p className="text-lsc-dark dark:text-lsc-cream/80">
                             📖 {log.book_title}
-                            {log.book_author && <span className="text-lsc-dark/70"> by {log.book_author}</span>}
+                            {log.book_author && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> by {log.book_author}</span>}
                           </p>
                         )}
                         {log.notes && (

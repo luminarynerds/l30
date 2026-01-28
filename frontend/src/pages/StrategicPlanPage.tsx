@@ -321,7 +321,7 @@ export default function StrategicPlanPage() {
 
         <div className="divide-y divide-lsc-border dark:divide-earth-700">
           {plan.goals.length === 0 ? (
-            <div className="p-8 text-center text-lsc-dark/70">No goals defined yet.</div>
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No goals defined yet.</div>
           ) : (
             plan.goals
               .sort((a, b) => a.priority - b.priority)
@@ -356,9 +356,9 @@ export default function StrategicPlanPage() {
                       </div>
                     </div>
                     {expandedGoals.includes(goal.id) ? (
-                      <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+                      <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+                      <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     )}
                   </div>
 
@@ -371,12 +371,12 @@ export default function StrategicPlanPage() {
 
                       <div className="flex flex-wrap gap-4 text-sm">
                         {goal.owner && (
-                          <span className="text-lsc-dark/70">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             <strong>Owner:</strong> {goal.owner}
                           </span>
                         )}
                         {goal.target_date && (
-                          <span className="text-lsc-dark/70">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             <strong>Target:</strong> {new Date(goal.target_date).toLocaleDateString()}
                           </span>
                         )}
@@ -416,7 +416,7 @@ export default function StrategicPlanPage() {
                               <div key={i} className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 flex items-start gap-2">
                                 <Clock className="h-4 w-4 mt-0.5 shrink-0" />
                                 <div>
-                                  <span className="text-lsc-dark/70">{new Date(update.date).toLocaleDateString()}</span>
+                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(update.date).toLocaleDateString()}</span>
                                   {" - "}{update.progress}%
                                   {update.note && <span> - {update.note}</span>}
                                 </div>

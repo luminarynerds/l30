@@ -2,10 +2,13 @@ import { useState } from 'react'
 import {
   Smartphone, Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles
+  Sparkles, Clock, Zap
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import ExitStrategySection from '@/components/ExitStrategySection'
+import WorkflowCard from '@/components/WorkflowCard'
 
+// Enhanced Resource interface with new fields for better user guidance
 interface Resource {
   name: string
   description: string
@@ -13,6 +16,25 @@ interface Resource {
   badge?: string
   badgeColor?: string
   details?: string
+  // New accessibility and UX fields
+  timeEstimate?: string // e.g., "5 minutes"
+  difficulty?: 'easy' | 'medium' | 'advanced'
+  accountRequirements?: string // e.g., "Library card number only"
+  deviceSupport?: string // e.g., "Desktop + Mobile"
+  features?: string[] // Key features list
+  offlineAccess?: boolean // Can access offline
+  downloadLimits?: string // e.g., "5 per week"
+  // Exit strategy information for transparency
+  exitStrategy?: {
+    service: string // Name of service for exit strategy section
+    steps: string[] // Steps to stop using/cancel
+    timeline: string // When access stops
+    alternativePromo?: {
+      title: string
+      description: string
+      link: string
+    }
+  }
 }
 
 const startHereResources: Resource[] = [
@@ -23,12 +45,35 @@ const startHereResources: Resource[] = [
     badge: 'Has waitlists',
     badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Access to 45,000+ eBooks and 22,000+ audiobooks. Download the Libby app or read in your browser. Popular titles may have waitlists.',
+    timeEstimate: '5 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + App',
+    features: ['45,000+ eBooks', '22,000+ audiobooks', 'Magazines', 'Waitlists for popular titles', 'Instant access to many titles'],
+    offlineAccess: true,
+    exitStrategy: {
+      service: 'Libby',
+      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Items automatically return after lending period'],
+      timeline: 'Your account remains on file indefinitely, borrowing period is typically 14-21 days',
+    },
   },
   {
     name: 'Hoopla Digital',
     description: 'Movies, TV, music, audiobooks, and comics. No waitlists ever.',
     icon: Monitor,
     details: 'Borrow up to 10 items per month. Everything is always available instantly - no waiting!',
+    timeEstimate: '3 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + App',
+    features: ['Instant borrowing', '10 items per month', 'Movies, TV, music, audiobooks, comics', 'No waitlists', 'No holds, no lines'],
+    offlineAccess: true,
+    downloadLimits: '10 items per month',
+    exitStrategy: {
+      service: 'Hoopla Digital',
+      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return after 14 days'],
+      timeline: 'Your account remains on file indefinitely, borrowed content automatically returns',
+    },
   },
   {
     name: 'AI Writing Assistant',
@@ -37,6 +82,17 @@ const startHereResources: Resource[] = [
     badge: 'In-library only',
     badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Get help with brainstorming, editing, cover letters, or getting unstuck. Available on all library computers.',
+    timeEstimate: '2 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'None - use on public library computers',
+    deviceSupport: 'In-library computers only',
+    features: ['Brainstorming', 'Editing', 'Cover letter help', 'Private - your words stay on-site', 'No login required'],
+    offlineAccess: false,
+    exitStrategy: {
+      service: 'AI Writing Assistant',
+      steps: ['This is an in-library service with no account', 'No cancellation needed', 'Access is automatic on all library computers'],
+      timeline: 'Available during library hours on all public computers',
+    },
   },
 ]
 
@@ -46,24 +102,69 @@ const otherResources: Resource[] = [
     description: 'Award-winning films, documentaries, and The Great Courses.',
     icon: Monitor,
     details: '10 play credits per month. Includes criterion collection, indie films, and educational content.',
+    timeEstimate: '5 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + Smart TV + App',
+    features: ['Award-winning films', 'Documentaries', 'The Great Courses', '10 play credits/month', 'High-definition quality'],
+    offlineAccess: false,
+    downloadLimits: '10 streaming credits per month',
+    exitStrategy: {
+      service: 'Kanopy',
+      steps: ['Log into your Kanopy account', 'Go to Account Settings', 'Select "Cancel my account"', 'Confirm cancellation'],
+      timeline: 'Your account will be closed and access will end immediately',
+    },
   },
   {
     name: 'PressReader',
     description: '7,000+ newspapers and magazines from around the world.',
     icon: Newspaper,
     details: 'Read current issues of newspapers and magazines from over 100 countries in 60+ languages.',
+    timeEstimate: '3 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + Tablet + App',
+    features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
+    offlineAccess: true,
+    exitStrategy: {
+      service: 'PressReader',
+      steps: ['Simply stop visiting PressReader', 'No account creation needed', 'No cancellation required'],
+      timeline: 'No account to manage - access controlled by library card',
+    },
   },
   {
     name: 'LinkedIn Learning',
     description: 'Professional development courses in business, tech, and creative skills.',
     icon: GraduationCap,
     details: 'Unlimited access to thousands of video courses. Earn certificates of completion.',
+    timeEstimate: '5 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card + LinkedIn account (free)',
+    deviceSupport: 'Desktop + Mobile + App',
+    features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
+    offlineAccess: true,
+    exitStrategy: {
+      service: 'LinkedIn Learning',
+      steps: ['Log into your LinkedIn account', 'Go to Account > Manage your account > Learning', 'Visit "Settings"', 'Select "Remove LinkedIn Learning from my account"'],
+      timeline: 'Your access to courses will be removed immediately, but your certificates remain',
+    },
   },
   {
     name: 'Mango Languages',
     description: 'Learn 70+ languages with conversation-based lessons.',
     icon: Languages,
     details: 'Interactive lessons focus on practical conversation skills. Includes ESL courses.',
+    timeEstimate: '10 minutes',
+    difficulty: 'medium',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + App',
+    features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
+    offlineAccess: true,
+    exitStrategy: {
+      service: 'Mango Languages',
+      steps: ['Simply stop using the platform', 'No account cancellation needed', 'Your progress is automatically saved'],
+      timeline: 'Your account remains on file as long as you have an active library card',
+    },
   },
   {
     name: 'Ancestry Library Edition',
@@ -72,12 +173,35 @@ const otherResources: Resource[] = [
     badge: 'In-library only',
     badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
+    timeEstimate: '5 minutes',
+    difficulty: 'medium',
+    accountRequirements: 'None - access through library computers only',
+    deviceSupport: 'In-library computers only',
+    features: ['Billions of genealogy records', 'Historical documents', 'Family tree builder', 'DNA matches', 'Expert guidance'],
+    offlineAccess: false,
+    exitStrategy: {
+      service: 'Ancestry Library Edition',
+      steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
+      timeline: 'Available on library computers during all operating hours',
+    },
   },
   {
     name: 'Freegal Music',
     description: 'Stream and download millions of songs. Keep the downloads forever.',
     icon: Music,
     details: '5 downloads per week that you keep forever, plus unlimited streaming.',
+    timeEstimate: '3 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + App',
+    features: ['Millions of songs', '5 downloads/week (keep forever)', 'Unlimited streaming', 'High-quality MP3s', 'Create playlists'],
+    offlineAccess: true,
+    downloadLimits: '5 downloads per week (keep forever)',
+    exitStrategy: {
+      service: 'Freegal Music',
+      steps: ['Simply stop using Freegal', 'No account cancellation required', 'Downloaded songs remain yours forever'],
+      timeline: 'Your account remains on file, downloaded music is yours permanently',
+    },
   },
 ]
 
@@ -96,19 +220,22 @@ const faqs = [
   },
 ]
 
-function ResourceCard({ resource, expanded, onToggle }: { 
+// ResourceCard component - Enhanced with metadata, features, and exit strategy
+function ResourceCard({ resource, expanded, onToggle }: {
   resource: Resource
   expanded: boolean
-  onToggle: () => void 
+  onToggle: () => void
 }): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
+        aria-expanded={expanded}
+        aria-controls={`resource-details-${resource.name}`}
       >
-        <div className="w-12 h-12 rounded-2xl bg-lsc-white dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+        <div className="w-12 h-12 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -124,15 +251,112 @@ function ResourceCard({ resource, expanded, onToggle }: {
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
             {resource.description}
           </p>
+
+          {/* Quick metadata in collapsed view */}
+          {resource.timeEstimate && (
+            <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <span>{resource.timeEstimate} to get started</span>
+              {resource.difficulty && (
+                <>
+                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">•</span>
+                  <span className={clsx(
+                    'font-medium',
+                    resource.difficulty === 'easy' && 'text-green-600 dark:text-green-400',
+                    resource.difficulty === 'medium' && 'text-yellow-600 dark:text-yellow-400',
+                    resource.difficulty === 'advanced' && 'text-orange-600 dark:text-orange-400'
+                  )}>
+                    {resource.difficulty === 'easy' ? 'Easy' : resource.difficulty === 'medium' ? 'Moderate' : 'Advanced'}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
-      {expanded && resource.details && (
-        <div className="px-5 pb-5 pt-0">
-          <div className="pl-16 border-t border-lsc-border dark:border-earth-700 pt-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{resource.details}</p>
+
+      {/* Expanded content with all details */}
+      {expanded && (
+        <div id={`resource-details-${resource.name}`} className="px-5 pb-5 pt-0">
+          <div className="border-t border-lsc-border dark:border-earth-700 pt-5 space-y-5">
+
+            {/* Main description */}
+            {resource.details && (
+              <div>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{resource.details}</p>
+              </div>
+            )}
+
+            {/* Quick facts grid */}
+            {(resource.accountRequirements || resource.deviceSupport || resource.downloadLimits) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {resource.accountRequirements && (
+                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                      Account Setup
+                    </p>
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.accountRequirements}</p>
+                  </div>
+                )}
+                {resource.deviceSupport && (
+                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                      Works On
+                    </p>
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.deviceSupport}</p>
+                  </div>
+                )}
+                {resource.downloadLimits && (
+                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                      Limits
+                    </p>
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.downloadLimits}</p>
+                  </div>
+                )}
+                {resource.offlineAccess !== undefined && (
+                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                      Offline Access
+                    </p>
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                      {resource.offlineAccess ? 'Available after download' : 'Streaming only'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Features list */}
+            {resource.features && resource.features.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-2">
+                  Key Features
+                </p>
+                <ul className="space-y-1">
+                  {resource.features.map((feature, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <Zap className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Exit strategy section - transparency and empowerment */}
+            {resource.exitStrategy && (
+              <ExitStrategySection
+                service={resource.exitStrategy.service}
+                cancelSteps={resource.exitStrategy.steps}
+                timeline={resource.exitStrategy.timeline}
+                alternativePromo={resource.exitStrategy.alternativePromo}
+                defaultExpanded={false}
+              />
+            )}
           </div>
         </div>
       )}
@@ -157,7 +381,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="text-center">
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
@@ -167,19 +391,17 @@ export default function DigitalResourcesPage(): React.ReactElement {
           eBooks, audiobooks, movies, music, and learning tools. All free with your library card.
         </p>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
-          Access to 45,000+ eBooks and 22,000+ audiobooks through the state consortium.
+          45,000+ eBooks and 22,000+ audiobooks through the state consortium.
           Plus streaming, language learning, and more.
         </p>
       </div>
 
-      {/* Note about access */}
+      {/* Transparency note - streamlined, factual language */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
-            <strong>A note on "access to" numbers:</strong> Yes, we have "access to" 45,000 eBooks through the consortium. 
-            That means they exist in the shared collection. Popular titles still have waitlists. 
-            We're being honest because transparency matters.
+          <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
+            <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium. Popular titles have waitlists due to publisher licensing limits. Some services require a library card to authenticate. We list these limits so you know what to expect.
           </p>
         </div>
       </div>
@@ -224,6 +446,39 @@ export default function DigitalResourcesPage(): React.ReactElement {
               onToggle={() => toggleItem(resource.name)}
             />
           ))}
+        </div>
+      </section>
+
+      {/* Build Your Own AI Tools - Promotional Section */}
+      {/* This section highlights an alternative to subscription-based tools */}
+      <section className="rounded-2xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
+        <div className="max-w-3xl">
+          <div className="flex items-start gap-4 mb-4">
+            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex-1">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                Don't Like the Subscription Model? Build Your Own Tools
+              </h2>
+              <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                Rather than renting access to AI writing assistants or professional development tools, learn to build custom tools tailored to your specific needs. Our hands-on class teaches you how to create ChatGPT-powered assistants, automate workflows, and solve real problems with code.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <a
+                  href="/events/ai-tools-class"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                >
+                  Explore AI Tools Class
+                  <ChevronDown className="w-5 h-5 rotate-270" aria-hidden="true" />
+                </a>
+                <a
+                  href="/events"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-2xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                >
+                  See All Events
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -56,12 +56,12 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : favorites.length === 0 ? (
         <div className="text-center py-12">
           <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70">No favorites yet</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -85,7 +85,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                       Type: {favorite.catalog_item.item_type}
                     </p>
                   )}
-                  <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70">
+                  <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Calendar className="w-4 h-4" />
                     <span>Added: {formatDate(favorite.created_at)}</span>
                   </div>

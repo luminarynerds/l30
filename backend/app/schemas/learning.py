@@ -361,3 +361,88 @@ class QuizSubmitResponse(BaseModel):
     passed: bool
     feedback: List[dict]
     xp_earned: int = 0
+
+
+# ============ EXTERNAL RESOURCES SCHEMAS ============
+
+
+class ExternalResourceBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    source_url: str
+    thumbnail_url: Optional[str] = None
+    provider: str = "data.org"
+    resource_type: str
+    difficulty: str = "beginner"
+    topics: List[str] = []
+    access_level: str = "patron"
+    estimated_minutes: Optional[int] = None
+    source_organization: Optional[str] = None
+
+
+class ExternalResourceCreate(ExternalResourceBase):
+    pass
+
+
+class ExternalResourceUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    difficulty: Optional[str] = None
+    topics: Optional[List[str]] = None
+    access_level: Optional[str] = None
+    estimated_minutes: Optional[int] = None
+    source_organization: Optional[str] = None
+    is_featured: Optional[bool] = None
+
+
+class ExternalResourceResponse(ExternalResourceBase):
+    id: int
+    is_featured: bool = False
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ExternalResourceEnrollmentBase(BaseModel):
+    completed: bool = False
+    rating: Optional[int] = None
+    notes: Optional[str] = None
+
+
+class ExternalResourceEnrollmentCreate(ExternalResourceEnrollmentBase):
+    external_resource_id: int
+
+
+class ExternalResourceEnrollmentUpdate(BaseModel):
+    clicked_at: Optional[datetime] = None
+    completed: Optional[bool] = None
+    completion_date: Optional[datetime] = None
+    rating: Optional[int] = None
+    notes: Optional[str] = None
+
+
+class ExternalResourceEnrollmentResponse(BaseModel):
+    id: int
+    user_id: int
+    external_resource_id: int
+    clicked_at: Optional[datetime] = None
+    completed: bool
+    completion_date: Optional[datetime] = None
+    rating: Optional[int] = None
+    notes: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ExternalResourceEnrollmentWithResource(BaseModel):
+    enrollment: ExternalResourceEnrollmentResponse
+    resource: ExternalResourceResponse
+
+    class Config:
+        from_attributes = True

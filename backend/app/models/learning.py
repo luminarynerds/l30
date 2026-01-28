@@ -398,3 +398,60 @@ class SkillAssessmentQuestion(Base):
 
     # Relationships
     skill = relationship("Skill", back_populates="questions")
+
+
+# ============ EXTERNAL RESOURCES MODELS ============
+
+
+class ExternalResource(Base):
+    """External resources from curated providers like data.org"""
+    __tablename__ = "external_resources"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text)
+    source_url = Column(String(500), nullable=False, unique=True, index=True)
+    thumbnail_url = Column(String(500))
+    provider = Column(String(100), default="data.org", index=True)
+    resource_type = Column(String(50))  # course, toolkit, article, playbook
+    difficulty = Column(String(20), default="beginner")
+    topics = Column(JSONB, default=[])  # ['AI', 'Ethics', 'Governance']
+    access_level = Column(String(20), default="patron")
+    estimated_minutes = Column(Integer)
+    is_featured = Column(Boolean, default=False, index=True)
+    source_organization = Column(String(200))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    enrollments = relationship(
+        "ExternalResourceEnrollment",
+        back_populates="resource",
+        cascade="all, delete-orphan"
+    )
+
+
+class ExternalResourceEnrollment(Base):
+    """Track user engagement with external resources"""
+    __tablename__ = "external_resource_enrollments"
+    __table_args__ = (
+        UniqueConstraint("user_id", "external_resource_id", name="uq_external_resource_enrollment"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    external_resource_id = Column(
+        Integer, ForeignKey("external_resources.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    clicked_at = Column(DateTime(timezone=True))
+    completed = Column(Boolean, default=False)
+    completion_date = Column(DateTime(timezone=True))
+    rating = Column(Integer)  # 1-5 stars
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    resource = relationship("ExternalResource", back_populates="enrollments")
