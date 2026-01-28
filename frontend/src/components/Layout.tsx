@@ -73,7 +73,7 @@ export default function Layout(): React.ReactElement {
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3" aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}>
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center" aria-hidden="true">
-                <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+                <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div>
                 <span className="text-lg font-serif font-bold leading-tight block">{t('header.libraryName')}</span>
@@ -244,7 +244,7 @@ export default function Layout(): React.ReactElement {
               <LanguageSwitcher />
               <Link
                 to="/accessibility"
-                className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
+                className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
                 aria-label={t('header.accessibilitySettings')}
               >
                 <User aria-hidden="true" className="w-4 h-4" />
@@ -270,7 +270,7 @@ export default function Layout(): React.ReactElement {
               className={clsx(
                 'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[64px] flex-1 rounded-none transition-colors touch-manipulation',
                 isActive(to, exact)
-                  ? 'text-lsc-orange dark:text-lsc-orange'
+                  ? 'text-lsc-orange dark:text-lsc-orange-light'
                   : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
               )}
               aria-label={label}

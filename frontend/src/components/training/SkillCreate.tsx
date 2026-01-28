@@ -117,7 +117,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Skill Name */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-dark/70">
+          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
             Skill Name *
           </label>
           <input
@@ -145,7 +145,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-dark/70">
+          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
             Description
           </label>
           <textarea
@@ -161,7 +161,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-dark/70">
+          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
             Category *
           </label>
           <input
@@ -189,7 +189,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Proficiency Levels */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-dark/70">
+          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
             Proficiency Levels *
           </label>
           <div className="mt-3 space-y-2">
@@ -231,14 +231,14 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-lsc-border px-4 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-dark/70 dark:hover:bg-lsc-brown transition-colors"
+            className="flex-1 rounded-xl border border-lsc-border px-4 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/70 dark:hover:bg-lsc-brown transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+            className="flex-1 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
           >
             {loading ? 'Creating...' : 'Create Skill'}
           </button>

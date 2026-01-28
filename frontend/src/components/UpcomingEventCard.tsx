@@ -32,7 +32,7 @@ export default function UpcomingEventCard(): React.ReactElement | null {
         <div className="flex items-center gap-6">
           {/* Date Badge */}
           <div className="flex-shrink-0">
-            <div className="w-20 h-20 bg-lsc-orange dark:bg-lsc-orange rounded-2xl flex flex-col items-center justify-center text-white">
+            <div className="w-20 h-20 bg-lsc-orange dark:bg-lsc-orange-light rounded-2xl flex flex-col items-center justify-center text-white">
               <span className="text-xs font-medium uppercase">{month}</span>
               <span className="text-3xl font-bold leading-none">{day}</span>
             </div>
@@ -65,7 +65,7 @@ export default function UpcomingEventCard(): React.ReactElement | null {
 
           {/* Arrow indicator */}
           <div className="hidden sm:block flex-shrink-0">
-            <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center text-lsc-orange dark:text-lsc-orange group-hover:bg-lsc-cream dark:group-hover:bg-lsc-dark/50 transition-colors">
+            <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center text-lsc-orange dark:text-lsc-orange-light group-hover:bg-lsc-cream dark:group-hover:bg-lsc-dark/50 transition-colors">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>

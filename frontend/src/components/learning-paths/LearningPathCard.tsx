@@ -82,7 +82,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
           <div>
             <div className="flex items-center justify-between text-sm mb-1">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Progress</span>
-              <span className="font-semibold text-lsc-orange dark:text-lsc-orange">{progress}%</span>
+              <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{progress}%</span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div

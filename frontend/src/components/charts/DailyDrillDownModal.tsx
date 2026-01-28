@@ -93,7 +93,7 @@ export default function DailyDrillDownModal({
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Daily Activity Details
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {formatDate(date)}
             </p>
           </div>
@@ -124,7 +124,7 @@ export default function DailyDrillDownModal({
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Checkouts
                     </span>
                   </div>
@@ -135,7 +135,7 @@ export default function DailyDrillDownModal({
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <RotateCcw className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Returns
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export default function DailyDrillDownModal({
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <User className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Active Patrons
                     </span>
                   </div>
@@ -176,18 +176,18 @@ export default function DailyDrillDownModal({
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
                             by {checkout.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-dark/50 mt-1">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
                             Patron: {checkout.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-dark/60 whitespace-nowrap">
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
                           {formatTime(checkout.checked_out_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-dark/60 text-center py-8">
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-8">
                     No checkouts on this day
                   </p>
                 )}
@@ -213,18 +213,18 @@ export default function DailyDrillDownModal({
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
                             by {returnItem.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-dark/50 mt-1">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
                             Patron: {returnItem.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-dark/60 whitespace-nowrap">
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
                           {formatTime(returnItem.returned_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-dark/60 text-center py-8">
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-8">
                     No returns on this day
                   </p>
                 )}

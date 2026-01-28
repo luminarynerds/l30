@@ -83,7 +83,7 @@ export default function LanguageSwitcher() {
                 className={clsx(
                   'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors',
                   isActive
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange'
+                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
                 )}
                 role="menuitem"

@@ -52,7 +52,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
 
       {/* Info banner - Neurodivergent friendly */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-2xl p-4 flex gap-3">
-        <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
           <ul className="space-y-1 text-xs">
@@ -80,7 +80,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             {joinedPrograms.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <CheckIcon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
+                  <CheckIcon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Your Programs ({joinedPrograms.length})
                   </h2>
@@ -103,7 +103,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             {/* Available programs section */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
+                <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   Available Programs {activePrograms.length > 0 && `(${activePrograms.length})`}
                 </h2>
@@ -144,7 +144,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                   <p>No programs available matching your filters.</p>
                   <button
                     onClick={() => setFilters({ active_only: true })}
-                    className="mt-4 text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 font-medium"
+                    className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 font-medium"
                   >
                     Reset filters
                   </button>

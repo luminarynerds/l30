@@ -351,7 +351,7 @@ export default function AboutPage(): React.ReactElement {
               {timelineEvents.map((event) => (
                 <div key={event.year} className="flex gap-4">
                   <div className="flex-shrink-0 w-16 text-right">
-                    <span className="font-bold text-lsc-orange dark:text-lsc-orange">{event.year}</span>
+                    <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">{event.year}</span>
                   </div>
                   <div className="flex-1 pb-6 border-l-2 border-sage-200 dark:border-sage-700 pl-4 relative">
                     <div className="absolute -left-[5px] top-1.5 w-2 h-2 bg-sage-400 dark:bg-sage-500 rounded-full" />
@@ -391,7 +391,7 @@ export default function AboutPage(): React.ReactElement {
                     <span className="text-earth-500 font-normal"> "{member.nickname}"</span>
                   )}
                 </h3>
-                <p className="text-sm text-lsc-orange dark:text-lsc-orange font-medium mb-2">{member.role}</p>
+                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">{member.role}</p>
                 <p className="text-sm text-earth-600 dark:text-earth-400">{member.bio}</p>
               </div>
             ))}
@@ -437,7 +437,7 @@ export default function AboutPage(): React.ReactElement {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             {libraryStats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange mb-1">
+                <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                   {stat.value}
                 </div>
                 <div className="text-sm text-earth-600 dark:text-earth-400">{stat.label}</div>

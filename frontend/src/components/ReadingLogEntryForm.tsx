@@ -82,7 +82,7 @@ export default function ReadingLogEntryForm({
   if (success) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
-        <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange mx-auto" aria-hidden="true" />
+        <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged! 🎉
         </h3>
@@ -152,7 +152,7 @@ export default function ReadingLogEntryForm({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your Progress</span>
-          <span className="text-sm text-lsc-orange dark:text-lsc-orange font-medium">
+          <span className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
             {registration.progress_percentage?.toFixed(1) || '0'}%
           </span>
         </div>

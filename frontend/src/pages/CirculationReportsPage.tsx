@@ -223,7 +223,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Circulation Reports
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Analytics and statistics for library operations
               </p>
             </div>
@@ -360,7 +360,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           {getActiveFilterCount() > 0 && (
             <div className="flex flex-wrap gap-2">
               {appliedFilters.startDate && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>From: {new Date(appliedFilters.startDate).toLocaleDateString()}</span>
                   <button
@@ -373,7 +373,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.endDate && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>To: {new Date(appliedFilters.endDate).toLocaleDateString()}</span>
                   <button
@@ -386,7 +386,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.patronSearch && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
                   <User className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Patron: {appliedFilters.patronSearch}</span>
                   <button
@@ -399,7 +399,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.itemCategory && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     Category: {ITEM_TYPES.find((t) => t.value === appliedFilters.itemCategory)?.label}
@@ -421,10 +421,10 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
-                  <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Today's Checkouts</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Today's Checkouts</p>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {dailyStats?.checkouts_today || 0}
                   </p>
@@ -435,11 +435,11 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Overdue Items</p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p>
+                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {dailyStats?.overdue_count || 0}
                   </p>
                 </div>
@@ -449,10 +449,10 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl flex items-center justify-center">
-                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Ready for Pickup</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Ready for Pickup</p>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {holdStats?.ready_for_pickup || 0}
                   </p>
@@ -466,7 +466,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Outstanding Fines</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</p>
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {formatMoney(fineStats?.outstanding_total || 0)}
                   </p>
@@ -478,25 +478,25 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Secondary Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Active Checkouts</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {dailyStats?.active_checkouts || 0}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Pending Holds</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {holdStats?.pending_holds || 0}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Fines Collected (Month)</p>
-              <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fines Collected (Month)</p>
+              <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
                 {formatMoney(fineStats?.paid_this_month || 0)}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Returns Today</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns Today</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {dailyStats?.returns_today || 0}
               </p>
@@ -513,14 +513,14 @@ export default function CirculationReportsPage(): React.ReactElement {
 
               {/* Comparison Mode Toggle */}
               <div className="flex items-center gap-2">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Compare:</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Compare:</span>
                 <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1">
                   <button
                     onClick={() => setComparisonMode("none")}
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "none"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-dark/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="No comparison"
                   >
@@ -531,7 +531,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_period"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-dark/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="Compare with previous period"
                   >
@@ -542,7 +542,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_year"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-dark/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="Compare with previous year"
                   >
@@ -555,7 +555,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             {/* Chart Info */}
             {comparisonMode !== "none" && (
               <div className="mb-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {comparisonMode === "previous_period" && (
                     <>Comparing current period with the previous {trendDays} days</>
                   )}
@@ -619,14 +619,14 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularItems.slice(0, 5).map((item, idx) => (
                     <div key={item.catalog_item_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">{item.author}</p>
                       </div>
-                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange">
+                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                         {item.checkout_count} checkouts
                       </span>
                     </div>
@@ -658,7 +658,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     <div key={item.checkout_id} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{item.patron_name}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
                       </div>
                       <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">
                         {item.days_overdue} days late
@@ -684,13 +684,13 @@ export default function CirculationReportsPage(): React.ReactElement {
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total Titles</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Titles</p>
                   <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                     {inventorySummary.total_titles.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total Copies</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Copies</p>
                   <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                     {inventorySummary.total_copies.toLocaleString()}
                   </p>
@@ -713,25 +713,25 @@ export default function CirculationReportsPage(): React.ReactElement {
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Outstanding</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
                 <p className="text-xl font-semibold text-red-600 dark:text-red-400">
                   {formatMoney(fineStats?.outstanding_total || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Collected This Month</p>
-                <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collected This Month</p>
+                <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
                   {formatMoney(fineStats?.paid_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Waived This Month</p>
-                <p className="text-xl font-semibold text-lsc-dark/70 dark:text-lsc-dark/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived This Month</p>
+                <p className="text-xl font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatMoney(fineStats?.waived_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Patrons with Fines</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons with Fines</p>
                 <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                   {fineStats?.patrons_with_fines || 0}
                 </p>

@@ -43,13 +43,13 @@ export default function ProgressiveDisclosure({
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
 
   const priorityStyles = {
-    primary: 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange dark:border-lsc-orange',
+    primary: 'bg-lsc-orange/10 dark:bg-lsc-orange-light/20 border-lsc-orange dark:border-lsc-orange',
     secondary: 'bg-lsc-cream dark:bg-lsc-brown/30 border-lsc-border dark:border-earth-700',
     tertiary: 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
   }
 
   const textStyles = {
-    primary: 'text-lsc-orange dark:text-lsc-orange',
+    primary: 'text-lsc-orange dark:text-lsc-orange-light',
     secondary: 'text-lsc-dark dark:text-lsc-cream',
     tertiary: 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }

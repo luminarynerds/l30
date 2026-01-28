@@ -126,7 +126,7 @@ export default function LearnPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
-            <GraduationCap aria-hidden="true" className="w-20 h-20 mx-auto text-lsc-orange dark:text-lsc-orange mb-6" />
+            <GraduationCap aria-hidden="true" className="w-20 h-20 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-6" />
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Library Learning Center</h1>
             <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 max-w-2xl mx-auto">
               Access free courses designed with your learning style in mind. Our neurodivergent-friendly platform offers flexible pacing and multiple content formats.
@@ -251,7 +251,7 @@ export default function LearnPage() {
                             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2">{course.description}</p>
                           </div>
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
-                            <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange">{Math.round(progress_percentage)}%</span>
+                            <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
                           </div>
                         </div>
                         <div className="mt-4">
@@ -284,10 +284,10 @@ export default function LearnPage() {
                       to={`/learn/course/${course.id}`}
                       className="flex items-center gap-4 p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors"
                     >
-                      <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+                      <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-border truncate">{course.title}</h3>
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange">View certificate</p>
+                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">View certificate</p>
                       </div>
                       <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                     </Link>
@@ -315,7 +315,7 @@ export default function LearnPage() {
                       </div>
                       <div className="p-4">
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1">{course.title}</h3>
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange mt-1 flex items-center gap-1">
+                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
                           <TrendingUp className="w-3 h-3" />
                           {course.reason}
                         </p>
@@ -374,7 +374,7 @@ export default function LearnPage() {
             {/* Empty State */}
             {enrolledCourses.length === 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
-                <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-dark/70 mb-4" />
+                <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
                 <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Ready to start learning?</h2>
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
                 <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-2xl font-medium">

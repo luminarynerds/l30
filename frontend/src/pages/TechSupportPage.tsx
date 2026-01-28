@@ -32,7 +32,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: 'Internet & WiFi',
-    icon: <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Free Library WiFi Info', url: '#' },
       { name: 'Low-Cost Internet Programs', url: '#' },
@@ -41,7 +41,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Devices',
-    icon: <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Laptop Lending Program', url: '#' },
       { name: 'Tablet Borrowing', url: '#' },
@@ -50,7 +50,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Learning',
-    icon: <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Northstar Digital Literacy', url: 'https://www.digitalliteracyassessment.org' },
       { name: 'GCFGlobal Free Learning', url: 'https://edu.gcfglobal.org' },
@@ -59,7 +59,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Printing & Scanning',
-    icon: <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Print from Home', url: '#' },
       { name: 'Scanning Services', url: '#' },
@@ -153,7 +153,7 @@ export default function TechSupportPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+              <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -171,7 +171,7 @@ export default function TechSupportPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
@@ -193,7 +193,7 @@ export default function TechSupportPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -215,7 +215,7 @@ export default function TechSupportPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange'
+                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -266,10 +266,10 @@ export default function TechSupportPage(): React.ReactElement {
             {/* Computer Lab Info */}
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange text-sm mb-4">
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-4">
                 Free computer and internet access available during library hours. Sessions are limited to 2 hours when others are waiting.
               </p>
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-orange dark:text-lsc-orange">
+              <div className="flex flex-wrap gap-4 text-sm text-lsc-orange dark:text-lsc-orange-light">
                 <span className="flex items-center gap-1">
                   <Monitor aria-hidden="true" className="w-4 h-4" /> 12 computers available
                 </span>
@@ -284,7 +284,7 @@ export default function TechSupportPage(): React.ReactElement {
 
             {/* Empty State */}
             <div className="text-center py-16">
-              <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-4" />
+              <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No tech resources found
               </h3>
@@ -298,7 +298,7 @@ export default function TechSupportPage(): React.ReactElement {
         {activeTab === 'classes' && (
           <div className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 mb-6">
-              <p className="text-sm text-lsc-dark dark:text-lsc-orange/50">
+              <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>All classes are free!</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
             </div>
@@ -353,11 +353,11 @@ export default function TechSupportPage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
               >
                 <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
-                  <div className="text-lsc-orange dark:text-lsc-orange">{option.icon}</div>
+                  <div className="text-lsc-orange dark:text-lsc-orange-light">{option.icon}</div>
                 </div>
                 <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{option.description}</p>
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70 space-y-1">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                   <p className="flex items-center justify-center gap-2">
                     <Clock aria-hidden="true" className="w-4 h-4" />
                     {option.schedule}

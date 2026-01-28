@@ -61,7 +61,7 @@ export default function LabsPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded-full text-sm font-medium mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium mb-4">
             <Zap aria-hidden="true" className="w-4 h-4" />
             Interactive Learning
           </div>
@@ -96,7 +96,7 @@ export default function LabsPage() {
                       <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors">
                         {lab.title}
                       </h2>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {lab.subtitle}
                       </p>
                     </div>
@@ -108,13 +108,13 @@ export default function LabsPage() {
                   </p>
 
                   <div className="flex items-center gap-4 text-sm">
-                    <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-dark/70">
+                    <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Clock aria-hidden="true" className="w-4 h-4" />
                       {lab.time}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${lab.bgColor} ${
                       lab.difficulty === 'Easy' ? 'text-green-700 dark:text-green-300' :
-                      lab.difficulty === 'Medium' ? 'text-lsc-orange dark:text-lsc-orange' :
+                      lab.difficulty === 'Medium' ? 'text-lsc-orange dark:text-lsc-orange-light' :
                       'text-red-700 dark:text-red-300'
                     }`}>
                       {lab.difficulty}
