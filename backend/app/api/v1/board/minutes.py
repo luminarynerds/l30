@@ -1,6 +1,6 @@
 """Board minutes management endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -77,7 +77,7 @@ async def create_minutes(
         for key, value in minutes.model_dump(exclude_unset=True).items():
             if key != "meeting_id":
                 setattr(existing, key, value)
-        existing.updated_at = datetime.utcnow()
+        existing.updated_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(existing)
         return existing
@@ -127,7 +127,7 @@ async def approve_minutes(
         )
 
     db_minutes.approved = True
-    db_minutes.approved_at = datetime.utcnow()
+    db_minutes.approved_at = datetime.now(timezone.utc)
     db_minutes.approved_by_id = current_user.id
     db_minutes.approval_vote_result = vote_result
     db_minutes.status = "approved"

@@ -4,7 +4,7 @@ MARC Record Generation Service for Main Catalog Items
 Extends MARC21 support from indie ebooks to main library catalog items.
 Enables professional library interoperability and ILS integration.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
 import xml.etree.ElementTree as ET
@@ -99,7 +99,7 @@ class CatalogMARCService:
         - 38: Modified record (blank)
         - 39: Cataloging source (d = other)
         """
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         date_entered = now.strftime("%y%m%d")
 
         pub_year = str(item.publication_year or now.year)

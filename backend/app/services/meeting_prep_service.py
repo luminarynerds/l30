@@ -1,7 +1,7 @@
 """Board Meeting Prep Service - Generates AI-powered meeting briefs."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy import select
@@ -256,7 +256,7 @@ Format with clear headers."""
             brief.prompt_tokens = result.get("prompt_tokens")
             brief.completion_tokens = result.get("completion_tokens")
             brief.status = "completed"
-            brief.generated_at = datetime.utcnow()
+            brief.generated_at = datetime.now(timezone.utc)
 
             await self.db.commit()
             await self.db.refresh(brief)

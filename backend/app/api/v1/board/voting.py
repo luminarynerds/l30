@@ -1,6 +1,6 @@
 """Board voting system endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -133,14 +133,17 @@ async def open_vote(
         )
 
     # Enforce vote timing - cannot open before opens_at
-    if db_vote.opens_at and datetime.utcnow() < db_vote.opens_at.replace(tzinfo=None):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
-        )
+    if db_vote.opens_at:
+        # Ensure opens_at is timezone-aware for proper comparison
+        opens_at_aware = db_vote.opens_at if db_vote.opens_at.tzinfo else db_vote.opens_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) < opens_at_aware:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
+            )
 
     db_vote.status = "open"
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Vote opened"}
 
@@ -182,7 +185,7 @@ async def close_vote(
     db_vote.final_tally_no = no_count
     db_vote.final_tally_abstain = abstain_count
     db_vote.closed_by_id = current_user.id
-    db_vote.closed_at_actual = datetime.utcnow()
+    db_vote.closed_at_actual = datetime.now(timezone.utc)
 
     # Determine if passed based on vote type
     # Quorum counts all participants (including abstentions) - members who are present
@@ -205,7 +208,7 @@ async def close_vote(
     else:
         db_vote.passed = False  # Failed quorum
 
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {
         "message": "Vote closed",

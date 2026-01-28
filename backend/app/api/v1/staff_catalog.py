@@ -30,6 +30,58 @@ class CatalogSearchResponse(BaseModel):
     pages: int
 
 
+@router.get("/catalog/items", response_model=CatalogSearchResponse)
+async def staff_list_catalog_items(
+    q: Optional[str] = Query(None, description="Search query"),
+    item_type: Optional[str] = Query(None, description="Filter by item type"),
+    status: Optional[str] = Query(None, description="Filter by status"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List catalog items with staff access. Alias for the search endpoint."""
+    query = select(CatalogItem)
+    count_query = select(func.count(CatalogItem.id))
+
+    if q:
+        search = f"%{q}%"
+        search_filter = or_(
+            CatalogItem.title.ilike(search),
+            CatalogItem.author.ilike(search),
+            CatalogItem.isbn.ilike(search),
+            CatalogItem.barcode.ilike(search),
+            CatalogItem.subjects.ilike(search),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+        count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    if status:
+        query = query.where(CatalogItem.status == status)
+        count_query = count_query.where(CatalogItem.status == status)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return CatalogSearchResponse(
+        items=[CatalogItemResponse.model_validate(item) for item in items],
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page if total > 0 else 0,
+    )
+
+
 @router.get("/catalog", response_model=CatalogSearchResponse)
 async def staff_search_catalog(
     q: Optional[str] = Query(None, description="Search query"),

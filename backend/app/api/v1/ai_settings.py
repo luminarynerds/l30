@@ -1,7 +1,7 @@
 """AI Settings API endpoints for admin fine-tuning."""
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, List, Optional
 
 import httpx
@@ -123,7 +123,7 @@ async def update_config(
 
     config.config_value = update.config_value
     config.updated_by_id = current_user.id
-    config.updated_at = datetime.utcnow()
+    config.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(config)
