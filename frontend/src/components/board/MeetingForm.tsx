@@ -286,10 +286,11 @@ export default function MeetingForm({
           {/* Status */}
           {meeting && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="meeting-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 Status
               </label>
               <select
+                id="meeting-status"
                 name="status"
                 value={formData.status}
                 onChange={handleChange}

@@ -177,6 +177,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <select
+            id="funds-fiscal-year-filter"
+            aria-label="Filter by fiscal year"
             value={fiscalYear}
             onChange={(e) => setFiscalYear(parseInt(e.target.value))}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
@@ -186,6 +188,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             ))}
           </select>
           <select
+            id="funds-status-filter"
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
@@ -363,8 +367,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Fiscal Year *</label>
+                      <label htmlFor="fund-form-fiscal-year" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Fiscal Year *</label>
                       <select
+                        id="fund-form-fiscal-year"
                         value={formData.fiscal_year}
                         onChange={(e) => setFormData({ ...formData, fiscal_year: parseInt(e.target.value) })}
                         className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
@@ -435,8 +440,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                   Create new funds for the next fiscal year based on current FY {fiscalYear} funds.
                 </p>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Fiscal Year</label>
+                  <label htmlFor="rollover-target-year" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Fiscal Year</label>
                   <select
+                    id="rollover-target-year"
                     value={rolloverTarget}
                     onChange={(e) => setRolloverTarget(parseInt(e.target.value))}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"

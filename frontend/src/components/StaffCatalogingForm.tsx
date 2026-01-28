@@ -127,10 +127,11 @@ export default function StaffCatalogingForm({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                <label htmlFor="item-type-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
                   Item Type *
                 </label>
                 <select
+                  id="item-type-select"
                   name="item_type"
                   value={formData.item_type}
                   onChange={onChange}
@@ -146,10 +147,11 @@ export default function StaffCatalogingForm({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                <label htmlFor="item-status-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
                   Status
                 </label>
                 <select
+                  id="item-status-select"
                   name="status"
                   value={formData.status}
                   onChange={onChange}

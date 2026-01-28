@@ -260,10 +260,11 @@ export default function AddUserModal({
 
             {/* Role */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Role *
               </label>
               <select
+                id="add-user-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}

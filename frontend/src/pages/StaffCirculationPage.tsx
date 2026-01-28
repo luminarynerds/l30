@@ -83,7 +83,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="circulation" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Circulation Desk</h1>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -170,7 +170,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   )
