@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from ..models.catalog import ItemStatus, ItemType
+from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
 
 
 class CatalogItemBase(BaseModel):
@@ -42,7 +42,16 @@ class CatalogItemResponse(CatalogItemBase):
     id: int
     status: ItemStatus
     barcode: str | None
+    # Cataloging fields
+    call_number: str | None = None
+    dewey_decimal: str | None = None
+    lc_classification: str | None = None
+    cataloging_status: CatalogingStatus | None = None
+    cataloged_at: datetime | None = None
+    cataloged_by_id: int | None = None
+    # Timestamps
     created_at: datetime
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
