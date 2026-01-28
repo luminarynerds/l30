@@ -9,6 +9,7 @@ import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
 import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
+import NotificationsDropdown from './NotificationsDropdown'
 import { clsx } from '../utils/helpers'
 
 export default function Layout(): React.ReactElement {
@@ -160,6 +161,11 @@ export default function Layout(): React.ReactElement {
                 </button>
               )}
 
+              {isAuthenticated && (
+                <NotificationsDropdown className="ml-3" />
+              )}
+
+              <LanguageSwitcher />
               <button
                 onClick={toggleTheme}
                 className="ml-3 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"

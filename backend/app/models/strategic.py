@@ -2,8 +2,8 @@
 
 import enum
 
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
-                        Text)
+from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
+                        String, Text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -132,6 +132,17 @@ class StrategicGoal(Base):
     )  # Allow staff to contribute progress updates
     is_public = Column(Boolean, default=True)  # Show on public page
 
+    # Sub-goals hierarchy
+    parent_goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True
+    )
+    display_order = Column(Integer, default=0)  # Order within parent/plan
+
+    # Approval workflow
+    approval_status = Column(String(20), default="approved", nullable=False)
+    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+
     # Audit
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -139,7 +150,21 @@ class StrategicGoal(Base):
     # Relationships
     plan = relationship("StrategicPlan", back_populates="goals")
     owner_user = relationship("User", foreign_keys=[owner_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
     milestones = relationship("StrategicMilestone", back_populates="goal")
+    parent_goal = relationship(
+        "StrategicGoal", remote_side="StrategicGoal.id", back_populates="sub_goals"
+    )
+    sub_goals = relationship("StrategicGoal", back_populates="parent_goal")
+    comments = relationship(
+        "StrategicComment", back_populates="goal", cascade="all, delete-orphan"
+    )
+    attachments = relationship(
+        "StrategicAttachment", back_populates="goal", cascade="all, delete-orphan"
+    )
+    strategic_metrics = relationship(
+        "StrategicMetric", back_populates="goal", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicGoal {self.title}>"
@@ -180,6 +205,11 @@ class StrategicMilestone(Base):
         String(50), default="achievement"
     )  # achievement, anniversary, event, launch
 
+    # Approval workflow
+    approval_status = Column(String(20), default="approved", nullable=False)
+    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -189,6 +219,234 @@ class StrategicMilestone(Base):
     plan = relationship("StrategicPlan", back_populates="milestones")
     goal = relationship("StrategicGoal", back_populates="milestones")
     created_by = relationship("User", foreign_keys=[created_by_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    attachments = relationship(
+        "StrategicAttachment", back_populates="milestone", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicMilestone {self.title}>"
+
+
+class StrategicComment(Base):
+    """Comments and discussions on strategic goals."""
+
+    __tablename__ = "strategic_comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    content = Column(Text, nullable=False)
+    parent_id = Column(
+        Integer, ForeignKey("strategic_comments.id", ondelete="CASCADE"), nullable=True
+    )
+
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    goal = relationship("StrategicGoal", back_populates="comments")
+    user = relationship("User", foreign_keys=[user_id])
+    parent = relationship(
+        "StrategicComment", remote_side="StrategicComment.id", back_populates="replies"
+    )
+    replies = relationship(
+        "StrategicComment", back_populates="parent", cascade="all, delete-orphan"
+    )
+
+    def __repr__(self):
+        return f"<StrategicComment {self.id} on goal {self.goal_id}>"
+
+
+class StrategicNotification(Base):
+    """In-app notifications for strategic planning activities."""
+
+    __tablename__ = "strategic_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+
+    # Notification content
+    notification_type = Column(
+        String(50), nullable=False
+    )  # goal_risk, deadline, milestone, progress
+    title = Column(String(300), nullable=False)
+    message = Column(Text)
+    link = Column(String(500))  # URL to related item
+
+    # Related entities
+    related_goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True
+    )
+    related_milestone_id = Column(
+        Integer, ForeignKey("strategic_milestones.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Status
+    is_read = Column(Boolean, default=False, nullable=False)
+
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id])
+    related_goal = relationship("StrategicGoal", foreign_keys=[related_goal_id])
+    related_milestone = relationship("StrategicMilestone", foreign_keys=[related_milestone_id])
+
+    def __repr__(self):
+        return f"<StrategicNotification {self.id} for user {self.user_id}>"
+
+
+class StrategicAttachment(Base):
+    """File attachments for goals and milestones."""
+
+    __tablename__ = "strategic_attachments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=True
+    )
+    milestone_id = Column(
+        Integer, ForeignKey("strategic_milestones.id", ondelete="CASCADE"), nullable=True
+    )
+
+    # File details
+    filename = Column(String(300), nullable=False)
+    file_url = Column(String(500), nullable=False)
+    file_type = Column(String(100))  # MIME type
+    file_size = Column(Integer)  # Size in bytes
+
+    # Audit
+    uploaded_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    goal = relationship("StrategicGoal", back_populates="attachments")
+    milestone = relationship("StrategicMilestone", back_populates="attachments")
+    uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
+
+    def __repr__(self):
+        return f"<StrategicAttachment {self.filename}>"
+
+
+class StrategicMetric(Base):
+    """Enhanced metrics with tracking capabilities for strategic goals."""
+
+    __tablename__ = "strategic_metrics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    goal_id = Column(
+        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False
+    )
+
+    # Metric definition
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    unit = Column(String(50))  # e.g., "items/month", "%", "count"
+
+    # Values
+    target_value = Column(Float)
+    current_value = Column(Float)
+    baseline_value = Column(Float)
+
+    # Data tracking
+    data_source = Column(String(200))  # Where the data comes from
+    update_frequency = Column(String(50))  # daily, weekly, monthly, quarterly
+    last_updated = Column(DateTime(timezone=True))
+
+    # Relationships
+    goal = relationship("StrategicGoal", back_populates="strategic_metrics")
+    history = relationship(
+        "StrategicMetricHistory", back_populates="metric", cascade="all, delete-orphan"
+    )
+
+    def __repr__(self):
+        return f"<StrategicMetric {self.name}>"
+
+
+class StrategicMetricHistory(Base):
+    """Historical tracking of metric values over time."""
+
+    __tablename__ = "strategic_metric_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    metric_id = Column(
+        Integer, ForeignKey("strategic_metrics.id", ondelete="CASCADE"), nullable=False
+    )
+
+    # Recorded value
+    value = Column(Float, nullable=False)
+    recorded_at = Column(DateTime(timezone=True), server_default=func.now())
+    recorded_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Relationships
+    metric = relationship("StrategicMetric", back_populates="history")
+    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+
+    def __repr__(self):
+        return f"<StrategicMetricHistory {self.metric_id} at {self.recorded_at}>"
+
+
+class StrategicGoalTemplate(Base):
+    """Reusable templates for creating strategic goals."""
+
+    __tablename__ = "strategic_goal_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Template details
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    category = Column(String(100))  # e.g., "Community Engagement", "Collections"
+
+    # Default configuration
+    default_metrics = Column(JSONB, default=list)  # Pre-defined metrics structure
+    suggested_timeline_months = Column(Integer)  # Suggested duration
+
+    # Template type
+    is_system_template = Column(Boolean, default=False)  # Built-in vs user-created
+
+    def __repr__(self):
+        return f"<StrategicGoalTemplate {self.name}>"
+
+
+class StrategicAuditLog(Base):
+    """Audit trail for all strategic planning changes."""
+
+    __tablename__ = "strategic_audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Entity tracking
+    entity_type = Column(String(100), nullable=False)  # e.g., "goal", "milestone", "plan"
+    entity_id = Column(Integer, nullable=False)
+
+    # Change details
+    action = Column(String(50), nullable=False)  # create, update, delete, approve, etc.
+    changes = Column(JSONB)  # Before/after values
+
+    # User tracking
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    ip_address = Column(String(45))  # IPv4 or IPv6
+
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id])
+
+    def __repr__(self):
+        return f"<StrategicAuditLog {self.action} on {self.entity_type} {self.entity_id}>"
