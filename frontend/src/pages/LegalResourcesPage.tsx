@@ -34,7 +34,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: 'Legal Aid',
-    icon: <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Legal Aid Ontario', url: 'https://www.legalaid.on.ca' },
       { name: 'Pro Bono Ontario', url: 'https://www.probonoontario.org' },
@@ -43,7 +43,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Court Resources',
-    icon: <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Ontario Court Forms', url: 'https://ontariocourtforms.on.ca' },
       { name: 'Small Claims Court Guide', url: '#' },
@@ -52,7 +52,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Housing & Tenants',
-    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Landlord and Tenant Board', url: 'https://tribunalsontario.ca/ltb/' },
       { name: 'Tenant Rights Ontario', url: '#' },
@@ -61,7 +61,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Family Law',
-    icon: <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Family Law Information Centre', url: '#' },
       { name: 'Child Support Guidelines', url: '#' },
@@ -279,7 +279,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -296,7 +296,7 @@ export default function LegalResourcesPage(): React.ReactElement {
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
         <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4">
-          <p className="text-sm text-lsc-dark dark:text-lsc-orange/50">
+          <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
           </p>
@@ -307,7 +307,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Legal Help
             </h2>
@@ -329,7 +329,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -351,7 +351,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange'
+                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -401,7 +401,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
             {/* Empty State */}
             <div className="text-center py-16">
-              <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-4" />
+              <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No legal resources found
               </h3>
@@ -442,7 +442,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     {clinic.services.map((service) => (
                       <span
                         key={service}
-                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange rounded-full text-xs font-medium"
+                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium"
                       >
                         {service}
                       </span>
@@ -480,7 +480,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               >
                 <div className="flex items-start gap-4">
                   <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
-                    <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+                    <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{form.name}</h3>

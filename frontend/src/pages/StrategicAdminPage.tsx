@@ -573,7 +573,7 @@ export default function StrategicAdminPage() {
               {planForm.values.map((value, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange/50 rounded-full flex items-center gap-2"
+                  className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full flex items-center gap-2"
                 >
                   {value}
                   <button onClick={() => removeValue(i)} className="text-lsc-orange hover:text-lsc-orange800">
@@ -697,7 +697,7 @@ export default function StrategicAdminPage() {
                           {goal.department}
                         </span>
                       )}
-                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange rounded">
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                         {goal.progress}%
                       </span>
                     </div>

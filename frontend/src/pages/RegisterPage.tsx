@@ -77,14 +77,14 @@ export default function RegisterPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center space-y-6">
             <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
-              <p className="text-xl text-lsc-dark dark:text-lsc-dark/50">
+              <p className="text-xl text-lsc-dark dark:text-lsc-cream/50">
                 You're all set!
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-lsc-500">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-border mb-2">
                   Your Library Card Number:
                 </p>
-                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange font-mono tracking-wider">
+                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
                   {libraryCard}
                 </p>
               </div>
@@ -100,7 +100,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                     First Name <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
@@ -120,7 +120,7 @@ export default function RegisterPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                     Last Name <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
@@ -141,7 +141,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                   Email Address <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <input
@@ -165,7 +165,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                   Create a Password <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -199,13 +199,13 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Optional Fields */}
               <details className="group">
-                <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange font-medium hover:underline list-none">
+                <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
                   <span className="group-open:hidden">+ Add phone & address (optional)</span>
                   <span className="hidden group-open:inline">- Hide optional fields</span>
                 </summary>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                       Phone Number <span className="text-lsc-dark/70 text-sm">(optional)</span>
                     </label>
                     <input
@@ -220,7 +220,7 @@ export default function RegisterPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-dark/50 mb-2">
+                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                       Address <span className="text-lsc-dark/70 text-sm">(optional)</span>
                     </label>
                     <input
@@ -268,7 +268,7 @@ export default function RegisterPage(): React.ReactElement {
               <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                 <p className="text-lsc-dark/70 dark:text-lsc-border">
                   Already have an account?{' '}
-                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange font-medium hover:underline">
+                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
                     Sign in
                   </a>
                 </p>
@@ -280,7 +280,7 @@ export default function RegisterPage(): React.ReactElement {
         {/* Footer */}
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
           By creating an account, you agree to our{' '}
-          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange">Privacy Policy</a>
+          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Privacy Policy</a>
         </p>
       </div>
     </div>

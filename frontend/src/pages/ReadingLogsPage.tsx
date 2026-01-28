@@ -118,7 +118,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                     <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Progress</div>
-                    <div className="text-xl font-bold text-lsc-orange dark:text-lsc-orange mt-1">
+                    <div className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">
                       {progress.completion_percentage.toFixed(0)}%
                     </div>
                   </div>
@@ -255,17 +255,17 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                         <div className="flex gap-3 text-sm">
                           {entry.minutes_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange font-medium">
+                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
                               {entry.minutes_read} min
                             </span>
                           )}
                           {entry.books_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange font-medium">
+                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
                               {entry.books_read} book{entry.books_read > 1 ? 's' : ''}
                             </span>
                           )}
                           {entry.pages_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange font-medium">
+                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
                               {entry.pages_read} pages
                             </span>
                           )}

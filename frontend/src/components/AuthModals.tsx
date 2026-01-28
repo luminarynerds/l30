@@ -223,7 +223,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
                     Your Library Card Number:
                   </p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange font-mono tracking-wider">
+                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
                     {libraryCard}
                   </p>
                 </div>
@@ -414,7 +414,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('register')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange font-medium hover:underline focus:underline"
+                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
                     >
                       Create one now
                     </button>
@@ -525,7 +525,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Optional Fields */}
                 <details className="group">
-                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange font-medium hover:underline list-none">
+                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
                     <span className="group-open:hidden">+ Add phone & address (optional)</span>
                     <span className="hidden group-open:inline">- Hide optional fields</span>
                   </summary>
@@ -595,7 +595,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('login')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange font-medium hover:underline focus:underline"
+                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
                     >
                       Sign in
                     </button>

@@ -328,8 +328,8 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   const getStatusBadge = (course: CourseProgress) => {
     const status = getTrainingStatus(course);
     const styles = {
-      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-dark/50',
-      in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange',
+      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-cream/50',
+      in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light',
       not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/80',
       overdue: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
     };
@@ -353,7 +353,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     );
   }
@@ -456,11 +456,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Overall Completion</p>
-                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange mt-1">{isLoading ? '-' : `${kpis.completionRate}%`}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overall Completion</p>
+                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">{isLoading ? '-' : `${kpis.completionRate}%`}</p>
                 </div>
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
-                  <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
               </div>
               <div className="mt-3 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
@@ -471,7 +471,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Overdue</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
                   <p className={clsx('text-3xl font-bold mt-1', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.overdueCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-2xl flex items-center justify-center', kpis.overdueCount > 0 ? 'bg-red-100 dark:bg-red-900/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
@@ -483,11 +483,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Due Soon (7 days)</p>
-                  <p className={clsx('text-3xl font-bold mt-1', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.dueSoonCount}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due Soon (7 days)</p>
+                  <p className={clsx('text-3xl font-bold mt-1', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.dueSoonCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-2xl flex items-center justify-center', kpis.dueSoonCount > 0 ? 'bg-lsc-cream dark:bg-lsc-dark/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
-                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark/60 dark:text-lsc-cream/80')} />
+                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/60 dark:text-lsc-cream/80')} />
                 </div>
               </div>
             </div>
@@ -495,11 +495,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Next Deadline</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Next Deadline</p>
                   <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{isLoading ? '-' : kpis.nextDeadline ? kpis.nextDeadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'None'}</p>
                 </div>
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
-                  <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-dark/70" />
+                  <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 </div>
               </div>
             </div>
@@ -508,17 +508,17 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           {alerts.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Action Required
               </h2>
               <div className="space-y-2">
                 {alerts.map(alert => (
                   <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-200 dark:border-lsc-800')}>
                     <div className="flex items-center gap-3">
-                      {alert.type === 'overdue' ? <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" /> : <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />}
+                      {alert.type === 'overdue' ? <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" /> : <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
                       <div>
-                        <p className={clsx('font-medium', alert.type === 'overdue' ? 'text-red-800 dark:text-red-200' : 'text-lsc-dark dark:text-lsc-orange/50')}>{alert.courseTitle}</p>
-                        <p className={clsx('text-sm', alert.type === 'overdue' ? 'text-red-600 dark:text-red-300' : 'text-lsc-orange dark:text-lsc-orange')}>{alert.message}</p>
+                        <p className={clsx('font-medium', alert.type === 'overdue' ? 'text-red-800 dark:text-red-200' : 'text-lsc-dark dark:text-lsc-orange-light/50')}>{alert.courseTitle}</p>
+                        <p className={clsx('text-sm', alert.type === 'overdue' ? 'text-red-600 dark:text-red-300' : 'text-lsc-orange dark:text-lsc-orange-light')}>{alert.message}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -563,9 +563,9 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {isLoading ? (
-                    <tr><td colSpan={5} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange mx-auto" /></td></tr>
+                    <tr><td colSpan={5} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light mx-auto" /></td></tr>
                   ) : filteredCourses.length === 0 ? (
-                    <tr><td colSpan={5} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-dark/70"><BookOpen aria-hidden="true" className="w-8 h-8 mx-auto mb-2 opacity-50" /><p>No trainings found</p></td></tr>
+                    <tr><td colSpan={5} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70"><BookOpen aria-hidden="true" className="w-8 h-8 mx-auto mb-2 opacity-50" /><p>No trainings found</p></td></tr>
                   ) : (
                     filteredCourses.map((course) => {
                       const dueDate = getSimulatedDueDate(course.enrollment.enrolled_at);
@@ -577,11 +577,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                               {course.course.thumbnail_url ? (
                                 <img src={course.course.thumbnail_url} alt={`Thumbnail for ${course.course.title}`} className="w-10 h-10 rounded-2xl object-cover" />
                               ) : (
-                                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center"><BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" /></div>
+                                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center"><BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
                               )}
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{course.course.title}</p>
-                                {course.course.estimated_minutes && <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">~{course.course.estimated_minutes} min</p>}
+                                {course.course.estimated_minutes && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">~{course.course.estimated_minutes} min</p>}
                               </div>
                             </div>
                           </td>
@@ -589,7 +589,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden max-w-[100px]">
-                                <div className={clsx('h-full rounded-full transition-all', isCompleted ? 'bg-lsc-orange dark:bg-sage-400' : 'bg-lsc-orange dark:bg-lsc-orange')} style={{ width: `${course.progress_percentage}%` }} />
+                                <div className={clsx('h-full rounded-full transition-all', isCompleted ? 'bg-lsc-orange dark:bg-sage-400' : 'bg-lsc-orange dark:bg-lsc-orange-light')} style={{ width: `${course.progress_percentage}%` }} />
                               </div>
                               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-10">{course.progress_percentage}%</span>
                             </div>
@@ -597,7 +597,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                           <td className="px-4 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{new Date(course.enrollment.enrolled_at).toLocaleDateString()}</td>
                           <td className="px-4 py-4 text-sm">
                             {isCompleted ? (
-                              <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange"><CheckCircle2 className="w-4 h-4" />Done</span>
+                              <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light"><CheckCircle2 className="w-4 h-4" />Done</span>
                             ) : (
                               <span className={clsx(dueDate < new Date() ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/80')}>{dueDate.toLocaleDateString()}</span>
                             )}
@@ -613,27 +613,27 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+              <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Completion Timeline
             </h2>
             {isLoading ? (
-              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" /></div>
+              <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
             ) : (
               <div className="flex items-end justify-between gap-2 h-32">
                 {completionTimeline.map((month, index) => (
                   <div key={index} className="flex-1 flex flex-col items-center">
                     <div className="w-full max-w-[40px] bg-lsc-orange dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300" style={{ height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px', minHeight: month.count > 0 ? '20px' : '4px' }} title={`${month.count} completed`} />
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 text-center">{month.label}</p>
-                    {month.count > 0 && <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange">{month.count}</p>}
+                    {month.count > 0 && <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">{month.count}</p>}
                   </div>
                 ))}
               </div>
             )}
             {!isLoading && stats && (
               <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-3 gap-4 text-center">
-                <div><p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">{stats.total_xp}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total XP</p></div>
-                <div><p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">{stats.courses_completed}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Courses Completed</p></div>
-                <div><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Lessons Completed</p></div>
+                <div><p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total_xp}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total XP</p></div>
+                <div><p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.courses_completed}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Courses Completed</p></div>
+                <div><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lessons Completed</p></div>
               </div>
             )}
           </div>
@@ -641,7 +641,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           {/* Available Courses */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-              <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+              <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Available Courses
             </h2>
             {allCoursesLoading ? (
@@ -654,7 +654,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4 hover:border-lsc-400 dark:hover:border-lsc-orange transition-colors">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
                     <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2 mb-3">{course.description || "No description"}</p>
-                    <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-dark/70 mb-3">
+                    <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       <span>{course.lesson_count} lessons</span>
                       <span>{course.estimated_minutes || 0} min</span>
                     </div>

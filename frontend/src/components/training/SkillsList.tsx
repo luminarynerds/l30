@@ -78,7 +78,7 @@ export const SkillsList: React.FC<{
   if (loading && skills.length === 0) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     );
   }
@@ -91,13 +91,13 @@ export const SkillsList: React.FC<{
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Staff Skills & Training
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage staff competencies and assessments
           </p>
         </div>
         <button
           onClick={onAddClick}
-          className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
         >
           <Plus aria-hidden="true" className="w-5 h-5" />
           Add Skill
@@ -166,7 +166,7 @@ export const SkillsList: React.FC<{
       {sortedSkills.length === 0 && !loading && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-earth-800 p-12 text-center">
           <GraduationCap aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No skills found. Create your first skill to get started.
           </p>
         </div>
@@ -205,7 +205,7 @@ export const SkillsList: React.FC<{
                     {skill.name}
                   </td>
                   <td className="px-6 py-4 text-sm">
-                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
                       {skill.category}
                     </span>
                   </td>
@@ -218,8 +218,8 @@ export const SkillsList: React.FC<{
                             level === 'beginner'
                               ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border'
                               : level === 'intermediate'
-                              ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange'
-                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-dark/50'
+                              ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light'
+                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-cream/50'
                           }`}
                         >
                           {level}
@@ -227,7 +227,7 @@ export const SkillsList: React.FC<{
                       ))}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <button
                       onClick={() => onAssessmentClick(skill)}
                       className="hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
@@ -239,14 +239,14 @@ export const SkillsList: React.FC<{
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => onViewClick(skill)}
-                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
                         title="View progress"
                       >
                         <Eye aria-hidden="true" className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onEditClick(skill)}
-                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
                         title="Edit skill"
                       >
                         <Edit aria-hidden="true" className="w-4 h-4" />
@@ -269,7 +269,7 @@ export const SkillsList: React.FC<{
       )}
 
       {/* Footer info */}
-      <div className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         Showing {sortedSkills.length} of {skills.length} skills
       </div>
 

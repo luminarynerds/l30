@@ -57,7 +57,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
       (hasEvents ? 'bg-lsc-cream dark:bg-lsc-brown/10' : 'bg-white dark:bg-earth-800')
 
     const dayClass = 'text-sm font-semibold mb-1 ' +
-      (isToday ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream/80')
+      (isToday ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream/80')
 
     calendarDays.push(
       <div key={day} className={cellClass}>
@@ -96,7 +96,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
           {monthName}
         </h2>
         <div className="flex items-center gap-2">
-          <button onClick={goToToday} className="px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+          <button onClick={goToToday} className="px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
             Today
           </button>
           <button onClick={goToPreviousMonth} aria-label="Previous month" className="p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">

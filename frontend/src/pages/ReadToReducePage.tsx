@@ -77,7 +77,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 
   return (
     <svg width={size} height={size} className="transform -rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} className="text-lsc-border dark:text-lsc-dark/70" />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} className="text-lsc-border dark:text-lsc-cream/70" />
       <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" className="text-lsc-orange transition-all duration-500" />
     </svg>
   )
@@ -86,10 +86,10 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 function BadgeCard({ badge }: { badge: Achievement }) {
   return (
     <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-lsc-600" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
-      <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-orange text-lsc-orange dark:text-lsc-orange/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 dark:text-lsc-dark/70"}`}>
+      <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 dark:text-lsc-cream/70"}`}>
         {ICON_MAP[badge.icon] || <Star className="w-6 h-6" />}
       </div>
-      <p className={`text-xs font-medium text-center ${badge.earned ? "text-lsc-dark dark:text-lsc-cream" : "text-lsc-dark/50 dark:text-lsc-dark/70"}`}>{badge.name}</p>
+      <p className={`text-xs font-medium text-center ${badge.earned ? "text-lsc-dark dark:text-lsc-cream" : "text-lsc-dark/50 dark:text-lsc-cream/70"}`}>{badge.name}</p>
       {badge.earned && <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"><CheckCircle className="w-3 h-3 text-white" /></div>}
     </div>
   )
@@ -137,7 +137,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">School Name (optional)</label><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder="Schitt's Creek Elementary" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-dark/50 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Cancel</button>
+              <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/50 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Cancel</button>
               <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
             </div>
           </div>
@@ -145,7 +145,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
           <div className="print:p-0">
             <div className="p-6 print:p-8" id="reading-report">
               <div className="text-center mb-6 print:mb-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-dark/50">Little Schitt Creek Library</span></div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/50">Little Schitt Creek Library</span></div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Reading Progress Report</h1>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl p-4 mb-6 print:border print:border-lsc-border">
@@ -168,7 +168,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
-              <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-dark/50 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Back</button>
+              <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/50 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Back</button>
               <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
             </div>
           </div>
@@ -269,7 +269,7 @@ export default function ReadToReducePage(): React.ReactElement {
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-2xl p-8 text-center shadow-lg border border-lsc-100 dark:border-lsc-dark">
-        <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange" /></div>
+        <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" /></div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">You're All Caught Up!</h1>
         <p className="text-lsc-dark/60 dark:text-lsc-cream/80">You don't have any reading minutes to complete. Keep up the great work!</p>
         {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-orange">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
@@ -280,7 +280,7 @@ export default function ReadToReducePage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto py-6 px-4 space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-orange">Read to Reduce</span></div>
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="font-medium text-lsc-orange dark:text-lsc-orange-light">Read to Reduce</span></div>
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Turn Reading Time Into Free Time!</h1>
         <p className="text-lsc-dark/60 dark:text-lsc-cream/80 max-w-xl mx-auto">Log your reading to clear your balance and earn badges along the way!</p>
       </div>
@@ -317,7 +317,7 @@ export default function ReadToReducePage(): React.ReactElement {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">How many minutes did you read? *</label>
-              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange">{minutes} min</span></div>
+              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
             </div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>

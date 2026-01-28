@@ -146,20 +146,20 @@ export default function AchievementsPage() {
             <div className="flex gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {earnedCount}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     of {totalCount} badges
                   </p>
                 </div>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {totalXP}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     XP earned
                   </p>
                 </div>
@@ -273,13 +273,13 @@ export default function AchievementsPage() {
                               <div className="mt-2 flex items-center gap-3 text-xs">
                                 <span className={clsx(
                                   'font-medium',
-                                  earned ? 'text-lsc-orange dark:text-lsc-orange' : 'text-lsc-dark/50'
+                                  earned ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/50'
                                 )}>
                                   +{achievement.xp_value} XP
                                 </span>
                                 
                                 {earned && earnedData?.earned_at && (
-                                  <span className="text-lsc-dark/70 dark:text-lsc-dark/70">
+                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                                     {new Date(earnedData.earned_at).toLocaleDateString()}
                                   </span>
                                 )}
@@ -316,7 +316,7 @@ export default function AchievementsPage() {
         {/* Encouragement */}
         {!loading && earnedCount < totalCount && (
           <div className="mt-12 text-center py-8 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl">
-            <p className="text-lsc-orange dark:text-lsc-dark/50">
+            <p className="text-lsc-orange dark:text-lsc-cream/50">
               Keep learning at your own pace. Every lesson brings you closer to new achievements!
             </p>
           </div>
