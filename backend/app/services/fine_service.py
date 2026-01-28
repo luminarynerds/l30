@@ -1,11 +1,18 @@
-"""Service layer for fine management and processing."""
+"""Service layer for fine management and processing.
+
+This service provides:
+- Fine creation and updates based on overdue checkouts
+- Fine payment processing
+- Fine waiver management
+- User fine summaries and reporting
+"""
 
 import logging
 from decimal import Decimal
 from math import ceil
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.circulation import Checkout, CheckoutStatus
@@ -15,7 +22,7 @@ from ..models.user import User
 
 logger = logging.getLogger(__name__)
 
-# Configuration constants
+# Configuration constants (these can be overridden by FinePolicy)
 OVERDUE_FINE_PER_DAY = Decimal("0.25")
 OVERDUE_GRACE_HOURS = 0  # Set to non-zero to allow grace period
 
@@ -162,14 +169,17 @@ async def get_user_fines_summary(
         db: Database session
 
     Returns:
-        Dict with total_outstanding, total_paid, outstanding_count, paid_count
+        Dict with total_outstanding, total_paid, outstanding_count, paid_count, total_balance
     """
-    # Calculate outstanding (unpaid balance)
+    # Calculate outstanding (unpaid/partial fines)
     outstanding_result = await db.execute(
         select(
             func.coalesce(func.sum(Fine.amount - Fine.amount_paid), 0),
             func.count(Fine.id),
-        ).where(Fine.user_id == user_id, Fine.status == FineStatus.unpaid)
+        ).where(
+            Fine.user_id == user_id,
+            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        )
     )
     outstanding_row = outstanding_result.one()
 
@@ -181,9 +191,185 @@ async def get_user_fines_summary(
     )
     paid_row = paid_result.one()
 
+    # Calculate waived
+    waived_result = await db.execute(
+        select(func.count(Fine.id)).where(
+            Fine.user_id == user_id, Fine.status == FineStatus.waived
+        )
+    )
+    waived_count = waived_result.scalar() or 0
+
+    total_outstanding = Decimal(str(outstanding_row[0]))
+    total_paid = Decimal(str(paid_row[0]))
+
     return {
-        "total_outstanding": Decimal(str(outstanding_row[0])),
-        "total_paid": Decimal(str(paid_row[0])),
+        "total_outstanding": total_outstanding,
+        "total_paid": total_paid,
         "outstanding_count": outstanding_row[1],
         "paid_count": paid_row[1],
+        "waived_count": waived_count,
+        "total_balance": total_outstanding,
     }
+
+
+async def record_fine_payment(
+    fine_id: int,
+    amount: Decimal,
+    db: AsyncSession,
+    payment_method: str = "online",
+    notes: str = "",
+) -> Fine:
+    """Record a payment against a fine.
+
+    Handles partial payments and marks fine as paid when balance reaches zero.
+
+    Args:
+        fine_id: ID of the fine to pay
+        amount: Amount being paid (Decimal)
+        db: Database session
+        payment_method: Method of payment (e.g., 'online', 'cash', 'check')
+        notes: Optional payment notes
+
+    Returns:
+        Updated Fine object
+
+    Raises:
+        ValueError: If fine not found or amount is invalid
+    """
+    # Get fine
+    fine_result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    fine = fine_result.scalar_one_or_none()
+
+    if not fine:
+        raise ValueError(f"Fine {fine_id} not found")
+
+    if amount <= Decimal("0.00"):
+        raise ValueError(f"Payment amount must be positive, got {amount}")
+
+    # Calculate new amounts
+    payment_amount = min(amount, fine.balance)
+    fine.amount_paid += payment_amount
+    fine.paid_at = utc_now()
+
+    # Update status
+    if fine.balance <= Decimal("0.00"):
+        fine.status = FineStatus.paid
+    else:
+        fine.status = FineStatus.partial
+
+    # Add notes if provided
+    if notes:
+        fine.notes = (fine.notes or "") + f"\n[{utc_now().isoformat()}] {payment_method}: {notes}"
+
+    logger.info(
+        f"Recorded payment for fine {fine_id}",
+        extra={"amount": str(payment_amount), "remaining_balance": str(fine.balance)},
+    )
+
+    return fine
+
+
+async def waive_fine(
+    fine_id: int,
+    db: AsyncSession,
+    waived_by_id: int,
+    reason: str = "",
+) -> Fine:
+    """Waive a fine (forgive the balance).
+
+    Args:
+        fine_id: ID of the fine to waive
+        db: Database session
+        waived_by_id: User ID of staff member waiving the fine
+        reason: Reason for waiving
+
+    Returns:
+        Updated Fine object
+
+    Raises:
+        ValueError: If fine not found
+    """
+    fine_result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    fine = fine_result.scalar_one_or_none()
+
+    if not fine:
+        raise ValueError(f"Fine {fine_id} not found")
+
+    fine.status = FineStatus.waived
+    fine.waived_at = utc_now()
+    fine.waived_by_id = waived_by_id
+
+    if reason:
+        fine.notes = (fine.notes or "") + f"\n[Waived: {reason}]"
+
+    logger.info(
+        f"Waived fine {fine_id}",
+        extra={"reason": reason, "waived_by": waived_by_id},
+    )
+
+    return fine
+
+
+async def get_user_fines(
+    user_id: int,
+    db: AsyncSession,
+    status: FineStatus = None,
+    fine_type: FineType = None,
+) -> list[Fine]:
+    """Get all fines for a user, optionally filtered by status or type.
+
+    Args:
+        user_id: User ID to get fines for
+        db: Database session
+        status: Optional fine status to filter by
+        fine_type: Optional fine type to filter by
+
+    Returns:
+        List of Fine objects
+    """
+    stmt = select(Fine).where(Fine.user_id == user_id)
+
+    if status:
+        stmt = stmt.where(Fine.status == status)
+
+    if fine_type:
+        stmt = stmt.where(Fine.fine_type == fine_type)
+
+    stmt = stmt.order_by(Fine.created_at.desc())
+    result = await db.execute(stmt)
+    return result.scalars().all()
+
+
+async def get_overdue_fines_requiring_action(
+    db: AsyncSession,
+    days_overdue_threshold: int = 30,
+) -> list[Fine]:
+    """Get all unpaid overdue fines that are significantly overdue.
+
+    Useful for generating overdue fine collection notices.
+
+    Args:
+        db: Database session
+        days_overdue_threshold: Only return fines overdue more than this many days
+
+    Returns:
+        List of Fine objects
+    """
+    from datetime import timedelta
+
+    threshold_date = utc_now() - timedelta(days=days_overdue_threshold)
+
+    stmt = (
+        select(Fine)
+        .where(
+            and_(
+                Fine.fine_type == FineType.overdue,
+                Fine.status == FineStatus.unpaid,
+                Fine.created_at <= threshold_date,
+            )
+        )
+        .order_by(Fine.amount.desc())
+    )
+
+    result = await db.execute(stmt)
+    return result.scalars().all()
