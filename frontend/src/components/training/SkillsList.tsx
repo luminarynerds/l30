@@ -209,7 +209,7 @@ export const SkillsList: React.FC<{
                     {skill.name}
                   </td>
                   <td className="px-6 py-4 text-sm">
-                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
+                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream">
                       {skill.category}
                     </span>
                   </td>
@@ -223,7 +223,7 @@ export const SkillsList: React.FC<{
                               ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border'
                               : level === 'intermediate'
                               ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light'
-                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-cream/50'
+                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-orange-light'
                           }`}
                         >
                           {level}
