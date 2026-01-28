@@ -1,30 +1,38 @@
 import logging
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
-from math import ceil
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select, and_, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 logger = logging.getLogger(__name__)
 
-from ...core.authorization import (check_fine_block, get_checkout_duration,
-                                   get_checkout_limit, get_max_renewals,
-                                   get_user_role_settings)
+from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
-from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ...models.fine import Fine, FineStatus, FineType
-from ...models.lifecycle import LifecycleEventType
-from ...models.permission import RoleSettings
 from ...models.user import User, UserRole
 from ...schemas.circulation import (CheckoutCreate, CheckoutResponse,
                                     HoldCreate, HoldResponse)
 from ...schemas.fine import FineResponse, FineSummary
+from ...services.checkout_service import (
+    create_checkout,
+    return_checkout,
+    renew_checkout,
+    check_checkout_limit,
+    get_user_loan_period,
+)
+from ...services.hold_service import (
+    check_and_expire_hold,
+    process_expired_holds,
+    get_next_hold_position,
+)
+from ...services.fine_service import (
+    check_and_create_overdue_fine,
+    get_user_fines_summary,
+)
 from .auth import get_current_user
 from .lifecycle import create_lifecycle_event
 
@@ -40,10 +48,8 @@ def require_admin_for_jobs(current_user: User = Depends(get_current_user)) -> Us
 
 router = APIRouter(prefix="/circulation", tags=["circulation"])
 
-LOAN_PERIOD_DAYS = 21
+# Re-export utility functions from services for backward compatibility
 HOLD_EXPIRY_DAYS = 7
-OVERDUE_FINE_PER_DAY = Decimal("0.25")
-OVERDUE_GRACE_HOURS = 0  # Set to non-zero to allow grace period
 
 
 def utc_now() -> datetime:
@@ -51,110 +57,10 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def ensure_utc(dt: datetime) -> datetime:
-    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
-
-
-# ============ Hold Expiration Processing ============
-
-
-async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
-    """
-    Check if a single hold is expired and process it if so.
-
-    Returns True if the hold was expired.
-    """
-    if hold.status != HoldStatus.ready:
-        return False
-
-    if hold.expires_at is None:
-        return False
-
-    now = datetime.now(timezone.utc)
-    if hold.expires_at >= now:
-        return False
-
-    # Process this expired hold
-    hold.status = HoldStatus.expired
-
-    # Get the item
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == hold.item_id)
-    )
-    item = item_result.scalar_one_or_none()
-
-    # Update positions for remaining holds
-    remaining_holds = await db.execute(
-        select(Hold)
-        .where(
-            Hold.item_id == hold.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-            Hold.position > hold.position,
-        )
-        .order_by(Hold.position)
-    )
-    for remaining_hold in remaining_holds.scalars().all():
-        remaining_hold.position -= 1
-
-    # Advance next hold in queue
-    next_hold_result = await db.execute(
-        select(Hold)
-        .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
-        .order_by(Hold.position)
-    )
-    next_hold = next_hold_result.scalar_one_or_none()
-
-    if next_hold:
-        next_hold.status = HoldStatus.ready
-        next_hold.notified_at = now
-        next_hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
-    elif item and item.status == ItemStatus.on_hold:
-        item.status = ItemStatus.available
-
-    return True
-
-
-async def get_user_loan_period(user, db):
-    """Get loan period in days for a user based on their role."""
-    settings = await get_user_role_settings(user, db)
-    return settings.checkout_duration_days if settings else LOAN_PERIOD_DAYS
-
-
 async def get_user_hold_expiry(user, db):
     """Get hold expiry in days for a user based on their role."""
     settings = await get_user_role_settings(user, db)
     return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
-
-
-async def check_checkout_limit(user, db):
-    """Raise exception if user has reached checkout limit.
-
-    Uses SELECT FOR UPDATE on user's active checkouts to prevent TOCTOU race
-    where concurrent checkouts could exceed the limit.
-    """
-    max_checkouts = await get_checkout_limit(user, db)
-
-    # Lock the user's active checkouts to prevent race condition
-    # where two concurrent checkouts could both pass the limit check
-    result = await db.execute(
-        select(Checkout.id)
-        .where(
-            Checkout.user_id == user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-        )
-        .with_for_update()
-    )
-    checkouts = result.scalars().all()
-    current_count = len(checkouts)
-
-    if current_count >= max_checkouts:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"You have {current_count} items checked out, which is your maximum of {max_checkouts}. To borrow more items, return at least 1 item first. You can return items at any library branch or book drop.",
-        )
 
 
 async def check_hold_limit(user, db):
@@ -167,9 +73,6 @@ async def check_hold_limit(user, db):
     max_holds = settings.max_holds if settings else 5
 
     # Lock the user's active holds to prevent race condition
-    # where two concurrent hold placements could both pass the limit check
-    # Note: We select the holds first with FOR UPDATE, then count them in Python
-    # because PostgreSQL doesn't allow FOR UPDATE with aggregate functions
     result = await db.execute(
         select(Hold.id)
         .where(
@@ -186,202 +89,6 @@ async def check_hold_limit(user, db):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"You have {current_count} items on hold, which is your maximum of {max_holds}. To place a new hold, cancel at least 1 existing hold first. Go to My Account > Holds to manage your holds.",
         )
-
-
-async def check_and_create_overdue_fine(
-    checkout: Checkout, db: AsyncSession, user: User | None = None
-) -> Fine | None:
-    """Check if checkout is overdue and create/update a fine or add reading minutes.
-
-    Handles partial days by rounding up (any part of a day counts as a full day).
-    Updates existing fines if the overdue period has increased.
-    """
-    if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        return None
-
-    now = utc_now()
-    due_date = ensure_utc(checkout.due_date)
-
-    if due_date >= now:
-        return None
-
-    # Calculate overdue time with optional grace period
-    overdue_delta = now - due_date
-    overdue_hours = overdue_delta.total_seconds() / 3600
-
-    # Apply grace period if configured
-    if overdue_hours <= OVERDUE_GRACE_HOURS:
-        return None
-
-    # Round up partial days (any part of a day after grace period counts as full day)
-    overdue_days = ceil((overdue_hours - OVERDUE_GRACE_HOURS) / 24)
-    if overdue_days <= 0:
-        return None
-
-    # Get user if not provided
-    if user is None:
-        user_result = await db.execute(select(User).where(User.id == checkout.user_id))
-        user = user_result.scalar_one_or_none()
-
-    if not user:
-        return None
-
-    # Check if user's role uses reading minutes instead of fines
-    settings_result = await db.execute(
-        select(RoleSettings).where(RoleSettings.role == user.role)
-    )
-    settings = settings_result.scalar_one_or_none()
-
-    if settings and settings.use_reading_minutes:
-        # Add reading minutes instead of monetary fine
-        # Only add minutes for NEW overdue days (prevents duplicate additions)
-        already_processed = checkout.last_overdue_days_processed or 0
-        new_days = overdue_days - already_processed
-
-        if new_days > 0:
-            minutes_to_add = new_days * settings.minutes_per_day_overdue
-            # Use atomic increment with cap to prevent lost updates from concurrent operations
-            # This uses a SQL expression that atomically updates the value
-            await db.execute(
-                update(User)
-                .where(User.id == user.id)
-                .values(
-                    reading_minutes_owed=func.least(
-                        User.reading_minutes_owed + minutes_to_add,
-                        settings.max_reading_minutes_owed
-                    )
-                )
-            )
-            # Track that we've processed these days
-            checkout.last_overdue_days_processed = overdue_days
-
-        checkout.status = CheckoutStatus.overdue
-        return None  # No monetary fine created
-
-    # Check if user is fine-exempt
-    if settings and settings.fine_exempt:
-        return None
-
-    # Check if fine already exists for this checkout
-    existing_fine_result = await db.execute(
-        select(Fine).where(
-            Fine.checkout_id == checkout.id, Fine.fine_type == FineType.overdue
-        )
-    )
-    existing_fine = existing_fine_result.scalar_one_or_none()
-
-    new_amount = OVERDUE_FINE_PER_DAY * overdue_days
-    checkout.status = CheckoutStatus.overdue
-
-    if existing_fine:
-        # Update existing fine if overdue period has increased
-        # Handle partial payments: only update if new amount exceeds current total
-        # and fine is not fully paid
-        if new_amount > existing_fine.amount and existing_fine.status in [
-            FineStatus.unpaid,
-            FineStatus.partial,
-        ]:
-            existing_fine.amount = new_amount
-            existing_fine.description = f"Overdue by {overdue_days} day(s)"
-            # Update status based on payment state
-            if existing_fine.amount_paid > 0:
-                existing_fine.status = FineStatus.partial
-        return existing_fine
-
-    fine = Fine(
-        user_id=checkout.user_id,
-        checkout_id=checkout.id,
-        amount=new_amount,
-        fine_type=FineType.overdue,
-        status=FineStatus.unpaid,
-        description=f"Overdue by {overdue_days} day(s)",
-    )
-    db.add(fine)
-    return fine
-
-
-async def process_expired_holds(db: AsyncSession, item_id: int | None = None) -> int:
-    """Process expired holds - cancel them and advance the queue.
-
-    Uses SELECT FOR UPDATE with skip_locked to prevent duplicate processing
-    when multiple workers run concurrently.
-
-    Args:
-        db: Database session
-        item_id: Optional item ID to process holds for. If None, processes all expired holds.
-
-    Returns:
-        Number of expired holds processed.
-    """
-    now = utc_now()
-
-    # Find expired ready holds
-    # Use skip_locked to prevent duplicate processing by concurrent workers
-    query = (
-        select(Hold)
-        .where(
-            Hold.status == HoldStatus.ready,
-            Hold.expires_at.isnot(None),
-            Hold.expires_at < now,
-        )
-        .with_for_update(skip_locked=True)
-    )
-    if item_id:
-        query = query.where(Hold.item_id == item_id)
-
-    result = await db.execute(query)
-    expired_holds = result.scalars().all()
-
-    processed_count = 0
-    for expired_hold in expired_holds:
-        expired_hold.status = HoldStatus.expired
-
-        # Reposition remaining holds for this item with lock
-        remaining_result = await db.execute(
-            select(Hold)
-            .where(
-                Hold.item_id == expired_hold.item_id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-                Hold.position > expired_hold.position,
-            )
-            .order_by(Hold.position)
-            .with_for_update()
-        )
-        for remaining_hold in remaining_result.scalars().all():
-            remaining_hold.position -= 1
-
-        # Promote next pending hold to ready with lock
-        next_hold_result = await db.execute(
-            select(Hold)
-            .where(
-                Hold.item_id == expired_hold.item_id,
-                Hold.status == HoldStatus.pending,
-            )
-            .order_by(Hold.position)
-            .limit(1)
-            .with_for_update()
-        )
-        next_hold = next_hold_result.scalar_one_or_none()
-
-        if next_hold:
-            next_hold.status = HoldStatus.ready
-            next_hold.notified_at = utc_now()
-            hold_expiry_days = HOLD_EXPIRY_DAYS  # Could fetch user-specific expiry
-            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
-        else:
-            # No more holds - make item available (with lock)
-            item_result = await db.execute(
-                select(CatalogItem)
-                .where(CatalogItem.id == expired_hold.item_id)
-                .with_for_update()
-            )
-            item = item_result.scalar_one_or_none()
-            if item and item.status == ItemStatus.on_hold:
-                item.status = ItemStatus.available
-
-        processed_count += 1
-
-    return processed_count
 
 
 @router.post("/holds/process-expired")
@@ -419,9 +126,6 @@ async def checkout_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Checkout an item from the library."""
-    # Check user checkout limit based on role settings
-    await check_checkout_limit(current_user, db)
-
     # Check fine balance
     can_proceed, balance = await check_fine_block(current_user, db)
     if not can_proceed:
@@ -430,80 +134,13 @@ async def checkout_item(
             detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
         )
 
-    # Use FOR UPDATE to lock the row and prevent race conditions
-    result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == checkout_in.item_id)
-        .with_for_update()
-    )
+    # Delegate to service layer
+    checkout = await create_checkout(current_user, checkout_in.item_id, db)
+
+    # Get item for response
+    from ...models.catalog import CatalogItem
+    result = await db.execute(select(CatalogItem).where(CatalogItem.id == checkout.item_id))
     item = result.scalar_one_or_none()
-
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
-
-    # Process any expired holds on this item first
-    await process_expired_holds(db, item_id=item.id)
-
-    if item.status != ItemStatus.available:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Item is not available for checkout (status: {item.status})",
-        )
-
-    # Check for existing active checkout (with lock to prevent race)
-    existing = await db.execute(
-        select(Checkout)
-        .where(
-            Checkout.item_id == checkout_in.item_id,
-            Checkout.status == CheckoutStatus.active,
-        )
-        .with_for_update()
-    )
-    if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400, detail="This item is already checked out"
-        )
-
-    # Check if user already has this specific item
-    user_existing = await db.execute(
-        select(Checkout).where(
-            Checkout.user_id == current_user.id,
-            Checkout.item_id == checkout_in.item_id,
-            Checkout.status == CheckoutStatus.active,
-        )
-    )
-    if user_existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400, detail="You already have this item checked out"
-        )
-
-    # Get loan period from role settings
-    loan_period = await get_user_loan_period(current_user, db)
-    due_date = utc_now() + timedelta(days=loan_period)
-    checkout = Checkout(
-        user_id=current_user.id,
-        item_id=checkout_in.item_id,
-        due_date=due_date,
-        status=CheckoutStatus.active,
-    )
-    db.add(checkout)
-    item.status = ItemStatus.checked_out
-
-    await db.flush()
-
-    # Create lifecycle event if checkout has item_copy_id
-    # Note: Currently circulation uses item_id (catalog items), not item_copy_id
-    # Lifecycle events will only be created when system migrates to item_copy_id
-    if checkout.item_copy_id:
-        await create_lifecycle_event(
-            db=db,
-            item_copy_id=checkout.item_copy_id,
-            event_type=LifecycleEventType.CHECKED_OUT,
-            description=f"Checked out to patron",
-            metadata={"due_date": due_date.isoformat(), "patron_id": current_user.id},
-            performed_by_id=current_user.id,
-            related_checkout_id=checkout.id,
-        )
 
     await db.commit()
     await db.refresh(checkout)
@@ -520,8 +157,8 @@ async def checkout_item(
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
         renewal_count=checkout.renewal_count,
-        item_title=item.title,
-        item_author=item.author,
+        item_title=item.title if item else None,
+        item_author=item.author if item else None,
     )
 
 
@@ -535,7 +172,9 @@ async def checkin_item(
 
     This is an alternative endpoint to POST /return/{checkout_id} for checkins.
     """
-    # Use FOR UPDATE to lock checkout and prevent concurrent modifications
+    from ...models.catalog import CatalogItem
+
+    # Use FOR UPDATE to lock checkout
     result = await db.execute(
         select(Checkout)
         .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
@@ -549,58 +188,14 @@ async def checkin_item(
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
-    # Lock the item to prevent concurrent status changes
-    item_result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == checkout.item_id)
-        .with_for_update()
-    )
-    item = item_result.scalar_one_or_none()
-
-    await check_and_create_overdue_fine(checkout, db)
-
-    checkout.status = CheckoutStatus.returned
-    checkout.returned_at = utc_now()
-
-    # Process any expired holds first
-    await process_expired_holds(db, item_id=checkout.item_id)
-
-    # Lock the hold record to prevent multiple concurrent returns from
-    # promoting the same hold (race condition on hold promotion)
-    hold_result = await db.execute(
-        select(Hold)
-        .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
-        .order_by(Hold.position)
-        .with_for_update()
-    )
-    next_hold = hold_result.scalar_one_or_none()
-
-    if next_hold:
-        item.status = ItemStatus.on_hold
-        next_hold.status = HoldStatus.ready
-        next_hold.notified_at = utc_now()
-        hold_expiry = await get_user_hold_expiry(current_user, db)
-        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
-    else:
-        item.status = ItemStatus.available
-
-    # Create lifecycle event if checkout has item_copy_id
-    if checkout.item_copy_id:
-        await create_lifecycle_event(
-            db=db,
-            item_copy_id=checkout.item_copy_id,
-            event_type=LifecycleEventType.RETURNED,
-            description=f"Returned by patron",
-            metadata={
-                "patron_id": current_user.id,
-                "was_overdue": checkout.status == CheckoutStatus.overdue,
-            },
-            performed_by_id=current_user.id,
-            related_checkout_id=checkout.id,
-        )
+    # Delegate to service layer
+    item = await return_checkout(checkout, db, current_user, create_lifecycle_event)
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache
+    await invalidate_catalog_cache()
 
     return CheckoutResponse(
         id=checkout.id,
@@ -623,7 +218,9 @@ async def return_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Return a checked out item."""
-    # Use FOR UPDATE to lock checkout and prevent concurrent modifications
+    from ...models.catalog import CatalogItem
+
+    # Use FOR UPDATE to lock checkout
     result = await db.execute(
         select(Checkout)
         .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
@@ -637,55 +234,8 @@ async def return_item(
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
-    # Lock the item to prevent concurrent status changes
-    item_result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == checkout.item_id)
-        .with_for_update()
-    )
-    item = item_result.scalar_one_or_none()
-
-    await check_and_create_overdue_fine(checkout, db)
-
-    checkout.status = CheckoutStatus.returned
-    checkout.returned_at = utc_now()
-
-    # Process any expired holds first
-    await process_expired_holds(db, item_id=checkout.item_id)
-
-    # Lock the hold record to prevent multiple concurrent returns from
-    # promoting the same hold (race condition on hold promotion)
-    hold_result = await db.execute(
-        select(Hold)
-        .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
-        .order_by(Hold.position)
-        .with_for_update()
-    )
-    next_hold = hold_result.scalar_one_or_none()
-
-    if next_hold:
-        item.status = ItemStatus.on_hold
-        next_hold.status = HoldStatus.ready
-        next_hold.notified_at = utc_now()
-        hold_expiry = await get_user_hold_expiry(current_user, db)
-        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
-    else:
-        item.status = ItemStatus.available
-
-    # Create lifecycle event if checkout has item_copy_id
-    if checkout.item_copy_id:
-        await create_lifecycle_event(
-            db=db,
-            item_copy_id=checkout.item_copy_id,
-            event_type=LifecycleEventType.RETURNED,
-            description=f"Returned by patron",
-            metadata={
-                "patron_id": current_user.id,
-                "was_overdue": checkout.status == CheckoutStatus.overdue,
-            },
-            performed_by_id=current_user.id,
-            related_checkout_id=checkout.id,
-        )
+    # Delegate to service layer
+    item = await return_checkout(checkout, db, current_user, create_lifecycle_event)
 
     await db.commit()
     await db.refresh(checkout)
@@ -929,28 +479,14 @@ async def get_fines_summary(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get summary of user's fines."""
-    # Calculate outstanding (unpaid balance)
-    outstanding_result = await db.execute(
-        select(
-            func.coalesce(func.sum(Fine.amount - Fine.amount_paid), 0),
-            func.count(Fine.id),
-        ).where(Fine.user_id == current_user.id, Fine.status == FineStatus.unpaid)
-    )
-    outstanding_row = outstanding_result.one()
-
-    # Calculate paid
-    paid_result = await db.execute(
-        select(func.coalesce(func.sum(Fine.amount_paid), 0), func.count(Fine.id)).where(
-            Fine.user_id == current_user.id, Fine.status == FineStatus.paid
-        )
-    )
-    paid_row = paid_result.one()
+    # Delegate to service layer
+    summary_data = await get_user_fines_summary(current_user.id, db)
 
     return FineSummary(
-        total_outstanding=Decimal(str(outstanding_row[0])),
-        total_paid=Decimal(str(paid_row[0])),
-        outstanding_count=outstanding_row[1],
-        paid_count=paid_row[1],
+        total_outstanding=summary_data["total_outstanding"],
+        total_paid=summary_data["total_paid"],
+        outstanding_count=summary_data["outstanding_count"],
+        paid_count=summary_data["paid_count"],
     )
 
 
@@ -1266,12 +802,15 @@ async def cancel_hold(
 
 
 @router.post("/renew/{checkout_id}", response_model=CheckoutResponse)
-async def renew_checkout(
+async def renew_item(
     checkout_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Renew a checkout, extending the due date."""
+    from ...models.catalog import CatalogItem
+    from ...core.authorization import get_max_renewals
+
     # Lock the checkout to prevent concurrent modifications
     result = await db.execute(
         select(Checkout)
@@ -1283,19 +822,6 @@ async def renew_checkout(
     if not checkout:
         raise HTTPException(status_code=404, detail="Checkout not found")
 
-    if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(
-            status_code=400, detail="Only active checkouts can be renewed"
-        )
-
-    # Check renewal limit based on role settings
-    max_renewals = await get_max_renewals(current_user, db)
-    if checkout.renewal_count >= max_renewals:
-        raise HTTPException(
-            status_code=400,
-            detail=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
-        )
-
     # Check fine balance
     can_proceed, balance = await check_fine_block(current_user, db)
     if not can_proceed:
@@ -1304,56 +830,14 @@ async def renew_checkout(
             detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before renewing.",
         )
 
-    # Lock holds to prevent race condition where a hold is placed between check and renewal
-    # This ensures the hold check is not stale when we proceed with renewal
-    holds_result = await db.execute(
-        select(Hold)
-        .where(
-            Hold.item_id == checkout.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-        )
-        .with_for_update()
-    )
-    if holds_result.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400,
-            detail="This item cannot be renewed because another patron is waiting for it. Please return the item by the due date so the next person can borrow it.",
-        )
+    # Delegate to service layer
+    await renew_checkout(checkout, current_user, db, create_lifecycle_event)
 
+    # Get item for response
     item_result = await db.execute(
         select(CatalogItem).where(CatalogItem.id == checkout.item_id)
     )
     item = item_result.scalar_one_or_none()
-
-    # Use role-based loan period for renewals
-    loan_period = await get_user_loan_period(current_user, db)
-    old_due_date = checkout.due_date
-
-    # Calculate new due date from NOW (not old due date) to handle overdue renewals correctly
-    # This prevents the scenario where an overdue item renewed still has a past due date
-    now = utc_now()
-    checkout.due_date = now + timedelta(days=loan_period)
-    checkout.renewal_count += 1
-
-    if checkout.status == CheckoutStatus.overdue:
-        checkout.status = CheckoutStatus.active
-
-    # Create lifecycle event if checkout has item_copy_id
-    if checkout.item_copy_id:
-        await create_lifecycle_event(
-            db=db,
-            item_copy_id=checkout.item_copy_id,
-            event_type=LifecycleEventType.RENEWED,
-            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})",
-            metadata={
-                "patron_id": current_user.id,
-                "old_due_date": old_due_date.isoformat(),
-                "new_due_date": checkout.due_date.isoformat(),
-                "renewal_count": checkout.renewal_count,
-            },
-            performed_by_id=current_user.id,
-            related_checkout_id=checkout.id,
-        )
 
     await db.commit()
     await db.refresh(checkout)
