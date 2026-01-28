@@ -18,6 +18,7 @@ from ..core.database import Base
 class NotificationType(str, Enum):
     """Types of notifications sent to patrons"""
 
+    # Circulation notifications
     CHECKOUT_RECEIPT = "checkout_receipt"
     DUE_DATE_REMINDER = "due_date_reminder"
     OVERDUE_NOTICE = "overdue_notice"
@@ -26,6 +27,16 @@ class NotificationType(str, Enum):
     HOLD_CANCELLED = "hold_cancelled"
     FINE_NOTICE = "fine_notice"
     ACCOUNT_LOCKED = "account_locked"
+
+    # Training/Learning notifications
+    TRAINING_NEW_COURSE = "training_new_course"
+    TRAINING_COURSE_COMPLETED = "training_course_completed"
+    TRAINING_MILESTONE_REACHED = "training_milestone_reached"
+    TRAINING_CERTIFICATE_EARNED = "training_certificate_earned"
+    TRAINING_STREAK_REMINDER = "training_streak_reminder"
+    TRAINING_NEW_CONTENT = "training_new_content"
+    TRAINING_SKILL_ASSESSMENT_DUE = "training_skill_assessment_due"
+    TRAINING_WEEKLY_DIGEST = "training_weekly_digest"
 
 
 class NotificationStatus(str, Enum):
@@ -64,6 +75,19 @@ class NotificationPreferences(Base):
     overdue_notice_intervals = Column(
         JSON, default=[1, 7, 14], nullable=False
     )  # Days after due date
+
+    # Training/Learning notification preferences
+    email_training_new_course = Column(Boolean, default=True, nullable=False)
+    email_training_course_completed = Column(Boolean, default=True, nullable=False)
+    email_training_milestone = Column(Boolean, default=True, nullable=False)
+    email_training_certificate = Column(Boolean, default=True, nullable=False)
+    email_training_streak_reminder = Column(Boolean, default=False, nullable=False)
+    email_training_new_content = Column(Boolean, default=True, nullable=False)
+    email_training_skill_assessment = Column(Boolean, default=True, nullable=False)
+    email_training_weekly_digest = Column(Boolean, default=False, nullable=False)
+
+    # Training notification timing
+    streak_reminder_days = Column(Integer, default=3, nullable=False)  # Days before losing streak
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -145,3 +169,72 @@ class NotificationHistory(Base):
 
     # Relationships
     user = relationship("User")
+
+
+class TrainingAnnouncementType(str, Enum):
+    """Types of training announcements"""
+
+    NEW_COURSE = "new_course"
+    NEW_FEATURE = "new_feature"
+    CONTENT_UPDATE = "content_update"
+    TIP = "tip"
+    ANNOUNCEMENT = "announcement"
+
+
+class TrainingAnnouncement(Base):
+    """Training announcements for 'What's New' banner and notifications"""
+
+    __tablename__ = "training_announcements"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False)
+    announcement_type = Column(
+        String(50),
+        default="announcement",
+        nullable=False,
+        index=True,
+    )
+
+    # Optional link to related content
+    link_url = Column(String(500), nullable=True)
+    link_text = Column(String(100), nullable=True)
+
+    # Related course if this is a course announcement
+    course_id = Column(
+        Integer, ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    # Targeting
+    target_audience = Column(String(20), default="all", nullable=False)  # all, patron, staff, admin
+
+    # Visibility
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    start_date = Column(DateTime(timezone=True), server_default=func.now())
+    end_date = Column(DateTime(timezone=True), nullable=True)
+
+    # Priority for ordering (higher = more important)
+    priority = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class TrainingAnnouncementDismissal(Base):
+    """Track which users have dismissed which announcements"""
+
+    __tablename__ = "training_announcement_dismissals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    announcement_id = Column(
+        Integer, ForeignKey("training_announcements.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    dismissed_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User")
+    announcement = relationship("TrainingAnnouncement")
