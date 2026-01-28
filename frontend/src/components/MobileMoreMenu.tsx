@@ -83,7 +83,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         className={clsx(
           'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[64px] flex-1 rounded-none transition-colors touch-manipulation',
           isOpen
-            ? 'text-lsc-orange dark:text-lsc-orange'
+            ? 'text-lsc-orange dark:text-lsc-orange-light'
             : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
         )}
         aria-label="More options"

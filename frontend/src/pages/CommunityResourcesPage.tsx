@@ -30,7 +30,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: 'Food & Nutrition',
-    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Local Food Bank', url: '#' },
       { name: 'Community Kitchen Program', url: '#' },
@@ -39,7 +39,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Health & Wellness',
-    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Community Health Centre', url: '#' },
       { name: 'Mental Health Support Line', url: '#' },
@@ -48,7 +48,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Housing Support',
-    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Affordable Housing Registry', url: '#' },
       { name: 'Emergency Shelter Info', url: '#' },
@@ -57,7 +57,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Family Services',
-    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Childcare Subsidies', url: '#' },
       { name: 'Parenting Programs', url: '#' },
@@ -154,7 +154,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Users aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+              <Users aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -172,7 +172,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Community Support
             </h2>
@@ -192,7 +192,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                     <li key={link.name}>
                       <a
                         href={link.url}
-                        className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -214,7 +214,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange'
+                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -288,7 +288,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
             {/* Empty State */}
             <div className="text-center py-16">
-              <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-4" />
+              <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No community resources found
               </h3>
@@ -319,7 +319,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {service.phone}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-dark/70 sm:col-span-2">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 sm:col-span-2">
                         <Clock aria-hidden="true" className="w-4 h-4" />
                         {service.hours}
                       </p>
@@ -329,7 +329,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                     {service.services.map((s) => (
                       <span
                         key={s}
-                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange rounded-full text-xs font-medium"
+                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium"
                       >
                         {s}
                       </span>
@@ -345,7 +345,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Make a Difference</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange text-sm">
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Volunteering is a great way to give back to your community, meet new people, and develop new skills.
                 Check out these opportunities to get involved!
               </p>
@@ -359,7 +359,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange uppercase tracking-wide">
+                      <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light uppercase tracking-wide">
                         {opp.organization}
                       </span>
                       <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mt-1">{opp.role}</h3>

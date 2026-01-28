@@ -17,7 +17,7 @@ export default function NotFoundPage(): React.ReactElement {
     <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
       {/* Icon */}
       <div className="w-20 h-20 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center mb-6">
-        <AlertCircle aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange" />
+        <AlertCircle aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
       </div>
 
       {/* Message */}

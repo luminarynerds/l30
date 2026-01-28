@@ -520,7 +520,7 @@ export default function LessonViewerPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Please sign in to view this lesson.</p>
-          <Link to="/account" className="text-lsc-orange dark:text-lsc-orange hover:underline">Sign In</Link>
+          <Link to="/account" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">Sign In</Link>
         </div>
       </div>
     );
@@ -678,7 +678,7 @@ export default function LessonViewerPage() {
 
         {/* Sensory warning */}
         {lesson.sensory_notes && (
-          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 text-lsc-orange dark:text-lsc-orange px-4 py-3 rounded-2xl mb-6">
+          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-2xl mb-6">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
             <div>
               <strong className="font-medium">Sensory Note:</strong> {lesson.sensory_notes}
@@ -758,7 +758,7 @@ export default function LessonViewerPage() {
               )}
               {content?.transcript && (
                 <details className="mt-6">
-                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange font-medium">
+                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium">
                     View Transcript
                   </summary>
                   <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-2xl text-sm whitespace-pre-wrap">
@@ -837,7 +837,7 @@ export default function LessonViewerPage() {
                   </button>
                 ) : quizResult && (
                   <div className={`p-4 rounded-2xl ${quizResult.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'}`}>
-                    <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange'}`}>
+                    <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
                       {quizResult.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
                     </p>
                     <p className="text-sm mt-1 text-lsc-dark/60 dark:text-lsc-cream/80">
@@ -850,7 +850,7 @@ export default function LessonViewerPage() {
                           setQuizResult(null);
                           setQuizAnswers({});
                         }}
-                        className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange hover:underline"
+                        className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                       >
                         Try Again
                       </button>

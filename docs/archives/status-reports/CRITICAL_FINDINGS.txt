@@ -1,0 +1,318 @@
+================================================================================
+API COVERAGE ANALYSIS - CRITICAL FINDINGS SUMMARY
+Little Schitt Creek Library System
+Generated: 2026-01-28
+================================================================================
+
+EXECUTIVE SUMMARY
+================================================================================
+
+Four CRITICAL features are missing from the backend, blocking user operations:
+
+PRIORITY 1: Authentication Token Refresh
+  Endpoint: POST /api/v1/auth/refresh-token
+  Status: NOT IMPLEMENTED
+  Impact: User sessions will expire without ability to refresh
+  Frontend: Multiple auth service files expect this
+  Backend: backend/app/api/v1/auth.py (needs new method)
+  Effort: 2-4 hours
+  Severity: CRITICAL - Production blocker
+
+PRIORITY 2: Catalog Search
+  Endpoint: GET /api/v1/catalog/search
+  Status: NOT IMPLEMENTED
+  Impact: Users cannot search library catalog
+  Frontend: frontend/src/pages/CatalogItemPage.tsx:309 (calls endpoint that doesn't exist)
+  Backend: backend/app/api/v1/catalog.py (missing search functionality)
+  Effort: 4-8 hours
+  Severity: CRITICAL - Core feature broken
+
+PRIORITY 3: Circulation Item Renewal
+  Endpoint: POST /api/v1/circulation/renew
+  Status: NOT IMPLEMENTED
+  Impact: Users cannot renew checked-out items
+  Frontend: Circulation API services expect this
+  Backend: backend/app/api/v1/circulation.py (needs new method)
+  Effort: 2-4 hours
+  Severity: CRITICAL - User operation broken
+
+PRIORITY 4: Circulation Item Returns
+  Endpoint: POST /api/v1/circulation/returns
+  Status: NOT IMPLEMENTED
+  Impact: Staff cannot process item returns through API
+  Frontend: Circulation API services expect this
+  Backend: backend/app/api/v1/circulation.py (needs new method)
+  Effort: 2-4 hours
+  Severity: CRITICAL - Staff operation broken
+
+TOTAL BLOCKING EFFORT: 10-20 hours
+
+================================================================================
+SECONDARY ISSUES - 33 ADDITIONAL MISSING ENDPOINTS
+================================================================================
+
+Frontend code calls 33 endpoints that don't exist in backend:
+
+ACQUISITION:
+  POST /api/v1/acquisition/purchase-orders/{purchaseOrder.id}
+  Frontend: frontend/src/components/acquisition/EditPurchaseOrderModal.tsx:112
+  
+  POST /api/v1/acquisition/purchase-orders/{purchaseOrder.id}/items
+  Frontend: frontend/src/components/acquisition/EditPurchaseOrderModal.tsx:143
+
+BOARD:
+  POST /api/v1/board/documents/upload
+  Frontend: frontend/src/components/board/DocumentsSection.tsx:96
+
+INDIE:
+  GET /api/v1/indie/authors/me
+  Frontend: frontend/src/services/indie-api.ts:222
+  
+  POST /api/v1/indie/authors/register
+  Frontend: frontend/src/services/indie-api.ts:199
+  
+  POST /api/v1/indie/borrow
+  Frontend: frontend/src/services/indie-api.ts:370
+
+READING:
+  POST /api/v1/reading/favorites/add
+  GET /api/v1/reading/favorites/remove
+  GET /api/v1/reading/history
+  GET /api/v1/reading/recommendations
+  [See coverage-gaps.json for complete list of 33]
+
+Action: Either implement these endpoints or remove the frontend code calling them.
+
+Effort: 16+ hours to implement or 4+ hours to audit and remove
+
+================================================================================
+ORPHANED ENDPOINTS - 392 UNUSED ENDPOINTS (97.76% OF BACKEND)
+================================================================================
+
+Nearly all backend endpoints are not called by the frontend:
+
+TOP 5 COMPLETELY UNUSED DOMAINS:
+
+1. BOARD (38 endpoints, 0% used)
+   File: backend/app/api/v1/board.py
+   Sample endpoints:
+     - GET /api/v1/board/action-items (line 1009)
+     - PUT /api/v1/board/action-items/{action_item_id} (line 1079)
+     - DELETE /api/v1/board/action-items/{action_item_id} (line 1164)
+     - POST /api/v1/board/action-items/{action_item_id}/status (line 1115)
+   Question: Is this board module feature still in use? CLI tool? Admin panel?
+
+2. STRATEGIC PLANNING (20 endpoints, 0% used)
+   File: backend/app/api/v1/strategic.py
+   Sample endpoints:
+     - GET /api/v1/strategic-planning/goals
+     - POST /api/v1/strategic-planning/goals
+     - PUT /api/v1/strategic-planning/goals/{goal_id}
+     - DELETE /api/v1/strategic-planning/goals/{goal_id}
+   Question: Is this for future use? Internal only?
+
+3. REPORTS (17 endpoints, 0% used)
+   File: backend/app/api/v1/reports.py
+   Question: Are these admin-only endpoints?
+
+4. INDIE EBOOKS (12 endpoints, 0% used)
+   File: backend/app/api/v1/indie_ebooks.py
+   Question: Conflict - frontend calls some indie endpoints but these aren't working
+
+5. RELEASES (12 endpoints, 0% used)
+   File: backend/app/api/v1/releases.py
+   Question: Are these internal/administrative?
+
+ADDITIONAL COMPLETELY UNUSED DOMAINS (51 more):
+  - acquisition-po (13 endpoints)
+  - staff-patrons (8 endpoints)
+  - learning-paths (8 endpoints)
+  - acquisition-funds (5 endpoints)
+  - acquisition-vendors (4 endpoints)
+  - [... and 46 more in backend-endpoints.json]
+
+Total: 51 domains with 0% coverage
+Overall: 392 orphaned endpoints consuming code maintenance burden
+
+================================================================================
+COVERAGE STATISTICS
+================================================================================
+
+Backend Endpoints:         401 total
+Unique Endpoint Paths:     320 unique
+Frontend API Calls:        42 total
+Endpoints With Frontend:   9 (2.24%)
+Orphaned Endpoints:        392 (97.76%)
+
+Critical Gaps:             4 (authentication, search, renew, returns)
+Missing Backend Endpoints: 33 (frontend calls non-existent endpoints)
+Domain Coverage:
+  - 51 domains with 0% coverage
+  - 1 domain with 75% coverage (reading)
+  - 56 domains total
+
+================================================================================
+BREAKDOWN BY DOMAIN
+================================================================================
+
+WELL COVERED (Working):
+  reading:                9/12 (75.0%)  - Reading tracking mostly works
+
+NOT WORKING (Critical):
+  auth:                   0/13 (0.0%)   - Missing token refresh
+  catalog:                0/9 (0.0%)    - Missing search
+  circulation:            0/16 (0.0%)   - Missing renew/returns
+  users:                  0/6 (0.0%)
+
+NOT IMPLEMENTED (High Priority):
+  board:                  0/38 (0.0%)
+  strategic-planning:     0/20 (0.0%)
+  reports:                0/17 (0.0%)
+  indie-ebooks:          0/12 (0.0%)
+  releases:              0/12 (0.0%)
+
+[See coverage-gaps.json for all 56 domains]
+
+================================================================================
+RECOMMENDED ACTION PLAN
+================================================================================
+
+WEEK 1 - CRITICAL (MUST COMPLETE BEFORE LAUNCH):
+  [ ] Implement POST /api/v1/auth/refresh-token
+      Location: backend/app/api/v1/auth.py
+      Effort: 2-4 hours
+      
+  [ ] Implement GET /api/v1/catalog/search
+      Location: backend/app/api/v1/catalog.py
+      Effort: 4-8 hours
+      
+  [ ] Implement POST /api/v1/circulation/renew
+      Location: backend/app/api/v1/circulation.py
+      Effort: 2-4 hours
+      
+  [ ] Implement POST /api/v1/circulation/returns
+      Location: backend/app/api/v1/circulation.py
+      Effort: 2-4 hours
+
+  Total: 10-20 hours
+
+WEEK 2 - HIGH PRIORITY:
+  [ ] Fix 33 missing backend endpoints (16+ hours)
+      Frontend code calls these, they must work
+      
+  [ ] Audit and remove dead frontend API calls (4-6 hours)
+      Either implement or delete
+
+WEEK 3-4 - MEDIUM PRIORITY:
+  [ ] Document all 392 orphaned endpoints (8-10 hours)
+      Mark as: admin-only, internal, deprecated, future
+      
+  [ ] Review acquisition module (6-8 hours)
+      Conflict between implementation and frontend calls
+      
+  [ ] Remove unused code (4-8 hours)
+      If endpoints confirmed dead
+
+ONGOING:
+  [ ] Run analysis monthly
+  [ ] Track improvement in coverage percentage
+  [ ] Maintain endpoint documentation
+
+================================================================================
+DELIVERABLES PROVIDED
+================================================================================
+
+1. API_COVERAGE_ANALYSIS.md (14 KB)
+   - Comprehensive 386-line markdown report
+   - Full findings with line numbers
+   - Detailed recommendations
+   - Best for: Management review, presentations, sprint planning
+
+2. ANALYSIS_INDEX.md (6.9 KB)
+   - Quick reference guide
+   - How to use each report
+   - Critical issues checklist
+   - Best for: Quick overview, team briefing
+
+3. backend-endpoints.json (89 KB)
+   - 401 endpoints with method, path, module, file, line
+   - Machine-readable format
+   - Best for: Developer reference, scripting, tooling
+
+4. frontend-api-calls.json (6.5 KB)
+   - 42 frontend API calls with path, file, line
+   - Machine-readable format
+   - Best for: Auditing frontend code, finding call sites
+
+5. coverage-gaps.json (45 KB)
+   - Complete analysis in machine-readable JSON
+   - Includes summary, critical status, domain breakdown
+   - Best for: Dashboards, CI/CD integration, automated tracking
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+IMMEDIATE (Today):
+  1. Share this summary with engineering team
+  2. Review critical gaps with stakeholders
+  3. Create 4 tickets for critical endpoints
+
+THIS WEEK:
+  1. Assign developers to implement critical endpoints
+  2. Start implementation of authentication and search
+  3. Create test cases for critical paths
+
+NEXT WEEK:
+  1. Complete critical endpoint implementation
+  2. Begin fixing 33 missing backend endpoints
+  3. Audit frontend code for obsolete API calls
+
+THIS SPRINT:
+  1. All critical endpoints complete and tested
+  2. 33 missing endpoints addressed (implemented or removed)
+  3. Coverage percentage tracked and published
+
+ONGOING:
+  1. Monthly coverage analysis runs
+  2. Track improvement in coverage percentage
+  3. Quarterly architecture reviews
+
+================================================================================
+KEY METRICS TO TRACK
+================================================================================
+
+Current State:
+  - Coverage: 2.24%
+  - Orphaned: 392 endpoints
+  - Critical gaps: 4 endpoints
+  - Missing backends: 33 endpoints
+
+Target State (End of Sprint):
+  - Coverage: 10%+ (100+ endpoints called)
+  - Orphaned: <300 endpoints
+  - Critical gaps: 0 endpoints
+  - Missing backends: 0 endpoints
+
+Target State (End of Quarter):
+  - Coverage: 20%+ (80+ endpoints called)
+  - Orphaned: <250 endpoints
+  - Critical gaps: 0 endpoints
+  - Missing backends: 0 endpoints
+
+================================================================================
+FILES LOCATION
+================================================================================
+
+All files available at: /opt/lsc/
+
+  API_COVERAGE_ANALYSIS.md     - Full report
+  ANALYSIS_INDEX.md            - Quick reference
+  backend-endpoints.json       - Backend inventory
+  frontend-api-calls.json      - Frontend inventory
+  coverage-gaps.json           - Analysis data
+  CRITICAL_FINDINGS.txt        - This file
+
+Total: 172 KB of analysis data
+
+================================================================================

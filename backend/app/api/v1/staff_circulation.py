@@ -6,6 +6,7 @@ Provides endpoints for:
 - Checkout listing
 - Override renewal
 """
+import logging
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -16,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import get_checkout_duration, get_checkout_limit, get_user_role_settings
+from ...core.cache import invalidate_catalog_cache
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.email import send_hold_ready_notification
@@ -33,6 +35,7 @@ from .circulation import check_and_create_overdue_fine, process_expired_holds
 from .dependencies import require_staff
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-circulation"])
 
@@ -87,7 +90,7 @@ async def notify_hold_ready(
         )
     except Exception as e:
         # Log the error but don't fail the check-in operation
-        print(f"[NOTIFICATION ERROR] Failed to send hold ready notification: {e}")
+        logger.error(f"Failed to send hold ready notification: {e}", exc_info=True)
         return False
 
 
@@ -204,6 +207,9 @@ async def staff_checkout(
     await db.commit()
     await db.refresh(checkout)
 
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
+
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -266,6 +272,9 @@ async def staff_checkin(
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
 
     # Send notification to patron if a hold became ready
     if next_hold and item:
@@ -344,6 +353,9 @@ async def staff_checkin_barcode(
 
     await db.commit()
     await db.refresh(checkout)
+
+    # Invalidate catalog cache since item status changed
+    await invalidate_catalog_cache()
 
     # Send notification to patron if a hold became ready
     if next_hold:
@@ -577,7 +589,7 @@ async def preview_lost_items(
     overdue_items = await get_overdue_items_for_lost_processing(db, threshold_days)
 
     candidates = []
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
 
     for checkout, item, patron in overdue_items:
         if checkout.due_date.tzinfo:

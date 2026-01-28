@@ -294,7 +294,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                             {formatDate(item.book.release_date, item.book.is_date_exact)}
                           </span>
                           {item.days_until_release !== null && (
-                            <span className={"px-2 py-0.5 rounded-full text-xs font-medium " + (item.days_until_release <= 7 ? "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange" : "bg-lsc-cream text-lsc-dark/70 dark:bg-lsc-brown dark:text-lsc-cream/80")}>
+                            <span className={"px-2 py-0.5 rounded-full text-xs font-medium " + (item.days_until_release <= 7 ? "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light" : "bg-lsc-cream text-lsc-dark/70 dark:bg-lsc-brown dark:text-lsc-cream/80")}>
                               {getDaysLabel(item.days_until_release)}
                             </span>
                           )}

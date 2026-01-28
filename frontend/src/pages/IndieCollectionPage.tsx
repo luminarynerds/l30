@@ -1,0 +1,268 @@
+/**
+ * Public Collection Page
+ * Displays curated book collections
+ */
+import { useEffect } from 'react'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import {
+  BookOpen,
+  Star,
+  Users,
+  Clock,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  BookMarked,
+  User,
+  ChevronRight,
+} from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import {
+  getCollection,
+  getCollectionList,
+  type BookCard as BookCardType,
+  type ContentRating,
+} from '@/services/indie-api'
+
+const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
+  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+}
+
+function BookCard({ book }: { book: BookCardType }): React.ReactElement {
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating]
+  const isAvailable = book.available_copies > 0
+
+  return (
+    <Link
+      to={`/indie/book/${book.slug}`}
+      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow block"
+    >
+      <div className="flex gap-4">
+        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+          {book.cover_url ? (
+            <img
+              src={book.cover_url}
+              alt={`Cover of ${book.title}`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <BookOpen className="w-8 h-8 text-lsc-orange/50" />
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+            {book.title}
+          </h3>
+          <p className="text-sm text-lsc-orange truncate">by {book.author_pen_name}</p>
+
+          <div className="flex items-center gap-2 mt-2 flex-wrap">
+            {book.genre && (
+              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+                {book.genre}
+              </span>
+            )}
+            <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
+              {ratingInfo.label}
+            </span>
+            {isAvailable ? (
+              <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
+                <CheckCircle className="w-3 h-3" />
+                Available
+              </span>
+            ) : (
+              <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                Waitlist
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            {book.average_rating && (
+              <span className="flex items-center gap-1">
+                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                {book.average_rating.toFixed(1)} ({book.rating_count})
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <Users className="w-3 h-3" />
+              {book.total_borrows} borrows
+            </span>
+          </div>
+
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+            {book.description}
+          </p>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+export default function IndieCollectionPage(): React.ReactElement {
+  const { slug } = useParams<{ slug: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const page = parseInt(searchParams.get('page') || '1', 10)
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['indie-collection', slug, page],
+    queryFn: () => getCollection(slug!, page),
+    enabled: !!slug,
+  })
+
+  const { data: collections } = useQuery({
+    queryKey: ['indie-collections'],
+    queryFn: getCollectionList,
+  })
+
+  const handlePageChange = (newPage: number) => {
+    setSearchParams({ page: newPage.toString() })
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <div className="text-center py-16">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Collection Not Found
+        </h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          This collection may have been removed or doesn't exist.
+        </p>
+        <Link to="/indie/discover" className="text-lsc-orange hover:underline">
+          Browse all collections
+        </Link>
+      </div>
+    )
+  }
+
+  const totalPages = Math.ceil(data.book_count / 20)
+
+  // Set page title
+  useEffect(() => {
+    if (data) {
+      document.title = `${data.title} | Curated Collection`
+    }
+    return () => { document.title = 'LSC Library' }
+  }, [data])
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-8">
+        {/* Breadcrumb */}
+        <nav className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
+          <span className="mx-2">/</span>
+          <Link to="/indie/discover" className="hover:text-lsc-orange">Discover</Link>
+          <span className="mx-2">/</span>
+          <span className="text-lsc-dark dark:text-lsc-cream">Collections</span>
+          <span className="mx-2">/</span>
+          <span className="text-lsc-dark dark:text-lsc-cream">{data.title}</span>
+        </nav>
+
+        {/* Header */}
+        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-2xl p-6 md:p-8">
+          <div className="flex items-center gap-3 mb-3">
+            <BookMarked className="w-8 h-8 text-lsc-orange" />
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {data.title}
+            </h1>
+          </div>
+          {data.description && (
+            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mb-4">
+              {data.description}
+            </p>
+          )}
+          <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="flex items-center gap-1">
+              <BookOpen className="w-4 h-4" />
+              {data.book_count} {data.book_count === 1 ? 'book' : 'books'}
+            </span>
+            <span className="flex items-center gap-1">
+              <User className="w-4 h-4" />
+              Curated by {data.curator_name}
+            </span>
+          </div>
+        </div>
+
+        {/* Books Grid */}
+        {data.books.length > 0 ? (
+          <div className="grid gap-4">
+            {data.books.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-2xl">
+            <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              This collection is empty.
+            </p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2">
+            <button
+              onClick={() => handlePageChange(Math.max(1, page - 1))}
+              disabled={page === 1}
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Page {page} of {totalPages}
+            </span>
+            <button
+              onClick={() => handlePageChange(Math.min(totalPages, page + 1))}
+              disabled={page === totalPages}
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
+
+        {/* Other Collections */}
+        {collections && collections.length > 1 && (
+          <section className="bg-lsc-cream/50 dark:bg-earth-800 rounded-2xl p-6">
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              More Collections
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {collections
+                .filter((c) => c.slug !== slug)
+                .map((collection) => (
+                  <Link
+                    key={collection.id}
+                    to={`/indie/collection/${collection.slug}`}
+                    className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 hover:shadow-md transition-all flex items-start justify-between"
+                  >
+                    <div>
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        {collection.title}
+                      </h3>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {collection.book_count} books
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  </Link>
+                ))}
+            </div>
+          </section>
+        )}
+      </div>
+  )
+}

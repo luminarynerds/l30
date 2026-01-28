@@ -1,6 +1,6 @@
 """Board governance API endpoints."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -32,6 +32,12 @@ from ...schemas.board import (ActionItemCreate, ActionItemResponse,
                               VoteCastResponse)
 from ...services.meeting_prep_service import (MeetingPrepService,
                                               get_meeting_prep_service)
+from ...services.board_service import (
+    create_board_member, update_board_member,
+    create_meeting, update_meeting, cancel_meeting,
+    add_agenda_item, create_minutes, approve_minutes,
+    record_vote, create_action_item
+)
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/board", tags=["board"])
@@ -74,7 +80,7 @@ async def get_public_meetings(
     """Get public meeting schedule."""
     query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
     if upcoming_only:
-        query = query.where(BoardMeeting.scheduled_date >= datetime.utcnow())
+        query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
 
     result = await db.execute(query)
@@ -140,7 +146,7 @@ async def get_approved_minutes(
 
 
 @router.post("/members", response_model=BoardMemberResponse)
-async def create_board_member(
+async def create_board_member_endpoint(
     member: BoardMemberCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -149,15 +155,13 @@ async def create_board_member(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    db_member = BoardMember(**member.model_dump())
-    db.add(db_member)
-    await db.commit()
-    await db.refresh(db_member)
+    # Delegate to service layer
+    db_member = await create_board_member(member.model_dump(), db)
     return db_member
 
 
 @router.put("/members/{member_id}", response_model=BoardMemberResponse)
-async def update_board_member(
+async def update_board_member_endpoint(
     member_id: int,
     member: BoardMemberUpdate,
     current_user: User = Depends(get_current_user),
@@ -167,21 +171,13 @@ async def update_board_member(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
-    db_member = result.scalar_one_or_none()
-    if not db_member:
-        raise HTTPException(status_code=404, detail="Board member not found")
-
-    for key, value in member.model_dump(exclude_unset=True).items():
-        setattr(db_member, key, value)
-    db_member.updated_at = datetime.utcnow()
-    await db.commit()
-    await db.refresh(db_member)
+    # Delegate to service layer
+    db_member = await update_board_member(member_id, member.model_dump(exclude_unset=True), db)
     return db_member
 
 
 @router.post("/meetings", response_model=BoardMeetingResponse)
-async def create_meeting(
+async def create_meeting_endpoint(
     meeting: BoardMeetingCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -190,10 +186,9 @@ async def create_meeting(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    db_meeting = BoardMeeting(**meeting.model_dump(), created_by_id=current_user.id)
-    db.add(db_meeting)
-    await db.commit()
-    await db.refresh(db_meeting)
+    # Delegate to service layer
+    from ...services.board_service import create_meeting as create_meeting_svc
+    db_meeting = await create_meeting_svc(meeting.model_dump(), current_user.id, db)
     return db_meeting
 
 
@@ -215,7 +210,7 @@ async def update_meeting(
 
     for key, value in meeting.model_dump(exclude_unset=True).items():
         setattr(db_meeting, key, value)
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_meeting)
     return db_meeting
@@ -239,7 +234,7 @@ async def cancel_meeting(
 
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
-    db_meeting.updated_at = datetime.utcnow()
+    db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Meeting cancelled"}
 
@@ -315,7 +310,7 @@ async def create_minutes(
         for key, value in minutes.model_dump(exclude_unset=True).items():
             if key != "meeting_id":
                 setattr(existing, key, value)
-        existing.updated_at = datetime.utcnow()
+        existing.updated_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(existing)
         return existing
@@ -365,7 +360,7 @@ async def approve_minutes(
         )
 
     db_minutes.approved = True
-    db_minutes.approved_at = datetime.utcnow()
+    db_minutes.approved_at = datetime.now(timezone.utc)
     db_minutes.approved_by_id = current_user.id
     db_minutes.approval_vote_result = vote_result
     db_minutes.status = "approved"
@@ -489,14 +484,17 @@ async def open_vote(
         )
 
     # Enforce vote timing - cannot open before opens_at
-    if db_vote.opens_at and datetime.utcnow() < db_vote.opens_at.replace(tzinfo=None):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
-        )
+    if db_vote.opens_at:
+        # Ensure opens_at is timezone-aware for proper comparison
+        opens_at_aware = db_vote.opens_at if db_vote.opens_at.tzinfo else db_vote.opens_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) < opens_at_aware:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
+            )
 
     db_vote.status = "open"
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Vote opened"}
 
@@ -538,7 +536,7 @@ async def close_vote(
     db_vote.final_tally_no = no_count
     db_vote.final_tally_abstain = abstain_count
     db_vote.closed_by_id = current_user.id
-    db_vote.closed_at_actual = datetime.utcnow()
+    db_vote.closed_at_actual = datetime.now(timezone.utc)
 
     # Determine if passed based on vote type
     # Quorum counts all participants (including abstentions) - members who are present
@@ -561,7 +559,7 @@ async def close_vote(
     else:
         db_vote.passed = False  # Failed quorum
 
-    db_vote.updated_at = datetime.utcnow()
+    db_vote.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {
         "message": "Vote closed",
@@ -614,9 +612,9 @@ async def publish_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     db_doc.status = "published"
-    db_doc.published_date = datetime.utcnow()
+    db_doc.published_date = datetime.now(timezone.utc)
     db_doc.published_by_id = current_user.id
-    db_doc.updated_at = datetime.utcnow()
+    db_doc.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Document published"}
 
@@ -840,10 +838,10 @@ async def check_in_attendee(
         raise HTTPException(status_code=400, detail="Attendee already checked in")
 
     db_attendance.attendance_status = checkin.attendance_status
-    db_attendance.checked_in_at = datetime.utcnow()
+    db_attendance.checked_in_at = datetime.now(timezone.utc)
     db_attendance.attended_remotely = checkin.attended_remotely
     db_attendance.remote_connection_method = checkin.remote_connection_method
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_attendance)
@@ -879,10 +877,10 @@ async def check_out_attendee(
     if db_attendance.checked_out_at:
         raise HTTPException(status_code=400, detail="Attendee already checked out")
 
-    db_attendance.checked_out_at = datetime.utcnow()
+    db_attendance.checked_out_at = datetime.now(timezone.utc)
     if db_attendance.attendance_status == "present":
         db_attendance.attendance_status = "left_early"
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_attendance)
@@ -918,7 +916,7 @@ async def mark_absent(
     db_attendance.absence_reason = reason
     if excused:
         db_attendance.excused_by_id = current_user.id
-    db_attendance.updated_at = datetime.utcnow()
+    db_attendance.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     return {"message": f"Attendee marked as {'excused' if excused else 'absent'}"}
@@ -1093,7 +1091,7 @@ async def update_action_item(
 
     for key, value in action_item.model_dump(exclude_unset=True).items():
         setattr(db_action, key, value)
-    db_action.updated_at = datetime.utcnow()
+    db_action.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
     await db.refresh(db_action)
@@ -1144,15 +1142,15 @@ async def update_action_item_status(
 
     db_action.status = new_status
     if status_update.notes:
-        db_action.notes = (db_action.notes or "") + f"\n[{datetime.utcnow().isoformat()}] {status_update.notes}"
+        db_action.notes = (db_action.notes or "") + f"\n[{datetime.now(timezone.utc).isoformat()}] {status_update.notes}"
 
     if new_status == "completed":
-        db_action.completed_at = datetime.utcnow()
+        db_action.completed_at = datetime.now(timezone.utc)
         db_action.progress_percentage = 100
     elif new_status == "in_progress" and db_action.progress_percentage == 0:
         db_action.progress_percentage = 10
 
-    db_action.updated_at = datetime.utcnow()
+    db_action.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_action)
     return db_action

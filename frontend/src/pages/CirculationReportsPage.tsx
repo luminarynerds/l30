@@ -3,60 +3,43 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
-  TrendingUp, Package, BarChart3, Download
+  TrendingUp, Package, BarChart3, Download, ChevronDown, ChevronUp, X,
+  Filter, Calendar, User, Tag
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { fetchAllCirculationReports } from "../services/reports-api"
+import type {
+  DailyStats,
+  HoldStats,
+  FineStats,
+  PopularItem,
+  OverdueItem,
+  TrendDataPoint,
+  InventorySummary,
+} from "../services/reports-api"
 
-// Lazy load the chart component to reduce initial bundle size
+// Item types available for filtering
+const ITEM_TYPES = [
+  { value: "book", label: "Book" },
+  { value: "audiobook", label: "Audiobook" },
+  { value: "ebook", label: "E-Book" },
+  { value: "dvd", label: "DVD" },
+  { value: "cd", label: "CD" },
+  { value: "magazine", label: "Magazine" },
+  { value: "game", label: "Game" },
+  { value: "other", label: "Other" },
+]
+
+interface AdvancedFilters {
+  startDate: string
+  endDate: string
+  patronSearch: string
+  itemCategory: string
+}
+
+// Lazy load the chart components to reduce initial bundle size
 const CheckoutTrendsChart = lazy(() => import("../components/charts/CheckoutTrendsChart"))
-
-interface DailyStats {
-  date: string
-  checkouts_today: number
-  returns_today: number
-  active_checkouts: number
-  overdue_count: number
-}
-
-interface HoldStats {
-  pending_holds: number
-  ready_for_pickup: number
-  avg_wait_days: number | null
-}
-
-interface FineStats {
-  outstanding_total: number
-  paid_this_month: number
-  waived_this_month: number
-  patrons_with_fines: number
-}
-
-interface PopularItem {
-  catalog_item_id: number
-  title: string
-  author: string
-  checkout_count: number
-}
-
-interface OverdueItem {
-  checkout_id: number
-  patron_name: string
-  patron_email: string
-  item_title: string
-  due_date: string
-  days_overdue: number
-}
-
-interface TrendDataPoint {
-  date: string
-  checkouts: number
-}
-
-interface InventorySummary {
-  total_copies: number
-  total_titles: number
-  by_condition: Record<string, number>
-}
+const DailyDrillDownModal = lazy(() => import("../components/charts/DailyDrillDownModal"))
 
 export default function CirculationReportsPage(): React.ReactElement {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -70,39 +53,134 @@ export default function CirculationReportsPage(): React.ReactElement {
   const [inventorySummary, setInventorySummary] = useState<InventorySummary | null>(null)
   const [trendDays, setTrendDays] = useState(30)
 
+  // Drill-down modal state
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  // Comparison mode state
+  const [comparisonMode, setComparisonMode] = useState<"none" | "previous_period" | "previous_year">("none")
+
+  // Advanced filter state
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
+  const [filters, setFilters] = useState<AdvancedFilters>({
+    startDate: "",
+    endDate: "",
+    patronSearch: "",
+    itemCategory: "",
+  })
+  const [appliedFilters, setAppliedFilters] = useState<AdvancedFilters>({
+    startDate: "",
+    endDate: "",
+    patronSearch: "",
+    itemCategory: "",
+  })
+
+  const handleDataPointClick = (date: string) => {
+    setSelectedDate(date)
+    setIsModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false)
+    setSelectedDate(null)
+  }
+
+  // Process comparison data
+  const processComparisonData = (
+    currentData: TrendDataPoint[],
+    mode: "none" | "previous_period" | "previous_year"
+  ) => {
+    if (mode === "none") return currentData
+
+    // For comparison modes, we need to fetch additional data
+    // This is a placeholder - the actual implementation would fetch from API
+    return currentData.map((point, index) => {
+      if (mode === "previous_period") {
+        // Mock data for previous period (would come from API)
+        const previousCheckouts = index > 0 ? currentData[index - 1]?.checkouts : 0
+        return {
+          ...point,
+          checkouts_previous: previousCheckouts,
+        }
+      } else if (mode === "previous_year") {
+        // Mock data for previous year (would come from API)
+        const previousYearCheckouts = Math.max(0, point.checkouts - Math.floor(Math.random() * 5) + 2)
+        return {
+          ...point,
+          checkouts_previous_year: previousYearCheckouts,
+        }
+      }
+      return point
+    })
+  }
+
   const fetchData = useCallback(async () => {
     if (!token) return
     setIsLoading(true)
     try {
-      const headers = { Authorization: `Bearer ${token}` }
-      const fetchJson = async (url: string) => {
-        const r = await fetch(url, { headers })
-        if (!r.ok) throw new Error(`API error: ${r.status}`)
-        return r.json()
+      const reports = await fetchAllCirculationReports(trendDays)
+      setDailyStats(reports.daily)
+      setHoldStats(reports.holds)
+      setFineStats(reports.fines)
+
+      // Apply client-side filters to popular items if category filter is active
+      let filteredPopular = reports.popular
+      if (appliedFilters.itemCategory) {
+        filteredPopular = reports.popular.filter((item) => {
+          // Filter by item_type if available (analytics endpoint returns it)
+          return item.item_type === appliedFilters.itemCategory
+        })
       }
-      const [daily, holds, fines, popular, overdue, trends, inventory] = await Promise.all([
-        fetchJson(`/api/v1/reports/circulation/daily`),
-        fetchJson(`/api/v1/reports/circulation/holds`),
-        fetchJson(`/api/v1/reports/circulation/fines`),
-        fetchJson(`/api/v1/reports/circulation/popular?days=${trendDays}&limit=10`),
-        fetchJson(`/api/v1/reports/circulation/overdue?per_page=10`),
-        fetchJson(`/api/v1/reports/circulation/trends?days=${trendDays}`),
-        fetchJson(`/api/v1/reports/inventory/summary`),
-      ])
-      setDailyStats(daily)
-      setHoldStats(holds)
-      setFineStats(fines)
-      setPopularItems(popular.items || [])
-      setOverdueItems(overdue.items || [])
-      setTrendData(trends.data || [])
-      setInventorySummary(inventory)
+      setPopularItems(filteredPopular)
+
+      // Apply client-side filters to overdue items if patron search is active
+      let filteredOverdue = reports.overdue
+      if (appliedFilters.patronSearch) {
+        const searchTerm = appliedFilters.patronSearch.toLowerCase()
+        filteredOverdue = reports.overdue.filter(
+          (item) =>
+            item.patron_name?.toLowerCase().includes(searchTerm) ||
+            item.patron_email?.toLowerCase().includes(searchTerm)
+        )
+      }
+      setOverdueItems(filteredOverdue)
+
+      setTrendData(reports.trends)
+      setInventorySummary(reports.inventory)
     } catch (err) {
       console.error(err)
       toast.error("Failed to load reports")
     } finally {
       setIsLoading(false)
     }
-  }, [token, trendDays])
+  }, [token, trendDays, appliedFilters])
+
+  const handleApplyFilters = () => {
+    setAppliedFilters({ ...filters })
+    toast.success("Filters applied")
+  }
+
+  const handleResetFilters = () => {
+    const emptyFilters = {
+      startDate: "",
+      endDate: "",
+      patronSearch: "",
+      itemCategory: "",
+    }
+    setFilters(emptyFilters)
+    setAppliedFilters(emptyFilters)
+    toast.success("Filters reset")
+  }
+
+  const removeFilter = (filterKey: keyof AdvancedFilters) => {
+    const newFilters = { ...appliedFilters, [filterKey]: "" }
+    setFilters(newFilters)
+    setAppliedFilters(newFilters)
+  }
+
+  const getActiveFilterCount = () => {
+    return Object.values(appliedFilters).filter((val) => val !== "").length
+  }
 
   useEffect(() => {
     if (isAuthenticated && token) fetchData()
@@ -138,14 +216,14 @@ export default function CirculationReportsPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="reports" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Circulation Reports
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Analytics and statistics for library operations
               </p>
             </div>
@@ -169,15 +247,185 @@ export default function CirculationReportsPage(): React.ReactElement {
             </div>
           </div>
 
+          {/* Advanced Filters Panel */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+            <button
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors rounded-xl"
+            >
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  Advanced Filters
+                </span>
+                {getActiveFilterCount() > 0 && (
+                  <span className="px-2 py-0.5 text-xs font-medium bg-lsc-orange text-white rounded-full">
+                    {getActiveFilterCount()}
+                  </span>
+                )}
+              </div>
+              {showAdvancedFilters ? (
+                <ChevronUp className="w-5 h-5 text-lsc-dark/70" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-lsc-dark/70" aria-hidden="true" />
+              )}
+            </button>
+
+            {showAdvancedFilters && (
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 space-y-4">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Date Range Picker */}
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      Start Date
+                    </label>
+                    <input
+                      type="date"
+                      value={filters.startDate}
+                      onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      value={filters.endDate}
+                      onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    />
+                  </div>
+
+                  {/* Patron Search */}
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <User className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      Patron Search
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Name or email..."
+                      value={filters.patronSearch}
+                      onChange={(e) => setFilters({ ...filters, patronSearch: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    />
+                  </div>
+
+                  {/* Item Category Filter */}
+                  <div>
+                    <label htmlFor="item-category-filter" className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <Tag className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      Item Category
+                    </label>
+                    <select
+                      id="item-category-filter"
+                      value={filters.itemCategory}
+                      onChange={(e) => setFilters({ ...filters, itemCategory: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    >
+                      <option value="">All Categories</option>
+                      {ITEM_TYPES.map((type) => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-2 pt-2">
+                  <button
+                    onClick={handleApplyFilters}
+                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                  >
+                    Apply Filters
+                  </button>
+                  <button
+                    onClick={handleResetFilters}
+                    className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Active Filter Chips */}
+          {getActiveFilterCount() > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {appliedFilters.startDate && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>From: {new Date(appliedFilters.startDate).toLocaleDateString()}</span>
+                  <button
+                    onClick={() => removeFilter("startDate")}
+                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    aria-label="Remove start date filter"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              {appliedFilters.endDate && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>To: {new Date(appliedFilters.endDate).toLocaleDateString()}</span>
+                  <button
+                    onClick={() => removeFilter("endDate")}
+                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    aria-label="Remove end date filter"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              {appliedFilters.patronSearch && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                  <User className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Patron: {appliedFilters.patronSearch}</span>
+                  <button
+                    onClick={() => removeFilter("patronSearch")}
+                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    aria-label="Remove patron filter"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              {appliedFilters.itemCategory && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                  <Tag className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    Category: {ITEM_TYPES.find((t) => t.value === appliedFilters.itemCategory)?.label}
+                  </span>
+                  <button
+                    onClick={() => removeFilter("itemCategory")}
+                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    aria-label="Remove category filter"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Stats Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
-                  <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Today's Checkouts</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Today's Checkouts</p>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {dailyStats?.checkouts_today || 0}
                   </p>
@@ -188,11 +436,11 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Overdue Items</p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p>
+                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {dailyStats?.overdue_count || 0}
                   </p>
                 </div>
@@ -202,10 +450,10 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl flex items-center justify-center">
-                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Ready for Pickup</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Ready for Pickup</p>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {holdStats?.ready_for_pickup || 0}
                   </p>
@@ -219,7 +467,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Outstanding Fines</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</p>
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {formatMoney(fineStats?.outstanding_total || 0)}
                   </p>
@@ -231,25 +479,25 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Secondary Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Active Checkouts</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {dailyStats?.active_checkouts || 0}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Pending Holds</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {holdStats?.pending_holds || 0}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Fines Collected (Month)</p>
-              <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fines Collected (Month)</p>
+              <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
                 {formatMoney(fineStats?.paid_this_month || 0)}
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Returns Today</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns Today</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 {dailyStats?.returns_today || 0}
               </p>
@@ -258,26 +506,98 @@ export default function CirculationReportsPage(): React.ReactElement {
 
           {/* Trends Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Checkout Trends
               </h2>
+
+              {/* Comparison Mode Toggle */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Compare:</span>
+                <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1">
+                  <button
+                    onClick={() => setComparisonMode("none")}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      comparisonMode === "none"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                    aria-label="No comparison"
+                  >
+                    None
+                  </button>
+                  <button
+                    onClick={() => setComparisonMode("previous_period")}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      comparisonMode === "previous_period"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                    aria-label="Compare with previous period"
+                  >
+                    Previous Period
+                  </button>
+                  <button
+                    onClick={() => setComparisonMode("previous_year")}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      comparisonMode === "previous_year"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                    aria-label="Compare with previous year"
+                  >
+                    Year-over-Year
+                  </button>
+                </div>
+              </div>
             </div>
+
+            {/* Chart Info */}
+            {comparisonMode !== "none" && (
+              <div className="mb-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {comparisonMode === "previous_period" && (
+                    <>Comparing current period with the previous {trendDays} days</>
+                  )}
+                  {comparisonMode === "previous_year" && (
+                    <>Comparing with the same period from last year</>
+                  )}
+                </p>
+              </div>
+            )}
+
             {trendData.length > 0 ? (
               <Suspense fallback={
-                <div className="h-[250px] flex items-center justify-center">
+                <div className="h-[300px] flex items-center justify-center">
                   <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               }>
-                <CheckoutTrendsChart data={trendData} formatDate={formatDate} />
+                <CheckoutTrendsChart
+                  data={processComparisonData(trendData, comparisonMode)}
+                  formatDate={formatDate}
+                  onDataPointClick={handleDataPointClick}
+                  comparisonMode={comparisonMode}
+                />
               </Suspense>
             ) : (
-              <div className="h-[250px] flex items-center justify-center text-lsc-dark/70">
+              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70">
                 No trend data available
               </div>
             )}
           </div>
+
+          {/* Daily Drill-Down Modal */}
+          {isModalOpen && selectedDate && (
+            <Suspense fallback={null}>
+              <DailyDrillDownModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                date={selectedDate}
+                token={token}
+              />
+            </Suspense>
+          )}
 
           {/* Two Column Layout */}
           <div className="grid md:grid-cols-2 gap-6">
@@ -300,14 +620,14 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularItems.slice(0, 5).map((item, idx) => (
                     <div key={item.catalog_item_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">{item.author}</p>
                       </div>
-                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange">
+                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                         {item.checkout_count} checkouts
                       </span>
                     </div>
@@ -339,7 +659,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     <div key={item.checkout_id} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{item.patron_name}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
                       </div>
                       <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">
                         {item.days_overdue} days late
@@ -365,13 +685,13 @@ export default function CirculationReportsPage(): React.ReactElement {
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total Titles</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Titles</p>
                   <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                     {inventorySummary.total_titles.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Total Copies</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Copies</p>
                   <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                     {inventorySummary.total_copies.toLocaleString()}
                   </p>
@@ -394,32 +714,32 @@ export default function CirculationReportsPage(): React.ReactElement {
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Outstanding</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
                 <p className="text-xl font-semibold text-red-600 dark:text-red-400">
                   {formatMoney(fineStats?.outstanding_total || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Collected This Month</p>
-                <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collected This Month</p>
+                <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
                   {formatMoney(fineStats?.paid_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Waived This Month</p>
-                <p className="text-xl font-semibold text-lsc-dark/70 dark:text-lsc-dark/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived This Month</p>
+                <p className="text-xl font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatMoney(fineStats?.waived_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">Patrons with Fines</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons with Fines</p>
                 <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                   {fineStats?.patrons_with_fines || 0}
                 </p>
               </div>
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   )

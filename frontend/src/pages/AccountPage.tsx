@@ -1,33 +1,44 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import {
-  getMyCheckouts,
-  getMyHolds,
-  getMyHistory,
-  getMyFinesSummary,
-  renewCheckout,
-  cancelHold,
-  getMyFavorites,
-  removeFavorite,
-  getMyLists,
-  deleteList,
   lookupItemByBarcode,
   selfCheckoutItem,
   Checkout,
-  Hold,
-  FinesSummary,
-  Favorite,
-  ReadingList,
   SelfCheckoutItem,
 } from '../services/api'
 import {
-  User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
-  Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2,
-  ScanBarcode, CheckCircle, XCircle, MapPin, BookOpen,
+  User, LogIn, UserPlus, LogOut, ScanBarcode,
+  Loader2, AlertCircle, Settings, Bell, Shield, History,
+  Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
+  CheckCircle, XCircle, MapPin, BookOpen,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import {
+  OverviewSection,
+  CheckoutsSection,
+  HoldsSection,
+  FavoritesSection,
+  ListsSection,
+  HistorySection,
+  NotificationsSection,
+  SecuritySection,
+  SettingsSection,
+} from '../components/account'
+import {
+  useCheckouts,
+  useHolds,
+  useHistory,
+  useFavorites,
+  useReadingLists,
+  useFinesSummary,
+} from '../hooks/useAccountData'
+import {
+  useSessions,
+  usePasswordChange,
+  PasswordFormData,
+} from '../hooks/useSecurity'
+import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
@@ -39,22 +50,16 @@ export default function AccountPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<AccountTab>('overview')
   const [showPassword, setShowPassword] = useState(false)
 
-  const [checkouts, setCheckouts] = useState<Checkout[]>([])
-  const [holds, setHolds] = useState<Hold[]>([])
-  const [history, setHistory] = useState<Checkout[]>([])
-  const [favorites, setFavorites] = useState<Favorite[]>([])
-  const [lists, setLists] = useState<ReadingList[]>([])
-  const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
-
-  const [checkoutsLoading, setCheckoutsLoading] = useState(false)
-  const [holdsLoading, setHoldsLoading] = useState(false)
-  const [historyLoading, setHistoryLoading] = useState(false)
-  const [favoritesLoading, setFavoritesLoading] = useState(false)
-  const [listsLoading, setListsLoading] = useState(false)
-  const [renewingId, setRenewingId] = useState<number | null>(null)
-  const [cancellingId, setCancellingId] = useState<number | null>(null)
-  const [removingFavId, setRemovingFavId] = useState<number | null>(null)
-  const [deletingListId, setDeletingListId] = useState<number | null>(null)
+  // Use custom hooks for data management
+  const checkouts = useCheckouts(token)
+  const holds = useHolds(token)
+  const history = useHistory(token)
+  const favorites = useFavorites(token)
+  const lists = useReadingLists(token)
+  const finesSummary = useFinesSummary(token)
+  const notificationPrefs = useNotificationPreferences(token)
+  const sessions = useSessions(token)
+  const passwordChange = usePasswordChange(token)
 
   // Self-checkout state
   const [barcodeInput, setBarcodeInput] = useState('')
@@ -67,156 +72,39 @@ export default function AccountPage(): React.ReactElement {
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const fetchCheckouts = useCallback(async () => {
-    if (!token) return
-    setCheckoutsLoading(true)
-    try {
-      const data = await getMyCheckouts(token)
-      setCheckouts(data)
-    } catch (err) {
-      toast.error('Unable to load your checkouts. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setCheckoutsLoading(false)
-    }
-  }, [token])
-
-  const fetchHolds = useCallback(async () => {
-    if (!token) return
-    setHoldsLoading(true)
-    try {
-      const data = await getMyHolds(token)
-      setHolds(data)
-    } catch (err) {
-      toast.error('Unable to load your holds. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setHoldsLoading(false)
-    }
-  }, [token])
-
-  const fetchHistory = useCallback(async () => {
-    if (!token) return
-    setHistoryLoading(true)
-    try {
-      const data = await getMyHistory(token)
-      setHistory(data)
-    } catch (err) {
-      toast.error('Unable to load your reading history. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setHistoryLoading(false)
-    }
-  }, [token])
-
-  const fetchFavorites = useCallback(async () => {
-    if (!token) return
-    setFavoritesLoading(true)
-    try {
-      const data = await getMyFavorites(token)
-      setFavorites(data)
-    } catch (err) {
-      toast.error('Unable to load your favorites. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setFavoritesLoading(false)
-    }
-  }, [token])
-
-  const fetchLists = useCallback(async () => {
-    if (!token) return
-    setListsLoading(true)
-    try {
-      const data = await getMyLists(token)
-      setLists(data)
-    } catch (err) {
-      toast.error('Unable to load your reading lists. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setListsLoading(false)
-    }
-  }, [token])
-
-  const fetchFines = useCallback(async () => {
-    if (!token) return
-    try {
-      const data = await getMyFinesSummary(token)
-      setFinesSummary(data)
-    } catch (err) {
-      console.error('Failed to load fines:', err)
-    }
-  }, [token])
-
+  // Initial data loading
   useEffect(() => {
     if (isAuthenticated && token) {
-      fetchCheckouts()
-      fetchHolds()
-      fetchFines()
+      checkouts.fetch()
+      holds.fetch()
+      finesSummary.fetch()
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines])
+  }, [isAuthenticated, token])
 
+  // Load data when tabs are activated
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
-      fetchFavorites()
+      favorites.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchFavorites])
+  }, [isAuthenticated, token, activeTab])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'lists') {
-      fetchLists()
+      lists.fetch()
     }
-  }, [isAuthenticated, token, activeTab, fetchLists])
+  }, [isAuthenticated, token, activeTab])
 
-  const handleRenew = async (checkoutId: number) => {
-    if (!token) return
-    setRenewingId(checkoutId)
-    try {
-      await renewCheckout(token, checkoutId)
-      toast.success('Item renewed successfully')
-      await fetchCheckouts()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to renew item')
-    } finally {
-      setRenewingId(null)
+  useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'notifications') {
+      notificationPrefs.fetch()
     }
-  }
+  }, [isAuthenticated, token, activeTab])
 
-  const handleCancelHold = async (holdId: number) => {
-    if (!token) return
-    setCancellingId(holdId)
-    try {
-      await cancelHold(token, holdId)
-      toast.success('Hold cancelled')
-      await fetchHolds()
-    } catch (err) {
-      toast.error('Unable to cancel this hold. Please try again or contact the library at (613) 555-1234.')
-    } finally {
-      setCancellingId(null)
+  useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'security') {
+      sessions.fetch()
     }
-  }
-
-  const handleRemoveFavorite = async (catalogItemId: number) => {
-    if (!token) return
-    setRemovingFavId(catalogItemId)
-    try {
-      await removeFavorite(token, catalogItemId)
-      toast.success('Removed from favorites')
-      await fetchFavorites()
-    } catch (err) {
-      toast.error('Unable to remove from favorites. Please try again in a moment.')
-    } finally {
-      setRemovingFavId(null)
-    }
-  }
-
-  const handleDeleteList = async (listId: number) => {
-    if (!token) return
-    setDeletingListId(listId)
-    try {
-      await deleteList(token, listId)
-      toast.success('List deleted')
-      await fetchLists()
-    } catch (err) {
-      toast.error('Failed to delete list')
-    } finally {
-      setDeletingListId(null)
-    }
-  }
+  }, [isAuthenticated, token, activeTab])
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -226,7 +114,12 @@ export default function AccountPage(): React.ReactElement {
         await login(formData.email, formData.password)
         toast.success('Logged in successfully')
       } else {
-        await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
+        await register({
+          email: formData.email,
+          password: formData.password,
+          first_name: formData.first_name,
+          last_name: formData.last_name,
+        })
         toast.success('Account created successfully')
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
@@ -246,12 +139,17 @@ export default function AccountPage(): React.ReactElement {
     }
   }
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  }
-
-  const isOverdue = (dueDate: string) => {
-    return new Date(dueDate) < new Date()
+  const handlePasswordChange = async (
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ) => {
+    const success = await passwordChange.change({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    })
+    return success
   }
 
   if (isLoading) {
@@ -418,6 +316,16 @@ export default function AccountPage(): React.ReactElement {
           <div className="lg:col-span-3">
             <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
               {activeTab === 'overview' && (
+                <OverviewSection
+                  checkouts={checkouts.checkouts}
+                  checkoutsLoading={checkouts.loading}
+                  holds={holds.holds}
+                  holdsLoading={holds.loading}
+                  finesSummary={finesSummary.finesSummary}
+                />
+              )}
+
+              {activeTab === 'self-checkout' && selfCheckoutEnabled && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
                   
@@ -1123,22 +1031,352 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'notifications' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage how you receive updates from the library.</p>
-                  <div className="space-y-3">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Notification settings will be available soon.</p>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage how you receive updates from the library.</p>
+
+                  {notificationPrefsLoading ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
                     </div>
-                  </div>
+                  ) : !notificationPrefs ? (
+                    <div className="text-center py-12">
+                      <Bell className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                      <p className="text-lsc-dark/70">Unable to load notification preferences</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {/* Email Notifications Section */}
+                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Email Notifications</h3>
+                        <div className="space-y-4">
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_checkout_receipt}
+                              onChange={(e) => handleUpdateNotificationPreference('email_checkout_receipt', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Checkout Receipt</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive an email confirmation when you check out items</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_due_date_reminder}
+                              onChange={(e) => handleUpdateNotificationPreference('email_due_date_reminder', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Due Date Reminder</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Get reminded before your items are due</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_overdue_notice}
+                              onChange={(e) => handleUpdateNotificationPreference('email_overdue_notice', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Overdue Notice</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive notifications when items become overdue</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_hold_ready}
+                              onChange={(e) => handleUpdateNotificationPreference('email_hold_ready', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Ready for Pickup</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Get notified when your holds are ready to pick up</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_hold_expiring}
+                              onChange={(e) => handleUpdateNotificationPreference('email_hold_expiring', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Expiring Soon</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive reminders before your holds expire</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_hold_cancelled}
+                              onChange={(e) => handleUpdateNotificationPreference('email_hold_cancelled', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Cancelled</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Be notified if your hold is cancelled</div>
+                            </div>
+                          </label>
+
+                          <label className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={notificationPrefs.email_fine_notice}
+                              onChange={(e) => handleUpdateNotificationPreference('email_fine_notice', e.target.checked)}
+                              disabled={notificationPrefsSaving}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                            />
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Fine Notice</div>
+                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive notifications about fines on your account</div>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Reminder Timing Section */}
+                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reminder Timing</h3>
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                              Due Date Reminder (days before due date)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="14"
+                              value={notificationPrefs.due_date_reminder_days}
+                              onChange={(e) => handleUpdateNotificationPreference('due_date_reminder_days', parseInt(e.target.value) || 0)}
+                              disabled={notificationPrefsSaving}
+                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                            />
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                              How many days before the due date should we remind you?
+                            </p>
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                              Hold Expiring Reminder (days before expiration)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="7"
+                              value={notificationPrefs.hold_expiring_reminder_days}
+                              onChange={(e) => handleUpdateNotificationPreference('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
+                              disabled={notificationPrefsSaving}
+                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                            />
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                              How many days before a hold expires should we remind you to pick it up?
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {notificationPrefsSaving && (
+                        <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                          <span className="text-sm">Saving preferences...</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
               {activeTab === 'security' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Security Settings</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage your password and account security.</p>
-                  <div className="space-y-3">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Security settings will be available soon.</p>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage your password and account security.</p>
+
+                  <div className="space-y-6">
+                    {/* Change Password Section */}
+                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                        <Key className="w-5 h-5" />
+                        Change Password
+                      </h3>
+                      <form onSubmit={handleChangePassword} className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Current Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showCurrentPassword ? 'text' : 'password'}
+                              value={passwordFormData.currentPassword}
+                              onChange={(e) => setPasswordFormData({ ...passwordFormData, currentPassword: e.target.value })}
+                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                            >
+                              {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            New Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showNewPassword ? 'text' : 'password'}
+                              value={passwordFormData.newPassword}
+                              onChange={(e) => setPasswordFormData({ ...passwordFormData, newPassword: e.target.value })}
+                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowNewPassword(!showNewPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                            >
+                              {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                            Password must be at least 8 characters long
+                          </p>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Confirm New Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showConfirmPassword ? 'text' : 'password'}
+                              value={passwordFormData.confirmPassword}
+                              onChange={(e) => setPasswordFormData({ ...passwordFormData, confirmPassword: e.target.value })}
+                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                            >
+                              {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isChangingPassword}
+                          className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                        >
+                          {isChangingPassword ? (
+                            <>
+                              <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                              Changing Password...
+                            </>
+                          ) : (
+                            <>
+                              <Key className="w-5 h-5" />
+                              Change Password
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    </div>
+
+                    {/* Active Sessions Section */}
+                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                          <Smartphone className="w-5 h-5" />
+                          Active Sessions
+                        </h3>
+                        <button
+                          onClick={fetchSessions}
+                          disabled={sessionsLoading}
+                          className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+                        >
+                          <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
+                          Refresh
+                        </button>
+                      </div>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                        These are the devices currently logged into your account. If you see a session you don't recognize, revoke it immediately and change your password.
+                      </p>
+
+                      {sessionsLoading ? (
+                        <div className="flex justify-center py-8">
+                          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+                        </div>
+                      ) : sessions.length === 0 ? (
+                        <div className="text-center py-8">
+                          <Monitor className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+                          <p className="text-lsc-dark/70">No active sessions</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {sessions.map(session => (
+                            <div
+                              key={session.id}
+                              className={`p-4 rounded-2xl border-2 ${
+                                session.is_current ? 'border-lsc-orange/30 bg-lsc-orange/5' : 'border-sage/20 bg-white dark:bg-lsc-brown'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                      {session.device_info || 'Unknown Device'}
+                                    </p>
+                                    {session.is_current && (
+                                      <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">
+                                        Current
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                                    {session.ip_address && <p>IP: {session.ip_address}</p>}
+                                    <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
+                                  </div>
+                                </div>
+                                {!session.is_current && (
+                                  <button
+                                    onClick={() => handleRevokeSession(session.id)}
+                                    disabled={revokingSessionId === session.id}
+                                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
+                                  >
+                                    {revokingSessionId === session.id ? (
+                                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                    ) : (
+                                      'Revoke'
+                                    )}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

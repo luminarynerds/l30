@@ -557,7 +557,7 @@ async def create_reading_export(
         total_minutes=total_minutes,
         total_sessions=len(logs),
         books_read=json.dumps(books),
-        expires_at=datetime.utcnow() + timedelta(days=365),  # Valid for 1 year
+        expires_at=datetime.now(timezone.utc) + timedelta(days=365),  # Valid for 1 year
     )
     db.add(export)
     await db.commit()
@@ -591,7 +591,7 @@ async def create_reading_export(
             }
             for log in logs
         ],
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -609,7 +609,7 @@ async def verify_reading_report(
     if not export:
         raise HTTPException(status_code=404, detail="Verification code not found")
 
-    if export.expires_at and export.expires_at < datetime.utcnow():
+    if export.expires_at and export.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=410, detail="This report has expired")
 
     # Get patron name
@@ -675,7 +675,7 @@ async def review_reading_log(
         raise HTTPException(status_code=400, detail="Log has already been reviewed")
 
     log.reviewed_by_id = current_user.id
-    log.reviewed_at = datetime.utcnow()
+    log.reviewed_at = datetime.now(timezone.utc)
 
     earned_badges = []
 

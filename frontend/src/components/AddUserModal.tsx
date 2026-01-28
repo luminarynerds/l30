@@ -54,6 +54,8 @@ export default function AddUserModal({
       newErrors.password = 'Password is required'
     } else if (formData.password.length < 8) {
       newErrors.password = 'Password must be at least 8 characters'
+    } else if (formData.password.length > 128) {
+      newErrors.password = 'Password cannot exceed 128 characters'
     }
 
     if (!formData.role) {
@@ -200,6 +202,7 @@ export default function AddUserModal({
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="At least 8 characters"
+                  maxLength={128}
                   className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
                     errors.password
                       ? 'border-red-500 dark:border-red-400'
@@ -257,10 +260,11 @@ export default function AddUserModal({
 
             {/* Role */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Role *
               </label>
               <select
+                id="add-user-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}

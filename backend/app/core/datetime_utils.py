@@ -1,5 +1,5 @@
 """
-DateTime Utility Functions for Atlas ILS
+DateTime Utility Functions
 Provides consistent timezone-aware datetime handling across the entire system
 """
 

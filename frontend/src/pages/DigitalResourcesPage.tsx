@@ -21,7 +21,7 @@ const startHereResources: Resource[] = [
     description: 'eBooks, audiobooks, and magazines from the state consortium.',
     icon: Smartphone,
     badge: 'Has waitlists',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange',
+    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Access to 45,000+ eBooks and 22,000+ audiobooks. Download the Libby app or read in your browser. Popular titles may have waitlists.',
   },
   {
@@ -35,7 +35,7 @@ const startHereResources: Resource[] = [
     description: 'Local AI-powered writing help. Runs privately on library computers—your words stay yours.',
     icon: Sparkles,
     badge: 'In-library only',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange',
+    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Get help with brainstorming, editing, cover letters, or getting unstuck. Available on all library computers.',
   },
 ]
@@ -70,7 +70,7 @@ const otherResources: Resource[] = [
     description: 'Billions of genealogy records for family history research.',
     icon: ScrollText,
     badge: 'In-library only',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange',
+    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
     details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
   },
   {
@@ -108,7 +108,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
         className="w-full p-5 flex items-start gap-4 text-left"
       >
         <div className="w-12 h-12 rounded-2xl bg-lsc-white dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -174,9 +174,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Note about access */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange flex-shrink-0 mt-0.5" />
+        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-orange/50">
+          <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>A note on "access to" numbers:</strong> Yes, we have "access to" 45,000 eBooks through the consortium. 
             That means they exist in the shared collection. Popular titles still have waitlists. 
             We're being honest because transparency matters.
@@ -187,7 +187,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Start Here */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Start Here
           </h2>
@@ -230,7 +230,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Honest Answers */}
       <section className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Honest Answers
           </h2>

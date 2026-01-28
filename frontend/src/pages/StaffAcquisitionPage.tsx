@@ -53,7 +53,7 @@ const getStatusBadge = (status: string) => {
   const styles: Record<string, string> = {
     new: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
     owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange",
+    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
   }
   return styles[status] || "bg-gray-100 text-gray-700"
 }
@@ -370,7 +370,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="acquisition" />
-        <main className="flex-1 min-w-0 space-y-6">
+        <section className="flex-1 min-w-0 space-y-6">
           <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Acquisitions</h1><p className="text-lsc-dark/60 dark:text-lsc-cream/80">Manage funds, vendors, and purchase orders</p></div>
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-lsc-600 text-lsc-orange" : "border-transparent text-lsc-dark/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
@@ -502,7 +502,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
               </div>
             ) : null}
           </div>
-        </main>
+        </section>
       </div>
 
       {showFundForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingFund ? "Edit Fund" : "Add Fund"}</h2><button onClick={() => setShowFundForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleSaveFund} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Code *</label><input type="text" value={fundForm.code} onChange={(e) => setFundForm({ ...fundForm, code: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Name *</label><input type="text" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required /></div><div className="grid grid-cols-2 gap-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Fiscal Year</label><input type="number" value={fundForm.fiscal_year} onChange={(e) => setFundForm({ ...fundForm, fiscal_year: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Allocated</label><input type="number" step="0.01" value={fundForm.allocated_amount} onChange={(e) => setFundForm({ ...fundForm, allocated_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700"><button type="button" onClick={() => setShowFundForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button></div></form></div></div>}
