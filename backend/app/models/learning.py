@@ -64,6 +64,7 @@ class Course(Base):
         String(20), default="beginner"
     )  # beginner, intermediate, advanced
     sensory_warning = Column(Text)
+    quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

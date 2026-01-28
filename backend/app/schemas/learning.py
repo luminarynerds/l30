@@ -155,6 +155,7 @@ class CourseBase(BaseModel):
     access_level: AccessLevel = AccessLevel.patron
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
+    quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
 
 
 class CourseCreate(CourseBase):
@@ -169,6 +170,7 @@ class CourseUpdate(BaseModel):
     is_published: Optional[bool] = None
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
+    quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
 
 
 class CourseResponse(CourseBase):
