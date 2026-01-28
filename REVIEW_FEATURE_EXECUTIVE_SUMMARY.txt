@@ -1,0 +1,303 @@
+================================================================================
+INDIE EBOOK REVIEWS FEATURE - INVESTIGATION SUMMARY
+================================================================================
+
+WHAT HAPPENED
+=============
+The IndieEbookReview model was INTENTIONALLY REMOVED in commit 2eccc754
+on January 28, 2026 to fix a CRITICAL BACKEND STARTUP CRASH.
+
+Reason: Model class didn't exist but was being imported, causing the
+entire backend to fail on startup.
+
+Action Taken: Disabled the reviews feature by removing imports and making
+the endpoint return an empty list instead of crashing.
+
+Status: FEATURE IS DISABLED (not deleted, just offline)
+
+
+CURRENT STATE
+=============
+
+Backend:
+  ✗ IndieEbookReview model - MISSING (removed to fix crash)
+  ✓ Endpoint exists - GET /indie/public/book/{slug}/reviews
+  ✗ Endpoint works - Returns empty list (lines 302-304)
+
+Frontend:
+  ✓ Type definition exists - PublicReview interface
+  ✓ API call exists - getPublicBookReviews()
+  ✓ Component ready - ReviewCard component renders
+  ✗ Shows data - Always empty (backend returns [])
+
+Database:
+  ? Unknown if table exists (migration status unclear)
+  ✓ Rating stats still work via IndieEbookBorrow.rating
+
+Utility Scripts:
+  ✗ add_sample_reviews.py - BROKEN (6 errors)
+  ✗ query_reviews.py - BROKEN (4 errors)
+  ✗ show_all_reviews_summary.py - BROKEN (2 errors)
+  ✗ show_quantum_dreams.py - BROKEN (3 errors)
+  All reference non-existent IndieEbookReview model
+
+
+WHAT WAS REMOVED (from git history)
+===================================
+
+From original implementation (commit f8d443f4):
+- IndieEbookReview model class (stored reader reviews)
+- Review creation endpoint (POST /reviews)
+- Review display endpoint (GET /reviews)
+- Moderation fields (is_approved, helpful_count, unhelpful_count)
+- User attribution (reviewer name, user_id)
+- Review text support
+
+Still exists for ebook SUBMISSIONS (not reader reviews):
+- EbookSubmissionReview - for AI/staff to review ebook quality
+- This is DIFFERENT from IndieEbookReview (reader reviews)
+
+
+KEY FILES AFFECTED
+==================
+
+Backend Files:
+  /opt/lsc/backend/app/api/v1/indie_discovery.py (lines 289-304)
+    - Disabled endpoint with TODO comment
+
+  /opt/lsc/backend/app/models/indie_author.py
+    - EbookSubmissionReview exists (for approval, not reviews)
+    - IndieEbookReview does NOT exist
+    - IndieEbookBorrow has optional rating field
+
+Frontend Files:
+  /opt/lsc/frontend/src/services/indie-api.ts (lines 645-678)
+    - PublicReview interface defined
+    - getPublicBookReviews() function ready
+
+  /opt/lsc/frontend/src/pages/IndieBookDetailPage.tsx (lines 106-124, 483-494)
+    - ReviewCard component exists
+    - Reviews fetched on load
+    - Rendered if data exists (never does)
+
+Broken Utility Scripts:
+  /opt/lsc/backend/add_sample_reviews.py
+  /opt/lsc/backend/query_reviews.py
+  /opt/lsc/backend/show_all_reviews_summary.py
+  /opt/lsc/backend/show_quantum_dreams.py
+
+
+RECOMMENDATIONS
+===============
+
+Choose ONE approach:
+
+1. RESTORE THE FEATURE (Medium Effort)
+   - Recreate IndieEbookReview model
+   - Implement submission endpoints
+   - Update frontend to show/submit reviews
+   - Set up moderation if desired
+   - Best for: Community-driven platforms
+   - Time: 2-3 days
+
+2. COMPLETE REMOVAL (Low Effort)
+   - Delete all review-related code
+   - Remove endpoint entirely
+   - Clean up frontend components
+   - Delete utility scripts
+   - Best for: Simplicity-focused approach
+   - Time: 1 day
+
+3. RATINGS ONLY (Low Effort)
+   - Keep current rating system (collect at return time)
+   - Show aggregate stats: "4.5 ⭐ (23 ratings)"
+   - NO individual reviews displayed
+   - NO review text
+   - Best for: Social proof without complexity
+   - Time: 1 day
+
+RECOMMENDED CHOICE: Option 1 (Restore)
+- Infrastructure already 90% built
+- Frontend is completely ready
+- User engagement value is high
+- Community features drive platform adoption
+
+
+IMMEDIATE ACTION ITEMS
+======================
+
+[ ] Fix or delete 4 broken utility scripts
+    - They will crash if someone tries to run them
+
+[ ] Decide on recommendation (Restore/Remove/Simplify)
+
+[ ] If Restore:
+    - Create IndieEbookReview model
+    - Write database migration
+    - Implement POST/GET endpoints
+    - Update frontend
+
+[ ] If Remove:
+    - Delete endpoint and schemas
+    - Remove frontend queries/components
+    - Clean up scripts
+
+[ ] If Simplify:
+    - Remove review text endpoints
+    - Update frontend to show rating stats only
+    - Document the limitation
+
+
+DATA LOSS ASSESSMENT
+====================
+
+Risk Level: UNKNOWN
+
+If IndieEbookReview table was NEVER CREATED:
+  → No data loss (feature never worked)
+
+If table was created but migration wasn't applied:
+  → No data loss (never existed in prod)
+
+If table was created and used:
+  → Possible data loss (when migration removed)
+
+Recommendation: Check migration history to determine
+
+Commands to investigate:
+  - Check if ebook_reviews table exists:
+    SELECT * FROM sqlite_master WHERE name='ebook_reviews';
+  - Check migration files:
+    ls backend/alembic/versions/
+
+
+REFERENCES IN CODEBASE
+======================
+
+References to non-existent model:
+  backend/add_sample_reviews.py:        6 references
+  backend/query_reviews.py:             4 references
+  backend/show_all_reviews_summary.py:  2 references
+  backend/show_quantum_dreams.py:       3 references
+  TOTAL: 15 broken references
+
+References to reviews feature (working):
+  backend/app/api/v1/indie_discovery.py:    1 endpoint
+  frontend/src/services/indie-api.ts:       1 interface, 1 function
+  frontend/src/pages/IndieBookDetailPage:   1 query, 1 component
+
+
+USER IMPACT
+===========
+
+Current State:
+  ✗ No book reviews visible
+  ✗ No review text displayed
+  ✓ Rating numbers still collected
+  ✓ Rating aggregates still shown
+
+Visitors See:
+  - Book rating: 4.5 ⭐
+  - Number: "(23 reviews)"
+  - But: Reviews section always empty
+  - This is CONFUSING (says 23 reviews, shows 0)
+
+If Restored:
+  - See individual reviews with text
+  - Can rate/review after borrowing
+  - Better informed choices
+
+If Removed:
+  - Shows only: "4.5 ⭐ (23 ratings)"
+  - No confusion
+  - Simpler interface
+
+If Simplified:
+  - Shows only: "Highly Rated (23 ratings)"
+  - No individual reviews
+  - Clean, honest UX
+
+
+TIMELINE
+========
+
+Original Feature Addition:
+  - Commit f8d443f4: Added Indie Author Portal with reviews
+  - January 26, 2026
+
+Feature Disabled:
+  - Commit 2eccc754: Removed IndieEbookReview due to crash
+  - January 28, 2026
+  - Active for ~2 days only
+
+Current Status:
+  - Feature offline for ~8 hours (as of Jan 28)
+  - All code/frontend still in place
+  - Just needs model restoration and endpoints
+
+
+DECISION URGENCY
+================
+
+Priority: MEDIUM
+
+Why Medium (not High):
+  - Backend is working (crash is fixed)
+  - Frontend gracefully handles empty reviews
+  - Users won't notice reviews are missing (yet)
+  - No active data corruption
+
+Why Medium (not Low):
+  - UI shows "(X reviews)" but displays 0 = confusing
+  - Orphaned scripts will fail if used
+  - Should be addressed soon (not critical)
+  - Decision needed before user complaints
+
+
+RESOURCES NEEDED
+================
+
+If Restore:
+  - 1 Backend dev: 2-3 days
+  - 1 Frontend dev: 1 day
+  - QA: 1 day
+  - Total: ~3 days, 2.5-3 people
+
+If Remove:
+  - 1 Developer: 1 day
+  - Total: ~1 day, 1 person
+
+If Simplify:
+  - 1 Backend dev: 0.5 days
+  - 1 Frontend dev: 0.5 days
+  - Total: ~1 day, 2 people
+
+
+QUESTIONS TO ANSWER FIRST
+==========================
+
+1. Is community reviews important for your platform?
+2. Do you have moderation resources?
+3. What's your user engagement strategy?
+4. Should this be a MVP feature or later?
+5. Any user feedback about missing reviews?
+
+
+CONCLUSION
+==========
+
+The IndieEbookReview feature was intentionally disabled to fix a backend
+crash. The infrastructure remains 90% intact. Restoration is viable and
+recommended if user-generated content is a platform priority.
+
+Three clear paths forward:
+  1. Restore (recommended) - Full community features
+  2. Remove (cleanest) - Simplify codebase
+  3. Simplify (balanced) - Rating stats without text
+
+Choose based on product strategy and resource availability.
+
+================================================================================
+Generated: January 28, 2026
+Status: Ready for decision/implementation
+================================================================================

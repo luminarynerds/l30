@@ -1,0 +1,297 @@
+"""
+Strategic Planning - Plans Endpoints
+
+Handles strategic plan CRUD operations, activation, and basic plan management.
+Includes plan creation, listing, retrieval, updates, and status management.
+"""
+
+from datetime import datetime, timezone
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...models.strategic import PlanStatus, StrategicGoal, StrategicPlan
+from ...models.user import User
+from ...services.strategic_service import (
+    create_plan as create_plan_svc,
+    update_plan as update_plan_svc,
+)
+from .auth import get_current_user, get_current_user_optional
+
+router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
+
+
+# ============================================================================
+# Pydantic Schemas
+# ============================================================================
+
+class GoalResponse(BaseModel):
+    """Goal reference in plan responses."""
+    id: int
+    title: str
+
+    class Config:
+        from_attributes = True
+
+
+class PlanBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    period_start: datetime
+    period_end: datetime
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: List[str] = []
+    status: str = "draft"
+
+
+class PlanCreate(PlanBase):
+    pass
+
+
+class PlanUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    period_start: Optional[datetime] = None
+    period_end: Optional[datetime] = None
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: Optional[List[str]] = None
+    status: Optional[str] = None
+    next_review: Optional[datetime] = None
+
+
+class PlanResponse(PlanBase):
+    id: int
+    last_reviewed: Optional[datetime] = None
+    next_review: Optional[datetime] = None
+    created_at: datetime
+    goals: List[GoalResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class PlanSummary(BaseModel):
+    id: int
+    title: str
+    status: str
+    period_start: datetime
+    period_end: datetime
+    goal_count: int
+    overall_progress: int
+
+    class Config:
+        from_attributes = True
+
+
+class PaginatedPlanSummary(BaseModel):
+    """Paginated list of plan summaries."""
+    items: List[PlanSummary]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def require_admin(current_user: User):
+    """Ensure user is an admin."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return current_user
+
+
+# ============================================================================
+# Public Endpoints
+# ============================================================================
+
+@router.get("/plans/active", response_model=Optional[PlanResponse])
+async def get_active_plan(db: AsyncSession = Depends(get_db)):
+    """Get the current active strategic plan (public)."""
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.status == PlanStatus.ACTIVE)
+        .options(selectinload(StrategicPlan.goals))
+        .order_by(StrategicPlan.period_start.desc())
+        .limit(1)
+    )
+    plan = result.scalar_one_or_none()
+    return plan
+
+
+@router.get("/plans", response_model=PaginatedPlanSummary)
+async def list_plans(
+    status: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all strategic plans with pagination. Public sees only active, staff sees all."""
+    query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
+    count_query = select(func.count(StrategicPlan.id))
+
+    # Non-authenticated or regular users only see active plans
+    if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
+        count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
+    elif status:
+        query = query.where(StrategicPlan.status == status)
+        count_query = count_query.where(StrategicPlan.status == status)
+
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(page_size)
+    result = await db.execute(query)
+    plans = result.scalars().all()
+
+    items = [
+        PlanSummary(
+            id=p.id,
+            title=p.title,
+            status=p.status.value if hasattr(p.status, "value") else p.status,
+            period_start=p.period_start,
+            period_end=p.period_end,
+            goal_count=len(p.goals),
+            overall_progress=(
+                sum(g.progress for g in p.goals) // len(p.goals) if p.goals else 0
+            ),
+        )
+        for p in plans
+    ]
+
+    return PaginatedPlanSummary(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
+
+
+@router.get("/plans/{plan_id}", response_model=PlanResponse)
+async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
+    """Get a specific strategic plan with its goals."""
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.id == plan_id)
+        .options(selectinload(StrategicPlan.goals))
+    )
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    return plan
+
+
+# ============================================================================
+# Admin Endpoints
+# ============================================================================
+
+@router.post("/plans", response_model=PlanResponse)
+async def create_plan_endpoint(
+    plan_data: PlanCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new strategic plan (admin only)."""
+    require_admin(current_user)
+
+    # Delegate to service layer
+    plan_data_dict = plan_data.model_dump()
+    plan = await create_plan_svc(plan_data_dict, db)
+
+    # Reload with goals relationship
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.id == plan.id)
+        .options(selectinload(StrategicPlan.goals))
+    )
+    return result.scalar_one()
+
+
+@router.put("/plans/{plan_id}", response_model=PlanResponse)
+async def update_plan_endpoint(
+    plan_id: int,
+    plan_data: PlanUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a strategic plan (admin only)."""
+    require_admin(current_user)
+
+    # Delegate to service layer
+    plan = await update_plan_svc(plan_id, plan_data.model_dump(exclude_unset=True), db)
+
+    # Reload with goals relationship
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.id == plan.id)
+        .options(selectinload(StrategicPlan.goals))
+    )
+    return result.scalar_one()
+
+
+@router.post("/plans/{plan_id}/activate")
+async def activate_plan(
+    plan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Activate a plan (deactivates any currently active plan)."""
+    require_admin(current_user)
+
+    # Deactivate current active plan
+    result = await db.execute(
+        select(StrategicPlan).where(StrategicPlan.status == PlanStatus.ACTIVE)
+    )
+    for active_plan in result.scalars().all():
+        active_plan.status = PlanStatus.ARCHIVED
+
+    # Activate new plan
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    plan.status = PlanStatus.ACTIVE
+    plan.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+
+    return {"message": f"Plan '{plan.title}' is now active"}
+
+
+@router.delete("/plans/{plan_id}")
+async def delete_plan(
+    plan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a strategic plan (admin only, cannot delete active plans)."""
+    require_admin(current_user)
+
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    if plan.status == PlanStatus.ACTIVE:
+        raise HTTPException(
+            status_code=400, detail="Cannot delete active plan. Archive it first."
+        )
+
+    await db.delete(plan)
+    await db.commit()
+    return {"message": "Plan deleted"}
