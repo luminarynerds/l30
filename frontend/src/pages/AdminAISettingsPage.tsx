@@ -190,7 +190,7 @@ export default function AdminAISettingsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       </div>
     );
@@ -229,9 +229,9 @@ export default function AdminAISettingsPage() {
               )}
             </div>
             {expandedSections.includes("status") ? (
-              <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </button>
 
@@ -255,7 +255,7 @@ export default function AdminAISettingsPage() {
                       {ollamaStatus.models.map((model) => (
                         <li key={model.name} className="flex items-center justify-between text-sm">
                           <span className="font-mono text-lsc-dark dark:text-lsc-cream/80">{model.name}</span>
-                          <span className="text-lsc-dark/70">{formatBytes(model.size)}</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatBytes(model.size)}</span>
                         </li>
                       ))}
                     </ul>
@@ -308,9 +308,9 @@ export default function AdminAISettingsPage() {
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Meeting Brief Configuration</span>
             </div>
             {expandedSections.includes("config") ? (
-              <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </button>
 
@@ -417,9 +417,9 @@ export default function AdminAISettingsPage() {
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Test Generation</span>
             </div>
             {expandedSections.includes("test") ? (
-              <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </button>
 
@@ -496,9 +496,9 @@ export default function AdminAISettingsPage() {
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Usage Statistics</span>
             </div>
             {expandedSections.includes("stats") ? (
-              <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </button>
 
@@ -543,7 +543,7 @@ export default function AdminAISettingsPage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-lsc-dark/70">No data</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No data</p>
                   )}
                 </div>
               </div>
@@ -558,13 +558,13 @@ export default function AdminAISettingsPage() {
             className="w-full px-6 py-4 flex items-center justify-between text-left"
           >
             <div className="flex items-center gap-3">
-              <Settings className="h-5 w-5 text-lsc-dark/70" />
+              <Settings className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Server Configuration</span>
             </div>
             {expandedSections.includes("server") ? (
-              <ChevronUp className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-lsc-dark/70" />
+              <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </button>
 

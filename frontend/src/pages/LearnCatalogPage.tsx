@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
+import { ExternalResourcesSection } from '../components/training';
 
 interface Course {
   id: number;
@@ -329,6 +330,21 @@ export default function LearnCatalogPage() {
               );
             })}
           </div>
+        )}
+
+        {/* Divider */}
+        {!loading && filteredCourses.length > 0 && (
+          <div className="my-12 border-t border-lsc-border dark:border-earth-700"></div>
+        )}
+
+        {/* External Resources Section */}
+        {!loading && (
+          <ExternalResourcesSection
+            showFilters={true}
+            featuredOnly={false}
+            maxResources={20}
+            showTitle={true}
+          />
         )}
       </div>
     </div>

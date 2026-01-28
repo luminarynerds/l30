@@ -158,7 +158,7 @@ export default function RegisterPage(): React.ReactElement {
                   placeholder="your.email@example.com"
                   maxLength={254}
                 />
-                <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
                   We'll use this to send you important updates
                 </p>
               </div>
@@ -186,13 +186,13 @@ export default function RegisterPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
-                <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+                <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
                   Use at least 8 characters
                 </p>
               </div>
@@ -278,7 +278,7 @@ export default function RegisterPage(): React.ReactElement {
         )}
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
           By creating an account, you agree to our{' '}
           <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Privacy Policy</a>
         </p>

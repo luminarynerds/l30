@@ -352,7 +352,7 @@ export default function StaffStrategicPage() {
       {otherGoals.length > 0 && (
         <div>
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-lsc-dark/70" />
+            <Building2 className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             Other Library Goals
           </h2>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
@@ -385,7 +385,7 @@ export default function StaffStrategicPage() {
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-lsc-dark/50" />
+                  <ChevronRight className="h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
                 </div>
               </div>
             ))}

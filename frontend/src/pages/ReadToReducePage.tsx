@@ -150,10 +150,10 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl p-4 mb-6 print:border print:border-lsc-border">
                 <div className="grid grid-cols-2 gap-4">
-                  <div><p className="text-sm text-lsc-dark/70">Student</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.patron_name}</p></div>
-                  <div><p className="text-sm text-lsc-dark/70">Report Period</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.date_from || "All time"} - {exportData.date_to || "Present"}</p></div>
-                  {exportData.teacher_name && <div><p className="text-sm text-lsc-dark/70">Teacher</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.teacher_name}</p></div>}
-                  {exportData.school_name && <div><p className="text-sm text-lsc-dark/70">School</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.school_name}</p></div>}
+                  <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Student</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.patron_name}</p></div>
+                  <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Report Period</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.date_from || "All time"} - {exportData.date_to || "Present"}</p></div>
+                  {exportData.teacher_name && <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Teacher</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.teacher_name}</p></div>}
+                  {exportData.school_name && <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">School</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.school_name}</p></div>}
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4 mb-6">
@@ -163,8 +163,8 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               </div>
               {exportData.badges_earned?.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b: any) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
-                <div><p className="text-xs text-lsc-dark/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
-                <div className="text-right"><p className="text-xs text-lsc-dark/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70"><QrCode className="w-4 h-4" /><span className="text-xs">littleschitt.com/reading/verify/{exportData.verification_code}</span></div></div>
+                <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
+                <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">littleschitt.com/reading/verify/{exportData.verification_code}</span></div></div>
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
@@ -265,7 +265,7 @@ export default function ReadToReducePage(): React.ReactElement {
   }
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70">Please log in to use Read to Reduce.</p></div>
+  if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to use Read to Reduce.</p></div>
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-2xl p-8 text-center shadow-lg border border-lsc-100 dark:border-lsc-dark">
@@ -357,7 +357,7 @@ export default function ReadToReducePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-lsc-dark/70"><Book className="w-12 h-12 mx-auto mb-2 opacity-50" /><p>No reading logged yet.</p></div>
+              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70"><Book className="w-12 h-12 mx-auto mb-2 opacity-50" /><p>No reading logged yet.</p></div>
             )}
           </div>
         </div>

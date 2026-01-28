@@ -265,9 +265,9 @@ export default function CirculationReportsPage(): React.ReactElement {
                 )}
               </div>
               {showAdvancedFilters ? (
-                <ChevronUp className="w-5 h-5 text-lsc-dark/70" aria-hidden="true" />
+                <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-lsc-dark/70" aria-hidden="true" />
+                <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               )}
             </button>
 
@@ -581,7 +581,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 />
               </Suspense>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70">
+              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 No trend data available
               </div>
             )}

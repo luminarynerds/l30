@@ -81,7 +81,7 @@ export function FormField({
       )}
 
       {helperText && !error && (
-        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40">
+        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
           {helperText}
         </p>
       )}

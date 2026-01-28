@@ -118,7 +118,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       <div className="mb-6 space-y-3 rounded-xl bg-lsc-cream dark:bg-lsc-brown/50 p-4">
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70" />
+          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder="Search staff by name..."
@@ -130,7 +130,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
 
         {/* Proficiency Filter */}
         <div className="flex items-center gap-2">
-          <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70" />
+          <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <select
             id="proficiency-level-filter"
             aria-label="Filter by proficiency level"

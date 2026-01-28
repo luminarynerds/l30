@@ -25,7 +25,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
       </div>
     )
   }
@@ -34,7 +34,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
     return (
       <div className="text-center py-12">
         <Bell className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-        <p className="text-lsc-dark/70">Unable to load notification preferences</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Unable to load notification preferences</p>
       </div>
     )
   }
