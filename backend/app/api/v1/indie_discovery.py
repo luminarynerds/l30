@@ -154,15 +154,6 @@ class CollectionResponse(BaseModel):
     created_at: datetime
 
 
-class ReviewResponse(BaseModel):
-    """Public review for a book"""
-    id: int
-    rating: int
-    review_text: Optional[str] = None
-    reviewer_name: str
-    created_at: datetime
-
-
 # ============================================================================
 # Helper Functions
 # ============================================================================
@@ -286,22 +277,6 @@ async def get_book_detail(
     )
 
 
-@router.get("/book/{slug}/reviews", response_model=List[ReviewResponse])
-async def get_book_reviews(
-    slug: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(10, ge=1, le=50),
-    db: AsyncSession = Depends(get_db)
-):
-    """Get public reviews for a book"""
-    ebook_id = parse_slug_id(slug)
-
-    # Verify ebook exists and is approved
-    await get_approved_ebook(db, ebook_id)
-
-    # TODO: Reviews feature temporarily disabled - IndieEbookReview model removed
-    # Return empty list until reviews are re-implemented
-    return []
 
 
 @router.get("/book/{slug}/recommendations", response_model=List[BookCardResponse])
