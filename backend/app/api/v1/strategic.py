@@ -3,16 +3,20 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.strategic import (GoalStatus, PlanStatus, StrategicGoal,
-                                 StrategicMilestone, StrategicPlan)
+from ...models.strategic import (GoalStatus, PlanStatus, StrategicAttachment,
+                                 StrategicComment, StrategicGoal,
+                                 StrategicGoalTemplate, StrategicMilestone,
+                                 StrategicNotification, StrategicPlan)
 from ...models.user import User
+import uuid
+import os
 from ...services.strategic_service import (
     create_plan as create_plan_svc,
     update_plan as update_plan_svc,
@@ -139,6 +143,211 @@ class ProgressUpdateRequest(BaseModel):
     status: Optional[str] = None
 
 
+# ============ Pagination Schemas ============
+
+
+class PaginatedPlanSummary(BaseModel):
+    """Paginated list of plan summaries."""
+    items: List[PlanSummary]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class PaginatedGoalResponse(BaseModel):
+    """Paginated list of goals."""
+    items: List[GoalResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class PaginatedMilestoneResponse(BaseModel):
+    """Paginated list of milestones."""
+    items: List
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+# ============ Comment Schemas ============
+
+
+class CommentBase(BaseModel):
+    content: str
+    parent_id: Optional[int] = None
+
+
+class CommentCreate(CommentBase):
+    pass
+
+
+class CommentUpdate(BaseModel):
+    content: str
+
+
+class CommentUserInfo(BaseModel):
+    id: int
+    email: str
+    name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CommentResponse(BaseModel):
+    id: int
+    goal_id: int
+    user_id: int
+    content: str
+    parent_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    user: Optional[CommentUserInfo] = None
+    replies: List["CommentResponse"] = []
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Notification Schemas ============
+
+
+class NotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    notification_type: str
+    title: str
+    message: Optional[str] = None
+    link: Optional[str] = None
+    related_goal_id: Optional[int] = None
+    related_milestone_id: Optional[int] = None
+    is_read: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UnreadCountResponse(BaseModel):
+    unread_count: int
+
+
+# ============ Attachment Schemas ============
+
+
+class AttachmentResponse(BaseModel):
+    id: int
+    goal_id: Optional[int] = None
+    milestone_id: Optional[int] = None
+    filename: str
+    file_url: str
+    file_type: Optional[str] = None
+    file_size: Optional[int] = None
+    uploaded_by_id: Optional[int] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Analytics Schemas ============
+
+
+class GoalStatusBreakdown(BaseModel):
+    not_started: int = 0
+    on_track: int = 0
+    at_risk: int = 0
+    delayed: int = 0
+    completed: int = 0
+
+
+class DepartmentBreakdown(BaseModel):
+    department: str
+    count: int
+    progress: int
+
+
+class CategoryBreakdown(BaseModel):
+    category: str
+    count: int
+    progress: int
+
+
+class RecentProgressUpdate(BaseModel):
+    goal_id: int
+    goal_title: str
+    progress: int
+    note: Optional[str] = None
+    updated_at: str
+    updated_by: Optional[str] = None
+
+
+class UpcomingDeadline(BaseModel):
+    goal_id: int
+    title: str
+    target_date: datetime
+    progress: int
+    status: str
+    days_remaining: int
+
+
+class AtRiskGoal(BaseModel):
+    id: int
+    title: str
+    status: str
+    progress: int
+    target_date: Optional[datetime] = None
+    reason: str
+
+
+class AnalyticsResponse(BaseModel):
+    overall_progress: int
+    goals_by_status: GoalStatusBreakdown
+    goals_by_department: List[DepartmentBreakdown]
+    goals_by_category: List[CategoryBreakdown]
+    recent_progress_updates: List[RecentProgressUpdate]
+    upcoming_deadlines: List[UpcomingDeadline]
+    at_risk_goals: List[AtRiskGoal]
+    total_goals: int
+    plan_period: Optional[str] = None
+
+
+# ============ Board Report Schema ============
+
+
+class BoardReportGoal(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    department: Optional[str] = None
+    progress: int
+    status: str
+    target_date: Optional[datetime] = None
+    owner: Optional[str] = None
+    recent_updates: List[dict] = []
+
+
+class BoardReportResponse(BaseModel):
+    generated_at: datetime
+    plan_id: int
+    plan_title: str
+    plan_period: str
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    overall_progress: int
+    status_summary: GoalStatusBreakdown
+    goals_by_category: dict
+    goals: List[BoardReportGoal]
+    milestones: List[dict]
+    key_achievements: List[str]
+    areas_of_concern: List[str]
+
+
 # ============ Helper Functions ============
 
 
@@ -173,26 +382,37 @@ async def get_active_plan(db: AsyncSession = Depends(get_db)):
     return plan
 
 
-@router.get("/plans", response_model=List[PlanSummary])
+@router.get("/plans", response_model=PaginatedPlanSummary)
 async def list_plans(
     status: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all strategic plans. Public sees only active, staff sees all."""
+    """List all strategic plans with pagination. Public sees only active, staff sees all."""
     query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
+    count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
     if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
+        count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
     elif status:
         query = query.where(StrategicPlan.status == status)
+        count_query = count_query.where(StrategicPlan.status == status)
 
-    query = query.order_by(StrategicPlan.period_start.desc())
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(page_size)
     result = await db.execute(query)
     plans = result.scalars().all()
 
-    return [
+    items = [
         PlanSummary(
             id=p.id,
             title=p.title,
@@ -206,6 +426,14 @@ async def list_plans(
         )
         for p in plans
     ]
+
+    return PaginatedPlanSummary(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
 
 
 @router.get("/plans/{plan_id}", response_model=PlanResponse)
@@ -346,6 +574,51 @@ async def create_goal(
     return goal
 
 
+@router.get("/plans/{plan_id}/goals", response_model=PaginatedGoalResponse)
+async def list_goals(
+    plan_id: int,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+):
+    """List goals for a plan with pagination."""
+    # Verify plan exists
+    plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    if not plan_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    query = select(StrategicGoal).where(StrategicGoal.plan_id == plan_id)
+    count_query = select(func.count(StrategicGoal.id)).where(StrategicGoal.plan_id == plan_id)
+
+    # Apply filters
+    if status:
+        query = query.where(StrategicGoal.status == status)
+        count_query = count_query.where(StrategicGoal.status == status)
+    if category:
+        query = query.where(StrategicGoal.category == category)
+        count_query = count_query.where(StrategicGoal.category == category)
+
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(page_size)
+    result = await db.execute(query)
+    goals = result.scalars().all()
+
+    return PaginatedGoalResponse(
+        items=[GoalResponse.model_validate(g) for g in goals],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
+
+
 @router.put("/goals/{goal_id}", response_model=GoalResponse)
 async def update_goal(
     goal_id: int,
@@ -439,6 +712,42 @@ async def delete_goal(
     await db.delete(goal)
     await db.commit()
     return {"message": "Goal deleted"}
+
+
+class ReorderGoalsRequest(BaseModel):
+    goal_ids: List[int]
+
+
+@router.put("/plans/{plan_id}/goals/reorder")
+async def reorder_goals(
+    plan_id: int,
+    reorder_data: ReorderGoalsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reorder goals within a plan (admin only)."""
+    require_admin(current_user)
+
+    # Verify plan exists
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    # Update display_order for each goal
+    for index, goal_id in enumerate(reorder_data.goal_ids):
+        result = await db.execute(
+            select(StrategicGoal).where(
+                StrategicGoal.id == goal_id, StrategicGoal.plan_id == plan_id
+            )
+        )
+        goal = result.scalar_one_or_none()
+        if goal:
+            goal.display_order = index
+            goal.updated_at = datetime.utcnow()
+
+    await db.commit()
+    return {"message": "Goals reordered successfully"}
 
 
 # ============ Dashboard Endpoint ============
@@ -611,15 +920,18 @@ class OurStoryResponse(BaseModel):
 # ============ Milestone Endpoints ============
 
 
-@router.get("/plans/{plan_id}/milestones", response_model=List[MilestoneResponse])
+@router.get("/plans/{plan_id}/milestones", response_model=PaginatedMilestoneResponse)
 async def list_milestones(
     plan_id: int,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     include_private: bool = False,
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    """List milestones for a plan."""
+    """List milestones for a plan with pagination."""
     query = select(StrategicMilestone).where(StrategicMilestone.plan_id == plan_id)
+    count_query = select(func.count(StrategicMilestone.id)).where(StrategicMilestone.plan_id == plan_id)
 
     # Only staff/admin can see private milestones
     if (
@@ -628,12 +940,27 @@ async def list_milestones(
         or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]
     ):
         query = query.where(StrategicMilestone.is_public == True)
+        count_query = count_query.where(StrategicMilestone.is_public == True)
 
+    # Get total count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply pagination
+    offset = (page - 1) * page_size
     query = query.order_by(
         StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc()
-    )
+    ).offset(offset).limit(page_size)
     result = await db.execute(query)
-    return result.scalars().all()
+    milestones = result.scalars().all()
+
+    return PaginatedMilestoneResponse(
+        items=[MilestoneResponse.model_validate(m) for m in milestones],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+    )
 
 
 @router.post("/plans/{plan_id}/milestones", response_model=MilestoneResponse)
@@ -1003,3 +1330,880 @@ async def get_staff_goals(
         "mission": plan.mission,
         "goals": staff_goals,
     }
+
+
+# ============ Goal Template Schemas ============
+
+
+class TemplateMetricSchema(BaseModel):
+    name: str
+    unit: Optional[str] = None
+    target_placeholder: Optional[str] = None
+
+
+class TemplateBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: List[dict] = []
+    is_system_template: bool = False
+
+
+class TemplateCreate(TemplateBase):
+    pass
+
+
+class TemplateUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: Optional[List[dict]] = None
+    is_system_template: Optional[bool] = None
+
+
+class TemplateResponse(TemplateBase):
+    id: int
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Goal Template Endpoints ============
+
+
+@router.get("/templates", response_model=List[TemplateResponse])
+async def list_templates(
+    category: Optional[str] = None,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all goal templates."""
+    query = select(StrategicGoalTemplate)
+    if category:
+        query = query.where(StrategicGoalTemplate.category == category)
+    query = query.order_by(StrategicGoalTemplate.name)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get("/templates/{template_id}", response_model=TemplateResponse)
+async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
+    """Get a specific goal template."""
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return template
+
+
+@router.post("/templates", response_model=TemplateResponse)
+async def create_template(
+    template_data: TemplateCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new goal template (admin only)."""
+    require_admin(current_user)
+
+    template = StrategicGoalTemplate(**template_data.model_dump())
+    db.add(template)
+    await db.commit()
+    await db.refresh(template)
+    return template
+
+
+@router.put("/templates/{template_id}", response_model=TemplateResponse)
+async def update_template(
+    template_id: int,
+    template_data: TemplateUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a goal template (admin only)."""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    update_data = template_data.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(template, field, value)
+
+    await db.commit()
+    await db.refresh(template)
+    return template
+
+
+@router.delete("/templates/{template_id}")
+async def delete_template(
+    template_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a goal template (admin only)."""
+    require_admin(current_user)
+
+    result = await db.execute(
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
+    )
+    template = result.scalar_one_or_none()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    await db.delete(template)
+    await db.commit()
+    return {"message": "Template deleted"}
+
+
+@router.post("/templates/seed")
+async def seed_default_templates(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Seed default goal templates (admin only)."""
+    require_admin(current_user)
+
+    default_templates = [
+        {
+            "name": "Increase Library Card Registration",
+            "description": "A goal focused on growing the number of library card holders in the community through outreach, partnerships, and promotional campaigns.",
+            "category": "Community",
+            "suggested_timeline_months": 12,
+            "default_metrics": [
+                {"name": "New registrations", "unit": "cards", "target_placeholder": "1000"},
+                {"name": "Outreach events held", "unit": "events", "target_placeholder": "12"},
+                {"name": "Partner organizations", "unit": "partners", "target_placeholder": "5"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Expand Digital Collection",
+            "description": "Enhance the library's digital offerings including e-books, audiobooks, streaming services, and online databases to meet patron demand.",
+            "category": "Technology",
+            "suggested_timeline_months": 18,
+            "default_metrics": [
+                {"name": "Digital titles added", "unit": "titles", "target_placeholder": "5000"},
+                {"name": "Digital circulation increase", "unit": "%", "target_placeholder": "25"},
+                {"name": "New digital services", "unit": "services", "target_placeholder": "3"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Launch New Program",
+            "description": "Develop and launch a new library program to serve community needs, including planning, piloting, and full implementation.",
+            "category": "Programming",
+            "suggested_timeline_months": 6,
+            "default_metrics": [
+                {"name": "Program sessions held", "unit": "sessions", "target_placeholder": "24"},
+                {"name": "Participants reached", "unit": "people", "target_placeholder": "200"},
+                {"name": "Satisfaction rating", "unit": "%", "target_placeholder": "90"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Improve Facility",
+            "description": "Upgrade library facilities to better serve patrons, including renovations, accessibility improvements, and new amenities.",
+            "category": "Facilities",
+            "suggested_timeline_months": 24,
+            "default_metrics": [
+                {"name": "Square footage improved", "unit": "sq ft", "target_placeholder": "1000"},
+                {"name": "ADA compliance items", "unit": "items", "target_placeholder": "10"},
+                {"name": "Patron satisfaction", "unit": "%", "target_placeholder": "85"},
+            ],
+            "is_system_template": True,
+        },
+        {
+            "name": "Staff Training Initiative",
+            "description": "Comprehensive staff development program to enhance skills, knowledge, and service quality across all departments.",
+            "category": "Staff Development",
+            "suggested_timeline_months": 12,
+            "default_metrics": [
+                {"name": "Training hours per staff", "unit": "hours", "target_placeholder": "40"},
+                {"name": "Staff completing program", "unit": "%", "target_placeholder": "100"},
+                {"name": "New certifications earned", "unit": "certifications", "target_placeholder": "15"},
+            ],
+            "is_system_template": True,
+        },
+    ]
+
+    created_count = 0
+    for template_data in default_templates:
+        # Check if template with same name already exists
+        result = await db.execute(
+            select(StrategicGoalTemplate).where(
+                StrategicGoalTemplate.name == template_data["name"]
+            )
+        )
+        existing = result.scalar_one_or_none()
+        if not existing:
+            template = StrategicGoalTemplate(**template_data)
+            db.add(template)
+            created_count += 1
+
+    await db.commit()
+    return {
+        "message": f"Seeded {created_count} default templates",
+        "total_templates": len(default_templates),
+        "created": created_count,
+        "skipped": len(default_templates) - created_count,
+    }
+
+
+# ============ Comment Endpoints ============
+
+
+@router.post("/goals/{goal_id}/comments", response_model=CommentResponse)
+async def create_comment(
+    goal_id: int,
+    comment_data: CommentCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a comment on a goal (authenticated users)."""
+    # Verify goal exists
+    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
+    goal = result.scalar_one_or_none()
+    if not goal:
+        raise HTTPException(status_code=404, detail="Goal not found")
+
+    # If parent_id is provided, verify parent comment exists and belongs to the same goal
+    if comment_data.parent_id:
+        parent_result = await db.execute(
+            select(StrategicComment).where(
+                StrategicComment.id == comment_data.parent_id,
+                StrategicComment.goal_id == goal_id
+            )
+        )
+        if not parent_result.scalar_one_or_none():
+            raise HTTPException(status_code=404, detail="Parent comment not found")
+
+    comment = StrategicComment(
+        goal_id=goal_id,
+        user_id=current_user.id,
+        content=comment_data.content,
+        parent_id=comment_data.parent_id,
+    )
+    db.add(comment)
+    await db.commit()
+    await db.refresh(comment)
+
+    return CommentResponse(
+        id=comment.id,
+        goal_id=comment.goal_id,
+        user_id=comment.user_id,
+        content=comment.content,
+        parent_id=comment.parent_id,
+        created_at=comment.created_at,
+        updated_at=comment.updated_at,
+        user=CommentUserInfo(id=current_user.id, email=current_user.email, name=getattr(current_user, 'name', None)),
+        replies=[],
+    )
+
+
+@router.get("/goals/{goal_id}/comments", response_model=List[CommentResponse])
+async def list_comments(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List comments for a goal with nested replies."""
+    # Verify goal exists
+    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Goal not found")
+
+    # Get all comments for the goal with user info
+    result = await db.execute(
+        select(StrategicComment)
+        .where(StrategicComment.goal_id == goal_id)
+        .options(selectinload(StrategicComment.user))
+        .order_by(StrategicComment.created_at)
+    )
+    all_comments = result.scalars().all()
+
+    # Build a map of comments by id
+    comment_map = {}
+    for c in all_comments:
+        comment_map[c.id] = {
+            "id": c.id,
+            "goal_id": c.goal_id,
+            "user_id": c.user_id,
+            "content": c.content,
+            "parent_id": c.parent_id,
+            "created_at": c.created_at,
+            "updated_at": c.updated_at,
+            "user": CommentUserInfo(id=c.user.id, email=c.user.email, name=getattr(c.user, 'name', None)) if c.user else None,
+            "replies": [],
+        }
+
+    # Build tree structure
+    root_comments = []
+    for c in all_comments:
+        if c.parent_id and c.parent_id in comment_map:
+            comment_map[c.parent_id]["replies"].append(comment_map[c.id])
+        else:
+            root_comments.append(comment_map[c.id])
+
+    return [CommentResponse(**c) for c in root_comments]
+
+
+@router.put("/comments/{comment_id}", response_model=CommentResponse)
+async def update_comment(
+    comment_id: int,
+    comment_data: CommentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a comment (owner only)."""
+    result = await db.execute(
+        select(StrategicComment)
+        .where(StrategicComment.id == comment_id)
+        .options(selectinload(StrategicComment.user))
+    )
+    comment = result.scalar_one_or_none()
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+
+    # Only owner can update
+    if comment.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Only the comment owner can update this comment")
+
+    comment.content = comment_data.content
+    comment.updated_at = datetime.utcnow()
+    await db.commit()
+    await db.refresh(comment)
+
+    return CommentResponse(
+        id=comment.id,
+        goal_id=comment.goal_id,
+        user_id=comment.user_id,
+        content=comment.content,
+        parent_id=comment.parent_id,
+        created_at=comment.created_at,
+        updated_at=comment.updated_at,
+        user=CommentUserInfo(id=comment.user.id, email=comment.user.email, name=getattr(comment.user, 'name', None)) if comment.user else None,
+        replies=[],
+    )
+
+
+@router.delete("/comments/{comment_id}")
+async def delete_comment(
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a comment (owner or admin)."""
+    result = await db.execute(
+        select(StrategicComment).where(StrategicComment.id == comment_id)
+    )
+    comment = result.scalar_one_or_none()
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+
+    # Only owner or admin can delete
+    if comment.user_id != current_user.id and current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Only the comment owner or admin can delete this comment")
+
+    await db.delete(comment)
+    await db.commit()
+    return {"message": "Comment deleted"}
+
+
+# ============ Notification Endpoints ============
+
+
+@router.get("/notifications", response_model=List[NotificationResponse])
+async def list_notifications(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    unread_only: bool = False,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List user's notifications."""
+    query = select(StrategicNotification).where(StrategicNotification.user_id == current_user.id)
+
+    if unread_only:
+        query = query.where(StrategicNotification.is_read == False)
+
+    # Apply pagination
+    offset = (page - 1) * page_size
+    query = query.order_by(StrategicNotification.created_at.desc()).offset(offset).limit(page_size)
+
+    result = await db.execute(query)
+    notifications = result.scalars().all()
+
+    return [NotificationResponse.model_validate(n) for n in notifications]
+
+
+@router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(
+    notification_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a notification as read."""
+    result = await db.execute(
+        select(StrategicNotification).where(
+            StrategicNotification.id == notification_id,
+            StrategicNotification.user_id == current_user.id
+        )
+    )
+    notification = result.scalar_one_or_none()
+    if not notification:
+        raise HTTPException(status_code=404, detail="Notification not found")
+
+    notification.is_read = True
+    await db.commit()
+    return {"message": "Notification marked as read"}
+
+
+@router.post("/notifications/mark-all-read")
+async def mark_all_notifications_read(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark all user's notifications as read."""
+    result = await db.execute(
+        select(StrategicNotification).where(
+            StrategicNotification.user_id == current_user.id,
+            StrategicNotification.is_read == False
+        )
+    )
+    notifications = result.scalars().all()
+
+    count = 0
+    for n in notifications:
+        n.is_read = True
+        count += 1
+
+    await db.commit()
+    return {"message": f"Marked {count} notifications as read", "count": count}
+
+
+@router.get("/notifications/unread-count", response_model=UnreadCountResponse)
+async def get_unread_notification_count(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get count of unread notifications."""
+    result = await db.execute(
+        select(func.count(StrategicNotification.id)).where(
+            StrategicNotification.user_id == current_user.id,
+            StrategicNotification.is_read == False
+        )
+    )
+    count = result.scalar() or 0
+    return UnreadCountResponse(unread_count=count)
+
+
+# ============ Attachment Endpoints ============
+
+
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "/tmp/uploads/strategic")
+
+
+@router.post("/goals/{goal_id}/attachments", response_model=AttachmentResponse)
+async def upload_attachment(
+    goal_id: int,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload an attachment to a goal (staff/admin)."""
+    require_staff(current_user)
+
+    # Verify goal exists
+    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Goal not found")
+
+    # Validate file size (max 10MB)
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large. Maximum size is 10MB.")
+
+    # Create upload directory if it doesn't exist
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+    # Generate unique filename
+    file_ext = os.path.splitext(file.filename)[1] if file.filename else ""
+    unique_filename = f"{uuid.uuid4()}{file_ext}"
+    file_path = os.path.join(UPLOAD_DIR, unique_filename)
+
+    # Save file
+    with open(file_path, "wb") as f:
+        f.write(content)
+
+    # Create attachment record
+    attachment = StrategicAttachment(
+        goal_id=goal_id,
+        filename=file.filename or unique_filename,
+        file_url=f"/uploads/strategic/{unique_filename}",
+        file_type=file.content_type,
+        file_size=len(content),
+        uploaded_by_id=current_user.id,
+    )
+    db.add(attachment)
+    await db.commit()
+    await db.refresh(attachment)
+
+    return AttachmentResponse.model_validate(attachment)
+
+
+@router.get("/goals/{goal_id}/attachments", response_model=List[AttachmentResponse])
+async def list_attachments(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List attachments for a goal."""
+    # Verify goal exists
+    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Goal not found")
+
+    result = await db.execute(
+        select(StrategicAttachment)
+        .where(StrategicAttachment.goal_id == goal_id)
+        .order_by(StrategicAttachment.created_at.desc())
+    )
+    attachments = result.scalars().all()
+
+    return [AttachmentResponse.model_validate(a) for a in attachments]
+
+
+@router.delete("/attachments/{attachment_id}")
+async def delete_attachment(
+    attachment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete an attachment (staff/admin)."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(StrategicAttachment).where(StrategicAttachment.id == attachment_id)
+    )
+    attachment = result.scalar_one_or_none()
+    if not attachment:
+        raise HTTPException(status_code=404, detail="Attachment not found")
+
+    # Try to delete the file from disk
+    try:
+        file_path = os.path.join(UPLOAD_DIR, os.path.basename(attachment.file_url))
+        if os.path.exists(file_path):
+            os.remove(file_path)
+    except Exception:
+        pass  # Continue even if file deletion fails
+
+    await db.delete(attachment)
+    await db.commit()
+    return {"message": "Attachment deleted"}
+
+
+# ============ Analytics Endpoint ============
+
+
+@router.get("/analytics", response_model=AnalyticsResponse)
+async def get_analytics(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get comprehensive strategic planning analytics (staff/admin)."""
+    require_staff(current_user)
+
+    # Get active plan with goals
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.status == PlanStatus.ACTIVE)
+        .options(selectinload(StrategicPlan.goals))
+        .limit(1)
+    )
+    plan = result.scalar_one_or_none()
+
+    if not plan:
+        return AnalyticsResponse(
+            overall_progress=0,
+            goals_by_status=GoalStatusBreakdown(),
+            goals_by_department=[],
+            goals_by_category=[],
+            recent_progress_updates=[],
+            upcoming_deadlines=[],
+            at_risk_goals=[],
+            total_goals=0,
+            plan_period=None,
+        )
+
+    goals = plan.goals
+    total_goals = len(goals)
+
+    # Overall progress
+    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
+
+    # Goals by status
+    status_breakdown = GoalStatusBreakdown(
+        not_started=sum(1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]),
+        on_track=sum(1 for g in goals if str(g.status) in ["on_track", "GoalStatus.ON_TRACK"]),
+        at_risk=sum(1 for g in goals if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]),
+        delayed=sum(1 for g in goals if str(g.status) in ["delayed", "GoalStatus.DELAYED"]),
+        completed=sum(1 for g in goals if str(g.status) in ["completed", "GoalStatus.COMPLETED"]),
+    )
+
+    # Goals by department
+    dept_map = {}
+    for g in goals:
+        dept = g.department or "Unassigned"
+        if dept not in dept_map:
+            dept_map[dept] = {"count": 0, "progress_sum": 0}
+        dept_map[dept]["count"] += 1
+        dept_map[dept]["progress_sum"] += g.progress
+
+    goals_by_department = [
+        DepartmentBreakdown(
+            department=dept,
+            count=data["count"],
+            progress=data["progress_sum"] // data["count"] if data["count"] > 0 else 0,
+        )
+        for dept, data in dept_map.items()
+    ]
+
+    # Goals by category
+    cat_map = {}
+    for g in goals:
+        cat = g.category or "Uncategorized"
+        if cat not in cat_map:
+            cat_map[cat] = {"count": 0, "progress_sum": 0}
+        cat_map[cat]["count"] += 1
+        cat_map[cat]["progress_sum"] += g.progress
+
+    goals_by_category = [
+        CategoryBreakdown(
+            category=cat,
+            count=data["count"],
+            progress=data["progress_sum"] // data["count"] if data["count"] > 0 else 0,
+        )
+        for cat, data in cat_map.items()
+    ]
+
+    # Recent progress updates (from goal updates JSON)
+    recent_updates = []
+    for g in goals:
+        if g.updates:
+            for update in g.updates[-3:]:  # Last 3 updates per goal
+                recent_updates.append(
+                    RecentProgressUpdate(
+                        goal_id=g.id,
+                        goal_title=g.title,
+                        progress=update.get("progress", 0),
+                        note=update.get("note"),
+                        updated_at=update.get("date", ""),
+                        updated_by=update.get("updated_by"),
+                    )
+                )
+    # Sort by date and take most recent 10
+    recent_updates.sort(key=lambda x: x.updated_at, reverse=True)
+    recent_updates = recent_updates[:10]
+
+    # Upcoming deadlines (within next 30 days)
+    now = datetime.utcnow()
+    upcoming_deadlines = []
+    for g in goals:
+        if g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+            days_remaining = (g.target_date.replace(tzinfo=None) - now).days
+            if 0 <= days_remaining <= 30:
+                upcoming_deadlines.append(
+                    UpcomingDeadline(
+                        goal_id=g.id,
+                        title=g.title,
+                        target_date=g.target_date,
+                        progress=g.progress,
+                        status=str(g.status),
+                        days_remaining=days_remaining,
+                    )
+                )
+    upcoming_deadlines.sort(key=lambda x: x.days_remaining)
+
+    # At-risk goals
+    at_risk_goals = []
+    for g in goals:
+        if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
+            at_risk_goals.append(
+                AtRiskGoal(
+                    id=g.id,
+                    title=g.title,
+                    status=str(g.status),
+                    progress=g.progress,
+                    target_date=g.target_date,
+                    reason="Marked as at-risk",
+                )
+            )
+        elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
+            at_risk_goals.append(
+                AtRiskGoal(
+                    id=g.id,
+                    title=g.title,
+                    status=str(g.status),
+                    progress=g.progress,
+                    target_date=g.target_date,
+                    reason="Goal is delayed",
+                )
+            )
+        elif g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+            days_remaining = (g.target_date.replace(tzinfo=None) - now).days
+            if days_remaining < 0:
+                at_risk_goals.append(
+                    AtRiskGoal(
+                        id=g.id,
+                        title=g.title,
+                        status=str(g.status),
+                        progress=g.progress,
+                        target_date=g.target_date,
+                        reason=f"Overdue by {abs(days_remaining)} days",
+                    )
+                )
+
+    return AnalyticsResponse(
+        overall_progress=overall_progress,
+        goals_by_status=status_breakdown,
+        goals_by_department=goals_by_department,
+        goals_by_category=goals_by_category,
+        recent_progress_updates=recent_updates,
+        upcoming_deadlines=upcoming_deadlines,
+        at_risk_goals=at_risk_goals,
+        total_goals=total_goals,
+        plan_period=f"{plan.period_start.year}-{plan.period_end.year}",
+    )
+
+
+# ============ Board Report Endpoint ============
+
+
+@router.get("/plans/{plan_id}/board-report", response_model=BoardReportResponse)
+async def get_board_report(
+    plan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate a formatted board report for a strategic plan (admin only)."""
+    require_admin(current_user)
+
+    # Get plan with goals and milestones
+    result = await db.execute(
+        select(StrategicPlan)
+        .where(StrategicPlan.id == plan_id)
+        .options(
+            selectinload(StrategicPlan.goals),
+            selectinload(StrategicPlan.milestones)
+        )
+    )
+    plan = result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    goals = plan.goals
+    total_goals = len(goals)
+
+    # Overall progress
+    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
+
+    # Status summary
+    status_summary = GoalStatusBreakdown(
+        not_started=sum(1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]),
+        on_track=sum(1 for g in goals if str(g.status) in ["on_track", "GoalStatus.ON_TRACK"]),
+        at_risk=sum(1 for g in goals if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]),
+        delayed=sum(1 for g in goals if str(g.status) in ["delayed", "GoalStatus.DELAYED"]),
+        completed=sum(1 for g in goals if str(g.status) in ["completed", "GoalStatus.COMPLETED"]),
+    )
+
+    # Goals by category
+    goals_by_cat = {}
+    for g in goals:
+        cat = g.category or "Uncategorized"
+        if cat not in goals_by_cat:
+            goals_by_cat[cat] = {"count": 0, "progress": 0}
+        goals_by_cat[cat]["count"] += 1
+        goals_by_cat[cat]["progress"] += g.progress
+
+    for cat in goals_by_cat:
+        goals_by_cat[cat]["progress"] = (
+            goals_by_cat[cat]["progress"] // goals_by_cat[cat]["count"]
+            if goals_by_cat[cat]["count"] > 0 else 0
+        )
+
+    # Format goals for report
+    report_goals = [
+        BoardReportGoal(
+            id=g.id,
+            title=g.title,
+            description=g.description,
+            category=g.category,
+            department=g.department,
+            progress=g.progress,
+            status=str(g.status),
+            target_date=g.target_date,
+            owner=g.owner,
+            recent_updates=g.updates[-3:] if g.updates else [],
+        )
+        for g in goals
+    ]
+
+    # Format milestones for report
+    report_milestones = [
+        {
+            "id": m.id,
+            "title": m.title,
+            "description": m.description,
+            "achieved_date": m.achieved_date.isoformat() if m.achieved_date else None,
+            "celebration_text": m.celebration_text,
+            "milestone_type": m.milestone_type,
+        }
+        for m in plan.milestones
+        if m.achieved_date  # Only include achieved milestones
+    ]
+
+    # Key achievements (completed goals and achieved milestones)
+    key_achievements = []
+    for g in goals:
+        if str(g.status) in ["completed", "GoalStatus.COMPLETED"]:
+            key_achievements.append(f"Completed: {g.title}")
+    for m in plan.milestones:
+        if m.achieved_date:
+            key_achievements.append(f"Milestone: {m.title}")
+
+    # Areas of concern (at-risk and delayed goals)
+    areas_of_concern = []
+    now = datetime.utcnow()
+    for g in goals:
+        if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
+            areas_of_concern.append(f"At Risk: {g.title} - {g.progress}% complete")
+        elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
+            areas_of_concern.append(f"Delayed: {g.title} - {g.progress}% complete")
+        elif g.target_date and str(g.status) not in ["completed", "GoalStatus.COMPLETED"]:
+            days_remaining = (g.target_date.replace(tzinfo=None) - now).days
+            if days_remaining < 0:
+                areas_of_concern.append(
+                    f"Overdue: {g.title} - {g.progress}% complete, {abs(days_remaining)} days overdue"
+                )
+
+    return BoardReportResponse(
+        generated_at=datetime.utcnow(),
+        plan_id=plan.id,
+        plan_title=plan.title,
+        plan_period=f"{plan.period_start.year}-{plan.period_end.year}",
+        mission=plan.mission,
+        vision=plan.vision,
+        overall_progress=overall_progress,
+        status_summary=status_summary,
+        goals_by_category=goals_by_cat,
+        goals=report_goals,
+        milestones=report_milestones,
+        key_achievements=key_achievements,
+        areas_of_concern=areas_of_concern,
+    )

@@ -1,0 +1,827 @@
+import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  BarChart3,
+  Target,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Calendar,
+  TrendingUp,
+  Building2,
+  Users,
+  ChevronRight,
+  Edit2,
+  RefreshCw,
+  AlertCircle,
+  Activity,
+} from "lucide-react";
+import api from "../services/api";
+import toast from "react-hot-toast";
+
+// Types
+interface StrategicGoal {
+  id: number;
+  title: string;
+  description?: string;
+  public_description?: string;
+  category?: string;
+  department?: string;
+  target_date?: string;
+  progress: number;
+  status: string;
+  priority: number;
+  is_public: boolean;
+  staff_can_update: boolean;
+  metrics?: { name: string; current: number; target: number; unit?: string }[];
+}
+
+interface ProgressUpdate {
+  id: number;
+  goal_id: number;
+  goal_title: string;
+  progress: number;
+  note?: string;
+  updated_by_name: string;
+  created_at: string;
+}
+
+interface StrategicAnalytics {
+  plan_id: number;
+  plan_title: string;
+  period_start: string;
+  period_end: string;
+  overall_progress: number;
+  goals_completed: number;
+  goals_at_risk: number;
+  goals_delayed: number;
+  goals_on_track: number;
+  goals_not_started: number;
+  total_goals: number;
+  upcoming_deadlines: number;
+  goals_by_status: Record<string, number>;
+  goals_by_department: Record<string, number>;
+  goals_by_category: Record<string, number>;
+  progress_over_time: { date: string; progress: number }[];
+  at_risk_goals: StrategicGoal[];
+  upcoming_deadline_goals: StrategicGoal[];
+  recent_updates: ProgressUpdate[];
+}
+
+interface ActivePlan {
+  id: number;
+  title: string;
+  period_start: string;
+  period_end: string;
+  status: string;
+}
+
+// Status colors mapping
+const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
+  not_started: { bg: "bg-gray-100 dark:bg-gray-800", text: "text-gray-700 dark:text-gray-300", ring: "ring-gray-300" },
+  on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
+  at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
+  delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
+  completed: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-300", ring: "ring-blue-300" },
+};
+
+const statusLabels: Record<string, string> = {
+  not_started: "Not Started",
+  on_track: "On Track",
+  at_risk: "At Risk",
+  delayed: "Delayed",
+  completed: "Completed",
+};
+
+// Helper: days until/since date
+function getDaysFromNow(dateStr: string): number {
+  const target = new Date(dateStr);
+  const now = new Date();
+  const diff = target.getTime() - now.getTime();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+// Circular Progress Indicator
+function CircularProgress({ value, size = 120, strokeWidth = 10 }: { value: number; size?: number; strokeWidth?: number }) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = radius * 2 * Math.PI;
+  const offset = circumference - (value / 100) * circumference;
+
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg className="transform -rotate-90" width={size} height={size}>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className="text-lsc-cream dark:text-lsc-brown"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="text-lsc-orange transition-all duration-500"
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{Math.round(value)}%</span>
+      </div>
+    </div>
+  );
+}
+
+// Summary Card Component
+function SummaryCard({
+  title,
+  value,
+  icon: Icon,
+  color = "orange",
+  subtitle,
+}: {
+  title: string;
+  value: string | number;
+  icon: React.ElementType;
+  color?: "orange" | "green" | "yellow" | "red" | "blue" | "purple";
+  subtitle?: string;
+}) {
+  const colorClasses = {
+    orange: "bg-lsc-orange/10 text-lsc-orange",
+    green: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
+    yellow: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
+    red: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
+    blue: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    purple: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
+  };
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div className="flex items-center gap-4">
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${colorClasses[color]}`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{title}</p>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+          {subtitle && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{subtitle}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Horizontal Bar Chart Component
+function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; maxValue?: number }) {
+  const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
+  const max = maxValue || Math.max(...Object.values(data), 1);
+  const colors = [
+    "bg-lsc-orange",
+    "bg-blue-500",
+    "bg-green-500",
+    "bg-purple-500",
+    "bg-pink-500",
+    "bg-cyan-500",
+    "bg-amber-500",
+    "bg-indigo-500",
+  ];
+
+  return (
+    <div className="space-y-3">
+      {entries.map(([label, value], index) => (
+        <div key={label}>
+          <div className="flex justify-between text-sm mb-1">
+            <span className="text-lsc-dark dark:text-lsc-cream truncate pr-2">{label || "Unassigned"}</span>
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">{value}</span>
+          </div>
+          <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${colors[index % colors.length]}`}
+              style={{ width: `${(value / max) * 100}%` }}
+            />
+          </div>
+        </div>
+      ))}
+      {entries.length === 0 && (
+        <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No data available</p>
+      )}
+    </div>
+  );
+}
+
+// Donut Chart for Status Distribution
+function StatusDonutChart({ data }: { data: Record<string, number> }) {
+  const total = Object.values(data).reduce((sum, v) => sum + v, 0);
+  if (total === 0) {
+    return (
+      <div className="flex items-center justify-center h-48">
+        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">No goals yet</p>
+      </div>
+    );
+  }
+
+  const statusOrder = ["completed", "on_track", "at_risk", "delayed", "not_started"];
+  const statusColorMap: Record<string, string> = {
+    completed: "#3b82f6",
+    on_track: "#22c55e",
+    at_risk: "#eab308",
+    delayed: "#ef4444",
+    not_started: "#9ca3af",
+  };
+
+  let cumulativePercentage = 0;
+  const segments = statusOrder
+    .filter((status) => data[status] > 0)
+    .map((status) => {
+      const percentage = (data[status] / total) * 100;
+      const segment = {
+        status,
+        percentage,
+        offset: cumulativePercentage,
+        color: statusColorMap[status],
+      };
+      cumulativePercentage += percentage;
+      return segment;
+    });
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-40 h-40 mb-4">
+        <svg viewBox="0 0 100 100" className="transform -rotate-90">
+          {segments.map((segment, i) => {
+            const dashArray = `${segment.percentage * 2.51327} ${251.327 - segment.percentage * 2.51327}`;
+            const dashOffset = -segment.offset * 2.51327;
+            return (
+              <circle
+                key={segment.status}
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke={segment.color}
+                strokeWidth="20"
+                strokeDasharray={dashArray}
+                strokeDashoffset={dashOffset}
+                className="transition-all duration-500"
+              />
+            );
+          })}
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{total}</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {segments.map((segment) => (
+          <div key={segment.status} className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: segment.color }} />
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {statusLabels[segment.status]} ({data[segment.status]})
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Line Chart Placeholder for Progress Over Time
+function ProgressLineChart({ data }: { data: { date: string; progress: number }[] }) {
+  if (data.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-48 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
+        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">No progress data yet</p>
+      </div>
+    );
+  }
+
+  const maxProgress = Math.max(...data.map((d) => d.progress), 100);
+  const minProgress = 0;
+  const range = maxProgress - minProgress;
+
+  // Simple SVG line chart
+  const width = 100;
+  const height = 40;
+  const points = data.map((d, i) => {
+    const x = (i / (data.length - 1 || 1)) * width;
+    const y = height - ((d.progress - minProgress) / (range || 1)) * height;
+    return `${x},${y}`;
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="h-48 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg p-4 flex items-end">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full" preserveAspectRatio="none">
+          {/* Grid lines */}
+          <line x1="0" y1={height * 0.25} x2={width} y2={height * 0.25} stroke="currentColor" strokeWidth="0.2" className="text-lsc-border dark:text-earth-700" />
+          <line x1="0" y1={height * 0.5} x2={width} y2={height * 0.5} stroke="currentColor" strokeWidth="0.2" className="text-lsc-border dark:text-earth-700" />
+          <line x1="0" y1={height * 0.75} x2={width} y2={height * 0.75} stroke="currentColor" strokeWidth="0.2" className="text-lsc-border dark:text-earth-700" />
+          {/* Line */}
+          <polyline
+            points={points.join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-lsc-orange"
+          />
+          {/* Area fill */}
+          <polygon
+            points={`0,${height} ${points.join(" ")} ${width},${height}`}
+            className="fill-lsc-orange/20"
+          />
+          {/* Data points */}
+          {data.map((d, i) => {
+            const x = (i / (data.length - 1 || 1)) * width;
+            const y = height - ((d.progress - minProgress) / (range || 1)) * height;
+            return (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r="1.5"
+                className="fill-lsc-orange"
+              />
+            );
+          })}
+        </svg>
+      </div>
+      <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <span>{data[0]?.date ? new Date(data[0].date).toLocaleDateString() : ""}</span>
+        <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1].date).toLocaleDateString() : ""}</span>
+      </div>
+    </div>
+  );
+}
+
+// At-Risk Goals Table
+function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
+  if (goals.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <CheckCircle2 className="w-12 h-12 mx-auto text-green-500 mb-3" />
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No at-risk or delayed goals</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-lsc-border dark:border-earth-700">
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Goal</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Department</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Progress</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Target Date</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Status</th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {goals.map((goal) => {
+            const daysOverdue = goal.target_date ? -getDaysFromNow(goal.target_date) : 0;
+            const statusStyle = statusColors[goal.status] || statusColors.not_started;
+
+            return (
+              <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
+                <td className="py-3 px-4">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</p>
+                  {goal.category && (
+                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{goal.category}</span>
+                  )}
+                </td>
+                <td className="py-3 px-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {goal.department || "-"}
+                </td>
+                <td className="py-3 px-4">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-lsc-orange rounded-full"
+                        style={{ width: `${goal.progress}%` }}
+                      />
+                    </div>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-10">{goal.progress}%</span>
+                  </div>
+                </td>
+                <td className="py-3 px-4">
+                  <div className="text-sm">
+                    <p className="text-lsc-dark dark:text-lsc-cream">
+                      {goal.target_date ? new Date(goal.target_date).toLocaleDateString() : "-"}
+                    </p>
+                    {daysOverdue > 0 && (
+                      <p className="text-xs text-red-600 dark:text-red-400">{daysOverdue} days overdue</p>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3 px-4 text-center">
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyle.bg} ${statusStyle.text}`}>
+                    {statusLabels[goal.status]}
+                  </span>
+                </td>
+                <td className="py-3 px-4 text-right">
+                  <Link
+                    to={`/admin/strategic?goal=${goal.id}`}
+                    className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                    Edit
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Upcoming Deadlines Table
+function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
+  if (goals.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No upcoming deadlines in the next 30 days</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-lsc-border dark:border-earth-700">
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Goal</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Department</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Progress</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Target Date</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Days Left</th>
+          </tr>
+        </thead>
+        <tbody>
+          {goals.map((goal) => {
+            const daysRemaining = goal.target_date ? getDaysFromNow(goal.target_date) : 0;
+            const urgencyColor = daysRemaining <= 7 ? "text-red-600 dark:text-red-400" : daysRemaining <= 14 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400";
+
+            return (
+              <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
+                <td className="py-3 px-4">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</p>
+                </td>
+                <td className="py-3 px-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {goal.department || "-"}
+                </td>
+                <td className="py-3 px-4">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-orange" : "bg-yellow-500"}`}
+                        style={{ width: `${goal.progress}%` }}
+                      />
+                    </div>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-10">{goal.progress}%</span>
+                  </div>
+                </td>
+                <td className="py-3 px-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                  {goal.target_date ? new Date(goal.target_date).toLocaleDateString() : "-"}
+                </td>
+                <td className={`py-3 px-4 text-center font-medium ${urgencyColor}`}>
+                  {daysRemaining} days
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Recent Activity Feed
+function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
+  if (updates.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No recent activity</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {updates.map((update) => (
+        <div
+          key={update.id}
+          className="flex items-start gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/50"
+        >
+          <div className="w-10 h-10 rounded-full bg-lsc-orange/10 flex items-center justify-center shrink-0">
+            <TrendingUp className="w-5 h-5 text-lsc-orange" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              {update.goal_title}
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              Progress updated to <span className="font-medium">{update.progress}%</span>
+              {update.note && <span> - "{update.note}"</span>}
+            </p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              by {update.updated_by_name} on {new Date(update.created_at).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Main Page Component
+export default function StrategicAnalyticsPage() {
+  const { user } = useAuth();
+  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [analytics, setAnalytics] = useState<StrategicAnalytics | null>(null);
+  const [activePlan, setActivePlan] = useState<ActivePlan | null>(null);
+  const [dateRange, setDateRange] = useState<"30d" | "90d" | "year" | "all">("all");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchData = async () => {
+    try {
+      setError(null);
+      const [analyticsRes, planRes] = await Promise.all([
+        api.get(`/api/v1/strategic/analytics${dateRange !== "all" ? `?range=${dateRange}` : ""}`),
+        api.get("/api/v1/strategic/plans/active").catch(() => null),
+      ]);
+      setAnalytics(analyticsRes);
+      setActivePlan(planRes);
+    } catch (err: unknown) {
+      console.error("Failed to load analytics:", err);
+      setError("Failed to load strategic analytics. Please try again.");
+      toast.error("Failed to load analytics data");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchData();
+    } else {
+      setLoading(false);
+    }
+  }, [isAdmin, dateRange]);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    fetchData();
+  };
+
+  // Access denied for non-admins
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+            <Target className="w-16 h-16 mx-auto text-lsc-border mb-4" />
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              Strategic Analytics is only available to administrators.
+            </p>
+            <Link
+              to="/staff"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90"
+            >
+              <ChevronRight className="w-5 h-5" />
+              Go to Staff Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="motion-safe:animate-pulse space-y-6">
+            <div className="h-10 bg-lsc-white dark:bg-earth-800 rounded-lg w-64" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-28 bg-lsc-white dark:bg-earth-800 rounded-xl" />
+              ))}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="h-80 bg-lsc-white dark:bg-earth-800 rounded-xl" />
+              <div className="h-80 bg-lsc-white dark:bg-earth-800 rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !analytics) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+            <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Unable to Load Analytics</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              {error || "No active strategic plan found. Please create a plan first."}
+            </p>
+            <div className="flex justify-center gap-4 mt-6">
+              <button
+                onClick={handleRefresh}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90"
+              >
+                <RefreshCw className="w-5 h-5" />
+                Retry
+              </button>
+              <Link
+                to="/admin/strategic"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+              >
+                Manage Plans
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+              <BarChart3 className="w-8 h-8 text-lsc-orange" />
+              Strategic Analytics
+            </h1>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              {analytics.plan_title} ({new Date(analytics.period_start).getFullYear()} - {new Date(analytics.period_end).getFullYear()})
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value as typeof dateRange)}
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            >
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="year">Last year</option>
+              <option value="all">All time</option>
+            </select>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50"
+            >
+              <RefreshCw className={`w-5 h-5 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* Summary Cards with Circular Progress */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {/* Overall Progress - Special card with circular indicator */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700 sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-4">
+              <CircularProgress value={analytics.overall_progress} size={80} strokeWidth={8} />
+              <div>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Overall Progress</p>
+                <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {analytics.total_goals} Goals
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <SummaryCard
+            title="Goals Completed"
+            value={analytics.goals_completed}
+            icon={CheckCircle2}
+            color="green"
+            subtitle={`${Math.round((analytics.goals_completed / (analytics.total_goals || 1)) * 100)}% of total`}
+          />
+
+          <SummaryCard
+            title="Goals At Risk"
+            value={analytics.goals_at_risk + analytics.goals_delayed}
+            icon={AlertTriangle}
+            color="yellow"
+            subtitle={`${analytics.goals_delayed} delayed, ${analytics.goals_at_risk} at risk`}
+          />
+
+          <SummaryCard
+            title="Upcoming Deadlines"
+            value={analytics.upcoming_deadlines}
+            icon={Clock}
+            color="blue"
+            subtitle="Next 30 days"
+          />
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Progress Over Time */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-lsc-orange" />
+              Progress Over Time
+            </h2>
+            <ProgressLineChart data={analytics.progress_over_time} />
+          </div>
+
+          {/* Goals by Status */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Target className="w-5 h-5 text-lsc-orange" />
+              Goals by Status
+            </h2>
+            <StatusDonutChart data={analytics.goals_by_status} />
+          </div>
+
+          {/* Goals by Department */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-lsc-orange" />
+              Goals by Department
+            </h2>
+            <HorizontalBarChart data={analytics.goals_by_department} />
+          </div>
+
+          {/* Goals by Category */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Users className="w-5 h-5 text-lsc-orange" />
+              Goals by Category
+            </h2>
+            <HorizontalBarChart data={analytics.goals_by_category} />
+          </div>
+        </div>
+
+        {/* At-Risk Goals Table */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              At-Risk & Delayed Goals
+            </h2>
+          </div>
+          <AtRiskGoalsTable goals={analytics.at_risk_goals} />
+        </div>
+
+        {/* Upcoming Deadlines Table */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-blue-500" />
+              Upcoming Deadlines (Next 30 Days)
+            </h2>
+          </div>
+          <UpcomingDeadlinesTable goals={analytics.upcoming_deadline_goals} />
+        </div>
+
+        {/* Recent Activity Feed */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Activity className="w-5 h-5 text-lsc-orange" />
+              Recent Activity
+            </h2>
+          </div>
+          <div className="p-6">
+            <RecentActivityFeed updates={analytics.recent_updates} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
