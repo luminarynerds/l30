@@ -33,7 +33,7 @@ export default function AboutUsPage() {
       {/* Cookie of the Week */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
-          <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+          <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Cookie of the Week
           </h2>
@@ -57,7 +57,7 @@ export default function AboutUsPage() {
               {cookie.is_classic_recipe && (
                 <>
                   <span>•</span>
-                  <span className="text-lsc-orange dark:text-lsc-orange font-medium">Classic Recipe</span>
+                  <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">Classic Recipe</span>
                 </>
               )}
             </div>
@@ -66,7 +66,7 @@ export default function AboutUsPage() {
                 href={cookie.recipe_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block mt-4 text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange800 dark:hover:text-lsc-orange300 underline text-sm"
+                className="inline-block mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange800 dark:hover:text-lsc-orange300 underline text-sm"
               >
                 View Recipe →
               </a>
@@ -82,7 +82,7 @@ export default function AboutUsPage() {
       {/* Ernie Sighting */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
-          <Cat className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+          <Cat className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Latest Ernie Sighting
           </h2>
@@ -124,7 +124,7 @@ export default function AboutUsPage() {
       {/* Staff Bios */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+          <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">Meet Our Team</h2>
         </div>
         {staffLoading ? (
@@ -147,14 +147,14 @@ export default function AboutUsPage() {
                     />
                   ) : (
                     <div className="w-20 h-20 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                      <Users className="w-10 h-10 text-lsc-dark/50 dark:text-lsc-dark/70" />
+                      <Users className="w-10 h-10 text-lsc-dark/50 dark:text-lsc-cream/70" />
                     </div>
                   )}
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {staff.staff_name}
                     </h3>
-                    <p className="text-lsc-orange dark:text-lsc-orange text-sm mb-2">{staff.role}</p>
+                    <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-2">{staff.role}</p>
                     {staff.years_of_service !== null && (
                       <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
                         {staff.years_of_service} years of service

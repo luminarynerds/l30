@@ -34,7 +34,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: '3D Printing',
-    icon: <Box aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Box aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Getting Started Guide', url: '#' },
       { name: 'File Preparation Tips', url: '#' },
@@ -43,7 +43,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Laser Cutting',
-    icon: <Scissors aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Scissors aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Safety Certification', url: '#' },
       { name: 'Design Templates', url: '#' },
@@ -52,7 +52,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Electronics Lab',
-    icon: <Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Arduino Starter Guide', url: '#' },
       { name: 'Soldering Basics', url: '#' },
@@ -61,7 +61,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Media Studio',
-    icon: <Video aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />,
+    icon: <Video aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Studio Booking', url: '#' },
       { name: 'Equipment List', url: '#' },
@@ -185,7 +185,7 @@ export default function MakerspacePage(): React.ReactElement {
         )
       case 'in-use':
         return (
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange">
+          <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light">
             In Use
           </span>
         )
@@ -205,7 +205,7 @@ export default function MakerspacePage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Cpu aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange" />
+              <Cpu aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -223,7 +223,7 @@ export default function MakerspacePage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Maker Resources
             </h2>
@@ -245,7 +245,7 @@ export default function MakerspacePage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -267,7 +267,7 @@ export default function MakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange'
+                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -284,7 +284,7 @@ export default function MakerspacePage(): React.ReactElement {
             {/* Info Banner */}
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
               <div className="flex items-start gap-3">
-                <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange mt-0.5" />
+                <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
                 <div>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     <strong>First time using the Makerspace?</strong> Some equipment requires a brief certification course before use.
@@ -315,7 +315,7 @@ export default function MakerspacePage(): React.ReactElement {
                   </p>
                   <div className="flex items-center justify-between">
                     {equipment.requiresCertification && (
-                      <span className="text-xs text-lsc-orange dark:text-lsc-orange flex items-center gap-1">
+                      <span className="text-xs text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
                         <Info aria-hidden="true" className="w-3 h-3" />
                         Certification required
                       </span>
@@ -326,7 +326,7 @@ export default function MakerspacePage(): React.ReactElement {
                       className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
                         equipment.availability === 'available'
                           ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed'
+                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                       }`}
                     >
                       Book Now
@@ -421,7 +421,7 @@ export default function MakerspacePage(): React.ReactElement {
                   className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors ${
                     selectedEquipment && selectedDate && selectedTime
                       ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-dark/70 cursor-not-allowed'
+                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
                 >
                   Confirm Booking
@@ -435,7 +435,7 @@ export default function MakerspacePage(): React.ReactElement {
                 Your Upcoming Bookings
               </h3>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-3" />
+                <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
                   No upcoming bookings. Reserve equipment time above!
                 </p>
@@ -447,7 +447,7 @@ export default function MakerspacePage(): React.ReactElement {
         {activeTab === 'workshops' && (
           <div className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 mb-6">
-              <p className="text-sm text-lsc-dark dark:text-lsc-orange/50">
+              <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>All workshops are free!</strong> Registration is required as space is limited.
                 Some workshops provide certification for equipment use.
               </p>
@@ -542,7 +542,7 @@ export default function MakerspacePage(): React.ReactElement {
               ))
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-dark/70 mb-3" />
+                <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
                   No upcoming makerspace workshops scheduled.
                 </p>

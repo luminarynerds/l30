@@ -66,7 +66,7 @@ export default function ProgramRegistrationModal({
         <div className="p-4">
           {success ? (
             <div className="text-center py-6">
-              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange mx-auto mb-4" />
+              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 You're all set!
               </h3>

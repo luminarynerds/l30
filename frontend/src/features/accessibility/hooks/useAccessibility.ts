@@ -70,7 +70,7 @@ export function useAccessibility(): AccessibilityContextType &
         };
 
         // Store locally for now - could be sent to analytics service
-        const existing = localStorage.getItem('atlas-accessibility-analytics') || '[]';
+        const existing = localStorage.getItem('lsc-accessibility-analytics') || '[]';
         const analyticsData = JSON.parse(existing);
         analyticsData.push(analytics);
 
@@ -79,7 +79,7 @@ export function useAccessibility(): AccessibilityContextType &
           analyticsData.splice(0, analyticsData.length - 100);
         }
 
-        localStorage.setItem('atlas-accessibility-analytics', JSON.stringify(analyticsData));
+        localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
       } catch (error) {
         // Silently fail analytics - don't break the app
         console.warn('Accessibility analytics tracking failed:', error);

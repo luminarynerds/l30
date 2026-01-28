@@ -471,7 +471,7 @@ export default function StrategicPlanPage() {
             {plan.values.map((value, i) => (
               <span
                 key={i}
-                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-orange/50 rounded-full"
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full"
               >
                 {value}
               </span>

@@ -78,7 +78,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           <p>
             <a
               href="tel:6135551234"
-              className="text-lsc-orange dark:text-lsc-orange font-bold hover:underline decoration-2"
+              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               (613) 555-1234
             </a>
@@ -86,7 +86,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           <p>
             <a
               href="mailto:howdy@littleschitt.com"
-              className="text-lsc-orange dark:text-lsc-orange font-bold hover:underline decoration-2"
+              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               howdy@littleschitt.com
             </a>

@@ -31,15 +31,15 @@ export function GentleProgress({
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-1">
           {completed === total ? (
-            <CheckCircle2 className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+            <CheckCircle2 className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           ) : (
-            <TrendingUp aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+            <TrendingUp aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           )}
         </div>
         <div className="flex-1">
           <p className="text-lsc-dark dark:text-lsc-border font-medium mb-1">{getMessage()}</p>
           {showPercentage && (
-            <div className="text-sm text-lsc-orange dark:text-lsc-dark/50">{percentage}% complete</div>
+            <div className="text-sm text-lsc-orange dark:text-lsc-cream/50">{percentage}% complete</div>
           )}
         </div>
       </div>

@@ -74,7 +74,7 @@ export function PomodoroTimer({
           {isBreak ? (
             <Coffee aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
           ) : (
-            <Timer aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" />
+            <Timer aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
           )}
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
             {isBreak ? 'Break Time' : 'Focus Time'}
@@ -103,7 +103,7 @@ export function PomodoroTimer({
       </button>
 
       {secondsLeft === 0 && !isBreak && (
-        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-lsc-700 rounded-2xl text-lsc-dark dark:text-lsc-orange/50 text-sm text-center">
+        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-lsc-700 rounded-2xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
           Time for a break! Great work!
         </div>
       )}

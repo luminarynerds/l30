@@ -38,7 +38,7 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
+        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h3>
       </div>
 
@@ -107,7 +107,7 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
       {hasActiveFilters && (
         <button
           onClick={() => onChange({})}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors"
         >
           <X className="w-4 h-4" aria-hidden="true" />
           Clear all filters

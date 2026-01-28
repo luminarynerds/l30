@@ -181,7 +181,7 @@ export const SkillAssessment: React.FC<Props> = ({
     >
       {/* Subtitle */}
       <div className="mb-6 pb-4 border-b border-lsc-border dark:border-earth-700">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-dark/70">{skillName}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{skillName}</p>
       </div>
 
       {/* Error message */}
@@ -197,7 +197,7 @@ export const SkillAssessment: React.FC<Props> = ({
           onClick={() => setShowPreview(false)}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
             !showPreview
-              ? 'bg-lsc-orange text-white dark:bg-lsc-orange'
+              ? 'bg-lsc-orange text-white dark:bg-lsc-orange-light'
               : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
           }`}
         >
@@ -208,7 +208,7 @@ export const SkillAssessment: React.FC<Props> = ({
           onClick={() => setShowPreview(true)}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
             showPreview
-              ? 'bg-lsc-orange text-white dark:bg-lsc-orange'
+              ? 'bg-lsc-orange text-white dark:bg-lsc-orange-light'
               : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
           }`}
         >
@@ -292,14 +292,14 @@ export const SkillAssessment: React.FC<Props> = ({
       {/* Questions List */}
       {initialLoading && !showPreview && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
         </div>
       )}
 
       {!initialLoading && questions.length === 0 && !showPreview && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
           <ClipboardList aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-dark/70">No questions yet. Add your first question above.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet. Add your first question above.</p>
         </div>
       )}
 
@@ -325,7 +325,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <GripVertical aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-lsc-dark/70" />
                 <div className="flex-1">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{question.question}</p>
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/70">
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="font-medium">Answer:</span> {question.correct_answer}
                   </p>
                 </div>
@@ -351,7 +351,7 @@ export const SkillAssessment: React.FC<Props> = ({
 
           {questions.length === 0 && (
             <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
-              <p className="text-lsc-dark/70 dark:text-lsc-dark/70">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No questions added yet. Add questions to create the assessment.
               </p>
             </div>
@@ -360,10 +360,10 @@ export const SkillAssessment: React.FC<Props> = ({
           {questions.map((question, index) => (
             <div key={index} className="space-y-2 rounded-xl border border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-6">
               <div className="flex items-start justify-between">
-                <div className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-dark/70">
+                <div className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Question {index + 1} of {questions.length}
                 </div>
-                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-dark/50">
+                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
                   Short Answer
                 </span>
               </div>
@@ -380,7 +380,7 @@ export const SkillAssessment: React.FC<Props> = ({
               </div>
 
               <details className="mt-4">
-                <summary className="cursor-pointer font-medium text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange dark:hover:text-lsc-orange300">
+                <summary className="cursor-pointer font-medium text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange300">
                   Show Answer & Explanation
                 </summary>
                 <div className="mt-3 space-y-3 rounded-2xl bg-lsc-white dark:bg-earth-800 p-4">
@@ -412,7 +412,7 @@ export const SkillAssessment: React.FC<Props> = ({
             onSuccess();
             onClose();
           }}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
         >
           <Save aria-hidden="true" className="w-5 h-5" />
           Done

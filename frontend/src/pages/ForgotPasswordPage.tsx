@@ -109,7 +109,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
           Remember your password?{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange font-medium">
+          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light font-medium">
             Sign in
           </Link>
         </p>

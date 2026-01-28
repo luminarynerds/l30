@@ -545,3 +545,233 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
   })
   return handleResponse(res)
 }
+
+// ==================== Public Discovery API ====================
+
+export interface BookDetailPublic {
+  id: number
+  slug: string
+  title: string
+  description: string
+  cover_url: string | null
+  genre: string | null
+  subjects: string[]
+  language: string
+  word_count: number | null
+  isbn: string | null
+  publication_year: number | null
+  content_rating: ContentRating
+  content_warnings: string[]
+  author_id: number
+  author_pen_name: string
+  author_bio: string | null
+  author_profile_image: string | null
+  author_verified: boolean
+  available_copies: number
+  total_copies: number
+  borrow_duration_days: number
+  average_rating: number | null
+  rating_count: number
+  total_borrows: number
+  created_at: string
+}
+
+export interface AuthorProfilePublic {
+  id: number
+  slug: string
+  pen_name: string
+  bio: string | null
+  profile_image_url: string | null
+  website_url: string | null
+  goodreads_url: string | null
+  amazon_author_url: string | null
+  verified: boolean
+  approved_books: number
+  total_borrows: number
+  follower_count: number
+  joined_at: string
+}
+
+export interface BookCard {
+  id: number
+  slug: string
+  title: string
+  description: string
+  cover_url: string | null
+  genre: string | null
+  content_rating: ContentRating
+  author_id: number
+  author_pen_name: string
+  available_copies: number
+  total_copies: number
+  average_rating: number | null
+  rating_count: number
+  total_borrows: number
+}
+
+export interface DiscoveryPageData {
+  featured: BookCard[]
+  trending: BookCard[]
+  new_arrivals: BookCard[]
+  staff_picks: BookCard[]
+  popular_genres: { name: string; count: number }[]
+  total_books: number
+  total_authors: number
+}
+
+export interface GenrePageData {
+  genre: string
+  description: string | null
+  books: BookCard[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+  related_genres: string[]
+}
+
+export interface CollectionData {
+  id: string
+  slug: string
+  title: string
+  description: string | null
+  cover_url: string | null
+  curator_name: string
+  book_count: number
+  books: BookCard[]
+  created_at: string
+}
+
+export interface PublicReview {
+  id: number
+  rating: number
+  review_text: string | null
+  reviewer_name: string
+  created_at: string
+}
+
+export interface GenreInfo {
+  name: string
+  slug: string
+  count: number
+  description: string | null
+}
+
+export interface CollectionSummary {
+  id: string
+  slug: string
+  title: string
+  description: string | null
+  book_count: number
+}
+
+// Get full book details for public page
+export async function getPublicBookDetail(slug: string): Promise<BookDetailPublic> {
+  const res = await fetch(`/api/v1/indie/public/book/${slug}`)
+  return handleResponse(res)
+}
+
+// Get book reviews
+export async function getPublicBookReviews(slug: string, page: number = 1): Promise<PublicReview[]> {
+  const res = await fetch(`/api/v1/indie/public/book/${slug}/reviews?page=${page}`)
+  return handleResponse(res)
+}
+
+// Get book recommendations
+export async function getPublicBookRecommendations(slug: string, limit: number = 6): Promise<BookCard[]> {
+  const res = await fetch(`/api/v1/indie/public/book/${slug}/recommendations?limit=${limit}`)
+  return handleResponse(res)
+}
+
+// Get full author profile for public page
+export async function getPublicAuthorDetail(slug: string): Promise<AuthorProfilePublic> {
+  const res = await fetch(`/api/v1/indie/public/author/${slug}`)
+  return handleResponse(res)
+}
+
+// Get author's books
+export async function getPublicAuthorBooks(slug: string, page: number = 1): Promise<BookCard[]> {
+  const res = await fetch(`/api/v1/indie/public/author/${slug}/books?page=${page}`)
+  return handleResponse(res)
+}
+
+// Get discovery landing page data
+export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
+  const res = await fetch('/api/v1/indie/public/discover')
+  return handleResponse(res)
+}
+
+// Get genre page data
+export async function getGenrePage(genre: string, params?: {
+  page?: number
+  per_page?: number
+  sort?: 'popular' | 'new' | 'rating'
+}): Promise<GenrePageData> {
+  const searchParams = new URLSearchParams()
+  if (params?.page) searchParams.append('page', params.page.toString())
+  if (params?.per_page) searchParams.append('per_page', params.per_page.toString())
+  if (params?.sort) searchParams.append('sort', params.sort)
+
+  const res = await fetch(`/api/v1/indie/public/genre/${encodeURIComponent(genre)}?${searchParams}`)
+  return handleResponse(res)
+}
+
+// Get all genres
+export async function getGenreList(): Promise<GenreInfo[]> {
+  const res = await fetch('/api/v1/indie/public/genres')
+  return handleResponse(res)
+}
+
+// Get collection list
+export async function getCollectionList(): Promise<CollectionSummary[]> {
+  const res = await fetch('/api/v1/indie/public/collections')
+  return handleResponse(res)
+}
+
+// Get collection details
+export async function getCollection(slug: string, page: number = 1): Promise<CollectionData> {
+  const res = await fetch(`/api/v1/indie/public/collection/${slug}?page=${page}`)
+  return handleResponse(res)
+}
+
+// Get discovery feed (infinite scroll)
+export async function getDiscoveryFeed(params?: {
+  cursor?: number
+  limit?: number
+  genre?: string
+  content_rating?: ContentRating
+}): Promise<BookCard[]> {
+  const searchParams = new URLSearchParams()
+  if (params?.cursor) searchParams.append('cursor', params.cursor.toString())
+  if (params?.limit) searchParams.append('limit', params.limit.toString())
+  if (params?.genre) searchParams.append('genre', params.genre)
+  if (params?.content_rating) searchParams.append('content_rating', params.content_rating)
+
+  const res = await fetch(`/api/v1/indie/public/feed?${searchParams}`)
+  return handleResponse(res)
+}
+
+// Get embed widget URLs
+export function getBookEmbedUrl(bookId: number, theme: 'light' | 'dark' = 'light'): string {
+  return `/api/v1/indie/public/embed/book/${bookId}?theme=${theme}`
+}
+
+export function getAuthorEmbedUrl(authorId: number, theme: 'light' | 'dark' = 'light'): string {
+  return `/api/v1/indie/public/embed/author/${authorId}?theme=${theme}`
+}
+
+// Get RSS feed URL
+export function getRssFeedUrl(genre?: string): string {
+  return genre ? `/api/v1/indie/public/feed.rss?genre=${encodeURIComponent(genre)}` : '/api/v1/indie/public/feed.rss'
+}
+
+// Get Atom feed URL
+export function getAtomFeedUrl(genre?: string): string {
+  return genre ? `/api/v1/indie/public/feed.atom?genre=${encodeURIComponent(genre)}` : '/api/v1/indie/public/feed.atom'
+}
+
+// Helper to generate slug from title and id
+export function generateSlug(title: string, id: number): string {
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)
+  return `${slug}-${id}`
+}

@@ -98,7 +98,7 @@ export default function ContactPage(): React.ReactElement {
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <Mail aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange" />
+            <Mail aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Contact Us
@@ -114,12 +114,12 @@ export default function ContactPage(): React.ReactElement {
         {/* Phone */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
-            <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
           <a
             href="tel:6135551234"
-            className="text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+            className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
             (613) 555-1234
           </a>
@@ -138,7 +138,7 @@ export default function ContactPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
             href="mailto:howdy@littleschitt.com"
-            className="text-lsc-orange dark:text-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+            className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
             howdy@littleschitt.com
           </a>
@@ -150,7 +150,7 @@ export default function ContactPage(): React.ReactElement {
         {/* Address with Map */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
-            <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+            <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -161,8 +161,8 @@ export default function ContactPage(): React.ReactElement {
           {/* Map Placeholder */}
           <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
             <div className="text-center">
-              <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-dark/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-cream0 dark:text-lsc-dark/70 dark:text-lsc-cream/80">Map</span>
+              <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
+              <span className="text-xs text-lsc-cream0 dark:text-lsc-cream/70 dark:text-lsc-cream/80">Map</span>
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function ContactPage(): React.ReactElement {
       {/* Hours of Operation */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
-          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Hours of Operation
           </h2>
@@ -179,19 +179,19 @@ export default function ContactPage(): React.ReactElement {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Monday - Thursday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange font-semibold">9:00 AM - 8:00 PM</p>
+            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Friday - Saturday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange font-semibold">10:00 AM - 6:00 PM</p>
+            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">10:00 AM - 6:00 PM</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sunday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange font-semibold">1:00 PM - 5:00 PM</p>
+            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">1:00 PM - 5:00 PM</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Holidays</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange font-semibold text-sm">Closed on statutory holidays. Check our Events page for special hours.</p>
+            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold text-sm">Closed on statutory holidays. Check our Events page for special hours.</p>
           </div>
         </div>
       </section>
@@ -318,7 +318,7 @@ export default function ContactPage(): React.ReactElement {
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange dark:text-lsc-dark/50" />
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
             <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
               Frequently Asked Questions
             </h2>
@@ -367,7 +367,7 @@ export default function ContactPage(): React.ReactElement {
       {/* Directions Section */}
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Navigation aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange" />
+          <Navigation aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Getting Here
           </h2>

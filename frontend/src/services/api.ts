@@ -60,6 +60,9 @@ export * from './learning-paths-api'
 // Certificates domain
 export * from './certificates-api'
 
+// Notifications domain
+export * from './notifications-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'

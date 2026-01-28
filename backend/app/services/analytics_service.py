@@ -1,12 +1,11 @@
 """
 Analytics Service for LSC Library.
 Provides circulation, reading, patron engagement, and collection health analytics.
-Ported from Atlas with improvements and caching.
 """
 
 import asyncio
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 from sqlalchemy import and_, func, or_, select
@@ -34,7 +33,7 @@ class AnalyticsCache:
         """Get cached value if not expired."""
         if key in self._cache:
             value, timestamp = self._cache[key]
-            if (datetime.utcnow() - timestamp).total_seconds() < self._ttl:
+            if (datetime.now(timezone.utc) - timestamp).total_seconds() < self._ttl:
                 return value
             else:
                 del self._cache[key]
@@ -42,7 +41,7 @@ class AnalyticsCache:
 
     def set(self, key: str, value: Any) -> None:
         """Cache a value with current timestamp."""
-        self._cache[key] = (value, datetime.utcnow())
+        self._cache[key] = (value, datetime.now(timezone.utc))
 
     def clear(self) -> None:
         """Clear all cached values."""
@@ -79,7 +78,7 @@ class CirculationAnalytics:
             if cached:
                 return cached
 
-        end_date = datetime.utcnow()
+        end_date = datetime.now(timezone.utc)
         start_date = end_date - timedelta(days=days)
 
         # Previous period for trend calculation
@@ -110,7 +109,7 @@ class CirculationAnalytics:
             "overdue_count": select(func.count(Checkout.id)).where(
                 and_(
                     Checkout.status == CheckoutStatus.active,
-                    Checkout.due_date < datetime.utcnow(),
+                    Checkout.due_date < datetime.now(timezone.utc),
                 )
             ),
             "previous_overdue": select(func.count(Checkout.id)).where(
@@ -181,7 +180,7 @@ class CirculationAnalytics:
             avg_daily_checkouts=round(avg_daily, 2),
             turnover_rate=round(turnover_rate, 2),
             metadata=StatsMetadata(
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
                 cached=False,
                 cache_ttl=300,
                 time_window=f"{days}d",
@@ -220,7 +219,7 @@ class ReadingAnalytics:
 
         # Calculate date filter
         if days > 0:
-            start_date = datetime.utcnow() - timedelta(days=days)
+            start_date = datetime.now(timezone.utc) - timedelta(days=days)
             previous_start = start_date - timedelta(days=days)
             date_filter = ReadingLogEntry.logged_at >= start_date
             prev_date_filter = and_(
@@ -345,7 +344,7 @@ class ReadingAnalytics:
             minutes_trend=minutes_trend,
             books_trend=books_trend,
             metadata=StatsMetadata(
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
                 cached=False,
                 cache_ttl=300,
                 time_window=f"{days}d" if days > 0 else "all",
@@ -384,7 +383,7 @@ class PatronEngagementAnalytics:
             if cached:
                 return cached
 
-        end_date = datetime.utcnow()
+        end_date = datetime.now(timezone.utc)
         start_date = end_date - timedelta(days=days)
         previous_start = start_date - timedelta(days=days)
         dormant_cutoff = end_date - timedelta(days=180)
@@ -523,7 +522,7 @@ class PatronEngagementAnalytics:
             engagement_trend=engagement_trend,
             new_patrons_trend=new_patrons_trend,
             metadata=StatsMetadata(
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
                 cached=False,
                 cache_ttl=300,
                 time_window=f"{days}d",
@@ -559,7 +558,7 @@ class CollectionHealthAnalytics:
             if cached:
                 return cached
 
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         active_cutoff = now - timedelta(days=90)
         drifting_cutoff = now - timedelta(days=180)
 
@@ -713,7 +712,7 @@ class CollectionHealthAnalytics:
             damaged_items=damaged_items,
             missing_items=missing_items,
             metadata=StatsMetadata(
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
                 cached=False,
                 cache_ttl=300,
                 time_window="all",
@@ -750,7 +749,7 @@ class FineAnalytics:
             if cached:
                 return cached
 
-        end_date = datetime.utcnow()
+        end_date = datetime.now(timezone.utc)
         start_date = end_date - timedelta(days=days)
         previous_start = start_date - timedelta(days=days)
         month_start = date.today().replace(day=1)
@@ -857,7 +856,7 @@ class FineAnalytics:
             collection_rate=round(collection_rate, 2),
             outstanding_trend=outstanding_trend,
             metadata=StatsMetadata(
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
                 cached=False,
                 cache_ttl=300,
                 time_window=f"{days}d",
