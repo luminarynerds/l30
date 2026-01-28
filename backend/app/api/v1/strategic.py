@@ -13,6 +13,15 @@ from ...core.database import get_db
 from ...models.strategic import (GoalStatus, PlanStatus, StrategicGoal,
                                  StrategicMilestone, StrategicPlan)
 from ...models.user import User
+from ...services.strategic_service import (
+    create_plan as create_plan_svc,
+    update_plan as update_plan_svc,
+    create_goal as create_goal_svc,
+    update_goal as update_goal_svc,
+    create_milestone as create_milestone_svc,
+    update_goal_progress,
+    update_goal_status,
+)
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
@@ -217,7 +226,7 @@ async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/plans", response_model=PlanResponse)
-async def create_plan(
+async def create_plan_endpoint(
     plan_data: PlanCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -225,10 +234,9 @@ async def create_plan(
     """Create a new strategic plan (admin only)."""
     require_admin(current_user)
 
-    plan = StrategicPlan(**plan_data.model_dump(), created_by_id=current_user.id)
-    db.add(plan)
-    await db.commit()
-    await db.refresh(plan)
+    # Delegate to service layer
+    plan_data_dict = plan_data.model_dump()
+    plan = await create_plan_svc(plan_data_dict, db)
 
     # Reload with goals relationship
     result = await db.execute(
@@ -240,7 +248,7 @@ async def create_plan(
 
 
 @router.put("/plans/{plan_id}", response_model=PlanResponse)
-async def update_plan(
+async def update_plan_endpoint(
     plan_id: int,
     plan_data: PlanUpdate,
     current_user: User = Depends(get_current_user),
@@ -249,23 +257,16 @@ async def update_plan(
     """Update a strategic plan (admin only)."""
     require_admin(current_user)
 
+    # Delegate to service layer
+    plan = await update_plan_svc(plan_id, plan_data.model_dump(exclude_unset=True), db)
+
+    # Reload with goals relationship
     result = await db.execute(
         select(StrategicPlan)
-        .where(StrategicPlan.id == plan_id)
+        .where(StrategicPlan.id == plan.id)
         .options(selectinload(StrategicPlan.goals))
     )
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
-
-    update_data = plan_data.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(plan, field, value)
-
-    plan.updated_at = datetime.now(timezone.utc)
-    await db.commit()
-    await db.refresh(plan)
-    return plan
+    return result.scalar_one()
 
 
 @router.post("/plans/{plan_id}/activate")

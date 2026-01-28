@@ -23,7 +23,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...models.indie_author import (
-    IndieAuthor, IndieEbook, IndieEbookReview,
+    IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 
@@ -299,28 +299,9 @@ async def get_book_reviews(
     # Verify ebook exists and is approved
     await get_approved_ebook(db, ebook_id)
 
-    result = await db.execute(
-        select(IndieEbookReview)
-        .where(
-            IndieEbookReview.ebook_id == ebook_id,
-            IndieEbookReview.review_text.isnot(None)  # Only reviews with text
-        )
-        .order_by(desc(IndieEbookReview.created_at))
-        .offset((page - 1) * per_page)
-        .limit(per_page)
-    )
-    reviews = result.scalars().all()
-
-    return [
-        ReviewResponse(
-            id=r.id,
-            rating=r.rating,
-            review_text=r.review_text,
-            reviewer_name="Library Patron",  # Anonymous
-            created_at=r.created_at
-        )
-        for r in reviews
-    ]
+    # TODO: Reviews feature temporarily disabled - IndieEbookReview model removed
+    # Return empty list until reviews are re-implemented
+    return []
 
 
 @router.get("/book/{slug}/recommendations", response_model=List[BookCardResponse])
