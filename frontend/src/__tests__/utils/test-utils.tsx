@@ -10,6 +10,8 @@ import { render, RenderOptions } from "@testing-library/react"
 import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { vi } from "vitest"
+import { createContext, useContext, useState, useCallback } from "react"
+import type { User, RegisterData, UpdateProfileData } from "../../services/api"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -23,11 +25,351 @@ function createTestQueryClient() {
   })
 }
 
-// Mock providers to avoid complex context setup
-const MockAuthProvider = ({ children }: { children: ReactNode }) => <>{children}</>
-const MockPreferencesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
-const MockAccessibilityProvider = ({ children }: { children: ReactNode }) => <>{children}</>
-const MockOrganizationFeaturesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+// ============================================================================
+// Auth Context Implementation for Tests
+// ============================================================================
+
+interface AuthContextType {
+  user: User | null
+  token: string | null
+  isLoading: boolean
+  isAuthenticated: boolean
+  login: (credential: string, secret: string) => Promise<void>
+  register: (data: RegisterData) => Promise<User>
+  logout: () => Promise<void>
+  updateProfile: (data: UpdateProfileData) => Promise<void>
+  refreshUser: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextType | null>(null)
+
+function TestAuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const login = useCallback(async (credential: string, secret: string) => {
+    setIsLoading(true)
+    // Mock login
+    const mockUser: User = {
+      id: 1,
+      email: credential,
+      full_name: "Test User",
+      phone: "",
+      profile_image: null,
+      preferred_language: "en",
+      patron_status: "active",
+      last_login_at: new Date().toISOString(),
+    }
+    setUser(mockUser)
+    setToken("mock-token-" + Date.now())
+    setIsLoading(false)
+  }, [])
+
+  const logout = useCallback(async () => {
+    setUser(null)
+    setToken(null)
+  }, [])
+
+  const register = useCallback(async (data: RegisterData): Promise<User> => {
+    const mockUser: User = {
+      id: 1,
+      email: data.email,
+      full_name: data.full_name || "Test User",
+      phone: "",
+      profile_image: null,
+      preferred_language: "en",
+      patron_status: "active",
+      last_login_at: new Date().toISOString(),
+    }
+    await login(data.email, data.password)
+    return mockUser
+  }, [login])
+
+  const updateProfile = useCallback(async (data: UpdateProfileData) => {
+    if (!user) throw new Error("Not authenticated")
+    setUser({ ...user, ...data })
+  }, [user])
+
+  const refreshUser = useCallback(async () => {
+    // Mock refresh - just keep existing state
+  }, [])
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isLoading,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+        updateProfile,
+        refreshUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider")
+  }
+  return context
+}
+
+// ============================================================================
+// Preferences Context Implementation for Tests
+// ============================================================================
+
+export interface UserPreferences {
+  id: number
+  user_id: number
+  theme: "light" | "dark" | "system"
+  font_size: "small" | "medium" | "large"
+  dyslexia_font: boolean
+  reduced_motion: boolean
+  high_contrast: boolean
+  focus_mode: "balanced" | "quick_scan" | "deep_dive"
+  hide_streaks: boolean
+  hide_gamification: boolean
+  preferred_content_variant: string
+}
+
+interface PreferencesContextType {
+  preferences: UserPreferences
+  loading: boolean
+  updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>
+  refreshPreferences: () => Promise<void>
+}
+
+const defaultPreferences: UserPreferences = {
+  id: 0,
+  user_id: 0,
+  theme: "system",
+  font_size: "medium",
+  dyslexia_font: false,
+  reduced_motion: false,
+  high_contrast: false,
+  focus_mode: "balanced",
+  hide_streaks: false,
+  hide_gamification: false,
+  preferred_content_variant: "default",
+}
+
+const PreferencesContext = createContext<PreferencesContextType>({
+  preferences: defaultPreferences,
+  loading: false,
+  updatePreferences: async () => {},
+  refreshPreferences: async () => {},
+})
+
+function TestPreferencesProvider({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useAuth()
+  const [preferences, setPreferences] = useState<UserPreferences>(() => {
+    // Mock localStorage for tests
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("lsc-preferences")
+      if (stored) {
+        try {
+          return { ...defaultPreferences, ...JSON.parse(stored) }
+        } catch {
+          return defaultPreferences
+        }
+      }
+    }
+    return defaultPreferences
+  })
+  const [loading, setLoading] = useState(false)
+
+  const refreshPreferences = useCallback(async () => {
+    // Mock refresh
+    setLoading(false)
+  }, [])
+
+  const updatePreferences = useCallback(
+    async (updates: Partial<UserPreferences>) => {
+      const newPrefs = { ...preferences, ...updates }
+      setPreferences(newPrefs)
+      // Mock localStorage update
+      if (typeof window !== "undefined") {
+        localStorage.setItem("lsc-preferences", JSON.stringify(newPrefs))
+      }
+    },
+    [preferences]
+  )
+
+  return (
+    <PreferencesContext.Provider
+      value={{ preferences, loading, updatePreferences, refreshPreferences }}
+    >
+      {children}
+    </PreferencesContext.Provider>
+  )
+}
+
+export function usePreferences(): PreferencesContextType {
+  return useContext(PreferencesContext)
+}
+
+// ============================================================================
+// Organization Features Context Implementation for Tests
+// ============================================================================
+
+export interface OrganizationFeatures {
+  id: number
+  gamification_enabled: boolean
+  reading_programs_enabled: boolean
+  board_features_enabled: boolean
+  training_modules_enabled: boolean
+  community_features_enabled: boolean
+  email_notifications_enabled: boolean
+  ernie_sightings_enabled: boolean
+  cookie_of_week_enabled: boolean
+  banned_books_tracking_enabled: boolean
+  patron_portal_enabled: boolean
+  self_checkout_enabled: boolean
+  enabled_focus_modes: string[]
+  enabled_themes: string[]
+  enabled_fonts: string[]
+  default_daily_goal_minutes: number
+  max_holds_per_patron: number
+  max_checkouts_per_patron: number
+  configuration: Record<string, unknown> | null
+  created_at: string
+  updated_at: string | null
+  updated_by_id: number | null
+}
+
+interface OrganizationFeaturesContextType {
+  features: OrganizationFeatures | null
+  loading: boolean
+  error: Error | null
+  refetch: () => Promise<void>
+  isFeatureEnabled: (featureName: keyof OrganizationFeatures) => boolean
+}
+
+const OrganizationFeaturesContext = createContext<
+  OrganizationFeaturesContextType | undefined
+>(undefined)
+
+function TestOrganizationFeaturesProvider({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const [features] = useState<OrganizationFeatures>({
+    id: 1,
+    gamification_enabled: true,
+    reading_programs_enabled: true,
+    board_features_enabled: true,
+    training_modules_enabled: true,
+    community_features_enabled: true,
+    email_notifications_enabled: true,
+    ernie_sightings_enabled: true,
+    cookie_of_week_enabled: true,
+    banned_books_tracking_enabled: true,
+    patron_portal_enabled: true,
+    self_checkout_enabled: true,
+    enabled_focus_modes: ["balanced", "quick_scan", "deep_dive"],
+    enabled_themes: ["light", "dark", "system"],
+    enabled_fonts: ["system", "dyslexia"],
+    default_daily_goal_minutes: 30,
+    max_holds_per_patron: 10,
+    max_checkouts_per_patron: 5,
+    configuration: null,
+    created_at: new Date().toISOString(),
+    updated_at: null,
+    updated_by_id: null,
+  })
+
+  const isFeatureEnabled = useCallback(
+    (featureName: keyof OrganizationFeatures): boolean => {
+      if (!features) return false
+      const value = features[featureName]
+      return typeof value === "boolean" ? value : false
+    },
+    [features]
+  )
+
+  const refetch = useCallback(async () => {
+    // Mock refetch
+  }, [])
+
+  return (
+    <OrganizationFeaturesContext.Provider
+      value={{ features, loading: false, error: null, refetch, isFeatureEnabled }}
+    >
+      {children}
+    </OrganizationFeaturesContext.Provider>
+  )
+}
+
+export function useOrganizationFeatures(): OrganizationFeaturesContextType {
+  const context = useContext(OrganizationFeaturesContext)
+  if (!context) {
+    throw new Error(
+      "useOrganizationFeatures must be used within an OrganizationFeaturesProvider"
+    )
+  }
+  return context
+}
+
+// ============================================================================
+// Accessibility Context Implementation for Tests
+// ============================================================================
+
+interface AccessibilitySettings {
+  language: string
+  theme: string
+  fontSize: number
+  // Add other settings as needed
+}
+
+interface AccessibilityContextType {
+  settings: AccessibilitySettings
+  updateSetting: (key: string, value: any) => void
+}
+
+const AccessibilityContext = createContext<AccessibilityContextType | undefined>(
+  undefined
+)
+
+function TestAccessibilityProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<AccessibilitySettings>({
+    language: "en",
+    theme: "system",
+    fontSize: 16,
+  })
+
+  const updateSetting = useCallback((key: string, value: any) => {
+    setSettings((prev) => ({ ...prev, [key]: value }))
+  }, [])
+
+  return (
+    <AccessibilityContext.Provider value={{ settings, updateSetting }}>
+      {children}
+    </AccessibilityContext.Provider>
+  )
+}
+
+export function useAccessibility(): AccessibilityContextType {
+  const context = useContext(AccessibilityContext)
+  if (!context) {
+    throw new Error(
+      "useAccessibility must be used within an AccessibilityProvider"
+    )
+  }
+  return context
+}
+
+// ============================================================================
+// All Providers Wrapper
+// ============================================================================
 
 interface AllProvidersProps {
   children: ReactNode
@@ -36,23 +378,22 @@ interface AllProvidersProps {
 
 /**
  * Wrapper component that provides all necessary providers for testing
+ * NOTE: MemoryRouter is NOT included here to avoid nested routers
  */
 function AllProviders({ children, routerProps }: AllProvidersProps) {
   const queryClient = createTestQueryClient()
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MockAuthProvider>
-        <MockOrganizationFeaturesProvider>
-          <MockAccessibilityProvider>
-            <MockPreferencesProvider>
-              <MemoryRouter {...routerProps}>
-                {children}
-              </MemoryRouter>
-            </MockPreferencesProvider>
-          </MockAccessibilityProvider>
-        </MockOrganizationFeaturesProvider>
-      </MockAuthProvider>
+      <TestAuthProvider>
+        <TestPreferencesProvider>
+          <TestAccessibilityProvider>
+            <TestOrganizationFeaturesProvider>
+              {children}
+            </TestOrganizationFeaturesProvider>
+          </TestAccessibilityProvider>
+        </TestPreferencesProvider>
+      </TestAuthProvider>
     </QueryClientProvider>
   )
 }
@@ -63,16 +404,16 @@ interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
 
 /**
  * Custom render function that wraps components with all providers
+ * Includes MemoryRouter to avoid nested router issues
  */
-function customRender(
-  ui: ReactElement,
-  options?: CustomRenderOptions
-) {
+function customRender(ui: ReactElement, options?: CustomRenderOptions) {
   const { routerProps, ...renderOptions } = options || {}
 
   return render(ui, {
     wrapper: ({ children }) => (
-      <AllProviders {...(routerProps ? { routerProps } : {})}>{children}</AllProviders>
+      <MemoryRouter {...routerProps}>
+        <AllProviders>{children}</AllProviders>
+      </MemoryRouter>
     ),
     ...renderOptions,
   })
@@ -103,7 +444,16 @@ export function setupPageMocks() {
   }))
 
   // Mock localStorage
-  vi.mocked(window.localStorage.getItem).mockReturnValue(null)
+  const localStorageMock = {
+    getItem: vi.fn(),
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+    clear: vi.fn(),
+  }
+  Object.defineProperty(window, "localStorage", {
+    value: localStorageMock,
+    writable: true,
+  })
 }
 
 /**

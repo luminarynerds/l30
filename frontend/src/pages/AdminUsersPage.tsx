@@ -1265,10 +1265,9 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
           </>
         )}
-      </div>
 
-      {/* Modals */}
-      <AddUserModal
+        {/* Modals */}
+        <AddUserModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onSuccess={handleUserAdded}
