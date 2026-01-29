@@ -16,11 +16,12 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      law_enforcement, learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
                      library_agents, lifecycle, linked_data, notifications,
-                     organization_features, patron_claims_returned, patron_communication,
+                     organization_features, overdrive, overdrive_staff, overdrive_webhooks,
+                     patron_claims_returned, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, roles, sip2, sparql, staff, staff_catalog,
                      staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_patrons_account, staff_reports, strategic, training,
+                     staff_patrons_account, staff_reports, streaming, strategic, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
