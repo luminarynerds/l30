@@ -41,10 +41,8 @@ export default function LanguageSwitcher() {
   }, [isOpen])
 
   const handleLanguageChange = (lang: Language) => {
-    // Save to localStorage immediately
-    localStorage.setItem('lsc-language-preference', lang)
-    // Reload page to apply language change
-    window.location.reload()
+    setLanguage(lang)
+    setIsOpen(false)
   }
 
   const currentLanguage = languages[language]
