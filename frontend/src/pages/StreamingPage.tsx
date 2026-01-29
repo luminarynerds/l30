@@ -1,0 +1,720 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  getPatronStreamingDashboard,
+  searchStreaming,
+  checkoutStreamingContent,
+  returnStreamingContent,
+  PatronStreamingDashboard,
+  StreamingCatalogItem,
+  StreamingCheckout,
+  StreamingContentType,
+  StreamingService,
+  formatServiceName,
+  formatContentType,
+  formatDuration,
+  isCheckoutExpiringSoon,
+  getCheckoutTimeRemaining,
+} from '../services/streaming-api'
+import {
+  Play,
+  Search,
+  Clock,
+  ExternalLink,
+  Smartphone,
+  Globe,
+  Film,
+  Headphones,
+  BookOpen,
+  Music,
+  Loader2,
+  RefreshCw,
+  AlertTriangle,
+  CheckCircle,
+  Calendar,
+  ChevronRight,
+  X,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+type TabType = 'browse' | 'checkouts' | 'limits'
+
+export default function StreamingPage() {
+  const { token, user, isAuthenticated } = useAuth()
+  const [activeTab, setActiveTab] = useState<TabType>('browse')
+  const [loading, setLoading] = useState(true)
+  const [dashboard, setDashboard] = useState<PatronStreamingDashboard | null>(null)
+
+  const fetchDashboard = useCallback(async () => {
+    if (!token) return
+    try {
+      const data = await getPatronStreamingDashboard(token)
+      setDashboard(data)
+    } catch (error) {
+      console.error('Failed to fetch streaming dashboard:', error)
+      toast.error('Failed to load streaming data')
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchDashboard()
+    } else {
+      setLoading(false)
+    }
+  }, [fetchDashboard, isAuthenticated])
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Play className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Sign in to access streaming</h2>
+          <p className="text-gray-500">
+            Log in to your library account to browse and check out streaming content.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <h1 className="text-3xl font-bold mb-2">Streaming Services</h1>
+          <p className="text-purple-100">
+            Watch movies, listen to audiobooks, and more with your library card
+          </p>
+
+          {/* Service Status */}
+          {dashboard && (
+            <div className="flex gap-4 mt-6">
+              {dashboard.services.map((service) => (
+                <div
+                  key={service.service}
+                  className="bg-white/10 backdrop-blur rounded-lg px-4 py-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <Play className="w-5 h-5" />
+                    <span className="font-medium">{service.service_name}</span>
+                  </div>
+                  <p className="text-sm text-purple-100 mt-1">
+                    {service.remaining_checkouts} of {service.monthly_limit} checkouts remaining
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="bg-white border-b sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex gap-6">
+            {[
+              { id: 'browse', label: 'Browse & Search', icon: Search },
+              { id: 'checkouts', label: 'My Checkouts', icon: Play },
+              { id: 'limits', label: 'My Limits', icon: Clock },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as TabType)}
+                className={`flex items-center gap-2 py-4 border-b-2 transition-colors ${
+                  activeTab === tab.id
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+                {tab.id === 'checkouts' && dashboard && dashboard.total_active_checkouts > 0 && (
+                  <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full">
+                    {dashboard.total_active_checkouts}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        {activeTab === 'browse' && token && (
+          <BrowseTab token={token} onCheckout={fetchDashboard} />
+        )}
+        {activeTab === 'checkouts' && dashboard && token && (
+          <CheckoutsTab
+            checkouts={dashboard.recent_checkouts.filter((c) => c.status === 'active')}
+            recentCheckouts={dashboard.recent_checkouts}
+            onReturn={fetchDashboard}
+            token={token}
+          />
+        )}
+        {activeTab === 'limits' && dashboard && <LimitsTab dashboard={dashboard} />}
+      </div>
+    </div>
+  )
+}
+
+// Browse Tab Component
+function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => void }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<StreamingCatalogItem[]>([])
+  const [loading, setLoading] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<StreamingCatalogItem | null>(null)
+  const [checkingOut, setCheckingOut] = useState(false)
+  const [contentTypeFilter, setContentTypeFilter] = useState<StreamingContentType | ''>('')
+  const [serviceFilter, setServiceFilter] = useState<StreamingService | ''>('')
+
+  const handleSearch = async () => {
+    if (!query.trim()) return
+    setLoading(true)
+    setSearched(true)
+    try {
+      const response = await searchStreaming(token, {
+        query: query.trim(),
+        content_type: contentTypeFilter || undefined,
+        service: serviceFilter || undefined,
+        page_size: 50,
+      })
+      setResults(response.items)
+    } catch (error) {
+      console.error('Search failed:', error)
+      toast.error('Search failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCheckout = async (item: StreamingCatalogItem) => {
+    setCheckingOut(true)
+    try {
+      await checkoutStreamingContent(token, item.id)
+      toast.success(`Successfully checked out "${item.title}"`)
+      setSelectedItem(null)
+      onCheckout()
+    } catch (error: any) {
+      toast.error(error.message || 'Checkout failed')
+    } finally {
+      setCheckingOut(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Search Form */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <div className="flex gap-4 flex-wrap">
+          <div className="flex-1 min-w-[200px]">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              placeholder="Search movies, audiobooks, music..."
+              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <select
+            value={contentTypeFilter}
+            onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
+            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="">All Types</option>
+            <option value="movie">Movies</option>
+            <option value="tv_series">TV Series</option>
+            <option value="audiobook">Audiobooks</option>
+            <option value="ebook">eBooks</option>
+            <option value="music_album">Music</option>
+            <option value="documentary">Documentaries</option>
+          </select>
+          <select
+            value={serviceFilter}
+            onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
+            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="">All Services</option>
+            <option value="hoopla">Hoopla</option>
+            <option value="kanopy">Kanopy</option>
+          </select>
+          <button
+            onClick={handleSearch}
+            disabled={loading || !query.trim()}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            Search
+          </button>
+        </div>
+      </div>
+
+      {/* Results */}
+      {searched && (
+        <div>
+          <p className="text-gray-600 mb-4">
+            {results.length} result{results.length !== 1 ? 's' : ''} found
+          </p>
+          {results.length === 0 ? (
+            <div className="bg-white rounded-lg shadow p-8 text-center">
+              <Search className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p className="text-gray-500">No results found. Try a different search.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {results.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => setSelectedItem(item)}
+                  className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
+                >
+                  <div className="aspect-[2/3] bg-gray-100 relative">
+                    {item.cover_url ? (
+                      <img
+                        src={item.cover_url}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ContentTypeIcon type={item.content_type} size="large" />
+                      </div>
+                    )}
+                    <div className="absolute top-2 right-2">
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full font-medium ${
+                          item.service_name === 'hoopla'
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'bg-blue-100 text-blue-700'
+                        }`}
+                      >
+                        {item.service_name ? formatServiceName(item.service_name as any) : ''}
+                      </span>
+                    </div>
+                    {!item.is_available && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white font-medium">Unavailable</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-medium text-gray-900 line-clamp-2 text-sm">{item.title}</h3>
+                    {item.author && (
+                      <p className="text-xs text-gray-500 mt-1 truncate">{item.author}</p>
+                    )}
+                    <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                      <span>{formatContentType(item.content_type)}</span>
+                      {item.duration_minutes && (
+                        <>
+                          <span>•</span>
+                          <span>{formatDuration(item.duration_minutes)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Item Detail Modal */}
+      {selectedItem && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-4">
+                <h2 className="text-xl font-bold text-gray-900">{selectedItem.title}</h2>
+                <button
+                  onClick={() => setSelectedItem(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="flex gap-6">
+                <div className="w-40 flex-shrink-0">
+                  {selectedItem.cover_url ? (
+                    <img
+                      src={selectedItem.cover_url}
+                      alt={selectedItem.title}
+                      className="w-full rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-full aspect-[2/3] bg-gray-100 rounded-lg flex items-center justify-center">
+                      <ContentTypeIcon type={selectedItem.content_type} size="large" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1">
+                  {selectedItem.author && (
+                    <p className="text-gray-600 mb-2">By {selectedItem.author}</p>
+                  )}
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <span className="text-sm px-3 py-1 bg-gray-100 rounded-full">
+                      {formatContentType(selectedItem.content_type)}
+                    </span>
+                    {selectedItem.release_year && (
+                      <span className="text-sm px-3 py-1 bg-gray-100 rounded-full">
+                        {selectedItem.release_year}
+                      </span>
+                    )}
+                    {selectedItem.duration_minutes && (
+                      <span className="text-sm px-3 py-1 bg-gray-100 rounded-full">
+                        {formatDuration(selectedItem.duration_minutes)}
+                      </span>
+                    )}
+                    {selectedItem.rating && (
+                      <span className="text-sm px-3 py-1 bg-gray-100 rounded-full">
+                        {selectedItem.rating}
+                      </span>
+                    )}
+                  </div>
+                  {selectedItem.description && (
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-4">
+                      {selectedItem.description}
+                    </p>
+                  )}
+                  <div className="text-sm text-gray-500 mb-4">
+                    Available on{' '}
+                    <span className="font-medium">
+                      {selectedItem.service_name
+                        ? formatServiceName(selectedItem.service_name as any)
+                        : 'streaming'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6 pt-6 border-t">
+                <button
+                  onClick={() => handleCheckout(selectedItem)}
+                  disabled={checkingOut || !selectedItem.is_available}
+                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {checkingOut ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Play className="w-5 h-5" />
+                  )}
+                  {selectedItem.is_available ? 'Check Out & Watch' : 'Currently Unavailable'}
+                </button>
+                {selectedItem.web_deep_link && (
+                  <a
+                    href={selectedItem.web_deep_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-3 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                  >
+                    <ExternalLink className="w-5 h-5" />
+                    View on {selectedItem.service_name ? formatServiceName(selectedItem.service_name as any) : 'site'}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Checkouts Tab Component
+function CheckoutsTab({
+  checkouts,
+  recentCheckouts,
+  onReturn,
+  token,
+}: {
+  checkouts: StreamingCheckout[]
+  recentCheckouts: StreamingCheckout[]
+  onReturn: () => void
+  token: string
+}) {
+  const [returningId, setReturningId] = useState<number | null>(null)
+
+  const handleReturn = async (checkout: StreamingCheckout) => {
+    setReturningId(checkout.id)
+    try {
+      await returnStreamingContent(token, checkout.id)
+      toast.success('Content returned successfully')
+      onReturn()
+    } catch (error: any) {
+      toast.error(error.message || 'Return failed')
+    } finally {
+      setReturningId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Active Checkouts */}
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Active Checkouts</h2>
+        {checkouts.length === 0 ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <Play className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+            <p className="text-gray-500">No active checkouts</p>
+            <p className="text-sm text-gray-400 mt-1">
+              Search for content to start watching or listening
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {checkouts.map((checkout) => (
+              <div key={checkout.id} className="bg-white rounded-lg shadow p-4">
+                <div className="flex gap-4">
+                  <div className="w-20 h-28 bg-gray-100 rounded flex-shrink-0 overflow-hidden">
+                    {checkout.cover_url ? (
+                      <img
+                        src={checkout.cover_url}
+                        alt={checkout.item_title || ''}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ContentTypeIcon type={checkout.item_content_type || 'movie'} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900">{checkout.item_title}</h3>
+                    <p className="text-sm text-gray-500">
+                      {checkout.service_name ? formatServiceName(checkout.service_name as any) : ''} •{' '}
+                      {checkout.item_content_type
+                        ? formatContentType(checkout.item_content_type)
+                        : ''}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      {isCheckoutExpiringSoon(checkout) ? (
+                        <span className="text-sm text-orange-600 flex items-center gap-1">
+                          <AlertTriangle className="w-4 h-4" />
+                          {getCheckoutTimeRemaining(checkout)}
+                        </span>
+                      ) : (
+                        <span className="text-sm text-gray-500 flex items-center gap-1">
+                          <Clock className="w-4 h-4" />
+                          {getCheckoutTimeRemaining(checkout)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {checkout.web_deep_link && (
+                      <a
+                        href={checkout.web_deep_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm"
+                      >
+                        <Globe className="w-4 h-4" />
+                        Watch
+                      </a>
+                    )}
+                    {checkout.app_deep_link && (
+                      <a
+                        href={checkout.app_deep_link}
+                        className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm"
+                      >
+                        <Smartphone className="w-4 h-4" />
+                        Open App
+                      </a>
+                    )}
+                    <button
+                      onClick={() => handleReturn(checkout)}
+                      disabled={returningId === checkout.id}
+                      className="px-4 py-2 text-gray-600 hover:text-gray-900 text-sm flex items-center gap-2"
+                    >
+                      {returningId === checkout.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <X className="w-4 h-4" />
+                      )}
+                      Return Early
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Activity */}
+      {recentCheckouts.filter((c) => c.status !== 'active').length > 0 && (
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent History</h2>
+          <div className="bg-white rounded-lg shadow divide-y">
+            {recentCheckouts
+              .filter((c) => c.status !== 'active')
+              .slice(0, 10)
+              .map((checkout) => (
+                <div key={checkout.id} className="p-4 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center">
+                      <ContentTypeIcon type={checkout.item_content_type || 'movie'} />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{checkout.item_title}</p>
+                      <p className="text-sm text-gray-500">
+                        {new Date(checkout.checked_out_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-sm px-3 py-1 rounded-full ${
+                      checkout.status === 'returned'
+                        ? 'bg-gray-100 text-gray-600'
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}
+                  >
+                    {checkout.status === 'returned' ? 'Returned' : 'Expired'}
+                  </span>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Limits Tab Component
+function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-lg shadow">
+        <div className="p-6 border-b">
+          <h2 className="text-lg font-semibold text-gray-900">Monthly Checkout Limits</h2>
+          <p className="text-gray-500 mt-1">
+            Your streaming checkout limits reset on the 1st of each month
+          </p>
+        </div>
+        <div className="divide-y">
+          {dashboard.services.map((service) => (
+            <div key={service.service} className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                      service.service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                    }`}
+                  >
+                    <Play
+                      className={`w-6 h-6 ${
+                        service.service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{service.service_name}</h3>
+                    <p className="text-sm text-gray-500">
+                      Resets {new Date(service.limit_reset_date).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-bold text-gray-900">
+                    {service.remaining_checkouts}
+                    <span className="text-lg text-gray-400 font-normal">
+                      {' '}
+                      / {service.monthly_limit}
+                    </span>
+                  </p>
+                  <p className="text-sm text-gray-500">remaining</p>
+                </div>
+              </div>
+
+              <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    service.remaining_checkouts === 0
+                      ? 'bg-red-500'
+                      : service.remaining_checkouts <= 2
+                      ? 'bg-yellow-500'
+                      : 'bg-green-500'
+                  }`}
+                  style={{
+                    width: `${
+                      ((service.monthly_limit - service.remaining_checkouts) /
+                        service.monthly_limit) *
+                      100
+                    }%`,
+                  }}
+                />
+              </div>
+
+              <p className="text-sm text-gray-500 mt-3">
+                You have used {service.current_month_checkouts} of your {service.monthly_limit}{' '}
+                monthly checkouts
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-blue-50 rounded-lg p-6">
+        <h3 className="font-semibold text-blue-900 mb-2">About Streaming Limits</h3>
+        <ul className="text-sm text-blue-800 space-y-2">
+          <li className="flex items-start gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            Each checkout counts toward your monthly limit, regardless of how long you watch
+          </li>
+          <li className="flex items-start gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            Limits reset automatically on the 1st of each month
+          </li>
+          <li className="flex items-start gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            Content access expires automatically based on the content type (typically 3-21 days)
+          </li>
+          <li className="flex items-start gap-2">
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            Returning content early does not restore checkout credits
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+// Helper Components
+function ContentTypeIcon({
+  type,
+  size = 'normal',
+}: {
+  type: string
+  size?: 'normal' | 'large'
+}) {
+  const icons: Record<string, React.ElementType> = {
+    movie: Film,
+    tv_series: Film,
+    tv_episode: Film,
+    documentary: Film,
+    audiobook: Headphones,
+    ebook: BookOpen,
+    music_album: Music,
+    comic: BookOpen,
+  }
+
+  const Icon = icons[type] || Play
+  const sizeClass = size === 'large' ? 'w-12 h-12' : 'w-6 h-6'
+
+  return <Icon className={`${sizeClass} text-gray-400`} />
+}

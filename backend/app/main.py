@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      reading, reading_minutes, reading_programs, releases, reports,
                      roles, staff, staff_catalog, staff_circulation, staff_dashboard,
                      staff_fines, staff_patrons_account, staff_reports, strategic,
-                     training, users, z3950_cataloging)
+                     streaming, training, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -230,6 +230,9 @@ app.include_router(privacy.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+
+# Streaming services (Hoopla, Kanopy)
+app.include_router(streaming.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
