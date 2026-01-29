@@ -63,6 +63,9 @@ export * from './certificates-api'
 // Notifications domain
 export * from './notifications-api'
 
+// Privacy domain (GDPR data export and deletion)
+export * from './privacy-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
