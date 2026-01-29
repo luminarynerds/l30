@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   Shield,
@@ -12,6 +12,23 @@ import {
   ChevronRight,
   AlertCircle,
   Loader2,
+  Users,
+  UserX,
+  UserCheck,
+  UserPlus,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  CheckSquare,
+  Square,
+  MinusSquare,
+  X,
+  Download,
+  Filter,
+  ChevronDown,
+  Keyboard,
+  ChevronUp,
+  KeyRound,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -19,13 +36,225 @@ import {
   deleteUser,
   lockUser,
   unlockUser,
+  getUserStats,
+  bulkLockUsers,
+  bulkUnlockUsers,
+  bulkActivateUsers,
+  bulkDeactivateUsers,
+  bulkDeleteUsers,
+  exportUsersCSV,
+  sendPasswordReset,
   type AdminUser,
+  type UserStats,
+  type UserSearchFilters,
 } from '../services/staff-api'
 import AddUserModal from '../components/AddUserModal'
 import EditUserModal from '../components/EditUserModal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import KeyboardShortcutsHelpModal, { type ShortcutGroup } from '../components/KeyboardShortcutsHelpModal'
+import { useKeyboardShortcuts, type KeyboardShortcut } from '../hooks/useKeyboardShortcuts'
 
-const PER_PAGE = 20
+// Page size options
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
+const PAGE_SIZE_STORAGE_KEY = 'admin-users-page-size'
+
+// Role options for filter
+const ROLE_OPTIONS = [
+  { value: '', label: 'All Roles' },
+  { value: 'SUPER_ADMIN', label: 'Super Admin' },
+  { value: 'ADMIN', label: 'Admin' },
+  { value: 'STAFF', label: 'Staff' },
+  { value: 'PATRON', label: 'Patron' },
+  { value: 'CHILD', label: 'Child' },
+  { value: 'BOOKMOBILE', label: 'Bookmobile' },
+  { value: 'HOMEBOUND', label: 'Homebound' },
+] as const
+
+// Status options for filter
+const STATUS_OPTIONS = [
+  { value: '', label: 'All Status' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'locked', label: 'Locked' },
+] as const
+
+// Get stored page size or default
+const getStoredPageSize = (): number => {
+  try {
+    const stored = localStorage.getItem(PAGE_SIZE_STORAGE_KEY)
+    if (stored) {
+      const parsed = parseInt(stored, 10)
+      if (PAGE_SIZE_OPTIONS.includes(parsed as typeof PAGE_SIZE_OPTIONS[number])) {
+        return parsed
+      }
+    }
+  } catch {
+    // Ignore localStorage errors
+  }
+  return 20 // Default
+}
+
+// Role badge configuration with colors
+const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkBg: string; darkText: string }> = {
+  SUPER_ADMIN: {
+    bg: 'bg-red-100',
+    text: 'text-red-700',
+    darkBg: 'dark:bg-red-900/30',
+    darkText: 'dark:text-red-400',
+  },
+  ADMIN: {
+    bg: 'bg-purple-100',
+    text: 'text-purple-700',
+    darkBg: 'dark:bg-purple-900/30',
+    darkText: 'dark:text-purple-400',
+  },
+  STAFF: {
+    bg: 'bg-blue-100',
+    text: 'text-blue-700',
+    darkBg: 'dark:bg-blue-900/30',
+    darkText: 'dark:text-blue-400',
+  },
+  PATRON: {
+    bg: 'bg-green-100',
+    text: 'text-green-700',
+    darkBg: 'dark:bg-green-900/30',
+    darkText: 'dark:text-green-400',
+  },
+  CHILD: {
+    bg: 'bg-amber-100',
+    text: 'text-amber-700',
+    darkBg: 'dark:bg-amber-900/30',
+    darkText: 'dark:text-amber-400',
+  },
+  BOOKMOBILE: {
+    bg: 'bg-teal-100',
+    text: 'text-teal-700',
+    darkBg: 'dark:bg-teal-900/30',
+    darkText: 'dark:text-teal-400',
+  },
+  HOMEBOUND: {
+    bg: 'bg-orange-100',
+    text: 'text-orange-700',
+    darkBg: 'dark:bg-orange-900/30',
+    darkText: 'dark:text-orange-400',
+  },
+}
+
+// Avatar background colors based on user ID
+const AVATAR_COLORS = [
+  'bg-rose-500 dark:bg-rose-600',
+  'bg-pink-500 dark:bg-pink-600',
+  'bg-fuchsia-500 dark:bg-fuchsia-600',
+  'bg-purple-500 dark:bg-purple-600',
+  'bg-violet-500 dark:bg-violet-600',
+  'bg-indigo-500 dark:bg-indigo-600',
+  'bg-blue-500 dark:bg-blue-600',
+  'bg-sky-500 dark:bg-sky-600',
+  'bg-cyan-500 dark:bg-cyan-600',
+  'bg-teal-500 dark:bg-teal-600',
+  'bg-emerald-500 dark:bg-emerald-600',
+  'bg-green-500 dark:bg-green-600',
+  'bg-lime-500 dark:bg-lime-600',
+  'bg-amber-500 dark:bg-amber-600',
+  'bg-orange-500 dark:bg-orange-600',
+  'bg-red-500 dark:bg-red-600',
+]
+
+// Get user initials
+const getUserInitials = (firstName?: string | null, lastName?: string | null, email?: string): string => {
+  if (firstName && lastName) {
+    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
+  }
+  if (firstName) {
+    return firstName.charAt(0).toUpperCase()
+  }
+  if (lastName) {
+    return lastName.charAt(0).toUpperCase()
+  }
+  if (email) {
+    return email.charAt(0).toUpperCase()
+  }
+  return '?'
+}
+
+// Get consistent avatar color based on user ID
+const getAvatarColor = (userId: number): string => {
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length]
+}
+
+// Format relative time for last login display
+const formatRelativeTime = (dateString: string | null | undefined): string => {
+  if (!dateString) return 'Never'
+
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffSeconds = Math.floor(diffMs / 1000)
+  const diffMinutes = Math.floor(diffSeconds / 60)
+  const diffHours = Math.floor(diffMinutes / 60)
+  const diffDays = Math.floor(diffHours / 24)
+  const diffWeeks = Math.floor(diffDays / 7)
+  const diffMonths = Math.floor(diffDays / 30)
+  const diffYears = Math.floor(diffDays / 365)
+
+  if (diffSeconds < 60) return 'Just now'
+  if (diffMinutes === 1) return '1 minute ago'
+  if (diffMinutes < 60) return `${diffMinutes} minutes ago`
+  if (diffHours === 1) return '1 hour ago'
+  if (diffHours < 24) return `${diffHours} hours ago`
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return `${diffDays} days ago`
+  if (diffWeeks === 1) return '1 week ago'
+  if (diffWeeks < 4) return `${diffWeeks} weeks ago`
+  if (diffMonths === 1) return '1 month ago'
+  if (diffMonths < 12) return `${diffMonths} months ago`
+  if (diffYears === 1) return '1 year ago'
+  return `${diffYears} years ago`
+}
+
+// Check if user hasn't logged in recently (> 30 days)
+const isInactiveLogin = (dateString: string | null | undefined): boolean => {
+  if (!dateString) return true // Never logged in is considered inactive
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+  return diffDays > 30
+}
+
+// Role badge component
+const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
+  const config = ROLE_BADGE_CONFIG[role] || {
+    bg: 'bg-gray-100',
+    text: 'text-gray-700',
+    darkBg: 'dark:bg-gray-900/30',
+    darkText: 'dark:text-gray-400',
+  }
+
+  return (
+    <span
+      className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text} ${config.darkBg} ${config.darkText}`}
+    >
+      {role.replace('_', ' ')}
+    </span>
+  )
+}
+
+// User avatar component
+const UserAvatar: React.FC<{ user: AdminUser; size?: 'sm' | 'md' }> = ({ user, size = 'md' }) => {
+  const initials = getUserInitials(user.first_name, user.last_name, user.email)
+  const colorClass = getAvatarColor(user.id)
+  const sizeClasses = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm'
+
+  return (
+    <div
+      className={`${sizeClasses} ${colorClass} rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0`}
+      title={user.email}
+    >
+      {initials}
+    </div>
+  )
+}
 
 export default function AdminUsersPage(): React.ReactElement {
   const { user: currentUser, token } = useAuth()
@@ -33,8 +262,11 @@ export default function AdminUsersPage(): React.ReactElement {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const [roleFilter, setRoleFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
+  const [pageSize, setPageSize] = useState<number>(getStoredPageSize)
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<{
@@ -46,6 +278,63 @@ export default function AdminUsersPage(): React.ReactElement {
     userName: string
     isLocking: boolean
   } | null>(null)
+  const [passwordResetConfirm, setPasswordResetConfirm] = useState<{
+    userId: number
+    userName: string
+    userEmail: string
+  } | null>(null)
+
+  // Bulk selection state
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set())
+  const [bulkActionConfirm, setBulkActionConfirm] = useState<{
+    action: 'lock' | 'unlock' | 'activate' | 'deactivate' | 'delete'
+    count: number
+  } | null>(null)
+  const [bulkActionLoading, setBulkActionLoading] = useState(false)
+
+  // Export state
+  const [exportLoading, setExportLoading] = useState(false)
+
+  // Keyboard shortcuts state
+  const [focusedRowIndex, setFocusedRowIndex] = useState<number>(-1)
+  const [expandedUserId, setExpandedUserId] = useState<number | null>(null)
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const tableContainerRef = useRef<HTMLDivElement>(null)
+  const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map())
+
+  // Sort state
+  const [sortField, setSortField] = useState<'name' | 'email' | 'role' | 'created_at' | 'last_login' | null>(null)
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
+
+  // Stats state
+  const [stats, setStats] = useState<UserStats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
+
+  // Check if any filters are active
+  const hasActiveFilters = roleFilter !== '' || statusFilter !== ''
+
+  // Fetch user stats
+  const fetchStats = useCallback(async () => {
+    if (!token) return
+    try {
+      setStatsLoading(true)
+      const result = await getUserStats(token)
+      setStats(result)
+    } catch (err) {
+      // Silently fail for stats - not critical
+      console.error('Failed to fetch user stats:', err)
+    } finally {
+      setStatsLoading(false)
+    }
+  }, [token])
+
+  // Load stats on mount
+  useEffect(() => {
+    fetchStats()
+  }, [fetchStats])
 
   // Check admin access
   if (!currentUser || !['ADMIN', 'SUPER_ADMIN'].includes(currentUser.role)) {
@@ -66,13 +355,28 @@ export default function AdminUsersPage(): React.ReactElement {
 
   // Fetch users
   const fetchUsers = useCallback(
-    async (page = 1, query = '') => {
+    async (
+      page = 1,
+      query = '',
+      perPage = pageSize,
+      sortBy: typeof sortField = sortField,
+      sortOrder: typeof sortDirection = sortDirection,
+      role: string = roleFilter,
+      status: string = statusFilter
+    ) => {
       if (!token) return
 
       try {
         setLoading(true)
         setError(null)
-        const result = await searchUsers(token, query || undefined, page, PER_PAGE)
+        const filters: UserSearchFilters = {
+          search: query || undefined,
+          role: role || undefined,
+          status: status || undefined,
+          sort_by: sortBy || undefined,
+          sort_order: sortBy ? sortOrder : undefined,
+        }
+        const result = await searchUsers(token, filters, page, perPage)
         setUsers(result.users)
         setTotalUsers(result.total)
         setCurrentPage(result.page)
@@ -84,8 +388,47 @@ export default function AdminUsersPage(): React.ReactElement {
         setLoading(false)
       }
     },
-    [token]
+    [token, pageSize, sortField, sortDirection]
   )
+
+  // Handle page size change
+  const handlePageSizeChange = (newSize: number) => {
+    setPageSize(newSize)
+    try {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(newSize))
+    } catch {
+      // Ignore localStorage errors
+    }
+    // Reset to page 1 when page size changes
+    fetchUsers(1, searchQuery, newSize)
+  }
+
+  // Handle sort column click
+  const handleSort = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
+    let newDirection: 'asc' | 'desc' = 'asc'
+
+    if (sortField === field) {
+      // Toggle direction if clicking the same column
+      newDirection = sortDirection === 'asc' ? 'desc' : 'asc'
+    }
+
+    setSortField(field)
+    setSortDirection(newDirection)
+    // Reset to page 1 when sort changes
+    fetchUsers(1, searchQuery, pageSize, field, newDirection)
+  }
+
+  // Get sort icon for column header
+  const getSortIcon = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
+    if (sortField !== field) {
+      return <ArrowUpDown className="w-4 h-4 opacity-50" />
+    }
+    return sortDirection === 'asc' ? (
+      <ArrowUp className="w-4 h-4" />
+    ) : (
+      <ArrowDown className="w-4 h-4" />
+    )
+  }
 
   // Initial load
   useEffect(() => {
@@ -102,7 +445,7 @@ export default function AdminUsersPage(): React.ReactElement {
 
   // Handle pagination
   const handleNextPage = () => {
-    if (currentPage * PER_PAGE < totalUsers) {
+    if (currentPage * pageSize < totalUsers) {
       fetchUsers(currentPage + 1, searchQuery)
     }
   }
@@ -146,6 +489,20 @@ export default function AdminUsersPage(): React.ReactElement {
     }
   }
 
+  // Handle password reset
+  const handlePasswordReset = async () => {
+    if (!passwordResetConfirm || !token) return
+
+    try {
+      const result = await sendPasswordReset(token, passwordResetConfirm.userId)
+      toast.success(result.message)
+      setPasswordResetConfirm(null)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to send password reset'
+      toast.error(message)
+    }
+  }
+
   // Handle user creation success
   const handleUserAdded = () => {
     setShowAddModal(false)
@@ -158,9 +515,37 @@ export default function AdminUsersPage(): React.ReactElement {
     fetchUsers(currentPage, searchQuery)
   }
 
-  const totalPages = Math.ceil(totalUsers / PER_PAGE)
+  // Handle CSV export
+  const handleExport = async () => {
+    if (!token) return
+
+    try {
+      setExportLoading(true)
+      // Export based on current filters and selection
+      const options = {
+        search: searchQuery || undefined,
+        // If users are selected, export only those, otherwise export all with current filters
+        userIds: selectedUserIds.size > 0 ? Array.from(selectedUserIds) : undefined,
+      }
+      await exportUsersCSV(token, options)
+      toast.success(
+        selectedUserIds.size > 0
+          ? `Exported ${selectedUserIds.size} selected user(s)`
+          : 'Users exported successfully'
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to export users'
+      toast.error(message)
+    } finally {
+      setExportLoading(false)
+    }
+  }
+
+  const totalPages = Math.ceil(totalUsers / pageSize)
   const hasNextPage = currentPage < totalPages
   const hasPrevPage = currentPage > 1
+  const startItem = totalUsers > 0 ? (currentPage - 1) * pageSize + 1 : 0
+  const endItem = Math.min(currentPage * pageSize, totalUsers)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-8 px-4">
@@ -173,6 +558,117 @@ export default function AdminUsersPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage system users, roles, and access permissions
           </p>
+        </div>
+
+        {/* Stats Dashboard */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {/* Total Users */}
+          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+            {statsLoading ? (
+              <div className="animate-pulse">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
+                  <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />
+                </div>
+                <div className="h-8 bg-lsc-cream dark:bg-earth-700 rounded w-16" />
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                    <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Total Users
+                  </span>
+                </div>
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {stats?.total_users?.toLocaleString() ?? '0'}
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* Active Users */}
+          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+            {statsLoading ? (
+              <div className="animate-pulse">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
+                  <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />
+                </div>
+                <div className="h-8 bg-lsc-cream dark:bg-earth-700 rounded w-16" />
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
+                    <UserCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  </div>
+                  <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Active Users
+                  </span>
+                </div>
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {stats?.active_users?.toLocaleString() ?? '0'}
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* New This Month */}
+          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+            {statsLoading ? (
+              <div className="animate-pulse">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
+                  <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />
+                </div>
+                <div className="h-8 bg-lsc-cream dark:bg-earth-700 rounded w-16" />
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
+                    <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    New This Month
+                  </span>
+                </div>
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {stats?.new_this_month?.toLocaleString() ?? '0'}
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* Locked Accounts */}
+          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+            {statsLoading ? (
+              <div className="animate-pulse">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
+                  <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />
+                </div>
+                <div className="h-8 bg-lsc-cream dark:bg-earth-700 rounded w-16" />
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
+                    <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Locked Accounts
+                  </span>
+                </div>
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {stats?.locked_accounts?.toLocaleString() ?? '0'}
+                </p>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Top Controls */}
@@ -188,6 +684,27 @@ export default function AdminUsersPage(): React.ReactElement {
               className="w-full pl-12 pr-4 py-3 rounded-2xl border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
+
+          {/* Export Button */}
+          <button
+            onClick={handleExport}
+            disabled={exportLoading}
+            className="flex items-center gap-2 px-6 py-3 border border-lsc-200 dark:border-lsc-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-2xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            title={selectedUserIds.size > 0 ? `Export ${selectedUserIds.size} selected user(s)` : 'Export all users matching current filters'}
+          >
+            {exportLoading ? (
+              <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+            ) : (
+              <Download className="w-5 h-5" />
+            )}
+            <span className="hidden sm:inline">
+              {exportLoading
+                ? 'Exporting...'
+                : selectedUserIds.size > 0
+                  ? `Export (${selectedUserIds.size})`
+                  : 'Export'}
+            </span>
+          </button>
 
           {/* Add User Button */}
           <button
@@ -230,17 +747,44 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
           </div>
         ) : users.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
-            <Shield className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-              {searchQuery ? 'No users found matching your search' : 'No users yet'}
+          <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
+            <div className="relative inline-block mb-6">
+              <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
+                {searchQuery ? (
+                  <UserX className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                ) : (
+                  <Users className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                )}
+              </div>
+              {searchQuery && (
+                <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
+                  <Search className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                </div>
+              )}
+            </div>
+            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              {searchQuery ? 'No matching users found' : 'No users yet'}
+            </h3>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 max-w-md mx-auto">
+              {searchQuery
+                ? `We could not find any users matching "${searchQuery}". Try adjusting your search terms or clearing the filter.`
+                : 'Get started by adding your first user to the system. Users can be patrons, staff members, or administrators.'}
             </p>
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 onClick={() => setSearchQuery('')}
-                className="text-lsc-orange hover:text-lsc-orange/90 font-medium"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors duration-200"
               >
+                <Search className="w-5 h-5" />
                 Clear search
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors duration-200"
+              >
+                <Plus className="w-5 h-5" />
+                Add first user
               </button>
             )}
           </div>
@@ -249,15 +793,12 @@ export default function AdminUsersPage(): React.ReactElement {
             {/* Table Container */}
             <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-300px)]">
                 <table className="w-full">
-                  <thead>
-                    <tr className="bg-lsc-cream/50 dark:bg-earth-700 border-b border-lsc-200 dark:border-lsc-700">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-lsc-200 dark:border-lsc-700 shadow-sm">
                       <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Email
-                      </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Name
+                        User
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Role
@@ -283,18 +824,23 @@ export default function AdminUsersPage(): React.ReactElement {
                             : 'bg-lsc-cream/20 dark:bg-earth-700/30'
                         }`}
                       >
-                        <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream font-medium">
-                          {user.email}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                          {user.first_name || user.last_name
-                            ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
-                            : '-'}
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <UserAvatar user={user} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                                {user.first_name || user.last_name
+                                  ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
+                                  : user.email}
+                              </p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                                {user.email}
+                              </p>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-sm">
-                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-lsc-orange/20 text-lsc-orange">
-                            {user.role}
-                          </span>
+                          <RoleBadge role={user.role} />
                         </td>
                         <td className="px-6 py-4 text-sm">
                           <div className="flex items-center gap-2">
@@ -360,6 +906,28 @@ export default function AdminUsersPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() =>
+                                setPasswordResetConfirm({
+                                  userId: user.id,
+                                  userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
+                                  userEmail: user.email,
+                                })
+                              }
+                              disabled={user.is_locked}
+                              className={`p-2 rounded-lg transition-colors ${
+                                user.is_locked
+                                  ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                                  : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                              }`}
+                              title={
+                                user.is_locked
+                                  ? 'Cannot send password reset to locked account. Unlock the account first.'
+                                  : 'Send password reset'
+                              }
+                            >
+                              <KeyRound className="w-5 h-5" />
+                            </button>
+                            <button
+                              onClick={() =>
                                 setDeleteConfirm({
                                   userId: user.id,
                                   userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
@@ -385,20 +953,23 @@ export default function AdminUsersPage(): React.ReactElement {
                     key={user.id}
                     className="p-4 space-y-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors"
                   >
-                    <div className="flex justify-between items-start gap-2">
+                    <div className="flex items-start gap-3">
+                      <UserAvatar user={user} size="sm" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
-                          {user.email}
-                        </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
-                          {user.first_name || user.last_name
-                            ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
-                            : '-'}
-                        </p>
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                              {user.first_name || user.last_name
+                                ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
+                                : user.email}
+                            </p>
+                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                              {user.email}
+                            </p>
+                          </div>
+                          <RoleBadge role={user.role} />
+                        </div>
                       </div>
-                      <span className="inline-block px-2 py-1 rounded text-xs font-semibold bg-lsc-orange/20 text-lsc-orange whitespace-nowrap">
-                        {user.role}
-                      </span>
                     </div>
 
                     <div className="flex justify-between items-center text-sm">
@@ -424,10 +995,10 @@ export default function AdminUsersPage(): React.ReactElement {
                       </span>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-lsc-200 dark:border-lsc-700">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-200 dark:border-lsc-700">
                       <button
                         onClick={() => setEditingUser(user)}
-                        className="flex-1 px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
                       >
                         <Edit className="w-4 h-4" />
                         Edit
@@ -440,7 +1011,7 @@ export default function AdminUsersPage(): React.ReactElement {
                             isLocking: !user.is_locked,
                           })
                         }
-                        className={`flex-1 px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
+                        className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
                             ? 'hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
                             : 'hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
@@ -460,12 +1031,35 @@ export default function AdminUsersPage(): React.ReactElement {
                       </button>
                       <button
                         onClick={() =>
+                          setPasswordResetConfirm({
+                            userId: user.id,
+                            userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
+                            userEmail: user.email,
+                          })
+                        }
+                        disabled={user.is_locked}
+                        className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
+                          user.is_locked
+                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                            : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                        }`}
+                        title={
+                          user.is_locked
+                            ? 'Cannot send password reset to locked account'
+                            : 'Send password reset'
+                        }
+                      >
+                        <KeyRound className="w-4 h-4" />
+                        Reset
+                      </button>
+                      <button
+                        onClick={() =>
                           setDeleteConfirm({
                             userId: user.id,
                             userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
                           })
                         }
-                        className="flex-1 px-3 py-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
                       >
                         <Trash2 className="w-4 h-4" />
                         Delete
@@ -479,8 +1073,7 @@ export default function AdminUsersPage(): React.ReactElement {
             {/* Pagination */}
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Showing {(currentPage - 1) * PER_PAGE + 1} to{' '}
-                {Math.min(currentPage * PER_PAGE, totalUsers)} of {totalUsers} users
+                Showing {startItem} to {endItem} of {totalUsers} users
               </p>
 
               <div className="flex gap-2">
@@ -551,6 +1144,18 @@ export default function AdminUsersPage(): React.ReactElement {
           confirmVariant={lockConfirm.isLocking ? 'warning' : 'success'}
           onConfirm={handleLockToggle}
           onCancel={() => setLockConfirm(null)}
+        />
+      )}
+
+      {passwordResetConfirm && (
+        <ConfirmDialog
+          isOpen={true}
+          title="Send Password Reset"
+          message={`Send a password reset link to ${passwordResetConfirm.userName} (${passwordResetConfirm.userEmail})? They will receive an email with instructions to reset their password. The link will expire in 24 hours.`}
+          confirmText="Send Reset Link"
+          confirmVariant="primary"
+          onConfirm={handlePasswordReset}
+          onCancel={() => setPasswordResetConfirm(null)}
         />
       )}
     </div>
