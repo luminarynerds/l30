@@ -1,19 +1,39 @@
-import { Filter, X } from 'lucide-react'
+import { Filter, X, Search, ArrowUpDown, Sun, Snowflake, BookOpen, PartyPopper } from 'lucide-react'
 import { ReadingProgramFilters } from '@/services/api'
+
+export type SortOption = 'popular' | 'newest' | 'ending_soon' | 'alphabetical'
 
 interface ProgramFiltersProps {
   filters: ReadingProgramFilters
   onChange: (filters: ReadingProgramFilters) => void
+  searchQuery?: string
+  onSearchChange?: (query: string) => void
+  sortBy?: SortOption
+  onSortChange?: (sort: SortOption) => void
 }
 
 const PROGRAM_TYPES = [
-  { value: 'summer', label: 'Summer Reading' },
-  { value: 'winter', label: 'Winter Reading' },
-  { value: 'year_round', label: 'Year-Round' },
-  { value: 'special', label: 'Special Challenge' },
+  { value: 'summer', label: 'Summer Reading', icon: Sun },
+  { value: 'winter', label: 'Winter Reading', icon: Snowflake },
+  { value: 'year_round', label: 'Year-Round', icon: BookOpen },
+  { value: 'special', label: 'Special Challenge', icon: PartyPopper },
 ] as const
 
-export default function ProgramFilters({ filters, onChange }: ProgramFiltersProps): React.ReactElement {
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: 'popular', label: 'Most Popular' },
+  { value: 'newest', label: 'Newest First' },
+  { value: 'ending_soon', label: 'Ending Soon' },
+  { value: 'alphabetical', label: 'A to Z' },
+]
+
+export default function ProgramFilters({
+  filters,
+  onChange,
+  searchQuery = '',
+  onSearchChange,
+  sortBy = 'popular',
+  onSortChange,
+}: ProgramFiltersProps): React.ReactElement {
   const handleTypeChange = (type: string | null) => {
     const newFilters: ReadingProgramFilters = {
       ...filters,
@@ -33,10 +53,62 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
     })
   }
 
-  const hasActiveFilters = filters.program_type || filters.active_only
+  const hasActiveFilters = filters.program_type || filters.active_only || searchQuery
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {/* Search */}
+      {onSearchChange && (
+        <div className="space-y-2">
+          <label htmlFor="program-search" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+            Search Programs
+          </label>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+            <input
+              id="program-search"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search by name..."
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 text-sm"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Sort */}
+      {onSortChange && (
+        <div className="space-y-2">
+          <label className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+            <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
+            Sort By
+          </label>
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value as SortOption)}
+            className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 cursor-pointer"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <hr className="border-lsc-border dark:border-earth-700" />
+
       <div className="flex items-center gap-2">
         <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h3>
@@ -50,23 +122,23 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
         <div className="flex gap-2">
           <button
             onClick={() => handleActiveChange(false)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               !filters.active_only
                 ? 'bg-lsc-orange text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
             }`}
           >
-            All Programs
+            All
           </button>
           <button
             onClick={() => handleActiveChange(true)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               filters.active_only
                 ? 'bg-lsc-orange text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
             }`}
           >
-            Active Only
+            Active
           </button>
         </div>
       </div>
@@ -76,10 +148,10 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
           Program Type
         </label>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <button
             onClick={() => handleTypeChange(null)}
-            className={`w-full px-3 py-2 rounded-lg text-sm font-medium text-left transition-colors ${
+            className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors ${
               !filters.program_type
                 ? 'bg-lsc-orange text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
@@ -87,27 +159,34 @@ export default function ProgramFilters({ filters, onChange }: ProgramFiltersProp
           >
             All Types
           </button>
-          {PROGRAM_TYPES.map((type) => (
-            <button
-              key={type.value}
-              onClick={() => handleTypeChange(type.value)}
-              className={`w-full px-3 py-2 rounded-lg text-sm font-medium text-left transition-colors ${
-                filters.program_type === type.value
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
-              }`}
-            >
-              {type.label}
-            </button>
-          ))}
+          {PROGRAM_TYPES.map((type) => {
+            const Icon = type.icon
+            return (
+              <button
+                key={type.value}
+                onClick={() => handleTypeChange(type.value)}
+                className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors flex items-center gap-2 ${
+                  filters.program_type === type.value
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                }`}
+              >
+                <Icon className="w-4 h-4" aria-hidden="true" />
+                {type.label}
+              </button>
+            )
+          })}
         </div>
       </div>
 
       {/* Clear filters */}
       {hasActiveFilters && (
         <button
-          onClick={() => onChange({})}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors"
+          onClick={() => {
+            onChange({})
+            onSearchChange?.('')
+          }}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors border border-lsc-orange/30 dark:border-lsc-orange-light/30 rounded-lg hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
         >
           <X className="w-4 h-4" aria-hidden="true" />
           Clear all filters
