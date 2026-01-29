@@ -70,9 +70,20 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+<<<<<<< HEAD
 from .edi import (
     EDIStandard, EDIMessageType, TransportProtocol, EDITransactionStatus,
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
     EDIShipmentNotice, EDIOrderResponse
 )
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
+=======
+from .book_drop import (
+    BookDrop, BookDropStatus, BackdateMode,
+    SIP2Device, SIP2DeviceStatus,
+    CheckInSession, CheckInSessionStatus,
+    CheckInResult, CheckInResultStatus,
+    CheckInStatistic, CheckInException,
+    ExceptionType, SortDestination
+)
+>>>>>>> origin/claude/book-drop-checkin-ZJ9nu
