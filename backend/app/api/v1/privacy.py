@@ -5,30 +5,60 @@ Handles:
 - COPPA: Parental consent workflow for minors
 - GDPR Article 17: Right to erasure (account deletion)
 - GDPR Article 20: Data portability (comprehensive export)
+
+Data Deletion Policy:
+- DELETED: Personal info, reading history, preferences, holds history, favorites,
+           reading lists, event registrations, notification preferences
+- RETAINED (anonymized): Circulation statistics (user_id set to null),
+                         Financial records (legal requirement, user_id set to null)
 """
 
+import hashlib
+import json
+import logging
 import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import delete, select, update
+from sqlalchemy import and_, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
-from ...core.email import send_email
-from ...core.security import create_verification_token
+from ...core.email import (
+    send_deletion_cancelled_email,
+    send_deletion_complete_email,
+    send_deletion_request_email,
+    send_email,
+    send_staff_deletion_notification_email,
+)
+from ...core.security import create_verification_token, verify_password
+from ...models.audit_log import AuditAction, AuditLog
 from ...models.circulation import Checkout, Hold
 from ...models.event_registration import EventRegistration
 from ...models.favorite import Favorite
 from ...models.fine import Fine
 from ...models.reading import ReadingLog, ReadingStats
 from ...models.reading_list import ReadingList
-from ...models.user import COPPA_AGE_THRESHOLD, PasswordHistory, RefreshToken, User, UserRole
+from ...models.user import (
+    COPPA_AGE_THRESHOLD,
+    DeletedEmail,
+    PasswordHistory,
+    RefreshToken,
+    User,
+    UserRole,
+)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/privacy", tags=["privacy"])
+settings = get_settings()
+logger = logging.getLogger(__name__)
+
+# Constants
+DELETION_GRACE_PERIOD_DAYS = 30
+EMAIL_BLOCK_PERIOD_DAYS = 90
 
 
 # =============================================================================
@@ -71,6 +101,35 @@ class AccountDeletionRequest(BaseModel):
     password: str = Field(..., description="Current password for verification")
 
 
+class DeletionRequestResponse(BaseModel):
+    """Response when deletion is requested."""
+    message: str
+    deletion_scheduled_for: str
+    can_cancel_until: str
+    data_export_available: bool = True
+
+
+class DeletionEligibilityResponse(BaseModel):
+    """Response for checking deletion eligibility."""
+    eligible: bool
+    has_unpaid_fines: bool
+    unpaid_fine_amount: Optional[float] = None
+    has_active_checkouts: bool
+    active_checkout_count: int = 0
+    has_child_accounts: bool
+    child_account_count: int = 0
+    deletion_pending: bool
+    deletion_scheduled_for: Optional[str] = None
+    blockers: list[str]
+
+
+class StaffDeletionRequest(BaseModel):
+    """Request for staff to initiate patron deletion."""
+    patron_id: int
+    reason: Optional[str] = Field(None, max_length=500)
+    identity_verified: bool = Field(..., description="Staff confirms identity was verified in person")
+
+
 class ChildAccountInfo(BaseModel):
     """Info about a child account linked to parent."""
     id: int
@@ -79,6 +138,162 @@ class ChildAccountInfo(BaseModel):
     email: str
     parental_consent_given: bool
     created_at: datetime
+
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+def hash_email_for_block(email: str) -> str:
+    """Hash email address for storage in deleted_emails table.
+
+    Uses SHA-256 with a salt derived from the app secret.
+    This allows checking if an email was deleted without storing the actual email.
+    """
+    # Use a consistent salt from settings for deterministic hashing
+    salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
+    salted = f"{salt}:{email.lower().strip()}"
+    return hashlib.sha256(salted.encode()).hexdigest()
+
+
+async def check_email_blocked(db: AsyncSession, email: str) -> tuple[bool, Optional[datetime]]:
+    """Check if an email is blocked from re-registration.
+
+    Returns:
+        Tuple of (is_blocked, block_expires_at)
+    """
+    email_hash = hash_email_for_block(email)
+    now = datetime.now(timezone.utc)
+
+    result = await db.execute(
+        select(DeletedEmail).where(
+            and_(
+                DeletedEmail.email_hash == email_hash,
+                DeletedEmail.block_expires_at > now,
+            )
+        )
+    )
+    blocked = result.scalar_one_or_none()
+
+    if blocked:
+        return True, blocked.block_expires_at
+    return False, None
+
+
+async def record_deleted_email(
+    db: AsyncSession,
+    email: str,
+    deletion_type: str,
+    staff_id: Optional[int] = None,
+) -> None:
+    """Record a deleted email to prevent re-registration for 90 days."""
+    email_hash = hash_email_for_block(email)
+    now = datetime.now(timezone.utc)
+
+    # Check if already exists (shouldn't happen, but be safe)
+    result = await db.execute(
+        select(DeletedEmail).where(DeletedEmail.email_hash == email_hash)
+    )
+    existing = result.scalar_one_or_none()
+
+    if existing:
+        # Update expiry
+        existing.block_expires_at = now + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS)
+        existing.deleted_at = now
+        existing.deletion_type = deletion_type
+        existing.processed_by_staff_id = staff_id
+    else:
+        # Create new record
+        deleted_email = DeletedEmail(
+            email_hash=email_hash,
+            deleted_at=now,
+            block_expires_at=now + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS),
+            deletion_type=deletion_type,
+            processed_by_staff_id=staff_id,
+        )
+        db.add(deleted_email)
+
+
+async def create_audit_log(
+    db: AsyncSession,
+    action: AuditAction,
+    admin_id: Optional[int] = None,
+    target_user_id: Optional[int] = None,
+    details: Optional[dict] = None,
+    ip_address: Optional[str] = None,
+    user_agent: Optional[str] = None,
+) -> None:
+    """Create an audit log entry.
+
+    For GDPR deletions, we store anonymized information (no personal data).
+    """
+    audit_entry = AuditLog(
+        admin_id=admin_id,
+        target_user_id=target_user_id,
+        action=action,
+        details=details,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    db.add(audit_entry)
+
+
+async def check_deletion_eligibility(
+    db: AsyncSession, user: User
+) -> DeletionEligibilityResponse:
+    """Check if a user is eligible for account deletion."""
+    blockers = []
+
+    # Check for unpaid fines
+    fines_result = await db.execute(
+        select(Fine).where(
+            and_(
+                Fine.user_id == user.id,
+                Fine.amount > Fine.amount_paid,
+            )
+        )
+    )
+    unpaid_fines = fines_result.scalars().all()
+    total_owed = sum(float(f.amount - f.amount_paid) for f in unpaid_fines) if unpaid_fines else 0
+
+    # Check for active checkouts
+    active_checkouts_result = await db.execute(
+        select(Checkout).where(
+            and_(
+                Checkout.user_id == user.id,
+                Checkout.status.in_(["active", "overdue"]),
+            )
+        )
+    )
+    active_checkouts = active_checkouts_result.scalars().all()
+
+    # Check for child accounts
+    children_result = await db.execute(
+        select(User).where(User.parent_guardian_id == user.id)
+    )
+    children = children_result.scalars().all()
+
+    # Build blockers list
+    if unpaid_fines:
+        blockers.append(f"Unpaid fines: ${total_owed:.2f}")
+    if active_checkouts:
+        blockers.append(f"Active checkouts: {len(active_checkouts)} item(s) not returned")
+    if children:
+        blockers.append(f"Child accounts: {len(children)} linked account(s)")
+
+    return DeletionEligibilityResponse(
+        eligible=len(blockers) == 0,
+        has_unpaid_fines=len(unpaid_fines) > 0,
+        unpaid_fine_amount=total_owed if unpaid_fines else None,
+        has_active_checkouts=len(active_checkouts) > 0,
+        active_checkout_count=len(active_checkouts),
+        has_child_accounts=len(children) > 0,
+        child_account_count=len(children),
+        deletion_pending=user.deletion_requested_at is not None,
+        deletion_scheduled_for=user.deletion_scheduled_for.isoformat() if user.deletion_scheduled_for else None,
+        blockers=blockers,
+    )
 
 
 # =============================================================================
@@ -116,6 +331,14 @@ async def register_child_account(
     result = await db.execute(select(User).where(User.email == request.email))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
+
+    # Check if email is blocked
+    is_blocked, block_expires = await check_email_blocked(db, request.email)
+    if is_blocked:
+        raise HTTPException(
+            status_code=400,
+            detail="This email cannot be used for registration at this time"
+        )
 
     # Validate password
     try:
@@ -155,9 +378,7 @@ async def register_child_account(
             consent_token=consent_token,
         )
     except Exception as e:
-        # Log but don't fail - parent can request resend
-        import logging
-        logging.warning(f"Failed to send parental consent email: {e}")
+        logger.warning(f"Failed to send parental consent email: {e}")
 
     return {
         "message": "Child account created. Parental consent required.",
@@ -276,6 +497,7 @@ async def get_my_children(
 
 @router.get("/export", response_model=DataExportResponse)
 async def export_my_data(
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -305,7 +527,11 @@ async def export_my_data(
         "date_of_birth": current_user.date_of_birth.isoformat() if current_user.date_of_birth else None,
         "email_verified": current_user.email_verified,
         "track_reading_history": current_user.track_reading_history,
+        "language_preference": current_user.language_preference,
+        "accessibility_needs": current_user.accessibility_needs,
+        "preferred_contact_method": current_user.preferred_contact_method,
         "created_at": current_user.created_at.isoformat() if current_user.created_at else None,
+        "last_login": current_user.last_login.isoformat() if current_user.last_login else None,
     }
 
     # Checkout history
@@ -316,7 +542,7 @@ async def export_my_data(
         {
             "id": c.id,
             "item_id": c.item_id,
-            "status": c.status.value,
+            "status": c.status.value if hasattr(c.status, 'value') else str(c.status),
             "checked_out_at": c.checked_out_at.isoformat() if c.checked_out_at else None,
             "due_date": c.due_date.isoformat() if c.due_date else None,
             "returned_at": c.returned_at.isoformat() if c.returned_at else None,
@@ -333,7 +559,7 @@ async def export_my_data(
         {
             "id": h.id,
             "item_id": h.item_id,
-            "status": h.status.value,
+            "status": h.status.value if hasattr(h.status, 'value') else str(h.status),
             "position": h.position,
             "created_at": h.created_at.isoformat() if h.created_at else None,
         }
@@ -349,8 +575,8 @@ async def export_my_data(
             "id": f.id,
             "amount": str(f.amount),
             "amount_paid": str(f.amount_paid),
-            "fine_type": f.fine_type.value,
-            "status": f.status.value,
+            "fine_type": f.fine_type.value if hasattr(f.fine_type, 'value') else str(f.fine_type),
+            "status": f.status.value if hasattr(f.status, 'value') else str(f.status),
             "description": f.description,
             "created_at": f.created_at.isoformat() if f.created_at else None,
         }
@@ -370,7 +596,7 @@ async def export_my_data(
                 "book_title": r.book_title,
                 "book_author": r.book_author,
                 "reading_date": r.reading_date.isoformat() if r.reading_date else None,
-                "status": r.status.value,
+                "status": r.status.value if hasattr(r.status, 'value') else str(r.status),
             }
             for r in reading_result.scalars().all()
         ]
@@ -417,6 +643,25 @@ async def export_my_data(
         for e in events_result.scalars().all()
     ]
 
+    # Create audit log for data export
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DATA_EXPORTED,
+        target_user_id=current_user.id,
+        details={"export_type": "full", "record_counts": {
+            "checkouts": len(checkouts),
+            "holds": len(holds),
+            "fines": len(fines),
+            "reading_history": len(reading_history),
+            "favorites": len(favorites),
+            "reading_lists": len(reading_lists),
+            "event_registrations": len(event_registrations),
+        }},
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+    await db.commit()
+
     return DataExportResponse(
         profile=profile,
         checkouts=checkouts,
@@ -435,14 +680,28 @@ async def export_my_data(
 # =============================================================================
 
 
-@router.delete("/account")
-async def delete_my_account(
-    request: AccountDeletionRequest,
+@router.get("/account/deletion-eligibility", response_model=DeletionEligibilityResponse)
+async def check_my_deletion_eligibility(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Permanently delete account and all personal data (GDPR Article 17).
+    Check if the current user is eligible for account deletion.
+
+    Returns information about any blockers (unpaid fines, active checkouts, etc.)
+    """
+    return await check_deletion_eligibility(db, current_user)
+
+
+@router.delete("/account")
+async def delete_my_account(
+    request: Request,
+    deletion_request: AccountDeletionRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Permanently delete account and all personal data (GDPR Article 17 - Immediate).
 
     This action is IRREVERSIBLE. All personal data will be deleted or anonymized.
 
@@ -451,139 +710,164 @@ async def delete_my_account(
     - Current password for verification
 
     Data handling:
-    - Personal info (name, email, phone, address): DELETED
-    - Checkout history: ANONYMIZED (user_id set to null)
-    - Fines: Must be $0 balance to delete (blocks deletion if unpaid)
-    - Holds: CANCELLED and deleted
-    - Reading history: DELETED
-    - Sessions/tokens: DELETED
+    - DELETED: Personal info, reading history, preferences, holds, favorites, lists
+    - ANONYMIZED: Checkout history, financial records (legal requirement)
     """
-    from ...core.security import verify_password
-
     # Verify confirmation
-    if request.confirmation != "DELETE":
+    if deletion_request.confirmation != "DELETE":
         raise HTTPException(
             status_code=400,
             detail="Confirmation must be exactly 'DELETE'"
         )
 
-    # Verify password
-    if not verify_password(request.password, current_user.password_hash):
+    # Verify password (identity verification)
+    if not verify_password(deletion_request.password, current_user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid password")
 
-    # Check for unpaid fines
-    fines_result = await db.execute(
-        select(Fine).where(
-            Fine.user_id == current_user.id,
-            Fine.amount > Fine.amount_paid,
-        )
-    )
-    unpaid_fines = fines_result.scalars().all()
-    if unpaid_fines:
-        total_owed = sum(f.amount - f.amount_paid for f in unpaid_fines)
+    # Check eligibility
+    eligibility = await check_deletion_eligibility(db, current_user)
+    if not eligibility.eligible:
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot delete account with unpaid fines (${total_owed:.2f} owed)"
+            detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
         )
 
-    # Check for active checkouts
-    active_checkouts = await db.execute(
-        select(Checkout).where(
-            Checkout.user_id == current_user.id,
-            Checkout.status.in_(["active", "overdue"]),
-        )
-    )
-    if active_checkouts.scalars().first():
-        raise HTTPException(
-            status_code=400,
-            detail="Cannot delete account with active checkouts. Please return all items first."
-        )
+    # Store email info before deletion for notification and blocking
+    user_email = current_user.email
+    user_first_name = current_user.first_name
 
-    # Check for child accounts (parent cannot delete until children handled)
-    children_result = await db.execute(
-        select(User).where(User.parent_guardian_id == current_user.id)
-    )
-    if children_result.scalars().first():
-        raise HTTPException(
-            status_code=400,
-            detail="Cannot delete account with linked child accounts. Transfer or delete child accounts first."
-        )
-
-    # Proceed with deletion
-
-    # 1. Delete refresh tokens and password history
-    await db.execute(delete(RefreshToken).where(RefreshToken.user_id == current_user.id))
-    await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == current_user.id))
-
-    # 2. Cancel and delete active holds
-    await db.execute(
-        update(Hold)
-        .where(Hold.user_id == current_user.id)
-        .values(status="cancelled")
-    )
-    await db.execute(delete(Hold).where(Hold.user_id == current_user.id))
-
-    # 3. Delete favorites and reading lists
-    await db.execute(delete(Favorite).where(Favorite.user_id == current_user.id))
-    await db.execute(delete(ReadingList).where(ReadingList.user_id == current_user.id))
-
-    # 4. Delete reading logs and stats
-    await db.execute(delete(ReadingLog).where(ReadingLog.user_id == current_user.id))
-    await db.execute(delete(ReadingStats).where(ReadingStats.user_id == current_user.id))
-
-    # 5. Delete event registrations
-    await db.execute(delete(EventRegistration).where(EventRegistration.user_id == current_user.id))
-
-    # 6. Anonymize checkout history (keep for library statistics but remove PII link)
-    await db.execute(
-        update(Checkout)
-        .where(Checkout.user_id == current_user.id)
-        .values(user_id=None)  # Anonymize - assumes nullable
+    # Record email for 90-day re-registration block
+    await record_deleted_email(
+        db=db,
+        email=user_email,
+        deletion_type="self_service",
     )
 
-    # 7. Anonymize paid fines (keep financial records but anonymize)
-    await db.execute(
-        update(Fine)
-        .where(Fine.user_id == current_user.id)
-        .values(user_id=None)  # Anonymize
+    # Create anonymized audit log BEFORE deleting user
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DELETION_COMPLETED,
+        target_user_id=None,  # Anonymized - don't reference deleted user
+        details={
+            "deletion_type": "immediate_self_service",
+            "user_role": current_user.role.value,
+            "account_age_days": (datetime.now(timezone.utc) - current_user.created_at).days if current_user.created_at else None,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
     )
 
-    # 8. Finally, delete the user
-    await db.execute(delete(User).where(User.id == current_user.id))
+    # Perform deletion
+    await _perform_user_deletion(db, current_user.id)
 
     await db.commit()
+
+    # Send confirmation email (after commit, best effort)
+    try:
+        await send_deletion_complete_email(user_email, user_first_name)
+    except Exception as e:
+        logger.warning(f"Failed to send deletion confirmation email: {e}")
 
     return {
         "message": "Account permanently deleted",
         "deleted_at": datetime.now(timezone.utc).isoformat(),
+        "email_blocked_until": (datetime.now(timezone.utc) + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS)).isoformat(),
     }
 
 
-@router.post("/account/request-deletion")
+@router.post("/account/request-deletion", response_model=DeletionRequestResponse)
 async def request_account_deletion(
+    request: Request,
+    deletion_request: AccountDeletionRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Request account deletion with a grace period (30 days).
+    Request account deletion with a 30-day grace period (soft delete).
 
-    This schedules the account for deletion rather than immediate removal.
-    User can cancel deletion within the grace period.
+    Workflow:
+    1. User requests deletion (this endpoint)
+    2. System verifies identity (password)
+    3. System checks for blockers (fines, checkouts, children)
+    4. Account is scheduled for deletion in 30 days
+    5. User receives confirmation email
+    6. User can cancel within 30 days
+    7. After 30 days, account is permanently deleted
+
+    This is the recommended deletion flow as it allows for recovery.
     """
+    # Verify confirmation
+    if deletion_request.confirmation != "DELETE":
+        raise HTTPException(
+            status_code=400,
+            detail="Confirmation must be exactly 'DELETE'"
+        )
+
+    # Verify password (identity verification)
+    if not verify_password(deletion_request.password, current_user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid password")
+
+    # Check if deletion already requested
+    if current_user.deletion_requested_at:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Deletion already scheduled for {current_user.deletion_scheduled_for.isoformat()}"
+        )
+
+    # Check eligibility
+    eligibility = await check_deletion_eligibility(db, current_user)
+    if not eligibility.eligible:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
+        )
+
     # Schedule deletion for 30 days from now
-    current_user.deletion_requested_at = datetime.now(timezone.utc)
-    current_user.deletion_scheduled_for = datetime.now(timezone.utc) + timedelta(days=30)
+    now = datetime.now(timezone.utc)
+    deletion_date = now + timedelta(days=DELETION_GRACE_PERIOD_DAYS)
+
+    current_user.deletion_requested_at = now
+    current_user.deletion_scheduled_for = deletion_date
+
+    # Create audit log
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DELETION_REQUESTED,
+        target_user_id=current_user.id,
+        details={
+            "deletion_type": "scheduled_self_service",
+            "scheduled_for": deletion_date.isoformat(),
+            "grace_period_days": DELETION_GRACE_PERIOD_DAYS,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
     await db.commit()
 
-    return {
-        "message": "Account deletion scheduled",
-        "deletion_scheduled_for": current_user.deletion_scheduled_for.isoformat(),
-        "cancellation_deadline": current_user.deletion_scheduled_for.isoformat(),
-    }
+    # Send confirmation email
+    try:
+        cancel_url = f"{settings.frontend_url}/account/settings"
+        await send_deletion_request_email(
+            to_email=current_user.email,
+            first_name=current_user.first_name,
+            deletion_date=deletion_date.strftime("%B %d, %Y"),
+            cancel_url=cancel_url,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send deletion request email: {e}")
+
+    return DeletionRequestResponse(
+        message="Account deletion scheduled",
+        deletion_scheduled_for=deletion_date.isoformat(),
+        can_cancel_until=deletion_date.isoformat(),
+        data_export_available=True,
+    )
 
 
 @router.post("/account/cancel-deletion")
 async def cancel_account_deletion(
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -591,16 +875,311 @@ async def cancel_account_deletion(
     if not current_user.deletion_requested_at:
         raise HTTPException(status_code=400, detail="No deletion request pending")
 
+    # Create audit log
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DELETION_CANCELLED,
+        target_user_id=current_user.id,
+        details={
+            "originally_scheduled_for": current_user.deletion_scheduled_for.isoformat() if current_user.deletion_scheduled_for else None,
+            "days_before_deletion": (current_user.deletion_scheduled_for - datetime.now(timezone.utc)).days if current_user.deletion_scheduled_for else None,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
     current_user.deletion_requested_at = None
     current_user.deletion_scheduled_for = None
     await db.commit()
+
+    # Send cancellation email
+    try:
+        await send_deletion_cancelled_email(
+            to_email=current_user.email,
+            first_name=current_user.first_name,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send deletion cancellation email: {e}")
 
     return {"message": "Account deletion cancelled"}
 
 
 # =============================================================================
-# Helper Functions
+# Staff-Initiated Deletion (for in-person requests)
 # =============================================================================
+
+
+@router.post("/staff/initiate-deletion")
+async def staff_initiate_deletion(
+    request: Request,
+    deletion_request: StaffDeletionRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Staff-initiated account deletion for in-person GDPR requests.
+
+    This endpoint allows staff to process deletion requests made in person.
+    Staff must confirm that patron identity has been verified.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    # Check staff permissions
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff access required"
+        )
+
+    # Require identity verification confirmation
+    if not deletion_request.identity_verified:
+        raise HTTPException(
+            status_code=400,
+            detail="Staff must confirm that patron identity has been verified in person"
+        )
+
+    # Get target patron
+    result = await db.execute(
+        select(User).where(User.id == deletion_request.patron_id)
+    )
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    # Prevent staff from deleting admin accounts
+    if patron.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=403,
+            detail="Cannot delete admin accounts via this endpoint"
+        )
+
+    # Check if deletion already requested
+    if patron.deletion_requested_at:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Deletion already scheduled for {patron.deletion_scheduled_for.isoformat()}"
+        )
+
+    # Check eligibility
+    eligibility = await check_deletion_eligibility(db, patron)
+    if not eligibility.eligible:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
+        )
+
+    # Schedule deletion for 30 days from now
+    now = datetime.now(timezone.utc)
+    deletion_date = now + timedelta(days=DELETION_GRACE_PERIOD_DAYS)
+
+    patron.deletion_requested_at = now
+    patron.deletion_scheduled_for = deletion_date
+
+    # Create audit log with staff information
+    await create_audit_log(
+        db=db,
+        action=AuditAction.STAFF_INITIATED_DELETION,
+        admin_id=current_user.id,
+        target_user_id=patron.id,
+        details={
+            "deletion_type": "staff_initiated",
+            "scheduled_for": deletion_date.isoformat(),
+            "reason": deletion_request.reason,
+            "identity_verified": True,
+            "staff_member": current_user.full_name,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    await db.commit()
+
+    # Send notification email to patron
+    try:
+        await send_staff_deletion_notification_email(
+            to_email=patron.email,
+            first_name=patron.first_name,
+            staff_name=current_user.full_name,
+            deletion_date=deletion_date.strftime("%B %d, %Y"),
+            reason=deletion_request.reason,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send staff deletion notification email: {e}")
+
+    return {
+        "message": "Patron deletion scheduled",
+        "patron_id": patron.id,
+        "deletion_scheduled_for": deletion_date.isoformat(),
+        "notification_sent": True,
+    }
+
+
+@router.get("/staff/patron/{patron_id}/deletion-eligibility", response_model=DeletionEligibilityResponse)
+async def staff_check_patron_deletion_eligibility(
+    patron_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if a patron is eligible for account deletion (staff endpoint).
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    # Check staff permissions
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff access required"
+        )
+
+    # Get target patron
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    return await check_deletion_eligibility(db, patron)
+
+
+@router.post("/staff/patron/{patron_id}/cancel-deletion")
+async def staff_cancel_patron_deletion(
+    request: Request,
+    patron_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Cancel a scheduled patron deletion (staff endpoint).
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    # Check staff permissions
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff access required"
+        )
+
+    # Get target patron
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    if not patron.deletion_requested_at:
+        raise HTTPException(status_code=400, detail="No deletion request pending")
+
+    # Create audit log
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DELETION_CANCELLED,
+        admin_id=current_user.id,
+        target_user_id=patron.id,
+        details={
+            "cancelled_by": "staff",
+            "staff_member": current_user.full_name,
+            "originally_scheduled_for": patron.deletion_scheduled_for.isoformat() if patron.deletion_scheduled_for else None,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    patron.deletion_requested_at = None
+    patron.deletion_scheduled_for = None
+    await db.commit()
+
+    # Send cancellation email to patron
+    try:
+        await send_deletion_cancelled_email(
+            to_email=patron.email,
+            first_name=patron.first_name,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send deletion cancellation email: {e}")
+
+    return {
+        "message": "Patron deletion cancelled",
+        "patron_id": patron.id,
+    }
+
+
+# =============================================================================
+# Internal Helper Functions
+# =============================================================================
+
+
+async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
+    """
+    Perform the actual deletion of user data.
+
+    DELETED:
+    - Authentication tokens and password history
+    - Personal preferences and settings
+    - Holds (cancelled first)
+    - Favorites
+    - Reading lists
+    - Reading logs and stats
+    - Event registrations
+
+    ANONYMIZED (user_id set to NULL):
+    - Checkout history (preserved for library statistics)
+    - Fine records (legal/financial requirement)
+    - Audit logs (preserved for compliance)
+    """
+    # 1. Delete refresh tokens and password history
+    await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
+    await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == user_id))
+
+    # 2. Cancel and delete active holds
+    await db.execute(
+        update(Hold)
+        .where(Hold.user_id == user_id)
+        .values(status="cancelled")
+    )
+    await db.execute(delete(Hold).where(Hold.user_id == user_id))
+
+    # 3. Delete favorites and reading lists
+    await db.execute(delete(Favorite).where(Favorite.user_id == user_id))
+    await db.execute(delete(ReadingList).where(ReadingList.user_id == user_id))
+
+    # 4. Delete reading logs and stats
+    await db.execute(delete(ReadingLog).where(ReadingLog.user_id == user_id))
+    await db.execute(delete(ReadingStats).where(ReadingStats.user_id == user_id))
+
+    # 5. Delete event registrations
+    await db.execute(delete(EventRegistration).where(EventRegistration.user_id == user_id))
+
+    # 6. Anonymize checkout history (keep for library statistics)
+    await db.execute(
+        update(Checkout)
+        .where(Checkout.user_id == user_id)
+        .values(user_id=None)
+    )
+
+    # 7. Anonymize fine records (keep for financial/legal records)
+    await db.execute(
+        update(Fine)
+        .where(Fine.user_id == user_id)
+        .values(user_id=None)
+    )
+
+    # 8. Anonymize audit logs (keep the log but remove user reference)
+    await db.execute(
+        update(AuditLog)
+        .where(AuditLog.target_user_id == user_id)
+        .values(target_user_id=None)
+    )
+    await db.execute(
+        update(AuditLog)
+        .where(AuditLog.admin_id == user_id)
+        .values(admin_id=None)
+    )
+
+    # 9. Finally, delete the user record
+    await db.execute(delete(User).where(User.id == user_id))
 
 
 async def send_parental_consent_email(
@@ -609,16 +1188,13 @@ async def send_parental_consent_email(
     consent_token: str,
 ) -> None:
     """Send parental consent request email."""
-    from ...core.config import get_settings
-    settings = get_settings()
-
     consent_url = f"{settings.frontend_url}/consent?token={consent_token}"
 
     subject = f"Parental Consent Required - Library Account for {child_name}"
     body = f"""
 Hello,
 
-A library account has been created for {child_name} at Little Schitt Creek Library.
+A library account has been created for {child_name} at {settings.app_name}.
 
 Under the Children's Online Privacy Protection Act (COPPA), we require parental consent before activating accounts for children under 13.
 
@@ -631,11 +1207,11 @@ This link will expire in 7 days.
 If you did not expect this email or have questions, please contact the library at (613) 555-1234.
 
 Thank you,
-Little Schitt Creek Library
+{settings.app_name}
 """
 
     await send_email(
         to_email=parent_email,
         subject=subject,
-        body=body,
+        html_content=f"<pre style='font-family: Arial, sans-serif;'>{body}</pre>",
     )
