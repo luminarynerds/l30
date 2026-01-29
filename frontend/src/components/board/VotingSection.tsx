@@ -107,11 +107,11 @@ export default function VotingSection({
     }
   }
 
-  const handleRecordVote = async (voteId: number, voteType: 'FOR' | 'AGAINST' | 'ABSTAIN') => {
+  const handleCastVote = async (voteId: number, choice: 'yes' | 'no' | 'abstain') => {
     if (!token) return
 
     try {
-      await api.post(`/api/v1/board/votes/${voteId}/record`, { vote_type: voteType })
+      await api.post(`/api/v1/board/votes/${voteId}/cast`, { choice })
       toast.success('Your vote has been recorded')
       await fetchVotes()
     } catch (err) {
@@ -321,19 +321,19 @@ export default function VotingSection({
                 {vote.status === 'OPEN' && !vote.user_vote && (
                   <div className="flex gap-2 pt-4 border-t border-lsc-200 dark:border-earth-700">
                     <button
-                      onClick={() => handleRecordVote(vote.id, 'FOR')}
+                      onClick={() => handleCastVote(vote.id, 'yes')}
                       className="flex-1 px-3 py-2 bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-800 dark:text-green-300 rounded-lg font-medium transition-colors"
                     >
                       Vote For
                     </button>
                     <button
-                      onClick={() => handleRecordVote(vote.id, 'AGAINST')}
+                      onClick={() => handleCastVote(vote.id, 'no')}
                       className="flex-1 px-3 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 rounded-lg font-medium transition-colors"
                     >
                       Vote Against
                     </button>
                     <button
-                      onClick={() => handleRecordVote(vote.id, 'ABSTAIN')}
+                      onClick={() => handleCastVote(vote.id, 'abstain')}
                       className="flex-1 px-3 py-2 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 rounded-lg font-medium transition-colors"
                     >
                       Abstain

@@ -78,3 +78,9 @@ from .book_drop import (
     CheckInStatistic, CheckInException,
     ExceptionType, SortDestination
 )
+from .edi import (
+    EDIStandard, EDIMessageType, TransportProtocol, EDITransactionStatus,
+    EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
+    EDIShipmentNotice, EDIOrderResponse
+)
+from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
