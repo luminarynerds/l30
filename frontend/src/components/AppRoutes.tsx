@@ -60,6 +60,7 @@ const ReadingLogsReviewPage = lazy(() => import('../pages/ReadingLogsReview'))
 const StaffPatronsPage = lazy(() => import('../pages/StaffPatronsPage'))
 const StaffTrainingDashboard = lazy(() => import('../pages/StaffTrainingDashboard'))
 const StaffStrategicPage = lazy(() => import('../pages/StaffStrategicPage'))
+const StaffRFIDPage = lazy(() => import('../pages/StaffRFIDPage'))
 // Board pages
 const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
 const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
@@ -93,6 +94,7 @@ const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterP
 const IndieAuthorDashboardPage = lazy(() => import('../pages/IndieAuthorDashboardPage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
+const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -111,6 +113,7 @@ const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
+const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -192,6 +195,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/patrons" element={<StaffPatronsPage />} />
               <Route path="staff/training" element={<StaffTrainingDashboard />} />
               <Route path="staff/strategic" element={<StaffStrategicPage />} />
+              <Route path="staff/rfid" element={<StaffRFIDPage />} />
               {/* Board routes */}
               <Route path="board" element={<BoardMembersPage />} />
               <Route path="board/members" element={<BoardMembersPage />} />
@@ -227,6 +231,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/book/new" element={<IndieBookFormPage />} />
               <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
               <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
+              <Route path="staff/makerspace" element={<StaffMakerspacePage />} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
               <Route path="staff/inventory-management" element={<InventoryManagementPage />} />
@@ -237,6 +242,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/vendors" element={<AcquisitionVendorsPage />} />
               <Route path="staff/selection-list" element={<SelectionListPage />} />
               <Route path="staff/cohorts" element={<TrainingCohortsPage />} />
+              <Route path="staff/homebound" element={<HomeboundManagementPage />} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
