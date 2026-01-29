@@ -18,12 +18,12 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_lessons, learning_paths, learning_quizzes,
                      library_agents, lifecycle, linked_data, makerspace, notifications,
                      organization_features, overdrive, overdrive_staff, overdrive_webhooks,
-                     patron_claims_returned, patron_communication,
-                     patron_segmentation, permissions, privacy, reading, reading_minutes,
+                     patron_claims_returned, patron_communication, patron_segmentation,
+                     permissions, privacy, print_notices, reading, reading_minutes,
                      reading_programs, releases, reports, roles, rooms, sip2, sparql, staff, staff_catalog,
                      staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic, training,
-                     users, z3950_cataloging)
+                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
+                     training, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -200,16 +200,14 @@ app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_marc.router, prefix="/api/v1")
 app.include_router(indie_discovery.router, prefix="/api/v1")
 
-<<<<<<< HEAD
 # Makerspace modules
 app.include_router(makerspace.router, prefix="/api/v1")
 app.include_router(staff_makerspace.router, prefix="/api/v1")
-=======
+
 # OverDrive/Libby integration
 app.include_router(overdrive.router, prefix="/api/v1")
 app.include_router(overdrive_staff.router, prefix="/api/v1")
 app.include_router(overdrive_webhooks.router, prefix="/api/v1")
->>>>>>> origin/main
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
@@ -229,6 +227,7 @@ app.include_router(staff_lost_damaged.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
 app.include_router(patron_claims_returned.router, prefix="/api/v1")
+app.include_router(print_notices.router, prefix="/api/v1")
 
 # Book drop and batch check-in
 app.include_router(book_drop.router, prefix="/api/v1")
@@ -261,18 +260,16 @@ app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
-<<<<<<< HEAD
 # Room reservation system
 app.include_router(rooms.router, prefix="/api/v1")
 app.include_router(staff_rooms.router, prefix="/api/v1")
-=======
+
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
 app.include_router(sparql.router, prefix="/api/v1")
 
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
->>>>>>> origin/main
 
 
 @app.on_event("startup")
