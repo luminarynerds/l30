@@ -1,0 +1,685 @@
+"""
+Homebound Delivery Service - Applications and Enrollment API Endpoints
+
+Provides endpoints for:
+- Patron applications for homebound service
+- Staff review of applications
+- Enrollment management
+- Reading preference profiles
+- Patron item requests
+"""
+from datetime import date
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload, selectinload
+
+from ...core.database import get_db
+from ...models.homebound import (
+    DeliveryVolunteer, HomeboundApplication, HomeboundApplicationStatus,
+    HomeboundEnrollment, HomeboundEnrollmentStatus, HomeboundItemRequest,
+    ReadingPreferenceProfile
+)
+from ...models.user import User
+from ...schemas.homebound import (
+    HomeboundApplicationCreate, HomeboundApplicationListResponse,
+    HomeboundApplicationResponse, HomeboundApplicationReview,
+    HomeboundEnrollmentCreate, HomeboundEnrollmentListResponse,
+    HomeboundEnrollmentResponse, HomeboundEnrollmentStatusUpdate,
+    HomeboundEnrollmentUpdate, HomeboundItemRequestCreate,
+    HomeboundItemRequestListResponse, HomeboundItemRequestResponse,
+    ReadingPreferenceProfileResponse, ReadingPreferenceProfileUpdate
+)
+from ...services.homebound_service import (
+    HomeboundApplicationService, HomeboundEnrollmentService
+)
+from .dependencies import require_authenticated, require_staff
+
+router = APIRouter(prefix="/homebound", tags=["homebound"])
+
+
+# ============================================================================
+# Patron Application Endpoints
+# ============================================================================
+
+@router.post("/applications", response_model=HomeboundApplicationResponse)
+async def create_application(
+    data: HomeboundApplicationCreate,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit an application for homebound delivery service (patron-facing)."""
+    try:
+        application = await HomeboundApplicationService.create_application(
+            db=db,
+            patron_id=current_user.id,
+            data=data.model_dump()
+        )
+
+        # Reload with relationships
+        result = await db.execute(
+            select(HomeboundApplication)
+            .options(joinedload(HomeboundApplication.patron))
+            .where(HomeboundApplication.id == application.id)
+        )
+        application = result.scalar_one()
+
+        return HomeboundApplicationResponse(
+            **{k: v for k, v in application.__dict__.items() if not k.startswith("_")},
+            patron_name=application.patron.full_name if application.patron else None,
+            patron_library_card=application.patron.library_card if application.patron else None
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/applications/my", response_model=list[HomeboundApplicationResponse])
+async def get_my_applications(
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current user's homebound applications."""
+    result = await db.execute(
+        select(HomeboundApplication)
+        .where(HomeboundApplication.patron_id == current_user.id)
+        .order_by(HomeboundApplication.submitted_at.desc())
+    )
+    applications = result.scalars().all()
+
+    return [
+        HomeboundApplicationResponse(
+            **{k: v for k, v in app.__dict__.items() if not k.startswith("_")},
+            patron_name=current_user.full_name,
+            patron_library_card=current_user.library_card
+        )
+        for app in applications
+    ]
+
+
+@router.get("/enrollment/my", response_model=Optional[HomeboundEnrollmentResponse])
+async def get_my_enrollment(
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current user's homebound enrollment status."""
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .options(
+            selectinload(HomeboundEnrollment.reading_preferences),
+            selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+        )
+        .where(HomeboundEnrollment.patron_id == current_user.id)
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        return None
+
+    return _build_enrollment_response(enrollment, current_user)
+
+
+# ============================================================================
+# Staff Application Management Endpoints
+# ============================================================================
+
+@router.get("/staff/applications", response_model=HomeboundApplicationListResponse)
+async def list_applications(
+    status: Optional[HomeboundApplicationStatus] = Query(None),
+    search: Optional[str] = Query(None, description="Search by patron name or card"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all homebound applications (staff-facing)."""
+    query = (
+        select(HomeboundApplication)
+        .options(
+            joinedload(HomeboundApplication.patron),
+            joinedload(HomeboundApplication.reviewer)
+        )
+    )
+    count_query = select(func.count(HomeboundApplication.id))
+
+    if status:
+        query = query.where(HomeboundApplication.status == status)
+        count_query = count_query.where(HomeboundApplication.status == status)
+
+    if search:
+        search_filter = or_(
+            User.first_name.ilike(f"%{search}%"),
+            User.last_name.ilike(f"%{search}%"),
+            User.library_card.ilike(f"%{search}%")
+        )
+        query = query.join(User, HomeboundApplication.patron_id == User.id).where(search_filter)
+        count_query = count_query.join(User, HomeboundApplication.patron_id == User.id).where(search_filter)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(HomeboundApplication.submitted_at.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    applications = result.unique().scalars().all()
+
+    return HomeboundApplicationListResponse(
+        applications=[
+            HomeboundApplicationResponse(
+                **{k: v for k, v in app.__dict__.items() if not k.startswith("_")},
+                patron_name=app.patron.full_name if app.patron else None,
+                patron_library_card=app.patron.library_card if app.patron else None,
+                reviewed_by_name=app.reviewer.full_name if app.reviewer else None
+            )
+            for app in applications
+        ],
+        total=total,
+        limit=limit,
+        offset=offset
+    )
+
+
+@router.get("/staff/applications/{application_id}", response_model=HomeboundApplicationResponse)
+async def get_application(
+    application_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific application."""
+    result = await db.execute(
+        select(HomeboundApplication)
+        .options(
+            joinedload(HomeboundApplication.patron),
+            joinedload(HomeboundApplication.reviewer)
+        )
+        .where(HomeboundApplication.id == application_id)
+    )
+    application = result.scalar_one_or_none()
+
+    if not application:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    return HomeboundApplicationResponse(
+        **{k: v for k, v in application.__dict__.items() if not k.startswith("_")},
+        patron_name=application.patron.full_name if application.patron else None,
+        patron_library_card=application.patron.library_card if application.patron else None,
+        reviewed_by_name=application.reviewer.full_name if application.reviewer else None
+    )
+
+
+@router.post("/staff/applications/{application_id}/review", response_model=HomeboundApplicationResponse)
+async def review_application(
+    application_id: int,
+    data: HomeboundApplicationReview,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Review and update application status."""
+    try:
+        application = await HomeboundApplicationService.review_application(
+            db=db,
+            application_id=application_id,
+            reviewer_id=staff_user.id,
+            status=data.status,
+            review_notes=data.review_notes,
+            denial_reason=data.denial_reason
+        )
+
+        # Reload with relationships
+        result = await db.execute(
+            select(HomeboundApplication)
+            .options(
+                joinedload(HomeboundApplication.patron),
+                joinedload(HomeboundApplication.reviewer)
+            )
+            .where(HomeboundApplication.id == application.id)
+        )
+        application = result.scalar_one()
+
+        return HomeboundApplicationResponse(
+            **{k: v for k, v in application.__dict__.items() if not k.startswith("_")},
+            patron_name=application.patron.full_name if application.patron else None,
+            patron_library_card=application.patron.library_card if application.patron else None,
+            reviewed_by_name=application.reviewer.full_name if application.reviewer else None
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============================================================================
+# Staff Enrollment Management Endpoints
+# ============================================================================
+
+@router.post("/staff/enrollments", response_model=HomeboundEnrollmentResponse)
+async def create_enrollment(
+    data: HomeboundEnrollmentCreate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create enrollment from approved application."""
+    try:
+        overrides = {
+            "delivery_address": data.delivery_address,
+            "delivery_instructions": data.delivery_instructions,
+            "contact_phone": data.contact_phone,
+            "delivery_frequency": data.delivery_frequency,
+            "preferred_day": data.preferred_day,
+            "preferred_time_start": data.preferred_time_start,
+            "preferred_time_end": data.preferred_time_end,
+            "assigned_volunteer_id": data.assigned_volunteer_id,
+            "next_scheduled_delivery": data.next_scheduled_delivery
+        }
+
+        enrollment = await HomeboundEnrollmentService.create_enrollment(
+            db=db,
+            application_id=data.application_id,
+            enrolled_by_id=staff_user.id,
+            overrides=overrides
+        )
+
+        # Reload with relationships
+        result = await db.execute(
+            select(HomeboundEnrollment)
+            .options(
+                joinedload(HomeboundEnrollment.patron),
+                selectinload(HomeboundEnrollment.reading_preferences),
+                selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+            )
+            .where(HomeboundEnrollment.id == enrollment.id)
+        )
+        enrollment = result.scalar_one()
+
+        return _build_enrollment_response(enrollment)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/staff/enrollments", response_model=HomeboundEnrollmentListResponse)
+async def list_enrollments(
+    status: Optional[HomeboundEnrollmentStatus] = Query(None),
+    search: Optional[str] = Query(None),
+    volunteer_id: Optional[int] = Query(None),
+    upcoming_delivery: bool = Query(False, description="Filter by upcoming delivery date"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all homebound enrollments."""
+    query = (
+        select(HomeboundEnrollment)
+        .options(
+            joinedload(HomeboundEnrollment.patron),
+            selectinload(HomeboundEnrollment.reading_preferences),
+            selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+        )
+    )
+    count_query = select(func.count(HomeboundEnrollment.id))
+
+    if status:
+        query = query.where(HomeboundEnrollment.status == status)
+        count_query = count_query.where(HomeboundEnrollment.status == status)
+
+    if volunteer_id:
+        query = query.where(HomeboundEnrollment.assigned_volunteer_id == volunteer_id)
+        count_query = count_query.where(HomeboundEnrollment.assigned_volunteer_id == volunteer_id)
+
+    if upcoming_delivery:
+        today = date.today()
+        next_week = today + timedelta(days=7)
+        query = query.where(
+            HomeboundEnrollment.next_scheduled_delivery.between(today, next_week)
+        )
+        count_query = count_query.where(
+            HomeboundEnrollment.next_scheduled_delivery.between(today, next_week)
+        )
+
+    if search:
+        search_filter = or_(
+            User.first_name.ilike(f"%{search}%"),
+            User.last_name.ilike(f"%{search}%"),
+            User.library_card.ilike(f"%{search}%")
+        )
+        query = query.join(User, HomeboundEnrollment.patron_id == User.id).where(search_filter)
+        count_query = count_query.join(User, HomeboundEnrollment.patron_id == User.id).where(search_filter)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(HomeboundEnrollment.next_scheduled_delivery.asc().nulls_last()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    enrollments = result.unique().scalars().all()
+
+    return HomeboundEnrollmentListResponse(
+        enrollments=[_build_enrollment_response(e) for e in enrollments],
+        total=total,
+        limit=limit,
+        offset=offset
+    )
+
+
+from datetime import timedelta
+
+
+@router.get("/staff/enrollments/{enrollment_id}", response_model=HomeboundEnrollmentResponse)
+async def get_enrollment(
+    enrollment_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific enrollment."""
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .options(
+            joinedload(HomeboundEnrollment.patron),
+            selectinload(HomeboundEnrollment.reading_preferences),
+            selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+        )
+        .where(HomeboundEnrollment.id == enrollment_id)
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Enrollment not found")
+
+    return _build_enrollment_response(enrollment)
+
+
+@router.patch("/staff/enrollments/{enrollment_id}", response_model=HomeboundEnrollmentResponse)
+async def update_enrollment(
+    enrollment_id: int,
+    data: HomeboundEnrollmentUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update enrollment details."""
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(HomeboundEnrollment.id == enrollment_id)
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Enrollment not found")
+
+    update_data = data.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(enrollment, key, value)
+
+    await db.commit()
+
+    # Reload with relationships
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .options(
+            joinedload(HomeboundEnrollment.patron),
+            selectinload(HomeboundEnrollment.reading_preferences),
+            selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+        )
+        .where(HomeboundEnrollment.id == enrollment_id)
+    )
+    enrollment = result.scalar_one()
+
+    return _build_enrollment_response(enrollment)
+
+
+@router.post("/staff/enrollments/{enrollment_id}/status", response_model=HomeboundEnrollmentResponse)
+async def update_enrollment_status(
+    enrollment_id: int,
+    data: HomeboundEnrollmentStatusUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update enrollment status (pause, resume, terminate)."""
+    try:
+        enrollment = await HomeboundEnrollmentService.update_enrollment_status(
+            db=db,
+            enrollment_id=enrollment_id,
+            status=data.status,
+            pause_reason=data.pause_reason,
+            pause_until=data.pause_until,
+            termination_reason=data.termination_reason
+        )
+
+        # Reload with relationships
+        result = await db.execute(
+            select(HomeboundEnrollment)
+            .options(
+                joinedload(HomeboundEnrollment.patron),
+                selectinload(HomeboundEnrollment.reading_preferences),
+                selectinload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+            )
+            .where(HomeboundEnrollment.id == enrollment.id)
+        )
+        enrollment = result.scalar_one()
+
+        return _build_enrollment_response(enrollment)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============================================================================
+# Reading Preferences Endpoints
+# ============================================================================
+
+@router.get("/staff/enrollments/{enrollment_id}/preferences", response_model=ReadingPreferenceProfileResponse)
+async def get_reading_preferences(
+    enrollment_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get reading preferences for an enrollment."""
+    result = await db.execute(
+        select(ReadingPreferenceProfile)
+        .where(ReadingPreferenceProfile.enrollment_id == enrollment_id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        raise HTTPException(status_code=404, detail="Reading preferences not found")
+
+    return ReadingPreferenceProfileResponse.model_validate(prefs)
+
+
+@router.patch("/staff/enrollments/{enrollment_id}/preferences", response_model=ReadingPreferenceProfileResponse)
+async def update_reading_preferences(
+    enrollment_id: int,
+    data: ReadingPreferenceProfileUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update reading preferences for an enrollment."""
+    result = await db.execute(
+        select(ReadingPreferenceProfile)
+        .where(ReadingPreferenceProfile.enrollment_id == enrollment_id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        raise HTTPException(status_code=404, detail="Reading preferences not found")
+
+    update_data = data.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(prefs, key, value)
+
+    await db.commit()
+    await db.refresh(prefs)
+
+    return ReadingPreferenceProfileResponse.model_validate(prefs)
+
+
+# ============================================================================
+# Patron Item Requests
+# ============================================================================
+
+@router.post("/item-requests", response_model=HomeboundItemRequestResponse)
+async def create_item_request(
+    data: HomeboundItemRequestCreate,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create an item request for next delivery (patron-facing)."""
+    # Get patron's enrollment
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(
+            HomeboundEnrollment.patron_id == current_user.id,
+            HomeboundEnrollment.status == HomeboundEnrollmentStatus.active
+        )
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=400, detail="No active homebound enrollment found")
+
+    request = HomeboundItemRequest(
+        enrollment_id=enrollment.id,
+        **data.model_dump()
+    )
+    db.add(request)
+    await db.commit()
+    await db.refresh(request)
+
+    return HomeboundItemRequestResponse(
+        **{k: v for k, v in request.__dict__.items() if not k.startswith("_")}
+    )
+
+
+@router.get("/item-requests/my", response_model=HomeboundItemRequestListResponse)
+async def get_my_item_requests(
+    fulfilled: Optional[bool] = Query(None),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current user's item requests."""
+    # Get patron's enrollment
+    enrollment_result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(HomeboundEnrollment.patron_id == current_user.id)
+    )
+    enrollment = enrollment_result.scalar_one_or_none()
+
+    if not enrollment:
+        return HomeboundItemRequestListResponse(requests=[], total=0, limit=limit, offset=offset)
+
+    query = select(HomeboundItemRequest).where(HomeboundItemRequest.enrollment_id == enrollment.id)
+    count_query = select(func.count(HomeboundItemRequest.id)).where(
+        HomeboundItemRequest.enrollment_id == enrollment.id
+    )
+
+    if fulfilled is not None:
+        query = query.where(HomeboundItemRequest.fulfilled == fulfilled)
+        count_query = count_query.where(HomeboundItemRequest.fulfilled == fulfilled)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(HomeboundItemRequest.created_at.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    requests = result.scalars().all()
+
+    return HomeboundItemRequestListResponse(
+        requests=[
+            HomeboundItemRequestResponse(
+                **{k: v for k, v in req.__dict__.items() if not k.startswith("_")}
+            )
+            for req in requests
+        ],
+        total=total,
+        limit=limit,
+        offset=offset
+    )
+
+
+@router.get("/staff/enrollments/{enrollment_id}/item-requests", response_model=HomeboundItemRequestListResponse)
+async def get_enrollment_item_requests(
+    enrollment_id: int,
+    fulfilled: Optional[bool] = Query(None),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get item requests for an enrollment (staff-facing)."""
+    query = (
+        select(HomeboundItemRequest)
+        .options(joinedload(HomeboundItemRequest.item))
+        .where(HomeboundItemRequest.enrollment_id == enrollment_id)
+    )
+    count_query = select(func.count(HomeboundItemRequest.id)).where(
+        HomeboundItemRequest.enrollment_id == enrollment_id
+    )
+
+    if fulfilled is not None:
+        query = query.where(HomeboundItemRequest.fulfilled == fulfilled)
+        count_query = count_query.where(HomeboundItemRequest.fulfilled == fulfilled)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(HomeboundItemRequest.created_at.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    requests = result.unique().scalars().all()
+
+    return HomeboundItemRequestListResponse(
+        requests=[
+            HomeboundItemRequestResponse(
+                **{k: v for k, v in req.__dict__.items() if not k.startswith("_")},
+                item_title=req.item.title if req.item else None
+            )
+            for req in requests
+        ],
+        total=total,
+        limit=limit,
+        offset=offset
+    )
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def _build_enrollment_response(
+    enrollment: HomeboundEnrollment,
+    patron: Optional[User] = None
+) -> HomeboundEnrollmentResponse:
+    """Build enrollment response with all related data."""
+    patron = patron or enrollment.patron
+
+    reading_prefs = None
+    if enrollment.reading_preferences:
+        reading_prefs = ReadingPreferenceProfileResponse.model_validate(enrollment.reading_preferences)
+
+    volunteer_name = None
+    if enrollment.assigned_volunteer and enrollment.assigned_volunteer.user:
+        volunteer_name = enrollment.assigned_volunteer.user.full_name
+
+    return HomeboundEnrollmentResponse(
+        id=enrollment.id,
+        patron_id=enrollment.patron_id,
+        patron_name=patron.full_name if patron else None,
+        patron_library_card=patron.library_card if patron else None,
+        application_id=enrollment.application_id,
+        status=enrollment.status,
+        delivery_address=enrollment.delivery_address,
+        delivery_instructions=enrollment.delivery_instructions,
+        contact_phone=enrollment.contact_phone,
+        alternate_contact_name=enrollment.alternate_contact_name,
+        alternate_contact_phone=enrollment.alternate_contact_phone,
+        delivery_frequency=enrollment.delivery_frequency,
+        preferred_day=enrollment.preferred_day,
+        preferred_time_start=enrollment.preferred_time_start,
+        preferred_time_end=enrollment.preferred_time_end,
+        next_scheduled_delivery=enrollment.next_scheduled_delivery,
+        assigned_volunteer_id=enrollment.assigned_volunteer_id,
+        assigned_volunteer_name=volunteer_name,
+        enrolled_at=enrollment.enrolled_at,
+        paused_at=enrollment.paused_at,
+        pause_reason=enrollment.pause_reason,
+        pause_until=enrollment.pause_until,
+        total_deliveries=enrollment.total_deliveries,
+        last_delivery_date=enrollment.last_delivery_date,
+        reading_preferences=reading_prefs
+    )
