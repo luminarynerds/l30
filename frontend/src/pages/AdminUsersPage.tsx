@@ -1268,56 +1268,56 @@ export default function AdminUsersPage(): React.ReactElement {
 
         {/* Modals */}
         <AddUserModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onSuccess={handleUserAdded}
-      />
-
-      {editingUser && (
-        <EditUserModal
-          user={editingUser}
-          onClose={() => setEditingUser(null)}
-          onSuccess={handleUserUpdated}
+          isOpen={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          onSuccess={handleUserAdded}
         />
-      )}
 
-      {deleteConfirm && (
-        <ConfirmDialog
-          isOpen={true}
-          title="Delete User Account"
-          message={`Permanently delete ${deleteConfirm.userName}'s account? This will remove their library card, reading history, current holds, and all checkout records. This action cannot be undone.`}
-          confirmText="Delete"
-          confirmVariant="danger"
-          onConfirm={handleDeleteUser}
-          onCancel={() => setDeleteConfirm(null)}
-        />
-      )}
+        {editingUser && (
+          <EditUserModal
+            user={editingUser}
+            onClose={() => setEditingUser(null)}
+            onSuccess={handleUserUpdated}
+          />
+        )}
 
-      {lockConfirm && (
-        <ConfirmDialog
-          isOpen={true}
-          title={lockConfirm.isLocking ? 'Lock Account' : 'Unlock Account'}
-          message={lockConfirm.isLocking
-            ? `Lock ${lockConfirm.userName}'s account? They will not be able to log in, check out items, or place holds until unlocked. Their current checkouts will not be affected.`
-            : `Unlock ${lockConfirm.userName}'s account? They will be able to log in and use library services again.`}
-          confirmText={lockConfirm.isLocking ? 'Lock' : 'Unlock'}
-          confirmVariant={lockConfirm.isLocking ? 'warning' : 'success'}
-          onConfirm={handleLockToggle}
-          onCancel={() => setLockConfirm(null)}
-        />
-      )}
+        {deleteConfirm && (
+          <ConfirmDialog
+            isOpen={true}
+            title="Delete User Account"
+            message={`Permanently delete ${deleteConfirm.userName}'s account? This will remove their library card, reading history, current holds, and all checkout records. This action cannot be undone.`}
+            confirmText="Delete"
+            confirmVariant="danger"
+            onConfirm={handleDeleteUser}
+            onCancel={() => setDeleteConfirm(null)}
+          />
+        )}
 
-      {passwordResetConfirm && (
-        <ConfirmDialog
-          isOpen={true}
-          title="Send Password Reset"
-          message={`Send a password reset link to ${passwordResetConfirm.userName} (${passwordResetConfirm.userEmail})? They will receive an email with instructions to reset their password. The link will expire in 24 hours.`}
-          confirmText="Send Reset Link"
-          confirmVariant="primary"
-          onConfirm={handlePasswordReset}
-          onCancel={() => setPasswordResetConfirm(null)}
-        />
-      )}
+        {lockConfirm && (
+          <ConfirmDialog
+            isOpen={true}
+            title={lockConfirm.isLocking ? 'Lock Account' : 'Unlock Account'}
+            message={lockConfirm.isLocking
+              ? `Lock ${lockConfirm.userName}'s account? They will not be able to log in, check out items, or place holds until unlocked. Their current checkouts will not be affected.`
+              : `Unlock ${lockConfirm.userName}'s account? They will be able to log in and use library services again.`}
+            confirmText={lockConfirm.isLocking ? 'Lock' : 'Unlock'}
+            confirmVariant={lockConfirm.isLocking ? 'warning' : 'success'}
+            onConfirm={handleLockToggle}
+            onCancel={() => setLockConfirm(null)}
+          />
+        )}
+
+        {passwordResetConfirm && (
+          <ConfirmDialog
+            isOpen={true}
+            title="Send Password Reset"
+            message={`Send a password reset link to ${passwordResetConfirm.userName} (${passwordResetConfirm.userEmail})? They will receive an email with instructions to reset their password. The link will expire in 24 hours.`}
+            confirmText="Send Reset Link"
+            confirmVariant="primary"
+            onConfirm={handlePasswordReset}
+            onCancel={() => setPasswordResetConfirm(null)}
+          />
+        )}
     </div>
   )
 }
