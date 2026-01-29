@@ -15,12 +15,13 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, notifications, organization_features,
-                     patron_communication, patron_segmentation, permissions, privacy,
-                     reading, reading_minutes, reading_programs, releases, reports,
-                     roles, staff, staff_catalog, staff_circulation, staff_dashboard,
-                     staff_fines, staff_patrons_account, staff_reports, strategic,
-                     training, users, z3950_cataloging)
+                     library_agents, lifecycle, linked_data, notifications,
+                     organization_features, patron_communication, patron_segmentation,
+                     permissions, privacy, reading, reading_minutes, reading_programs,
+                     releases, reports, roles, sparql, staff, staff_catalog,
+                     staff_circulation, staff_dashboard, staff_fines,
+                     staff_patrons_account, staff_reports, strategic, training,
+                     users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -230,6 +231,10 @@ app.include_router(privacy.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+
+# BIBFRAME and Linked Data
+app.include_router(linked_data.router, prefix="/api/v1")
+app.include_router(sparql.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
