@@ -15,11 +15,11 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, notifications, organization_features,
+                     library_agents, lifecycle, makerspace, notifications, organization_features,
                      patron_communication, patron_segmentation, permissions, privacy,
                      reading, reading_minutes, reading_programs, releases, reports,
                      roles, staff, staff_catalog, staff_circulation, staff_dashboard,
-                     staff_fines, staff_patrons_account, staff_reports, strategic,
+                     staff_fines, staff_makerspace, staff_patrons_account, staff_reports, strategic,
                      training, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
@@ -195,6 +195,10 @@ app.include_router(indie_catalog.router, prefix="/api/v1")
 app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_marc.router, prefix="/api/v1")
 app.include_router(indie_discovery.router, prefix="/api/v1")
+
+# Makerspace modules
+app.include_router(makerspace.router, prefix="/api/v1")
+app.include_router(staff_makerspace.router, prefix="/api/v1")
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")

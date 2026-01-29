@@ -1,0 +1,532 @@
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Cpu, Loader2, Search, Plus, Clock, Calendar, Users,
+  AlertTriangle, Wrench, Package, BarChart3, FileCheck,
+  Play, CheckCircle, XCircle, Pause, Truck, DollarSign,
+  ChevronRight, RefreshCw
+} from "lucide-react"
+import toast from "react-hot-toast"
+import {
+  getResources, getQueueStatus, getStatusColor, formatResourceType, formatStatus,
+  type ResourceSummary, type QueueItem, type Job
+} from "../services/makerspace-api"
+import { fetchApi } from "@/lib/api-client"
+
+type TabId = "queue" | "resources" | "certifications" | "inventory" | "incidents" | "reports"
+
+interface QueueJob {
+  id: number
+  job_number: string
+  user_id: number | null
+  status: string
+  priority: string
+  queue_position: number | null
+  project_name: string
+  estimated_print_time_minutes: number | null
+  actual_print_time_minutes: number | null
+  resource_name: string | null
+  user_name: string | null
+  user_email: string | null
+  created_at: string
+}
+
+export default function StaffMakerspacePage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [activeTab, setActiveTab] = useState<TabId>("queue")
+  const [selectedJob, setSelectedJob] = useState<QueueJob | null>(null)
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  // Fetch job queue
+  const { data: queueData, isLoading: queueLoading, refetch: refetchQueue } = useQuery({
+    queryKey: ["staff-makerspace-queue"],
+    queryFn: async () => {
+      if (!token) return { items: [], total: 0 }
+      return await fetchApi<{ items: QueueJob[]; total: number }>("/staff/makerspace/jobs/queue", { token })
+    },
+    enabled: !!token && activeTab === "queue",
+  })
+
+  // Fetch resources
+  const { data: resourcesData, isLoading: resourcesLoading } = useQuery({
+    queryKey: ["staff-makerspace-resources"],
+    queryFn: async () => {
+      if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
+      return await fetchApi<{ items: ResourceSummary[]; total: number; page: number; per_page: number }>(
+        "/staff/makerspace/resources?per_page=50",
+        { token }
+      )
+    },
+    enabled: !!token && activeTab === "resources",
+  })
+
+  // Job actions
+  const startJobMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      if (!token) throw new Error("Not authenticated")
+      return await fetchApi(`/staff/makerspace/jobs/${jobId}/start`, { method: "POST", token })
+    },
+    onSuccess: () => {
+      toast.success("Job started")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
+      setSelectedJob(null)
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const completeJobMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      if (!token) throw new Error("Not authenticated")
+      return await fetchApi(`/staff/makerspace/jobs/${jobId}/complete`, {
+        method: "POST",
+        token,
+        body: {
+          actual_print_time_minutes: 60,
+          actual_material_grams: "50.00",
+        },
+      })
+    },
+    onSuccess: () => {
+      toast.success("Job completed")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
+      setSelectedJob(null)
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const readyPickupMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      if (!token) throw new Error("Not authenticated")
+      return await fetchApi(`/staff/makerspace/jobs/${jobId}/ready-pickup`, { method: "POST", token })
+    },
+    onSuccess: () => {
+      toast.success("Job marked ready for pickup")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
+      setSelectedJob(null)
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const pickupMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      if (!token) throw new Error("Not authenticated")
+      return await fetchApi(`/staff/makerspace/jobs/${jobId}/pickup`, { method: "POST", token, body: {} })
+    },
+    onSuccess: () => {
+      toast.success("Job picked up")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
+      setSelectedJob(null)
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
+    { id: "queue", label: "Job Queue", icon: <Clock className="w-4 h-4" /> },
+    { id: "resources", label: "Resources", icon: <Cpu className="w-4 h-4" /> },
+    { id: "certifications", label: "Certifications", icon: <FileCheck className="w-4 h-4" /> },
+    { id: "inventory", label: "Consumables", icon: <Package className="w-4 h-4" /> },
+    { id: "incidents", label: "Incidents", icon: <AlertTriangle className="w-4 h-4" /> },
+    { id: "reports", label: "Reports", icon: <BarChart3 className="w-4 h-4" /> },
+  ]
+
+  const getJobActions = (job: QueueJob) => {
+    switch (job.status) {
+      case "approved":
+      case "queued":
+        return (
+          <button
+            onClick={() => startJobMutation.mutate(job.id)}
+            disabled={startJobMutation.isPending}
+            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+          >
+            <Play className="w-3 h-3" /> Start
+          </button>
+        )
+      case "in_progress":
+        return (
+          <button
+            onClick={() => completeJobMutation.mutate(job.id)}
+            disabled={completeJobMutation.isPending}
+            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+          >
+            <CheckCircle className="w-3 h-3" /> Complete
+          </button>
+        )
+      case "completed":
+        return (
+          <button
+            onClick={() => readyPickupMutation.mutate(job.id)}
+            disabled={readyPickupMutation.isPending}
+            className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm"
+          >
+            <Truck className="w-3 h-3" /> Ready Pickup
+          </button>
+        )
+      case "ready_pickup":
+        return (
+          <button
+            onClick={() => pickupMutation.mutate(job.id)}
+            disabled={pickupMutation.isPending}
+            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+          >
+            <CheckCircle className="w-3 h-3" /> Mark Picked Up
+          </button>
+        )
+      default:
+        return null
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="makerspace" />
+        <section className="flex-1 min-w-0 space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
+                <Cpu className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              </div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Makerspace Management
+              </h1>
+            </div>
+            <button
+              onClick={() => refetchQueue()}
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" /> Refresh
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="border-b border-lsc-border dark:border-earth-700">
+            <nav className="flex gap-4 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === tab.id
+                      ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+                      : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  }`}
+                >
+                  {tab.icon}
+                  <span className="font-medium">{tab.label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          {/* Tab Content */}
+          {activeTab === "queue" && (
+            <div className="space-y-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  Active Job Queue
+                </h3>
+
+                {queueLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  </div>
+                ) : queueData?.items && queueData.items.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="text-left text-sm text-lsc-dark/60 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700">
+                          <th className="pb-3 font-medium">Job #</th>
+                          <th className="pb-3 font-medium">Project</th>
+                          <th className="pb-3 font-medium">Patron</th>
+                          <th className="pb-3 font-medium">Status</th>
+                          <th className="pb-3 font-medium">Est. Time</th>
+                          <th className="pb-3 font-medium">Resource</th>
+                          <th className="pb-3 font-medium">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {queueData.items.map((job) => (
+                          <tr
+                            key={job.id}
+                            className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                          >
+                            <td className="py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">
+                              {job.job_number}
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark dark:text-lsc-cream">
+                              {job.project_name}
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                              {job.user_name || "Unknown"}
+                            </td>
+                            <td className="py-3">
+                              <span
+                                className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(
+                                  job.status as any
+                                )}`}
+                              >
+                                {formatStatus(job.status)}
+                              </span>
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                              {job.estimated_print_time_minutes
+                                ? `${Math.floor(job.estimated_print_time_minutes / 60)}h ${
+                                    job.estimated_print_time_minutes % 60
+                                  }m`
+                                : "-"}
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                              {job.resource_name || "-"}
+                            </td>
+                            <td className="py-3">{getJobActions(job)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>No jobs in queue</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "resources" && (
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Equipment & Resources
+                </h3>
+                <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
+                  <Plus className="w-4 h-4" /> Add Resource
+                </button>
+              </div>
+
+              {resourcesLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                </div>
+              ) : resourcesData?.items && resourcesData.items.length > 0 ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {resourcesData.items.map((resource) => (
+                    <div
+                      key={resource.id}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          {resource.name}
+                        </h4>
+                        <span
+                          className={`px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(
+                            resource.status
+                          )}`}
+                        >
+                          {formatStatus(resource.status)}
+                        </span>
+                      </div>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                        {formatResourceType(resource.resource_type)}
+                      </p>
+                      {resource.location && (
+                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                          {resource.location}
+                        </p>
+                      )}
+                      <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
+                        <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                          ${resource.hourly_cost}/hr
+                        </span>
+                        {resource.requires_certification && (
+                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 flex items-center gap-1">
+                            <FileCheck className="w-3 h-3" /> Cert Required
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <Cpu className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>No resources configured</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "certifications" && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                Patron Certifications
+              </h3>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                Manage patron certifications, approve training completions, and track expirations.
+              </p>
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">-</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Active</p>
+                </div>
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">-</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Pending</p>
+                </div>
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                  <p className="text-2xl font-bold text-yellow-600">-</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Expiring Soon</p>
+                </div>
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                  <p className="text-2xl font-bold text-red-600">-</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Suspended</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "inventory" && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Consumables Inventory
+                </h3>
+                <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
+                  <Plus className="w-4 h-4" /> Add Item
+                </button>
+              </div>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                Track filament, vinyl, resin, and other consumable materials.
+              </p>
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400">
+                  <AlertTriangle className="w-5 h-5" />
+                  <span className="font-medium">Low Stock Alert</span>
+                </div>
+                <p className="text-sm text-yellow-700 dark:text-yellow-500 mt-1">
+                  No low stock items configured yet.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "incidents" && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Safety Incidents
+                </h3>
+                <button className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm">
+                  <AlertTriangle className="w-4 h-4" /> Report Incident
+                </button>
+              </div>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                Log and track safety incidents, injuries, and equipment damage.
+              </p>
+              <div className="mt-4 text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>No incidents reported</p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "reports" && (
+            <div className="space-y-4">
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                    <DollarSign className="w-4 h-4" />
+                    <span className="text-sm">Revenue (MTD)</span>
+                  </div>
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">$0.00</p>
+                </div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                    <Clock className="w-4 h-4" />
+                    <span className="text-sm">Hours Used (MTD)</span>
+                  </div>
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
+                </div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                    <Calendar className="w-4 h-4" />
+                    <span className="text-sm">Reservations (MTD)</span>
+                  </div>
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
+                </div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                    <Users className="w-4 h-4" />
+                    <span className="text-sm">Jobs Completed (MTD)</span>
+                  </div>
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
+                </div>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  Generate Reports
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
+                    <div className="text-left">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        Utilization Report
+                      </p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        Equipment usage statistics
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                  </button>
+                  <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
+                    <div className="text-left">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">Revenue Report</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        Income breakdown
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                  </button>
+                  <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
+                    <div className="text-left">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">Incident Report</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        Safety incident summary
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
