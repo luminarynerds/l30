@@ -37,11 +37,15 @@ vi.mock('@/utils/tokenStore', () => ({
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.useFakeTimers()
+    // Set default mock for refreshAccessToken to reject (no valid session on mount)
+    // Tests that need different behavior will override this
+    vi.mocked(api.refreshAccessToken).mockRejectedValue(
+      new Error('No refresh token'),
+    )
   })
 
   afterEach(() => {
-    vi.useRealTimers()
+    // cleanup
   })
 
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -50,8 +54,6 @@ describe('AuthContext', () => {
 
   describe('Initial State', () => {
     it('should start with null user and token', () => {
-      vi.mocked(api.refreshAccessToken).mockRejectedValue(new Error('No refresh token'))
-
       const { result } = renderHook(() => useAuth(), { wrapper })
 
       expect(result.current.user).toBeNull()
@@ -60,16 +62,12 @@ describe('AuthContext', () => {
     })
 
     it('should set isLoading to true initially', () => {
-      vi.mocked(api.refreshAccessToken).mockRejectedValue(new Error('No refresh token'))
-
       const { result } = renderHook(() => useAuth(), { wrapper })
 
       expect(result.current.isLoading).toBe(true)
     })
 
     it('should attempt to refresh token on mount', async () => {
-      vi.mocked(api.refreshAccessToken).mockRejectedValue(new Error('No refresh token'))
-
       renderHook(() => useAuth(), { wrapper })
 
       await waitFor(() => {
@@ -134,9 +132,13 @@ describe('AuthContext', () => {
     })
 
     it('should start refresh timer after successful login', async () => {
+      vi.useFakeTimers()
+      // Override default to: first rejection (mount), then success (timer)
+      vi.mocked(api.refreshAccessToken)
+        .mockRejectedValueOnce(new Error('No refresh token'))
+        .mockResolvedValueOnce(mockRefreshResponse)
       vi.mocked(api.login).mockResolvedValue(mockLoginResponse)
       vi.mocked(api.getMe).mockResolvedValue(mockUser)
-      vi.mocked(api.refreshAccessToken).mockResolvedValue(mockRefreshResponse)
 
       const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -149,9 +151,9 @@ describe('AuthContext', () => {
         vi.advanceTimersByTime(10 * 60 * 1000)
       })
 
-      await waitFor(() => {
-        expect(api.refreshAccessToken).toHaveBeenCalled()
-      })
+      // With fake timers, the interval callback should have fired
+      expect(api.refreshAccessToken).toHaveBeenCalledTimes(2) // mount + timer
+      vi.useRealTimers()
     })
   })
 
@@ -237,9 +239,13 @@ describe('AuthContext', () => {
 
   describe('Token Refresh', () => {
     it('should refresh token successfully', async () => {
+      vi.useFakeTimers()
+      // Override default to: first rejection (mount), then success (timer)
+      vi.mocked(api.refreshAccessToken)
+        .mockRejectedValueOnce(new Error('No refresh token'))
+        .mockResolvedValueOnce(mockRefreshResponse)
       vi.mocked(api.login).mockResolvedValue(mockLoginResponse)
       vi.mocked(api.getMe).mockResolvedValue(mockUser)
-      vi.mocked(api.refreshAccessToken).mockResolvedValue(mockRefreshResponse)
 
       const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -249,23 +255,25 @@ describe('AuthContext', () => {
 
       const oldToken = result.current.token
 
-      // Trigger refresh
-      act(() => {
+      // Trigger refresh by advancing timer
+      await act(async () => {
         vi.advanceTimersByTime(10 * 60 * 1000)
       })
 
-      await waitFor(() => {
-        expect(result.current.token).toBe(mockRefreshResponse.access_token)
-        expect(result.current.token).not.toBe(oldToken)
-      })
+      // With fake timers, state should be updated after advancing time
+      expect(result.current.token).toBe(mockRefreshResponse.access_token)
+      expect(result.current.token).not.toBe(oldToken)
 
       expect(tokenStore.setAccessToken).toHaveBeenCalledWith(mockRefreshResponse.access_token)
+      vi.useRealTimers()
     })
 
     it('should clear auth state if token refresh fails', async () => {
+      vi.useFakeTimers()
+      // Both calls fail (mount and timer)
+      vi.mocked(api.refreshAccessToken).mockRejectedValue(new Error('Refresh token expired'))
       vi.mocked(api.login).mockResolvedValue(mockLoginResponse)
       vi.mocked(api.getMe).mockResolvedValue(mockUser)
-      vi.mocked(api.refreshAccessToken).mockRejectedValue(new Error('Refresh token expired'))
 
       const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -274,17 +282,18 @@ describe('AuthContext', () => {
       })
 
       // Trigger failed refresh
-      act(() => {
+      await act(async () => {
         vi.advanceTimersByTime(10 * 60 * 1000)
       })
 
-      await waitFor(() => {
-        expect(result.current.user).toBeNull()
-        expect(result.current.isAuthenticated).toBe(false)
-      })
+      // With fake timers, state should be updated after advancing time
+      expect(result.current.user).toBeNull()
+      expect(result.current.isAuthenticated).toBe(false)
+      vi.useRealTimers()
     })
 
     it('should restore session on page load with valid refresh token', async () => {
+      // Override default to resolve (valid refresh token)
       vi.mocked(api.refreshAccessToken).mockResolvedValue(mockRefreshResponse)
       vi.mocked(api.getMe).mockResolvedValue(mockUser)
 
