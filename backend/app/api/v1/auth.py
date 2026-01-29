@@ -320,6 +320,9 @@ async def login(
     user.failed_login_attempts = 0
     user.locked_until = None
 
+    # Update last login timestamp
+    user.last_login = datetime.now(timezone.utc)
+
     # Create tokens
     access_token = create_access_token(subject=user.id, email=user.email)
     refresh_token_str = create_refresh_token()
