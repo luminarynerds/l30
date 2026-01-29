@@ -208,3 +208,32 @@ class PasswordHistory(Base):
 
     # Relationships
     user = relationship("User", back_populates="password_history")
+
+
+class DeletedEmail(Base):
+    """
+    Tracks emails of deleted accounts to prevent fraud via re-registration.
+
+    GDPR Compliance Note:
+    - Email is hashed for privacy (we don't store the actual email)
+    - Records are automatically purged after the blocking period expires
+    - This is a fraud prevention measure, not a personal data retention
+    """
+    __tablename__ = "deleted_emails"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Hashed email for privacy - we only need to check if an email matches
+    email_hash = Column(String(255), unique=True, nullable=False, index=True)
+
+    # When the account was deleted
+    deleted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # When the re-registration block expires (90 days after deletion)
+    block_expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+
+    # Deletion type for audit purposes
+    deletion_type = Column(String(50), nullable=False)  # 'self_service', 'staff_initiated', 'scheduled'
+
+    # Optional: Staff member who processed the deletion (null for self-service)
+    processed_by_staff_id = Column(Integer, nullable=True)
