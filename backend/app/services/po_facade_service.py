@@ -32,6 +32,9 @@ from ..models.acquisition import (
 from ..models.lifecycle import LifecycleEventType
 from ..models.user import User, UserRole
 from ..schemas.acquisition import (
+    BatchApproveRequest,
+    BatchApproveResponse,
+    BatchApproveResult,
     POItemCreate,
     POItemResponse,
     POItemUpdate,
@@ -805,4 +808,188 @@ class POFacadeService:
             await self.db.rollback()
             raise HTTPException(
                 status_code=500, detail=f"Failed to receive order: {str(e)}"
+            )
+
+    # =========================================================================
+    # Batch Operations
+    # =========================================================================
+
+    async def batch_approve_purchase_orders(
+        self,
+        request: BatchApproveRequest,
+        current_user: User,
+    ) -> BatchApproveResponse:
+        """
+        Batch approve multiple purchase orders (director only).
+
+        Validates budget for each PO and reports failures.
+
+        Args:
+            request: BatchApproveRequest with list of PO IDs
+            current_user: Current user (must be director)
+
+        Returns:
+            BatchApproveResponse with results for each PO
+        """
+        self._require_director(current_user)
+
+        results: list[BatchApproveResult] = []
+        approved_count = 0
+        failed_count = 0
+        total_amount_approved = Decimal("0.00")
+
+        for po_id in request.po_ids:
+            try:
+                po = await self.repo.get_purchase_order_by_id(
+                    self.db,
+                    po_id,
+                    with_relationships=True,
+                )
+
+                if not po:
+                    results.append(BatchApproveResult(
+                        po_id=po_id,
+                        po_number=f"PO-{po_id}",
+                        success=False,
+                        error="Purchase order not found",
+                    ))
+                    failed_count += 1
+                    continue
+
+                if po.status != PurchaseOrderStatus.PENDING_APPROVAL:
+                    results.append(BatchApproveResult(
+                        po_id=po_id,
+                        po_number=po.po_number,
+                        success=False,
+                        error=f"Order is not pending approval (status: {po.status.value})",
+                    ))
+                    failed_count += 1
+                    continue
+
+                # Validate fund has sufficient budget
+                fund = po.fund
+                if fund and fund.available_amount < po.total_amount:
+                    results.append(BatchApproveResult(
+                        po_id=po_id,
+                        po_number=po.po_number,
+                        success=False,
+                        error=f"Insufficient funds. Available: ${fund.available_amount}, Required: ${po.total_amount}",
+                        total_amount=po.total_amount,
+                    ))
+                    failed_count += 1
+                    continue
+
+                # Approve the PO
+                po.status = PurchaseOrderStatus.APPROVED
+                po.approved_by_id = current_user.id
+                po.approved_at = datetime.now(timezone.utc)
+
+                results.append(BatchApproveResult(
+                    po_id=po_id,
+                    po_number=po.po_number,
+                    success=True,
+                    total_amount=po.total_amount,
+                ))
+                approved_count += 1
+                total_amount_approved += po.total_amount or Decimal("0.00")
+
+            except Exception as e:
+                results.append(BatchApproveResult(
+                    po_id=po_id,
+                    po_number=f"PO-{po_id}",
+                    success=False,
+                    error=str(e),
+                ))
+                failed_count += 1
+
+        await self.db.commit()
+
+        return BatchApproveResponse(
+            total_requested=len(request.po_ids),
+            approved_count=approved_count,
+            failed_count=failed_count,
+            total_amount_approved=total_amount_approved,
+            results=results,
+        )
+
+    async def receive_all_items(
+        self,
+        po_id: int,
+        current_user: User,
+        create_lifecycle_event_callback=None,
+    ) -> PurchaseOrderResponse:
+        """
+        Receive all unreceived items on a purchase order.
+
+        Useful when entire order arrives intact.
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user
+            create_lifecycle_event_callback: Callback to create lifecycle events
+
+        Returns:
+            Updated PurchaseOrder
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_items=True,
+            with_relationships=True,
+        )
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
+
+        if po.status not in [
+            PurchaseOrderStatus.SUBMITTED,
+            PurchaseOrderStatus.PARTIALLY_RECEIVED,
+        ]:
+            raise HTTPException(
+                status_code=400, detail="Order must be submitted to receive items"
+            )
+
+        # Validate fund is not closed
+        if po.fund and po.fund.status == FundStatus.CLOSED:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot receive items - fund '{po.fund.code}' is closed.",
+            )
+
+        try:
+            # Build receive request for all unreceived items
+            items_to_receive = []
+            for po_item in po.items:
+                unreceived_qty = (po_item.quantity or 0) - (po_item.received_quantity or 0)
+                if unreceived_qty > 0:
+                    items_to_receive.append({
+                        "item_id": po_item.id,
+                        "received_quantity": unreceived_qty,
+                    })
+
+            if not items_to_receive:
+                raise HTTPException(
+                    status_code=400,
+                    detail="All items have already been received"
+                )
+
+            # Use the existing receive_order method with all items
+            receive_request = ReceiveItemsRequest(items=items_to_receive)
+            return await self.receive_order(
+                po_id,
+                receive_request,
+                current_user,
+                create_lifecycle_event_callback=create_lifecycle_event_callback,
+            )
+
+        except HTTPException:
+            raise
+        except Exception as e:
+            await self.db.rollback()
+            raise HTTPException(
+                status_code=500, detail=f"Failed to receive all items: {str(e)}"
             )

@@ -240,3 +240,178 @@ class ExternalSearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[ExternalSearchResult]
+
+
+# ============ Budget Validation Schemas ============
+
+
+class FundSuggestion(BaseModel):
+    """Suggested alternative fund with sufficient balance"""
+    id: int
+    code: str
+    name: str
+    available_amount: Decimal
+
+
+class BudgetValidationResponse(BaseModel):
+    """Response for budget validation check"""
+    is_valid: bool
+    fund_id: int | None
+    fund_code: str | None
+    fund_name: str | None
+    available_amount: Decimal
+    order_total: Decimal
+    remaining_after_order: Decimal
+    usage_percentage: float  # How much of available would be used (0-100+)
+    warning_level: str  # "none", "warning" (>75%), "danger" (>100%)
+    message: str
+    exceeds_budget_by: Decimal | None = None  # Amount over budget if any
+    suggested_funds: list[FundSuggestion] = []  # Alternative funds with enough balance
+
+
+# ============ Batch Operation Schemas ============
+
+
+class BatchApproveRequest(BaseModel):
+    """Request schema for batch approving purchase orders"""
+    po_ids: list[int] = Field(..., min_length=1, description="List of PO IDs to approve")
+
+
+class BatchApproveResult(BaseModel):
+    """Result for a single PO in batch approve operation"""
+    po_id: int
+    po_number: str
+    success: bool
+    error: str | None = None
+    total_amount: Decimal | None = None
+
+
+class BatchApproveResponse(BaseModel):
+    """Response schema for batch approve operation"""
+    total_requested: int
+    approved_count: int
+    failed_count: int
+    total_amount_approved: Decimal
+    results: list[BatchApproveResult]
+
+
+class BatchAddToPoRequest(BaseModel):
+    """Request schema for batch adding selection items to a PO"""
+    selection_item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to add")
+    purchase_order_id: int | None = Field(None, description="Existing PO ID, or None to create new")
+    vendor_id: int | None = Field(None, description="Vendor ID if creating new PO")
+    fund_id: int | None = Field(None, description="Fund ID if creating new PO")
+
+
+class BatchAddToPoResponse(BaseModel):
+    """Response schema for batch add to PO operation"""
+    purchase_order_id: int
+    po_number: str
+    items_added: int
+    items_failed: int
+    failed_items: list[dict] | None = None
+
+
+class BatchReceiveAllRequest(BaseModel):
+    """Request schema for receive all items on a PO"""
+    pass  # No body needed, just PO ID in URL
+
+
+class BatchUpdatePriorityRequest(BaseModel):
+    """Request schema for batch updating selection list priority"""
+    item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to update")
+    priority: SelectionPriority
+
+
+class BatchUpdatePriorityResponse(BaseModel):
+    """Response schema for batch priority update"""
+    updated_count: int
+    failed_count: int
+    failed_items: list[dict] | None = None
+
+
+class BatchDeleteSelectionRequest(BaseModel):
+    """Request schema for batch deleting selection items"""
+    item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to delete")
+
+
+class BatchDeleteSelectionResponse(BaseModel):
+    """Response schema for batch delete operation"""
+    deleted_count: int
+    failed_count: int
+    failed_items: list[dict] | None = None
+
+
+# ============ Order Template Schemas ============
+
+
+class TemplateItemBase(BaseModel):
+    """A single item template within an order template"""
+    title: str = Field(..., max_length=500)
+    author: str | None = Field(None, max_length=255)
+    isbn: str | None = Field(None, max_length=50)
+    quantity: int = Field(1, ge=1)
+    unit_price: Decimal | None = None
+    notes: str | None = None
+
+
+class OrderTemplateBase(BaseModel):
+    name: str = Field(..., max_length=255)
+    description: str | None = None
+    vendor_id: int | None = None
+    fund_id: int | None = None
+    is_shared: bool = False
+
+
+class OrderTemplateCreate(OrderTemplateBase):
+    template_items: list[TemplateItemBase] | None = None
+
+
+class OrderTemplateUpdate(BaseModel):
+    name: str | None = Field(None, max_length=255)
+    description: str | None = None
+    vendor_id: int | None = None
+    fund_id: int | None = None
+    is_shared: bool | None = None
+    template_items: list[TemplateItemBase] | None = None
+
+
+class OrderTemplateResponse(OrderTemplateBase):
+    id: int
+    created_by_id: int
+    created_by_name: str | None = None
+    vendor_name: str | None = None
+    fund_name: str | None = None
+    template_items: list[TemplateItemBase]
+    item_count: int = 0
+    created_at: datetime
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class OrderTemplateDetail(OrderTemplateResponse):
+    """Detailed view of an order template with all item information"""
+    pass
+
+
+class CreatePOFromTemplateRequest(BaseModel):
+    """Request to create a new PO from a template"""
+    vendor_id: int | None = None  # Override template vendor
+    fund_id: int | None = None  # Override template fund
+    notes: str | None = None
+
+
+class SaveAsTemplateRequest(BaseModel):
+    """Request to save an existing PO as a template"""
+    name: str = Field(..., max_length=255)
+    description: str | None = None
+    is_shared: bool = False
+
+
+class ReorderPORequest(BaseModel):
+    """Request to create a new PO by reordering a previous one"""
+    vendor_id: int | None = None  # Override original vendor
+    fund_id: int | None = None  # Override original fund
+    notes: str | None = None

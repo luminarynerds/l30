@@ -361,3 +361,117 @@ export async function searchExternalCatalogs(params: {
     throw error
   }
 }
+
+// ============ ISBN Lookup Types ============
+
+export interface ISBNLookupResult {
+  isbn: string
+  isbn_10: string | null
+  isbn_13: string | null
+  title: string
+  author: string | null
+  cover_url: string | null
+  publisher: string | null
+  publication_year: number | null
+  description: string | null
+  page_count: number | null
+  subjects: string[]
+  estimated_price: number | null
+  source: string
+  source_id: string
+  in_catalog: boolean
+  catalog_item_id: number | null
+  previously_ordered: boolean
+  previous_po_numbers: string[]
+}
+
+export interface ISBNLookupResponse {
+  success: boolean
+  result: ISBNLookupResult | null
+  error: string | null
+}
+
+export interface BulkISBNResult {
+  isbn: string
+  success: boolean
+  result: ISBNLookupResult | null
+  error: string | null
+}
+
+export interface BulkISBNResponse {
+  total: number
+  successful: number
+  failed: number
+  results: BulkISBNResult[]
+}
+
+export interface ISBNValidationResult {
+  input: string
+  normalized: string
+  valid: boolean
+  format: string | null
+  isbn_10: string | null
+  isbn_13: string | null
+}
+
+export interface CatalogCheckResult {
+  isbn: string
+  in_catalog: boolean
+  catalog_item_id: number | null
+  previously_ordered: boolean
+  previous_po_numbers: string[]
+}
+
+// ============ ISBN Lookup API Functions ============
+
+export async function lookupISBN(isbn: string): Promise<ISBNLookupResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<ISBNLookupResponse>(`/acquisition/isbn-lookup/${encodeURIComponent(isbn)}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'ISBN lookup failed')
+    }
+    throw error
+  }
+}
+
+export async function bulkLookupISBNs(isbns: string[]): Promise<BulkISBNResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<BulkISBNResponse>('/acquisition/isbn-lookup/bulk', {
+      method: 'POST',
+      token: token || undefined,
+      body: { isbns },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Bulk ISBN lookup failed')
+    }
+    throw error
+  }
+}
+
+export async function validateISBN(isbn: string): Promise<ISBNValidationResult> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<ISBNValidationResult>(`/acquisition/isbn-validate/${encodeURIComponent(isbn)}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'ISBN validation failed')
+    }
+    throw error
+  }
+}
+
+export async function checkISBNInCatalog(isbn: string): Promise<CatalogCheckResult> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<CatalogCheckResult>(`/acquisition/check-catalog/${encodeURIComponent(isbn)}`, { token: token || undefined })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Catalog check failed')
+    }
+    throw error
+  }
+}
