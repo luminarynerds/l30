@@ -24,6 +24,12 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
                      staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
                      training, users, z3950_cataloging)
+                     library_agents, lifecycle, notifications, organization_features,
+                     patron_communication, patron_segmentation, permissions, privacy,
+                     reading, reading_minutes, reading_programs, releases, reports,
+                     rfid, rfid_simulator, roles, staff, staff_catalog, staff_circulation,
+                     staff_dashboard, staff_fines, staff_patrons_account, staff_reports,
+                     strategic, training, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -270,6 +276,9 @@ app.include_router(sparql.router, prefix="/api/v1")
 
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
+# RFID integration
+app.include_router(rfid.router, prefix="/api/v1")
+app.include_router(rfid_simulator.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
