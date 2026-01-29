@@ -4,9 +4,11 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional, List
 
-from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import ResourceNotFoundError, ValidationError
 
 from ..models.strategic import (
     StrategicPlan, StrategicGoal, StrategicMilestone,
@@ -57,7 +59,10 @@ async def update_plan(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     db_plan = result.scalar_one_or_none()
     if not db_plan:
-        raise HTTPException(status_code=404, detail="Strategic plan not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic plan not found"
+        )
 
     for key, value in plan_data.items():
         if value is not None:
@@ -89,7 +94,10 @@ async def create_goal(
     # Verify plan exists
     plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Strategic plan not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic plan not found"
+        )
 
     db_goal = StrategicGoal(**goal_data, plan_id=plan_id)
     db.add(db_goal)
@@ -119,7 +127,10 @@ async def update_goal(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     db_goal = result.scalar_one_or_none()
     if not db_goal:
-        raise HTTPException(status_code=404, detail="Strategic goal not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic goal not found"
+        )
 
     for key, value in goal_data.items():
         if value is not None:
@@ -151,7 +162,10 @@ async def create_milestone(
     # Verify goal exists
     goal_result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not goal_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Strategic goal not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic goal not found"
+        )
 
     db_milestone = StrategicMilestone(**milestone_data, goal_id=goal_id)
     db.add(db_milestone)
@@ -183,7 +197,10 @@ async def update_milestone(
     )
     db_milestone = result.scalar_one_or_none()
     if not db_milestone:
-        raise HTTPException(status_code=404, detail="Milestone not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Milestone not found"
+        )
 
     for key, value in milestone_data.items():
         if value is not None:
@@ -213,12 +230,18 @@ async def update_goal_progress(
         HTTPException: If goal not found or progress invalid
     """
     if not (0 <= progress <= 100):
-        raise HTTPException(status_code=400, detail="Progress must be between 0 and 100")
+        raise ValidationError(
+            code=ErrorCode.INVALID_PARAMETER,
+            message="Progress must be between 0 and 100"
+        )
 
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     db_goal = result.scalar_one_or_none()
     if not db_goal:
-        raise HTTPException(status_code=404, detail="Strategic goal not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic goal not found"
+        )
 
     db_goal.progress = progress
     db_goal.updated_at = datetime.now(timezone.utc)
@@ -254,7 +277,10 @@ async def update_goal_status(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     db_goal = result.scalar_one_or_none()
     if not db_goal:
-        raise HTTPException(status_code=404, detail="Strategic goal not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Strategic goal not found"
+        )
 
     db_goal.status = status
     db_goal.updated_at = datetime.now(timezone.utc)
