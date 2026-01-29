@@ -60,6 +60,7 @@ const ReadingLogsReviewPage = lazy(() => import('../pages/ReadingLogsReview'))
 const StaffPatronsPage = lazy(() => import('../pages/StaffPatronsPage'))
 const StaffTrainingDashboard = lazy(() => import('../pages/StaffTrainingDashboard'))
 const StaffStrategicPage = lazy(() => import('../pages/StaffStrategicPage'))
+const StaffRFIDPage = lazy(() => import('../pages/StaffRFIDPage'))
 // Board pages
 const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
 const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
@@ -194,6 +195,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/patrons" element={<StaffPatronsPage />} />
               <Route path="staff/training" element={<StaffTrainingDashboard />} />
               <Route path="staff/strategic" element={<StaffStrategicPage />} />
+              <Route path="staff/rfid" element={<StaffRFIDPage />} />
               {/* Board routes */}
               <Route path="board" element={<BoardMembersPage />} />
               <Route path="board/members" element={<BoardMembersPage />} />
