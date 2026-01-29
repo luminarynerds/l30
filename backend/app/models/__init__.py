@@ -126,6 +126,10 @@ from .overdrive import (
     OverDriveFormat, OverDriveAvailabilityCache, OverDrivePatronToken,
     OverDriveCirculationStat, OverDriveCatalogLink
 )
+from .room import (
+    Room, RoomReservation, RoomEquipment, RoomUsageStats,
+    RoomType, ReservationStatus, RecurrencePattern
+)
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
 from .streaming import (
     StreamingService, StreamingContentType, StreamingCheckoutStatus,
