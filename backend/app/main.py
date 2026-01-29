@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, auth, board, catalog, circulation,
+                     ai_tools, announcements, auth, board, book_drop, catalog, circulation,
                      cohorts, community, events, favorites, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
@@ -211,6 +211,9 @@ app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
+
+# Book drop and batch check-in
+app.include_router(book_drop.router, prefix="/api/v1")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
