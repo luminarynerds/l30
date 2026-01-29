@@ -20,9 +20,13 @@ class EventBase(BaseModel):
     virtual_link: str | None = Field(None, max_length=2048)
     audience: str | None = Field(None, max_length=255)
     category: str | None = Field(None, max_length=100)
+    tags: list[str] | None = Field(None, description="Tags for granular filtering")
     max_attendees: int | None = Field(None, gt=0)
     registration_required: bool = False
     image_url: str | None = Field(None, max_length=2048)
+    is_featured: bool = False
+    series_id: str | None = Field(None, max_length=100)
+    series_name: str | None = Field(None, max_length=255)
 
     @field_validator("start_time", mode="after")
     @classmethod
