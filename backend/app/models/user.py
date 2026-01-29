@@ -43,6 +43,16 @@ class User(Base):
     phone = Column(String(20), nullable=True)
     address = Column(Text, nullable=True)
 
+    # Enhanced patron fields
+    emergency_contact_name = Column(String(200), nullable=True)
+    emergency_contact_phone = Column(String(20), nullable=True)
+    preferred_contact_method = Column(String(20), nullable=True)  # email, phone, mail
+    language_preference = Column(String(50), nullable=True)
+    accessibility_needs = Column(Text, nullable=True)
+    patron_type = Column(String(20), nullable=True)  # adult, teen, child
+    custom_fields = Column(Text, nullable=True)  # JSON string for key-value pairs
+    photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
+
     # COPPA Compliance - Age verification and parental consent
     date_of_birth = Column(Date, nullable=True)
     parent_guardian_id = Column(

@@ -61,3 +61,10 @@ from .ai_agents import (
     LibraryAgent, AgentConversation, AgentKnowledgeBase, AgentAnalytics,
     AgentDepartment, AgentPersonality
 )
+from .patron_segmentation import (
+    Tag, TagColor, PatronTag, PatronGroup, PatronGroupMember, SYSTEM_TAGS
+)
+from .patron_activity import PatronActivity, PatronActivityType
+from .patron_communication import (
+    PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
+)
