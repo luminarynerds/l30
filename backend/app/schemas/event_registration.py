@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class RegistrationCreate(BaseModel):
     patron_name: str
     patron_phone: str | None = None
+    reminder_requested: bool = False
 
 
 class RegistrationResponse(BaseModel):
@@ -16,6 +17,8 @@ class RegistrationResponse(BaseModel):
     patron_phone: str | None
     registered_at: datetime
     status: str
+    reminder_requested: bool = False
+    waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
 
     class Config:
         from_attributes = True
