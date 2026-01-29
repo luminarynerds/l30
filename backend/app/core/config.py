@@ -120,12 +120,63 @@ class Settings(BaseSettings):
         default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST"
     )
 
+    # Lost/Damaged Item Workflow Settings
+    lost_item_processing_fee: float = Field(
+        default=5.00, alias="LOST_ITEM_PROCESSING_FEE"
+    )
+    auto_convert_overdue_to_lost: bool = Field(
+        default=True, alias="AUTO_CONVERT_OVERDUE_TO_LOST"
+    )
+    found_item_credit_percentage: float = Field(
+        default=100.0, alias="FOUND_ITEM_CREDIT_PERCENTAGE"
+    )
+    found_item_grace_period_days: int = Field(
+        default=365, alias="FOUND_ITEM_GRACE_PERIOD_DAYS"
+    )
+    claims_returned_review_days: int = Field(
+        default=30, alias="CLAIMS_RETURNED_REVIEW_DAYS"
+    )
+    max_claims_per_patron_year: int = Field(
+        default=3, alias="MAX_CLAIMS_PER_PATRON_YEAR"
+    )
+
+    # Damage charge percentages (of replacement cost)
+    minor_damage_charge_pct: float = Field(
+        default=0.0, alias="MINOR_DAMAGE_CHARGE_PCT"
+    )
+    moderate_damage_charge_pct: float = Field(
+        default=25.0, alias="MODERATE_DAMAGE_CHARGE_PCT"
+    )
+    severe_damage_charge_pct: float = Field(
+        default=50.0, alias="SEVERE_DAMAGE_CHARGE_PCT"
+    )
+    total_loss_damage_charge_pct: float = Field(
+        default=100.0, alias="TOTAL_LOSS_DAMAGE_CHARGE_PCT"
+    )
+
     # Virus Scanning
     virus_scan_enabled: bool = Field(default=True, alias="VIRUS_SCAN_ENABLED")
     virus_scan_fail_on_error: bool = Field(default=True, alias="VIRUS_SCAN_FAIL_ON_ERROR")
     clamav_socket: str = Field(default="/var/run/clamav/clamd.sock", alias="CLAMAV_SOCKET")
     clamav_host: str = Field(default="", alias="CLAMAV_HOST")
     clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
+
+    # SIP2 (Self-Checkout Kiosk Integration)
+    sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
+    sip2_host: str = Field(default="0.0.0.0", alias="SIP2_HOST")
+    sip2_port: int = Field(default=6001, alias="SIP2_PORT")
+    sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
+    sip2_library_name: str = Field(
+        default="Little Schitt Creek Library", alias="SIP2_LIBRARY_NAME"
+    )
+    sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
+    sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
+    sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
+    sip2_use_tls: bool = Field(default=False, alias="SIP2_USE_TLS")
+    sip2_tls_cert: str = Field(default="", alias="SIP2_TLS_CERT")
+    sip2_tls_key: str = Field(default="", alias="SIP2_TLS_KEY")
+    sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
+    sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
 
     class Config:
         env_file = ".env"
