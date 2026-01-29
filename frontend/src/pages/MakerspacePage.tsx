@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Cpu,
   ExternalLink,
@@ -14,11 +14,37 @@ import {
   Wrench,
   Info,
   Loader2,
+  Upload,
+  FileText,
+  DollarSign,
+  CheckCircle,
+  AlertCircle,
+  Award,
 } from 'lucide-react'
 import { getEvents, type Event } from '@/services/api'
+import {
+  getResources,
+  getResourceAvailability,
+  getCertificationTypes,
+  getMyCertifications,
+  enrollInCertification,
+  getMyReservations,
+  createReservation,
+  getMyJobs,
+  submitJob,
+  uploadJobFile,
+  calculateCost,
+  getQueueStatus,
+  type MakerspaceResource,
+  type MakerspaceReservation,
+  type MakerspaceJob,
+  type MakerspaceCertificationType,
+  type MakerspaceCertification,
+} from '@/services/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
+import toast from 'react-hot-toast'
 
-type TabId = 'equipment' | 'booking' | 'workshops'
+type TabId = 'equipment' | 'booking' | 'workshops' | 'certifications' | 'my-jobs'
 
 interface QuickLink {
   name: string
@@ -70,84 +96,6 @@ const quickAccessSections: QuickAccessSection[] = [
   },
 ]
 
-interface Equipment {
-  id: string
-  name: string
-  category: string
-  description: string
-  availability: 'available' | 'in-use' | 'maintenance'
-  requiresCertification: boolean
-}
-
-const equipmentList: Equipment[] = [
-  {
-    id: '1',
-    name: 'Prusa MK4',
-    category: '3D Printing',
-    description: 'High-quality FDM 3D printer with automatic bed leveling and filament sensor.',
-    availability: 'available',
-    requiresCertification: false,
-  },
-  {
-    id: '2',
-    name: 'Bambu Lab X1',
-    category: '3D Printing',
-    description: 'Fast, multi-color capable 3D printer with AI-assisted monitoring.',
-    availability: 'in-use',
-    requiresCertification: false,
-  },
-  {
-    id: '3',
-    name: 'Glowforge Pro',
-    category: 'Laser Cutting',
-    description: '45W CO2 laser cutter for wood, acrylic, leather, and more.',
-    availability: 'available',
-    requiresCertification: true,
-  },
-  {
-    id: '4',
-    name: 'Cricut Maker',
-    category: 'Vinyl Cutting',
-    description: 'Precision cutting machine for vinyl, paper, fabric, and more.',
-    availability: 'available',
-    requiresCertification: false,
-  },
-  {
-    id: '5',
-    name: 'Electronics Workbench',
-    category: 'Electronics',
-    description: 'Soldering station, multimeter, oscilloscope, and Arduino kits.',
-    availability: 'available',
-    requiresCertification: false,
-  },
-  {
-    id: '6',
-    name: 'Media Studio',
-    category: 'Media Production',
-    description: 'Green screen, podcast mics, lighting, and video recording equipment.',
-    availability: 'maintenance',
-    requiresCertification: true,
-  },
-  {
-    id: '7',
-    name: 'Brother Sewing Machine',
-    category: 'Textile Arts',
-    description: 'Computerized sewing machine with embroidery capabilities.',
-    availability: 'available',
-    requiresCertification: false,
-  },
-  {
-    id: '8',
-    name: 'Serger Machine',
-    category: 'Textile Arts',
-    description: 'Professional overlock machine for finished seams.',
-    availability: 'available',
-    requiresCertification: true,
-  },
-]
-
-// Workshops are now fetched dynamically from the events API
-
 const timeSlots = [
   '9:00 AM - 11:00 AM',
   '11:00 AM - 1:00 PM',
@@ -158,10 +106,45 @@ const timeSlots = [
 
 export default function MakerspacePage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('equipment')
-  const [selectedEquipment, setSelectedEquipment] = useState<string>('')
+  const [selectedEquipment, setSelectedEquipment] = useState<number | ''>('')
   const [selectedDate, setSelectedDate] = useState<string>('')
   const [selectedTime, setSelectedTime] = useState<string>('')
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const [jobFile, setJobFile] = useState<File | null>(null)
+  const [jobNotes, setJobNotes] = useState('')
+  const [selectedJobResource, setSelectedJobResource] = useState<number | ''>('')
+
+  const queryClient = useQueryClient()
+
+  // Fetch makerspace resources from API
+  const { data: resourcesData, isLoading: resourcesLoading } = useQuery({
+    queryKey: ['makerspace', 'resources'],
+    queryFn: () => getResources(),
+  })
+
+  // Fetch certification types
+  const { data: certTypesData, isLoading: certTypesLoading } = useQuery({
+    queryKey: ['makerspace', 'certification-types'],
+    queryFn: () => getCertificationTypes(),
+  })
+
+  // Fetch user's certifications
+  const { data: myCertsData, isLoading: myCertsLoading } = useQuery({
+    queryKey: ['makerspace', 'my-certifications'],
+    queryFn: () => getMyCertifications(),
+  })
+
+  // Fetch user's reservations
+  const { data: myReservationsData, isLoading: reservationsLoading } = useQuery({
+    queryKey: ['makerspace', 'my-reservations'],
+    queryFn: () => getMyReservations(),
+  })
+
+  // Fetch user's jobs
+  const { data: myJobsData, isLoading: jobsLoading } = useQuery({
+    queryKey: ['makerspace', 'my-jobs'],
+    queryFn: () => getMyJobs(),
+  })
 
   // Fetch makerspace workshops from the events API
   const { data: eventsData, isLoading: eventsLoading } = useQuery({
@@ -169,21 +152,80 @@ export default function MakerspacePage(): React.ReactElement {
     queryFn: () => getEvents({ category: 'Makerspace', upcoming: true, per_page: 10 }),
   })
 
+  // Fetch queue status
+  const { data: queueData } = useQuery({
+    queryKey: ['makerspace', 'queue'],
+    queryFn: () => getQueueStatus(),
+  })
+
+  // Mutation for creating reservations
+  const createReservationMutation = useMutation({
+    mutationFn: createReservation,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-reservations'] })
+      toast.success('Reservation created successfully!')
+      setSelectedEquipment('')
+      setSelectedDate('')
+      setSelectedTime('')
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to create reservation')
+    },
+  })
+
+  // Mutation for enrolling in certification
+  const enrollMutation = useMutation({
+    mutationFn: enrollInCertification,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-certifications'] })
+      toast.success('Enrolled in certification successfully!')
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to enroll in certification')
+    },
+  })
+
+  // Mutation for submitting jobs
+  const submitJobMutation = useMutation({
+    mutationFn: async ({ resourceId, file, notes }: { resourceId: number; file: File; notes: string }) => {
+      // First upload the file
+      const uploadResult = await uploadJobFile(file)
+      // Then submit the job
+      return submitJob({
+        resource_id: resourceId,
+        file_url: uploadResult.file_url,
+        notes,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-jobs'] })
+      toast.success('Job submitted successfully! Staff will review it shortly.')
+      setJobFile(null)
+      setJobNotes('')
+      setSelectedJobResource('')
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to submit job')
+    },
+  })
+
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'equipment', label: 'Equipment', icon: <Wrench aria-hidden="true" className="w-4 h-4" /> },
     { id: 'booking', label: 'Book a Session', icon: <Calendar aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'certifications', label: 'Certifications', icon: <Award aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'my-jobs', label: 'My Jobs', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
     { id: 'workshops', label: 'Workshops', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
   ]
 
-  const getAvailabilityBadge = (availability: Equipment['availability']) => {
-    switch (availability) {
+  const getStatusBadge = (status: string) => {
+    switch (status) {
       case 'available':
         return (
           <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
             Available
           </span>
         )
-      case 'in-use':
+      case 'in_use':
         return (
           <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light">
             In Use
@@ -195,7 +237,76 @@ export default function MakerspacePage(): React.ReactElement {
             Maintenance
           </span>
         )
+      case 'offline':
+        return (
+          <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400">
+            Offline
+          </span>
+        )
+      default:
+        return null
     }
+  }
+
+  const getJobStatusBadge = (status: string) => {
+    const statusMap: Record<string, { bg: string; text: string; label: string }> = {
+      pending_review: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400', label: 'Pending Review' },
+      approved: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400', label: 'Approved' },
+      queued: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'In Queue' },
+      in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
+      completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },
+      ready_for_pickup: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', label: 'Ready for Pickup' },
+      picked_up: { bg: 'bg-gray-100 dark:bg-gray-900/30', text: 'text-gray-700 dark:text-gray-400', label: 'Picked Up' },
+      cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
+      failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
+    }
+    const config = statusMap[status] || statusMap.pending_review
+    return (
+      <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
+        {config.label}
+      </span>
+    )
+  }
+
+  const handleBookingSubmit = () => {
+    if (!selectedEquipment || !selectedDate || !selectedTime) return
+
+    // Parse time slot to get start and end times
+    const [startStr, endStr] = selectedTime.split(' - ')
+    const startTime = new Date(`${selectedDate} ${startStr}`)
+    const endTime = new Date(`${selectedDate} ${endStr}`)
+
+    createReservationMutation.mutate({
+      resource_id: selectedEquipment as number,
+      start_time: startTime.toISOString(),
+      end_time: endTime.toISOString(),
+      notes: '',
+    })
+  }
+
+  const handleJobSubmit = () => {
+    if (!selectedJobResource || !jobFile) return
+    submitJobMutation.mutate({
+      resourceId: selectedJobResource as number,
+      file: jobFile,
+      notes: jobNotes,
+    })
+  }
+
+  // Filter resources for job submission (only 3D printers, CNC, etc.)
+  const jobCapableResources = resourcesData?.filter(r =>
+    r.resource_type === 'printer_3d' || r.resource_type === 'cnc_router'
+  ) || []
+
+  // Check if user has certification for a resource
+  const hasResourceCertification = (resourceId: number): boolean => {
+    const resource = resourcesData?.find(r => r.id === resourceId)
+    if (!resource || !resource.requires_certification) return true
+    // Check if user has any active certification for required types
+    return myCertsData?.some(cert =>
+      cert.status === 'active' &&
+      resource.required_certification_ids?.includes(cert.certification_type_id)
+    ) || false
   }
 
   return (
@@ -209,7 +320,7 @@ export default function MakerspacePage(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Makerspace v3.0
+                Makerspace
               </h1>
               <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
                 Create, innovate, and learn with our maker equipment and workshops
@@ -258,14 +369,33 @@ export default function MakerspacePage(): React.ReactElement {
           </div>
         </div>
 
+        {/* Queue Status Banner */}
+        {queueData && queueData.queue_length > 0 && (
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div>
+                <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                  Current Print Queue: {queueData.queue_length} job{queueData.queue_length > 1 ? 's' : ''} waiting
+                </p>
+                {queueData.estimated_wait_time && (
+                  <p className="text-xs text-blue-600 dark:text-blue-400">
+                    Estimated wait: ~{Math.round(queueData.estimated_wait_time / 60)} hours
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6">
+          <nav className="flex gap-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
+                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
@@ -295,46 +425,80 @@ export default function MakerspacePage(): React.ReactElement {
             </div>
 
             {/* Equipment Grid */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {equipmentList.map((equipment) => (
-                <div
-                  key={equipment.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
-                        {equipment.name}
-                      </h3>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{equipment.category}</p>
+            {resourcesLoading ? (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading equipment...</p>
+              </div>
+            ) : resourcesData && resourcesData.length > 0 ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {resourcesData.map((resource) => (
+                  <div
+                    key={resource.id}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  >
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
+                          {resource.name}
+                        </h3>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          {resource.resource_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </p>
+                      </div>
+                      {getStatusBadge(resource.status)}
                     </div>
-                    {getAvailabilityBadge(equipment.availability)}
-                  </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
-                    {equipment.description}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    {equipment.requiresCertification && (
-                      <span className="text-xs text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
-                        <Info aria-hidden="true" className="w-3 h-3" />
-                        Certification required
-                      </span>
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+                      {resource.description}
+                    </p>
+                    {resource.location && (
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {resource.location}
+                      </p>
                     )}
-                    {!equipment.requiresCertification && <span />}
-                    <button
-                      disabled={equipment.availability !== 'available'}
-                      className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
-                        equipment.availability === 'available'
-                          ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
-                      }`}
-                    >
-                      Book Now
-                    </button>
+                    {resource.hourly_rate && (
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
+                        <DollarSign className="w-3 h-3" /> ${resource.hourly_rate}/hour
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between">
+                      {resource.requires_certification ? (
+                        <span className="text-xs text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
+                          <Info aria-hidden="true" className="w-3 h-3" />
+                          Certification required
+                          {hasResourceCertification(resource.id) && (
+                            <CheckCircle className="w-3 h-3 text-green-500 ml-1" />
+                          )}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        onClick={() => {
+                          setSelectedEquipment(resource.id)
+                          setActiveTab('booking')
+                        }}
+                        disabled={resource.status !== 'available'}
+                        className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                          resource.status === 'available'
+                            ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                            : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                        }`}
+                      >
+                        Book Now
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                <Wrench className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  No equipment available at this time.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
@@ -354,18 +518,25 @@ export default function MakerspacePage(): React.ReactElement {
                   </label>
                   <select
                     value={selectedEquipment}
-                    onChange={(e) => setSelectedEquipment(e.target.value)}
+                    onChange={(e) => setSelectedEquipment(e.target.value ? Number(e.target.value) : '')}
                     className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">Choose equipment...</option>
-                    {equipmentList
-                      .filter((e) => e.availability === 'available')
-                      .map((equipment) => (
-                        <option key={equipment.id} value={equipment.id}>
-                          {equipment.name} - {equipment.category}
+                    {resourcesData
+                      ?.filter((r) => r.status === 'available')
+                      .map((resource) => (
+                        <option key={resource.id} value={resource.id}>
+                          {resource.name} - {resource.resource_type.replace('_', ' ')}
+                          {resource.requires_certification && !hasResourceCertification(resource.id) ? ' (Certification Required)' : ''}
                         </option>
                       ))}
                   </select>
+                  {selectedEquipment && !hasResourceCertification(selectedEquipment as number) && (
+                    <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      You need certification for this equipment. Visit the Certifications tab to enroll.
+                    </p>
+                  )}
                 </div>
 
                 {/* Date Selection */}
@@ -417,14 +588,22 @@ export default function MakerspacePage(): React.ReactElement {
 
                 {/* Submit Button */}
                 <button
-                  disabled={!selectedEquipment || !selectedDate || !selectedTime}
-                  className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors ${
-                    selectedEquipment && selectedDate && selectedTime
+                  onClick={handleBookingSubmit}
+                  disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
+                  className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                    selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
                       ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
                 >
-                  Confirm Booking
+                  {createReservationMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Creating Reservation...
+                    </>
+                  ) : (
+                    'Confirm Booking'
+                  )}
                 </button>
               </div>
             </div>
@@ -432,14 +611,335 @@ export default function MakerspacePage(): React.ReactElement {
             {/* My Bookings Section */}
             <div className="mt-8">
               <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
-                Your Upcoming Bookings
+                Your Upcoming Reservations
               </h3>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
-                  No upcoming bookings. Reserve equipment time above!
-                </p>
+              {reservationsLoading ? (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading reservations...</p>
+                </div>
+              ) : myReservationsData && myReservationsData.length > 0 ? (
+                <div className="space-y-3">
+                  {myReservationsData.map((reservation) => (
+                    <div
+                      key={reservation.id}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-medium text-lsc-dark dark:text-earth-50">
+                            {reservation.resource?.name || 'Equipment'}
+                          </h4>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                            {new Date(reservation.start_time).toLocaleDateString('en-US', {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                            })}{' '}
+                            {new Date(reservation.start_time).toLocaleTimeString('en-US', {
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}{' '}
+                            -{' '}
+                            {new Date(reservation.end_time).toLocaleTimeString('en-US', {
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                        </div>
+                        {getStatusBadge(reservation.status)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                    No upcoming reservations. Reserve equipment time above!
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'certifications' && (
+          <div>
+            {/* Info Banner */}
+            <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
+              <div className="flex items-start gap-3">
+                <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
+                <div>
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <strong>Certifications</strong> are required for certain equipment. Complete the training and get certified to unlock access!
+                  </p>
+                </div>
               </div>
+            </div>
+
+            {/* My Certifications */}
+            <div className="mb-8">
+              <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+                Your Certifications
+              </h3>
+              {myCertsLoading ? (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading certifications...</p>
+                </div>
+              ) : myCertsData && myCertsData.length > 0 ? (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {myCertsData.map((cert) => (
+                    <div
+                      key={cert.id}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-medium text-lsc-dark dark:text-earth-50">
+                            {cert.certification_type?.name || 'Certification'}
+                          </h4>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                            {cert.status === 'active' ? (
+                              <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                                <CheckCircle className="w-4 h-4" /> Active
+                                {cert.expires_at && ` until ${new Date(cert.expires_at).toLocaleDateString()}`}
+                              </span>
+                            ) : (
+                              <span className="capitalize">{cert.status}</span>
+                            )}
+                          </p>
+                        </div>
+                        {cert.status === 'active' && (
+                          <Award className="w-6 h-6 text-lsc-orange" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                    You don't have any certifications yet. Enroll below to get started!
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Available Certifications */}
+            <div>
+              <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+                Available Certification Programs
+              </h3>
+              {certTypesLoading ? (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading certification types...</p>
+                </div>
+              ) : certTypesData && certTypesData.length > 0 ? (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {certTypesData.map((certType) => {
+                    const isEnrolled = myCertsData?.some(c => c.certification_type_id === certType.id)
+                    return (
+                      <div
+                        key={certType.id}
+                        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                      >
+                        <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                          {certType.name}
+                        </h4>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                          {certType.description}
+                        </p>
+                        {certType.duration_hours && (
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3">
+                            Duration: ~{certType.duration_hours} hour{certType.duration_hours > 1 ? 's' : ''}
+                          </p>
+                        )}
+                        <button
+                          onClick={() => enrollMutation.mutate(certType.id)}
+                          disabled={isEnrolled || enrollMutation.isPending}
+                          className={`w-full px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                            isEnrolled
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-not-allowed'
+                              : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                          }`}
+                        >
+                          {isEnrolled ? 'Already Enrolled' : 'Enroll Now'}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                    No certification programs available at this time.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'my-jobs' && (
+          <div>
+            {/* Submit New Job */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
+              <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
+                Submit a New Print Job
+              </h3>
+
+              <div className="space-y-6">
+                {/* Resource Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    Select Machine
+                  </label>
+                  <select
+                    value={selectedJobResource}
+                    onChange={(e) => setSelectedJobResource(e.target.value ? Number(e.target.value) : '')}
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  >
+                    <option value="">Choose a printer...</option>
+                    {jobCapableResources.map((resource) => (
+                      <option key={resource.id} value={resource.id}>
+                        {resource.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* File Upload */}
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    Upload File (STL, OBJ, GCODE)
+                  </label>
+                  <div className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-2xl p-6 text-center">
+                    <input
+                      type="file"
+                      accept=".stl,.obj,.gcode,.3mf"
+                      onChange={(e) => setJobFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                      id="job-file-upload"
+                    />
+                    <label
+                      htmlFor="job-file-upload"
+                      className="cursor-pointer flex flex-col items-center"
+                    >
+                      <Upload className="w-8 h-8 text-lsc-border dark:text-lsc-cream/50 mb-2" />
+                      {jobFile ? (
+                        <span className="text-sm text-lsc-dark dark:text-earth-50 font-medium">
+                          {jobFile.name}
+                        </span>
+                      ) : (
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          Click to upload or drag and drop
+                        </span>
+                      )}
+                    </label>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    Notes (optional)
+                  </label>
+                  <textarea
+                    value={jobNotes}
+                    onChange={(e) => setJobNotes(e.target.value)}
+                    placeholder="Any special instructions, material preferences, etc."
+                    rows={3}
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  />
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  onClick={handleJobSubmit}
+                  disabled={!selectedJobResource || !jobFile || submitJobMutation.isPending}
+                  className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                    selectedJobResource && jobFile && !submitJobMutation.isPending
+                      ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                  }`}
+                >
+                  {submitJobMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-4 h-4" />
+                      Submit Job for Review
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* My Jobs List */}
+            <div>
+              <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+                Your Print Jobs
+              </h3>
+              {jobsLoading ? (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading jobs...</p>
+                </div>
+              ) : myJobsData && myJobsData.length > 0 ? (
+                <div className="space-y-3">
+                  {myJobsData.map((job) => (
+                    <div
+                      key={job.id}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <h4 className="font-medium text-lsc-dark dark:text-earth-50">
+                            Job #{job.id}
+                          </h4>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                            {job.resource?.name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        {getJobStatusBadge(job.status)}
+                      </div>
+                      {job.notes && (
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+                          Notes: {job.notes}
+                        </p>
+                      )}
+                      {job.estimated_cost && (
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                          Estimated cost: ${job.estimated_cost.toFixed(2)}
+                        </p>
+                      )}
+                      {job.status === 'ready_for_pickup' && (
+                        <div className="mt-3 p-3 bg-teal-50 dark:bg-teal-900/20 rounded-xl">
+                          <p className="text-sm text-teal-700 dark:text-teal-400 flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            Your print is ready! Pick it up at the Makerspace desk.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+                  <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                    No print jobs yet. Submit a job above to get started!
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}

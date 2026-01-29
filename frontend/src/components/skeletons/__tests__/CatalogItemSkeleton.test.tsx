@@ -12,7 +12,7 @@ import { axe } from 'jest-axe'
 // Mock component - replace with actual import when component exists
 const CatalogItemSkeleton = ({ count = 1 }: { count?: number }) => {
   return (
-    <div aria-label="Loading catalog items...">
+    <div aria-label="Loading catalog items..." role="status">
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}

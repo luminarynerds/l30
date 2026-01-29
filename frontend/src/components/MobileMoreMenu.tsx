@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, User, LogIn, LogOut, Monitor, MessageCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
+import { useThemeToggle } from '../hooks/useThemeToggle'
 import { clsx } from '@/utils/helpers'
 
 interface MobileMoreMenuProps {
@@ -14,17 +14,10 @@ interface MobileMoreMenuProps {
 export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const location = useLocation()
-  const { preferences, updatePreferences } = usePreferences()
   const { isAuthenticated, logout, user } = useAuth()
+  const { isDark, toggleTheme } = useThemeToggle()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
-
-  const isDark = preferences.theme === 'dark' ||
-    (preferences.theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-
-  const toggleTheme = () => {
-    updatePreferences({ theme: isDark ? 'light' : 'dark' })
-  }
 
   // Close menu when route changes
   useEffect(() => {

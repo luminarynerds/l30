@@ -31,6 +31,7 @@ dependencies = [
     "requests>=2.32.4",
     "apscheduler>=3.10.0",
     "aiofiles>=23.0.0",
+    "paramiko>=3.4.0",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +43,9 @@ dev = [
 ]
 security = [
     "clamd>=1.0.2",  # ClamAV daemon client for virus scanning
+]
+linkeddata = [
+    "rdflib>=7.0.0",  # Full RDF processing (optional, built-in JSON-LD/Turtle provided)
 ]
 
 [build-system]

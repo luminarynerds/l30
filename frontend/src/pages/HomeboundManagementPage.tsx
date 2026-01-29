@@ -1,0 +1,1045 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  listApplications,
+  listEnrollments,
+  listVolunteers,
+  listDeliveries,
+  listRoutes,
+  getHomeboundSummary,
+  reviewApplication,
+  createEnrollment,
+  updateVolunteerStatus,
+  createDelivery,
+  createRoute,
+  updateDeliveryStatus,
+  HomeboundApplication,
+  HomeboundEnrollment,
+  DeliveryVolunteer,
+  Delivery,
+  DeliveryRoute,
+  HomeboundReportSummary,
+  HomeboundApplicationStatus,
+  DeliveryStatus,
+} from '../services/homeboundApi';
+import {
+  Home,
+  Users,
+  Truck,
+  ClipboardList,
+  MapPin,
+  BarChart3,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Loader2,
+  Plus,
+  Search,
+  Filter,
+  ChevronRight,
+  Package,
+  Star,
+  Calendar,
+  Phone,
+  UserCheck,
+  Heart,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+
+type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'reports';
+
+export default function HomeboundManagementPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
+  const [loading, setLoading] = useState(true);
+
+  // Dashboard data
+  const [summary, setSummary] = useState<HomeboundReportSummary | null>(null);
+
+  // Applications data
+  const [applications, setApplications] = useState<HomeboundApplication[]>([]);
+  const [appFilter, setAppFilter] = useState<HomeboundApplicationStatus | ''>('');
+
+  // Enrollments data
+  const [enrollments, setEnrollments] = useState<HomeboundEnrollment[]>([]);
+
+  // Volunteers data
+  const [volunteers, setVolunteers] = useState<DeliveryVolunteer[]>([]);
+
+  // Deliveries data
+  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+  const [deliveryFilter, setDeliveryFilter] = useState<DeliveryStatus | ''>('');
+
+  // Routes data
+  const [routes, setRoutes] = useState<DeliveryRoute[]>([]);
+
+  // Search
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Modals
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [selectedApplication, setSelectedApplication] = useState<HomeboundApplication | null>(null);
+  const [reviewNotes, setReviewNotes] = useState('');
+  const [denialReason, setDenialReason] = useState('');
+
+  const [showCreateDeliveryModal, setShowCreateDeliveryModal] = useState(false);
+  const [newDeliveryEnrollmentId, setNewDeliveryEnrollmentId] = useState<number | null>(null);
+  const [newDeliveryDate, setNewDeliveryDate] = useState('');
+
+  const [showCreateRouteModal, setShowCreateRouteModal] = useState(false);
+  const [newRouteName, setNewRouteName] = useState('');
+  const [newRouteDate, setNewRouteDate] = useState('');
+  const [newRouteVolunteerId, setNewRouteVolunteerId] = useState<number | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [summaryData, appsData, enrollData, volData, delData, routeData] = await Promise.all([
+        getHomeboundSummary(),
+        listApplications({ limit: 100 }),
+        listEnrollments({ limit: 100 }),
+        listVolunteers({ limit: 100 }),
+        listDeliveries({ limit: 100 }),
+        listRoutes({ limit: 100 }),
+      ]);
+
+      setSummary(summaryData);
+      setApplications(appsData.applications);
+      setEnrollments(enrollData.enrollments);
+      setVolunteers(volData.volunteers);
+      setDeliveries(delData.deliveries);
+      setRoutes(routeData.routes);
+    } catch (error) {
+      console.error('Failed to load homebound data:', error);
+      toast.error('Failed to load homebound data');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleReviewApplication = async (status: HomeboundApplicationStatus) => {
+    if (!selectedApplication) return;
+
+    try {
+      await reviewApplication(selectedApplication.id, {
+        status,
+        review_notes: reviewNotes || undefined,
+        denial_reason: status === 'denied' ? denialReason : undefined,
+      });
+
+      toast.success(`Application ${status}`);
+
+      // If approved, automatically create enrollment
+      if (status === 'approved') {
+        await createEnrollment({ application_id: selectedApplication.id });
+        toast.success('Enrollment created');
+      }
+
+      setShowReviewModal(false);
+      setSelectedApplication(null);
+      setReviewNotes('');
+      setDenialReason('');
+      loadData();
+    } catch (error) {
+      console.error('Failed to review application:', error);
+      toast.error('Failed to review application');
+    }
+  };
+
+  const handleApproveVolunteer = async (volunteer: DeliveryVolunteer) => {
+    try {
+      await updateVolunteerStatus(volunteer.id, {
+        status: 'active',
+        background_check_completed: true,
+        background_check_date: new Date().toISOString().split('T')[0],
+        training_completed: true,
+        training_date: new Date().toISOString().split('T')[0],
+      });
+      toast.success('Volunteer approved');
+      loadData();
+    } catch (error) {
+      console.error('Failed to approve volunteer:', error);
+      toast.error('Failed to approve volunteer');
+    }
+  };
+
+  const handleCreateDelivery = async () => {
+    if (!newDeliveryEnrollmentId || !newDeliveryDate) {
+      toast.error('Please select a patron and date');
+      return;
+    }
+
+    try {
+      await createDelivery({
+        enrollment_id: newDeliveryEnrollmentId,
+        scheduled_date: newDeliveryDate,
+      });
+      toast.success('Delivery scheduled');
+      setShowCreateDeliveryModal(false);
+      setNewDeliveryEnrollmentId(null);
+      setNewDeliveryDate('');
+      loadData();
+    } catch (error) {
+      console.error('Failed to create delivery:', error);
+      toast.error('Failed to create delivery');
+    }
+  };
+
+  const handleCreateRoute = async () => {
+    if (!newRouteName || !newRouteDate) {
+      toast.error('Please enter route name and date');
+      return;
+    }
+
+    try {
+      await createRoute({
+        name: newRouteName,
+        date: newRouteDate,
+        volunteer_id: newRouteVolunteerId || undefined,
+      });
+      toast.success('Route created');
+      setShowCreateRouteModal(false);
+      setNewRouteName('');
+      setNewRouteDate('');
+      setNewRouteVolunteerId(null);
+      loadData();
+    } catch (error) {
+      console.error('Failed to create route:', error);
+      toast.error('Failed to create route');
+    }
+  };
+
+  const handleUpdateDeliveryStatus = async (delivery: Delivery, status: DeliveryStatus) => {
+    try {
+      await updateDeliveryStatus(delivery.id, { status });
+      toast.success(`Delivery marked as ${status.replace('_', ' ')}`);
+      loadData();
+    } catch (error) {
+      console.error('Failed to update delivery status:', error);
+      toast.error('Failed to update delivery status');
+    }
+  };
+
+  const filteredApplications = applications.filter((app) => {
+    if (appFilter && app.status !== appFilter) return false;
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      return (
+        app.patron_name?.toLowerCase().includes(query) ||
+        app.patron_library_card?.toLowerCase().includes(query)
+      );
+    }
+    return true;
+  });
+
+  const filteredDeliveries = deliveries.filter((del) => {
+    if (deliveryFilter && del.status !== deliveryFilter) return false;
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      return (
+        del.patron_name?.toLowerCase().includes(query) ||
+        del.patron_library_card?.toLowerCase().includes(query)
+      );
+    }
+    return true;
+  });
+
+  const tabs = [
+    { id: 'dashboard' as Tab, label: 'Dashboard', icon: BarChart3 },
+    { id: 'applications' as Tab, label: 'Applications', icon: ClipboardList, badge: summary?.pending_applications },
+    { id: 'enrollments' as Tab, label: 'Enrollments', icon: Users },
+    { id: 'volunteers' as Tab, label: 'Volunteers', icon: Heart },
+    { id: 'deliveries' as Tab, label: 'Deliveries', icon: Truck },
+    { id: 'routes' as Tab, label: 'Routes', icon: MapPin },
+    { id: 'reports' as Tab, label: 'Reports', icon: BarChart3 },
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active':
+      case 'approved':
+      case 'delivered':
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'pending':
+      case 'pending_approval':
+      case 'scheduled':
+      case 'draft':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'denied':
+      case 'terminated':
+      case 'cancelled':
+      case 'delivery_failed':
+        return 'bg-red-100 text-red-800';
+      case 'paused':
+      case 'under_review':
+      case 'items_selected':
+      case 'packed':
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800';
+      case 'out_for_delivery':
+        return 'bg-purple-100 text-purple-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-6">
+            <div className="flex items-center gap-3">
+              <Home className="w-8 h-8 text-amber-600" />
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Homebound Delivery Service</h1>
+                <p className="text-sm text-gray-500">Manage patron applications, volunteers, and deliveries</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-1 overflow-x-auto pb-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap ${
+                  activeTab === tab.id
+                    ? 'bg-amber-100 text-amber-800 border-b-2 border-amber-600'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+                {tab.badge ? (
+                  <span className="ml-1 px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">
+                    {tab.badge}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Dashboard Tab */}
+        {activeTab === 'dashboard' && summary && (
+          <div className="space-y-6">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-500">Active Patrons</p>
+                    <p className="text-3xl font-bold text-gray-900">{summary.active_enrolled_patrons}</p>
+                  </div>
+                  <Users className="w-10 h-10 text-amber-500" />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-500">Pending Applications</p>
+                    <p className="text-3xl font-bold text-gray-900">{summary.pending_applications}</p>
+                  </div>
+                  <ClipboardList className="w-10 h-10 text-yellow-500" />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-500">Active Volunteers</p>
+                    <p className="text-3xl font-bold text-gray-900">{summary.active_volunteers}</p>
+                  </div>
+                  <Heart className="w-10 h-10 text-red-500" />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-500">Deliveries This Month</p>
+                    <p className="text-3xl font-bold text-gray-900">{summary.total_deliveries_this_month}</p>
+                  </div>
+                  <Truck className="w-10 h-10 text-green-500" />
+                </div>
+              </div>
+            </div>
+
+            {/* Secondary Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center gap-3">
+                  <Package className="w-8 h-8 text-blue-500" />
+                  <div>
+                    <p className="text-sm text-gray-500">Items Delivered This Month</p>
+                    <p className="text-2xl font-bold text-gray-900">{summary.total_items_delivered_this_month}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center gap-3">
+                  <Star className="w-8 h-8 text-yellow-500" />
+                  <div>
+                    <p className="text-sm text-gray-500">Average Rating</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {summary.average_delivery_rating?.toFixed(1) || 'N/A'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center gap-3">
+                  <Clock className="w-8 h-8 text-purple-500" />
+                  <div>
+                    <p className="text-sm text-gray-500">Volunteer Hours This Month</p>
+                    <p className="text-2xl font-bold text-gray-900">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={() => setActiveTab('applications')}
+                  className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+                >
+                  <ClipboardList className="w-4 h-4" />
+                  Review Applications
+                </button>
+                <button
+                  onClick={() => setShowCreateDeliveryModal(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  <Plus className="w-4 h-4" />
+                  Schedule Delivery
+                </button>
+                <button
+                  onClick={() => setShowCreateRouteModal(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  <MapPin className="w-4 h-4" />
+                  Create Route
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Applications Tab */}
+        {activeTab === 'applications' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search patrons..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+                <select
+                  value={appFilter}
+                  onChange={(e) => setAppFilter(e.target.value as HomeboundApplicationStatus | '')}
+                  className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="under_review">Under Review</option>
+                  <option value="approved">Approved</option>
+                  <option value="denied">Denied</option>
+                  <option value="waitlisted">Waitlisted</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patron</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Submitted</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Frequency</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {filteredApplications.map((app) => (
+                    <tr key={app.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div>
+                          <p className="font-medium text-gray-900">{app.patron_name}</p>
+                          <p className="text-sm text-gray-500">{app.patron_library_card}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(app.status)}`}>
+                          {app.status.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">
+                        {new Date(app.submitted_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500 capitalize">
+                        {app.preferred_frequency.replace('_', ' ')}
+                      </td>
+                      <td className="px-6 py-4">
+                        {app.status === 'pending' && (
+                          <button
+                            onClick={() => {
+                              setSelectedApplication(app);
+                              setShowReviewModal(true);
+                            }}
+                            className="text-amber-600 hover:text-amber-800 font-medium text-sm"
+                          >
+                            Review
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredApplications.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                        No applications found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Enrollments Tab */}
+        {activeTab === 'enrollments' && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search patrons..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {enrollments.map((enrollment) => (
+                <div key={enrollment.id} className="bg-white rounded-lg shadow p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{enrollment.patron_name}</h3>
+                      <p className="text-sm text-gray-500">{enrollment.patron_library_card}</p>
+                    </div>
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(enrollment.status)}`}>
+                      {enrollment.status}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Calendar className="w-4 h-4" />
+                      <span className="capitalize">{enrollment.delivery_frequency.replace('_', ' ')} delivery</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Phone className="w-4 h-4" />
+                      <span>{enrollment.contact_phone}</span>
+                    </div>
+                    {enrollment.assigned_volunteer_name && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <UserCheck className="w-4 h-4" />
+                        <span>{enrollment.assigned_volunteer_name}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Truck className="w-4 h-4" />
+                      <span>{enrollment.total_deliveries} total deliveries</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t flex justify-between items-center">
+                    <span className="text-xs text-gray-500">
+                      Next: {enrollment.next_scheduled_delivery || 'Not scheduled'}
+                    </span>
+                    <button
+                      onClick={() => {
+                        setNewDeliveryEnrollmentId(enrollment.id);
+                        setShowCreateDeliveryModal(true);
+                      }}
+                      className="text-amber-600 hover:text-amber-800 text-sm font-medium"
+                    >
+                      Schedule Delivery
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Volunteers Tab */}
+        {activeTab === 'volunteers' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Volunteer</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Recognition</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Deliveries</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hours</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {volunteers.map((volunteer) => (
+                    <tr key={volunteer.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div>
+                          <p className="font-medium text-gray-900">{volunteer.user_name}</p>
+                          <p className="text-sm text-gray-500">{volunteer.user_email}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(volunteer.status)}`}>
+                          {volunteer.status.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="capitalize text-sm">{volunteer.recognition_level}</span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">{volunteer.total_deliveries}</td>
+                      <td className="px-6 py-4 text-sm text-gray-500">{volunteer.total_volunteer_hours.toFixed(1)}</td>
+                      <td className="px-6 py-4">
+                        {volunteer.status === 'pending_approval' && (
+                          <button
+                            onClick={() => handleApproveVolunteer(volunteer)}
+                            className="text-green-600 hover:text-green-800 font-medium text-sm"
+                          >
+                            Approve
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Deliveries Tab */}
+        {activeTab === 'deliveries' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search patrons..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+                <select
+                  value={deliveryFilter}
+                  onChange={(e) => setDeliveryFilter(e.target.value as DeliveryStatus | '')}
+                  className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="items_selected">Items Selected</option>
+                  <option value="packed">Packed</option>
+                  <option value="out_for_delivery">Out for Delivery</option>
+                  <option value="delivered">Delivered</option>
+                </select>
+              </div>
+              <button
+                onClick={() => setShowCreateDeliveryModal(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+              >
+                <Plus className="w-4 h-4" />
+                Schedule Delivery
+              </button>
+            </div>
+
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patron</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Scheduled</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Route</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {filteredDeliveries.map((delivery) => (
+                    <tr key={delivery.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div>
+                          <p className="font-medium text-gray-900">{delivery.patron_name}</p>
+                          <p className="text-sm text-gray-500">{delivery.patron_library_card}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(delivery.status)}`}>
+                          {delivery.status.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">
+                        {new Date(delivery.scheduled_date).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">{delivery.items_count}</td>
+                      <td className="px-6 py-4 text-sm text-gray-500">{delivery.route_name || '-'}</td>
+                      <td className="px-6 py-4">
+                        <div className="flex gap-2">
+                          {delivery.status === 'scheduled' && (
+                            <button
+                              onClick={() => handleUpdateDeliveryStatus(delivery, 'items_selected')}
+                              className="text-blue-600 hover:text-blue-800 text-sm"
+                            >
+                              Select Items
+                            </button>
+                          )}
+                          {delivery.status === 'items_selected' && (
+                            <button
+                              onClick={() => handleUpdateDeliveryStatus(delivery, 'packed')}
+                              className="text-blue-600 hover:text-blue-800 text-sm"
+                            >
+                              Pack
+                            </button>
+                          )}
+                          {delivery.status === 'packed' && (
+                            <button
+                              onClick={() => handleUpdateDeliveryStatus(delivery, 'out_for_delivery')}
+                              className="text-purple-600 hover:text-purple-800 text-sm"
+                            >
+                              Dispatch
+                            </button>
+                          )}
+                          {delivery.status === 'out_for_delivery' && (
+                            <button
+                              onClick={() => handleUpdateDeliveryStatus(delivery, 'delivered')}
+                              className="text-green-600 hover:text-green-800 text-sm"
+                            >
+                              Mark Delivered
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredDeliveries.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                        No deliveries found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Routes Tab */}
+        {activeTab === 'routes' && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowCreateRouteModal(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+              >
+                <Plus className="w-4 h-4" />
+                Create Route
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {routes.map((route) => (
+                <div key={route.id} className="bg-white rounded-lg shadow p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{route.name}</h3>
+                      <p className="text-sm text-gray-500">{new Date(route.date).toLocaleDateString()}</p>
+                    </div>
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(route.status)}`}>
+                      {route.status.replace('_', ' ')}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 text-sm">
+                    {route.volunteer_name && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <UserCheck className="w-4 h-4" />
+                        <span>{route.volunteer_name}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Truck className="w-4 h-4" />
+                      <span>
+                        {route.completed_stops}/{route.total_stops} stops completed
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Package className="w-4 h-4" />
+                      <span>{route.total_items} total items</span>
+                    </div>
+                    {route.estimated_duration_minutes && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Clock className="w-4 h-4" />
+                        <span>{route.estimated_duration_minutes} min estimated</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Reports Tab */}
+        {activeTab === 'reports' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-lg font-semibold mb-4">Homebound Service Reports</h3>
+            <p className="text-gray-500">Detailed reports and analytics coming soon.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Review Application Modal */}
+      {showReviewModal && selectedApplication && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <h2 className="text-xl font-bold mb-4">Review Application</h2>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-gray-500">Patron</p>
+                  <p className="font-medium">{selectedApplication.patron_name}</p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-gray-500">Reason for Service</p>
+                  <p className="text-gray-700">{selectedApplication.reason}</p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-gray-500">Delivery Address</p>
+                  <p className="text-gray-700">{selectedApplication.delivery_address}</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Review Notes</label>
+                  <textarea
+                    value={reviewNotes}
+                    onChange={(e) => setReviewNotes(e.target.value)}
+                    rows={3}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder="Optional notes..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Denial Reason (if denying)</label>
+                  <textarea
+                    value={denialReason}
+                    onChange={(e) => setDenialReason(e.target.value)}
+                    rows={2}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder="Required if denying..."
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => setShowReviewModal(false)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleReviewApplication('denied')}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                >
+                  Deny
+                </button>
+                <button
+                  onClick={() => handleReviewApplication('approved')}
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  Approve & Enroll
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Delivery Modal */}
+      {showCreateDeliveryModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <h2 className="text-xl font-bold mb-4">Schedule Delivery</h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Patron</label>
+                  <select
+                    value={newDeliveryEnrollmentId || ''}
+                    onChange={(e) => setNewDeliveryEnrollmentId(Number(e.target.value) || null)}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="">Select patron...</option>
+                    {enrollments
+                      .filter((e) => e.status === 'active')
+                      .map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.patron_name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Date</label>
+                  <input
+                    type="date"
+                    value={newDeliveryDate}
+                    onChange={(e) => setNewDeliveryDate(e.target.value)}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => setShowCreateDeliveryModal(false)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateDelivery}
+                  className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+                >
+                  Schedule
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Route Modal */}
+      {showCreateRouteModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <h2 className="text-xl font-bold mb-4">Create Route</h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Route Name</label>
+                  <input
+                    type="text"
+                    value={newRouteName}
+                    onChange={(e) => setNewRouteName(e.target.value)}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder="e.g., North Side Route"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                  <input
+                    type="date"
+                    value={newRouteDate}
+                    onChange={(e) => setNewRouteDate(e.target.value)}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Assigned Volunteer (optional)</label>
+                  <select
+                    value={newRouteVolunteerId || ''}
+                    onChange={(e) => setNewRouteVolunteerId(Number(e.target.value) || null)}
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="">No volunteer assigned</option>
+                    {volunteers
+                      .filter((v) => v.status === 'active')
+                      .map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.user_name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => setShowCreateRouteModal(false)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateRoute}
+                  className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+                >
+                  Create Route
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
