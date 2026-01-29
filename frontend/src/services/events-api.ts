@@ -12,10 +12,18 @@ export interface Event {
   is_virtual: boolean
   audience: string | null
   category: string | null
+  tags: string[] | null
   max_attendees: number | null
   registration_required: boolean
   registration_count: number
   spots_remaining: number | null
+  image_url: string | null
+  is_featured: boolean
+  series_id: string | null
+  series_name: string | null
+  created_at: string
+  average_rating: number | null
+  review_count: number
 }
 
 export interface EventsResult {
@@ -29,6 +37,7 @@ export interface RegistrationCreate {
   patron_name: string
   patron_email: string
   patron_phone?: string
+  reminder_requested?: boolean
 }
 
 export interface Registration {
@@ -39,15 +48,49 @@ export interface Registration {
   patron_phone: string | null
   registered_at: string
   status: string
+  reminder_requested: boolean
+  waitlist_position: number | null
+}
+
+// ==================== Review Types ====================
+
+export interface EventReviewCreate {
+  patron_email: string
+  rating: number
+  comment?: string
+}
+
+export interface EventReview {
+  id: number
+  event_id: number
+  patron_email: string
+  rating: number
+  comment: string | null
+  created_at: string
+}
+
+export interface EventReviewSummary {
+  event_id: number
+  average_rating: number | null
+  total_reviews: number
+  rating_distribution: Record<number, number>
 }
 
 export interface EventFilters {
   upcoming?: boolean
   category?: string
   audience?: string
+  tag?: string
+  featured_only?: boolean
+  series_id?: string
   search?: string
   page?: number
   per_page?: number
+}
+
+export interface RelatedEventsResult {
+  items: Event[]
+  source_event_id: number
 }
 
 export interface EventCreate {
@@ -64,6 +107,14 @@ export interface EventCreate {
 
 // ==================== Events Functions ====================
 
+export async function getEventTags(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/tags')
+  } catch {
+    return []
+  }
+}
+
 export async function getEvents(filters: EventFilters = {}): Promise<EventsResult> {
   try {
     const params = new URLSearchParams()
@@ -73,12 +124,23 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
 
     if (filters.category) params.set('category', filters.category)
     if (filters.audience) params.set('audience', filters.audience)
+    if (filters.tag) params.set('tag', filters.tag)
+    if (filters.featured_only) params.set('featured_only', 'true')
+    if (filters.series_id) params.set('series_id', filters.series_id)
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
 
     return await fetchApi<EventsResult>(`/events?${params}`)
   } catch {
     throw new Error('Failed to fetch events')
+  }
+}
+
+export async function getRelatedEvents(eventId: number, limit = 3): Promise<RelatedEventsResult> {
+  try {
+    return await fetchApi<RelatedEventsResult>(`/events/${eventId}/related?limit=${limit}`)
+  } catch {
+    return { items: [], source_event_id: eventId }
   }
 }
 
@@ -96,9 +158,9 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
   }
 }
 
-export async function cancelRegistration(eventId: number, registrationId: number): Promise<void> {
+export async function cancelRegistration(eventId: number, registrationId: number, patronEmail: string): Promise<void> {
   try {
-    await fetchApi<void>(`/events/${eventId}/register/${registrationId}`, {
+    await fetchApi<void>(`/events/${eventId}/register/${registrationId}?patron_email=${encodeURIComponent(patronEmail)}`, {
       method: 'DELETE',
       skipJsonParse: true,
     })
@@ -159,5 +221,37 @@ export async function deleteEvent(token: string, eventId: number): Promise<void>
       throw new Error(error.detail || 'Failed to delete event')
     }
     throw error
+  }
+}
+
+// ==================== Review Functions ====================
+
+export async function submitEventReview(eventId: number, data: EventReviewCreate): Promise<EventReview> {
+  try {
+    return await fetchApi<EventReview>(`/events/${eventId}/reviews`, {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to submit review')
+    }
+    throw error
+  }
+}
+
+export async function getEventReviews(eventId: number, page = 1, perPage = 20): Promise<EventReview[]> {
+  try {
+    return await fetchApi<EventReview[]>(`/events/${eventId}/reviews?page=${page}&per_page=${perPage}`)
+  } catch {
+    throw new Error('Failed to fetch reviews')
+  }
+}
+
+export async function getEventReviewSummary(eventId: number): Promise<EventReviewSummary> {
+  try {
+    return await fetchApi<EventReviewSummary>(`/events/${eventId}/reviews/summary`)
+  } catch {
+    throw new Error('Failed to fetch review summary')
   }
 }

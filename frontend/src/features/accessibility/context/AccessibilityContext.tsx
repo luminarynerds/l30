@@ -25,7 +25,7 @@ import {
   loadSettingsFromStorage,
 } from '../hooks/useSettingsPersistence';
 import { useThemeApplication } from '../hooks/useThemeApplication';
-import { logger } from '../../../lib/logger';
+import { logger } from '../../../utils/logger';
 
 /**
  * Context for accessibility settings
