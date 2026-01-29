@@ -27,6 +27,13 @@ class ItemStatus(str, Enum):
     in_transit = "in_transit"
     lost = "lost"
     damaged = "damaged"
+    # Extended statuses for lost/damaged workflows
+    lost_by_patron = "lost_by_patron"
+    lost_in_transit = "lost_in_transit"
+    claims_returned = "claims_returned"
+    damaged_repairable = "damaged_repairable"
+    damaged_withdrawn = "damaged_withdrawn"
+    in_mending = "in_mending"
 
 
 class CatalogingStatus(str, Enum):

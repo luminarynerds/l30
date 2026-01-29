@@ -83,4 +83,27 @@ from .edi import (
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
     EDIShipmentNotice, EDIOrderResponse
 )
+from .equipment import (
+    AgreementStatus,
+    Equipment,
+    EquipmentAlert,
+    EquipmentAgreement,
+    EquipmentCheckout,
+    EquipmentCondition,
+    EquipmentConditionLog,
+    EquipmentMaintenance,
+    EquipmentReservation,
+    EquipmentStatus,
+    EquipmentType,
+    MaintenanceStatus,
+    MaintenanceType,
+    ReservationStatus,
+    DEFAULT_EQUIPMENT_AGREEMENT,
+)
+from .lost_damaged import (
+    LostItemRecord, LostItemStatus, LostItemType,
+    DamagedItemRecord, DamagedItemStatus, DamageSeverity,
+    ClaimsReturnedDispute, ClaimDisputeStatus,
+    MendingQueue, LostDamagedSettings
+)
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction

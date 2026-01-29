@@ -31,6 +31,59 @@ logger = get_logger(__name__)
 scheduler: Optional[AsyncIOScheduler] = None
 
 
+async def convert_overdue_to_lost() -> None:
+    """Convert long-overdue items to lost status.
+
+    This job runs daily at 4 AM and:
+    1. Finds all checkouts overdue beyond the threshold (default 30 days)
+    2. Creates LostItemRecord for each
+    3. Calculates replacement cost (item price + processing fee)
+    4. Creates lost item fines for patrons
+    5. Sends notification emails to affected patrons
+    6. Updates checkout and item statuses
+
+    Uses the LostItemWorkflowService for consistent business logic.
+    """
+    logger.info("Starting daily overdue-to-lost conversion")
+    items_converted = 0
+    total_fines = Decimal("0.00")
+    notifications_sent = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from ..services.lost_item_workflow_service import LostItemWorkflowService
+
+            service = LostItemWorkflowService(db)
+            results = await service.auto_convert_overdue_items(dry_run=False)
+
+            for result in results:
+                if result.success:
+                    items_converted += 1
+                    if result.replacement_cost:
+                        total_fines += result.replacement_cost.total
+                    if result.notification_sent:
+                        notifications_sent += 1
+                else:
+                    errors += 1
+                    logger.warning(
+                        f"Failed to convert overdue item: {result.message}"
+                    )
+
+        logger.info(
+            "Overdue-to-lost conversion completed",
+            extra={
+                "items_converted": items_converted,
+                "total_fines": str(total_fines),
+                "notifications_sent": notifications_sent,
+                "errors": errors,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error in overdue-to-lost conversion: {e}", exc_info=True)
+        raise
+
+
 def get_overdue_fine_per_day() -> Decimal:
     """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
@@ -634,6 +687,16 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Daily overdue-to-lost conversion at 4 AM
+    scheduler.add_job(
+        convert_overdue_to_lost,
+        CronTrigger(hour=4, minute=0),
+        id="daily_overdue_to_lost",
+        name="Daily Overdue to Lost Conversion",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -644,6 +707,7 @@ def init_scheduler() -> None:
                 "hourly_hold_expiration (every hour)",
                 "daily_overdue_notifications (6:00 AM)",
                 "daily_data_retention (3:00 AM)",
+                "daily_overdue_to_lost (4:00 AM)",
             ],
         },
     )
