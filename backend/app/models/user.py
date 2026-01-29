@@ -25,6 +25,22 @@ class UserRole(str, Enum):
     HOMEBOND = "HOMEBOND"
 
 
+class NoticePreference(str, Enum):
+    """Patron notice delivery preference"""
+    EMAIL = "email"
+    SMS = "sms"
+    PRINT = "print"
+    NONE = "none"
+
+
+class AddressStatus(str, Enum):
+    """Status of patron's mailing address"""
+    VALID = "valid"
+    UNVERIFIED = "unverified"
+    RETURNED_MAIL = "returned_mail"
+    INVALID = "invalid"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -44,6 +60,31 @@ class User(Base):
     # Patron contact info
     phone = Column(String(20), nullable=True)
     address = Column(Text, nullable=True)
+
+    # Notice delivery preference
+    notice_preference = Column(
+        SQLEnum(NoticePreference, name="noticepreference", create_type=False),
+        default=NoticePreference.EMAIL,
+        nullable=False
+    )
+
+    # Structured mailing address (USPS standards)
+    address_line1 = Column(String(100), nullable=True)  # Street address
+    address_line2 = Column(String(100), nullable=True)  # Apt, Suite, Unit, etc.
+    city = Column(String(100), nullable=True)
+    state = Column(String(2), nullable=True)  # 2-letter state code
+    zip_code = Column(String(10), nullable=True)  # ZIP or ZIP+4
+    country = Column(String(50), default="USA", nullable=True)
+
+    # Address verification status
+    address_status = Column(
+        SQLEnum(AddressStatus, name="addressstatus", create_type=False),
+        default=AddressStatus.UNVERIFIED,
+        nullable=False
+    )
+    address_verified_at = Column(DateTime(timezone=True), nullable=True)
+    address_returned_mail_count = Column(Integer, default=0, nullable=False)
+    address_last_returned_at = Column(DateTime(timezone=True), nullable=True)
 
     # Enhanced patron fields
     emergency_contact_name = Column(String(200), nullable=True)

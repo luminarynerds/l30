@@ -10,18 +10,20 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, book_drop, catalog, circulation,
-                     cohorts, community, edi, equipment, events, favorites, indie_authors,
+                     cohorts, community, edi, equipment, events, favorites, homebound_applications,
+                     homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      law_enforcement, learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, linked_data, notifications,
-                     organization_features, patron_claims_returned, patron_communication,
-                     patron_segmentation, permissions, privacy, reading, reading_minutes,
-                     reading_programs, releases, reports, roles, sip2, staff, staff_catalog,
-                     staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_patrons_account, staff_reports, strategic, training,
-                     usage_statistics, users, z3950_cataloging)
+                     library_agents, lifecycle, linked_data, makerspace, notifications,
+                     organization_features, overdrive, overdrive_staff, overdrive_webhooks,
+                     patron_claims_returned, patron_communication, patron_segmentation,
+                     permissions, privacy, print_notices, reading, reading_minutes,
+                     reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
+                     staff_catalog, staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
+                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
+                     training, usage_statistics, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -198,6 +200,15 @@ app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_marc.router, prefix="/api/v1")
 app.include_router(indie_discovery.router, prefix="/api/v1")
 
+# Makerspace modules
+app.include_router(makerspace.router, prefix="/api/v1")
+app.include_router(staff_makerspace.router, prefix="/api/v1")
+
+# OverDrive/Libby integration
+app.include_router(overdrive.router, prefix="/api/v1")
+app.include_router(overdrive_staff.router, prefix="/api/v1")
+app.include_router(overdrive_webhooks.router, prefix="/api/v1")
+
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(acquisition_selection.router, prefix="/api/v1")
@@ -216,9 +227,16 @@ app.include_router(staff_lost_damaged.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
 app.include_router(patron_claims_returned.router, prefix="/api/v1")
+app.include_router(print_notices.router, prefix="/api/v1")
 
 # Book drop and batch check-in
 app.include_router(book_drop.router, prefix="/api/v1")
+
+# Homebound delivery service
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
@@ -239,8 +257,13 @@ app.include_router(law_enforcement.router, prefix="/api/v1")
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(sms.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+
+# Room reservation system
+app.include_router(rooms.router, prefix="/api/v1")
+app.include_router(staff_rooms.router, prefix="/api/v1")
 
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
@@ -248,6 +271,9 @@ app.include_router(sparql.router, prefix="/api/v1")
 
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
+# RFID integration
+app.include_router(rfid.router, prefix="/api/v1")
+app.include_router(rfid_simulator.router, prefix="/api/v1")
 
 # Usage Statistics for IMLS/PLA reporting
 app.include_router(usage_statistics.router, prefix="/api/v1")
