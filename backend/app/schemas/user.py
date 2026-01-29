@@ -61,6 +61,12 @@ class UserResponse(UserBase):
     email_verified: bool
     track_reading_history: bool
     created_at: datetime
+    updated_at: datetime | None = None
+    # Login tracking
+    last_login: datetime | None = None
+    # Account security fields (for admin views)
+    failed_login_attempts: int = 0
+    locked_until: datetime | None = None
     # COPPA fields (safe to expose)
     date_of_birth: date | None = None
     parental_consent_given: bool = False

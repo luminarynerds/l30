@@ -3,15 +3,26 @@ User Management API Endpoints
 Includes current user profile and admin user management
 """
 
+import csv
+import io
+from datetime import datetime, timedelta, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, EmailStr
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, EmailStr, field_validator
+from sqlalchemy import and_, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.security import generate_library_card, hash_password
+from app.core.security import (
+    generate_library_card,
+    hash_password,
+    create_reset_token,
+    hash_reset_token,
+)
+from app.models.audit_log import AuditAction, AuditLog
 from app.models.user import User, UserRole
 from app.schemas.user import UserResponse
 
@@ -53,6 +64,138 @@ class UserListResponse(BaseModel):
     limit: int
 
 
+class BulkUserIds(BaseModel):
+    user_ids: List[int]
+
+    @field_validator("user_ids")
+    @classmethod
+    def validate_user_ids(cls, v: List[int]) -> List[int]:
+        if not v:
+            raise ValueError("user_ids cannot be empty")
+        if len(v) > 100:
+            raise ValueError("Cannot process more than 100 users at once")
+        return v
+
+
+class BulkActionResponse(BaseModel):
+    success: bool
+    processed: int
+    skipped: int
+    message: str
+
+
+class UserStatsResponse(BaseModel):
+    """User statistics for admin dashboard"""
+    total_users: int
+    active_users: int
+    new_this_month: int
+    locked_accounts: int
+
+
+class PasswordResetResponse(BaseModel):
+    """Response for admin-initiated password reset"""
+    message: str
+    reset_link: str
+
+
+# =============================================================================
+# Audit Log Schemas
+# =============================================================================
+
+
+class AuditLogUserResponse(BaseModel):
+    """Minimal user info for audit log responses"""
+    id: int
+    email: str
+    first_name: str | None = None
+    last_name: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AuditLogResponse(BaseModel):
+    """Response model for a single audit log entry"""
+    id: int
+    admin_id: int | None
+    target_user_id: int | None
+    action: str
+    details: dict | None
+    ip_address: str | None
+    created_at: datetime
+    admin: AuditLogUserResponse | None = None
+    target_user: AuditLogUserResponse | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AuditLogListResponse(BaseModel):
+    """Paginated response for audit logs"""
+    logs: List[AuditLogResponse]
+    total: int
+    page: int
+    limit: int
+
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+def get_client_ip(request: Request) -> str | None:
+    """Extract client IP address from request, handling proxies."""
+    # Check for X-Forwarded-For header (common with proxies/load balancers)
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        # Take the first IP in the chain (original client)
+        return forwarded_for.split(",")[0].strip()
+
+    # Check for X-Real-IP header (nginx)
+    real_ip = request.headers.get("X-Real-IP")
+    if real_ip:
+        return real_ip
+
+    # Fall back to direct client IP
+    if request.client:
+        return request.client.host
+
+    return None
+
+
+async def create_audit_log(
+    db: AsyncSession,
+    admin_id: int,
+    action: AuditAction,
+    target_user_id: int | None = None,
+    details: dict | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+) -> AuditLog:
+    """Create an audit log entry."""
+    audit_log = AuditLog(
+        admin_id=admin_id,
+        target_user_id=target_user_id,
+        action=action,
+        details=details,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    db.add(audit_log)
+    # Don't commit here - let the caller handle the transaction
+    return audit_log
+
+
+def get_changed_fields(old_values: dict, new_values: dict) -> dict:
+    """Compare old and new values and return only the changed fields."""
+    changes = {}
+    for key, new_value in new_values.items():
+        old_value = old_values.get(key)
+        if old_value != new_value:
+            changes[key] = {"old": old_value, "new": new_value}
+    return changes
+
+
 # =============================================================================
 # Current User Endpoint
 # =============================================================================
@@ -62,6 +205,179 @@ class UserListResponse(BaseModel):
 async def get_current_user_profile(current_user: User = Depends(get_current_user)):
     """Get current authenticated user profile."""
     return current_user
+
+
+@router.get("/stats", response_model=UserStatsResponse)
+async def get_user_stats(
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get user statistics for admin dashboard.
+
+    Returns:
+        - total_users: Total count of all users
+        - active_users: Count of users where is_active is True
+        - new_this_month: Count of users created in the current month
+        - locked_accounts: Count of users with active locks (locked_until > now)
+    """
+    now = datetime.now(timezone.utc)
+    current_month = now.month
+    current_year = now.year
+
+    # Total users
+    total_result = await db.execute(select(func.count(User.id)))
+    total_users = total_result.scalar_one()
+
+    # Active users (is_active = True)
+    active_result = await db.execute(
+        select(func.count(User.id)).where(User.is_active == True)
+    )
+    active_users = active_result.scalar_one()
+
+    # New users this month
+    new_this_month_result = await db.execute(
+        select(func.count(User.id)).where(
+            and_(
+                extract("month", User.created_at) == current_month,
+                extract("year", User.created_at) == current_year,
+            )
+        )
+    )
+    new_this_month = new_this_month_result.scalar_one()
+
+    # Locked accounts (locked_until is set and in the future)
+    locked_result = await db.execute(
+        select(func.count(User.id)).where(
+            and_(
+                User.locked_until != None,
+                User.locked_until > now,
+            )
+        )
+    )
+    locked_accounts = locked_result.scalar_one()
+
+    return UserStatsResponse(
+        total_users=total_users,
+        active_users=active_users,
+        new_this_month=new_this_month,
+        locked_accounts=locked_accounts,
+    )
+
+
+@router.get("/export")
+async def export_users_csv(
+    role: UserRole | None = None,
+    status: str | None = Query(None, description="Filter by status: active, inactive, or locked"),
+    search: str | None = None,
+    user_ids: str | None = Query(None, description="Comma-separated list of user IDs to export"),
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export users to CSV file.
+
+    Accepts the same filter parameters as the list endpoint (search, role, status).
+    Additionally, can filter by specific user_ids (comma-separated).
+    Returns all matching users (no pagination) as CSV.
+
+    CSV columns: ID, Email, First Name, Last Name, Role, Status, Locked, Created Date
+    """
+    query = select(User)
+
+    # Filter by specific user IDs if provided
+    if user_ids:
+        try:
+            ids = [int(id.strip()) for id in user_ids.split(",") if id.strip()]
+            if ids:
+                query = query.where(User.id.in_(ids))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid user_ids format")
+
+    if role:
+        query = query.where(User.role == role)
+
+    # Status filtering: active, inactive, or locked
+    now = datetime.now(timezone.utc)
+    if status:
+        if status.lower() == "active":
+            query = query.where(User.is_active == True).where(
+                (User.locked_until == None) | (User.locked_until < now)
+            )
+        elif status.lower() == "inactive":
+            query = query.where(User.is_active == False)
+        elif status.lower() == "locked":
+            query = query.where(User.locked_until != None).where(
+                User.locked_until > now
+            )
+
+    if search:
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        search_escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search_filter = f"%{search_escaped}%"
+        query = query.where(
+            (User.email.ilike(search_filter))
+            | (User.first_name.ilike(search_filter))
+            | (User.last_name.ilike(search_filter))
+            | (User.library_card.ilike(search_filter))
+        )
+
+    query = query.order_by(User.created_at.desc())
+    result = await db.execute(query)
+    users = result.scalars().all()
+
+    # Generate CSV content
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # Write header
+    writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])
+
+    # Write user data
+    for user in users:
+        # Determine status
+        if not user.is_active:
+            user_status = "Inactive"
+        else:
+            user_status = "Active"
+
+        # Determine if locked
+        is_locked = user.locked_until is not None and user.locked_until > now
+        locked_str = "Yes" if is_locked else "No"
+
+        # Format created date
+        created_date = user.created_at.strftime("%Y-%m-%d") if user.created_at else ""
+
+        # Format last login date
+        last_login_date = user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
+
+        writer.writerow([
+            user.id,
+            user.email,
+            user.first_name or "",
+            user.last_name or "",
+            user.role.value if user.role else "",
+            user_status,
+            locked_str,
+            created_date,
+            last_login_date,
+        ])
+
+    # Get CSV content
+    csv_content = output.getvalue()
+    output.close()
+
+    # Generate filename with current date
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    filename = f"users-export-{today}.csv"
+
+    # Return streaming response with proper headers
+    return StreamingResponse(
+        iter([csv_content]),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Content-Type": "text/csv; charset=utf-8",
+        },
+    )
 
 
 # =============================================================================
@@ -74,16 +390,36 @@ async def list_users(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=100),
     role: UserRole | None = None,
+    status: str | None = Query(None, description="Filter by status: active, inactive, or locked"),
     search: str | None = None,
+    sort_by: str | None = Query(None, description="Field to sort by: name, email, role, created_at"),
+    sort_order: str | None = Query(None, description="Sort order: asc or desc"),
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all users (paginated) with optional filtering"""
+    """List all users (paginated) with optional filtering and sorting"""
     offset = (page - 1) * limit
     query = select(User)
 
     if role:
         query = query.where(User.role == role)
+
+    # Status filtering: active, inactive, or locked
+    if status:
+        from datetime import datetime, timezone
+        if status.lower() == "active":
+            # Active users: is_active=True AND not locked (locked_until is None or in the past)
+            query = query.where(User.is_active == True).where(
+                (User.locked_until == None) | (User.locked_until < datetime.now(timezone.utc))
+            )
+        elif status.lower() == "inactive":
+            # Inactive users: is_active=False
+            query = query.where(User.is_active == False)
+        elif status.lower() == "locked":
+            # Locked users: locked_until is set and in the future
+            query = query.where(User.locked_until != None).where(
+                User.locked_until > datetime.now(timezone.utc)
+            )
 
     if search:
         # SECURITY: Escape SQL ILIKE special characters to prevent injection
@@ -101,7 +437,24 @@ async def list_users(
     total_result = await db.execute(count_query)
     total = total_result.scalar_one()
 
-    query = query.order_by(User.created_at.desc()).offset(offset).limit(limit)
+    # Apply sorting based on sort_by and sort_order parameters
+    valid_sort_fields = {
+        "name": User.first_name,  # Sort by first_name for "name"
+        "email": User.email,
+        "role": User.role,
+        "created_at": User.created_at,
+        "last_login": User.last_login,
+    }
+
+    sort_field = valid_sort_fields.get(sort_by, User.created_at)
+
+    if sort_order == "asc":
+        query = query.order_by(sort_field.asc())
+    else:
+        # Default to descending order
+        query = query.order_by(sort_field.desc())
+
+    query = query.offset(offset).limit(limit)
     result = await db.execute(query)
     users = result.scalars().all()
 
@@ -261,3 +614,241 @@ async def unlock_user(
     await db.commit()
     await db.refresh(user)
     return user
+
+
+@router.post("/{user_id}/reset-password", response_model=PasswordResetResponse)
+async def admin_reset_password(
+    user_id: int,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Admin-initiated password reset for a user.
+
+    Generates a secure reset token and stores it with the user's account.
+    The token is valid for 24 hours.
+
+    In production, this would send an email to the user. For development,
+    the reset link is returned in the response.
+
+    Args:
+        user_id: ID of the user to reset password for
+
+    Returns:
+        Message confirming the reset was initiated and the reset link
+
+    Raises:
+        404: If user not found
+        400: If user account is locked
+    """
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Check if account is locked
+    if user.is_locked():
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot send password reset to a locked account. Please unlock the account first."
+        )
+
+    # Generate a secure reset token
+    reset_token = create_reset_token()
+
+    # Store hashed token in database for security (prevents token theft if DB is compromised)
+    user.reset_token = hash_reset_token(reset_token)
+    # 24 hours expiry for admin-initiated resets
+    user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=24)
+    await db.commit()
+
+    # In production, this would send an email to the user
+    # For development, we return the reset link directly
+    # The frontend base URL would come from settings in production
+    reset_link = f"/reset-password?token={reset_token}"
+
+    return PasswordResetResponse(
+        message=f"Password reset initiated for {user.email}. The user has 24 hours to reset their password.",
+        reset_link=reset_link,
+    )
+
+
+# =============================================================================
+# Bulk Action Endpoints
+# =============================================================================
+
+
+@router.post("/bulk-lock", response_model=BulkActionResponse)
+async def bulk_lock_users(
+    data: BulkUserIds,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lock multiple user accounts at once"""
+    # Remove admin's own ID from the list to prevent self-lock
+    user_ids = [uid for uid in data.user_ids if uid != admin_user.id]
+    skipped = len(data.user_ids) - len(user_ids)
+
+    if not user_ids:
+        return BulkActionResponse(
+            success=True,
+            processed=0,
+            skipped=skipped,
+            message="No users to lock (cannot lock your own account)",
+        )
+
+    # Fetch users to lock
+    result = await db.execute(select(User).where(User.id.in_(user_ids)))
+    users = result.scalars().all()
+
+    # Lock all found users
+    lock_until = datetime.now(timezone.utc) + timedelta(days=36500)
+    processed = 0
+    for user in users:
+        user.locked_until = lock_until
+        processed += 1
+
+    await db.commit()
+
+    return BulkActionResponse(
+        success=True,
+        processed=processed,
+        skipped=skipped + (len(user_ids) - processed),
+        message=f"Successfully locked {processed} user(s)",
+    )
+
+
+@router.post("/bulk-unlock", response_model=BulkActionResponse)
+async def bulk_unlock_users(
+    data: BulkUserIds,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Unlock multiple user accounts at once"""
+    user_ids = data.user_ids
+
+    # Fetch users to unlock
+    result = await db.execute(select(User).where(User.id.in_(user_ids)))
+    users = result.scalars().all()
+
+    # Unlock all found users
+    processed = 0
+    for user in users:
+        user.locked_until = None
+        user.failed_login_attempts = 0
+        processed += 1
+
+    await db.commit()
+
+    return BulkActionResponse(
+        success=True,
+        processed=processed,
+        skipped=len(user_ids) - processed,
+        message=f"Successfully unlocked {processed} user(s)",
+    )
+
+
+@router.post("/bulk-activate", response_model=BulkActionResponse)
+async def bulk_activate_users(
+    data: BulkUserIds,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Activate multiple user accounts at once"""
+    user_ids = data.user_ids
+
+    # Fetch users to activate
+    result = await db.execute(select(User).where(User.id.in_(user_ids)))
+    users = result.scalars().all()
+
+    # Activate all found users
+    processed = 0
+    for user in users:
+        user.is_active = True
+        processed += 1
+
+    await db.commit()
+
+    return BulkActionResponse(
+        success=True,
+        processed=processed,
+        skipped=len(user_ids) - processed,
+        message=f"Successfully activated {processed} user(s)",
+    )
+
+
+@router.post("/bulk-deactivate", response_model=BulkActionResponse)
+async def bulk_deactivate_users(
+    data: BulkUserIds,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Deactivate multiple user accounts at once"""
+    # Remove admin's own ID from the list to prevent self-deactivation
+    user_ids = [uid for uid in data.user_ids if uid != admin_user.id]
+    skipped = len(data.user_ids) - len(user_ids)
+
+    if not user_ids:
+        return BulkActionResponse(
+            success=True,
+            processed=0,
+            skipped=skipped,
+            message="No users to deactivate (cannot deactivate your own account)",
+        )
+
+    # Fetch users to deactivate
+    result = await db.execute(select(User).where(User.id.in_(user_ids)))
+    users = result.scalars().all()
+
+    # Deactivate all found users
+    processed = 0
+    for user in users:
+        user.is_active = False
+        processed += 1
+
+    await db.commit()
+
+    return BulkActionResponse(
+        success=True,
+        processed=processed,
+        skipped=skipped + (len(user_ids) - processed),
+        message=f"Successfully deactivated {processed} user(s)",
+    )
+
+
+@router.post("/bulk-delete", response_model=BulkActionResponse)
+async def bulk_delete_users(
+    data: BulkUserIds,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete multiple user accounts at once (soft delete by deactivation)"""
+    # Remove admin's own ID from the list to prevent self-deletion
+    user_ids = [uid for uid in data.user_ids if uid != admin_user.id]
+    skipped = len(data.user_ids) - len(user_ids)
+
+    if not user_ids:
+        return BulkActionResponse(
+            success=True,
+            processed=0,
+            skipped=skipped,
+            message="No users to delete (cannot delete your own account)",
+        )
+
+    # Fetch users to delete
+    result = await db.execute(select(User).where(User.id.in_(user_ids)))
+    users = result.scalars().all()
+
+    # Soft delete all found users (deactivate)
+    processed = 0
+    for user in users:
+        user.is_active = False
+        processed += 1
+
+    await db.commit()
+
+    return BulkActionResponse(
+        success=True,
+        processed=processed,
+        skipped=skipped + (len(user_ids) - processed),
+        message=f"Successfully deleted {processed} user(s)",
+    )
