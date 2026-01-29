@@ -3,7 +3,13 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from ..models.fine import FineStatus, FineType
+from ..models.fine import (
+    FineStatus,
+    FineType,
+    PaymentMethod,
+    PaymentPlanFrequency,
+    PaymentPlanStatus,
+)
 
 
 class FineBase(BaseModel):
@@ -69,3 +75,208 @@ class FineSummary(BaseModel):
     total_paid: Decimal
     outstanding_count: int
     paid_count: int
+
+
+# ==================== Payment History Schemas ====================
+
+
+class PaymentHistoryCreate(BaseModel):
+    """Schema for recording a payment."""
+    amount: Decimal = Field(..., gt=0, description="Payment amount")
+    payment_method: PaymentMethod = PaymentMethod.cash
+    notes: str | None = Field(None, max_length=1000)
+
+
+class PaymentHistoryResponse(BaseModel):
+    """Response schema for payment history records."""
+    id: int
+    fine_id: int
+    user_id: int | None
+    amount: Decimal
+    payment_method: PaymentMethod
+    notes: str | None
+    receipt_number: str | None
+    processed_by_id: int | None
+    processed_by_name: str | None = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PaymentHistoryListResponse(BaseModel):
+    """List response for payment history."""
+    payments: list[PaymentHistoryResponse]
+    total_count: int
+    total_amount: Decimal
+
+
+# ==================== Partial Payment Schemas ====================
+
+
+class PartialPaymentRequest(BaseModel):
+    """Request schema for making a partial payment on a fine."""
+    amount: Decimal = Field(..., gt=0, description="Payment amount")
+    payment_method: PaymentMethod = PaymentMethod.cash
+    notes: str | None = Field(None, max_length=1000)
+
+
+class PartialPaymentResponse(BaseModel):
+    """Response schema for partial payment including updated fine and receipt."""
+    fine: FineResponse
+    payment: PaymentHistoryResponse
+    receipt_number: str
+
+
+# ==================== Payment Plan Schemas ====================
+
+
+class PaymentPlanCreate(BaseModel):
+    """Schema for creating a payment plan."""
+    total_amount: Decimal = Field(..., gt=0, description="Total amount to be paid")
+    installment_amount: Decimal = Field(..., gt=0, description="Amount per installment")
+    frequency: PaymentPlanFrequency = PaymentPlanFrequency.monthly
+    reminder_enabled: bool = True
+    notes: str | None = Field(None, max_length=2000)
+
+
+class PaymentPlanUpdate(BaseModel):
+    """Schema for updating a payment plan."""
+    installment_amount: Decimal | None = Field(None, gt=0)
+    frequency: PaymentPlanFrequency | None = None
+    reminder_enabled: bool | None = None
+    status: PaymentPlanStatus | None = None
+    notes: str | None = Field(None, max_length=2000)
+
+
+class PaymentPlanResponse(BaseModel):
+    """Response schema for payment plans."""
+    id: int
+    user_id: int
+    total_amount: Decimal
+    installment_amount: Decimal
+    frequency: PaymentPlanFrequency
+    status: PaymentPlanStatus
+    amount_paid: Decimal
+    remaining_balance: Decimal
+    payments_made: int
+    total_payments_expected: int
+    progress_percentage: float
+    start_date: datetime
+    next_payment_date: datetime | None
+    completed_at: datetime | None
+    reminder_enabled: bool
+    last_reminder_sent: datetime | None
+    notes: str | None
+    created_by_id: int | None
+    created_by_name: str | None = None
+    created_at: datetime
+    updated_at: datetime | None
+
+    class Config:
+        from_attributes = True
+
+
+class PaymentPlanListResponse(BaseModel):
+    """List response for payment plans."""
+    payment_plans: list[PaymentPlanResponse]
+    total_count: int
+
+
+# ==================== Receipt Schemas ====================
+
+
+class ReceiptData(BaseModel):
+    """Schema for receipt generation."""
+    receipt_number: str
+    payment_date: datetime
+    payment_amount: Decimal
+    payment_method: PaymentMethod
+
+    # Patron info
+    patron_id: int
+    patron_name: str
+    patron_email: str | None
+    patron_library_card: str | None
+
+    # Fine details
+    fine_id: int
+    fine_type: FineType
+    fine_description: str | None
+    original_fine_amount: Decimal
+    amount_paid_before: Decimal
+    amount_paid_now: Decimal
+    remaining_balance: Decimal
+
+    # Staff info
+    staff_id: int
+    staff_name: str
+
+    # Library info
+    library_name: str = "Lone Star Collective"
+    library_address: str | None = None
+    library_phone: str | None = None
+
+
+# ==================== Fine Analytics Schemas ====================
+
+
+class FineAnalyticsByType(BaseModel):
+    """Fine breakdown by type."""
+    fine_type: FineType
+    count: int
+    total_amount: Decimal
+    percentage: float
+
+
+class FineAccumulationPoint(BaseModel):
+    """Data point for fine accumulation over time."""
+    date: str  # YYYY-MM format
+    amount: Decimal
+    count: int
+
+
+class PatronFinePatterns(BaseModel):
+    """Identified patterns in patron fine history."""
+    frequent_late_returns: bool
+    average_days_overdue: float | None
+    most_common_fine_type: FineType | None
+    total_lifetime_fines: Decimal
+    total_lifetime_paid: Decimal
+    average_fine_amount: Decimal | None
+
+
+class FineAnalyticsResponse(BaseModel):
+    """Complete fine analytics for a patron."""
+    patron_id: int
+    patron_name: str
+
+    # Summary
+    current_balance: Decimal
+    total_fines_count: int
+    unpaid_fines_count: int
+
+    # Breakdown by type
+    breakdown_by_type: list[FineAnalyticsByType]
+
+    # Accumulation over time (last 12 months)
+    accumulation_history: list[FineAccumulationPoint]
+
+    # Pattern analysis
+    patterns: PatronFinePatterns
+
+    # Comparison to average
+    average_patron_balance: Decimal
+    comparison_to_average: str  # "above", "below", "average"
+
+
+class FineHistoryResponse(BaseModel):
+    """Full fine history for a patron."""
+    patron_id: int
+    patron_name: str
+    fines: list[FineResponse]
+    payments: list[PaymentHistoryResponse]
+    total_count: int
+    total_fines_amount: Decimal
+    total_paid_amount: Decimal
+    current_balance: Decimal

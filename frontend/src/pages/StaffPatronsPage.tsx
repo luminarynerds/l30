@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
@@ -9,10 +9,32 @@ import {
   getPatronHolds,
   updatePatron,
   togglePatronBlock,
+  getPatronStatistics,
   Patron,
   PatronCheckout,
   Hold,
+  PatronStatistics,
+  AtRiskPatron,
 } from "../services/api"
+import {
+  getPatronFineHistory,
+  makePartialPayment,
+  createPaymentPlan,
+  getPaymentPlan,
+  updatePaymentPlan,
+  recordPaymentPlanPayment,
+  getReceipt,
+  getPatronFineAnalytics,
+  Fine,
+  PaymentHistory,
+  PaymentPlan,
+  FineHistoryResponse,
+  FineAnalyticsResponse,
+  ReceiptData,
+  PaymentMethod,
+  PaymentPlanFrequency,
+  FineType,
+} from "../services/staff-api"
 import {
   Search,
   User,
@@ -38,26 +60,33 @@ import {
   Users,
   BookOpen,
   Bookmark,
+  TrendingUp,
+  UserPlus,
+  ChevronDown,
+  ChevronUp,
+  Activity,
+  UserX,
+  Receipt,
+  Printer,
+  Banknote,
+  CalendarClock,
+  PieChart,
+  BarChart3,
+  Bell,
+  FileText,
+  Wallet,
+  History,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
 type StatusFilter = "all" | "active" | "blocked"
+type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
 
 interface PatronDetail extends Patron {
   checkouts?: PatronCheckout[]
   holds?: Hold[]
   fines?: Fine[]
   reading_history?: ReadingHistoryItem[]
-}
-
-interface Fine {
-  id: number
-  amount: string
-  reason: string
-  created_at: string
-  paid_at: string | null
-  waived_at: string | null
-  item_title?: string
 }
 
 interface ReadingHistoryItem {
@@ -95,12 +124,60 @@ export default function StaffPatronsPage(): React.ReactElement {
   // Detail tabs
   const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history">("profile")
 
+  // Statistics dashboard state
+  const [statistics, setStatistics] = useState<PatronStatistics | null>(null)
+  const [isLoadingStats, setIsLoadingStats] = useState(false)
+  const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
+  const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
+
+  // Fines management state
+  const [finesSubTab, setFinesSubTab] = useState<FinesSubTab>("unpaid")
+  const [fineHistory, setFineHistory] = useState<FineHistoryResponse | null>(null)
+  const [fineAnalytics, setFineAnalytics] = useState<FineAnalyticsResponse | null>(null)
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlan | null>(null)
+  const [isLoadingFines, setIsLoadingFines] = useState(false)
+  const [selectedFineForPayment, setSelectedFineForPayment] = useState<Fine | null>(null)
+  const [paymentAmount, setPaymentAmount] = useState("")
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash")
+  const [paymentNotes, setPaymentNotes] = useState("")
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false)
+  const [lastReceipt, setLastReceipt] = useState<ReceiptData | null>(null)
+  const [showReceiptModal, setShowReceiptModal] = useState(false)
+  const [showPaymentPlanModal, setShowPaymentPlanModal] = useState(false)
+  const [planAmount, setPlanAmount] = useState("")
+  const [planInstallment, setPlanInstallment] = useState("")
+  const [planFrequency, setPlanFrequency] = useState<PaymentPlanFrequency>("monthly")
+  const [planReminders, setPlanReminders] = useState(true)
+  const [planNotes, setPlanNotes] = useState("")
+  const [isCreatingPlan, setIsCreatingPlan] = useState(false)
+  const receiptRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
       toast.error("Staff access required")
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
+
+  // Load statistics
+  useEffect(() => {
+    if (token && isAuthenticated) {
+      fetchStatistics()
+    }
+  }, [token, isAuthenticated])
+
+  const fetchStatistics = useCallback(async () => {
+    if (!token) return
+    setIsLoadingStats(true)
+    try {
+      const stats = await getPatronStatistics(token)
+      setStatistics(stats)
+    } catch {
+      // Silently fail - stats are not critical
+    } finally {
+      setIsLoadingStats(false)
+    }
+  }, [token])
 
   // Load initial patrons
   useEffect(() => {
@@ -204,9 +281,208 @@ export default function StaffPatronsPage(): React.ReactElement {
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 
+  const formatDateTime = (d: string) =>
+    new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
+
   const isOverdue = (d: string) => new Date(d) < new Date()
 
   const totalPages = Math.ceil(totalPatrons / perPage)
+
+  // Load fines data when fines tab is selected
+  const loadFinesData = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingFines(true)
+    try {
+      const [historyData, planData, analyticsData] = await Promise.all([
+        getPatronFineHistory(token, selectedPatron.id),
+        getPaymentPlan(token, selectedPatron.id),
+        getPatronFineAnalytics(token, selectedPatron.id),
+      ])
+      setFineHistory(historyData)
+      setPaymentPlan(planData)
+      setFineAnalytics(analyticsData)
+    } catch (err) {
+      toast.error("Failed to load fines data")
+    } finally {
+      setIsLoadingFines(false)
+    }
+  }, [token, selectedPatron])
+
+  // Load fines when tab changes to fines
+  useEffect(() => {
+    if (activeTab === "fines" && selectedPatron) {
+      loadFinesData()
+    }
+  }, [activeTab, selectedPatron, loadFinesData])
+
+  // Handle partial payment
+  const handlePayment = async () => {
+    if (!token || !selectedFineForPayment) return
+    const amount = parseFloat(paymentAmount)
+    if (isNaN(amount) || amount <= 0) {
+      toast.error("Please enter a valid payment amount")
+      return
+    }
+    if (amount > selectedFineForPayment.balance) {
+      toast.error("Payment amount exceeds remaining balance")
+      return
+    }
+    setIsProcessingPayment(true)
+    try {
+      const result = await makePartialPayment(token, selectedFineForPayment.id, {
+        amount,
+        payment_method: paymentMethod,
+        notes: paymentNotes || undefined,
+      })
+      toast.success(`Payment of $${amount.toFixed(2)} processed successfully`)
+      setSelectedFineForPayment(null)
+      setPaymentAmount("")
+      setPaymentNotes("")
+      // Get receipt data
+      const receiptData = await getReceipt(token, selectedFineForPayment.id, result.payment.id)
+      setLastReceipt(receiptData)
+      setShowReceiptModal(true)
+      // Reload fines data
+      loadFinesData()
+      // Refresh patron data for updated balance
+      if (selectedPatron) {
+        const updatedPatron = await getPatron(token, selectedPatron.id)
+        setSelectedPatron((prev) => prev ? { ...prev, ...updatedPatron } : null)
+        fetchPatrons()
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Payment failed")
+    } finally {
+      setIsProcessingPayment(false)
+    }
+  }
+
+  // Handle creating payment plan
+  const handleCreatePaymentPlan = async () => {
+    if (!token || !selectedPatron) return
+    const totalAmt = parseFloat(planAmount)
+    const installmentAmt = parseFloat(planInstallment)
+    if (isNaN(totalAmt) || totalAmt <= 0) {
+      toast.error("Please enter a valid total amount")
+      return
+    }
+    if (isNaN(installmentAmt) || installmentAmt <= 0) {
+      toast.error("Please enter a valid installment amount")
+      return
+    }
+    if (installmentAmt > totalAmt) {
+      toast.error("Installment amount cannot exceed total amount")
+      return
+    }
+    setIsCreatingPlan(true)
+    try {
+      const plan = await createPaymentPlan(token, selectedPatron.id, {
+        total_amount: totalAmt,
+        installment_amount: installmentAmt,
+        frequency: planFrequency,
+        reminder_enabled: planReminders,
+        notes: planNotes || undefined,
+      })
+      setPaymentPlan(plan)
+      setShowPaymentPlanModal(false)
+      setPlanAmount("")
+      setPlanInstallment("")
+      setPlanNotes("")
+      toast.success("Payment plan created successfully")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create payment plan")
+    } finally {
+      setIsCreatingPlan(false)
+    }
+  }
+
+  // Print receipt
+  const handlePrintReceipt = () => {
+    if (receiptRef.current) {
+      const printContents = receiptRef.current.innerHTML
+      const printWindow = window.open("", "_blank")
+      if (printWindow) {
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Payment Receipt</title>
+              <style>
+                body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: 0 auto; }
+                h1 { font-size: 18px; text-align: center; }
+                .divider { border-top: 1px dashed #ccc; margin: 12px 0; }
+                .row { display: flex; justify-content: space-between; margin: 6px 0; }
+                .label { color: #666; }
+                .value { font-weight: bold; }
+                .total { font-size: 18px; }
+                .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+              </style>
+            </head>
+            <body>${printContents}</body>
+          </html>
+        `)
+        printWindow.document.close()
+        printWindow.print()
+      }
+    }
+  }
+
+  // Helper to get fine type display name
+  const getFineTypeLabel = (type: FineType): string => {
+    switch (type) {
+      case "overdue": return "Overdue"
+      case "lost_item": return "Lost Item"
+      case "damaged_item": return "Damaged Item"
+      case "other": return "Other"
+      default: return type
+    }
+  }
+
+  // Helper to get payment method display name
+  const getPaymentMethodLabel = (method: PaymentMethod): string => {
+    switch (method) {
+      case "cash": return "Cash"
+      case "card": return "Card"
+      case "check": return "Check"
+      case "online": return "Online"
+      case "other": return "Other"
+      default: return method
+    }
+  }
+
+  // Get unpaid fines
+  const unpaidFines = fineHistory?.fines.filter(f => f.status === "unpaid" || f.status === "partial") || []
+
+  // Calculate breakdown by type for pie chart visualization
+  const fineTypeBreakdown = fineAnalytics?.breakdown_by_type || []
+
+  // Helper to get at-risk patrons based on active filter
+  const getAtRiskPatronIds = (): number[] => {
+    if (!statistics || activeAlertFilter === "none") return []
+    switch (activeAlertFilter) {
+      case "overdue":
+        return statistics.patrons_with_many_overdue.map((p) => p.id)
+      case "fines":
+        return statistics.patrons_with_high_fines.map((p) => p.id)
+      case "inactive":
+        return statistics.inactive_patrons.map((p) => p.id)
+      default:
+        return []
+    }
+  }
+
+  // Filter patrons by at-risk filter
+  const filteredPatrons = activeAlertFilter !== "none"
+    ? patrons.filter((p) => getAtRiskPatronIds().includes(p.id))
+    : patrons
+
+  // Handle clicking on an at-risk alert
+  const handleAlertClick = (filterType: "overdue" | "fines" | "inactive") => {
+    if (activeAlertFilter === filterType) {
+      setActiveAlertFilter("none")
+    } else {
+      setActiveAlertFilter(filterType)
+    }
+  }
 
   if (authLoading) {
     return (
@@ -233,6 +509,354 @@ export default function StaffPatronsPage(): React.ReactElement {
                 Search and manage library patrons
               </p>
             </div>
+          </div>
+
+          {/* Statistics Dashboard */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            {/* Dashboard Header */}
+            <button
+              onClick={() => setIsDashboardExpanded(!isDashboardExpanded)}
+              className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+                  <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <div className="text-left">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Patron Statistics Dashboard
+                  </h2>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                    Overview of patron activity and at-risk alerts
+                  </p>
+                </div>
+              </div>
+              {isDashboardExpanded ? (
+                <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              )}
+            </button>
+
+            {isDashboardExpanded && (
+              <div className="border-t border-lsc-border dark:border-earth-700">
+                {isLoadingStats ? (
+                  <div className="p-8 flex items-center justify-center">
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+                  </div>
+                ) : statistics ? (
+                  <div className="p-4 space-y-6">
+                    {/* Stats Cards Row */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      {/* Total Patrons */}
+                      <div className="bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800 rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <Users className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">Total</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {statistics.total_patrons.toLocaleString()}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          {/* Mini bar chart showing active vs blocked */}
+                          <div className="flex-1 h-2 bg-lsc-border dark:bg-earth-600 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-green-500 dark:bg-green-400 rounded-full"
+                              style={{
+                                width: `${statistics.total_patrons > 0
+                                  ? (statistics.active_patrons / statistics.total_patrons) * 100
+                                  : 0}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            {statistics.active_patrons} active
+                          </span>
+                        </div>
+                        {statistics.blocked_patrons > 0 && (
+                          <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                            {statistics.blocked_patrons} blocked
+                          </p>
+                        )}
+                      </div>
+
+                      {/* New Patrons */}
+                      <div className="bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-earth-800 rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <UserPlus className="w-5 h-5 text-green-500 dark:text-green-400" />
+                          <span className="text-xs font-medium text-green-600 dark:text-green-400">New</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {statistics.new_this_week}
+                        </p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          This week
+                        </p>
+                        <div className="mt-2 flex items-center gap-1">
+                          {/* Mini trend indicator */}
+                          <div className="flex items-end gap-0.5 h-4">
+                            {[0.4, 0.6, 0.3, 0.7, 0.5, 0.9, 1].map((h, i) => (
+                              <div
+                                key={i}
+                                className="w-1 bg-green-400 dark:bg-green-500 rounded-t"
+                                style={{ height: `${h * 100}%` }}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 ml-2">
+                            {statistics.new_this_month} this month
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Outstanding Fines */}
+                      <div className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-900/20 dark:to-earth-800 rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <DollarSign className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                          <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Fines</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          ${Number(statistics.total_fines_outstanding).toFixed(2)}
+                        </p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          Outstanding balance
+                        </p>
+                        {/* Visual representation */}
+                        <div className="mt-2 flex gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <div
+                              key={i}
+                              className={`h-1.5 flex-1 rounded ${
+                                i < Math.min(5, Math.ceil(Number(statistics.total_fines_outstanding) / 50))
+                                  ? "bg-amber-400 dark:bg-amber-500"
+                                  : "bg-lsc-border dark:bg-earth-600"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Overdue Items */}
+                      <div className="bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-earth-800 rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <AlertTriangle className="w-5 h-5 text-red-500 dark:text-red-400" />
+                          <span className="text-xs font-medium text-red-600 dark:text-red-400">Overdue</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {statistics.total_overdue_items}
+                        </p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          Items past due
+                        </p>
+                        {/* Progress ring indicator */}
+                        <div className="mt-2 flex items-center gap-2">
+                          <svg className="w-6 h-6" viewBox="0 0 24 24">
+                            <circle
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              className="text-lsc-border dark:text-earth-600"
+                            />
+                            <circle
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeDasharray={`${Math.min(100, statistics.total_overdue_items * 2) * 0.628} 62.8`}
+                              strokeLinecap="round"
+                              className="text-red-500 dark:text-red-400"
+                              transform="rotate(-90 12 12)"
+                            />
+                          </svg>
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            Needs attention
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* At-Risk Summary */}
+                      <div className="bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-earth-800 rounded-xl p-4 col-span-2 md:col-span-1">
+                        <div className="flex items-center justify-between mb-2">
+                          <Activity className="w-5 h-5 text-purple-500 dark:text-purple-400" />
+                          <span className="text-xs font-medium text-purple-600 dark:text-purple-400">At Risk</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {statistics.at_risk_counts.patrons_with_many_overdue +
+                            statistics.at_risk_counts.patrons_with_high_fines +
+                            statistics.at_risk_counts.inactive_patrons}
+                        </p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          Patrons need attention
+                        </p>
+                        <div className="mt-2 flex items-center gap-2 flex-wrap">
+                          <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded">
+                            {statistics.at_risk_counts.patrons_with_many_overdue} overdue
+                          </span>
+                          <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded">
+                            {statistics.at_risk_counts.patrons_with_high_fines} fines
+                          </span>
+                          <span className="text-xs px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded">
+                            {statistics.at_risk_counts.inactive_patrons} inactive
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* At-Risk Alerts Panel */}
+                    {(statistics.at_risk_counts.patrons_with_many_overdue > 0 ||
+                      statistics.at_risk_counts.patrons_with_high_fines > 0 ||
+                      statistics.at_risk_counts.inactive_patrons > 0) && (
+                      <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                          <AlertTriangle className="w-4 h-4 text-amber-500" />
+                          At-Risk Patron Alerts
+                          {activeAlertFilter !== "none" && (
+                            <button
+                              onClick={() => setActiveAlertFilter("none")}
+                              className="ml-2 text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded hover:bg-lsc-border dark:hover:bg-earth-600"
+                            >
+                              Clear filter
+                            </button>
+                          )}
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          {/* Patrons with Many Overdue Items */}
+                          <button
+                            onClick={() => handleAlertClick("overdue")}
+                            className={`text-left p-4 rounded-xl border-2 transition-all ${
+                              activeAlertFilter === "overdue"
+                                ? "border-red-500 bg-red-50 dark:bg-red-900/20"
+                                : "border-transparent bg-red-50/50 dark:bg-red-900/10 hover:border-red-300 dark:hover:border-red-700"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <AlertTriangle className="w-4 h-4 text-red-500" />
+                                <span className="font-medium text-red-700 dark:text-red-400">
+                                  3+ Overdue Items
+                                </span>
+                              </div>
+                              <span className="px-2 py-0.5 text-sm font-bold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 rounded-full">
+                                {statistics.at_risk_counts.patrons_with_many_overdue}
+                              </span>
+                            </div>
+                            {statistics.patrons_with_many_overdue.length > 0 && (
+                              <div className="space-y-1 mt-2">
+                                {statistics.patrons_with_many_overdue.slice(0, 3).map((patron) => (
+                                  <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                                    {patron.first_name} {patron.last_name} - {patron.overdue_count} items
+                                  </div>
+                                ))}
+                                {statistics.patrons_with_many_overdue.length > 3 && (
+                                  <div className="text-xs text-red-500 dark:text-red-400">
+                                    +{statistics.patrons_with_many_overdue.length - 3} more
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                              Click to filter list
+                            </p>
+                          </button>
+
+                          {/* Patrons with High Fines */}
+                          <button
+                            onClick={() => handleAlertClick("fines")}
+                            className={`text-left p-4 rounded-xl border-2 transition-all ${
+                              activeAlertFilter === "fines"
+                                ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
+                                : "border-transparent bg-amber-50/50 dark:bg-amber-900/10 hover:border-amber-300 dark:hover:border-amber-700"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <DollarSign className="w-4 h-4 text-amber-500" />
+                                <span className="font-medium text-amber-700 dark:text-amber-400">
+                                  Fines Over $25
+                                </span>
+                              </div>
+                              <span className="px-2 py-0.5 text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 rounded-full">
+                                {statistics.at_risk_counts.patrons_with_high_fines}
+                              </span>
+                            </div>
+                            {statistics.patrons_with_high_fines.length > 0 && (
+                              <div className="space-y-1 mt-2">
+                                {statistics.patrons_with_high_fines.slice(0, 3).map((patron) => (
+                                  <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                                    {patron.first_name} {patron.last_name} - ${Number(patron.fines_balance).toFixed(2)}
+                                  </div>
+                                ))}
+                                {statistics.patrons_with_high_fines.length > 3 && (
+                                  <div className="text-xs text-amber-500 dark:text-amber-400">
+                                    +{statistics.patrons_with_high_fines.length - 3} more
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                              Click to filter list
+                            </p>
+                          </button>
+
+                          {/* Inactive Patrons */}
+                          <button
+                            onClick={() => handleAlertClick("inactive")}
+                            className={`text-left p-4 rounded-xl border-2 transition-all ${
+                              activeAlertFilter === "inactive"
+                                ? "border-gray-500 bg-gray-50 dark:bg-gray-900/20"
+                                : "border-transparent bg-gray-50/50 dark:bg-gray-900/10 hover:border-gray-300 dark:hover:border-gray-700"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <UserX className="w-4 h-4 text-gray-500" />
+                                <span className="font-medium text-gray-700 dark:text-gray-400">
+                                  Inactive 90+ Days
+                                </span>
+                              </div>
+                              <span className="px-2 py-0.5 text-sm font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 rounded-full">
+                                {statistics.at_risk_counts.inactive_patrons}
+                              </span>
+                            </div>
+                            {statistics.inactive_patrons.length > 0 && (
+                              <div className="space-y-1 mt-2">
+                                {statistics.inactive_patrons.slice(0, 3).map((patron) => (
+                                  <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                                    {patron.first_name} {patron.last_name}
+                                    {patron.last_activity_date && (
+                                      <span className="ml-1 text-gray-400">
+                                        - Last active {formatDate(patron.last_activity_date)}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                                {statistics.inactive_patrons.length > 3 && (
+                                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                                    +{statistics.inactive_patrons.length - 3} more
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                              Click to filter list
+                            </p>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+                    Unable to load statistics
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Search and Filters */}
@@ -286,23 +910,43 @@ export default function StaffPatronsPage(): React.ReactElement {
                       Patrons
                     </h2>
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {totalPatrons} total
+                      {activeAlertFilter !== "none" ? (
+                        <span className="flex items-center gap-1">
+                          <span className={`w-2 h-2 rounded-full ${
+                            activeAlertFilter === "overdue" ? "bg-red-500" :
+                            activeAlertFilter === "fines" ? "bg-amber-500" : "bg-gray-500"
+                          }`} />
+                          {filteredPatrons.length} filtered
+                        </span>
+                      ) : (
+                        <>{totalPatrons} total</>
+                      )}
                     </span>
                   </div>
                 </div>
 
-                {isSearching && patrons.length === 0 ? (
+                {isSearching && filteredPatrons.length === 0 ? (
                   <div className="p-8 flex items-center justify-center">
                     <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
-                ) : patrons.length === 0 ? (
+                ) : filteredPatrons.length === 0 ? (
                   <div className="p-8 text-center">
                     <Users aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No patrons found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {activeAlertFilter !== "none" ? "No matching at-risk patrons in current view" : "No patrons found"}
+                    </p>
+                    {activeAlertFilter !== "none" && (
+                      <button
+                        onClick={() => setActiveAlertFilter("none")}
+                        className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                      >
+                        Clear filter
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                    {patrons.map((patron) => (
+                    {filteredPatrons.map((patron) => (
                       <button
                         key={patron.id}
                         onClick={() => selectPatron(patron)}
