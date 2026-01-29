@@ -93,6 +93,7 @@ const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterP
 const IndieAuthorDashboardPage = lazy(() => import('../pages/IndieAuthorDashboardPage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
+const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -228,6 +229,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/book/new" element={<IndieBookFormPage />} />
               <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
               <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
+              <Route path="staff/makerspace" element={<StaffMakerspacePage />} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
               <Route path="staff/inventory-management" element={<InventoryManagementPage />} />
