@@ -1,0 +1,842 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Search, Plus,
+  AlertTriangle, CheckCircle, XCircle, Wifi, WifiOff, Settings, Play,
+  Square, BookOpen, MapPin, Package, RefreshCw, X, Check, Zap
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+const API_BASE = "/api/v1/rfid"
+
+// Types
+interface RFIDReader {
+  id: number
+  name: string
+  serial_number: string
+  location: string | null
+  reader_type: string
+  protocol: string
+  ip_address: string | null
+  port: number | null
+  status: string
+  last_heartbeat: string | null
+  is_active: boolean
+}
+
+interface RFIDTag {
+  id: number
+  tag_id: string
+  item_barcode: string
+  security_bit: boolean
+  tag_type: string | null
+  last_read_at: string | null
+  read_count: number
+  is_active: boolean
+  item_title?: string
+  item_author?: string
+}
+
+interface RFIDSession {
+  id: number
+  session_type: string
+  reader_id: number
+  tags_scanned: number
+  tags_processed: number
+  tags_failed: number
+  is_active: boolean
+  started_at: string
+  reader_name?: string
+  operator_name?: string
+}
+
+interface SecurityAlert {
+  id: number
+  reader_id: number
+  alert_type: string
+  tag_id: string | null
+  item_barcode: string | null
+  item_title: string | null
+  is_resolved: boolean
+  created_at: string
+  reader_name?: string
+  reader_location?: string
+}
+
+interface DashboardStats {
+  total_readers: number
+  readers_online: number
+  readers_offline: number
+  readers_error: number
+  total_tags: number
+  active_tags: number
+  total_sessions_today: number
+  items_processed_today: number
+  security_alerts_today: number
+  unresolved_alerts: number
+  recent_sessions: RFIDSession[]
+  recent_alerts: SecurityAlert[]
+}
+
+interface BatchResult {
+  tag_id: string
+  item_barcode: string | null
+  item_title: string | null
+  success: boolean
+  message: string
+  checkout_id?: number
+  due_date?: string
+  was_overdue?: boolean
+  fine_amount?: number
+  next_hold_patron?: string
+}
+
+const TABS = [
+  { id: "dashboard", label: "Dashboard", icon: Radio },
+  { id: "checkout", label: "Batch Checkout", icon: ShoppingCart },
+  { id: "checkin", label: "Batch Checkin", icon: RotateCcw },
+  { id: "tags", label: "Tags", icon: Tag },
+  { id: "security", label: "Security", icon: Shield },
+  { id: "readers", label: "Readers", icon: Settings },
+]
+
+const READER_TYPES = ["circulation_desk", "self_checkout", "security_gate", "handheld", "shelf_reader", "book_drop"]
+const READER_TYPE_LABELS: Record<string, string> = {
+  circulation_desk: "Circulation Desk",
+  self_checkout: "Self-Checkout",
+  security_gate: "Security Gate",
+  handheld: "Handheld Scanner",
+  shelf_reader: "Shelf Reader",
+  book_drop: "Book Drop",
+}
+const STATUS_COLORS: Record<string, string> = {
+  online: "bg-green-100 text-green-700",
+  offline: "bg-gray-100 text-gray-700",
+  error: "bg-red-100 text-red-700",
+  maintenance: "bg-yellow-100 text-yellow-700",
+}
+
+async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(API_BASE + endpoint, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Request failed" }))
+    throw new Error(err.detail || "Request failed")
+  }
+  return res.json()
+}
+
+export default function StaffRFIDPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState("dashboard")
+  const [isLoading, setIsLoading] = useState(false)
+
+  // Dashboard state
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null)
+
+  // Readers state
+  const [readers, setReaders] = useState<RFIDReader[]>([])
+  const [showReaderForm, setShowReaderForm] = useState(false)
+  const [readerForm, setReaderForm] = useState({
+    name: "", serial_number: "", location: "", reader_type: "circulation_desk",
+    protocol: "sip2", ip_address: "", port: 0
+  })
+
+  // Tags state
+  const [tags, setTags] = useState<RFIDTag[]>([])
+  const [showProgramForm, setShowProgramForm] = useState(false)
+  const [programForm, setProgramForm] = useState({ item_barcode: "", reader_id: 0 })
+
+  // Batch checkout state
+  const [selectedReader, setSelectedReader] = useState<number>(0)
+  const [patronId, setPatronId] = useState<string>("")
+  const [tagInput, setTagInput] = useState("")
+  const [scannedTags, setScannedTags] = useState<string[]>([])
+  const [checkoutResults, setCheckoutResults] = useState<BatchResult[]>([])
+  const [checkinResults, setCheckinResults] = useState<BatchResult[]>([])
+
+  // Security state
+  const [alerts, setAlerts] = useState<SecurityAlert[]>([])
+  const [showResolveModal, setShowResolveModal] = useState<number | null>(null)
+  const [resolveNotes, setResolveNotes] = useState("")
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  const loadDashboard = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await apiFetch<DashboardStats>(token, "/dashboard")
+      setDashboardStats(data)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load dashboard")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
+
+  const loadReaders = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await apiFetch<{ items: RFIDReader[] }>(token, "/readers")
+      setReaders(data.items)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
+
+  const loadTags = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await apiFetch<{ items: RFIDTag[] }>(token, "/tags")
+      setTags(data.items)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
+
+  const loadAlerts = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await apiFetch<{ items: SecurityAlert[] }>(token, "/security/alerts?is_resolved=false")
+      setAlerts(data.items)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (token && isAuthenticated && user?.role !== "PATRON") {
+      if (activeTab === "dashboard") loadDashboard()
+      else if (activeTab === "readers") loadReaders()
+      else if (activeTab === "tags") loadTags()
+      else if (activeTab === "security") loadAlerts()
+      else if (activeTab === "checkout" || activeTab === "checkin") loadReaders()
+    }
+  }, [token, isAuthenticated, user, activeTab, loadDashboard, loadReaders, loadTags, loadAlerts])
+
+  const handleCreateReader = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token) return
+    try {
+      await apiFetch(token, "/readers", { method: "POST", body: JSON.stringify(readerForm) })
+      toast.success("Reader registered")
+      setShowReaderForm(false)
+      setReaderForm({ name: "", serial_number: "", location: "", reader_type: "circulation_desk", protocol: "sip2", ip_address: "", port: 0 })
+      loadReaders()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleProgramTag = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token) return
+    try {
+      const result = await apiFetch<{ success: boolean; message: string; tag_id?: string }>(
+        token, "/tags/program",
+        { method: "POST", body: JSON.stringify({ ...programForm, include_item_data: true }) }
+      )
+      if (result.success) {
+        toast.success(result.message)
+        setShowProgramForm(false)
+        setProgramForm({ item_barcode: "", reader_id: 0 })
+        loadTags()
+      } else {
+        toast.error(result.message)
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const handleAddTag = () => {
+    if (!tagInput.trim()) return
+    const newTag = tagInput.trim().toUpperCase()
+    if (!scannedTags.includes(newTag)) {
+      setScannedTags([...scannedTags, newTag])
+    }
+    setTagInput("")
+  }
+
+  const handleRemoveTag = (tag: string) => {
+    setScannedTags(scannedTags.filter(t => t !== tag))
+  }
+
+  const handleBatchCheckout = async () => {
+    if (!token || !selectedReader || !patronId || scannedTags.length === 0) {
+      toast.error("Please select a reader, enter patron ID, and scan at least one tag")
+      return
+    }
+    setIsLoading(true)
+    try {
+      const result = await apiFetch<{ results: BatchResult[] }>(token, "/batch-checkout", {
+        method: "POST",
+        body: JSON.stringify({ reader_id: selectedReader, patron_id: parseInt(patronId), tag_ids: scannedTags })
+      })
+      setCheckoutResults(result.results)
+      toast.success(`Checkout complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
+      setScannedTags([])
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Checkout failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleBatchCheckin = async () => {
+    if (!token || !selectedReader || scannedTags.length === 0) {
+      toast.error("Please select a reader and scan at least one tag")
+      return
+    }
+    setIsLoading(true)
+    try {
+      const result = await apiFetch<{ results: BatchResult[] }>(token, "/batch-checkin", {
+        method: "POST",
+        body: JSON.stringify({ reader_id: selectedReader, tag_ids: scannedTags })
+      })
+      setCheckinResults(result.results)
+      toast.success(`Checkin complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
+      setScannedTags([])
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Checkin failed")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleResolveAlert = async () => {
+    if (!token || !showResolveModal || !resolveNotes.trim()) return
+    try {
+      await apiFetch(token, `/security/alerts/${showResolveModal}/resolve`, {
+        method: "POST",
+        body: JSON.stringify({ resolution_notes: resolveNotes })
+      })
+      toast.success("Alert resolved")
+      setShowResolveModal(null)
+      setResolveNotes("")
+      loadAlerts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  const toggleTagSecurity = async (tagId: string, currentBit: boolean) => {
+    if (!token) return
+    try {
+      await apiFetch(token, `/tags/${tagId}/security?security_bit=${!currentBit}`, { method: "POST" })
+      toast.success(currentBit ? "Tag desensitized" : "Tag secured")
+      loadTags()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed")
+    }
+  }
+
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="rfid" />
+        <section className="flex-1 min-w-0 space-y-6">
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+              <Radio className="w-7 h-7 text-lsc-orange" />
+              RFID Operations
+            </h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage RFID readers, tags, and batch circulation</p>
+          </div>
+
+          <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => { setActiveTab(tab.id); setCheckoutResults([]); setCheckinResults([]); }}
+                className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " +
+                  (activeTab === tab.id ? "border-lsc-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
+              >
+                <tab.icon className="w-4 h-4" />{tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+            {isLoading ? (
+              <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+            ) : activeTab === "dashboard" && dashboardStats ? (
+              <div className="space-y-6">
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-lsc-orange/10 rounded-lg"><Radio className="w-5 h-5 text-lsc-orange" /></div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.total_readers}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Readers</p>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex gap-2 text-xs">
+                      <span className="text-green-600">{dashboardStats.readers_online} online</span>
+                      <span className="text-gray-500">{dashboardStats.readers_offline} offline</span>
+                      {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
+                    </div>
+                  </div>
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-500/10 rounded-lg"><Tag className="w-5 h-5 text-blue-500" /></div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.active_tags}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Tags</p>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.total_tags} total registered</p>
+                  </div>
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-green-500/10 rounded-lg"><Package className="w-5 h-5 text-green-500" /></div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.items_processed_today}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Today</p>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.total_sessions_today} sessions</p>
+                  </div>
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-red-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-red-500" /></div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.unresolved_alerts}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Alerts</p>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.security_alerts_today} today</p>
+                  </div>
+                </div>
+
+                {/* Recent Activity */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
+                    {dashboardStats.recent_sessions.length === 0 ? (
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No recent sessions</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {dashboardStats.recent_sessions.slice(0, 5).map((session) => (
+                          <div key={session.id} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
+                            <div>
+                              <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{session.session_type.replace(/_/g, " ")}</p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{session.reader_name} • {session.operator_name}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{session.tags_processed} items</p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{new Date(session.started_at).toLocaleTimeString()}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
+                    {dashboardStats.recent_alerts.length === 0 ? (
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No open alerts</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {dashboardStats.recent_alerts.slice(0, 5).map((alert) => (
+                          <div key={alert.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                            <div>
+                              <p className="font-medium text-sm text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ")}</p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{alert.item_title || alert.tag_id || "Unknown"}</p>
+                            </div>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{alert.reader_location}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : activeTab === "checkout" || activeTab === "checkin" ? (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    {activeTab === "checkout" ? <><ShoppingCart className="w-5 h-5" />Batch Checkout</> : <><RotateCcw className="w-5 h-5" />Batch Checkin</>}
+                  </h2>
+                  <button onClick={() => { setScannedTags([]); setCheckoutResults([]); setCheckinResults([]); }} className="text-sm text-lsc-orange hover:underline">Clear All</button>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Select Reader</label>
+                    <select
+                      value={selectedReader}
+                      onChange={(e) => setSelectedReader(parseInt(e.target.value))}
+                      className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    >
+                      <option value={0}>-- Select Reader --</option>
+                      {readers.filter(r => r.status === "online").map(r => (
+                        <option key={r.id} value={r.id}>{r.name} ({r.location || "No location"})</option>
+                      ))}
+                    </select>
+                  </div>
+                  {activeTab === "checkout" && (
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Patron ID</label>
+                      <input
+                        type="text"
+                        value={patronId}
+                        onChange={(e) => setPatronId(e.target.value)}
+                        placeholder="Enter patron ID..."
+                        className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                    <Zap className="w-4 h-4" />Scan Tags
+                  </h3>
+                  <div className="flex gap-2 mb-4">
+                    <input
+                      type="text"
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
+                      placeholder="Scan or enter tag ID (hex)..."
+                      className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
+                      autoFocus
+                    />
+                    <button onClick={handleAddTag} className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/80 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium">Add</button>
+                  </div>
+
+                  {scannedTags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {scannedTags.map((tag) => (
+                        <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-mono">
+                          {tag}
+                          <button onClick={() => handleRemoveTag(tag)} className="hover:text-red-600"><X className="w-3 h-3" /></button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{scannedTags.length} tag(s) scanned</p>
+                    <button
+                      onClick={activeTab === "checkout" ? handleBatchCheckout : handleBatchCheckin}
+                      disabled={scannedTags.length === 0 || !selectedReader || (activeTab === "checkout" && !patronId)}
+                      className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-2xl font-medium flex items-center gap-2"
+                    >
+                      {activeTab === "checkout" ? <><ShoppingCart className="w-4 h-4" />Process Checkout</> : <><RotateCcw className="w-4 h-4" />Process Checkin</>}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Results */}
+                {(activeTab === "checkout" ? checkoutResults : checkinResults).length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
+                    {(activeTab === "checkout" ? checkoutResults : checkinResults).map((result, idx) => (
+                      <div key={idx} className={"flex items-center justify-between p-3 rounded-lg " + (result.success ? "bg-green-50 dark:bg-green-900/20" : "bg-red-50 dark:bg-red-900/20")}>
+                        <div className="flex items-center gap-3">
+                          {result.success ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
+                          <div>
+                            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{result.item_title || result.tag_id}</p>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{result.item_barcode}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className={"text-sm " + (result.success ? "text-green-600" : "text-red-600")}>{result.message}</p>
+                          {result.due_date && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Due: {new Date(result.due_date).toLocaleDateString()}</p>}
+                          {result.fine_amount && <p className="text-xs text-red-600">Fine: ${result.fine_amount.toFixed(2)}</p>}
+                          {result.next_hold_patron && <p className="text-xs text-lsc-orange">Hold for: {result.next_hold_patron}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : activeTab === "tags" ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Tags</h2>
+                  <button onClick={() => setShowProgramForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium">
+                    <Plus className="w-4 h-4" />Program New Tag
+                  </button>
+                </div>
+
+                {tags.length === 0 ? (
+                  <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No tags registered</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Tag ID</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Item</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Security</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Last Read</th>
+                          <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {tags.map((tag) => (
+                          <tr key={tag.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
+                            <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{tag.tag_id.substring(0, 16)}...</td>
+                            <td className="px-4 py-3">
+                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{tag.item_title || tag.item_barcode}</p>
+                              {tag.item_author && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{tag.item_author}</p>}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700")}>
+                                {tag.security_bit ? "Secured" : "Desensitized"}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                              {tag.last_read_at ? new Date(tag.last_read_at).toLocaleDateString() : "Never"}
+                              <span className="ml-2 text-xs">({tag.read_count} reads)</span>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                onClick={() => toggleTagSecurity(tag.tag_id, tag.security_bit)}
+                                className={"px-3 py-1 text-xs font-medium rounded-2xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 text-green-700 hover:bg-green-200")}
+                              >
+                                {tag.security_bit ? "Desensitize" : "Secure"}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ) : activeTab === "security" ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    <Shield className="w-5 h-5" />Security Alerts
+                  </h2>
+                  <button onClick={loadAlerts} className="flex items-center gap-2 text-sm text-lsc-orange hover:underline">
+                    <RefreshCw className="w-4 h-4" />Refresh
+                  </button>
+                </div>
+
+                {alerts.length === 0 ? (
+                  <div className="text-center py-12">
+                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No unresolved security alerts</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {alerts.map((alert) => (
+                      <div key={alert.id} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-2xl p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3">
+                            <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                            <div>
+                              <p className="font-semibold text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ").toUpperCase()}</p>
+                              <p className="text-sm text-lsc-dark dark:text-lsc-cream">{alert.item_title || `Tag: ${alert.tag_id}`}</p>
+                              {alert.item_barcode && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Barcode: {alert.item_barcode}</p>}
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                {alert.reader_name} • {alert.reader_location} • {new Date(alert.created_at).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setShowResolveModal(alert.id)}
+                            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium text-sm"
+                          >
+                            Resolve
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : activeTab === "readers" ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Readers</h2>
+                  <button onClick={() => setShowReaderForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium">
+                    <Plus className="w-4 h-4" />Add Reader
+                  </button>
+                </div>
+
+                {readers.length === 0 ? (
+                  <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No readers registered</p>
+                ) : (
+                  <div className="grid gap-4">
+                    {readers.map((reader) => (
+                      <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3">
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-gray-400" />}
+                            <div>
+                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
+                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{reader.location || "No location set"}</p>
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-gray-100 text-gray-700")}>{reader.status}</span>
+                                <span className="px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded">{READER_TYPE_LABELS[reader.reader_type] || reader.reader_type}</span>
+                                <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">{reader.protocol.toUpperCase()}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <p className="font-mono">{reader.ip_address}:{reader.port}</p>
+                            <p className="text-xs">SN: {reader.serial_number}</p>
+                            {reader.last_heartbeat && <p className="text-xs">Last seen: {new Date(reader.last_heartbeat).toLocaleTimeString()}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </div>
+
+      {/* Add Reader Modal */}
+      {showReaderForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
+              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreateReader} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
+                <input type="text" value={readerForm.name} onChange={(e) => setReaderForm({ ...readerForm, name: e.target.value })} placeholder="Main Desk Reader 1" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number *</label>
+                <input type="text" value={readerForm.serial_number} onChange={(e) => setReaderForm({ ...readerForm, serial_number: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
+                <input type="text" value={readerForm.location} onChange={(e) => setReaderForm({ ...readerForm, location: e.target.value })} placeholder="Main Entrance Gate 1" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reader Type</label>
+                  <select value={readerForm.reader_type} onChange={(e) => setReaderForm({ ...readerForm, reader_type: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    {READER_TYPES.map(t => <option key={t} value={t}>{READER_TYPE_LABELS[t]}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Protocol</label>
+                  <select value={readerForm.protocol} onChange={(e) => setReaderForm({ ...readerForm, protocol: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value="sip2">SIP2</option>
+                    <option value="ncip">NCIP</option>
+                    <option value="rest_api">REST API</option>
+                    <option value="tcp_socket">TCP Socket</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">IP Address</label>
+                  <input type="text" value={readerForm.ip_address} onChange={(e) => setReaderForm({ ...readerForm, ip_address: e.target.value })} placeholder="192.168.1.100" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Port</label>
+                  <input type="number" value={readerForm.port || ""} onChange={(e) => setReaderForm({ ...readerForm, port: parseInt(e.target.value) || 0 })} placeholder="6001" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowReaderForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Register</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Program Tag Modal */}
+      {showProgramForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
+              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleProgramTag} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Item Barcode *</label>
+                <input type="text" value={programForm.item_barcode} onChange={(e) => setProgramForm({ ...programForm, item_barcode: e.target.value })} placeholder="Scan or enter item barcode..." className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Programming Reader *</label>
+                <select value={programForm.reader_id} onChange={(e) => setProgramForm({ ...programForm, reader_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required>
+                  <option value={0}>-- Select Reader --</option>
+                  {readers.filter(r => r.status === "online").map(r => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Place a blank RFID tag on the reader before clicking Program.</p>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowProgramForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
+                <button type="submit" disabled={!programForm.item_barcode || !programForm.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 text-white rounded-2xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Resolve Alert Modal */}
+      {showResolveModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
+              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Resolution Notes *</label>
+                <textarea
+                  value={resolveNotes}
+                  onChange={(e) => setResolveNotes(e.target.value)}
+                  rows={3}
+                  placeholder="Describe how the alert was resolved..."
+                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
+                  required
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
+                <button onClick={handleResolveAlert} disabled={!resolveNotes.trim()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 text-white rounded-2xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Resolve</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

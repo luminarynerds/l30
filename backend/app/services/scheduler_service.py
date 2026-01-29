@@ -12,7 +12,7 @@ from typing import Optional
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from sqlalchemy import and_, func, select, update
+from sqlalchemy import and_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -23,7 +23,7 @@ from ..core.logging import get_logger
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.fine import Fine, FineStatus, FineType
-from ..models.notification import NotificationPreferences
+from ..models.room import Room, RoomReservation, ReservationStatus
 from ..models.user import User
 
 settings = get_settings()
@@ -585,245 +585,119 @@ async def _send_overdue_notification_email(
     return await send_email(user.email, subject, html_content)
 
 
-async def process_sms_queue() -> None:
-    """Process and send pending SMS messages.
+async def process_room_no_shows() -> None:
+    """Process room reservations that have passed the no-show grace period.
 
     This job runs every 5 minutes and:
-    1. Finds all pending SMS messages that are due
-    2. Sends them via Twilio
-    3. Handles retries for failed messages
-    4. Respects Do Not Disturb hours
+    1. Finds confirmed reservations that started 15+ minutes ago without check-in
+    2. Marks them as no-show
+    3. Releases the room for other patrons
     """
-    if not settings.sms_enabled:
-        return
+    logger.info("Starting room no-show processing")
+    no_shows_processed = 0
 
-    logger.info("Starting SMS queue processing")
     try:
         async with AsyncSessionLocal() as db:
-            from .sms_service import sms_service
-            result = await sms_service.send_pending_sms(db, batch_size=100)
+            from . import room_service
+            no_shows_processed = await room_service.process_no_shows(db)
+            await db.commit()
 
         logger.info(
-            "SMS queue processing completed",
-            extra={
-                "sent": result.get("sent", 0),
-                "failed": result.get("failed", 0),
-                "skipped": result.get("skipped", 0),
-            },
+            "Room no-show processing completed",
+            extra={"no_shows_processed": no_shows_processed},
         )
     except Exception as e:
-        logger.error(f"Error processing SMS queue: {e}", exc_info=True)
+        logger.error(f"Error processing room no-shows: {e}", exc_info=True)
+        raise
 
 
-async def send_sms_due_date_reminders() -> None:
-    """Send SMS reminders for items due soon.
+async def complete_room_reservations() -> None:
+    """Mark checked-in room reservations as completed when they end.
 
-    This job runs daily at 10 AM and:
-    1. Finds checkouts due within the configured reminder period
-    2. Sends SMS reminders to patrons with SMS enabled
-    3. Respects per-patron SMS preferences
+    This job runs every 15 minutes and:
+    1. Finds checked-in reservations that have passed their end time
+    2. Marks them as completed
     """
-    if not settings.sms_enabled:
-        return
+    logger.info("Starting room reservation completion check")
+    reservations_completed = 0
 
-    logger.info("Starting SMS due date reminders")
+    try:
+        async with AsyncSessionLocal() as db:
+            from . import room_service
+            reservations_completed = await room_service.complete_finished_reservations(db)
+            await db.commit()
+
+        logger.info(
+            "Room reservation completion check completed",
+            extra={"reservations_completed": reservations_completed},
+        )
+    except Exception as e:
+        logger.error(f"Error completing room reservations: {e}", exc_info=True)
+        raise
+
+
+async def send_room_reservation_reminders() -> None:
+    """Send reminder emails for upcoming room reservations.
+
+    This job runs daily at 7 AM and:
+    1. Finds confirmed reservations starting within the next 24 hours
+    2. Sends reminder emails to patrons
+    3. Marks reminders as sent to avoid duplicates
+    """
+    logger.info("Starting room reservation reminder job")
     reminders_sent = 0
 
     try:
         async with AsyncSessionLocal() as db:
-            from .sms_service import sms_service, SMSNotificationType, DEFAULT_TEMPLATES
-            from ..models.sms import SMSQueue, SMSDeliveryStatus
+            from . import room_service
+            from sqlalchemy.orm import joinedload
 
-            now = datetime.now(timezone.utc)
+            reminders = await room_service.get_upcoming_reminders(db, hours_ahead=24)
 
-            # Find users with SMS enabled for due date reminders
-            prefs_result = await db.execute(
-                select(NotificationPreferences)
-                .where(
-                    and_(
-                        NotificationPreferences.sms_notifications_enabled == True,
-                        NotificationPreferences.sms_phone_verified == True,
-                        NotificationPreferences.sms_due_date_reminder == True,
+            for reservation in reminders:
+                try:
+                    # Get room info
+                    room_result = await db.execute(
+                        select(Room).where(Room.id == reservation.room_id)
                     )
-                )
-            )
-            prefs_list = prefs_result.scalars().all()
-
-            for prefs in prefs_list:
-                # Calculate the target due date based on user's preference
-                reminder_days = prefs.sms_due_date_reminder_days or 1
-                target_date = (now + timedelta(days=reminder_days)).date()
-
-                # Find checkouts due on target date for this user
-                checkout_result = await db.execute(
-                    select(Checkout)
-                    .options(joinedload(Checkout.item))
-                    .where(
-                        and_(
-                            Checkout.user_id == prefs.user_id,
-                            Checkout.status == CheckoutStatus.active,
-                            Checkout.returned_at.is_(None),
-                            func.date(Checkout.due_date) == target_date,
-                        )
-                    )
-                )
-                checkouts = checkout_result.scalars().unique().all()
-
-                for checkout in checkouts:
-                    # Check if we already sent an SMS reminder for this checkout
-                    existing = await db.execute(
-                        select(SMSQueue).where(
-                            and_(
-                                SMSQueue.user_id == prefs.user_id,
-                                SMSQueue.notification_type == SMSNotificationType.DUE_DATE_REMINDER,
-                                SMSQueue.context_data.op("->")("checkout_id").astext == str(checkout.id),
-                                SMSQueue.created_at > now - timedelta(days=1),
-                            )
-                        )
-                    )
-                    if existing.scalar_one_or_none():
+                    room = room_result.scalar_one_or_none()
+                    if not room:
                         continue
 
-                    # Build message
-                    item_title = checkout.item.title if checkout.item else "Library item"
-                    if len(item_title) > 30:
-                        item_title = item_title[:27] + "..."
-
-                    due_date_str = checkout.due_date.strftime("%b %d")
-                    template = DEFAULT_TEMPLATES.get(SMSNotificationType.DUE_DATE_REMINDER, "")
-                    message = sms_service.render_template(template, {
-                        "title": item_title,
-                        "due_date": due_date_str,
-                    })
-
-                    try:
-                        await sms_service.queue_sms(
-                            user_id=prefs.user_id,
-                            phone_number=prefs.sms_phone_number,
-                            notification_type=SMSNotificationType.DUE_DATE_REMINDER,
-                            message=message,
-                            context_data={"checkout_id": checkout.id},
-                            db=db,
+                    # Get patron info
+                    patron = None
+                    if reservation.patron_id:
+                        patron_result = await db.execute(
+                            select(User).where(User.id == reservation.patron_id)
                         )
+                        patron = patron_result.scalar_one_or_none()
+
+                    # Send reminder
+                    success = await room_service.send_reservation_reminder(
+                        reservation, room, patron
+                    )
+
+                    if success:
+                        reservation.reminder_sent_at = datetime.now(timezone.utc)
                         reminders_sent += 1
-                    except Exception as e:
-                        logger.warning(
-                            f"Failed to queue SMS reminder: {e}",
-                            extra={"user_id": prefs.user_id}
-                        )
+
+                except Exception as e:
+                    logger.error(
+                        f"Error sending room reminder: {e}",
+                        extra={"reservation_id": reservation.id},
+                        exc_info=True,
+                    )
+                    continue
 
             await db.commit()
 
         logger.info(
-            "SMS due date reminders completed",
-            extra={"reminders_queued": reminders_sent},
+            "Room reservation reminder job completed",
+            extra={"reminders_sent": reminders_sent},
         )
     except Exception as e:
-        logger.error(f"Error sending SMS due date reminders: {e}", exc_info=True)
-
-
-async def send_sms_overdue_notices() -> None:
-    """Send SMS overdue notices.
-
-    This job runs daily at 11 AM and:
-    1. Finds overdue checkouts
-    2. Sends SMS notices to patrons with SMS enabled
-    3. Limits to one notice per checkout per day
-    """
-    if not settings.sms_enabled:
-        return
-
-    logger.info("Starting SMS overdue notices")
-    notices_sent = 0
-
-    try:
-        async with AsyncSessionLocal() as db:
-            from .sms_service import sms_service, SMSNotificationType, DEFAULT_TEMPLATES
-            from ..models.sms import SMSQueue
-
-            now = datetime.now(timezone.utc)
-
-            # Find users with SMS enabled for overdue notices
-            prefs_result = await db.execute(
-                select(NotificationPreferences)
-                .where(
-                    and_(
-                        NotificationPreferences.sms_notifications_enabled == True,
-                        NotificationPreferences.sms_phone_verified == True,
-                        NotificationPreferences.sms_overdue_notice == True,
-                    )
-                )
-            )
-            prefs_list = prefs_result.scalars().all()
-
-            for prefs in prefs_list:
-                # Find overdue checkouts for this user
-                checkout_result = await db.execute(
-                    select(Checkout)
-                    .options(joinedload(Checkout.item))
-                    .where(
-                        and_(
-                            Checkout.user_id == prefs.user_id,
-                            Checkout.status == CheckoutStatus.overdue,
-                            Checkout.returned_at.is_(None),
-                        )
-                    )
-                )
-                checkouts = checkout_result.scalars().unique().all()
-
-                for checkout in checkouts:
-                    # Check if we already sent an overdue SMS today
-                    existing = await db.execute(
-                        select(SMSQueue).where(
-                            and_(
-                                SMSQueue.user_id == prefs.user_id,
-                                SMSQueue.notification_type == SMSNotificationType.OVERDUE_NOTICE,
-                                SMSQueue.context_data.op("->")("checkout_id").astext == str(checkout.id),
-                                SMSQueue.created_at > now - timedelta(days=1),
-                            )
-                        )
-                    )
-                    if existing.scalar_one_or_none():
-                        continue
-
-                    # Calculate days overdue
-                    days_overdue = (now.date() - checkout.due_date.date()).days
-
-                    # Build message
-                    item_title = checkout.item.title if checkout.item else "Library item"
-                    if len(item_title) > 30:
-                        item_title = item_title[:27] + "..."
-
-                    template = DEFAULT_TEMPLATES.get(SMSNotificationType.OVERDUE_NOTICE, "")
-                    message = sms_service.render_template(template, {
-                        "title": item_title,
-                        "days_overdue": days_overdue,
-                    })
-
-                    try:
-                        await sms_service.queue_sms(
-                            user_id=prefs.user_id,
-                            phone_number=prefs.sms_phone_number,
-                            notification_type=SMSNotificationType.OVERDUE_NOTICE,
-                            message=message,
-                            context_data={"checkout_id": checkout.id, "days_overdue": days_overdue},
-                            db=db,
-                        )
-                        notices_sent += 1
-                    except Exception as e:
-                        logger.warning(
-                            f"Failed to queue SMS overdue notice: {e}",
-                            extra={"user_id": prefs.user_id}
-                        )
-
-            await db.commit()
-
-        logger.info(
-            "SMS overdue notices completed",
-            extra={"notices_queued": notices_sent},
-        )
-    except Exception as e:
-        logger.error(f"Error sending SMS overdue notices: {e}", exc_info=True)
+        logger.error(f"Error sending room reminders: {e}", exc_info=True)
+        raise
 
 
 def init_scheduler() -> None:
@@ -876,57 +750,50 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
-    # SMS queue processing every 5 minutes
-    if settings.sms_enabled:
-        scheduler.add_job(
-            process_sms_queue,
-            CronTrigger(minute="*/5"),
-            id="sms_queue_processing",
-            name="SMS Queue Processing",
-            replace_existing=True,
-            misfire_grace_time=300,  # 5 minute grace period
-        )
+    # Room reservation no-show processing (every 5 minutes)
+    scheduler.add_job(
+        process_room_no_shows,
+        CronTrigger(minute="*/5"),  # Every 5 minutes
+        id="room_no_show_processing",
+        name="Room No-Show Processing",
+        replace_existing=True,
+        misfire_grace_time=300,  # 5 minute grace period
+    )
 
-        # SMS due date reminders at 10 AM
-        scheduler.add_job(
-            send_sms_due_date_reminders,
-            CronTrigger(hour=10, minute=0),
-            id="sms_due_date_reminders",
-            name="SMS Due Date Reminders",
-            replace_existing=True,
-            misfire_grace_time=3600,
-        )
+    # Room reservation completion (every 15 minutes)
+    scheduler.add_job(
+        complete_room_reservations,
+        CronTrigger(minute="*/15"),  # Every 15 minutes
+        id="room_reservation_completion",
+        name="Room Reservation Completion",
+        replace_existing=True,
+        misfire_grace_time=600,  # 10 minute grace period
+    )
 
-        # SMS overdue notices at 11 AM
-        scheduler.add_job(
-            send_sms_overdue_notices,
-            CronTrigger(hour=11, minute=0),
-            id="sms_overdue_notices",
-            name="SMS Overdue Notices",
-            replace_existing=True,
-            misfire_grace_time=3600,
-        )
+    # Room reservation reminders at 7 AM
+    scheduler.add_job(
+        send_room_reservation_reminders,
+        CronTrigger(hour=7, minute=0),
+        id="room_reservation_reminders",
+        name="Room Reservation Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
 
     scheduler.start()
-
-    jobs = [
-        "daily_fine_calculation (2:00 AM)",
-        "hourly_hold_expiration (every hour)",
-        "daily_overdue_notifications (6:00 AM)",
-        "daily_data_retention (3:00 AM)",
-    ]
-    if settings.sms_enabled:
-        jobs.extend([
-            "sms_queue_processing (every 5 minutes)",
-            "sms_due_date_reminders (10:00 AM)",
-            "sms_overdue_notices (11:00 AM)",
-        ])
-
     logger.info(
         "Background job scheduler started",
         extra={
             "timezone": settings.scheduler_timezone,
-            "jobs": jobs,
+            "jobs": [
+                "daily_fine_calculation (2:00 AM)",
+                "hourly_hold_expiration (every hour)",
+                "daily_overdue_notifications (6:00 AM)",
+                "daily_data_retention (3:00 AM)",
+                "room_no_show_processing (every 5 minutes)",
+                "room_reservation_completion (every 15 minutes)",
+                "room_reservation_reminders (7:00 AM)",
+            ],
         },
     )
 
