@@ -278,6 +278,8 @@ export interface UserSearchFilters {
   search?: string
   role?: string
   status?: string
+  sort_by?: 'name' | 'email' | 'role' | 'created_at'
+  sort_order?: 'asc' | 'desc'
 }
 
 export interface UserStats {
@@ -309,6 +311,8 @@ export async function searchUsers(
     if (filters?.search) params.set('search', filters.search)
     if (filters?.role) params.set('role', filters.role)
     if (filters?.status) params.set('status', filters.status)
+    if (filters?.sort_by) params.set('sort_by', filters.sort_by)
+    if (filters?.sort_order) params.set('sort_order', filters.sort_order)
     params.set('page', page.toString())
     params.set('limit', perPage.toString())
     return await fetchApi<UserSearchResult>(`/users?${params}`, { token })
@@ -402,6 +406,162 @@ export async function unlockUser(token: string, userId: number): Promise<AdminUs
     }
     throw error
   }
+}
+
+// ==================== Bulk User Actions ====================
+
+export interface BulkActionResponse {
+  success: boolean
+  processed: number
+  skipped: number
+  message: string
+}
+
+export async function bulkLockUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-lock', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to lock users')
+    }
+    throw error
+  }
+}
+
+export async function bulkUnlockUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-unlock', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to unlock users')
+    }
+    throw error
+  }
+}
+
+export async function bulkActivateUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-activate', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to activate users')
+    }
+    throw error
+  }
+}
+
+export async function bulkDeactivateUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-deactivate', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to deactivate users')
+    }
+    throw error
+  }
+}
+
+export async function bulkDeleteUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-delete', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete users')
+    }
+    throw error
+  }
+}
+
+// ==================== User Export Functions ====================
+
+export interface ExportUsersOptions {
+  search?: string
+  role?: string
+  status?: string
+  userIds?: number[]
+}
+
+/**
+ * Export users to CSV file.
+ * Triggers a file download in the browser.
+ */
+export async function exportUsersCSV(
+  token: string,
+  options: ExportUsersOptions = {}
+): Promise<void> {
+  const { API_BASE } = await import('./types')
+
+  const params = new URLSearchParams()
+  if (options.search) params.set('search', options.search)
+  if (options.role) params.set('role', options.role)
+  if (options.status) params.set('status', options.status)
+  if (options.userIds && options.userIds.length > 0) {
+    params.set('user_ids', options.userIds.join(','))
+  }
+
+  const url = `${API_BASE}/users/export?${params.toString()}`
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    let errorMessage = 'Failed to export users'
+    try {
+      const errorData = await response.json()
+      errorMessage = errorData.detail || errorMessage
+    } catch {
+      // Ignore JSON parse errors
+    }
+    throw new Error(errorMessage)
+  }
+
+  // Get the filename from Content-Disposition header or generate one
+  const contentDisposition = response.headers.get('Content-Disposition')
+  let filename = `users-export-${new Date().toISOString().split('T')[0]}.csv`
+  if (contentDisposition) {
+    const match = contentDisposition.match(/filename="?([^"]+)"?/)
+    if (match) {
+      filename = match[1]
+    }
+  }
+
+  // Get the CSV content as blob
+  const blob = await response.blob()
+
+  // Create a download link and trigger the download
+  const downloadUrl = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = downloadUrl
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(downloadUrl)
 }
 
 // ==================== Staff Management Types ====================
