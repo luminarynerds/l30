@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, catalog, circulation,
-                     cohorts, community, events, favorites, indie_authors,
+                     cohorts, community, edi, events, favorites, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      learning, learning_certificates, learning_gamification,
@@ -201,6 +201,7 @@ app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(acquisition_selection.router, prefix="/api/v1")
 app.include_router(acquisition_po.router, prefix="/api/v1")
 app.include_router(acquisition_external.router, prefix="/api/v1")
+app.include_router(edi.router, prefix="/api/v1")
 
 # Staff modules
 app.include_router(staff_circulation.router, prefix="/api/v1")
