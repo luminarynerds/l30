@@ -1,0 +1,92 @@
+"""
+Audit Log Model for tracking admin actions on users.
+"""
+
+from enum import Enum
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.dialects.postgresql import JSON
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+
+
+class AuditAction(str, Enum):
+    """Types of actions that can be logged in the audit trail."""
+    CREATE_USER = "CREATE_USER"
+    UPDATE_USER = "UPDATE_USER"
+    DELETE_USER = "DELETE_USER"
+    LOCK_USER = "LOCK_USER"
+    UNLOCK_USER = "UNLOCK_USER"
+    ACTIVATE_USER = "ACTIVATE_USER"
+    DEACTIVATE_USER = "DEACTIVATE_USER"
+    RESET_PASSWORD = "RESET_PASSWORD"
+    CHANGE_ROLE = "CHANGE_ROLE"
+    BULK_LOCK = "BULK_LOCK"
+    BULK_UNLOCK = "BULK_UNLOCK"
+    BULK_ACTIVATE = "BULK_ACTIVATE"
+    BULK_DEACTIVATE = "BULK_DEACTIVATE"
+    BULK_DELETE = "BULK_DELETE"
+
+
+class AuditLog(Base):
+    """
+    Audit log for tracking administrative actions on user accounts.
+
+    This model provides a complete audit trail of all admin actions,
+    including who performed the action, who was affected, what changed,
+    and when it happened.
+    """
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Who performed the action (admin user)
+    admin_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    # Who was affected by the action (target user)
+    # Can be null for bulk actions where we store IDs in details
+    target_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    # What action was performed
+    action = Column(SQLEnum(AuditAction), nullable=False, index=True)
+
+    # Additional context about the action (what changed, old/new values, etc.)
+    # Stored as JSON for flexibility
+    details = Column(JSON, nullable=True)
+
+    # IP address of the admin who performed the action
+    ip_address = Column(String(45), nullable=True)
+
+    # User agent string for additional context
+    user_agent = Column(String(500), nullable=True)
+
+    # Timestamp when the action occurred
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+    # Relationships
+    admin = relationship(
+        "User",
+        foreign_keys=[admin_id],
+        backref="admin_audit_logs"
+    )
+    target_user = relationship(
+        "User",
+        foreign_keys=[target_user_id],
+        backref="user_audit_logs"
+    )
+
+    def __repr__(self) -> str:
+        return f"<AuditLog(id={self.id}, action={self.action}, admin_id={self.admin_id}, target_user_id={self.target_user_id})>"

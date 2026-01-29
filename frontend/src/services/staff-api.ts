@@ -399,7 +399,19 @@ export interface AdminUser {
   is_active: boolean
   is_locked: boolean
   created_at: string
-  updated_at?: string
+  updated_at?: string | null
+  // Contact info
+  phone?: string | null
+  address?: string | null
+  // Library info
+  library_card?: string | null
+  // Account security
+  failed_login_attempts: number
+  locked_until?: string | null
+  // Login tracking
+  last_login?: string | null
+  // Email verification
+  email_verified: boolean
 }
 
 export interface UserSearchResult {
@@ -425,10 +437,45 @@ export interface UpdateUserData {
   is_active?: boolean
 }
 
-export async function searchUsers(token: string, query?: string, page = 1, perPage = 20): Promise<UserSearchResult> {
+export interface UserSearchFilters {
+  search?: string
+  role?: string
+  status?: string
+  sort_by?: 'name' | 'email' | 'role' | 'created_at' | 'last_login'
+  sort_order?: 'asc' | 'desc'
+}
+
+export interface UserStats {
+  total_users: number
+  active_users: number
+  new_this_month: number
+  locked_accounts: number
+}
+
+export async function getUserStats(token: string): Promise<UserStats> {
+  try {
+    return await fetchApi<UserStats>('/users/stats', { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch user stats')
+    }
+    throw error
+  }
+}
+
+export async function searchUsers(
+  token: string,
+  filters?: UserSearchFilters,
+  page = 1,
+  perPage = 20
+): Promise<UserSearchResult> {
   try {
     const params = new URLSearchParams()
-    if (query) params.set('search', query)
+    if (filters?.search) params.set('search', filters.search)
+    if (filters?.role) params.set('role', filters.role)
+    if (filters?.status) params.set('status', filters.status)
+    if (filters?.sort_by) params.set('sort_by', filters.sort_by)
+    if (filters?.sort_order) params.set('sort_order', filters.sort_order)
     params.set('page', page.toString())
     params.set('limit', perPage.toString())
     return await fetchApi<UserSearchResult>(`/users?${params}`, { token })
@@ -522,6 +569,181 @@ export async function unlockUser(token: string, userId: number): Promise<AdminUs
     }
     throw error
   }
+}
+
+export interface PasswordResetResponse {
+  message: string
+  reset_link: string
+}
+
+export async function sendPasswordReset(token: string, userId: number): Promise<PasswordResetResponse> {
+  try {
+    return await fetchApi<PasswordResetResponse>(`/users/${userId}/reset-password`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send password reset')
+    }
+    throw error
+  }
+}
+
+// ==================== Bulk User Actions ====================
+
+export interface BulkActionResponse {
+  success: boolean
+  processed: number
+  skipped: number
+  message: string
+}
+
+export async function bulkLockUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-lock', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to lock users')
+    }
+    throw error
+  }
+}
+
+export async function bulkUnlockUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-unlock', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to unlock users')
+    }
+    throw error
+  }
+}
+
+export async function bulkActivateUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-activate', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to activate users')
+    }
+    throw error
+  }
+}
+
+export async function bulkDeactivateUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-deactivate', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to deactivate users')
+    }
+    throw error
+  }
+}
+
+export async function bulkDeleteUsers(token: string, userIds: number[]): Promise<BulkActionResponse> {
+  try {
+    return await fetchApi<BulkActionResponse>('/users/bulk-delete', {
+      method: 'POST',
+      token,
+      body: { user_ids: userIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete users')
+    }
+    throw error
+  }
+}
+
+// ==================== User Export Functions ====================
+
+export interface ExportUsersOptions {
+  search?: string
+  role?: string
+  status?: string
+  userIds?: number[]
+}
+
+/**
+ * Export users to CSV file.
+ * Triggers a file download in the browser.
+ */
+export async function exportUsersCSV(
+  token: string,
+  options: ExportUsersOptions = {}
+): Promise<void> {
+  const { API_BASE } = await import('./types')
+
+  const params = new URLSearchParams()
+  if (options.search) params.set('search', options.search)
+  if (options.role) params.set('role', options.role)
+  if (options.status) params.set('status', options.status)
+  if (options.userIds && options.userIds.length > 0) {
+    params.set('user_ids', options.userIds.join(','))
+  }
+
+  const url = `${API_BASE}/users/export?${params.toString()}`
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    let errorMessage = 'Failed to export users'
+    try {
+      const errorData = await response.json()
+      errorMessage = errorData.detail || errorMessage
+    } catch {
+      // Ignore JSON parse errors
+    }
+    throw new Error(errorMessage)
+  }
+
+  // Get the filename from Content-Disposition header or generate one
+  const contentDisposition = response.headers.get('Content-Disposition')
+  let filename = `users-export-${new Date().toISOString().split('T')[0]}.csv`
+  if (contentDisposition) {
+    const match = contentDisposition.match(/filename="?([^"]+)"?/)
+    if (match) {
+      filename = match[1]
+    }
+  }
+
+  // Get the CSV content as blob
+  const blob = await response.blob()
+
+  // Create a download link and trigger the download
+  const downloadUrl = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = downloadUrl
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(downloadUrl)
 }
 
 // ==================== Staff Management Types ====================

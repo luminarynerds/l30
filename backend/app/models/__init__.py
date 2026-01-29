@@ -68,3 +68,4 @@ from .patron_activity import PatronActivity, PatronActivityType
 from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
+from .audit_log import AuditAction, AuditLog
