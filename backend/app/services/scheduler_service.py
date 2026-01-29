@@ -23,6 +23,7 @@ from ..core.logging import get_logger
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.fine import Fine, FineStatus, FineType
+from ..models.room import Room, RoomReservation, ReservationStatus
 from ..models.user import User
 
 settings = get_settings()
@@ -584,6 +585,121 @@ async def _send_overdue_notification_email(
     return await send_email(user.email, subject, html_content)
 
 
+async def process_room_no_shows() -> None:
+    """Process room reservations that have passed the no-show grace period.
+
+    This job runs every 5 minutes and:
+    1. Finds confirmed reservations that started 15+ minutes ago without check-in
+    2. Marks them as no-show
+    3. Releases the room for other patrons
+    """
+    logger.info("Starting room no-show processing")
+    no_shows_processed = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from . import room_service
+            no_shows_processed = await room_service.process_no_shows(db)
+            await db.commit()
+
+        logger.info(
+            "Room no-show processing completed",
+            extra={"no_shows_processed": no_shows_processed},
+        )
+    except Exception as e:
+        logger.error(f"Error processing room no-shows: {e}", exc_info=True)
+        raise
+
+
+async def complete_room_reservations() -> None:
+    """Mark checked-in room reservations as completed when they end.
+
+    This job runs every 15 minutes and:
+    1. Finds checked-in reservations that have passed their end time
+    2. Marks them as completed
+    """
+    logger.info("Starting room reservation completion check")
+    reservations_completed = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from . import room_service
+            reservations_completed = await room_service.complete_finished_reservations(db)
+            await db.commit()
+
+        logger.info(
+            "Room reservation completion check completed",
+            extra={"reservations_completed": reservations_completed},
+        )
+    except Exception as e:
+        logger.error(f"Error completing room reservations: {e}", exc_info=True)
+        raise
+
+
+async def send_room_reservation_reminders() -> None:
+    """Send reminder emails for upcoming room reservations.
+
+    This job runs daily at 7 AM and:
+    1. Finds confirmed reservations starting within the next 24 hours
+    2. Sends reminder emails to patrons
+    3. Marks reminders as sent to avoid duplicates
+    """
+    logger.info("Starting room reservation reminder job")
+    reminders_sent = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from . import room_service
+            from sqlalchemy.orm import joinedload
+
+            reminders = await room_service.get_upcoming_reminders(db, hours_ahead=24)
+
+            for reservation in reminders:
+                try:
+                    # Get room info
+                    room_result = await db.execute(
+                        select(Room).where(Room.id == reservation.room_id)
+                    )
+                    room = room_result.scalar_one_or_none()
+                    if not room:
+                        continue
+
+                    # Get patron info
+                    patron = None
+                    if reservation.patron_id:
+                        patron_result = await db.execute(
+                            select(User).where(User.id == reservation.patron_id)
+                        )
+                        patron = patron_result.scalar_one_or_none()
+
+                    # Send reminder
+                    success = await room_service.send_reservation_reminder(
+                        reservation, room, patron
+                    )
+
+                    if success:
+                        reservation.reminder_sent_at = datetime.now(timezone.utc)
+                        reminders_sent += 1
+
+                except Exception as e:
+                    logger.error(
+                        f"Error sending room reminder: {e}",
+                        extra={"reservation_id": reservation.id},
+                        exc_info=True,
+                    )
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Room reservation reminder job completed",
+            extra={"reminders_sent": reminders_sent},
+        )
+    except Exception as e:
+        logger.error(f"Error sending room reminders: {e}", exc_info=True)
+        raise
+
+
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler."""
     global scheduler
@@ -634,6 +750,36 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Room reservation no-show processing (every 5 minutes)
+    scheduler.add_job(
+        process_room_no_shows,
+        CronTrigger(minute="*/5"),  # Every 5 minutes
+        id="room_no_show_processing",
+        name="Room No-Show Processing",
+        replace_existing=True,
+        misfire_grace_time=300,  # 5 minute grace period
+    )
+
+    # Room reservation completion (every 15 minutes)
+    scheduler.add_job(
+        complete_room_reservations,
+        CronTrigger(minute="*/15"),  # Every 15 minutes
+        id="room_reservation_completion",
+        name="Room Reservation Completion",
+        replace_existing=True,
+        misfire_grace_time=600,  # 10 minute grace period
+    )
+
+    # Room reservation reminders at 7 AM
+    scheduler.add_job(
+        send_room_reservation_reminders,
+        CronTrigger(hour=7, minute=0),
+        id="room_reservation_reminders",
+        name="Room Reservation Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -644,6 +790,9 @@ def init_scheduler() -> None:
                 "hourly_hold_expiration (every hour)",
                 "daily_overdue_notifications (6:00 AM)",
                 "daily_data_retention (3:00 AM)",
+                "room_no_show_processing (every 5 minutes)",
+                "room_reservation_completion (every 15 minutes)",
+                "room_reservation_reminders (7:00 AM)",
             ],
         },
     )

@@ -1,0 +1,403 @@
+"""Pydantic schemas for room reservation system."""
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+# ============================================================================
+# Equipment Schemas
+# ============================================================================
+
+class EquipmentBase(BaseModel):
+    """Base schema for equipment."""
+    name: str = Field(..., min_length=1, max_length=255)
+    description: str | None = None
+    equipment_code: str = Field(..., min_length=1, max_length=50)
+    requires_staff_setup: bool = False
+    setup_instructions: str | None = None
+
+
+class EquipmentCreate(EquipmentBase):
+    """Schema for creating equipment."""
+    total_quantity: int = Field(default=1, ge=1)
+
+
+class EquipmentUpdate(BaseModel):
+    """Schema for updating equipment."""
+    name: str | None = Field(None, min_length=1, max_length=255)
+    description: str | None = None
+    equipment_code: str | None = Field(None, min_length=1, max_length=50)
+    total_quantity: int | None = Field(None, ge=1)
+    requires_staff_setup: bool | None = None
+    setup_instructions: str | None = None
+    is_active: bool | None = None
+
+
+class EquipmentResponse(EquipmentBase):
+    """Schema for equipment response."""
+    id: int
+    total_quantity: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Room Schemas
+# ============================================================================
+
+class EquipmentOption(BaseModel):
+    """Equipment option available for a room."""
+    id: str
+    name: str
+    requires_staff: bool = False
+
+
+class OperatingHours(BaseModel):
+    """Operating hours for a single day."""
+    open: str = Field(..., pattern=r"^\d{2}:\d{2}$")  # HH:MM format
+    close: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+
+
+class WeeklyOperatingHours(BaseModel):
+    """Operating hours for each day of the week."""
+    monday: OperatingHours | None = None
+    tuesday: OperatingHours | None = None
+    wednesday: OperatingHours | None = None
+    thursday: OperatingHours | None = None
+    friday: OperatingHours | None = None
+    saturday: OperatingHours | None = None
+    sunday: OperatingHours | None = None
+
+
+class RoomBase(BaseModel):
+    """Base schema for room."""
+    name: str = Field(..., min_length=1, max_length=255)
+    description: str | None = None
+    branch_id: int | None = None
+    branch_name: str | None = Field(None, max_length=255)
+    room_type: str = Field(default="study_room")
+    capacity: int = Field(default=4, ge=1, le=500)
+    floor: str | None = Field(None, max_length=50)
+    room_number: str | None = Field(None, max_length=50)
+    amenities: list[str] | None = None
+    available_equipment: list[EquipmentOption] | None = None
+    requires_approval: bool = False
+    max_duration_minutes: int = Field(default=120, ge=15, le=480)
+    min_duration_minutes: int = Field(default=30, ge=15, le=240)
+    advance_booking_days: int = Field(default=14, ge=1, le=365)
+    min_advance_hours: int = Field(default=1, ge=0, le=168)
+    operating_hours: WeeklyOperatingHours | dict | None = None
+    image_url: str | None = Field(None, max_length=500)
+
+    @field_validator("room_type")
+    @classmethod
+    def validate_room_type(cls, v: str) -> str:
+        valid_types = ["study_room", "meeting_room", "computer_lab", "event_space"]
+        if v not in valid_types:
+            raise ValueError(f"room_type must be one of: {', '.join(valid_types)}")
+        return v
+
+    @model_validator(mode="after")
+    def validate_duration_range(self) -> "RoomBase":
+        if self.min_duration_minutes > self.max_duration_minutes:
+            raise ValueError("min_duration_minutes cannot exceed max_duration_minutes")
+        return self
+
+
+class RoomCreate(RoomBase):
+    """Schema for creating a room."""
+    pass
+
+
+class RoomUpdate(BaseModel):
+    """Schema for updating a room."""
+    name: str | None = Field(None, min_length=1, max_length=255)
+    description: str | None = None
+    branch_id: int | None = None
+    branch_name: str | None = Field(None, max_length=255)
+    room_type: str | None = None
+    capacity: int | None = Field(None, ge=1, le=500)
+    floor: str | None = Field(None, max_length=50)
+    room_number: str | None = Field(None, max_length=50)
+    amenities: list[str] | None = None
+    available_equipment: list[EquipmentOption] | None = None
+    requires_approval: bool | None = None
+    max_duration_minutes: int | None = Field(None, ge=15, le=480)
+    min_duration_minutes: int | None = Field(None, ge=15, le=240)
+    advance_booking_days: int | None = Field(None, ge=1, le=365)
+    min_advance_hours: int | None = Field(None, ge=0, le=168)
+    operating_hours: WeeklyOperatingHours | dict | None = None
+    image_url: str | None = Field(None, max_length=500)
+    is_active: bool | None = None
+
+    @field_validator("room_type")
+    @classmethod
+    def validate_room_type(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        valid_types = ["study_room", "meeting_room", "computer_lab", "event_space"]
+        if v not in valid_types:
+            raise ValueError(f"room_type must be one of: {', '.join(valid_types)}")
+        return v
+
+
+class RoomResponse(BaseModel):
+    """Schema for room response."""
+    id: int
+    name: str
+    description: str | None
+    branch_id: int | None
+    branch_name: str | None
+    room_type: str
+    capacity: int
+    floor: str | None
+    room_number: str | None
+    amenities: list[str] | None
+    available_equipment: list[dict] | None
+    requires_approval: bool
+    max_duration_minutes: int
+    min_duration_minutes: int
+    advance_booking_days: int
+    min_advance_hours: int
+    operating_hours: dict | None
+    image_url: str | None
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class RoomListResponse(BaseModel):
+    """Response for room listing."""
+    items: list[RoomResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+class RoomAvailabilitySlot(BaseModel):
+    """An available time slot for a room."""
+    start_time: datetime
+    end_time: datetime
+    duration_minutes: int
+
+
+class RoomAvailabilityResponse(BaseModel):
+    """Room availability for a specific date."""
+    room_id: int
+    room_name: str
+    date: str  # YYYY-MM-DD
+    available_slots: list[RoomAvailabilitySlot]
+    reservations: list["ReservationBriefResponse"]
+
+
+# ============================================================================
+# Reservation Schemas
+# ============================================================================
+
+class ReservationBase(BaseModel):
+    """Base schema for reservation."""
+    room_id: int
+    start_time: datetime
+    end_time: datetime
+    purpose: str | None = Field(None, max_length=500)
+    attendee_count: int = Field(default=1, ge=1)
+    equipment_requested: list[str] | None = None
+    contact_name: str | None = Field(None, max_length=255)
+    contact_email: str | None = Field(None, max_length=255)
+    contact_phone: str | None = Field(None, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_time_range(self) -> "ReservationBase":
+        if self.end_time <= self.start_time:
+            raise ValueError("end_time must be after start_time")
+        return self
+
+
+class ReservationCreate(ReservationBase):
+    """Schema for creating a reservation."""
+    # Recurring reservation fields (optional)
+    is_recurring: bool = False
+    recurrence_pattern: str | None = None  # daily, weekly, biweekly, monthly
+    recurrence_end_date: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_recurring(self) -> "ReservationCreate":
+        if self.is_recurring:
+            if not self.recurrence_pattern:
+                raise ValueError("recurrence_pattern is required for recurring reservations")
+            if not self.recurrence_end_date:
+                raise ValueError("recurrence_end_date is required for recurring reservations")
+            valid_patterns = ["daily", "weekly", "biweekly", "monthly"]
+            if self.recurrence_pattern not in valid_patterns:
+                raise ValueError(f"recurrence_pattern must be one of: {', '.join(valid_patterns)}")
+        return self
+
+
+class ReservationUpdate(BaseModel):
+    """Schema for updating a reservation."""
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+    purpose: str | None = Field(None, max_length=500)
+    attendee_count: int | None = Field(None, ge=1)
+    equipment_requested: list[str] | None = None
+    contact_name: str | None = Field(None, max_length=255)
+    contact_email: str | None = Field(None, max_length=255)
+    contact_phone: str | None = Field(None, max_length=50)
+
+
+class ReservationApproval(BaseModel):
+    """Schema for approving/rejecting a reservation."""
+    approved: bool
+    rejection_reason: str | None = Field(None, max_length=500)
+    internal_notes: str | None = None
+
+
+class ReservationCancellation(BaseModel):
+    """Schema for cancelling a reservation."""
+    reason: str | None = Field(None, max_length=500)
+
+
+class StaffOverrideCreate(BaseModel):
+    """Schema for staff to create an override booking."""
+    room_id: int
+    start_time: datetime
+    end_time: datetime
+    purpose: str | None = Field(None, max_length=500)
+    override_reason: str = Field(..., min_length=1, max_length=500)
+    patron_id: int | None = None
+    contact_name: str | None = Field(None, max_length=255)
+    contact_email: str | None = Field(None, max_length=255)
+    internal_notes: str | None = None
+
+
+class ReservationBriefResponse(BaseModel):
+    """Brief reservation info for availability display."""
+    id: int
+    start_time: datetime
+    end_time: datetime
+    status: str
+
+    class Config:
+        from_attributes = True
+
+
+class ReservationResponse(BaseModel):
+    """Full reservation response."""
+    id: int
+    room_id: int
+    patron_id: int | None
+    start_time: datetime
+    end_time: datetime
+    status: str
+    purpose: str | None
+    attendee_count: int
+    equipment_requested: list[str] | None
+    contact_name: str | None
+    contact_email: str | None
+    contact_phone: str | None
+    is_recurring: bool
+    recurrence_pattern: str | None
+    recurrence_end_date: datetime | None
+    parent_reservation_id: int | None
+    approved_by: int | None
+    approved_at: datetime | None
+    rejection_reason: str | None
+    checked_in_at: datetime | None
+    cancelled_at: datetime | None
+    cancelled_by: int | None
+    cancellation_reason: str | None
+    is_staff_override: bool
+    confirmation_sent_at: datetime | None
+    reminder_sent_at: datetime | None
+    created_at: datetime
+    updated_at: datetime | None
+
+    # Joined data
+    room_name: str | None = None
+    patron_name: str | None = None
+    approver_name: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class ReservationDetailResponse(ReservationResponse):
+    """Detailed reservation response with room info."""
+    room: RoomResponse | None = None
+    internal_notes: str | None = None  # Only included for staff
+    child_reservations: list["ReservationBriefResponse"] | None = None
+
+
+class ReservationListResponse(BaseModel):
+    """Response for reservation listing."""
+    items: list[ReservationResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+# ============================================================================
+# Report Schemas
+# ============================================================================
+
+class RoomUtilizationReport(BaseModel):
+    """Utilization report for a room."""
+    room_id: int
+    room_name: str
+    period_start: datetime
+    period_end: datetime
+    total_reservations: int
+    completed_reservations: int
+    cancelled_reservations: int
+    no_show_count: int
+    no_show_rate: float  # Percentage
+    total_hours_available: float
+    total_hours_booked: float
+    utilization_rate: float  # Percentage
+    average_booking_duration_minutes: float
+    total_attendees: int
+    average_attendees_per_booking: float
+
+
+class PopularTimesReport(BaseModel):
+    """Report showing popular booking times."""
+    room_id: int | None  # None for aggregate across all rooms
+    room_name: str | None
+    day_of_week: dict[str, int]  # Day name -> booking count
+    hourly_distribution: dict[str, int]  # Hour (00-23) -> booking count
+    peak_hour: str
+    peak_day: str
+
+
+class NoShowReport(BaseModel):
+    """Report on no-show patterns."""
+    period_start: datetime
+    period_end: datetime
+    total_reservations: int
+    no_show_count: int
+    no_show_rate: float
+    by_room: list[dict[str, Any]]  # Room-level breakdown
+    by_day_of_week: dict[str, int]
+    repeat_no_show_patrons: list[dict[str, Any]]  # Patrons with multiple no-shows
+
+
+class UsageReportResponse(BaseModel):
+    """Comprehensive usage report."""
+    period_start: datetime
+    period_end: datetime
+    room_utilization: list[RoomUtilizationReport]
+    popular_times: PopularTimesReport
+    no_show_summary: NoShowReport
+    equipment_usage: dict[str, int]  # Equipment code -> usage count
+
+
+# Forward reference resolution
+RoomAvailabilityResponse.model_rebuild()
+ReservationDetailResponse.model_rebuild()
