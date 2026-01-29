@@ -1,1 +1,20 @@
-from . import learning_paths, organization_features
+from . import (
+    acquisition, acquisition_external, acquisition_po, acquisition_selection,
+    acquisition_vendors, admin, ai_settings, ai_tools, announcements, auth,
+    board, book_drop, catalog, circulation, cohorts, community, edi, equipment,
+    events, favorites, homebound_applications, homebound_deliveries,
+    homebound_reports, homebound_volunteers, indie_authors, indie_catalog,
+    indie_discovery, indie_ebooks, indie_lending, indie_marc, indie_review,
+    inventory, knowledge_base, lcsh, law_enforcement, learning,
+    learning_certificates, learning_gamification, learning_lessons,
+    learning_paths, learning_quizzes, library_agents, lifecycle, linked_data,
+    makerspace, notifications, organization_features, overdrive,
+    overdrive_staff, overdrive_webhooks, patron_claims_returned,
+    patron_communication, patron_segmentation, permissions, privacy,
+    print_notices, reading, reading_minutes, reading_programs, releases,
+    reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
+    staff_catalog, staff_circulation, staff_dashboard, staff_fines,
+    staff_lost_damaged, staff_makerspace, staff_patrons_account, staff_reports,
+    staff_rooms, streaming, strategic, training, usage_statistics, users,
+    z3950_cataloging
+)
