@@ -476,5 +476,67 @@ class NotificationService:
         }
 
 
+    @staticmethod
+    async def send_hold_ready_sms(
+        user_id: int,
+        item_title: str,
+        expires_date: str,
+        db: AsyncSession,
+    ) -> bool:
+        """
+        Send SMS notification when a hold is ready for pickup.
+
+        Args:
+            user_id: Patron's user ID
+            item_title: Title of the item
+            expires_date: Formatted expiration date
+            db: Database session
+
+        Returns:
+            True if SMS was queued successfully
+        """
+        from .sms_service import sms_service, SMSNotificationType, DEFAULT_TEMPLATES
+        from ..core.config import get_settings
+
+        settings = get_settings()
+        if not settings.sms_enabled:
+            return False
+
+        # Get user's SMS preferences
+        prefs = await NotificationService.get_or_create_preferences(user_id, db)
+
+        if not prefs.sms_notifications_enabled or not prefs.sms_phone_verified:
+            return False
+
+        if not prefs.sms_hold_ready:
+            return False
+
+        # Truncate title if needed
+        if len(item_title) > 30:
+            item_title = item_title[:27] + "..."
+
+        # Build message
+        template = DEFAULT_TEMPLATES.get(SMSNotificationType.HOLD_READY, "")
+        message = sms_service.render_template(template, {
+            "title": item_title,
+            "expires_date": expires_date,
+            "phone": "",  # Library phone would go here
+        })
+
+        try:
+            await sms_service.queue_sms(
+                user_id=user_id,
+                phone_number=prefs.sms_phone_number,
+                notification_type=SMSNotificationType.HOLD_READY,
+                message=message,
+                context_data={"item_title": item_title},
+                db=db,
+            )
+            return True
+        except Exception as e:
+            logger.warning(f"Failed to queue hold ready SMS: {e}")
+            return False
+
+
 # Singleton instance
 notification_service = NotificationService()
