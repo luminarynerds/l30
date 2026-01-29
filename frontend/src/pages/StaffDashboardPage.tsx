@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home } from "lucide-react"
 import toast from "react-hot-toast"
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic" | "homebound"
 
 interface SidebarCategory {
   id: string
@@ -52,6 +52,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
+          { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
         ]
       },
       {
@@ -97,6 +98,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
+        { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
       ]
     },
     {

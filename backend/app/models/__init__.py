@@ -70,3 +70,12 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .homebound import (
+    HomeboundApplication, HomeboundApplicationStatus,
+    HomeboundEnrollment, HomeboundEnrollmentStatus,
+    DeliveryFrequency, VolunteerStatus, DeliveryStatus,
+    DeliveryItemStatus, ReadingFormatPreference, RouteStatus,
+    ReadingPreferenceProfile, DeliveryVolunteer, VolunteerSchedule,
+    VolunteerHourLog, DeliveryRoute, Delivery, DeliveryItem,
+    DeliveryFeedback, HomeboundItemRequest
+)

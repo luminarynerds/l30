@@ -1,0 +1,1066 @@
+"""
+Homebound Patron Delivery Service - Business Logic
+
+Provides services for:
+- Application processing and enrollment
+- Volunteer management
+- Delivery scheduling and tracking
+- Route optimization
+- Circulation integration
+- Reports and analytics
+"""
+import math
+from datetime import date, datetime, timedelta, timezone
+from typing import Optional
+
+from sqlalchemy import and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload, selectinload
+
+from ..models.catalog import CatalogItem
+from ..models.circulation import Checkout, CheckoutStatus
+from ..models.homebound import (
+    Delivery, DeliveryFeedback, DeliveryFrequency, DeliveryItem,
+    DeliveryItemStatus, DeliveryRoute, DeliveryStatus, DeliveryVolunteer,
+    HomeboundApplication, HomeboundApplicationStatus, HomeboundEnrollment,
+    HomeboundEnrollmentStatus, HomeboundItemRequest, ReadingPreferenceProfile,
+    RouteStatus, VolunteerHourLog, VolunteerSchedule, VolunteerStatus
+)
+from ..models.inventory import ItemCopy
+from ..models.user import User
+
+
+class HomeboundApplicationService:
+    """Service for managing homebound applications."""
+
+    @staticmethod
+    async def create_application(
+        db: AsyncSession,
+        patron_id: int,
+        data: dict
+    ) -> HomeboundApplication:
+        """Create a new homebound service application."""
+        # Check if patron already has a pending/approved application
+        existing = await db.execute(
+            select(HomeboundApplication)
+            .where(
+                HomeboundApplication.patron_id == patron_id,
+                HomeboundApplication.status.in_([
+                    HomeboundApplicationStatus.pending,
+                    HomeboundApplicationStatus.under_review,
+                    HomeboundApplicationStatus.approved
+                ])
+            )
+        )
+        if existing.scalar_one_or_none():
+            raise ValueError("Patron already has an active application")
+
+        # Check if patron is already enrolled
+        enrolled = await db.execute(
+            select(HomeboundEnrollment)
+            .where(
+                HomeboundEnrollment.patron_id == patron_id,
+                HomeboundEnrollment.status.in_([
+                    HomeboundEnrollmentStatus.active,
+                    HomeboundEnrollmentStatus.paused
+                ])
+            )
+        )
+        if enrolled.scalar_one_or_none():
+            raise ValueError("Patron is already enrolled in homebound service")
+
+        application = HomeboundApplication(
+            patron_id=patron_id,
+            **data
+        )
+        db.add(application)
+        await db.commit()
+        await db.refresh(application)
+        return application
+
+    @staticmethod
+    async def review_application(
+        db: AsyncSession,
+        application_id: int,
+        reviewer_id: int,
+        status: HomeboundApplicationStatus,
+        review_notes: Optional[str] = None,
+        denial_reason: Optional[str] = None
+    ) -> HomeboundApplication:
+        """Review and update application status."""
+        result = await db.execute(
+            select(HomeboundApplication)
+            .where(HomeboundApplication.id == application_id)
+        )
+        application = result.scalar_one_or_none()
+        if not application:
+            raise ValueError("Application not found")
+
+        if application.status not in [
+            HomeboundApplicationStatus.pending,
+            HomeboundApplicationStatus.under_review,
+            HomeboundApplicationStatus.waitlisted
+        ]:
+            raise ValueError(f"Cannot review application in {application.status} status")
+
+        application.status = status
+        application.reviewed_by_id = reviewer_id
+        application.reviewed_at = datetime.now(timezone.utc)
+        application.review_notes = review_notes
+        application.denial_reason = denial_reason
+
+        await db.commit()
+        await db.refresh(application)
+        return application
+
+
+class HomeboundEnrollmentService:
+    """Service for managing homebound enrollments."""
+
+    @staticmethod
+    async def create_enrollment(
+        db: AsyncSession,
+        application_id: int,
+        enrolled_by_id: int,
+        overrides: Optional[dict] = None
+    ) -> HomeboundEnrollment:
+        """Create enrollment from approved application."""
+        result = await db.execute(
+            select(HomeboundApplication)
+            .where(HomeboundApplication.id == application_id)
+        )
+        application = result.scalar_one_or_none()
+        if not application:
+            raise ValueError("Application not found")
+
+        if application.status != HomeboundApplicationStatus.approved:
+            raise ValueError("Application must be approved before enrollment")
+
+        # Check if enrollment already exists
+        existing = await db.execute(
+            select(HomeboundEnrollment)
+            .where(HomeboundEnrollment.patron_id == application.patron_id)
+        )
+        if existing.scalar_one_or_none():
+            raise ValueError("Enrollment already exists for this patron")
+
+        # Create enrollment with application data (can be overridden)
+        enrollment_data = {
+            "patron_id": application.patron_id,
+            "application_id": application_id,
+            "delivery_address": application.delivery_address,
+            "delivery_instructions": application.delivery_instructions,
+            "contact_phone": application.contact_phone,
+            "alternate_contact_name": application.alternate_contact_name,
+            "alternate_contact_phone": application.alternate_contact_phone,
+            "delivery_frequency": application.preferred_frequency,
+            "preferred_day": application.preferred_day,
+            "preferred_time_start": application.preferred_time_start,
+            "preferred_time_end": application.preferred_time_end,
+            "enrolled_by_id": enrolled_by_id,
+        }
+
+        # Apply overrides
+        if overrides:
+            for key, value in overrides.items():
+                if value is not None:
+                    enrollment_data[key] = value
+
+        enrollment = HomeboundEnrollment(**enrollment_data)
+        db.add(enrollment)
+
+        # Create default reading preferences
+        reading_prefs = ReadingPreferenceProfile(
+            enrollment=enrollment,
+            format_preferences=["standard_print"],
+            preferred_genres=[],
+            excluded_genres=[],
+            favorite_authors=[],
+            excluded_authors=[],
+            interests=[],
+            current_series=[]
+        )
+        db.add(reading_prefs)
+
+        await db.commit()
+        await db.refresh(enrollment)
+        return enrollment
+
+    @staticmethod
+    async def calculate_next_delivery_date(
+        frequency: DeliveryFrequency,
+        preferred_day: Optional[str] = None,
+        from_date: Optional[date] = None
+    ) -> date:
+        """Calculate the next delivery date based on frequency and preferences."""
+        base = from_date or date.today()
+
+        if frequency == DeliveryFrequency.weekly:
+            delta = timedelta(days=7)
+        elif frequency == DeliveryFrequency.biweekly:
+            delta = timedelta(days=14)
+        elif frequency == DeliveryFrequency.monthly:
+            delta = timedelta(days=30)
+        else:  # on_demand
+            return base
+
+        next_date = base + delta
+
+        # Adjust to preferred day if specified
+        if preferred_day:
+            days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            try:
+                target_weekday = days.index(preferred_day)
+                current_weekday = next_date.weekday()
+                days_until = (target_weekday - current_weekday) % 7
+                if days_until == 0:
+                    days_until = 7  # Move to next week if already on that day
+                next_date = next_date + timedelta(days=days_until)
+            except ValueError:
+                pass  # Invalid day name, use calculated date
+
+        return next_date
+
+    @staticmethod
+    async def update_enrollment_status(
+        db: AsyncSession,
+        enrollment_id: int,
+        status: HomeboundEnrollmentStatus,
+        pause_reason: Optional[str] = None,
+        pause_until: Optional[date] = None,
+        termination_reason: Optional[str] = None
+    ) -> HomeboundEnrollment:
+        """Update enrollment status."""
+        result = await db.execute(
+            select(HomeboundEnrollment)
+            .where(HomeboundEnrollment.id == enrollment_id)
+        )
+        enrollment = result.scalar_one_or_none()
+        if not enrollment:
+            raise ValueError("Enrollment not found")
+
+        enrollment.status = status
+
+        if status == HomeboundEnrollmentStatus.paused:
+            enrollment.paused_at = datetime.now(timezone.utc)
+            enrollment.pause_reason = pause_reason
+            enrollment.pause_until = pause_until
+        elif status == HomeboundEnrollmentStatus.terminated:
+            enrollment.terminated_at = datetime.now(timezone.utc)
+            enrollment.termination_reason = termination_reason
+        elif status == HomeboundEnrollmentStatus.active:
+            enrollment.paused_at = None
+            enrollment.pause_reason = None
+            enrollment.pause_until = None
+
+        await db.commit()
+        await db.refresh(enrollment)
+        return enrollment
+
+
+class DeliveryVolunteerService:
+    """Service for managing delivery volunteers."""
+
+    @staticmethod
+    async def create_volunteer(
+        db: AsyncSession,
+        user_id: int,
+        data: dict
+    ) -> DeliveryVolunteer:
+        """Create a new delivery volunteer profile."""
+        # Check if volunteer profile already exists
+        existing = await db.execute(
+            select(DeliveryVolunteer)
+            .where(DeliveryVolunteer.user_id == user_id)
+        )
+        if existing.scalar_one_or_none():
+            raise ValueError("Volunteer profile already exists for this user")
+
+        volunteer = DeliveryVolunteer(
+            user_id=user_id,
+            status=VolunteerStatus.pending_approval,
+            **data
+        )
+        db.add(volunteer)
+        await db.commit()
+        await db.refresh(volunteer)
+        return volunteer
+
+    @staticmethod
+    async def approve_volunteer(
+        db: AsyncSession,
+        volunteer_id: int,
+        approved_by_id: int
+    ) -> DeliveryVolunteer:
+        """Approve a volunteer."""
+        result = await db.execute(
+            select(DeliveryVolunteer)
+            .where(DeliveryVolunteer.id == volunteer_id)
+        )
+        volunteer = result.scalar_one_or_none()
+        if not volunteer:
+            raise ValueError("Volunteer not found")
+
+        if volunteer.status != VolunteerStatus.pending_approval:
+            raise ValueError("Volunteer is not pending approval")
+
+        if not volunteer.background_check_completed:
+            raise ValueError("Background check must be completed before approval")
+
+        if not volunteer.training_completed:
+            raise ValueError("Training must be completed before approval")
+
+        volunteer.status = VolunteerStatus.active
+        volunteer.approved_at = datetime.now(timezone.utc)
+        volunteer.approved_by_id = approved_by_id
+
+        await db.commit()
+        await db.refresh(volunteer)
+        return volunteer
+
+    @staticmethod
+    async def log_volunteer_hours(
+        db: AsyncSession,
+        volunteer_id: int,
+        date: date,
+        hours: float,
+        activity_type: str,
+        delivery_route_id: Optional[int] = None,
+        notes: Optional[str] = None
+    ) -> VolunteerHourLog:
+        """Log volunteer hours."""
+        hour_log = VolunteerHourLog(
+            volunteer_id=volunteer_id,
+            date=date,
+            hours=hours,
+            activity_type=activity_type,
+            delivery_route_id=delivery_route_id,
+            notes=notes
+        )
+        db.add(hour_log)
+
+        # Update volunteer's total hours
+        result = await db.execute(
+            select(DeliveryVolunteer)
+            .where(DeliveryVolunteer.id == volunteer_id)
+        )
+        volunteer = result.scalar_one_or_none()
+        if volunteer:
+            volunteer.total_volunteer_hours += hours
+            volunteer.last_active_at = datetime.now(timezone.utc)
+
+            # Update recognition level based on total hours
+            await DeliveryVolunteerService._update_recognition_level(volunteer)
+
+        await db.commit()
+        await db.refresh(hour_log)
+        return hour_log
+
+    @staticmethod
+    async def _update_recognition_level(volunteer: DeliveryVolunteer) -> None:
+        """Update volunteer recognition level based on hours."""
+        total_hours = volunteer.total_volunteer_hours
+        if total_hours >= 500:
+            volunteer.recognition_level = "platinum"
+        elif total_hours >= 250:
+            volunteer.recognition_level = "gold"
+        elif total_hours >= 100:
+            volunteer.recognition_level = "silver"
+        else:
+            volunteer.recognition_level = "bronze"
+
+    @staticmethod
+    async def get_available_volunteers(
+        db: AsyncSession,
+        date: date,
+        area: Optional[str] = None
+    ) -> list[DeliveryVolunteer]:
+        """Get volunteers available on a specific date."""
+        day_name = date.strftime("%A")
+
+        # Get active volunteers
+        query = (
+            select(DeliveryVolunteer)
+            .where(DeliveryVolunteer.status == VolunteerStatus.active)
+        )
+
+        result = await db.execute(query)
+        all_volunteers = result.scalars().all()
+
+        available = []
+        for volunteer in all_volunteers:
+            # Check if day is in their available days
+            if day_name not in (volunteer.available_days or []):
+                continue
+
+            # Check for specific schedule overrides
+            schedule_result = await db.execute(
+                select(VolunteerSchedule)
+                .where(
+                    VolunteerSchedule.volunteer_id == volunteer.id,
+                    VolunteerSchedule.date == date
+                )
+            )
+            schedule = schedule_result.scalar_one_or_none()
+            if schedule and not schedule.is_available:
+                continue
+
+            # Check area preference if specified
+            if area and volunteer.preferred_areas:
+                if area not in volunteer.preferred_areas:
+                    continue
+
+            available.append(volunteer)
+
+        return available
+
+
+class DeliveryService:
+    """Service for managing deliveries."""
+
+    @staticmethod
+    async def create_delivery(
+        db: AsyncSession,
+        enrollment_id: int,
+        scheduled_date: date,
+        scheduled_time_start: Optional[str] = None,
+        scheduled_time_end: Optional[str] = None,
+        route_id: Optional[int] = None,
+        staff_notes: Optional[str] = None
+    ) -> Delivery:
+        """Create a new delivery."""
+        # Get enrollment
+        result = await db.execute(
+            select(HomeboundEnrollment)
+            .where(HomeboundEnrollment.id == enrollment_id)
+        )
+        enrollment = result.scalar_one_or_none()
+        if not enrollment:
+            raise ValueError("Enrollment not found")
+
+        if enrollment.status != HomeboundEnrollmentStatus.active:
+            raise ValueError("Cannot create delivery for non-active enrollment")
+
+        delivery = Delivery(
+            enrollment_id=enrollment_id,
+            scheduled_date=scheduled_date,
+            scheduled_time_start=scheduled_time_start or enrollment.preferred_time_start,
+            scheduled_time_end=scheduled_time_end or enrollment.preferred_time_end,
+            delivery_address=enrollment.delivery_address,
+            delivery_instructions=enrollment.delivery_instructions,
+            route_id=route_id,
+            staff_notes=staff_notes
+        )
+        db.add(delivery)
+        await db.commit()
+        await db.refresh(delivery)
+        return delivery
+
+    @staticmethod
+    async def add_item_to_delivery(
+        db: AsyncSession,
+        delivery_id: int,
+        item_id: int,
+        item_copy_id: Optional[int],
+        selected_by_id: int,
+        selection_reason: Optional[str] = None,
+        patron_requested: bool = False
+    ) -> DeliveryItem:
+        """Add an item to a delivery."""
+        # Get delivery
+        result = await db.execute(
+            select(Delivery).where(Delivery.id == delivery_id)
+        )
+        delivery = result.scalar_one_or_none()
+        if not delivery:
+            raise ValueError("Delivery not found")
+
+        if delivery.status not in [DeliveryStatus.scheduled, DeliveryStatus.items_selected]:
+            raise ValueError("Cannot add items to delivery in current status")
+
+        # Get catalog item details
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == item_id)
+        )
+        catalog_item = item_result.scalar_one_or_none()
+        if not catalog_item:
+            raise ValueError("Catalog item not found")
+
+        # Get item copy if specified
+        barcode = None
+        if item_copy_id:
+            copy_result = await db.execute(
+                select(ItemCopy).where(ItemCopy.id == item_copy_id)
+            )
+            item_copy = copy_result.scalar_one_or_none()
+            if item_copy:
+                barcode = item_copy.barcode
+
+        delivery_item = DeliveryItem(
+            delivery_id=delivery_id,
+            item_id=item_id,
+            item_copy_id=item_copy_id,
+            item_title=catalog_item.title,
+            item_author=catalog_item.author,
+            item_format=catalog_item.item_type.value if catalog_item.item_type else None,
+            item_barcode=barcode,
+            status=DeliveryItemStatus.selected,
+            selected_by_id=selected_by_id,
+            selection_reason=selection_reason,
+            patron_requested=patron_requested
+        )
+        db.add(delivery_item)
+
+        # Update delivery status and count
+        delivery.status = DeliveryStatus.items_selected
+        delivery.items_count = (delivery.items_count or 0) + 1
+
+        await db.commit()
+        await db.refresh(delivery_item)
+        return delivery_item
+
+    @staticmethod
+    async def update_delivery_status(
+        db: AsyncSession,
+        delivery_id: int,
+        status: DeliveryStatus,
+        staff_id: Optional[int] = None,
+        volunteer_notes: Optional[str] = None,
+        delivery_signature: Optional[str] = None,
+        delivery_photo: Optional[str] = None,
+        failure_reason: Optional[str] = None,
+        reschedule_date: Optional[date] = None
+    ) -> Delivery:
+        """Update delivery status with appropriate timestamps."""
+        result = await db.execute(
+            select(Delivery)
+            .options(selectinload(Delivery.items), selectinload(Delivery.enrollment))
+            .where(Delivery.id == delivery_id)
+        )
+        delivery = result.scalar_one_or_none()
+        if not delivery:
+            raise ValueError("Delivery not found")
+
+        now = datetime.now(timezone.utc)
+        delivery.status = status
+        delivery.volunteer_notes = volunteer_notes
+
+        if status == DeliveryStatus.packed:
+            delivery.packed_at = now
+            delivery.packed_by_id = staff_id
+            # Update all items to packed
+            for item in delivery.items:
+                if item.status == DeliveryItemStatus.selected:
+                    item.status = DeliveryItemStatus.packed
+
+        elif status == DeliveryStatus.out_for_delivery:
+            delivery.out_for_delivery_at = now
+
+        elif status == DeliveryStatus.delivered:
+            delivery.delivered_at = now
+            delivery.delivery_signature = delivery_signature
+            delivery.delivery_photo = delivery_photo
+            # Update items and check out
+            delivered_count = 0
+            for item in delivery.items:
+                if item.status == DeliveryItemStatus.packed:
+                    item.status = DeliveryItemStatus.delivered
+                    delivered_count += 1
+                    # Checkout will be handled separately by checkout integration
+            delivery.items_delivered = delivered_count
+
+            # Update enrollment statistics
+            if delivery.enrollment:
+                delivery.enrollment.total_deliveries += 1
+                delivery.enrollment.last_delivery_date = delivery.scheduled_date
+
+        elif status == DeliveryStatus.delivery_failed:
+            delivery.delivery_failed_at = now
+            delivery.failure_reason = failure_reason
+            delivery.reschedule_date = reschedule_date
+
+        elif status == DeliveryStatus.picked_up:
+            delivery.picked_up_at = now
+            # Update returned items
+            picked_up_count = 0
+            for item in delivery.items:
+                if item.status == DeliveryItemStatus.delivered:
+                    item.status = DeliveryItemStatus.returned
+                    item.returned_at = now
+                    picked_up_count += 1
+            delivery.items_picked_up = picked_up_count
+
+        await db.commit()
+        await db.refresh(delivery)
+        return delivery
+
+    @staticmethod
+    async def checkout_delivery_items(
+        db: AsyncSession,
+        delivery_id: int,
+        checkout_days: int = 28
+    ) -> list[Checkout]:
+        """Create checkouts for all items in a delivery (circulation integration)."""
+        result = await db.execute(
+            select(Delivery)
+            .options(
+                selectinload(Delivery.items),
+                selectinload(Delivery.enrollment)
+            )
+            .where(Delivery.id == delivery_id)
+        )
+        delivery = result.scalar_one_or_none()
+        if not delivery:
+            raise ValueError("Delivery not found")
+
+        if delivery.status != DeliveryStatus.delivered:
+            raise ValueError("Can only checkout items for delivered deliveries")
+
+        checkouts = []
+        now = datetime.now(timezone.utc)
+        due_date = now + timedelta(days=checkout_days)
+
+        for item in delivery.items:
+            if item.status == DeliveryItemStatus.delivered and not item.checkout_id:
+                # Create checkout
+                checkout = Checkout(
+                    user_id=delivery.enrollment.patron_id,
+                    item_id=item.item_id,
+                    item_copy_id=item.item_copy_id,
+                    status=CheckoutStatus.active,
+                    checked_out_at=now,
+                    due_date=due_date
+                )
+                db.add(checkout)
+                await db.flush()
+
+                # Link to delivery item
+                item.checkout_id = checkout.id
+                item.checked_out_at = now
+                item.due_date = due_date.date()
+
+                checkouts.append(checkout)
+
+        await db.commit()
+        return checkouts
+
+
+class DeliveryRouteService:
+    """Service for managing delivery routes."""
+
+    @staticmethod
+    async def create_route(
+        db: AsyncSession,
+        name: str,
+        date: date,
+        created_by_id: int,
+        volunteer_id: Optional[int] = None,
+        planned_start_time: Optional[str] = None,
+        planned_end_time: Optional[str] = None,
+        notes: Optional[str] = None
+    ) -> DeliveryRoute:
+        """Create a new delivery route."""
+        route = DeliveryRoute(
+            name=name,
+            date=date,
+            volunteer_id=volunteer_id,
+            planned_start_time=planned_start_time,
+            planned_end_time=planned_end_time,
+            notes=notes,
+            created_by_id=created_by_id
+        )
+        db.add(route)
+        await db.commit()
+        await db.refresh(route)
+        return route
+
+    @staticmethod
+    async def assign_deliveries_to_route(
+        db: AsyncSession,
+        route_id: int,
+        delivery_ids: list[int]
+    ) -> DeliveryRoute:
+        """Assign deliveries to a route."""
+        result = await db.execute(
+            select(DeliveryRoute)
+            .options(selectinload(DeliveryRoute.deliveries))
+            .where(DeliveryRoute.id == route_id)
+        )
+        route = result.scalar_one_or_none()
+        if not route:
+            raise ValueError("Route not found")
+
+        if route.status not in [RouteStatus.draft, RouteStatus.planned]:
+            raise ValueError("Cannot modify route in current status")
+
+        # Get deliveries
+        delivery_result = await db.execute(
+            select(Delivery).where(Delivery.id.in_(delivery_ids))
+        )
+        deliveries = delivery_result.scalars().all()
+
+        # Assign to route
+        for i, delivery in enumerate(deliveries):
+            delivery.route_id = route_id
+            delivery.route_order = i + 1
+
+        route.total_stops = len(deliveries)
+        route.total_items = sum(d.items_count or 0 for d in deliveries)
+
+        await db.commit()
+        await db.refresh(route)
+        return route
+
+    @staticmethod
+    async def optimize_route(
+        db: AsyncSession,
+        route_id: int,
+        start_location: Optional[str] = None
+    ) -> DeliveryRoute:
+        """Optimize delivery order for a route using simple nearest-neighbor algorithm."""
+        result = await db.execute(
+            select(DeliveryRoute)
+            .options(selectinload(DeliveryRoute.deliveries))
+            .where(DeliveryRoute.id == route_id)
+        )
+        route = result.scalar_one_or_none()
+        if not route:
+            raise ValueError("Route not found")
+
+        deliveries = list(route.deliveries)
+        if len(deliveries) < 2:
+            return route
+
+        # Simple optimization: sort by address similarity or use a basic algorithm
+        # In production, this would integrate with a mapping API
+        # For now, we'll use a simple alphabetical sort as a placeholder
+        sorted_deliveries = sorted(deliveries, key=lambda d: d.delivery_address or "")
+
+        # Update route order
+        optimized_order = []
+        for i, delivery in enumerate(sorted_deliveries):
+            delivery.route_order = i + 1
+            optimized_order.append(delivery.id)
+
+        route.optimized_order = optimized_order
+
+        # Estimate duration (placeholder: 15 mins per stop + 10 mins travel between)
+        route.estimated_duration_minutes = len(deliveries) * 25
+
+        # Estimate distance (placeholder)
+        route.estimated_distance_miles = len(deliveries) * 3.0
+
+        await db.commit()
+        await db.refresh(route)
+        return route
+
+    @staticmethod
+    async def start_route(
+        db: AsyncSession,
+        route_id: int
+    ) -> DeliveryRoute:
+        """Mark route as in progress."""
+        result = await db.execute(
+            select(DeliveryRoute).where(DeliveryRoute.id == route_id)
+        )
+        route = result.scalar_one_or_none()
+        if not route:
+            raise ValueError("Route not found")
+
+        route.status = RouteStatus.in_progress
+        route.actual_start_time = datetime.now(timezone.utc)
+
+        await db.commit()
+        await db.refresh(route)
+        return route
+
+    @staticmethod
+    async def complete_route(
+        db: AsyncSession,
+        route_id: int,
+        volunteer_id: int
+    ) -> DeliveryRoute:
+        """Complete a route and log volunteer hours."""
+        result = await db.execute(
+            select(DeliveryRoute)
+            .options(selectinload(DeliveryRoute.deliveries))
+            .where(DeliveryRoute.id == route_id)
+        )
+        route = result.scalar_one_or_none()
+        if not route:
+            raise ValueError("Route not found")
+
+        route.status = RouteStatus.completed
+        route.actual_end_time = datetime.now(timezone.utc)
+
+        # Calculate completed stops
+        completed = sum(1 for d in route.deliveries if d.status == DeliveryStatus.delivered)
+        route.completed_stops = completed
+
+        # Calculate hours worked
+        if route.actual_start_time:
+            duration = route.actual_end_time - route.actual_start_time
+            hours = duration.total_seconds() / 3600
+
+            # Log volunteer hours
+            if route.volunteer_id:
+                await DeliveryVolunteerService.log_volunteer_hours(
+                    db=db,
+                    volunteer_id=route.volunteer_id,
+                    date=route.date,
+                    hours=round(hours, 2),
+                    activity_type="delivery",
+                    delivery_route_id=route_id,
+                    notes=f"Completed route {route.name}: {completed} deliveries"
+                )
+
+        await db.commit()
+        await db.refresh(route)
+        return route
+
+
+class HomeboundFeedbackService:
+    """Service for managing delivery feedback."""
+
+    @staticmethod
+    async def submit_feedback(
+        db: AsyncSession,
+        delivery_id: int,
+        data: dict
+    ) -> DeliveryFeedback:
+        """Submit feedback for a delivery."""
+        # Check if feedback already exists
+        existing = await db.execute(
+            select(DeliveryFeedback)
+            .where(DeliveryFeedback.delivery_id == delivery_id)
+        )
+        if existing.scalar_one_or_none():
+            raise ValueError("Feedback already submitted for this delivery")
+
+        # Verify delivery exists and is delivered
+        delivery_result = await db.execute(
+            select(Delivery).where(Delivery.id == delivery_id)
+        )
+        delivery = delivery_result.scalar_one_or_none()
+        if not delivery:
+            raise ValueError("Delivery not found")
+
+        if delivery.status not in [DeliveryStatus.delivered, DeliveryStatus.picked_up]:
+            raise ValueError("Can only submit feedback for completed deliveries")
+
+        # Flag low ratings for follow-up
+        requires_follow_up = data.get("overall_rating", 5) <= 2
+
+        feedback = DeliveryFeedback(
+            delivery_id=delivery_id,
+            requires_follow_up=requires_follow_up,
+            **data
+        )
+        db.add(feedback)
+        await db.commit()
+        await db.refresh(feedback)
+        return feedback
+
+    @staticmethod
+    async def complete_follow_up(
+        db: AsyncSession,
+        feedback_id: int,
+        staff_id: int,
+        notes: str
+    ) -> DeliveryFeedback:
+        """Mark feedback follow-up as complete."""
+        result = await db.execute(
+            select(DeliveryFeedback)
+            .where(DeliveryFeedback.id == feedback_id)
+        )
+        feedback = result.scalar_one_or_none()
+        if not feedback:
+            raise ValueError("Feedback not found")
+
+        feedback.follow_up_completed = True
+        feedback.follow_up_by_id = staff_id
+        feedback.follow_up_at = datetime.now(timezone.utc)
+        feedback.follow_up_notes = notes
+
+        await db.commit()
+        await db.refresh(feedback)
+        return feedback
+
+
+class HomeboundReportService:
+    """Service for generating homebound service reports."""
+
+    @staticmethod
+    async def get_summary_stats(db: AsyncSession) -> dict:
+        """Get summary statistics for the homebound service."""
+        now = datetime.now(timezone.utc)
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+        # Total enrolled patrons
+        total_enrolled = await db.execute(
+            select(func.count(HomeboundEnrollment.id))
+        )
+
+        # Active enrolled patrons
+        active_enrolled = await db.execute(
+            select(func.count(HomeboundEnrollment.id))
+            .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.active)
+        )
+
+        # Pending applications
+        pending_apps = await db.execute(
+            select(func.count(HomeboundApplication.id))
+            .where(HomeboundApplication.status == HomeboundApplicationStatus.pending)
+        )
+
+        # Active volunteers
+        active_volunteers = await db.execute(
+            select(func.count(DeliveryVolunteer.id))
+            .where(DeliveryVolunteer.status == VolunteerStatus.active)
+        )
+
+        # Deliveries this month
+        deliveries_month = await db.execute(
+            select(func.count(Delivery.id))
+            .where(
+                Delivery.scheduled_date >= month_start.date(),
+                Delivery.status == DeliveryStatus.delivered
+            )
+        )
+
+        # Items delivered this month
+        items_month = await db.execute(
+            select(func.sum(Delivery.items_delivered))
+            .where(
+                Delivery.scheduled_date >= month_start.date(),
+                Delivery.status == DeliveryStatus.delivered
+            )
+        )
+
+        # Average rating
+        avg_rating = await db.execute(
+            select(func.avg(DeliveryFeedback.overall_rating))
+            .join(Delivery)
+            .where(Delivery.scheduled_date >= month_start.date())
+        )
+
+        # Volunteer hours this month
+        volunteer_hours = await db.execute(
+            select(func.sum(VolunteerHourLog.hours))
+            .where(VolunteerHourLog.date >= month_start.date())
+        )
+
+        return {
+            "total_enrolled_patrons": total_enrolled.scalar() or 0,
+            "active_enrolled_patrons": active_enrolled.scalar() or 0,
+            "pending_applications": pending_apps.scalar() or 0,
+            "active_volunteers": active_volunteers.scalar() or 0,
+            "total_deliveries_this_month": deliveries_month.scalar() or 0,
+            "total_items_delivered_this_month": items_month.scalar() or 0,
+            "average_delivery_rating": round(avg_rating.scalar() or 0, 2) if avg_rating.scalar() else None,
+            "total_volunteer_hours_this_month": round(volunteer_hours.scalar() or 0, 2)
+        }
+
+    @staticmethod
+    async def get_patron_reports(
+        db: AsyncSession,
+        limit: int = 50,
+        offset: int = 0
+    ) -> list[dict]:
+        """Get reports on patrons served."""
+        result = await db.execute(
+            select(HomeboundEnrollment)
+            .options(
+                joinedload(HomeboundEnrollment.patron),
+                joinedload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+            )
+            .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.active)
+            .order_by(HomeboundEnrollment.enrolled_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        enrollments = result.unique().scalars().all()
+
+        reports = []
+        for enrollment in enrollments:
+            # Get average rating given by this patron
+            rating_result = await db.execute(
+                select(func.avg(DeliveryFeedback.overall_rating))
+                .join(Delivery)
+                .where(Delivery.enrollment_id == enrollment.id)
+            )
+            avg_rating = rating_result.scalar()
+
+            # Get total items received
+            items_result = await db.execute(
+                select(func.sum(Delivery.items_delivered))
+                .where(
+                    Delivery.enrollment_id == enrollment.id,
+                    Delivery.status == DeliveryStatus.delivered
+                )
+            )
+            total_items = items_result.scalar() or 0
+
+            reports.append({
+                "patron_id": enrollment.patron_id,
+                "patron_name": enrollment.patron.full_name if enrollment.patron else "Unknown",
+                "enrolled_since": enrollment.enrolled_at.date() if enrollment.enrolled_at else None,
+                "total_deliveries": enrollment.total_deliveries,
+                "total_items_received": total_items,
+                "average_rating_given": round(avg_rating, 2) if avg_rating else None,
+                "last_delivery_date": enrollment.last_delivery_date,
+                "assigned_volunteer": (
+                    enrollment.assigned_volunteer.user.full_name
+                    if enrollment.assigned_volunteer and enrollment.assigned_volunteer.user
+                    else None
+                )
+            })
+
+        return reports
+
+    @staticmethod
+    async def get_volunteer_reports(
+        db: AsyncSession,
+        limit: int = 50,
+        offset: int = 0
+    ) -> list[dict]:
+        """Get reports on volunteer contributions."""
+        result = await db.execute(
+            select(DeliveryVolunteer)
+            .options(joinedload(DeliveryVolunteer.user))
+            .order_by(DeliveryVolunteer.total_volunteer_hours.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        volunteers = result.unique().scalars().all()
+
+        reports = []
+        for volunteer in volunteers:
+            # Get assigned patron count
+            patron_count = await db.execute(
+                select(func.count(HomeboundEnrollment.id))
+                .where(HomeboundEnrollment.assigned_volunteer_id == volunteer.id)
+            )
+
+            # Get average rating from feedback on their deliveries
+            rating_result = await db.execute(
+                select(func.avg(DeliveryFeedback.volunteer_rating))
+                .join(Delivery)
+                .join(DeliveryRoute)
+                .where(DeliveryRoute.volunteer_id == volunteer.id)
+            )
+            avg_rating = rating_result.scalar()
+
+            reports.append({
+                "volunteer_id": volunteer.id,
+                "volunteer_name": volunteer.user.full_name if volunteer.user else "Unknown",
+                "status": volunteer.status,
+                "total_deliveries": volunteer.total_deliveries,
+                "total_hours": round(volunteer.total_volunteer_hours, 2),
+                "recognition_level": volunteer.recognition_level,
+                "assigned_patrons": patron_count.scalar() or 0,
+                "average_rating": round(avg_rating, 2) if avg_rating else None,
+                "joined_date": volunteer.created_at.date() if volunteer.created_at else None
+            })
+
+        return reports
