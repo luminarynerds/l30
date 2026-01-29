@@ -1,143 +1,788 @@
-import React, { useState, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+import React, { useState, useMemo, useCallback } from 'react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Download,
+  ExternalLink,
+} from 'lucide-react'
 import type { Event } from '@/services/api'
+import { clsx } from '@/utils/helpers'
+import { downloadICalFeed } from '@/utils/calendarExport'
+
+// Types
+export type CalendarViewMode = 'month' | 'week'
 
 interface EventCalendarViewProps {
   events: Event[]
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
+  viewMode?: CalendarViewMode
+  showMiniCalendar?: boolean
+  onDateSelect?: (date: Date) => void
+  selectedDate?: Date | null
 }
 
-const EventCalendarView = React.memo(function EventCalendarView({
-  events,
-  onEventClick,
-  onRegister: _onRegister
-}: EventCalendarViewProps) {
-  const [currentDate, setCurrentDate] = useState(new Date())
+interface MiniCalendarProps {
+  currentDate: Date
+  selectedDate: Date | null
+  onDateSelect: (date: Date) => void
+  onMonthChange: (date: Date) => void
+  eventDates: Set<string>
+}
 
+// Utility functions
+const getDaysInMonth = (year: number, month: number): number =>
+  new Date(year, month + 1, 0).getDate()
+
+const getStartOfWeek = (date: Date): Date => {
+  const d = new Date(date)
+  const day = d.getDay()
+  d.setDate(d.getDate() - day)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+const getEndOfWeek = (date: Date): Date => {
+  const d = new Date(date)
+  const day = d.getDay()
+  d.setDate(d.getDate() + (6 - day))
+  d.setHours(23, 59, 59, 999)
+  return d
+}
+
+const formatDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+const isSameDay = (date1: Date, date2: Date): boolean =>
+  date1.getFullYear() === date2.getFullYear() &&
+  date1.getMonth() === date2.getMonth() &&
+  date1.getDate() === date2.getDate()
+
+const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const DAYS_OF_WEEK_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+
+// Mini Calendar Component
+const MiniCalendar = React.memo(function MiniCalendar({
+  currentDate,
+  selectedDate,
+  onDateSelect,
+  onMonthChange,
+  eventDates,
+}: MiniCalendarProps) {
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   const firstDay = new Date(year, month, 1)
-  const lastDay = new Date(year, month + 1, 0)
-  const daysInMonth = lastDay.getDate()
-  const startingDayOfWeek = firstDay.getDay()
+  const daysInMonth = getDaysInMonth(year, month)
+  const startingDay = firstDay.getDay()
+  const today = new Date()
 
-  const goToPreviousMonth = () => setCurrentDate(new Date(year, month - 1, 1))
-  const goToNextMonth = () => setCurrentDate(new Date(year, month + 1, 1))
-  const goToToday = () => setCurrentDate(new Date())
+  const handlePrevMonth = () => onMonthChange(new Date(year, month - 1, 1))
+  const handleNextMonth = () => onMonthChange(new Date(year, month + 1, 1))
 
-  const eventsByDay = useMemo(() =>
-    events.reduce((acc, event) => {
-      const eventDate = new Date(event.start_time)
-      if (eventDate.getFullYear() === year && eventDate.getMonth() === month) {
-        const day = eventDate.getDate()
-        if (!acc[day]) acc[day] = []
-        acc[day].push(event)
-      }
-      return acc
-    }, {} as Record<number, Event[]>),
-    [events, year, month]
+  const handleKeyDown = (e: React.KeyboardEvent, day: number) => {
+    const currentDay = selectedDate?.getDate() || today.getDate()
+    let newDay = currentDay
+
+    switch (e.key) {
+      case 'ArrowLeft':
+        newDay = Math.max(1, currentDay - 1)
+        e.preventDefault()
+        break
+      case 'ArrowRight':
+        newDay = Math.min(daysInMonth, currentDay + 1)
+        e.preventDefault()
+        break
+      case 'ArrowUp':
+        newDay = Math.max(1, currentDay - 7)
+        e.preventDefault()
+        break
+      case 'ArrowDown':
+        newDay = Math.min(daysInMonth, currentDay + 7)
+        e.preventDefault()
+        break
+      case 'Enter':
+      case ' ':
+        onDateSelect(new Date(year, month, day))
+        e.preventDefault()
+        return
+      default:
+        return
+    }
+
+    onDateSelect(new Date(year, month, newDay))
+  }
+
+  const days: React.ReactElement[] = []
+
+  // Empty cells for days before the first
+  for (let i = 0; i < startingDay; i++) {
+    days.push(<div key={`empty-${i}`} className="w-7 h-7" aria-hidden="true" />)
+  }
+
+  // Day cells
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day)
+    const dateKey = formatDateKey(date)
+    const isToday = isSameDay(date, today)
+    const isSelected = selectedDate && isSameDay(date, selectedDate)
+    const hasEvents = eventDates.has(dateKey)
+
+    days.push(
+      <button
+        key={day}
+        onClick={() => onDateSelect(date)}
+        onKeyDown={(e) => handleKeyDown(e, day)}
+        className={clsx(
+          'w-7 h-7 text-xs rounded-full flex items-center justify-center relative transition-colors',
+          'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1',
+          isSelected
+            ? 'bg-lsc-orange text-white font-semibold'
+            : isToday
+              ? 'bg-lsc-cream dark:bg-lsc-brown ring-1 ring-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-semibold'
+              : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
+        )}
+        aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? ', has events' : ''}`}
+        aria-pressed={isSelected || undefined}
+        tabIndex={isSelected || (day === 1 && !selectedDate) ? 0 : -1}
+      >
+        {day}
+        {hasEvents && !isSelected && (
+          <span
+            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-lsc-orange dark:bg-lsc-orange-light"
+            aria-hidden="true"
+          />
+        )}
+      </button>
+    )
+  }
+
+  const monthName = currentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+
+  return (
+    <div
+      className="bg-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-lsc-border dark:border-earth-700"
+      role="application"
+      aria-label="Mini calendar for date navigation"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between mb-2">
+        <button
+          onClick={handlePrevMonth}
+          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          aria-label="Previous month"
+        >
+          <ChevronLeft className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
+        </button>
+        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+          {monthName}
+        </span>
+        <button
+          onClick={handleNextMonth}
+          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          aria-label="Next month"
+        >
+          <ChevronRight className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
+        </button>
+      </div>
+
+      {/* Day headers */}
+      <div className="grid grid-cols-7 gap-0.5 mb-1">
+        {DAYS_OF_WEEK_SHORT.map((day, i) => (
+          <div
+            key={day + i}
+            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-lsc-dark/60 dark:text-lsc-cream/60"
+            aria-hidden="true"
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+
+      {/* Calendar grid */}
+      <div className="grid grid-cols-7 gap-0.5" role="grid" aria-label="Calendar days">
+        {days}
+      </div>
+
+      {/* Today button */}
+      <button
+        onClick={() => {
+          const now = new Date()
+          onMonthChange(now)
+          onDateSelect(now)
+        }}
+        className="mt-2 w-full text-xs text-center text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded py-1"
+      >
+        Today
+      </button>
+    </div>
   )
+})
 
-  const calendarDays = []
+// Calendar Export Menu Component
+interface CalendarExportMenuProps {
+  events: Event[]
+  onClose: () => void
+}
+
+const CalendarExportMenu = React.memo(function CalendarExportMenu({
+  events,
+  onClose,
+}: CalendarExportMenuProps) {
+  const handleExportAll = () => {
+    downloadICalFeed(events, 'library-events.ics')
+    onClose()
+  }
+
+  const handleCopySubscriptionUrl = () => {
+    // In a real app, this would be a URL to an API endpoint that serves the iCal feed
+    const subscriptionUrl = `${window.location.origin}/api/v1/events/calendar.ics`
+    navigator.clipboard.writeText(subscriptionUrl)
+    onClose()
+  }
+
+  return (
+    <div
+      className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
+      role="menu"
+      aria-label="Calendar export options"
+    >
+      <button
+        onClick={handleExportAll}
+        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+        role="menuitem"
+      >
+        <Download className="w-4 h-4" aria-hidden="true" />
+        Download all events (.ics)
+      </button>
+      <button
+        onClick={handleCopySubscriptionUrl}
+        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+        role="menuitem"
+      >
+        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+        Copy subscription URL
+      </button>
+      <div className="border-t border-lsc-border dark:border-earth-700 my-1" role="separator" />
+      <p className="px-3 py-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        Subscribe in Google Calendar or Outlook to stay updated
+      </p>
+    </div>
+  )
+})
+
+// Single Event Card for Calendar
+interface EventCardProps {
+  event: Event
+  onClick: () => void
+  compact?: boolean
+}
+
+const EventCard = React.memo(function EventCard({ event, onClick, compact = false }: EventCardProps) {
+  const time = new Date(event.start_time).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+
+  if (compact) {
+    return (
+      <button
+        onClick={onClick}
+        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-lsc-300 dark:border-lsc-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        aria-label={`View event: ${event.title} at ${time}`}
+      >
+        <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          {event.title}
+        </div>
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+          <Clock className="w-3 h-3" aria-hidden="true" />
+          {time}
+        </div>
+      </button>
+    )
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-lsc-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+      aria-label={`View event: ${event.title} at ${time}`}
+    >
+      <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+        {event.title}
+      </div>
+      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1 text-xs mt-1">
+        <Clock className="w-3 h-3" aria-hidden="true" />
+        {time}
+      </div>
+      {event.location && (
+        <div className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs truncate mt-0.5">
+          {event.location}
+        </div>
+      )}
+    </button>
+  )
+})
+
+// Month View Component
+interface MonthViewProps {
+  currentDate: Date
+  events: Event[]
+  onEventClick: (event: Event) => void
+  selectedDate: Date | null
+  onDateSelect: (date: Date) => void
+}
+
+const MonthView = React.memo(function MonthView({
+  currentDate,
+  events,
+  onEventClick,
+  selectedDate,
+  onDateSelect,
+}: MonthViewProps) {
+  const year = currentDate.getFullYear()
+  const month = currentDate.getMonth()
+  const firstDay = new Date(year, month, 1)
+  const daysInMonth = getDaysInMonth(year, month)
+  const startingDayOfWeek = firstDay.getDay()
   const today = new Date()
   const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month
 
+  const eventsByDay = useMemo(
+    () =>
+      events.reduce(
+        (acc, event) => {
+          const eventDate = new Date(event.start_time)
+          if (eventDate.getFullYear() === year && eventDate.getMonth() === month) {
+            const day = eventDate.getDate()
+            if (!acc[day]) acc[day] = []
+            acc[day].push(event)
+          }
+          return acc
+        },
+        {} as Record<number, Event[]>
+      ),
+    [events, year, month]
+  )
+
+  const calendarDays: React.ReactElement[] = []
+
+  // Empty cells before first day
   for (let i = 0; i < startingDayOfWeek; i++) {
-    calendarDays.push(<div key={'empty-' + i} className="p-2" />)
+    calendarDays.push(<div key={`empty-${i}`} className="p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px]" />)
   }
 
+  // Day cells
   for (let day = 1; day <= daysInMonth; day++) {
     const isToday = isCurrentMonth && today.getDate() === day
     const dayEvents = eventsByDay[day] || []
     const hasEvents = dayEvents.length > 0
+    const isSelected = selectedDate && selectedDate.getDate() === day &&
+      selectedDate.getMonth() === month && selectedDate.getFullYear() === year
 
-    const cellClass = 'p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px] border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors ' +
-      (isToday ? 'bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange ' : '') +
-      (hasEvents ? 'bg-lsc-cream dark:bg-lsc-brown/10' : 'bg-white dark:bg-earth-800')
+    const cellClass = clsx(
+      'p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px] border border-lsc-border dark:border-earth-700 transition-colors cursor-pointer',
+      isSelected
+        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 ring-2 ring-lsc-orange'
+        : isToday
+          ? 'bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange'
+          : hasEvents
+            ? 'bg-lsc-cream dark:bg-lsc-brown/10 hover:bg-lsc-border dark:hover:bg-lsc-brown/20'
+            : 'bg-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
+    )
 
-    const dayClass = 'text-sm font-semibold mb-1 ' +
-      (isToday ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream/80')
+    const dayClass = clsx(
+      'text-sm font-semibold mb-1',
+      isToday
+        ? 'text-lsc-orange dark:text-lsc-orange-light'
+        : 'text-lsc-dark dark:text-lsc-cream/80'
+    )
 
     calendarDays.push(
-      <div key={day} className={cellClass}>
+      <div
+        key={day}
+        className={cellClass}
+        onClick={() => onDateSelect(new Date(year, month, day))}
+        role="gridcell"
+        aria-label={`${new Date(year, month, day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? `, ${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}` : ''}`}
+        tabIndex={isToday || isSelected ? 0 : -1}
+      >
         <div className={dayClass}>{day}</div>
         <div className="space-y-1">
-          {dayEvents.map((event) => (
-            <button
+          {dayEvents.slice(0, 3).map((event) => (
+            <EventCard
               key={event.id}
+              event={event}
               onClick={() => onEventClick(event)}
-              className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-lsc-300 dark:border-lsc-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label={`View event: ${event.title} at ${new Date(event.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`}
-            >
-              <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
-                {event.title}
-              </div>
-              <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
-                <Clock className="w-3 h-3" aria-hidden="true" />
-                {new Date(event.start_time).toLocaleTimeString('en-US', {
-                  hour: 'numeric',
-                  minute: '2-digit'
-                })}
-              </div>
-            </button>
+              compact
+            />
           ))}
+          {dayEvents.length > 3 && (
+            <div className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+              +{dayEvents.length - 3} more
+            </div>
+          )}
         </div>
       </div>
     )
   }
 
-  const monthName = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  return (
+    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="min-w-[480px] sm:min-w-0">
+        {/* Day headers */}
+        <div className="grid grid-cols-7 gap-0 mb-2" role="row">
+          {DAYS_OF_WEEK.map((day) => (
+            <div
+              key={day}
+              className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/80"
+              role="columnheader"
+            >
+              {day}
+            </div>
+          ))}
+        </div>
+
+        {/* Calendar grid */}
+        <div
+          className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700"
+          role="grid"
+          aria-label="Month calendar grid"
+        >
+          {calendarDays}
+        </div>
+      </div>
+    </div>
+  )
+})
+
+// Week View Component
+interface WeekViewProps {
+  currentDate: Date
+  events: Event[]
+  onEventClick: (event: Event) => void
+  selectedDate: Date | null
+}
+
+const WeekView = React.memo(function WeekView({
+  currentDate,
+  events,
+  onEventClick,
+  selectedDate,
+}: WeekViewProps) {
+  const weekStart = getStartOfWeek(currentDate)
+  const today = new Date()
+
+  const weekDays = useMemo(() => {
+    const days: Date[] = []
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart)
+      d.setDate(weekStart.getDate() + i)
+      days.push(d)
+    }
+    return days
+  }, [weekStart])
+
+  const eventsByDay = useMemo(() => {
+    const map: Record<string, Event[]> = {}
+    const weekEnd = getEndOfWeek(currentDate)
+
+    events.forEach((event) => {
+      const eventDate = new Date(event.start_time)
+      if (eventDate >= weekStart && eventDate <= weekEnd) {
+        const key = formatDateKey(eventDate)
+        if (!map[key]) map[key] = []
+        map[key].push(event)
+      }
+    })
+
+    // Sort events by time within each day
+    Object.keys(map).forEach((key) => {
+      const events = map[key]
+      if (events) {
+        events.sort(
+          (a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
+        )
+      }
+    })
+
+    return map
+  }, [events, weekStart, currentDate])
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-4 sm:mb-6">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {monthName}
-        </h2>
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button onClick={goToToday} className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-            Today
-          </button>
-          <button onClick={goToPreviousMonth} aria-label="Previous month" className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-          <button onClick={goToNextMonth} aria-label="Next month" className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-        </div>
-      </div>
+    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="min-w-[600px]">
+        {/* Day headers with dates */}
+        <div className="grid grid-cols-7 gap-2 mb-3" role="row">
+          {weekDays.map((day) => {
+            const isToday = isSameDay(day, today)
+            const isSelected = selectedDate && isSameDay(day, selectedDate)
 
-      {/* Mobile hint */}
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2 sm:hidden">
-        Swipe to see full calendar →
-      </p>
-
-      {/* Scrollable calendar wrapper for mobile */}
-      <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="min-w-[480px] sm:min-w-0">
-          <div className="grid grid-cols-7 gap-0 mb-2">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-              <div key={day} className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/80">
-                {day}
+            return (
+              <div
+                key={day.toISOString()}
+                className={clsx(
+                  'text-center p-2 rounded-lg transition-colors',
+                  isSelected
+                    ? 'bg-lsc-orange text-white'
+                    : isToday
+                      ? 'bg-lsc-cream dark:bg-lsc-brown ring-1 ring-lsc-orange'
+                      : ''
+                )}
+                role="columnheader"
+              >
+                <div
+                  className={clsx(
+                    'text-xs font-medium',
+                    isSelected
+                      ? 'text-white/80'
+                      : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                  )}
+                >
+                  {day.toLocaleDateString('en-US', { weekday: 'short' })}
+                </div>
+                <div
+                  className={clsx(
+                    'text-lg font-bold',
+                    isSelected
+                      ? 'text-white'
+                      : isToday
+                        ? 'text-lsc-orange dark:text-lsc-orange-light'
+                        : 'text-lsc-dark dark:text-lsc-cream'
+                  )}
+                >
+                  {day.getDate()}
+                </div>
               </div>
-            ))}
-          </div>
+            )
+          })}
+        </div>
 
-          <div className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700">
-            {calendarDays}
-          </div>
+        {/* Events grid */}
+        <div
+          className="grid grid-cols-7 gap-2"
+          role="grid"
+          aria-label="Week calendar grid"
+        >
+          {weekDays.map((day) => {
+            const key = formatDateKey(day)
+            const dayEvents = eventsByDay[key] || []
+
+            return (
+              <div
+                key={key}
+                className="min-h-[200px] bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-2 space-y-2"
+                role="gridcell"
+                aria-label={`${day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
+              >
+                {dayEvents.length === 0 ? (
+                  <div className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 text-center py-4">
+                    No events
+                  </div>
+                ) : (
+                  dayEvents.map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      onClick={() => onEventClick(event)}
+                    />
+                  ))
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
+    </div>
+  )
+})
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange rounded" />
-          <span>Today</span>
+// Main Calendar Component
+const EventCalendarView = React.memo(function EventCalendarView({
+  events,
+  onEventClick,
+  onRegister: _onRegister,
+  viewMode = 'month',
+  showMiniCalendar = false,
+  onDateSelect,
+  selectedDate: externalSelectedDate,
+}: EventCalendarViewProps) {
+  const [currentDate, setCurrentDate] = useState(new Date())
+  const [internalSelectedDate, setInternalSelectedDate] = useState<Date | null>(null)
+  const [showExportMenu, setShowExportMenu] = useState(false)
+
+  const selectedDate = externalSelectedDate ?? internalSelectedDate
+
+  const handleDateSelect = useCallback(
+    (date: Date) => {
+      setInternalSelectedDate(date)
+      if (onDateSelect) {
+        onDateSelect(date)
+      }
+      // Navigate to the month/week containing the selected date
+      setCurrentDate(date)
+    },
+    [onDateSelect]
+  )
+
+  const eventDates = useMemo(() => {
+    const dates = new Set<string>()
+    events.forEach((event) => {
+      const date = new Date(event.start_time)
+      dates.add(formatDateKey(date))
+    })
+    return dates
+  }, [events])
+
+  const goToPrevious = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))
+    } else {
+      const newDate = new Date(currentDate)
+      newDate.setDate(currentDate.getDate() - 7)
+      setCurrentDate(newDate)
+    }
+  }
+
+  const goToNext = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))
+    } else {
+      const newDate = new Date(currentDate)
+      newDate.setDate(currentDate.getDate() + 7)
+      setCurrentDate(newDate)
+    }
+  }
+
+  const goToToday = () => {
+    const today = new Date()
+    setCurrentDate(today)
+    handleDateSelect(today)
+  }
+
+  const getHeaderTitle = () => {
+    if (viewMode === 'month') {
+      return currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    } else {
+      const weekStart = getStartOfWeek(currentDate)
+      const weekEnd = getEndOfWeek(currentDate)
+      const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' })
+      const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' })
+      const year = weekEnd.getFullYear()
+
+      if (startMonth === endMonth) {
+        return `${startMonth} ${weekStart.getDate()}-${weekEnd.getDate()}, ${year}`
+      }
+      return `${startMonth} ${weekStart.getDate()} - ${endMonth} ${weekEnd.getDate()}, ${year}`
+    }
+  }
+
+  return (
+    <div className={clsx('flex gap-4', showMiniCalendar ? 'flex-col lg:flex-row' : '')}>
+      {/* Mini Calendar Sidebar */}
+      {showMiniCalendar && (
+        <div className="w-full lg:w-auto lg:flex-shrink-0">
+          <MiniCalendar
+            currentDate={currentDate}
+            selectedDate={selectedDate}
+            onDateSelect={handleDateSelect}
+            onMonthChange={setCurrentDate}
+            eventDates={eventDates}
+          />
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-brown/10 border border-lsc-border dark:border-earth-700 rounded" />
-          <span>Has events</span>
+      )}
+
+      {/* Main Calendar */}
+      <div className="flex-1 bg-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            {getHeaderTitle()}
+          </h2>
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Export button */}
+            <div className="relative">
+              <button
+                onClick={() => setShowExportMenu(!showExportMenu)}
+                className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                aria-label="Export calendar"
+                aria-expanded={showExportMenu}
+                aria-haspopup="menu"
+              >
+                <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+              {showExportMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowExportMenu(false)}
+                    aria-hidden="true"
+                  />
+                  <CalendarExportMenu events={events} onClose={() => setShowExportMenu(false)} />
+                </>
+              )}
+            </div>
+
+            <button
+              onClick={goToToday}
+              className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            >
+              Today
+            </button>
+            <button
+              onClick={goToPrevious}
+              aria-label={viewMode === 'month' ? 'Previous month' : 'Previous week'}
+              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            >
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+            <button
+              onClick={goToNext}
+              aria-label={viewMode === 'month' ? 'Next month' : 'Next week'}
+              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            >
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile hint */}
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2 sm:hidden">
+          Swipe to see full calendar
+        </p>
+
+        {/* Calendar Content */}
+        {viewMode === 'month' ? (
+          <MonthView
+            currentDate={currentDate}
+            events={events}
+            onEventClick={onEventClick}
+            selectedDate={selectedDate}
+            onDateSelect={handleDateSelect}
+          />
+        ) : (
+          <WeekView
+            currentDate={currentDate}
+            events={events}
+            onEventClick={onEventClick}
+            selectedDate={selectedDate}
+          />
+        )}
+
+        {/* Legend */}
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange rounded" />
+            <span>Today</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-brown/10 border border-lsc-border dark:border-earth-700 rounded" />
+            <span>Has events</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-lsc-orange/10 dark:bg-lsc-orange/20 ring-2 ring-lsc-orange rounded" />
+            <span>Selected</span>
+          </div>
         </div>
       </div>
     </div>
@@ -145,3 +790,10 @@ const EventCalendarView = React.memo(function EventCalendarView({
 })
 
 export default EventCalendarView
+
+// Export additional calendar utilities for use in other components
+export {
+  downloadICalEvent,
+  downloadICalFeed,
+  generateGoogleCalendarUrl,
+} from '@/utils/calendarExport'
