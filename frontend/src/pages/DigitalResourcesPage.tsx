@@ -218,6 +218,10 @@ const faqs = [
     question: 'Is the library using AI to pick my books?',
     answer: 'We aren\'t. But Libby is. OverDrive (the company that runs the Libby app) recently launched an AI tool called "Inspire Me" and has started allowing AI-narrated audiobooks into the collection. If you use the "Inspire Me" feature in Libby, you\'re chatting with an AI, not a librarian. It\'s okay for ideas, but it doesn\'t know what you actually like. Some audiobooks are now read by "Digital Voices." We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
   },
+  {
+    question: 'Do these apps track me? What about their AI?',
+    answer: 'Honestly? We don\'t fully know. These are third-party companies with their own privacy policies that we didn\'t write and can\'t control. Most of them probably use algorithms to recommend stuff—whether that counts as "AI" depends on who you ask. We genuinely don\'t have visibility into what they do with your reading or viewing history. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. Your cover letter stays your cover letter. For everything else, we link to each service\'s privacy policy. You can usually turn off personalized recommendations in settings. And if you want us to dig into a specific service, ask—we\'re curious too.',
+  },
 ]
 
 // ResourceCard component - Enhanced with metadata, features, and exit strategy
@@ -260,13 +264,8 @@ function ResourceCard({ resource, expanded, onToggle }: {
               {resource.difficulty && (
                 <>
                   <span className="text-lsc-dark/40 dark:text-lsc-cream/40">•</span>
-                  <span className={clsx(
-                    'font-medium',
-                    resource.difficulty === 'easy' && 'text-green-600 dark:text-green-400',
-                    resource.difficulty === 'medium' && 'text-yellow-600 dark:text-yellow-400',
-                    resource.difficulty === 'advanced' && 'text-orange-600 dark:text-orange-400'
-                  )}>
-                    {resource.difficulty === 'easy' ? 'Easy' : resource.difficulty === 'medium' ? 'Moderate' : 'Advanced'}
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {resource.difficulty === 'easy' ? 'Pretty straightforward' : resource.difficulty === 'medium' ? 'One small hoop' : 'Worth the setup'}
                   </span>
                 </>
               )}
@@ -396,6 +395,16 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </p>
       </div>
 
+      {/* Simple decision helper - reduces cognitive load */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-center">
+        <p className="text-base text-lsc-dark dark:text-lsc-cream">
+          <strong>Not sure where to start?</strong> Libby for reading. Hoopla for watching. That's the whole strategy.
+        </p>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          (The other stuff is great too, but nobody's keeping score.)
+        </p>
+      </div>
+
       {/* Transparency note - streamlined, factual language */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
@@ -448,6 +457,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
           ))}
         </div>
       </section>
+
+      {/* Reassurance for overwhelmed users - reduces anxiety */}
+      <div className="text-center py-4">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">
+          Feeling overwhelmed? You don't need to use all of these. You don't need to use any of them.
+          Your library card works on regular books too. (Remember books? They're still great.)
+        </p>
+      </div>
 
       {/* Build Your Own AI Tools - Promotional Section */}
       {/* This section highlights an alternative to subscription-based tools */}
