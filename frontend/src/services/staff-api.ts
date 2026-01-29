@@ -772,22 +772,63 @@ export interface Role {
   id: string
   name: string
   description?: string
-  permissions: string[]
-  created_at?: string
-  updated_at?: string
+  permissions: string[]  // Array of permission codes
 }
 
 export interface Permission {
-  id: string
+  id: number
+  code: string
   name: string
-  description?: string
-  category?: string
+  description?: string | null
+  category: string
 }
 
 export interface RolePermission {
   role_id: string
-  permission_id: string
+  permission_id: number
 }
+
+// Permission templates for common role configurations
+export interface PermissionTemplate {
+  id: string
+  name: string
+  description: string
+  permissionCodes: string[]
+}
+
+// Pre-defined permission templates
+export const PERMISSION_TEMPLATES: PermissionTemplate[] = [
+  {
+    id: 'full_circulation',
+    name: 'Full Circulation Access',
+    description: 'All checkout, return, hold, and renewal operations',
+    permissionCodes: ['circulation.checkout', 'circulation.return', 'circulation.hold', 'circulation.renew', 'circulation.view'],
+  },
+  {
+    id: 'catalog_management',
+    name: 'Catalog Management',
+    description: 'Add, edit, and manage catalog items',
+    permissionCodes: ['catalog.view', 'catalog.create', 'catalog.update', 'catalog.delete'],
+  },
+  {
+    id: 'patron_management',
+    name: 'Patron Management',
+    description: 'View and manage patron accounts',
+    permissionCodes: ['patron.view', 'patron.create', 'patron.update', 'patron.block'],
+  },
+  {
+    id: 'reports_readonly',
+    name: 'Reports (Read Only)',
+    description: 'View reports and analytics',
+    permissionCodes: ['reports.view', 'analytics.view'],
+  },
+  {
+    id: 'staff_basic',
+    name: 'Basic Staff Access',
+    description: 'Standard staff operations for daily work',
+    permissionCodes: ['circulation.checkout', 'circulation.return', 'circulation.view', 'patron.view', 'catalog.view'],
+  },
+]
 
 export interface ScheduleEntry {
   id: number
@@ -997,7 +1038,7 @@ export async function listPermissions(token: string): Promise<Permission[]> {
   }
 }
 
-export async function assignPermissionToRole(token: string, roleId: string, permissionId: string): Promise<Role> {
+export async function assignPermissionToRole(token: string, roleId: string, permissionId: number): Promise<Role> {
   try {
     return await fetchApi<Role>(`/roles/${roleId}/permissions/${permissionId}`, {
       method: 'POST',
@@ -1011,7 +1052,7 @@ export async function assignPermissionToRole(token: string, roleId: string, perm
   }
 }
 
-export async function removePermissionFromRole(token: string, roleId: string, permissionId: string): Promise<Role> {
+export async function removePermissionFromRole(token: string, roleId: string, permissionId: number): Promise<Role> {
   try {
     return await fetchApi<Role>(`/roles/${roleId}/permissions/${permissionId}`, {
       method: 'DELETE',
@@ -1023,6 +1064,34 @@ export async function removePermissionFromRole(token: string, roleId: string, pe
     }
     throw error
   }
+}
+
+// Bulk permission operations for templates
+export async function applyPermissionTemplate(
+  token: string,
+  roleId: string,
+  permissionCodes: string[],
+  allPermissions: Permission[]
+): Promise<Role> {
+  // Map permission codes to IDs
+  const permissionMap = new Map(allPermissions.map(p => [p.code, p.id]))
+
+  // Get current role permissions
+  const role = await getRole(token, roleId)
+  const currentCodes = new Set(role.permissions)
+
+  // Add missing permissions from template
+  for (const code of permissionCodes) {
+    if (!currentCodes.has(code)) {
+      const permissionId = permissionMap.get(code)
+      if (permissionId) {
+        await assignPermissionToRole(token, roleId, permissionId)
+      }
+    }
+  }
+
+  // Return updated role
+  return getRole(token, roleId)
 }
 
 // Schedule Management

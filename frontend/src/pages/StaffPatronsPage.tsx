@@ -36,6 +36,55 @@ import {
   FineType,
 } from "../services/staff-api"
 import {
+  getPatronNotes,
+  createPatronNote,
+  updatePatronNote,
+  deletePatronNote,
+  getPatronMessages,
+  sendPatronMessage,
+  getMessageTemplates,
+  PatronNote,
+  PatronMessage,
+  MessageTemplate,
+  NoteCategory,
+  MessageType,
+  MessageChannel,
+  getNoteCategoryLabel,
+  getNoteCategoryColor,
+  getMessageTypeLabel,
+  getMessageTypeColor,
+  getMessageChannelLabel,
+  getNoteCategories,
+  getMessageChannels,
+} from "../services/patron-communication-api"
+import {
+  listTags,
+  createTag,
+  updateTag,
+  deleteTag,
+  getPatronTags,
+  assignTagToPatron,
+  removeTagFromPatron,
+  bulkAssignTag,
+  listGroups,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+  getGroupDetail,
+  addGroupMember,
+  removeGroupMember,
+  getGroupStats,
+  exportGroupMembers,
+  sendGroupMessage,
+  getTagColorClasses,
+  TAG_COLORS,
+  Tag,
+  PatronTag,
+  PatronGroup,
+  GroupDetail,
+  GroupStats,
+} from "../services/patron-segmentation-api"
+import {
   Search,
   User,
   Mail,
@@ -76,11 +125,18 @@ import {
   FileText,
   Wallet,
   History,
+  MessageSquare,
+  Send,
+  Trash2,
+  Plus,
+  StickyNote,
+  Eye,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
 type StatusFilter = "all" | "active" | "blocked"
 type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
+type CommunicationSubTab = "notes" | "messages" | "compose"
 
 interface PatronDetail extends Patron {
   checkouts?: PatronCheckout[]
@@ -122,7 +178,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [isTogglingBlock, setIsTogglingBlock] = useState(false)
 
   // Detail tabs
-  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history">("profile")
+  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">("profile")
 
   // Statistics dashboard state
   const [statistics, setStatistics] = useState<PatronStatistics | null>(null)
@@ -151,6 +207,28 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [planNotes, setPlanNotes] = useState("")
   const [isCreatingPlan, setIsCreatingPlan] = useState(false)
   const receiptRef = useRef<HTMLDivElement>(null)
+
+  // Communication state
+  const [communicationSubTab, setCommunicationSubTab] = useState<CommunicationSubTab>("notes")
+  const [patronNotes, setPatronNotes] = useState<PatronNote[]>([])
+  const [patronMessages, setPatronMessages] = useState<PatronMessage[]>([])
+  const [messageTemplates, setMessageTemplates] = useState<MessageTemplate[]>([])
+  const [isLoadingCommunication, setIsLoadingCommunication] = useState(false)
+  const [isSendingMessage, setIsSendingMessage] = useState(false)
+  const [isSavingNote, setIsSavingNote] = useState(false)
+  // Note form state
+  const [showNoteForm, setShowNoteForm] = useState(false)
+  const [editingNote, setEditingNote] = useState<PatronNote | null>(null)
+  const [noteContent, setNoteContent] = useState("")
+  const [noteCategory, setNoteCategory] = useState<NoteCategory>("general")
+  // Message form state
+  const [selectedTemplate, setSelectedTemplate] = useState<MessageTemplate | null>(null)
+  const [messageSubject, setMessageSubject] = useState("")
+  const [messageBody, setMessageBody] = useState("")
+  const [messageChannel, setMessageChannel] = useState<MessageChannel>("email")
+  const [messageType, setMessageType] = useState<MessageType>("custom")
+  // Message viewer state
+  const [viewingMessage, setViewingMessage] = useState<PatronMessage | null>(null)
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -313,6 +391,126 @@ export default function StaffPatronsPage(): React.ReactElement {
       loadFinesData()
     }
   }, [activeTab, selectedPatron, loadFinesData])
+
+  // Load communication data
+  const loadCommunicationData = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingCommunication(true)
+    try {
+      const [notesData, messagesData, templatesData] = await Promise.all([
+        getPatronNotes(token, selectedPatron.id),
+        getPatronMessages(token, selectedPatron.id),
+        getMessageTemplates(token),
+      ])
+      setPatronNotes(notesData.notes)
+      setPatronMessages(messagesData.messages)
+      setMessageTemplates(templatesData)
+    } catch (err) {
+      toast.error("Failed to load communication data")
+    } finally {
+      setIsLoadingCommunication(false)
+    }
+  }, [token, selectedPatron])
+
+  // Load communication when tab changes to communication
+  useEffect(() => {
+    if (activeTab === "communication" && selectedPatron) {
+      loadCommunicationData()
+    }
+  }, [activeTab, selectedPatron, loadCommunicationData])
+
+  // Handle create/update note
+  const handleSaveNote = async () => {
+    if (!token || !selectedPatron || !noteContent.trim()) return
+    setIsSavingNote(true)
+    try {
+      if (editingNote) {
+        await updatePatronNote(token, selectedPatron.id, editingNote.id, {
+          content: noteContent,
+          category: noteCategory,
+        })
+        toast.success("Note updated")
+      } else {
+        await createPatronNote(token, selectedPatron.id, {
+          content: noteContent,
+          category: noteCategory,
+        })
+        toast.success("Note added")
+      }
+      setShowNoteForm(false)
+      setEditingNote(null)
+      setNoteContent("")
+      setNoteCategory("general")
+      loadCommunicationData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save note")
+    } finally {
+      setIsSavingNote(false)
+    }
+  }
+
+  // Handle delete note
+  const handleDeleteNote = async (noteId: number) => {
+    if (!token || !selectedPatron) return
+    if (!window.confirm("Are you sure you want to delete this note?")) return
+    try {
+      await deletePatronNote(token, selectedPatron.id, noteId)
+      toast.success("Note deleted")
+      loadCommunicationData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete note")
+    }
+  }
+
+  // Handle edit note
+  const handleEditNote = (note: PatronNote) => {
+    setEditingNote(note)
+    setNoteContent(note.content)
+    setNoteCategory(note.category)
+    setShowNoteForm(true)
+  }
+
+  // Handle template selection
+  const handleTemplateSelect = (template: MessageTemplate | null) => {
+    setSelectedTemplate(template)
+    if (template) {
+      setMessageSubject(template.subject)
+      setMessageBody(template.body)
+      setMessageType(template.id as MessageType)
+    } else {
+      setMessageSubject("")
+      setMessageBody("")
+      setMessageType("custom")
+    }
+  }
+
+  // Handle send message
+  const handleSendMessage = async () => {
+    if (!token || !selectedPatron || !messageSubject.trim() || !messageBody.trim()) {
+      toast.error("Please fill in subject and message body")
+      return
+    }
+    setIsSendingMessage(true)
+    try {
+      await sendPatronMessage(token, selectedPatron.id, {
+        message_type: messageType,
+        channel: messageChannel,
+        subject: messageSubject,
+        body: messageBody,
+      })
+      toast.success(`Message sent via ${getMessageChannelLabel(messageChannel)}`)
+      setMessageSubject("")
+      setMessageBody("")
+      setSelectedTemplate(null)
+      setMessageType("custom")
+      setCommunicationSubTab("messages")
+      loadCommunicationData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to send message")
+    } finally {
+      setIsSendingMessage(false)
+    }
+  }
 
   // Handle partial payment
   const handlePayment = async () => {
@@ -1121,7 +1319,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   </div>
 
                   {/* Tabs */}
-                  <div className="flex border-b border-lsc-border dark:border-earth-700">
+                  <div className="flex border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
                     {(
                       [
                         { id: "profile", label: "Profile", icon: User },
@@ -1129,6 +1327,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         { id: "holds", label: "Holds", icon: Clock },
                         { id: "fines", label: "Fines", icon: DollarSign },
                         { id: "history", label: "History", icon: BookOpen },
+                        { id: "communication", label: "Communication", icon: MessageSquare },
                       ] as const
                     ).map((tab) => (
                       <button
