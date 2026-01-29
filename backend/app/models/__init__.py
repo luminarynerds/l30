@@ -70,4 +70,9 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .edi import (
+    EDIStandard, EDIMessageType, TransportProtocol, EDITransactionStatus,
+    EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
+    EDIShipmentNotice, EDIOrderResponse
+)
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
