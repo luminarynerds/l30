@@ -86,3 +86,23 @@ async def update_board_member(
     await db.commit()
     await db.refresh(member)
     return member
+
+
+@router.delete("/members/{member_id}")
+async def delete_board_member(
+    member_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a board member - admin only."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
+    member = result.scalar_one_or_none()
+    if not member:
+        raise HTTPException(status_code=404, detail="Board member not found")
+
+    await db.delete(member)
+    await db.commit()
+    return {"message": "Board member deleted"}
