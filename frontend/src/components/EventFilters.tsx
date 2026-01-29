@@ -1,9 +1,12 @@
-import { Search, X, Filter } from 'lucide-react'
+import { Search, X, Filter, History, Tag } from 'lucide-react'
 import type { EventFilters } from '@/services/api'
 
 interface EventFiltersProps {
   filters: EventFilters
   onChange: (filters: EventFilters) => void
+  showPastEvents?: boolean
+  onTogglePastEvents?: (show: boolean) => void
+  availableTags?: string[]
 }
 
 const CATEGORIES = [
@@ -31,11 +34,18 @@ const AUDIENCES = [
   { value: 'All Ages', label: 'All Ages' },
 ]
 
-export default function EventFilters({ filters, onChange }: EventFiltersProps): React.ReactElement {
+export default function EventFilters({
+  filters,
+  onChange,
+  showPastEvents = false,
+  onTogglePastEvents,
+  availableTags = [],
+}: EventFiltersProps): React.ReactElement {
   const activeFilterCount = [
     filters.category,
     filters.audience,
     filters.search,
+    filters.tag,
   ].filter(Boolean).length
 
   const handleClearFilters = () => {
@@ -67,7 +77,7 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Search Input */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 dark:text-lsc-cream/80" />
@@ -113,7 +123,55 @@ export default function EventFilters({ filters, onChange }: EventFiltersProps): 
             ))}
           </select>
         </div>
+
+        {/* Tag Dropdown */}
+        {availableTags.length > 0 && (
+          <div>
+            <label htmlFor="event-tag-filter" className="sr-only">Filter by tag</label>
+            <div className="relative">
+              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 pointer-events-none" aria-hidden="true" />
+              <select
+                id="event-tag-filter"
+                value={filters.tag || ''}
+                onChange={(e) => { const rest = { ...filters }; delete rest.tag; onChange(e.target.value ? { ...rest, tag: e.target.value } : rest); }}
+                className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange appearance-none"
+              >
+                <option value="">All Tags</option>
+                {availableTags.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Past Events Toggle */}
+      {onTogglePastEvents && (
+        <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">
+          <button
+            onClick={() => onTogglePastEvents(!showPastEvents)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+              showPastEvents
+                ? 'bg-lsc-orange text-white'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-600'
+            }`}
+            role="switch"
+            aria-checked={showPastEvents}
+            aria-label={showPastEvents ? 'Showing past events' : 'Show past events'}
+          >
+            <History className="w-4 h-4" aria-hidden="true" />
+            <span>{showPastEvents ? 'Showing Past Events' : 'Show Past Events'}</span>
+          </button>
+          {showPastEvents && (
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-4">
+              Browsing historical events from the archive
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

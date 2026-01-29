@@ -18,6 +18,7 @@ from .cohort import (Cohort, CohortMember, CohortMemberRole,
 from .community import CookieOfTheWeek, ErnieSighting, StaffBio
 from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
+from .event_review import EventReview
 from .favorite import Favorite
 from .fine import Fine, FineStatus, FineType
 from .gamification import (Achievement, AchievementCategory, LabCompletion,

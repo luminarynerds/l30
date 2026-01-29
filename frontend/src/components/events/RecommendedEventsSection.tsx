@@ -1,0 +1,204 @@
+/**
+ * RecommendedEventsSection - Shows personalized event recommendations
+ * Based on user's category and audience preferences
+ */
+import { Sparkles, Settings } from 'lucide-react'
+import type { Event } from '@/services/api'
+import type { EventPreferences } from '@/hooks/useEventPersonalization'
+import EventCard from './EventCard'
+
+interface RecommendedEventsSectionProps {
+  events: Event[]
+  preferences: EventPreferences
+  matchesPreferences: (category: string | null, audience: string | null) => boolean
+  onToggleBookmark: (eventId: number) => void
+  isBookmarked: (eventId: number) => boolean
+  onViewEvent: (event: Event) => void
+  onRegister: (event: Event) => void
+  isRegistered: (eventId: number) => boolean
+  onOpenPreferences: () => void
+}
+
+export default function RecommendedEventsSection({
+  events,
+  preferences,
+  matchesPreferences,
+  onToggleBookmark,
+  isBookmarked,
+  onViewEvent,
+  onRegister,
+  isRegistered,
+  onOpenPreferences,
+}: RecommendedEventsSectionProps): React.ReactElement | null {
+  // Check if user has any preferences set
+  const hasPreferences = preferences.categories.length > 0 || preferences.audiences.length > 0
+
+  if (!hasPreferences) {
+    // Show a prompt to set preferences
+    return (
+      <section
+        aria-labelledby="for-you-heading"
+        className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-2xl p-4 sm:p-6"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="p-3 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+            <Sparkles
+              aria-hidden="true"
+              className="w-6 h-6 text-purple-500 dark:text-purple-400"
+            />
+          </div>
+          <div className="flex-1">
+            <h2
+              id="for-you-heading"
+              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+            >
+              Get Personalized Recommendations
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              Tell us what you're interested in and we'll show you events tailored just for you.
+            </p>
+          </div>
+          <button
+            onClick={onOpenPreferences}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors whitespace-nowrap"
+          >
+            <Settings aria-hidden="true" className="w-4 h-4" />
+            Set Preferences
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  // Filter events that match user preferences
+  const recommendedEvents = events.filter(event =>
+    matchesPreferences(event.category, event.audience)
+  )
+
+  // Only show upcoming events
+  const now = new Date()
+  const upcomingRecommended = recommendedEvents
+    .filter(event => new Date(event.start_time) > now)
+    .slice(0, 6) // Limit to 6 recommendations
+
+  if (upcomingRecommended.length === 0) {
+    return (
+      <section
+        aria-labelledby="for-you-heading"
+        className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-2xl p-4 sm:p-6"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+              <Sparkles
+                aria-hidden="true"
+                className="w-5 h-5 text-purple-500 dark:text-purple-400"
+              />
+            </div>
+            <div>
+              <h2
+                id="for-you-heading"
+                className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              >
+                For You
+              </h2>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Based on your interests
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onOpenPreferences}
+            className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:hover:bg-earth-800 rounded-lg transition-colors"
+            aria-label="Edit preferences"
+          >
+            <Settings aria-hidden="true" className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="text-center py-6">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+            No upcoming events match your preferences right now.
+          </p>
+          <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
+            Check back later or adjust your preferences to see more events.
+          </p>
+          <button
+            onClick={onOpenPreferences}
+            className="mt-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+          >
+            Update preferences
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  // Show preference tags for context
+  const preferenceTags = [
+    ...preferences.categories,
+    ...preferences.audiences,
+  ]
+
+  return (
+    <section
+      aria-labelledby="for-you-heading"
+      className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-2xl p-4 sm:p-6"
+    >
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+            <Sparkles
+              aria-hidden="true"
+              className="w-5 h-5 text-purple-500 dark:text-purple-400"
+            />
+          </div>
+          <div>
+            <h2
+              id="for-you-heading"
+              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+            >
+              For You
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              {upcomingRecommended.length} event{upcomingRecommended.length !== 1 ? 's' : ''} matching your interests
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={onOpenPreferences}
+          className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:hover:bg-earth-800 rounded-lg transition-colors"
+          aria-label="Edit preferences"
+        >
+          <Settings aria-hidden="true" className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Show active preference tags */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        {preferenceTags.map(tag => (
+          <span
+            key={tag}
+            className="text-xs px-2 py-1 bg-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      {/* Recommended events */}
+      <div className="space-y-3">
+        {upcomingRecommended.map(event => (
+          <EventCard
+            key={event.id}
+            event={event}
+            onRegister={onRegister}
+            onClick={() => onViewEvent(event)}
+            isBookmarked={isBookmarked(event.id)}
+            onToggleBookmark={onToggleBookmark}
+            isRegistered={isRegistered(event.id)}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}

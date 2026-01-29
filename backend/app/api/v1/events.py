@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
@@ -11,11 +11,14 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.event_review import EventReview
 from ...models.user import User, UserRole
 from ...schemas.event import EventCreate, EventResponse, EventUpdate
 from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse)
+from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
+                                     EventReviewSummary)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -35,6 +38,24 @@ def normalize_email(email: str) -> str:
     return email.lower().strip()
 
 
+@router.get("/tags", response_model=list[str])
+@limiter.limit("60/minute")
+async def list_event_tags(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all unique tags used across published events."""
+    # Get all unique tags from published events using PostgreSQL unnest
+    result = await db.execute(
+        select(func.unnest(Event.tags))
+        .where(Event.is_published == True)
+        .where(Event.tags.isnot(None))
+        .distinct()
+    )
+    tags = [row[0] for row in result.all() if row[0]]
+    return sorted(tags)
+
+
 @router.get("", response_model=dict)
 @limiter.limit("60/minute")
 async def list_events(
@@ -42,6 +63,9 @@ async def list_events(
     upcoming: bool = Query(True, description="Only show upcoming events"),
     category: str | None = Query(None),
     audience: str | None = Query(None),
+    tag: str | None = Query(None, description="Filter by tag"),
+    featured_only: bool = Query(False, description="Only show featured events"),
+    series_id: str | None = Query(None, description="Filter by series ID"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -62,11 +86,27 @@ async def list_events(
         query = query.where(Event.audience == audience)
         count_query = count_query.where(Event.audience == audience)
 
+    if tag:
+        # Filter by tag - uses PostgreSQL array contains operator
+        query = query.where(Event.tags.any(tag))
+        count_query = count_query.where(Event.tags.any(tag))
+
+    if featured_only:
+        query = query.where(Event.is_featured == True)
+        count_query = count_query.where(Event.is_featured == True)
+
+    if series_id:
+        query = query.where(Event.series_id == series_id)
+        count_query = count_query.where(Event.series_id == series_id)
+
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(Event.start_time)
+    # Sort by featured status first (featured events come first), then by start time
+    query = query.offset(offset).limit(per_page).order_by(
+        Event.is_featured.desc(), Event.start_time
+    )
 
     result = await db.execute(query)
     events = result.scalars().all()
@@ -83,6 +123,25 @@ async def list_events(
         )
         reg_counts = dict(count_result.all())
 
+    # Get average ratings for past events
+    now = datetime.now(timezone.utc)
+    past_event_ids = [e.id for e in events if e.start_time < now]
+    avg_ratings = {}
+    review_counts = {}
+    if past_event_ids:
+        rating_result = await db.execute(
+            select(
+                EventReview.event_id,
+                func.avg(EventReview.rating),
+                func.count(EventReview.id)
+            )
+            .where(EventReview.event_id.in_(past_event_ids))
+            .group_by(EventReview.event_id)
+        )
+        for row in rating_result.all():
+            avg_ratings[row[0]] = round(float(row[1]), 1)
+            review_counts[row[0]] = row[2]
+
     items = []
     for e in events:
         event_dict = EventResponse.model_validate(e).model_dump()
@@ -93,6 +152,9 @@ async def list_events(
             )
         else:
             event_dict["spots_remaining"] = None
+        # Include average rating for past events
+        event_dict["average_rating"] = avg_ratings.get(e.id)
+        event_dict["review_count"] = review_counts.get(e.id, 0)
         items.append(event_dict)
 
     return {
@@ -128,7 +190,98 @@ async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(
     else:
         event_dict["spots_remaining"] = None
 
+    # Include average rating for past events
+    now = datetime.now(timezone.utc)
+    if event.start_time < now:
+        rating_result = await db.execute(
+            select(
+                func.avg(EventReview.rating),
+                func.count(EventReview.id)
+            )
+            .where(EventReview.event_id == event_id)
+        )
+        rating_row = rating_result.one()
+        event_dict["average_rating"] = round(float(rating_row[0]), 1) if rating_row[0] else None
+        event_dict["review_count"] = rating_row[1] or 0
+    else:
+        event_dict["average_rating"] = None
+        event_dict["review_count"] = 0
+
     return event_dict
+
+
+@router.get("/{event_id}/related", response_model=dict)
+@limiter.limit("60/minute")
+async def get_related_events(
+    request: Request,
+    event_id: int,
+    limit: int = Query(3, ge=1, le=10, description="Maximum number of related events"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get related events based on category and audience.
+    Returns up to 'limit' events that share the same category or audience.
+    """
+    # Get the source event
+    result = await db.execute(
+        select(Event).where(Event.id == event_id).where(Event.is_published == True)
+    )
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    now = datetime.now(timezone.utc)
+
+    # Build query for related events
+    # Match by category OR audience, exclude the current event, only upcoming
+    conditions = []
+    if event.category:
+        conditions.append(Event.category == event.category)
+    if event.audience:
+        conditions.append(Event.audience == event.audience)
+
+    if not conditions:
+        # No category or audience to match on
+        return {"items": [], "source_event_id": event_id}
+
+    query = (
+        select(Event)
+        .where(Event.is_published == True)
+        .where(Event.id != event_id)
+        .where(Event.start_time >= now)
+        .where(or_(*conditions))
+        .order_by(Event.start_time)
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    related_events = result.scalars().all()
+
+    # Get registration counts
+    event_ids = [e.id for e in related_events]
+    reg_counts = {}
+    if event_ids:
+        count_result = await db.execute(
+            select(EventRegistration.event_id, func.count(EventRegistration.id))
+            .where(EventRegistration.event_id.in_(event_ids))
+            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .group_by(EventRegistration.event_id)
+        )
+        reg_counts = dict(count_result.all())
+
+    items = []
+    for e in related_events:
+        event_dict = EventResponse.model_validate(e).model_dump()
+        event_dict["registration_count"] = reg_counts.get(e.id, 0)
+        if e.max_attendees:
+            event_dict["spots_remaining"] = max(
+                0, e.max_attendees - reg_counts.get(e.id, 0)
+            )
+        else:
+            event_dict["spots_remaining"] = None
+        items.append(event_dict)
+
+    return {"items": items, "source_event_id": event_id}
 
 
 @router.post("", response_model=EventResponse)
@@ -268,12 +421,33 @@ async def register_for_event(
         patron_email=normalized_email,
         patron_phone=registration.patron_phone,
         status=reg_status,
+        reminder_requested=registration.reminder_requested,
     )
     db.add(new_registration)
     await db.commit()
     await db.refresh(new_registration)
 
-    return new_registration
+    # Calculate waitlist position if waitlisted
+    waitlist_position = None
+    if reg_status == RegistrationStatus.WAITLISTED.value:
+        # Get all waitlisted registrations ordered by registration time
+        waitlist_result = await db.execute(
+            select(EventRegistration.id)
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .order_by(EventRegistration.registered_at)
+        )
+        waitlist_ids = [row[0] for row in waitlist_result.all()]
+        try:
+            waitlist_position = waitlist_ids.index(new_registration.id) + 1
+        except ValueError:
+            waitlist_position = len(waitlist_ids)
+
+    # Build response with waitlist_position
+    response_dict = RegistrationResponse.model_validate(new_registration).model_dump()
+    response_dict["waitlist_position"] = waitlist_position
+
+    return response_dict
 
 
 @router.get("/{event_id}/registrations", response_model=RegistrationListResponse)
@@ -444,3 +618,153 @@ async def staff_cancel_registration(
         response["promoted_email"] = promoted_registration.patron_email
 
     return response
+
+
+# ============================================================================
+# Event Review Endpoints
+# ============================================================================
+
+
+@router.post("/{event_id}/reviews", response_model=EventReviewResponse)
+@limiter.limit("10/minute")
+async def submit_event_review(
+    request: Request,
+    event_id: int,
+    review: EventReviewCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Submit a review for a past event.
+    Only allows reviews from people who registered (confirmed) for the event.
+    """
+    # Check event exists
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Check event has ended
+    now = datetime.now(timezone.utc)
+    if event.start_time > now:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot review an event that hasn't happened yet"
+        )
+
+    # Normalize email
+    normalized_email = normalize_email(review.patron_email)
+
+    # Check user attended the event (had a confirmed registration)
+    reg_result = await db.execute(
+        select(EventRegistration)
+        .where(EventRegistration.event_id == event_id)
+        .where(func.lower(EventRegistration.patron_email) == normalized_email)
+        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+    )
+    registration = reg_result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(
+            status_code=403,
+            detail="You must have attended this event to leave a review"
+        )
+
+    # Check for existing review
+    existing_review = await db.execute(
+        select(EventReview)
+        .where(EventReview.event_id == event_id)
+        .where(func.lower(EventReview.patron_email) == normalized_email)
+    )
+    if existing_review.scalar_one_or_none():
+        raise HTTPException(
+            status_code=400,
+            detail="You have already reviewed this event"
+        )
+
+    # Create review
+    new_review = EventReview(
+        event_id=event_id,
+        patron_email=normalized_email,
+        rating=review.rating,
+        comment=review.comment,
+    )
+    db.add(new_review)
+    await db.commit()
+    await db.refresh(new_review)
+
+    logger.info(f"Event review submitted: event={event_id}, rating={review.rating}")
+
+    return new_review
+
+
+@router.get("/{event_id}/reviews", response_model=list[EventReviewResponse])
+@limiter.limit("60/minute")
+async def get_event_reviews(
+    request: Request,
+    event_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all reviews for an event."""
+    # Check event exists
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Get reviews
+    offset = (page - 1) * per_page
+    reviews_result = await db.execute(
+        select(EventReview)
+        .where(EventReview.event_id == event_id)
+        .order_by(EventReview.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+    reviews = reviews_result.scalars().all()
+
+    return [EventReviewResponse.model_validate(r) for r in reviews]
+
+
+@router.get("/{event_id}/reviews/summary", response_model=EventReviewSummary)
+@limiter.limit("60/minute")
+async def get_event_review_summary(
+    request: Request,
+    event_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get review summary (average rating, distribution) for an event."""
+    # Check event exists
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Get average rating and total count
+    stats_result = await db.execute(
+        select(
+            func.avg(EventReview.rating),
+            func.count(EventReview.id)
+        )
+        .where(EventReview.event_id == event_id)
+    )
+    stats_row = stats_result.one()
+    average_rating = round(float(stats_row[0]), 1) if stats_row[0] else None
+    total_reviews = stats_row[1] or 0
+
+    # Get rating distribution
+    distribution_result = await db.execute(
+        select(EventReview.rating, func.count(EventReview.id))
+        .where(EventReview.event_id == event_id)
+        .group_by(EventReview.rating)
+    )
+    rating_distribution = {i: 0 for i in range(1, 6)}
+    for row in distribution_result.all():
+        rating_distribution[row[0]] = row[1]
+
+    return EventReviewSummary(
+        event_id=event_id,
+        average_rating=average_rating,
+        total_reviews=total_reviews,
+        rating_distribution=rating_distribution,
+    )
