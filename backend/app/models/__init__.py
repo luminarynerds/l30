@@ -61,3 +61,4 @@ from .ai_agents import (
     LibraryAgent, AgentConversation, AgentKnowledgeBase, AgentAnalytics,
     AgentDepartment, AgentPersonality
 )
+from .audit_log import AuditAction, AuditLog

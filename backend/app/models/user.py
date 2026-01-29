@@ -78,6 +78,9 @@ class User(Base):
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
 
+    # Login tracking
+    last_login = Column(DateTime(timezone=True), nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
