@@ -63,6 +63,9 @@ export * from './certificates-api'
 // Notifications domain
 export * from './notifications-api'
 
+// Streaming Services domain (Hoopla, Kanopy)
+export * from './streaming-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'

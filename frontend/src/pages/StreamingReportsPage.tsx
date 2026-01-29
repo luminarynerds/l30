@@ -1,0 +1,501 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  getCollectionDevelopmentReport,
+  CollectionDevelopmentReport,
+  formatServiceName,
+  formatContentType,
+} from '../services/streaming-api'
+import {
+  FileText,
+  TrendingUp,
+  DollarSign,
+  Users,
+  Film,
+  Headphones,
+  BookOpen,
+  Download,
+  Calendar,
+  Loader2,
+  BarChart3,
+  PieChart,
+  RefreshCw,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+export default function StreamingReportsPage() {
+  const { token, user } = useAuth()
+  const [loading, setLoading] = useState(true)
+  const [report, setReport] = useState<CollectionDevelopmentReport | null>(null)
+  const [startDate, setStartDate] = useState(() => {
+    const date = new Date()
+    date.setMonth(date.getMonth() - 3)
+    return date.toISOString().split('T')[0]
+  })
+  const [endDate, setEndDate] = useState(() => {
+    return new Date().toISOString().split('T')[0]
+  })
+
+  const fetchReport = useCallback(async () => {
+    if (!token) return
+    setLoading(true)
+    try {
+      const data = await getCollectionDevelopmentReport(token, startDate, endDate)
+      setReport(data)
+    } catch (error: any) {
+      console.error('Failed to fetch report:', error)
+      toast.error(error.message || 'Failed to load report')
+    } finally {
+      setLoading(false)
+    }
+  }, [token, startDate, endDate])
+
+  useEffect(() => {
+    fetchReport()
+  }, [fetchReport])
+
+  const handleExport = () => {
+    if (!report) return
+
+    const csvContent = generateCSV(report)
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `streaming-report-${startDate}-to-${endDate}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    toast.success('Report exported successfully')
+  }
+
+  if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-500">You don't have permission to view this page.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Collection Development Report</h1>
+              <p className="text-gray-500 mt-1">
+                Analyze streaming usage to inform collection decisions
+              </p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-gray-600">From:</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="px-3 py-2 border rounded-lg text-sm"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-gray-600">To:</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="px-3 py-2 border rounded-lg text-sm"
+                />
+              </div>
+              <button
+                onClick={fetchReport}
+                disabled={loading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-4 h-4" />
+                )}
+                Generate
+              </button>
+              {report && (
+                <button
+                  onClick={handleExport}
+                  className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          </div>
+        ) : report ? (
+          <div className="space-y-6">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <SummaryCard
+                icon={DollarSign}
+                label="Total Cost"
+                value={`$${parseFloat(report.total_cost).toLocaleString()}`}
+                color="green"
+              />
+              <SummaryCard
+                icon={Users}
+                label="Unique Patrons"
+                value={report.total_unique_patrons.toLocaleString()}
+                color="blue"
+              />
+              <SummaryCard
+                icon={TrendingUp}
+                label="Repeat User Rate"
+                value={`${(report.repeat_user_rate * 100).toFixed(1)}%`}
+                color="purple"
+              />
+              <SummaryCard
+                icon={BarChart3}
+                label="Report Period"
+                value={`${daysBetween(startDate, endDate)} days`}
+                color="orange"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Most Watched Titles */}
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <Film className="w-5 h-5 text-blue-600" />
+                  Most Watched Titles
+                </h3>
+                <div className="space-y-3">
+                  {report.most_watched_titles.slice(0, 10).map((title, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between py-2 border-b last:border-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-gray-500 w-6">#{index + 1}</span>
+                        <div>
+                          <p className="font-medium text-gray-900 text-sm">{title.title}</p>
+                          <p className="text-xs text-gray-500">
+                            {title.service && formatServiceName(title.service as any)} •{' '}
+                            {title.content_type && formatContentType(title.content_type as any)}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-semibold text-gray-900">{title.checkouts}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cost by Service */}
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <PieChart className="w-5 h-5 text-green-600" />
+                  Cost Analysis by Service
+                </h3>
+                <div className="space-y-4">
+                  {Object.entries(report.cost_by_service).map(([service, cost]) => {
+                    const percentage =
+                      parseFloat(report.total_cost) > 0
+                        ? (cost / parseFloat(report.total_cost)) * 100
+                        : 0
+                    const costPerCheckout = report.cost_per_checkout_by_service[service] || 0
+
+                    return (
+                      <div key={service} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-900">
+                            {formatServiceName(service as any)}
+                          </span>
+                          <span className="text-gray-600">${cost.toLocaleString()}</span>
+                        </div>
+                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              service === 'hoopla' ? 'bg-purple-500' : 'bg-blue-500'
+                            }`}
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-xs text-gray-500">
+                          <span>{percentage.toFixed(1)}% of total</span>
+                          <span>${costPerCheckout.toFixed(2)} per checkout</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Most Watched Genres */}
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <Headphones className="w-5 h-5 text-purple-600" />
+                  Popular Genres
+                </h3>
+                <div className="space-y-3">
+                  {report.most_watched_genres.slice(0, 8).map((genre, index) => {
+                    const maxCheckouts = report.most_watched_genres[0]?.checkouts || 1
+                    const percentage = (genre.checkouts / maxCheckouts) * 100
+
+                    return (
+                      <div key={index} className="space-y-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="font-medium text-gray-900">{genre.genre}</span>
+                          <span className="text-gray-600">{genre.checkouts}</span>
+                        </div>
+                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-purple-500 rounded-full"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Content Type Breakdown */}
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-orange-600" />
+                  Content Type Distribution
+                </h3>
+                <div className="space-y-4">
+                  {report.most_active_content_types.map((type) => {
+                    const totalCheckouts = report.most_active_content_types.reduce(
+                      (sum, t) => sum + t.checkouts,
+                      0
+                    )
+                    const percentage =
+                      totalCheckouts > 0 ? (type.checkouts / totalCheckouts) * 100 : 0
+                    const cost = report.cost_by_content_type[type.content_type] || 0
+
+                    return (
+                      <div key={type.content_type} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-900">
+                            {formatContentType(type.content_type as any)}
+                          </span>
+                          <span className="text-gray-600">{type.checkouts} checkouts</span>
+                        </div>
+                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-orange-500 rounded-full"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-xs text-gray-500">
+                          <span>{percentage.toFixed(1)}%</span>
+                          <span>${cost.toFixed(2)} total</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Patron Engagement */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <Users className="w-5 h-5 text-blue-600" />
+                Patron Engagement by Service
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Object.entries(report.patron_engagement_by_service).map(([service, patrons]) => (
+                  <div
+                    key={service}
+                    className="bg-gray-50 rounded-lg p-4 flex items-center justify-between"
+                  >
+                    <div>
+                      <p className="text-sm text-gray-500">
+                        {formatServiceName(service as any)}
+                      </p>
+                      <p className="text-2xl font-bold text-gray-900">{patrons}</p>
+                      <p className="text-sm text-gray-500">unique patrons</p>
+                    </div>
+                    <div
+                      className={`w-16 h-16 rounded-full flex items-center justify-center ${
+                        service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                      }`}
+                    >
+                      <Users
+                        className={`w-8 h-8 ${
+                          service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Insights */}
+            <div className="bg-blue-50 rounded-lg p-6">
+              <h3 className="font-semibold text-blue-900 mb-4">Collection Development Insights</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
+                <div className="flex items-start gap-2">
+                  <TrendingUp className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium">Top Performing Content</p>
+                    <p>
+                      {report.most_active_content_types[0]?.content_type
+                        ? formatContentType(report.most_active_content_types[0].content_type as any)
+                        : 'N/A'}{' '}
+                      content is your most popular category with{' '}
+                      {report.most_active_content_types[0]?.checkouts || 0} checkouts.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <DollarSign className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium">Cost Efficiency</p>
+                    <p>
+                      Average cost per checkout is $
+                      {(
+                        parseFloat(report.total_cost) /
+                        report.most_active_content_types.reduce((sum, t) => sum + t.checkouts, 0) ||
+                        1
+                      ).toFixed(2)}
+                      . Consider this when budgeting for next period.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Users className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium">User Retention</p>
+                    <p>
+                      {(report.repeat_user_rate * 100).toFixed(1)}% of patrons are repeat users,
+                      indicating{' '}
+                      {report.repeat_user_rate > 0.5 ? 'strong' : 'room for improvement in'} service
+                      engagement.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <BarChart3 className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium">Genre Focus</p>
+                    <p>
+                      Consider expanding {report.most_watched_genres[0]?.genre || 'popular'} content
+                      as it's your most requested genre.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+            <p className="text-gray-500">No data available for the selected period.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SummaryCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ElementType
+  label: string
+  value: string
+  color: 'blue' | 'green' | 'purple' | 'orange'
+}) {
+  const colors = {
+    blue: 'bg-blue-100 text-blue-600',
+    green: 'bg-green-100 text-green-600',
+    purple: 'bg-purple-100 text-purple-600',
+    orange: 'bg-orange-100 text-orange-600',
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <div className="flex items-center gap-4">
+        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div>
+          <p className="text-sm text-gray-500">{label}</p>
+          <p className="text-2xl font-bold text-gray-900">{value}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function daysBetween(start: string, end: string): number {
+  const startDate = new Date(start)
+  const endDate = new Date(end)
+  const diffTime = Math.abs(endDate.getTime() - startDate.getTime())
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+}
+
+function generateCSV(report: CollectionDevelopmentReport): string {
+  const lines: string[] = []
+
+  // Header
+  lines.push('Collection Development Report')
+  lines.push(
+    `Period: ${new Date(report.report_period_start).toLocaleDateString()} - ${new Date(report.report_period_end).toLocaleDateString()}`
+  )
+  lines.push('')
+
+  // Summary
+  lines.push('Summary')
+  lines.push(`Total Cost,$${parseFloat(report.total_cost).toFixed(2)}`)
+  lines.push(`Unique Patrons,${report.total_unique_patrons}`)
+  lines.push(`Repeat User Rate,${(report.repeat_user_rate * 100).toFixed(1)}%`)
+  lines.push('')
+
+  // Most Watched Titles
+  lines.push('Most Watched Titles')
+  lines.push('Rank,Title,Service,Content Type,Checkouts')
+  report.most_watched_titles.forEach((title, index) => {
+    lines.push(
+      `${index + 1},"${title.title}",${title.service || ''},${title.content_type || ''},${title.checkouts}`
+    )
+  })
+  lines.push('')
+
+  // Cost by Service
+  lines.push('Cost by Service')
+  lines.push('Service,Cost,Cost per Checkout')
+  Object.entries(report.cost_by_service).forEach(([service, cost]) => {
+    const cpc = report.cost_per_checkout_by_service[service] || 0
+    lines.push(`${service},$${cost.toFixed(2)},$${cpc.toFixed(2)}`)
+  })
+  lines.push('')
+
+  // Content Types
+  lines.push('Content Types')
+  lines.push('Content Type,Checkouts,Cost')
+  report.most_active_content_types.forEach((type) => {
+    const cost = report.cost_by_content_type[type.content_type] || 0
+    lines.push(`${type.content_type},${type.checkouts},$${cost.toFixed(2)}`)
+  })
+
+  return lines.join('\n')
+}

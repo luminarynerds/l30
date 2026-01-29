@@ -1,0 +1,605 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  getStreamingDashboardStats,
+  getBudgets,
+  getServiceConfigs,
+  StreamingDashboardStats,
+  StreamingBudget,
+  StreamingServiceConfig,
+  formatServiceName,
+  formatContentType,
+} from '../services/streaming-api'
+import {
+  Play,
+  DollarSign,
+  Users,
+  TrendingUp,
+  BarChart3,
+  PieChart,
+  Settings,
+  RefreshCw,
+  Loader2,
+  Film,
+  Headphones,
+  BookOpen,
+  Music,
+  AlertTriangle,
+  CheckCircle,
+  Calendar,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+type TabType = 'overview' | 'budgets' | 'settings'
+
+export default function StaffStreamingPage() {
+  const { token, user } = useAuth()
+  const [activeTab, setActiveTab] = useState<TabType>('overview')
+  const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState<StreamingDashboardStats | null>(null)
+  const [budgets, setBudgets] = useState<StreamingBudget[]>([])
+  const [configs, setConfigs] = useState<StreamingServiceConfig[]>([])
+  const [refreshing, setRefreshing] = useState(false)
+
+  const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+
+  const fetchData = useCallback(async () => {
+    if (!token) return
+    try {
+      const [statsData, budgetsData, configsData] = await Promise.all([
+        getStreamingDashboardStats(token),
+        getBudgets(token),
+        getServiceConfigs(token),
+      ])
+      setStats(statsData)
+      setBudgets(budgetsData)
+      setConfigs(configsData)
+    } catch (error) {
+      console.error('Failed to fetch streaming data:', error)
+      toast.error('Failed to load streaming data')
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
+
+  const handleRefresh = async () => {
+    setRefreshing(true)
+    await fetchData()
+    setRefreshing(false)
+    toast.success('Data refreshed')
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Streaming Services</h1>
+              <p className="text-gray-500 mt-1">
+                Manage Hoopla and Kanopy streaming integrations
+              </p>
+            </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-4 mt-6">
+            {[
+              { id: 'overview', label: 'Overview', icon: BarChart3 },
+              { id: 'budgets', label: 'Budgets', icon: DollarSign },
+              ...(isAdmin ? [{ id: 'settings', label: 'Settings', icon: Settings }] : []),
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as TabType)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {activeTab === 'overview' && stats && <OverviewTab stats={stats} />}
+        {activeTab === 'budgets' && <BudgetsTab budgets={budgets} />}
+        {activeTab === 'settings' && isAdmin && (
+          <SettingsTab configs={configs} onUpdate={fetchData} />
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Overview Tab Component
+function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
+  return (
+    <div className="space-y-6">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon={Play}
+          label="Checkouts This Month"
+          value={stats.total_checkouts_this_month.toLocaleString()}
+          color="blue"
+        />
+        <StatCard
+          icon={DollarSign}
+          label="Cost This Month"
+          value={`$${parseFloat(stats.total_cost_this_month).toFixed(2)}`}
+          color="green"
+        />
+        <StatCard
+          icon={Users}
+          label="Unique Patrons"
+          value={stats.unique_patrons_this_month.toLocaleString()}
+          color="purple"
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Avg Cost per Checkout"
+          value={`$${parseFloat(stats.average_cost_per_checkout).toFixed(2)}`}
+          color="orange"
+        />
+      </div>
+
+      {/* Budget Utilization */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Budget Utilization</h3>
+        <div className="flex items-center gap-4">
+          <div className="flex-1">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
+              <span>Spent: ${parseFloat(stats.total_budget_spent).toFixed(2)}</span>
+              <span>
+                Allocated: ${parseFloat(stats.total_budget_allocated).toFixed(2)}
+              </span>
+            </div>
+            <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  stats.budget_utilization_percentage > 90
+                    ? 'bg-red-500'
+                    : stats.budget_utilization_percentage > 75
+                    ? 'bg-yellow-500'
+                    : 'bg-green-500'
+                }`}
+                style={{ width: `${Math.min(stats.budget_utilization_percentage, 100)}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-gray-900">
+            {stats.budget_utilization_percentage.toFixed(1)}%
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Service Breakdown */}
+        <div className="bg-white rounded-lg shadow p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">By Service</h3>
+          <div className="space-y-4">
+            {stats.service_stats.map((service) => (
+              <div key={service.service} className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                      service.service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                    }`}
+                  >
+                    <Play
+                      className={`w-5 h-5 ${
+                        service.service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">
+                      {formatServiceName(service.service as 'hoopla' | 'kanopy')}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {service.unique_patrons} patrons
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-gray-900">{service.checkouts} checkouts</p>
+                  <p className="text-sm text-gray-500">${service.cost.toFixed(2)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Content Type Breakdown */}
+        <div className="bg-white rounded-lg shadow p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">By Content Type</h3>
+          <div className="space-y-3">
+            {Object.entries(stats.checkouts_by_content_type)
+              .sort(([, a], [, b]) => b - a)
+              .map(([type, count]) => {
+                const total = Object.values(stats.checkouts_by_content_type).reduce(
+                  (a, b) => a + b,
+                  0
+                )
+                const percentage = total > 0 ? (count / total) * 100 : 0
+                return (
+                  <div key={type} className="flex items-center gap-3">
+                    <ContentTypeIcon type={type} />
+                    <div className="flex-1">
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700">
+                          {formatContentType(type as any)}
+                        </span>
+                        <span className="text-sm text-gray-500">{count}</span>
+                      </div>
+                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-blue-500 rounded-full"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+          </div>
+        </div>
+      </div>
+
+      {/* Top Titles */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Titles</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="text-left text-sm text-gray-500 border-b">
+                <th className="pb-3 font-medium">Rank</th>
+                <th className="pb-3 font-medium">Title</th>
+                <th className="pb-3 font-medium">Type</th>
+                <th className="pb-3 font-medium text-right">Checkouts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.top_titles.map((title, index) => (
+                <tr key={index} className="border-b last:border-0">
+                  <td className="py-3 text-gray-500">#{index + 1}</td>
+                  <td className="py-3 font-medium text-gray-900">{title.title}</td>
+                  <td className="py-3 text-gray-600">
+                    {title.content_type ? formatContentType(title.content_type) : 'N/A'}
+                  </td>
+                  <td className="py-3 text-right font-semibold text-gray-900">
+                    {title.checkouts}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Daily Trend */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Daily Checkouts Trend</h3>
+        <div className="h-64 flex items-end gap-1">
+          {stats.checkouts_trend.slice(-30).map((day) => {
+            const maxCheckouts = Math.max(...stats.checkouts_trend.map((d) => d.checkouts), 1)
+            const height = (day.checkouts / maxCheckouts) * 100
+            return (
+              <div
+                key={day.date}
+                className="flex-1 bg-blue-500 rounded-t hover:bg-blue-600 transition-colors cursor-pointer group relative"
+                style={{ height: `${height}%`, minHeight: '4px' }}
+                title={`${day.date}: ${day.checkouts} checkouts`}
+              >
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                  {day.checkouts} checkouts
+                  <br />
+                  {new Date(day.date).toLocaleDateString()}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        <div className="flex justify-between text-xs text-gray-500 mt-2">
+          <span>30 days ago</span>
+          <span>Today</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Budgets Tab Component
+function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
+  const currentYear = new Date().getFullYear()
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-lg shadow">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold text-gray-900">Streaming Budgets</h3>
+          <p className="text-gray-500 mt-1">View budget allocation and utilization by service</p>
+        </div>
+        <div className="divide-y">
+          {budgets.length === 0 ? (
+            <div className="p-8 text-center text-gray-500">
+              <DollarSign className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p>No budgets configured yet.</p>
+              <p className="text-sm">Contact an administrator to set up streaming budgets.</p>
+            </div>
+          ) : (
+            budgets
+              .filter((b) => b.fiscal_year === currentYear)
+              .map((budget) => (
+                <div key={budget.id} className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                          budget.service_name === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                        }`}
+                      >
+                        <Play
+                          className={`w-5 h-5 ${
+                            budget.service_name === 'hoopla'
+                              ? 'text-purple-600'
+                              : 'text-blue-600'
+                          }`}
+                        />
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900">
+                          {budget.service_name
+                            ? formatServiceName(budget.service_name as 'hoopla' | 'kanopy')
+                            : 'Unknown Service'}
+                        </h4>
+                        <p className="text-sm text-gray-500">
+                          FY {budget.fiscal_year}
+                          {budget.fiscal_month && ` - Month ${budget.fiscal_month}`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {budget.utilization_percentage > 90 ? (
+                        <AlertTriangle className="w-5 h-5 text-red-500" />
+                      ) : budget.utilization_percentage > 75 ? (
+                        <AlertTriangle className="w-5 h-5 text-yellow-500" />
+                      ) : (
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                      )}
+                      <span
+                        className={`text-lg font-bold ${
+                          budget.utilization_percentage > 90
+                            ? 'text-red-600'
+                            : budget.utilization_percentage > 75
+                            ? 'text-yellow-600'
+                            : 'text-green-600'
+                        }`}
+                      >
+                        {budget.utilization_percentage.toFixed(1)}% used
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-500">Allocated</p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        ${parseFloat(budget.allocated_amount).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Spent</p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        ${parseFloat(budget.spent_amount).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Remaining</p>
+                      <p className="text-lg font-semibold text-green-600">
+                        ${parseFloat(budget.remaining_amount).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Checkouts</p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {budget.current_checkouts}
+                        {budget.max_checkouts && ` / ${budget.max_checkouts}`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        budget.utilization_percentage > 90
+                          ? 'bg-red-500'
+                          : budget.utilization_percentage > 75
+                          ? 'bg-yellow-500'
+                          : 'bg-green-500'
+                      }`}
+                      style={{ width: `${Math.min(budget.utilization_percentage, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Settings Tab Component (Admin only)
+function SettingsTab({
+  configs,
+  onUpdate,
+}: {
+  configs: StreamingServiceConfig[]
+  onUpdate: () => void
+}) {
+  const { token } = useAuth()
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-lg shadow">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold text-gray-900">Service Configurations</h3>
+          <p className="text-gray-500 mt-1">
+            Manage streaming service API connections and settings
+          </p>
+        </div>
+        <div className="divide-y">
+          {configs.length === 0 ? (
+            <div className="p-8 text-center text-gray-500">
+              <Settings className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p>No streaming services configured yet.</p>
+            </div>
+          ) : (
+            configs.map((config) => (
+              <div key={config.id} className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div
+                      className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                        config.service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                      }`}
+                    >
+                      <Play
+                        className={`w-6 h-6 ${
+                          config.service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">
+                        {formatServiceName(config.service)}
+                      </h4>
+                      <p className="text-sm text-gray-500">
+                        Library ID: {config.library_id || 'Not configured'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm font-medium ${
+                        config.is_active
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {config.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500">Cost per checkout</p>
+                      <p className="font-semibold text-gray-900">
+                        ${parseFloat(config.cost_per_checkout).toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-gray-500">API Base URL</p>
+                    <p className="text-gray-900 font-mono text-xs truncate">
+                      {config.api_base_url}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-gray-500">Last Updated</p>
+                    <p className="text-gray-900">
+                      {new Date(config.updated_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Helper Components
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ElementType
+  label: string
+  value: string
+  color: 'blue' | 'green' | 'purple' | 'orange'
+}) {
+  const colors = {
+    blue: 'bg-blue-100 text-blue-600',
+    green: 'bg-green-100 text-green-600',
+    purple: 'bg-purple-100 text-purple-600',
+    orange: 'bg-orange-100 text-orange-600',
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <div className="flex items-center gap-4">
+        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div>
+          <p className="text-sm text-gray-500">{label}</p>
+          <p className="text-2xl font-bold text-gray-900">{value}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ContentTypeIcon({ type }: { type: string }) {
+  const icons: Record<string, React.ElementType> = {
+    movie: Film,
+    tv_series: Film,
+    tv_episode: Film,
+    documentary: Film,
+    audiobook: Headphones,
+    ebook: BookOpen,
+    music_album: Music,
+    comic: BookOpen,
+  }
+
+  const Icon = icons[type] || Play
+
+  return (
+    <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center">
+      <Icon className="w-4 h-4 text-gray-600" />
+    </div>
+  )
+}
