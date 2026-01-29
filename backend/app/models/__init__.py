@@ -167,3 +167,28 @@ from .usage_statistics import (
     UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
     CountSource, ReportType, ReportStatus
 )
+from .legal import (
+    # Enums
+    FormDifficulty, FormStatus, GuideReadingLevel, ProviderType,
+    ClinicStatus, RegistrationStatus, CourtType, FormCompletionStatus,
+    WizardSessionStatus, ResourceType, EmergencyResourceType, FeedbackType,
+    DeadlineType,
+    # Core Models
+    LegalTopic, LegalForm, LegalFormPacket, LegalFormPacketItem,
+    LegalGuide, LegalServiceProvider, LegalClinic, LegalClinicRegistration,
+    CourtLocation,
+    # Session Models
+    FormCompletionSession, FormFinderWizardSession, FormFinderQuestion,
+    FormFinderRule,
+    # Reference Models
+    LegalGlossaryTerm, DeadlineRule, DeadlineCalculation,
+    KnowYourRightsGuide, EmergencyResource,
+    # Eligibility Models
+    FeeWaiverEligibility, ExpungementEligibility,
+    # Feedback and Content Management
+    LegalContentFeedback, LegalContentAuditLog, LegalFormLinkCheck,
+    # Statistics
+    LegalResourceStatistics, LegalSearchLog,
+    # Staff and Integration
+    LegalStaffGuideline, LegalCatalogLink
+)
