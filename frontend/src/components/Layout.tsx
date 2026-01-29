@@ -4,6 +4,7 @@ import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, 
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
+import { useThemeToggle } from '../hooks/useThemeToggle'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
@@ -14,18 +15,11 @@ import { clsx } from '../utils/helpers'
 
 export default function Layout(): React.ReactElement {
   const location = useLocation()
-  const { preferences, updatePreferences } = usePreferences()
   const { isAuthenticated } = useAuth()
   const { t } = useTranslation()
+  const { isDark, toggleTheme } = useThemeToggle()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
-
-  const isDark = preferences.theme === 'dark' ||
-    (preferences.theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-
-  const toggleTheme = () => {
-    updatePreferences({ theme: isDark ? 'light' : 'dark' })
-  }
 
   const isActive = (path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
@@ -240,6 +234,7 @@ export default function Layout(): React.ReactElement {
                 <li><Link to="/events" className="hover:text-lsc-orange transition-colors">{t('navigation.events')}</Link></li>
                 <li><Link to="/digital" className="hover:text-lsc-orange transition-colors">{t('navigation.digitalResources')}</Link></li>
                 <li><Link to="/about" className="hover:text-lsc-orange transition-colors">{t('common.about')}</Link></li>
+                <li><Link to="/board" className="hover:text-lsc-orange transition-colors">Board of Directors</Link></li>
                 <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">FAQ</Link></li>
               </ul>
             </nav>
@@ -248,7 +243,6 @@ export default function Layout(): React.ReactElement {
           {/* Settings bar */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6 pb-6">
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <LanguageSwitcher />
               <Link
                 to="/accessibility"
                 className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
