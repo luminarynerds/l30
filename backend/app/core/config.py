@@ -83,6 +83,25 @@ class Settings(BaseSettings):
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
 
+    # SMS (Twilio)
+    twilio_account_sid: str = Field(default="", alias="TWILIO_ACCOUNT_SID")
+    twilio_auth_token: str = Field(default="", alias="TWILIO_AUTH_TOKEN")
+    twilio_phone_number: str = Field(default="", alias="TWILIO_PHONE_NUMBER")
+    twilio_messaging_service_sid: str = Field(default="", alias="TWILIO_MESSAGING_SERVICE_SID")
+    twilio_webhook_url: str = Field(default="", alias="TWILIO_WEBHOOK_URL")
+
+    # SMS Configuration
+    sms_enabled: bool = Field(default=False, alias="SMS_ENABLED")
+    sms_cost_per_segment_cents: int = Field(default=1, alias="SMS_COST_PER_SEGMENT_CENTS")
+    sms_max_segments_per_message: int = Field(default=3, alias="SMS_MAX_SEGMENTS_PER_MESSAGE")
+    sms_verification_code_length: int = Field(default=6, alias="SMS_VERIFICATION_CODE_LENGTH")
+    sms_verification_expiry_minutes: int = Field(default=10, alias="SMS_VERIFICATION_EXPIRY_MINUTES")
+
+    # SMS Do Not Disturb defaults
+    sms_dnd_start_hour: int = Field(default=21, alias="SMS_DND_START_HOUR")  # 9 PM
+    sms_dnd_end_hour: int = Field(default=8, alias="SMS_DND_END_HOUR")       # 8 AM
+    sms_dnd_timezone: str = Field(default="America/New_York", alias="SMS_DND_TIMEZONE")
+
     # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
     sentry_environment: str = Field(default="development", alias="SENTRY_ENVIRONMENT")

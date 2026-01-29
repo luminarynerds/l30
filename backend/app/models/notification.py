@@ -28,6 +28,11 @@ class NotificationType(str, Enum):
     FINE_NOTICE = "fine_notice"
     ACCOUNT_LOCKED = "account_locked"
 
+    # Event notifications
+    EVENT_REMINDER = "event_reminder"
+    EVENT_CANCELLED = "event_cancelled"
+    EVENT_UPDATED = "event_updated"
+
     # Training/Learning notifications
     TRAINING_NEW_COURSE = "training_new_course"
     TRAINING_COURSE_COMPLETED = "training_course_completed"
@@ -88,6 +93,26 @@ class NotificationPreferences(Base):
 
     # Training notification timing
     streak_reminder_days = Column(Integer, default=3, nullable=False)  # Days before losing streak
+
+    # SMS notification preferences
+    sms_notifications_enabled = Column(Boolean, default=False, nullable=False)
+    sms_phone_number = Column(String(20), nullable=True)  # E.164 format
+    sms_phone_verified = Column(Boolean, default=False, nullable=False)
+    sms_phone_verified_at = Column(DateTime(timezone=True), nullable=True)
+
+    # SMS notification types (default all disabled until opted in)
+    sms_checkout_receipt = Column(Boolean, default=False, nullable=False)
+    sms_due_date_reminder = Column(Boolean, default=True, nullable=False)
+    sms_overdue_notice = Column(Boolean, default=True, nullable=False)
+    sms_hold_ready = Column(Boolean, default=True, nullable=False)
+    sms_hold_expiring = Column(Boolean, default=False, nullable=False)
+    sms_hold_cancelled = Column(Boolean, default=False, nullable=False)
+    sms_fine_notice = Column(Boolean, default=False, nullable=False)
+    sms_event_reminder = Column(Boolean, default=True, nullable=False)
+
+    # SMS timing preferences
+    sms_due_date_reminder_days = Column(Integer, default=1, nullable=False)  # Days before due
+    sms_event_reminder_hours = Column(Integer, default=24, nullable=False)   # Hours before event
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
