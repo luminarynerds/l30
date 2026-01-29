@@ -43,6 +43,9 @@ dev = [
 security = [
     "clamd>=1.0.2",  # ClamAV daemon client for virus scanning
 ]
+linkeddata = [
+    "rdflib>=7.0.0",  # Full RDF processing (optional, built-in JSON-LD/Turtle provided)
+]
 
 [build-system]
 requires = ["hatchling"]
