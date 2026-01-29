@@ -4,29 +4,35 @@ Data Retention Service
 Implements automated data retention policies:
 - Purge expired refresh tokens
 - Purge old password history beyond retention limit
-- Process scheduled account deletions
+- Process scheduled account deletions (GDPR Article 17)
 - Anonymize old checkout records
 - Clean up expired parental consent tokens
+- Clean up expired email re-registration blocks
 
 These jobs should be run periodically via the scheduler.
 """
 
+import hashlib
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.circulation import Checkout
+from ..core.config import get_settings
+from ..core.email import send_deletion_complete_email
+from ..models.audit_log import AuditAction, AuditLog
+from ..models.circulation import Checkout, Hold
 from ..models.event_registration import EventRegistration
 from ..models.favorite import Favorite
 from ..models.fine import Fine
 from ..models.reading import ReadingLog, ReadingStats
 from ..models.reading_list import ReadingList
-from ..models.user import PasswordHistory, RefreshToken, User
+from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
 
 logger = logging.getLogger(__name__)
-
+settings = get_settings()
 
 # Retention periods (configurable)
 REFRESH_TOKEN_CLEANUP_DAYS = 30  # Remove expired/revoked tokens after 30 days
@@ -34,6 +40,18 @@ PASSWORD_HISTORY_KEEP_COUNT = 5  # Keep only last 5 passwords
 CONSENT_TOKEN_CLEANUP_DAYS = 30  # Remove expired consent tokens after 30 days
 INACTIVE_ACCOUNT_YEARS = 3  # Archive accounts inactive for 3 years
 CHECKOUT_ANONYMIZE_YEARS = 7  # Anonymize checkout records after 7 years
+EMAIL_BLOCK_PERIOD_DAYS = 90  # Re-registration block period
+
+
+def hash_email_for_block(email: str) -> str:
+    """Hash email address for storage in deleted_emails table.
+
+    Uses SHA-256 with a salt derived from the app secret.
+    This allows checking if an email was deleted without storing the actual email.
+    """
+    salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
+    salted = f"{salt}:{email.lower().strip()}"
+    return hashlib.sha256(salted.encode()).hexdigest()
 
 
 async def cleanup_expired_refresh_tokens(db: AsyncSession) -> int:
@@ -151,12 +169,39 @@ async def cleanup_expired_consent_tokens(db: AsyncSession) -> int:
     return cleared_count
 
 
+async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
+    """
+    Remove expired email re-registration blocks.
+
+    After the blocking period (90 days), records are deleted to minimize data retention.
+
+    Returns:
+        Number of blocks removed
+    """
+    now = datetime.now(timezone.utc)
+
+    result = await db.execute(
+        delete(DeletedEmail).where(DeletedEmail.block_expires_at < now)
+    )
+
+    deleted_count = result.rowcount
+    if deleted_count > 0:
+        logger.info(f"Cleaned up {deleted_count} expired email re-registration blocks")
+
+    return deleted_count
+
+
 async def process_scheduled_deletions(db: AsyncSession) -> int:
     """
     Process accounts scheduled for deletion that have passed their deletion date.
 
-    This performs the same cleanup as immediate deletion but for accounts
-    that requested deletion with a grace period.
+    This performs the GDPR Article 17 deletion for accounts that requested deletion
+    with a grace period:
+    1. Send final confirmation email
+    2. Record email for 90-day re-registration block
+    3. Create anonymized audit log entry
+    4. Delete/anonymize user data
+    5. Delete user account
 
     Returns:
         Number of accounts deleted
@@ -179,6 +224,7 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
     for user in users_to_delete:
         try:
             # Check if user still has unpaid fines or active checkouts
+            # (They may have accrued during the grace period)
             fines_result = await db.execute(
                 select(Fine).where(
                     Fine.user_id == user.id,
@@ -186,7 +232,10 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
                 )
             )
             if fines_result.scalars().first():
-                logger.warning(f"Skipping deletion of user {user.id} - unpaid fines")
+                logger.warning(f"Skipping deletion of user {user.id} - unpaid fines acquired during grace period")
+                # Clear the deletion request so staff can review
+                user.deletion_requested_at = None
+                user.deletion_scheduled_for = None
                 continue
 
             checkouts_result = await db.execute(
@@ -197,12 +246,51 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
             )
             if checkouts_result.scalars().first():
                 logger.warning(f"Skipping deletion of user {user.id} - active checkouts")
+                # Clear the deletion request so staff can review
+                user.deletion_requested_at = None
+                user.deletion_scheduled_for = None
                 continue
+
+            # Store info needed for post-deletion tasks
+            user_email = user.email
+            user_first_name = user.first_name
+            user_role = user.role.value
+            account_age = (now - user.created_at).days if user.created_at else None
+
+            # Record email for 90-day re-registration block
+            await _record_deleted_email(
+                db=db,
+                email=user_email,
+                deletion_type="scheduled",
+            )
+
+            # Create anonymized audit log entry BEFORE deleting user
+            audit_entry = AuditLog(
+                admin_id=None,  # System automated
+                target_user_id=None,  # Anonymized - don't reference deleted user
+                action=AuditAction.GDPR_DELETION_COMPLETED,
+                details={
+                    "deletion_type": "scheduled_automatic",
+                    "user_role": user_role,
+                    "account_age_days": account_age,
+                    "grace_period_completed": True,
+                },
+                ip_address=None,
+                user_agent="DataRetentionService/1.0",
+            )
+            db.add(audit_entry)
 
             # Perform deletion
             await _delete_user_data(db, user.id)
+
             deleted_count += 1
             logger.info(f"Processed scheduled deletion for user {user.id}")
+
+            # Send final confirmation email (best effort, after commit)
+            try:
+                await send_deletion_complete_email(user_email, user_first_name)
+            except Exception as email_error:
+                logger.warning(f"Failed to send deletion confirmation email: {email_error}")
 
         except Exception as e:
             logger.error(f"Error processing deletion for user {user.id}: {e}")
@@ -211,15 +299,69 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
     return deleted_count
 
 
+async def _record_deleted_email(
+    db: AsyncSession,
+    email: str,
+    deletion_type: str,
+    staff_id: Optional[int] = None,
+) -> None:
+    """Record a deleted email to prevent re-registration for 90 days."""
+    email_hash = hash_email_for_block(email)
+    now = datetime.now(timezone.utc)
+
+    # Check if already exists
+    result = await db.execute(
+        select(DeletedEmail).where(DeletedEmail.email_hash == email_hash)
+    )
+    existing = result.scalar_one_or_none()
+
+    if existing:
+        # Update expiry
+        existing.block_expires_at = now + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS)
+        existing.deleted_at = now
+        existing.deletion_type = deletion_type
+        existing.processed_by_staff_id = staff_id
+    else:
+        # Create new record
+        deleted_email = DeletedEmail(
+            email_hash=email_hash,
+            deleted_at=now,
+            block_expires_at=now + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS),
+            deletion_type=deletion_type,
+            processed_by_staff_id=staff_id,
+        )
+        db.add(deleted_email)
+
+
 async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     """
     Delete all personal data for a user.
 
-    Used by both immediate deletion and scheduled deletion processing.
+    DELETED:
+    - Authentication tokens and password history
+    - Personal preferences and settings
+    - Holds (cancelled first)
+    - Favorites
+    - Reading lists
+    - Reading logs and stats
+    - Event registrations
+
+    ANONYMIZED (user_id set to NULL):
+    - Checkout history (preserved for library statistics)
+    - Fine records (legal/financial requirement)
+    - Audit logs (preserved for compliance)
     """
     # Delete tokens and history
     await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
     await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == user_id))
+
+    # Cancel and delete holds
+    await db.execute(
+        update(Hold)
+        .where(Hold.user_id == user_id)
+        .values(status="cancelled")
+    )
+    await db.execute(delete(Hold).where(Hold.user_id == user_id))
 
     # Delete user content
     await db.execute(delete(Favorite).where(Favorite.user_id == user_id))
@@ -228,7 +370,7 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     await db.execute(delete(ReadingStats).where(ReadingStats.user_id == user_id))
     await db.execute(delete(EventRegistration).where(EventRegistration.user_id == user_id))
 
-    # Anonymize checkout and fine history (keep for library statistics)
+    # Anonymize checkout and fine history (keep for library statistics and legal requirements)
     await db.execute(
         update(Checkout)
         .where(Checkout.user_id == user_id)
@@ -238,6 +380,18 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
         update(Fine)
         .where(Fine.user_id == user_id)
         .values(user_id=None)
+    )
+
+    # Anonymize audit logs (keep the log but remove user reference)
+    await db.execute(
+        update(AuditLog)
+        .where(AuditLog.target_user_id == user_id)
+        .values(target_user_id=None)
+    )
+    await db.execute(
+        update(AuditLog)
+        .where(AuditLog.admin_id == user_id)
+        .values(admin_id=None)
     )
 
     # Delete the user
@@ -339,6 +493,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "refresh_tokens_deleted": 0,
         "password_history_cleaned": 0,
         "consent_tokens_cleared": 0,
+        "email_blocks_cleaned": 0,
         "scheduled_deletions_processed": 0,
         "checkouts_anonymized": 0,
         "inactive_accounts_flagged": 0,
@@ -348,6 +503,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         results["refresh_tokens_deleted"] = await cleanup_expired_refresh_tokens(db)
         results["password_history_cleaned"] = await cleanup_excess_password_history(db)
         results["consent_tokens_cleared"] = await cleanup_expired_consent_tokens(db)
+        results["email_blocks_cleaned"] = await cleanup_expired_email_blocks(db)
         results["scheduled_deletions_processed"] = await process_scheduled_deletions(db)
         results["checkouts_anonymized"] = await anonymize_old_checkouts(db)
         results["inactive_accounts_flagged"] = await flag_inactive_accounts(db)
