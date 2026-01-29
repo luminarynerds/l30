@@ -274,10 +274,41 @@ export interface UpdateUserData {
   is_active?: boolean
 }
 
-export async function searchUsers(token: string, query?: string, page = 1, perPage = 20): Promise<UserSearchResult> {
+export interface UserSearchFilters {
+  search?: string
+  role?: string
+  status?: string
+}
+
+export interface UserStats {
+  total_users: number
+  active_users: number
+  new_this_month: number
+  locked_accounts: number
+}
+
+export async function getUserStats(token: string): Promise<UserStats> {
+  try {
+    return await fetchApi<UserStats>('/users/stats', { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch user stats')
+    }
+    throw error
+  }
+}
+
+export async function searchUsers(
+  token: string,
+  filters?: UserSearchFilters,
+  page = 1,
+  perPage = 20
+): Promise<UserSearchResult> {
   try {
     const params = new URLSearchParams()
-    if (query) params.set('search', query)
+    if (filters?.search) params.set('search', filters.search)
+    if (filters?.role) params.set('role', filters.role)
+    if (filters?.status) params.set('status', filters.status)
     params.set('page', page.toString())
     params.set('limit', perPage.toString())
     return await fetchApi<UserSearchResult>(`/users?${params}`, { token })

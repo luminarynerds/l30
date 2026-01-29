@@ -3,11 +3,12 @@ User Management API Endpoints
 Includes current user profile and admin user management
 """
 
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, EmailStr
-from sqlalchemy import func, select
+from pydantic import BaseModel, EmailStr, field_validator
+from sqlalchemy import and_, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -53,6 +54,34 @@ class UserListResponse(BaseModel):
     limit: int
 
 
+class BulkUserIds(BaseModel):
+    user_ids: List[int]
+
+    @field_validator("user_ids")
+    @classmethod
+    def validate_user_ids(cls, v: List[int]) -> List[int]:
+        if not v:
+            raise ValueError("user_ids cannot be empty")
+        if len(v) > 100:
+            raise ValueError("Cannot process more than 100 users at once")
+        return v
+
+
+class BulkActionResponse(BaseModel):
+    success: bool
+    processed: int
+    skipped: int
+    message: str
+
+
+class UserStatsResponse(BaseModel):
+    """User statistics for admin dashboard"""
+    total_users: int
+    active_users: int
+    new_this_month: int
+    locked_accounts: int
+
+
 # =============================================================================
 # Current User Endpoint
 # =============================================================================
@@ -62,6 +91,63 @@ class UserListResponse(BaseModel):
 async def get_current_user_profile(current_user: User = Depends(get_current_user)):
     """Get current authenticated user profile."""
     return current_user
+
+
+@router.get("/stats", response_model=UserStatsResponse)
+async def get_user_stats(
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get user statistics for admin dashboard.
+
+    Returns:
+        - total_users: Total count of all users
+        - active_users: Count of users where is_active is True
+        - new_this_month: Count of users created in the current month
+        - locked_accounts: Count of users with active locks (locked_until > now)
+    """
+    now = datetime.now(timezone.utc)
+    current_month = now.month
+    current_year = now.year
+
+    # Total users
+    total_result = await db.execute(select(func.count(User.id)))
+    total_users = total_result.scalar_one()
+
+    # Active users (is_active = True)
+    active_result = await db.execute(
+        select(func.count(User.id)).where(User.is_active == True)
+    )
+    active_users = active_result.scalar_one()
+
+    # New users this month
+    new_this_month_result = await db.execute(
+        select(func.count(User.id)).where(
+            and_(
+                extract("month", User.created_at) == current_month,
+                extract("year", User.created_at) == current_year,
+            )
+        )
+    )
+    new_this_month = new_this_month_result.scalar_one()
+
+    # Locked accounts (locked_until is set and in the future)
+    locked_result = await db.execute(
+        select(func.count(User.id)).where(
+            and_(
+                User.locked_until != None,
+                User.locked_until > now,
+            )
+        )
+    )
+    locked_accounts = locked_result.scalar_one()
+
+    return UserStatsResponse(
+        total_users=total_users,
+        active_users=active_users,
+        new_this_month=new_this_month,
+        locked_accounts=locked_accounts,
+    )
 
 
 # =============================================================================
@@ -74,6 +160,7 @@ async def list_users(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=100),
     role: UserRole | None = None,
+    status: str | None = Query(None, description="Filter by status: active, inactive, or locked"),
     search: str | None = None,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
@@ -84,6 +171,23 @@ async def list_users(
 
     if role:
         query = query.where(User.role == role)
+
+    # Status filtering: active, inactive, or locked
+    if status:
+        from datetime import datetime, timezone
+        if status.lower() == "active":
+            # Active users: is_active=True AND not locked (locked_until is None or in the past)
+            query = query.where(User.is_active == True).where(
+                (User.locked_until == None) | (User.locked_until < datetime.now(timezone.utc))
+            )
+        elif status.lower() == "inactive":
+            # Inactive users: is_active=False
+            query = query.where(User.is_active == False)
+        elif status.lower() == "locked":
+            # Locked users: locked_until is set and in the future
+            query = query.where(User.locked_until != None).where(
+                User.locked_until > datetime.now(timezone.utc)
+            )
 
     if search:
         # SECURITY: Escape SQL ILIKE special characters to prevent injection
