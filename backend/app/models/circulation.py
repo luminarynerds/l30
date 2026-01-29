@@ -14,6 +14,12 @@ class CheckoutStatus(str, Enum):
     returned = "returned"
     overdue = "overdue"
     lost = "lost"
+    # Extended statuses for lost/damaged workflows
+    lost_by_patron = "lost_by_patron"
+    lost_in_transit = "lost_in_transit"
+    claims_returned = "claims_returned"
+    damaged = "damaged"
+    returned_damaged = "returned_damaged"
 
 
 class HoldStatus(str, Enum):
