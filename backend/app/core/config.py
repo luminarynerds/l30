@@ -120,6 +120,40 @@ class Settings(BaseSettings):
         default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST"
     )
 
+    # Lost/Damaged Item Workflow Settings
+    lost_item_processing_fee: float = Field(
+        default=5.00, alias="LOST_ITEM_PROCESSING_FEE"
+    )
+    auto_convert_overdue_to_lost: bool = Field(
+        default=True, alias="AUTO_CONVERT_OVERDUE_TO_LOST"
+    )
+    found_item_credit_percentage: float = Field(
+        default=100.0, alias="FOUND_ITEM_CREDIT_PERCENTAGE"
+    )
+    found_item_grace_period_days: int = Field(
+        default=365, alias="FOUND_ITEM_GRACE_PERIOD_DAYS"
+    )
+    claims_returned_review_days: int = Field(
+        default=30, alias="CLAIMS_RETURNED_REVIEW_DAYS"
+    )
+    max_claims_per_patron_year: int = Field(
+        default=3, alias="MAX_CLAIMS_PER_PATRON_YEAR"
+    )
+
+    # Damage charge percentages (of replacement cost)
+    minor_damage_charge_pct: float = Field(
+        default=0.0, alias="MINOR_DAMAGE_CHARGE_PCT"
+    )
+    moderate_damage_charge_pct: float = Field(
+        default=25.0, alias="MODERATE_DAMAGE_CHARGE_PCT"
+    )
+    severe_damage_charge_pct: float = Field(
+        default=50.0, alias="SEVERE_DAMAGE_CHARGE_PCT"
+    )
+    total_loss_damage_charge_pct: float = Field(
+        default=100.0, alias="TOTAL_LOSS_DAMAGE_CHARGE_PCT"
+    )
+
     # Virus Scanning
     virus_scan_enabled: bool = Field(default=True, alias="VIRUS_SCAN_ENABLED")
     virus_scan_fail_on_error: bool = Field(default=True, alias="VIRUS_SCAN_FAIL_ON_ERROR")

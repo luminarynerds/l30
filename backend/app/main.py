@@ -16,10 +16,10 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      law_enforcement, learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
                      library_agents, lifecycle, linked_data, notifications,
-                     organization_features, patron_communication, patron_segmentation,
-                     permissions, privacy, reading, reading_minutes, reading_programs,
-                     releases, reports, roles, sip2, staff, staff_catalog,
-                     staff_circulation, staff_dashboard, staff_fines,
+                     organization_features, patron_claims_returned, patron_communication,
+                     patron_segmentation, permissions, privacy, reading, reading_minutes,
+                     reading_programs, releases, reports, roles, sip2, staff, staff_catalog,
+                     staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
                      staff_patrons_account, staff_reports, strategic, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
@@ -212,8 +212,10 @@ app.include_router(staff_catalog.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
+app.include_router(staff_lost_damaged.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
+app.include_router(patron_claims_returned.router, prefix="/api/v1")
 
 # Book drop and batch check-in
 app.include_router(book_drop.router, prefix="/api/v1")
@@ -240,14 +242,12 @@ app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
-<<<<<<< HEAD
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
 app.include_router(sparql.router, prefix="/api/v1")
-=======
+
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
->>>>>>> origin/main
 
 
 @app.on_event("startup")
