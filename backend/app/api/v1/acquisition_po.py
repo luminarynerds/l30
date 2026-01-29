@@ -26,7 +26,7 @@ from ...schemas.acquisition import (
     POItemCreate, POItemResponse, POItemUpdate,
     PurchaseOrderCreate, PurchaseOrderDetail, PurchaseOrderResponse,
     PurchaseOrderUpdate, ReceiveItemsRequest, RejectionRequest,
-    PurchaseOrderStatus
+    PurchaseOrderStatus, BudgetValidationResponse, FundSuggestion
 )
 from ...services.email_templates import (
     render_po_approved_email, render_po_rejected_email,
@@ -221,6 +221,225 @@ async def update_purchase_order_item(
     except Exception as e:
         logger.exception(f"Error updating item {item_id} in PO {po_id}: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to update purchase order item")
+
+
+# ============ Budget Validation ============
+
+
+@router.get("/purchase-orders/{po_id}/budget-validation", response_model=BudgetValidationResponse)
+async def validate_po_budget(
+    po_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Validate budget for a purchase order.
+    Returns fund availability, warning levels, and suggestions if over budget.
+    """
+    from decimal import Decimal
+    from sqlalchemy import select
+    from ...models.acquisition import Fund, FundStatus
+
+    try:
+        require_staff(current_user)
+
+        facade = POFacadeService(db)
+        po = await facade.get_purchase_order(po_id, current_user)
+
+        if not po.fund_id:
+            return BudgetValidationResponse(
+                is_valid=False,
+                fund_id=None,
+                fund_code=None,
+                fund_name=None,
+                available_amount=Decimal("0.00"),
+                order_total=po.total_amount,
+                remaining_after_order=Decimal("0.00"),
+                usage_percentage=0.0,
+                warning_level="danger",
+                message="No fund selected for this purchase order",
+                suggested_funds=[]
+            )
+
+        # Get fund details
+        result = await db.execute(select(Fund).where(Fund.id == po.fund_id))
+        fund = result.scalar_one_or_none()
+
+        if not fund:
+            return BudgetValidationResponse(
+                is_valid=False,
+                fund_id=po.fund_id,
+                fund_code=None,
+                fund_name=None,
+                available_amount=Decimal("0.00"),
+                order_total=po.total_amount,
+                remaining_after_order=Decimal("0.00"),
+                usage_percentage=0.0,
+                warning_level="danger",
+                message="Selected fund not found",
+                suggested_funds=[]
+            )
+
+        available = fund.available_amount
+        order_total = po.total_amount or Decimal("0.00")
+        remaining = available - order_total
+
+        # Calculate usage percentage
+        if available > 0:
+            usage_percentage = float((order_total / available) * 100)
+        else:
+            usage_percentage = 100.0 if order_total > 0 else 0.0
+
+        # Determine warning level
+        if remaining < 0:
+            warning_level = "danger"
+            message = f"This order exceeds available funds by ${abs(remaining):.2f}"
+            exceeds_by = abs(remaining)
+            is_valid = False
+        elif usage_percentage > 75:
+            warning_level = "warning"
+            message = f"This order uses {usage_percentage:.1f}% of available funds"
+            exceeds_by = None
+            is_valid = True
+        else:
+            warning_level = "none"
+            message = "Budget is within limits"
+            exceeds_by = None
+            is_valid = True
+
+        # If over budget, find alternative funds with sufficient balance
+        suggested_funds = []
+        if not is_valid:
+            result = await db.execute(
+                select(Fund).where(
+                    Fund.status == FundStatus.ACTIVE,
+                    Fund.id != fund.id,
+                    Fund.fiscal_year == fund.fiscal_year
+                )
+            )
+            other_funds = result.scalars().all()
+
+            for other_fund in other_funds:
+                if other_fund.available_amount >= order_total:
+                    suggested_funds.append(FundSuggestion(
+                        id=other_fund.id,
+                        code=other_fund.code,
+                        name=other_fund.name,
+                        available_amount=other_fund.available_amount
+                    ))
+
+        return BudgetValidationResponse(
+            is_valid=is_valid,
+            fund_id=fund.id,
+            fund_code=fund.code,
+            fund_name=fund.name,
+            available_amount=available,
+            order_total=order_total,
+            remaining_after_order=remaining,
+            usage_percentage=usage_percentage,
+            warning_level=warning_level,
+            message=message,
+            exceeds_budget_by=exceeds_by,
+            suggested_funds=suggested_funds
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error validating budget for PO {po_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to validate budget")
+
+
+@router.get("/funds/{fund_id}/budget-check", response_model=BudgetValidationResponse)
+async def check_fund_budget(
+    fund_id: int,
+    order_total: float = Query(0.0, description="Proposed order total to check against"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Check budget availability for a specific fund and proposed order total.
+    Useful for real-time validation before submitting.
+    """
+    from decimal import Decimal
+    from sqlalchemy import select
+    from ...models.acquisition import Fund, FundStatus
+
+    try:
+        require_staff(current_user)
+
+        result = await db.execute(select(Fund).where(Fund.id == fund_id))
+        fund = result.scalar_one_or_none()
+
+        if not fund:
+            raise HTTPException(status_code=404, detail="Fund not found")
+
+        available = fund.available_amount
+        order_total_decimal = Decimal(str(order_total))
+        remaining = available - order_total_decimal
+
+        # Calculate usage percentage
+        if available > 0:
+            usage_percentage = float((order_total_decimal / available) * 100)
+        else:
+            usage_percentage = 100.0 if order_total_decimal > 0 else 0.0
+
+        # Determine warning level
+        if remaining < 0:
+            warning_level = "danger"
+            message = f"This order exceeds available funds by ${abs(remaining):.2f}"
+            exceeds_by = abs(remaining)
+            is_valid = False
+        elif usage_percentage > 75:
+            warning_level = "warning"
+            message = f"This order uses {usage_percentage:.1f}% of available funds"
+            exceeds_by = None
+            is_valid = True
+        else:
+            warning_level = "none"
+            message = "Budget is within limits"
+            exceeds_by = None
+            is_valid = True
+
+        # If over budget, find alternative funds
+        suggested_funds = []
+        if not is_valid:
+            result = await db.execute(
+                select(Fund).where(
+                    Fund.status == FundStatus.ACTIVE,
+                    Fund.id != fund.id,
+                    Fund.fiscal_year == fund.fiscal_year
+                )
+            )
+            other_funds = result.scalars().all()
+
+            for other_fund in other_funds:
+                if other_fund.available_amount >= order_total_decimal:
+                    suggested_funds.append(FundSuggestion(
+                        id=other_fund.id,
+                        code=other_fund.code,
+                        name=other_fund.name,
+                        available_amount=other_fund.available_amount
+                    ))
+
+        return BudgetValidationResponse(
+            is_valid=is_valid,
+            fund_id=fund.id,
+            fund_code=fund.code,
+            fund_name=fund.name,
+            available_amount=available,
+            order_total=order_total_decimal,
+            remaining_after_order=remaining,
+            usage_percentage=usage_percentage,
+            warning_level=warning_level,
+            message=message,
+            exceeds_budget_by=exceeds_by,
+            suggested_funds=suggested_funds
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Error checking budget for fund {fund_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to check budget")
 
 
 # ============ PO Workflow ============
