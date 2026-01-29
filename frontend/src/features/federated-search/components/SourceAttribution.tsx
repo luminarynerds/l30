@@ -1,0 +1,189 @@
+/**
+ * SourceAttribution Component
+ *
+ * Displays where a search result came from and shows relevant metadata
+ * about each contributing source. Accessible with clear visual hierarchy.
+ */
+
+import React from 'react'
+import { ExternalLink, Check, AlertCircle } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import type { ResultAttribution } from '../types/federated-search.types'
+
+// ==================== Types ====================
+
+interface SourceAttributionProps {
+  /** List of attributions for this result */
+  attributions: ResultAttribution[]
+  /** Whether to show metadata details */
+  showMetadata?: boolean
+  /** CSS class name */
+  className?: string
+}
+
+// ==================== Component ====================
+
+/**
+ * SourceAttribution Component
+ *
+ * Shows which sources provided a result and with what confidence.
+ * Provides links to view the result in original source.
+ *
+ * Accessibility:
+ * - Semantic HTML with proper heading hierarchy
+ * - ARIA labels for status indicators
+ * - Keyboard navigable links
+ * - Color not as sole differentiator
+ *
+ * @example
+ * <SourceAttribution
+ *   attributions={[
+ *     {
+ *       source: 'local-catalog',
+ *       score: 95,
+ *       isPrimary: true,
+ *       fetchedAt: '2024-01-29T10:00:00Z'
+ *     }
+ *   ]}
+ *   showMetadata={true}
+ * />
+ */
+export function SourceAttribution({
+  attributions,
+  showMetadata = false,
+  className,
+}: SourceAttributionProps): React.ReactElement {
+  if (!attributions || attributions.length === 0) {
+    return <div className="text-sm text-gray-500">No source attribution available</div>
+  }
+
+  const primaryAttribution = attributions.find(attr => attr.isPrimary) || attributions[0]
+  const secondaryAttributions = attributions.filter(attr => !attr.isPrimary)
+
+  return (
+    <div className={clsx('space-y-2', className)}>
+      {/* Primary Source */}
+      <div className="flex items-start gap-2">
+        <div className="flex-shrink-0">
+          <Check className="w-4 h-4 text-green-600 mt-0.5" aria-hidden="true" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+              {formatSourceName(primaryAttribution.source)}
+            </span>
+            <span
+              className="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100"
+              aria-label={`Relevance score ${primaryAttribution.score}%`}
+            >
+              {primaryAttribution.score}% match
+            </span>
+          </div>
+
+          {/* Source URL Link */}
+          {primaryAttribution.sourceUrl && (
+            <a
+              href={primaryAttribution.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 mt-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded px-1"
+              aria-label={`View on ${formatSourceName(primaryAttribution.source)} (opens in new tab)`}
+            >
+              View original <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </a>
+          )}
+
+          {/* Metadata */}
+          {showMetadata && primaryAttribution.sourceMetadata && (
+            <div className="text-xs text-gray-600 dark:text-gray-400 mt-2 space-y-1">
+              {Object.entries(primaryAttribution.sourceMetadata).map(([key, value]) => (
+                <div key={key} className="flex">
+                  <span className="font-medium mr-2">{key}:</span>
+                  <span className="break-words">{String(value)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Secondary Sources */}
+      {secondaryAttributions.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center gap-1">
+            <span>Also found in {secondaryAttributions.length} other source(s)</span>
+            <span aria-hidden="true">▼</span>
+          </summary>
+
+          <div className="mt-2 space-y-2 pl-4 border-l-2 border-gray-300 dark:border-gray-600">
+            {secondaryAttributions.map((attr, index) => (
+              <div key={index} className="flex items-center justify-between gap-2">
+                <span className="text-gray-700 dark:text-gray-200">{formatSourceName(attr.source)}</span>
+                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                  {attr.score}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {/* Fetched Timestamp */}
+      <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+        <time dateTime={primaryAttribution.fetchedAt}>
+          Updated {formatRelativeTime(primaryAttribution.fetchedAt)}
+        </time>
+      </div>
+    </div>
+  )
+}
+
+// ==================== Utility Functions ====================
+
+/**
+ * Format source name for display
+ *
+ * @internal
+ */
+function formatSourceName(source: string): string {
+  const names: Record<string, string> = {
+    'local-catalog': 'Local Catalog',
+    'open-library': 'Open Library',
+    'google-books': 'Google Books',
+    'worldcat': 'WorldCat',
+    'isbn-search': 'ISBN Search',
+  }
+  return names[source] || source
+}
+
+/**
+ * Format timestamp as relative time
+ *
+ * @internal
+ */
+function formatRelativeTime(isoString: string): string {
+  const date = new Date(isoString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffSeconds = Math.floor(diffMs / 1000)
+  const diffMinutes = Math.floor(diffSeconds / 60)
+  const diffHours = Math.floor(diffMinutes / 60)
+  const diffDays = Math.floor(diffHours / 24)
+
+  if (diffSeconds < 60) {
+    return 'just now'
+  }
+  if (diffMinutes < 60) {
+    return `${diffMinutes}m ago`
+  }
+  if (diffHours < 24) {
+    return `${diffHours}h ago`
+  }
+  if (diffDays < 7) {
+    return `${diffDays}d ago`
+  }
+
+  return date.toLocaleDateString()
+}
+
+export default SourceAttribution
