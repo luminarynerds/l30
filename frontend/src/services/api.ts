@@ -63,6 +63,15 @@ export * from './certificates-api'
 // Notifications domain
 export * from './notifications-api'
 
+// Cataloging domain (Z39.50 copy cataloging)
+export * from './cataloging-api'
+
+// Patron Segmentation domain (tags, groups)
+export * from './patron-segmentation-api'
+
+// Library Agents domain (AI assistants)
+export * from './library-agents-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
