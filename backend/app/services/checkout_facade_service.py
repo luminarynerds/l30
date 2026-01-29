@@ -15,13 +15,18 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple
 
-from fastapi import HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.authorization import get_checkout_duration, get_user_role_settings
 from ..core.cache import invalidate_catalog_cache
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import (
+    BusinessLogicError,
+    ForbiddenError,
+    ResourceNotFoundError,
+)
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.user import User
@@ -76,7 +81,8 @@ class CheckoutFacadeService:
             CheckoutResponse
 
         Raises:
-            HTTPException on validation failures
+            ResourceNotFoundError: If patron or item not found
+            ForbiddenError: If patron account is blocked
         """
         # Fetch patron
         patron_result = await self.db.execute(
@@ -85,9 +91,9 @@ class CheckoutFacadeService:
         patron = patron_result.scalar_one_or_none()
 
         if not patron:
-            raise HTTPException(status_code=404, detail="Patron not found")
+            raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
         if not patron.is_active:
-            raise HTTPException(status_code=400, detail="Patron account is blocked")
+            raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
 
         # Fetch item by barcode
         item_result = await self.db.execute(
@@ -96,7 +102,7 @@ class CheckoutFacadeService:
         item = item_result.scalar_one_or_none()
 
         if not item:
-            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+            raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with that barcode")
 
         # Use unified service with staff override
         checkout_response, _ = await checkout_item(
@@ -124,16 +130,17 @@ class CheckoutFacadeService:
             Dictionary with message and checkout response
 
         Raises:
-            HTTPException on validation failures
+            ResourceNotFoundError: If checkout not found
+            BusinessLogicError: If checkout is not active
         """
         result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
         checkout = result.scalar_one_or_none()
 
         if not checkout:
-            raise HTTPException(status_code=404, detail="Checkout not found")
+            raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
 
         if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-            raise HTTPException(status_code=400, detail="This checkout is not active")
+            raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="This checkout is not active")
 
         item_result = await self.db.execute(
             select(CatalogItem).where(CatalogItem.id == checkout.item_id)
@@ -214,7 +221,7 @@ class CheckoutFacadeService:
             Dictionary with message and checkout response
 
         Raises:
-            HTTPException on validation failures
+            ResourceNotFoundError: If item or active checkout not found
         """
         item_result = await self.db.execute(
             select(CatalogItem).where(CatalogItem.barcode == barcode)
@@ -222,7 +229,7 @@ class CheckoutFacadeService:
         item = item_result.scalar_one_or_none()
 
         if not item:
-            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+            raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with that barcode")
 
         checkout_result = await self.db.execute(
             select(Checkout).where(
@@ -233,9 +240,7 @@ class CheckoutFacadeService:
         checkout = checkout_result.scalar_one_or_none()
 
         if not checkout:
-            raise HTTPException(
-                status_code=404, detail="No active checkout found for this item"
-            )
+            raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="No active checkout found for this item")
 
         # Check and create overdue fine
         from .circulation import check_and_create_overdue_fine
@@ -326,9 +331,6 @@ class CheckoutFacadeService:
 
         Returns:
             Dictionary with checkouts and total_count
-
-        Raises:
-            HTTPException on authorization failures
         """
         query = (
             select(Checkout, CatalogItem, User)
@@ -403,18 +405,17 @@ class CheckoutFacadeService:
             Updated CheckoutResponse
 
         Raises:
-            HTTPException on validation failures
+            ResourceNotFoundError: If checkout not found
+            BusinessLogicError: If checkout is not active
         """
         result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
         checkout = result.scalar_one_or_none()
 
         if not checkout:
-            raise HTTPException(status_code=404, detail="Checkout not found")
+            raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
 
         if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-            raise HTTPException(
-                status_code=400, detail="Only active checkouts can be renewed"
-            )
+            raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="Only active checkouts can be renewed")
 
         patron_result = await self.db.execute(
             select(User).where(User.id == checkout.user_id)

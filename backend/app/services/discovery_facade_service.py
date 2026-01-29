@@ -16,10 +16,12 @@ Addresses: 11 database queries + complex response building
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import ResourceNotFoundError, ValidationError
 
 from ..models.indie_author import (
     AuthorVerificationStatus,
@@ -157,7 +159,10 @@ def parse_slug_id(slug: str) -> int:
     try:
         return int(slug.split('-')[-1])
     except (ValueError, IndexError):
-        raise HTTPException(status_code=404, detail="Invalid slug format")
+        raise ValidationError(
+            code=ErrorCode.INVALID_PARAMETER,
+            message="Invalid slug format"
+        )
 
 
 class DiscoveryFacadeService:
@@ -228,7 +233,10 @@ class DiscoveryFacadeService:
         ebook = await self.repo.get_approved_ebook(self.db, ebook_id)
 
         if not ebook:
-            raise HTTPException(status_code=404, detail="Book not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.CATALOG_ITEM_NOT_FOUND,
+                message="Book not found"
+            )
 
         return BookDetailResponse(
             id=ebook.id,
@@ -298,7 +306,10 @@ class DiscoveryFacadeService:
         author = await self.repo.get_verified_author(self.db, author_id)
 
         if not author:
-            raise HTTPException(status_code=404, detail="Author not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.USER_NOT_FOUND,
+                message="Author not found"
+            )
 
         return AuthorProfileResponse(
             id=author.id,
@@ -337,7 +348,10 @@ class DiscoveryFacadeService:
         await self.repo.get_verified_author(self.db, author_id)
 
         if not await self.repo.get_verified_author(self.db, author_id):
-            raise HTTPException(status_code=404, detail="Author not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.USER_NOT_FOUND,
+                message="Author not found"
+            )
 
         ebooks, total = await self.repo.get_author_books(
             self.db, author_id, page, per_page
@@ -581,7 +595,10 @@ class DiscoveryFacadeService:
         }
 
         if slug not in collection_meta:
-            raise HTTPException(status_code=404, detail="Collection not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.COLLECTION_NOT_FOUND,
+                message="Collection not found"
+            )
 
         meta = collection_meta[slug]
 
@@ -704,7 +721,10 @@ class DiscoveryFacadeService:
         """
         ebook = await self.repo.get_approved_ebook(self.db, book_id)
         if not ebook:
-            raise HTTPException(status_code=404, detail="Book not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.CATALOG_ITEM_NOT_FOUND,
+                message="Book not found"
+            )
 
         return {
             "title": ebook.title,
@@ -731,7 +751,10 @@ class DiscoveryFacadeService:
         """
         author = await self.repo.get_verified_author(self.db, author_id)
         if not author:
-            raise HTTPException(status_code=404, detail="Author not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.USER_NOT_FOUND,
+                message="Author not found"
+            )
 
         return {
             "pen_name": author.pen_name,

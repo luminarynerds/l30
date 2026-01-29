@@ -16,11 +16,18 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_email
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import (
+    BusinessLogicError,
+    ForbiddenError,
+    InternalServerError,
+    ResourceNotFoundError,
+    ValidationError,
+)
 from ..core.input_validation import input_validator
 from ..models.acquisition import (
     Fund,
@@ -73,13 +80,17 @@ class POFacadeService:
     def _require_staff(self, user: User) -> None:
         """Verify user is staff or higher."""
         if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-            raise HTTPException(status_code=403, detail="Staff access required")
+            raise ForbiddenError(
+                code=ErrorCode.STAFF_ONLY,
+                message="Staff access required"
+            )
 
     def _require_director(self, user: User) -> None:
         """Verify user is director (admin or super admin)."""
         if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-            raise HTTPException(
-                status_code=403, detail="Director access required for approvals"
+            raise ForbiddenError(
+                code=ErrorCode.ADMIN_ONLY,
+                message="Director access required for approvals"
             )
 
     def _require_owner_or_director(self, user: User, po_created_by_id: int) -> None:
@@ -88,8 +99,9 @@ class POFacadeService:
             user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
             and user.id != po_created_by_id
         ):
-            raise HTTPException(
-                status_code=403, detail="Not authorized to modify this purchase order"
+            raise ForbiddenError(
+                code=ErrorCode.INSUFFICIENT_PERMISSIONS,
+                message="Not authorized to modify this purchase order"
             )
 
     # =========================================================================
@@ -161,19 +173,22 @@ class POFacadeService:
         # Validate fund exists and is active
         fund = await self.repo.get_fund_by_id(self.db, po_in.fund_id)
         if not fund:
-            raise HTTPException(status_code=404, detail="Fund not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Fund not found"
+            )
         if fund.status != FundStatus.ACTIVE:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}",
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
             )
 
         # Validate order date matches fund fiscal year
         order_date = po_in.order_date or date.today()
         if order_date.year != fund.fiscal_year:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})",
+            raise ValidationError(
+                code=ErrorCode.INVALID_DATE,
+                message=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})"
             )
 
         # Generate PO number
@@ -185,9 +200,9 @@ class POFacadeService:
         if po_in.notes:
             validation = input_validator._validate_string_field("note", po_in.notes)
             if not validation.is_valid:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Invalid notes: {', '.join(validation.errors)}",
+                raise ValidationError(
+                    code=ErrorCode.VALIDATION_FAILED,
+                    message=f"Invalid notes: {', '.join(validation.errors)}"
                 )
             sanitized_notes = validation.sanitized_input
 
@@ -246,7 +261,10 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         return PurchaseOrderDetail.model_validate(po)
 
@@ -274,10 +292,16 @@ class POFacadeService:
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.DRAFT:
-            raise HTTPException(status_code=400, detail="Can only update draft orders")
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only update draft orders"
+            )
 
         for field, value in po_in.model_dump(exclude_unset=True).items():
             setattr(po, field, value)
@@ -314,11 +338,15 @@ class POFacadeService:
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.DRAFT:
-            raise HTTPException(
-                status_code=400, detail="Can only add items to draft orders"
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only add items to draft orders"
             )
 
         po_item = PurchaseOrderItem(
@@ -357,19 +385,25 @@ class POFacadeService:
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         self._require_owner_or_director(current_user, po.created_by_id)
 
         if po.status != PurchaseOrderStatus.DRAFT:
-            raise HTTPException(
-                status_code=400,
-                detail="Can only delete items from purchase orders in DRAFT status",
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only delete items from purchase orders in DRAFT status"
             )
 
         item = await self.repo.get_po_item_by_id(self.db, item_id, po_id)
         if not item:
-            raise HTTPException(status_code=404, detail="Line item not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Line item not found"
+            )
 
         await self.db.delete(item)
 
@@ -407,19 +441,25 @@ class POFacadeService:
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         self._require_owner_or_director(current_user, po.created_by_id)
 
         if po.status != PurchaseOrderStatus.DRAFT:
-            raise HTTPException(
-                status_code=400,
-                detail="Can only update items in purchase orders in DRAFT status",
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only update items in purchase orders in DRAFT status"
             )
 
         item = await self.repo.get_po_item_by_id(self.db, item_id, po_id)
         if not item:
-            raise HTTPException(status_code=404, detail="Line item not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Line item not found"
+            )
 
         update_data = item_update.model_dump(exclude_unset=True)
         for field, value in update_data.items():
@@ -466,13 +506,22 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.DRAFT:
-            raise HTTPException(status_code=400, detail="Can only submit draft orders")
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only submit draft orders"
+            )
 
         if not po.items:
-            raise HTTPException(status_code=400, detail="Cannot submit order without items")
+            raise ValidationError(
+                code=ErrorCode.VALIDATION_FAILED,
+                message="Cannot submit order without items"
+            )
 
         po.status = PurchaseOrderStatus.PENDING_APPROVAL
         await self.db.commit()
@@ -512,10 +561,16 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.PENDING_APPROVAL:
-            raise HTTPException(status_code=400, detail="Order is not pending approval")
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Order is not pending approval"
+            )
 
         po.status = PurchaseOrderStatus.APPROVED
         po.approved_by_id = current_user.id
@@ -561,19 +616,25 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.PENDING_APPROVAL:
-            raise HTTPException(status_code=400, detail="Order is not pending approval")
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Order is not pending approval"
+            )
 
         # Validate and sanitize rejection notes
         sanitized_notes = request.notes
         if request.notes:
             validation = input_validator._validate_string_field("note", request.notes)
             if not validation.is_valid:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Invalid rejection notes: {', '.join(validation.errors)}",
+                raise ValidationError(
+                    code=ErrorCode.VALIDATION_FAILED,
+                    message=f"Invalid rejection notes: {', '.join(validation.errors)}"
                 )
             sanitized_notes = validation.sanitized_input
 
@@ -616,22 +677,31 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status != PurchaseOrderStatus.APPROVED:
-            raise HTTPException(status_code=400, detail="Order must be approved first")
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Order must be approved first"
+            )
 
         # Validate fund is active
         fund = po.fund
         if fund.status != FundStatus.ACTIVE:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Cannot submit PO - fund '{fund.code}' is {fund.status.value}",
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message=f"Cannot submit PO - fund '{fund.code}' is {fund.status.value}"
             )
 
         # Encumber budget
         if fund.available_amount < po.total_amount:
-            raise HTTPException(status_code=400, detail="Insufficient funds available")
+            raise BusinessLogicError(
+                code=ErrorCode.INSUFFICIENT_INVENTORY,
+                message="Insufficient funds available"
+            )
 
         fund.encumbered_amount = (
             fund.encumbered_amount or Decimal("0.00")
@@ -679,22 +749,26 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status not in [
             PurchaseOrderStatus.SUBMITTED,
             PurchaseOrderStatus.PARTIALLY_RECEIVED,
         ]:
-            raise HTTPException(
-                status_code=400, detail="Order must be submitted to receive items"
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Order must be submitted to receive items"
             )
 
         # Validate fund is not closed
         if po.fund and po.fund.status == FundStatus.CLOSED:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Cannot receive items - fund '{po.fund.code}' is closed. "
-                "Reopen the fund first or transfer the PO to an active fund.",
+            raise BusinessLogicError(
+                code=ErrorCode.INVALID_STATE,
+                message=f"Cannot receive items - fund '{po.fund.code}' is closed. "
+                "Reopen the fund first or transfer the PO to an active fund."
             )
 
         try:
@@ -806,8 +880,9 @@ class POFacadeService:
             return PurchaseOrderResponse.model_validate(po)
         except Exception as e:
             await self.db.rollback()
-            raise HTTPException(
-                status_code=500, detail=f"Failed to receive order: {str(e)}"
+            raise InternalServerError(
+                code=ErrorCode.INTERNAL_ERROR,
+                message=f"Failed to receive order: {str(e)}"
             )
 
     # =========================================================================
@@ -943,21 +1018,25 @@ class POFacadeService:
             with_relationships=True,
         )
         if not po:
-            raise HTTPException(status_code=404, detail="Purchase order not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
 
         if po.status not in [
             PurchaseOrderStatus.SUBMITTED,
             PurchaseOrderStatus.PARTIALLY_RECEIVED,
         ]:
-            raise HTTPException(
-                status_code=400, detail="Order must be submitted to receive items"
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Order must be submitted to receive items"
             )
 
         # Validate fund is not closed
         if po.fund and po.fund.status == FundStatus.CLOSED:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Cannot receive items - fund '{po.fund.code}' is closed.",
+            raise BusinessLogicError(
+                code=ErrorCode.INVALID_STATE,
+                message=f"Cannot receive items - fund '{po.fund.code}' is closed."
             )
 
         try:
@@ -972,9 +1051,9 @@ class POFacadeService:
                     })
 
             if not items_to_receive:
-                raise HTTPException(
-                    status_code=400,
-                    detail="All items have already been received"
+                raise ValidationError(
+                    code=ErrorCode.INVALID_STATE,
+                    message="All items have already been received"
                 )
 
             # Use the existing receive_order method with all items
@@ -986,10 +1065,11 @@ class POFacadeService:
                 create_lifecycle_event_callback=create_lifecycle_event_callback,
             )
 
-        except HTTPException:
+        except (ResourceNotFoundError, ValidationError, BusinessLogicError, InternalServerError):
             raise
         except Exception as e:
             await self.db.rollback()
-            raise HTTPException(
-                status_code=500, detail=f"Failed to receive all items: {str(e)}"
+            raise InternalServerError(
+                code=ErrorCode.INTERNAL_ERROR,
+                message=f"Failed to receive all items: {str(e)}"
             )

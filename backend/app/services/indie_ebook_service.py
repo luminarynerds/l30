@@ -17,9 +17,11 @@ from dataclasses import dataclass, field
 
 import aiofiles
 
-from fastapi import HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import InternalServerError
 
 from ..models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview, IndieEbookBorrow,
@@ -143,7 +145,10 @@ class EbookFileService:
                 await f.write(content)
         except OSError as e:
             logger.error(f"Failed to write ebook file {file_path}: {e}")
-            raise HTTPException(status_code=500, detail="Failed to save ebook file")
+            raise InternalServerError(
+                code=ErrorCode.FILE_OPERATION_ERROR,
+                message="Failed to save ebook file"
+            )
 
         return str(file_path), file_hash, file_size
 
