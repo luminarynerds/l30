@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
-import type { MeetingMinutes } from './MinutesSection'
+import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
 
 interface MinutesFormProps {
   minutes?: MeetingMinutes | null
+  meetings: BoardMeeting[]
   onSubmit: (data: any) => Promise<void>
   onCancel: () => void
   loading?: boolean
@@ -11,17 +12,31 @@ interface MinutesFormProps {
 
 export default function MinutesForm({
   minutes,
+  meetings,
   onSubmit,
   onCancel,
   loading = false,
 }: MinutesFormProps): React.ReactElement {
   const [formData, setFormData] = useState({
-    meeting_id: minutes?.meeting_id || undefined,
-    title: minutes?.title || '',
-    content: minutes?.content || '',
-    action_items: minutes?.action_items || '',
-    attendees: minutes?.attendees || '',
+    meeting_id: minutes?.meeting_id || '',
+    status: minutes?.status || 'not_started',
+    notes: minutes?.notes || '',
+    members_present: minutes?.members_present || [],
+    members_absent: minutes?.members_absent || [],
+    guests_present: minutes?.guests_present || [],
+    quorum_met: minutes?.quorum_met ?? true,
+    quorum_count: minutes?.quorum_count || '',
   })
+
+  const [membersPresentText, setMembersPresentText] = useState(
+    (minutes?.members_present || []).join('\n')
+  )
+  const [membersAbsentText, setMembersAbsentText] = useState(
+    (minutes?.members_absent || []).join('\n')
+  )
+  const [guestsPresentText, setGuestsPresentText] = useState(
+    (minutes?.guests_present || []).join('\n')
+  )
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
@@ -29,11 +44,8 @@ export default function MinutesForm({
   const validate = () => {
     const newErrors: Record<string, string> = {}
 
-    if (!formData.title.trim()) {
-      newErrors.title = 'Title is required'
-    }
-    if (!formData.content.trim()) {
-      newErrors.content = 'Minutes content is required'
+    if (!minutes && !formData.meeting_id) {
+      newErrors.meeting_id = 'Please select a meeting'
     }
 
     setErrors(newErrors)
@@ -43,8 +55,9 @@ export default function MinutesForm({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    const { name, value, type } = e.target
+    const newValue = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
+    setFormData((prev) => ({ ...prev, [name]: newValue }))
     if (errors[name]) {
       setErrors((prev) => {
         const newErrors = { ...prev }
@@ -61,7 +74,14 @@ export default function MinutesForm({
 
     try {
       setSubmitting(true)
-      await onSubmit(formData)
+      // Parse text areas into arrays
+      const submitData = {
+        ...formData,
+        members_present: membersPresentText.split('\n').filter(s => s.trim()),
+        members_absent: membersAbsentText.split('\n').filter(s => s.trim()),
+        guests_present: guestsPresentText.split('\n').filter(s => s.trim()),
+      }
+      await onSubmit(submitData)
     } finally {
       setSubmitting(false)
     }
@@ -88,81 +108,145 @@ export default function MinutesForm({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Title */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Title *
-            </label>
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              disabled={isLoading}
-              className={`w-full px-4 py-2 rounded-lg border ${
-                errors.title
-                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                  : 'border-lsc-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-              placeholder="Board Meeting Minutes - January 2026"
-            />
-            {errors.title && (
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
-            )}
-          </div>
+          {/* Meeting Selection */}
+          {!minutes && (
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Meeting *
+              </label>
+              <select
+                name="meeting_id"
+                value={formData.meeting_id}
+                onChange={handleChange}
+                disabled={isLoading}
+                className={`w-full px-4 py-2 rounded-lg border ${
+                  errors.meeting_id
+                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    : 'border-lsc-200 dark:border-earth-700'
+                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              >
+                <option value="">Select a meeting...</option>
+                {meetings.map((meeting) => (
+                  <option key={meeting.id} value={meeting.id}>
+                    {meeting.title} - {new Date(meeting.scheduled_date).toLocaleDateString()}
+                  </option>
+                ))}
+              </select>
+              {errors.meeting_id && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.meeting_id}</p>
+              )}
+            </div>
+          )}
 
-          {/* Attendees */}
+          {/* Status */}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Attendees
+              Status
             </label>
-            <input
-              type="text"
-              name="attendees"
-              value={formData.attendees}
+            <select
+              name="status"
+              value={formData.status}
               onChange={handleChange}
               disabled={isLoading}
               className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="List of attendees present"
+            >
+              <option value="not_started">Not Started</option>
+              <option value="in_progress">In Progress</option>
+              <option value="draft">Draft</option>
+              <option value="ready_for_review">Ready for Review</option>
+            </select>
+          </div>
+
+          {/* Quorum */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="quorum_met"
+                name="quorum_met"
+                checked={formData.quorum_met}
+                onChange={handleChange}
+                disabled={isLoading}
+                className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+              />
+              <label htmlFor="quorum_met" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                Quorum Met
+              </label>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Quorum Count
+              </label>
+              <input
+                type="text"
+                name="quorum_count"
+                value={formData.quorum_count}
+                onChange={handleChange}
+                disabled={isLoading}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="e.g., 5 of 7"
+              />
+            </div>
+          </div>
+
+          {/* Members Present */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Members Present (one per line)
+            </label>
+            <textarea
+              value={membersPresentText}
+              onChange={(e) => setMembersPresentText(e.target.value)}
+              disabled={isLoading}
+              rows={4}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="John Smith&#10;Jane Doe&#10;Bob Johnson"
             />
           </div>
 
-          {/* Minutes Content */}
+          {/* Members Absent */}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Meeting Minutes *
+              Members Absent (one per line)
             </label>
             <textarea
-              name="content"
-              value={formData.content}
-              onChange={handleChange}
+              value={membersAbsentText}
+              onChange={(e) => setMembersAbsentText(e.target.value)}
               disabled={isLoading}
-              rows={8}
-              className={`w-full px-4 py-2 rounded-lg border ${
-                errors.content
-                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                  : 'border-lsc-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50 font-mono text-sm`}
-              placeholder="Document the key discussion points, decisions made, and outcomes from the meeting..."
+              rows={3}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="List any absent members"
             />
-            {errors.content && (
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.content}</p>
-            )}
           </div>
 
-          {/* Action Items */}
+          {/* Guests Present */}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Action Items
+              Guests Present (one per line)
             </label>
             <textarea
-              name="action_items"
-              value={formData.action_items}
+              value={guestsPresentText}
+              onChange={(e) => setGuestsPresentText(e.target.value)}
+              disabled={isLoading}
+              rows={3}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="List any guests"
+            />
+          </div>
+
+          {/* Notes */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Notes
+            </label>
+            <textarea
+              name="notes"
+              value={formData.notes}
               onChange={handleChange}
               disabled={isLoading}
-              rows={5}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50 font-mono text-sm"
-              placeholder="List action items assigned:&#10;1. [Owner] - [Action] - [Due Date]&#10;2. [Owner] - [Action] - [Due Date]"
+              rows={6}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              placeholder="General notes about the meeting..."
             />
           </div>
 
