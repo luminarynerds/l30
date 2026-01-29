@@ -107,3 +107,11 @@ from .lost_damaged import (
     MendingQueue, LostDamagedSettings
 )
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
+from .usage_statistics import (
+    CirculationStatistics, CollectionStatistics, PatronStatistics,
+    ProgramStatistics, ComputerUsageStatistics, ReferenceQuestion,
+    ReferenceStatistics, VisitCount, VisitStatistics,
+    PeerComparisonLibrary, PeerComparisonData, StatisticalReport,
+    UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
+    CountSource, ReportType, ReportStatus
+)
