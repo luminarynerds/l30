@@ -111,6 +111,7 @@ const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
+const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -237,6 +238,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/vendors" element={<AcquisitionVendorsPage />} />
               <Route path="staff/selection-list" element={<SelectionListPage />} />
               <Route path="staff/cohorts" element={<TrainingCohortsPage />} />
+              <Route path="staff/homebound" element={<HomeboundManagementPage />} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
