@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, auth, board, book_drop, catalog, circulation,
+                     ai_tools, announcements, auth, board, book_drop, cannabis_strains, catalog, circulation,
                      cohorts, community, edi, equipment, events, favorites, homebound_applications,
                      homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
@@ -303,6 +303,9 @@ app.include_router(rfid_simulator.router, prefix="/api/v1")
 
 # Usage Statistics for IMLS/PLA reporting
 app.include_router(usage_statistics.router, prefix="/api/v1")
+
+# Cannabis Strain Information and Education Resource
+app.include_router(cannabis_strains.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
