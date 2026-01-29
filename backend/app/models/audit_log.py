@@ -29,6 +29,12 @@ class AuditAction(str, Enum):
     BULK_ACTIVATE = "BULK_ACTIVATE"
     BULK_DEACTIVATE = "BULK_DEACTIVATE"
     BULK_DELETE = "BULK_DELETE"
+    # GDPR-related deletion actions (anonymized audit entries)
+    GDPR_DELETION_REQUESTED = "GDPR_DELETION_REQUESTED"  # User requested account deletion
+    GDPR_DELETION_CANCELLED = "GDPR_DELETION_CANCELLED"  # User cancelled deletion request
+    GDPR_DELETION_COMPLETED = "GDPR_DELETION_COMPLETED"  # Account was permanently deleted
+    GDPR_DATA_EXPORTED = "GDPR_DATA_EXPORTED"  # User exported their data
+    STAFF_INITIATED_DELETION = "STAFF_INITIATED_DELETION"  # Staff processed deletion request
 
 
 class AuditLog(Base):
