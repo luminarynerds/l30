@@ -10,6 +10,10 @@ import { render, RenderOptions } from "@testing-library/react"
 import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { vi } from "vitest"
+import { I18nProvider } from "../../i18n/I18nContext"
+import { AuthProvider } from "../../contexts/AuthContext"
+import { PreferencesProvider } from "../../contexts/PreferencesContext"
+import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -24,10 +28,10 @@ function createTestQueryClient() {
 }
 
 // Mock providers to avoid complex context setup
-const MockAuthProvider = ({ children }: { children: ReactNode }) => <>{children}</>
-const MockPreferencesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+const _MockAuthProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+
 const MockAccessibilityProvider = ({ children }: { children: ReactNode }) => <>{children}</>
-const MockOrganizationFeaturesProvider = ({ children }: { children: ReactNode }) => <>{children}</>
+
 
 interface AllProvidersProps {
   children: ReactNode
@@ -41,19 +45,21 @@ function AllProviders({ children, routerProps }: AllProvidersProps) {
   const queryClient = createTestQueryClient()
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <MockAuthProvider>
-        <MockOrganizationFeaturesProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <OrganizationFeaturesProvider>
           <MockAccessibilityProvider>
-            <MockPreferencesProvider>
+            <PreferencesProvider>
               <MemoryRouter {...routerProps}>
                 {children}
               </MemoryRouter>
-            </MockPreferencesProvider>
+            </PreferencesProvider>
           </MockAccessibilityProvider>
-        </MockOrganizationFeaturesProvider>
-      </MockAuthProvider>
+        </OrganizationFeaturesProvider>
+      </AuthProvider>
     </QueryClientProvider>
+    </I18nProvider>
   )
 }
 

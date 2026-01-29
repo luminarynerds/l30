@@ -146,12 +146,24 @@ from .room import (
     RoomType, ReservationStatus, RecurrencePattern
 )
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
+from .sms import (
+    SMSQueue, SMSDeliveryStatus, SMSNotificationType
+)
 from .streaming import (
     StreamingService, StreamingContentType, StreamingCheckoutStatus,
     StreamingServiceConfig, StreamingBudget, PatronStreamingLimit,
     StreamingCatalogItem, StreamingCheckout, StreamingUsageStats,
     DefaultPatronStreamingLimit
+)
 from .rfid import (
     RFIDReader, RFIDReaderType, RFIDReaderStatus, RFIDProtocol,
     RFIDTag, RFIDSession, RFIDSessionType, RFIDScan, SecurityAlert, SecurityAlertType
+)
+from .usage_statistics import (
+    CirculationStatistics, CollectionStatistics, PatronStatistics,
+    ProgramStatistics, ComputerUsageStatistics, ReferenceQuestion,
+    ReferenceStatistics, VisitCount, VisitStatistics,
+    PeerComparisonLibrary, PeerComparisonData, StatisticalReport,
+    UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
+    CountSource, ReportType, ReportStatus
 )
