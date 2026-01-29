@@ -240,6 +240,7 @@ export default function Layout(): React.ReactElement {
                 <li><Link to="/events" className="hover:text-lsc-orange transition-colors">{t('navigation.events')}</Link></li>
                 <li><Link to="/digital" className="hover:text-lsc-orange transition-colors">{t('navigation.digitalResources')}</Link></li>
                 <li><Link to="/about" className="hover:text-lsc-orange transition-colors">{t('common.about')}</Link></li>
+                <li><Link to="/board" className="hover:text-lsc-orange transition-colors">Board of Directors</Link></li>
                 <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">FAQ</Link></li>
               </ul>
             </nav>
