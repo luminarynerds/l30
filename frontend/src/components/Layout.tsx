@@ -249,7 +249,6 @@ export default function Layout(): React.ReactElement {
           {/* Settings bar */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6 pb-6">
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <LanguageSwitcher />
               <Link
                 to="/accessibility"
                 className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
