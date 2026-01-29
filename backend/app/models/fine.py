@@ -80,6 +80,128 @@ class Fine(Base):
         return self.amount - self.amount_paid
 
 
+class PaymentMethod(str, Enum):
+    """Payment methods for fine payments."""
+    cash = "cash"
+    card = "card"
+    check = "check"
+    online = "online"
+    other = "other"
+
+
+class PaymentPlanStatus(str, Enum):
+    """Status of payment plans."""
+    active = "active"
+    completed = "completed"
+    cancelled = "cancelled"
+    defaulted = "defaulted"
+
+
+class PaymentPlanFrequency(str, Enum):
+    """Frequency of payment plan installments."""
+    weekly = "weekly"
+    biweekly = "biweekly"
+    monthly = "monthly"
+
+
+class FinePaymentHistory(Base):
+    """Records all payments made toward fines."""
+    __tablename__ = "fine_payment_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    fine_id = Column(
+        Integer, ForeignKey("fines.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    amount = Column(Numeric(10, 2), nullable=False)
+    payment_method = Column(
+        SQLEnum(PaymentMethod, name="paymentmethod", create_type=False),
+        default=PaymentMethod.cash,
+        nullable=False,
+    )
+
+    notes = Column(Text, nullable=True)
+    receipt_number = Column(String(50), nullable=True, unique=True, index=True)
+
+    # Staff who processed the payment
+    processed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    fine = relationship("Fine", backref="payment_history")
+    user = relationship("User", foreign_keys=[user_id])
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
+
+
+class PaymentPlan(Base):
+    """Payment plans for patrons with large fine balances."""
+    __tablename__ = "payment_plans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    total_amount = Column(Numeric(10, 2), nullable=False)
+    installment_amount = Column(Numeric(10, 2), nullable=False)
+    frequency = Column(
+        SQLEnum(PaymentPlanFrequency, name="paymentplanfrequency", create_type=False),
+        default=PaymentPlanFrequency.monthly,
+        nullable=False,
+    )
+
+    status = Column(
+        SQLEnum(PaymentPlanStatus, name="paymentplanstatus", create_type=False),
+        default=PaymentPlanStatus.active,
+        nullable=False,
+        index=True,
+    )
+
+    # Track progress
+    amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
+    payments_made = Column(Integer, default=0, nullable=False)
+    total_payments_expected = Column(Integer, nullable=False)
+
+    # Dates
+    start_date = Column(DateTime(timezone=True), server_default=func.now())
+    next_payment_date = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Reminders
+    reminder_enabled = Column(Boolean, default=True, nullable=False)
+    last_reminder_sent = Column(DateTime(timezone=True), nullable=True)
+
+    notes = Column(Text, nullable=True)
+
+    # Staff who created the plan
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+
+    @property
+    def remaining_balance(self) -> Decimal:
+        return self.total_amount - self.amount_paid
+
+    @property
+    def progress_percentage(self) -> float:
+        if self.total_amount == 0:
+            return 100.0
+        return float((self.amount_paid / self.total_amount) * 100)
+
+
 class FinePolicy(Base):
     """Configuration policies for fine calculation based on item type and user role.
 

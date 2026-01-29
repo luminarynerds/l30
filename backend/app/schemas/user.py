@@ -35,6 +35,15 @@ class UserUpdate(BaseModel):
     phone: str | None = Field(None, max_length=50)
     address: str | None = Field(None, max_length=500)
     track_reading_history: bool | None = None
+    # Enhanced patron fields
+    emergency_contact_name: str | None = Field(None, max_length=200)
+    emergency_contact_phone: str | None = Field(None, max_length=20)
+    preferred_contact_method: str | None = Field(None, max_length=20)
+    language_preference: str | None = Field(None, max_length=50)
+    accessibility_needs: str | None = None
+    patron_type: str | None = Field(None, max_length=20)
+    custom_fields: str | None = None  # JSON string
+    date_of_birth: date | None = None
 
 
 class UserLogin(BaseModel):
@@ -57,6 +66,15 @@ class UserResponse(UserBase):
     parental_consent_given: bool = False
     # GDPR fields (safe to expose)
     deletion_scheduled_for: datetime | None = None
+    # Enhanced patron fields
+    emergency_contact_name: str | None = None
+    emergency_contact_phone: str | None = None
+    preferred_contact_method: str | None = None
+    language_preference: str | None = None
+    accessibility_needs: str | None = None
+    patron_type: str | None = None
+    custom_fields: str | None = None
+    photo_url: str | None = None
 
     class Config:
         from_attributes = True
