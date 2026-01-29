@@ -29,6 +29,12 @@ import {
   Keyboard,
   ChevronUp,
   KeyRound,
+  Key,
+  Settings,
+  Check,
+  Info,
+  Layers,
+  Copy,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -44,9 +50,18 @@ import {
   bulkDeleteUsers,
   exportUsersCSV,
   sendPasswordReset,
+  listRoles,
+  listPermissions,
+  assignPermissionToRole,
+  removePermissionFromRole,
+  applyPermissionTemplate,
+  PERMISSION_TEMPLATES,
   type AdminUser,
   type UserStats,
   type UserSearchFilters,
+  type Role,
+  type Permission,
+  type PermissionTemplate,
 } from '../services/staff-api'
 import AddUserModal from '../components/AddUserModal'
 import EditUserModal from '../components/EditUserModal'
@@ -256,8 +271,16 @@ const UserAvatar: React.FC<{ user: AdminUser; size?: 'sm' | 'md' }> = ({ user, s
   )
 }
 
+// Tab types
+type AdminTab = 'users' | 'roles'
+
 export default function AdminUsersPage(): React.ReactElement {
   const { user: currentUser, token } = useAuth()
+
+  // Active tab state
+  const [activeTab, setActiveTab] = useState<AdminTab>('users')
+
+  // Users tab state
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -313,6 +336,16 @@ export default function AdminUsersPage(): React.ReactElement {
   const [stats, setStats] = useState<UserStats | null>(null)
   const [statsLoading, setStatsLoading] = useState(true)
 
+  // Roles & Permissions state
+  const [roles, setRoles] = useState<Role[]>([])
+  const [permissions, setPermissions] = useState<Permission[]>([])
+  const [rolesLoading, setRolesLoading] = useState(false)
+  const [rolesError, setRolesError] = useState<string | null>(null)
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
+  const [permissionChanging, setPermissionChanging] = useState<{ roleId: string; permissionId: number } | null>(null)
+  const [showTemplateModal, setShowTemplateModal] = useState<string | null>(null) // role ID to apply template to
+  const [applyingTemplate, setApplyingTemplate] = useState(false)
+
   // Check if any filters are active
   const hasActiveFilters = roleFilter !== '' || statusFilter !== ''
 
@@ -335,6 +368,105 @@ export default function AdminUsersPage(): React.ReactElement {
   useEffect(() => {
     fetchStats()
   }, [fetchStats])
+
+  // Fetch roles and permissions
+  const fetchRolesAndPermissions = useCallback(async () => {
+    if (!token) return
+
+    try {
+      setRolesLoading(true)
+      setRolesError(null)
+      const [rolesData, permissionsData] = await Promise.all([
+        listRoles(token),
+        listPermissions(token),
+      ])
+      setRoles(rolesData)
+      setPermissions(permissionsData)
+      // Auto-select first admin role if none selected
+      if (!selectedRoleId && rolesData.length > 0) {
+        setSelectedRoleId(rolesData[0].id)
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch roles and permissions'
+      setRolesError(message)
+      toast.error(message)
+    } finally {
+      setRolesLoading(false)
+    }
+  }, [token, selectedRoleId])
+
+  // Load roles/permissions when switching to the roles tab
+  useEffect(() => {
+    if (activeTab === 'roles' && roles.length === 0 && !rolesLoading) {
+      fetchRolesAndPermissions()
+    }
+  }, [activeTab, roles.length, rolesLoading, fetchRolesAndPermissions])
+
+  // Handle permission toggle for a role
+  const handlePermissionToggle = async (roleId: string, permissionId: number, hasPermission: boolean) => {
+    if (!token || permissionChanging) return
+
+    try {
+      setPermissionChanging({ roleId, permissionId })
+      let updatedRole: Role
+
+      if (hasPermission) {
+        updatedRole = await removePermissionFromRole(token, roleId, permissionId)
+        toast.success('Permission removed')
+      } else {
+        updatedRole = await assignPermissionToRole(token, roleId, permissionId)
+        toast.success('Permission added')
+      }
+
+      // Update local state
+      setRoles(prev => prev.map(r => r.id === roleId ? updatedRole : r))
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update permission'
+      toast.error(message)
+    } finally {
+      setPermissionChanging(null)
+    }
+  }
+
+  // Handle applying a permission template
+  const handleApplyTemplate = async (roleId: string, template: PermissionTemplate) => {
+    if (!token || applyingTemplate) return
+
+    try {
+      setApplyingTemplate(true)
+      const updatedRole = await applyPermissionTemplate(token, roleId, template.permissionCodes, permissions)
+      setRoles(prev => prev.map(r => r.id === roleId ? updatedRole : r))
+      toast.success(`Template "${template.name}" applied successfully`)
+      setShowTemplateModal(null)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to apply template'
+      toast.error(message)
+    } finally {
+      setApplyingTemplate(false)
+    }
+  }
+
+  // Group permissions by category
+  const permissionsByCategory = useMemo(() => {
+    const grouped: Record<string, Permission[]> = {}
+    permissions.forEach(p => {
+      if (!grouped[p.category]) {
+        grouped[p.category] = []
+      }
+      grouped[p.category].push(p)
+    })
+    // Sort categories and permissions within each category
+    const sortedCategories = Object.keys(grouped).sort()
+    return sortedCategories.map(category => ({
+      category,
+      permissions: grouped[category].sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+  }, [permissions])
+
+  // Get selected role
+  const selectedRole = useMemo(() => {
+    return roles.find(r => r.id === selectedRoleId) || null
+  }, [roles, selectedRoleId])
 
   // Check admin access
   if (!currentUser || !['ADMIN', 'SUPER_ADMIN'].includes(currentUser.role)) {
@@ -551,7 +683,7 @@ export default function AdminUsersPage(): React.ReactElement {
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6">
           <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             User Management
           </h1>
@@ -560,6 +692,35 @@ export default function AdminUsersPage(): React.ReactElement {
           </p>
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-2xl p-1.5 border border-lsc-200 dark:border-lsc-700 w-fit">
+          <button
+            onClick={() => setActiveTab('users')}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
+              activeTab === 'users'
+                ? 'bg-lsc-orange text-white shadow-md'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Users
+          </button>
+          <button
+            onClick={() => setActiveTab('roles')}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
+              activeTab === 'roles'
+                ? 'bg-lsc-orange text-white shadow-md'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
+            }`}
+          >
+            <Key className="w-4 h-4" />
+            Roles & Permissions
+          </button>
+        </div>
+
+        {/* Users Tab Content */}
+        {activeTab === 'users' && (
+          <>
         {/* Stats Dashboard */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Users */}
