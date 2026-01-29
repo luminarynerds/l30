@@ -127,6 +127,34 @@ class Settings(BaseSettings):
     clamav_host: str = Field(default="", alias="CLAMAV_HOST")
     clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
 
+    # OverDrive Integration
+    # Get credentials from OverDrive Partner Portal: https://developer.overdrive.com/
+    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")
+    overdrive_client_key: str = Field(default="", alias="OVERDRIVE_CLIENT_KEY")
+    overdrive_client_secret: str = Field(default="", alias="OVERDRIVE_CLIENT_SECRET")
+    overdrive_library_id: str = Field(default="", alias="OVERDRIVE_LIBRARY_ID")
+    overdrive_website_id: str = Field(default="", alias="OVERDRIVE_WEBSITE_ID")
+    # ILS name for patron authentication (e.g., "default", "barcode", "username")
+    overdrive_ils_name: str = Field(default="default", alias="OVERDRIVE_ILS_NAME")
+    # Base URLs for OverDrive APIs
+    overdrive_api_base: str = Field(
+        default="https://api.overdrive.com", alias="OVERDRIVE_API_BASE"
+    )
+    overdrive_auth_base: str = Field(
+        default="https://oauth.overdrive.com", alias="OVERDRIVE_AUTH_BASE"
+    )
+    overdrive_patron_auth_base: str = Field(
+        default="https://oauth-patron.overdrive.com", alias="OVERDRIVE_PATRON_AUTH_BASE"
+    )
+    # Cache TTL for OverDrive availability data (seconds)
+    overdrive_availability_cache_ttl: int = Field(
+        default=300, alias="OVERDRIVE_AVAILABILITY_CACHE_TTL"
+    )
+    # Default loan period in days
+    overdrive_default_loan_days: int = Field(
+        default=14, alias="OVERDRIVE_DEFAULT_LOAN_DAYS"
+    )
+
     class Config:
         env_file = ".env"
         extra = "ignore"
