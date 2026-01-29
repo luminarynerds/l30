@@ -19,6 +19,12 @@ from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
+from ...models.lost_damaged import (
+    LostItemRecord, LostItemStatus,
+    DamagedItemRecord, DamagedItemStatus,
+    ClaimsReturnedDispute, ClaimDisputeStatus,
+    MendingQueue
+)
 from ...models.user import User, UserRole
 from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
@@ -54,6 +60,13 @@ class DashboardStats(BaseModel):
     patrons_with_fines: int
     checkouts_today: int
     returns_today: int
+    # Lost and damaged item stats
+    lost_items_total: int = 0
+    lost_items_this_month: int = 0
+    damaged_items_pending: int = 0
+    items_in_mending: int = 0
+    claims_returned_pending: int = 0
+    lost_item_charges_outstanding: Decimal = Decimal("0.00")
 
 
 @router.get("/dashboard/activity", response_model=DashboardActivityResponse)
@@ -235,6 +248,97 @@ async def get_dashboard_stats(
     )
     total_patrons = total_patrons_result.scalar() or 0
 
+    # Query 5: Lost item stats
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    lost_stats_result = await db.execute(
+        select(
+            # Total unresolved lost items
+            func.count(
+                case(
+                    (
+                        LostItemRecord.status.in_([
+                            LostItemStatus.REPORTED,
+                            LostItemStatus.CONFIRMED,
+                            LostItemStatus.CHARGED,
+                            LostItemStatus.DISPUTE_PENDING
+                        ]),
+                        1,
+                    )
+                )
+            ).label("lost_items_total"),
+            # Lost items this month
+            func.count(
+                case(
+                    (
+                        LostItemRecord.reported_at >= month_start,
+                        1,
+                    )
+                )
+            ).label("lost_items_this_month"),
+        )
+    )
+    lost_stats = lost_stats_result.first()
+    lost_items_total = lost_stats[0] or 0
+    lost_items_this_month = lost_stats[1] or 0
+
+    # Query 6: Damaged item and mending stats
+    damaged_stats_result = await db.execute(
+        select(
+            # Damaged items pending assessment
+            func.count(
+                case(
+                    (
+                        DamagedItemRecord.status.in_([
+                            DamagedItemStatus.REPORTED,
+                            DamagedItemStatus.ASSESSMENT_PENDING,
+                            DamagedItemStatus.REPAIRABLE
+                        ]),
+                        1,
+                    )
+                )
+            ).label("damaged_items_pending"),
+            # Items currently in mending
+            func.count(
+                case(
+                    (
+                        DamagedItemRecord.status == DamagedItemStatus.IN_MENDING,
+                        1,
+                    )
+                )
+            ).label("items_in_mending"),
+        )
+    )
+    damaged_stats = damaged_stats_result.first()
+    damaged_items_pending = damaged_stats[0] or 0
+    items_in_mending = damaged_stats[1] or 0
+
+    # Query 7: Claims returned pending
+    claims_pending_result = await db.execute(
+        select(func.count(ClaimsReturnedDispute.id)).where(
+            ClaimsReturnedDispute.status.in_([
+                ClaimDisputeStatus.PENDING,
+                ClaimDisputeStatus.UNDER_REVIEW,
+                ClaimDisputeStatus.SEARCH_IN_PROGRESS
+            ])
+        )
+    )
+    claims_returned_pending = claims_pending_result.scalar() or 0
+
+    # Query 8: Outstanding lost item charges
+    from ...models.fine import FineType
+    lost_charges_result = await db.execute(
+        select(
+            func.coalesce(
+                func.sum(Fine.amount - Fine.amount_paid),
+                0
+            )
+        ).where(
+            Fine.fine_type == FineType.lost_item,
+            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        )
+    )
+    lost_item_charges_outstanding = Decimal(str(lost_charges_result.scalar() or 0))
+
     return DashboardStats(
         active_checkouts=active_checkouts,
         overdue_count=overdue_count,
@@ -246,6 +350,12 @@ async def get_dashboard_stats(
         patrons_with_fines=patrons_with_fines,
         checkouts_today=checkouts_today,
         returns_today=returns_today,
+        lost_items_total=lost_items_total,
+        lost_items_this_month=lost_items_this_month,
+        damaged_items_pending=damaged_items_pending,
+        items_in_mending=items_in_mending,
+        claims_returned_pending=claims_returned_pending,
+        lost_item_charges_outstanding=lost_item_charges_outstanding,
     )
 
 

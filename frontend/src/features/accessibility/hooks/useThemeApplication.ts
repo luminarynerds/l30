@@ -4,10 +4,8 @@
  */
 
 import { useEffect } from 'react';
-import { useLanguage } from '../../../i18n';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { applyThemeClasses, removeThemeClasses } from '../utils/cssApplicator';
-import { logger } from '@/utils/logger';
 
 /**
  * Hook to apply accessibility settings to the DOM
@@ -16,13 +14,14 @@ import { logger } from '@/utils/logger';
  * This hook handles all side effects of changing accessibility settings:
  * - CSS class application
  * - Custom property updates
- * - Language synchronization with i18n context
+ *
+ * Note: Language changes are managed exclusively by I18nContext via the
+ * LanguageSwitcher component. The AccessibilityContext language field
+ * should not override I18nContext language.
  */
 export function useThemeApplication(
   settings: AccessibilitySettings
 ): void {
-  const { language, setLanguage } = useLanguage();
-
   // Apply CSS classes and custom properties
   useEffect(() => {
     applyThemeClasses(settings);
@@ -33,17 +32,8 @@ export function useThemeApplication(
     };
   }, [settings]);
 
-  // Sync language with i18n context
-  // This is separate to avoid infinite loops if i18n triggers re-renders
-  useEffect(() => {
-    if (language !== settings.language) {
-      try {
-        setLanguage(settings.language as any);
-      } catch (error) {
-        logger.error('Failed to change language:', error);
-      }
-    }
-  }, [settings.language, language, setLanguage]);
+  // Language is managed independently by I18nContext
+  // Do not force AccessibilityContext language onto I18nContext
 
   // Listen for system theme changes when theme is set to 'system'
   useEffect(() => {
