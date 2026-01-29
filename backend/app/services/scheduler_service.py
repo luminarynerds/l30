@@ -634,17 +634,100 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # OverDrive sync jobs (only if enabled)
+    if settings.overdrive_enabled:
+        from .overdrive_sync_service import (
+            sync_all_patron_overdrive_data,
+            expire_overdrive_checkouts,
+            expire_overdrive_holds,
+            cleanup_availability_cache,
+            collect_daily_circulation_stats,
+            cleanup_expired_patron_tokens,
+        )
+
+        # Sync patron checkouts/holds every 15 minutes
+        scheduler.add_job(
+            sync_all_patron_overdrive_data,
+            CronTrigger(minute="*/15"),
+            id="overdrive_patron_sync",
+            name="OverDrive Patron Data Sync",
+            replace_existing=True,
+            misfire_grace_time=600,  # 10 minute grace period
+        )
+
+        # Expire OverDrive checkouts hourly
+        scheduler.add_job(
+            expire_overdrive_checkouts,
+            CronTrigger(minute=5),
+            id="overdrive_checkout_expiration",
+            name="OverDrive Checkout Expiration",
+            replace_existing=True,
+            misfire_grace_time=1800,
+        )
+
+        # Expire OverDrive holds hourly
+        scheduler.add_job(
+            expire_overdrive_holds,
+            CronTrigger(minute=10),
+            id="overdrive_hold_expiration",
+            name="OverDrive Hold Expiration",
+            replace_existing=True,
+            misfire_grace_time=1800,
+        )
+
+        # Cleanup availability cache hourly
+        scheduler.add_job(
+            cleanup_availability_cache,
+            CronTrigger(minute=15),
+            id="overdrive_cache_cleanup",
+            name="OverDrive Availability Cache Cleanup",
+            replace_existing=True,
+            misfire_grace_time=1800,
+        )
+
+        # Collect daily stats at 1 AM
+        scheduler.add_job(
+            collect_daily_circulation_stats,
+            CronTrigger(hour=1, minute=0),
+            id="overdrive_daily_stats",
+            name="OverDrive Daily Statistics Collection",
+            replace_existing=True,
+            misfire_grace_time=3600,
+        )
+
+        # Cleanup expired patron tokens daily at 4 AM
+        scheduler.add_job(
+            cleanup_expired_patron_tokens,
+            CronTrigger(hour=4, minute=0),
+            id="overdrive_token_cleanup",
+            name="OverDrive Patron Token Cleanup",
+            replace_existing=True,
+            misfire_grace_time=3600,
+        )
+
     scheduler.start()
+
+    jobs_list = [
+        "daily_fine_calculation (2:00 AM)",
+        "hourly_hold_expiration (every hour)",
+        "daily_overdue_notifications (6:00 AM)",
+        "daily_data_retention (3:00 AM)",
+    ]
+    if settings.overdrive_enabled:
+        jobs_list.extend([
+            "overdrive_patron_sync (every 15 min)",
+            "overdrive_checkout_expiration (hourly)",
+            "overdrive_hold_expiration (hourly)",
+            "overdrive_cache_cleanup (hourly)",
+            "overdrive_daily_stats (1:00 AM)",
+            "overdrive_token_cleanup (4:00 AM)",
+        ])
+
     logger.info(
         "Background job scheduler started",
         extra={
             "timezone": settings.scheduler_timezone,
-            "jobs": [
-                "daily_fine_calculation (2:00 AM)",
-                "hourly_hold_expiration (every hour)",
-                "daily_overdue_notifications (6:00 AM)",
-                "daily_data_retention (3:00 AM)",
-            ],
+            "jobs": jobs_list,
         },
     )
 
