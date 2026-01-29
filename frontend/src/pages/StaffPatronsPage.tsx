@@ -236,7 +236,6 @@ export default function StaffPatronsPage(): React.ReactElement {
       setEditForm({
         first_name: patronData.first_name,
         last_name: patronData.last_name,
-        email: patronData.email,
         phone: patronData.phone,
         address: patronData.address,
       })
@@ -1212,19 +1211,6 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 value={editForm.last_name || ""}
                                 onChange={(e) =>
                                   setEditForm((f) => ({ ...f, last_name: e.target.value }))
-                                }
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                                Email
-                              </label>
-                              <input
-                                type="email"
-                                value={editForm.email || ""}
-                                onChange={(e) =>
-                                  setEditForm((f) => ({ ...f, email: e.target.value }))
                                 }
                                 className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                               />
