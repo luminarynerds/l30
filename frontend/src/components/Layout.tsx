@@ -18,6 +18,7 @@ export default function Layout(): React.ReactElement {
   const { isAuthenticated } = useAuth()
   const { t } = useTranslation()
   const { isDark, toggleTheme } = useThemeToggle()
+  const { preferences } = usePreferences()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
 

@@ -12,7 +12,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from '@/pages/LoginPage'
 import { mockUser, mockLoginResponse } from '../utils/mock-helpers'
 
@@ -40,14 +39,11 @@ describe('LoginPage', () => {
   })
 
   const renderLoginPage = () => {
-    return render(
-      <MemoryRouter initialEntries={['/login']}>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/account" element={<div>Account Page</div>} />
-        </Routes>
-      </MemoryRouter>
-    )
+    return render(<LoginPage />, {
+      routerProps: {
+        initialEntries: ['/login'],
+      },
+    })
   }
 
   describe('Initial Render', () => {
