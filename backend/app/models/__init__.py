@@ -41,7 +41,9 @@ from .reading import (ReadingAchievement, ReadingExport, ReadingLog,
 from .reading_list import ListItem, ReadingList
 from .release_tracker import (AgeRating, ProfileType, ReleaseStatus,
                               TrackerAuthor, TrackerBook, UserFollow)
-from .user import RefreshToken, User, UserRole
+from .user import (
+    RefreshToken, User, UserRole, NoticePreference, AddressStatus
+)
 from .weeding import (DisposalMethod, WeedingCandidate, WeedingReason,
                       WeedingStatus)
 from .indie_author import (
@@ -70,3 +72,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .print_notice import (
+    PrintNotice, PrintNoticeBatch, PrintNoticeCostConfig, PrintNoticeHistory,
+    PrintNoticeType, PrintNoticeStatus, PrintNoticeBatchStatus
+)
