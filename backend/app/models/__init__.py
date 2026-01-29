@@ -70,7 +70,6 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
-<<<<<<< HEAD
 from .bibframe import (
     BibframeResource, BibframeProperty, BibframeClass, BibframeLiteral
 )
@@ -128,3 +127,9 @@ from .overdrive import (
     OverDriveCirculationStat, OverDriveCatalogLink
 )
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
+from .streaming import (
+    StreamingService, StreamingContentType, StreamingCheckoutStatus,
+    StreamingServiceConfig, StreamingBudget, PatronStreamingLimit,
+    StreamingCatalogItem, StreamingCheckout, StreamingUsageStats,
+    DefaultPatronStreamingLimit
+)

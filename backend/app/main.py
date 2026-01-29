@@ -22,7 +22,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, roles, sip2, sparql, staff, staff_catalog,
                      staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_patrons_account, staff_reports, strategic, training,
+                     staff_patrons_account, staff_reports, streaming, strategic, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
