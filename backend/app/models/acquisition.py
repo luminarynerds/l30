@@ -261,3 +261,36 @@ class PurchaseOrderItem(Base):
     @property
     def is_fully_received(self) -> bool:
         return (self.received_quantity or 0) >= (self.quantity or 0)
+
+
+class OrderTemplate(Base):
+    """Reusable order templates for quick purchase order creation"""
+
+    __tablename__ = "order_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    description = Column(Text)
+
+    # Default vendor and fund for orders created from this template
+    vendor_id = Column(Integer, ForeignKey("vendors.id", ondelete="SET NULL"), nullable=True, index=True)
+    fund_id = Column(Integer, ForeignKey("funds.id", ondelete="SET NULL"), nullable=True, index=True)
+
+    # Creator and sharing
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    is_shared = Column(Boolean, default=False, nullable=False)
+
+    # Template items stored as JSON array
+    # Each item: {"title": str, "author": str|null, "isbn": str|null, "quantity": int, "unit_price": Decimal|null, "notes": str|null}
+    template_items = Column(Text)  # JSON stored as text for SQLite compatibility
+
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    vendor = relationship("Vendor")
+    fund = relationship("Fund")
+    created_by = relationship("User")
