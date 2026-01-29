@@ -8,14 +8,21 @@ import io
 from datetime import datetime, timedelta, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr, field_validator
-from sqlalchemy import and_, extract, func, select
+from sqlalchemy import and_, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.security import generate_library_card, hash_password
+from app.core.security import (
+    generate_library_card,
+    hash_password,
+    create_reset_token,
+    hash_reset_token,
+)
+from app.models.audit_log import AuditAction, AuditLog
 from app.models.user import User, UserRole
 from app.schemas.user import UserResponse
 
@@ -83,6 +90,110 @@ class UserStatsResponse(BaseModel):
     active_users: int
     new_this_month: int
     locked_accounts: int
+
+
+class PasswordResetResponse(BaseModel):
+    """Response for admin-initiated password reset"""
+    message: str
+    reset_link: str
+
+
+# =============================================================================
+# Audit Log Schemas
+# =============================================================================
+
+
+class AuditLogUserResponse(BaseModel):
+    """Minimal user info for audit log responses"""
+    id: int
+    email: str
+    first_name: str | None = None
+    last_name: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AuditLogResponse(BaseModel):
+    """Response model for a single audit log entry"""
+    id: int
+    admin_id: int | None
+    target_user_id: int | None
+    action: str
+    details: dict | None
+    ip_address: str | None
+    created_at: datetime
+    admin: AuditLogUserResponse | None = None
+    target_user: AuditLogUserResponse | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AuditLogListResponse(BaseModel):
+    """Paginated response for audit logs"""
+    logs: List[AuditLogResponse]
+    total: int
+    page: int
+    limit: int
+
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+def get_client_ip(request: Request) -> str | None:
+    """Extract client IP address from request, handling proxies."""
+    # Check for X-Forwarded-For header (common with proxies/load balancers)
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        # Take the first IP in the chain (original client)
+        return forwarded_for.split(",")[0].strip()
+
+    # Check for X-Real-IP header (nginx)
+    real_ip = request.headers.get("X-Real-IP")
+    if real_ip:
+        return real_ip
+
+    # Fall back to direct client IP
+    if request.client:
+        return request.client.host
+
+    return None
+
+
+async def create_audit_log(
+    db: AsyncSession,
+    admin_id: int,
+    action: AuditAction,
+    target_user_id: int | None = None,
+    details: dict | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+) -> AuditLog:
+    """Create an audit log entry."""
+    audit_log = AuditLog(
+        admin_id=admin_id,
+        target_user_id=target_user_id,
+        action=action,
+        details=details,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    db.add(audit_log)
+    # Don't commit here - let the caller handle the transaction
+    return audit_log
+
+
+def get_changed_fields(old_values: dict, new_values: dict) -> dict:
+    """Compare old and new values and return only the changed fields."""
+    changes = {}
+    for key, new_value in new_values.items():
+        old_value = old_values.get(key)
+        if old_value != new_value:
+            changes[key] = {"old": old_value, "new": new_value}
+    return changes
 
 
 # =============================================================================
@@ -218,7 +329,7 @@ async def export_users_csv(
     writer = csv.writer(output)
 
     # Write header
-    writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date"])
+    writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])
 
     # Write user data
     for user in users:
@@ -235,6 +346,9 @@ async def export_users_csv(
         # Format created date
         created_date = user.created_at.strftime("%Y-%m-%d") if user.created_at else ""
 
+        # Format last login date
+        last_login_date = user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
+
         writer.writerow([
             user.id,
             user.email,
@@ -244,6 +358,7 @@ async def export_users_csv(
             user_status,
             locked_str,
             created_date,
+            last_login_date,
         ])
 
     # Get CSV content
@@ -328,6 +443,7 @@ async def list_users(
         "email": User.email,
         "role": User.role,
         "created_at": User.created_at,
+        "last_login": User.last_login,
     }
 
     sort_field = valid_sort_fields.get(sort_by, User.created_at)
@@ -498,6 +614,62 @@ async def unlock_user(
     await db.commit()
     await db.refresh(user)
     return user
+
+
+@router.post("/{user_id}/reset-password", response_model=PasswordResetResponse)
+async def admin_reset_password(
+    user_id: int,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Admin-initiated password reset for a user.
+
+    Generates a secure reset token and stores it with the user's account.
+    The token is valid for 24 hours.
+
+    In production, this would send an email to the user. For development,
+    the reset link is returned in the response.
+
+    Args:
+        user_id: ID of the user to reset password for
+
+    Returns:
+        Message confirming the reset was initiated and the reset link
+
+    Raises:
+        404: If user not found
+        400: If user account is locked
+    """
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Check if account is locked
+    if user.is_locked():
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot send password reset to a locked account. Please unlock the account first."
+        )
+
+    # Generate a secure reset token
+    reset_token = create_reset_token()
+
+    # Store hashed token in database for security (prevents token theft if DB is compromised)
+    user.reset_token = hash_reset_token(reset_token)
+    # 24 hours expiry for admin-initiated resets
+    user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=24)
+    await db.commit()
+
+    # In production, this would send an email to the user
+    # For development, we return the reset link directly
+    # The frontend base URL would come from settings in production
+    reset_link = f"/reset-password?token={reset_token}"
+
+    return PasswordResetResponse(
+        message=f"Password reset initiated for {user.email}. The user has 24 hours to reset their password.",
+        reset_link=reset_link,
+    )
 
 
 # =============================================================================
