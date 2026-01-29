@@ -248,7 +248,19 @@ export interface AdminUser {
   is_active: boolean
   is_locked: boolean
   created_at: string
-  updated_at?: string
+  updated_at?: string | null
+  // Contact info
+  phone?: string | null
+  address?: string | null
+  // Library info
+  library_card?: string | null
+  // Account security
+  failed_login_attempts: number
+  locked_until?: string | null
+  // Login tracking
+  last_login?: string | null
+  // Email verification
+  email_verified: boolean
 }
 
 export interface UserSearchResult {
@@ -278,7 +290,7 @@ export interface UserSearchFilters {
   search?: string
   role?: string
   status?: string
-  sort_by?: 'name' | 'email' | 'role' | 'created_at'
+  sort_by?: 'name' | 'email' | 'role' | 'created_at' | 'last_login'
   sort_order?: 'asc' | 'desc'
 }
 
@@ -403,6 +415,25 @@ export async function unlockUser(token: string, userId: number): Promise<AdminUs
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to unlock user')
+    }
+    throw error
+  }
+}
+
+export interface PasswordResetResponse {
+  message: string
+  reset_link: string
+}
+
+export async function sendPasswordReset(token: string, userId: number): Promise<PasswordResetResponse> {
+  try {
+    return await fetchApi<PasswordResetResponse>(`/users/${userId}/reset-password`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send password reset')
     }
     throw error
   }

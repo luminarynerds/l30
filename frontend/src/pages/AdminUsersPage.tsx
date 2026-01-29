@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   Shield,
@@ -26,6 +26,9 @@ import {
   Download,
   Filter,
   ChevronDown,
+  Keyboard,
+  ChevronUp,
+  KeyRound,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -40,6 +43,7 @@ import {
   bulkDeactivateUsers,
   bulkDeleteUsers,
   exportUsersCSV,
+  sendPasswordReset,
   type AdminUser,
   type UserStats,
   type UserSearchFilters,
@@ -47,6 +51,8 @@ import {
 import AddUserModal from '../components/AddUserModal'
 import EditUserModal from '../components/EditUserModal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import KeyboardShortcutsHelpModal, { type ShortcutGroup } from '../components/KeyboardShortcutsHelpModal'
+import { useKeyboardShortcuts, type KeyboardShortcut } from '../hooks/useKeyboardShortcuts'
 
 // Page size options
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
@@ -176,6 +182,46 @@ const getAvatarColor = (userId: number): string => {
   return AVATAR_COLORS[userId % AVATAR_COLORS.length]
 }
 
+// Format relative time for last login display
+const formatRelativeTime = (dateString: string | null | undefined): string => {
+  if (!dateString) return 'Never'
+
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffSeconds = Math.floor(diffMs / 1000)
+  const diffMinutes = Math.floor(diffSeconds / 60)
+  const diffHours = Math.floor(diffMinutes / 60)
+  const diffDays = Math.floor(diffHours / 24)
+  const diffWeeks = Math.floor(diffDays / 7)
+  const diffMonths = Math.floor(diffDays / 30)
+  const diffYears = Math.floor(diffDays / 365)
+
+  if (diffSeconds < 60) return 'Just now'
+  if (diffMinutes === 1) return '1 minute ago'
+  if (diffMinutes < 60) return `${diffMinutes} minutes ago`
+  if (diffHours === 1) return '1 hour ago'
+  if (diffHours < 24) return `${diffHours} hours ago`
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return `${diffDays} days ago`
+  if (diffWeeks === 1) return '1 week ago'
+  if (diffWeeks < 4) return `${diffWeeks} weeks ago`
+  if (diffMonths === 1) return '1 month ago'
+  if (diffMonths < 12) return `${diffMonths} months ago`
+  if (diffYears === 1) return '1 year ago'
+  return `${diffYears} years ago`
+}
+
+// Check if user hasn't logged in recently (> 30 days)
+const isInactiveLogin = (dateString: string | null | undefined): boolean => {
+  if (!dateString) return true // Never logged in is considered inactive
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+  return diffDays > 30
+}
+
 // Role badge component
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
   const config = ROLE_BADGE_CONFIG[role] || {
@@ -232,6 +278,11 @@ export default function AdminUsersPage(): React.ReactElement {
     userName: string
     isLocking: boolean
   } | null>(null)
+  const [passwordResetConfirm, setPasswordResetConfirm] = useState<{
+    userId: number
+    userName: string
+    userEmail: string
+  } | null>(null)
 
   // Bulk selection state
   const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set())
@@ -244,8 +295,18 @@ export default function AdminUsersPage(): React.ReactElement {
   // Export state
   const [exportLoading, setExportLoading] = useState(false)
 
+  // Keyboard shortcuts state
+  const [focusedRowIndex, setFocusedRowIndex] = useState<number>(-1)
+  const [expandedUserId, setExpandedUserId] = useState<number | null>(null)
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const tableContainerRef = useRef<HTMLDivElement>(null)
+  const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map())
+
   // Sort state
-  const [sortField, setSortField] = useState<'name' | 'email' | 'role' | 'created_at' | null>(null)
+  const [sortField, setSortField] = useState<'name' | 'email' | 'role' | 'created_at' | 'last_login' | null>(null)
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
 
   // Stats state
@@ -343,7 +404,7 @@ export default function AdminUsersPage(): React.ReactElement {
   }
 
   // Handle sort column click
-  const handleSort = (field: 'name' | 'email' | 'role' | 'created_at') => {
+  const handleSort = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
     let newDirection: 'asc' | 'desc' = 'asc'
 
     if (sortField === field) {
@@ -358,7 +419,7 @@ export default function AdminUsersPage(): React.ReactElement {
   }
 
   // Get sort icon for column header
-  const getSortIcon = (field: 'name' | 'email' | 'role' | 'created_at') => {
+  const getSortIcon = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
     if (sortField !== field) {
       return <ArrowUpDown className="w-4 h-4 opacity-50" />
     }
@@ -424,6 +485,20 @@ export default function AdminUsersPage(): React.ReactElement {
       fetchUsers(currentPage, searchQuery)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to update user'
+      toast.error(message)
+    }
+  }
+
+  // Handle password reset
+  const handlePasswordReset = async () => {
+    if (!passwordResetConfirm || !token) return
+
+    try {
+      const result = await sendPasswordReset(token, passwordResetConfirm.userId)
+      toast.success(result.message)
+      setPasswordResetConfirm(null)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to send password reset'
       toast.error(message)
     }
   }
@@ -831,6 +906,28 @@ export default function AdminUsersPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() =>
+                                setPasswordResetConfirm({
+                                  userId: user.id,
+                                  userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
+                                  userEmail: user.email,
+                                })
+                              }
+                              disabled={user.is_locked}
+                              className={`p-2 rounded-lg transition-colors ${
+                                user.is_locked
+                                  ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                                  : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                              }`}
+                              title={
+                                user.is_locked
+                                  ? 'Cannot send password reset to locked account. Unlock the account first.'
+                                  : 'Send password reset'
+                              }
+                            >
+                              <KeyRound className="w-5 h-5" />
+                            </button>
+                            <button
+                              onClick={() =>
                                 setDeleteConfirm({
                                   userId: user.id,
                                   userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
@@ -898,10 +995,10 @@ export default function AdminUsersPage(): React.ReactElement {
                       </span>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-lsc-200 dark:border-lsc-700">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-200 dark:border-lsc-700">
                       <button
                         onClick={() => setEditingUser(user)}
-                        className="flex-1 px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
                       >
                         <Edit className="w-4 h-4" />
                         Edit
@@ -914,7 +1011,7 @@ export default function AdminUsersPage(): React.ReactElement {
                             isLocking: !user.is_locked,
                           })
                         }
-                        className={`flex-1 px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
+                        className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
                             ? 'hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
                             : 'hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
@@ -934,12 +1031,35 @@ export default function AdminUsersPage(): React.ReactElement {
                       </button>
                       <button
                         onClick={() =>
+                          setPasswordResetConfirm({
+                            userId: user.id,
+                            userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
+                            userEmail: user.email,
+                          })
+                        }
+                        disabled={user.is_locked}
+                        className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
+                          user.is_locked
+                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                            : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                        }`}
+                        title={
+                          user.is_locked
+                            ? 'Cannot send password reset to locked account'
+                            : 'Send password reset'
+                        }
+                      >
+                        <KeyRound className="w-4 h-4" />
+                        Reset
+                      </button>
+                      <button
+                        onClick={() =>
                           setDeleteConfirm({
                             userId: user.id,
                             userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
                           })
                         }
-                        className="flex-1 px-3 py-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
                       >
                         <Trash2 className="w-4 h-4" />
                         Delete
@@ -1024,6 +1144,18 @@ export default function AdminUsersPage(): React.ReactElement {
           confirmVariant={lockConfirm.isLocking ? 'warning' : 'success'}
           onConfirm={handleLockToggle}
           onCancel={() => setLockConfirm(null)}
+        />
+      )}
+
+      {passwordResetConfirm && (
+        <ConfirmDialog
+          isOpen={true}
+          title="Send Password Reset"
+          message={`Send a password reset link to ${passwordResetConfirm.userName} (${passwordResetConfirm.userEmail})? They will receive an email with instructions to reset their password. The link will expire in 24 hours.`}
+          confirmText="Send Reset Link"
+          confirmVariant="primary"
+          onConfirm={handlePasswordReset}
+          onCancel={() => setPasswordResetConfirm(null)}
         />
       )}
     </div>
