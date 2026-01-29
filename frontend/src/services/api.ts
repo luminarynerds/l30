@@ -63,6 +63,9 @@ export * from './certificates-api'
 // Notifications domain
 export * from './notifications-api'
 
+// OverDrive/Libby domain (digital content)
+export * from './overdrive-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
