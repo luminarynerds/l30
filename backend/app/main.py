@@ -16,7 +16,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
                      library_agents, lifecycle, notifications, organization_features,
-                     overdrive, overdrive_staff,
+                     overdrive, overdrive_staff, overdrive_webhooks,
                      patron_communication, patron_segmentation, permissions, privacy,
                      reading, reading_minutes, reading_programs, releases, reports,
                      roles, staff, staff_catalog, staff_circulation, staff_dashboard,
@@ -200,6 +200,7 @@ app.include_router(indie_discovery.router, prefix="/api/v1")
 # OverDrive/Libby integration
 app.include_router(overdrive.router, prefix="/api/v1")
 app.include_router(overdrive_staff.router, prefix="/api/v1")
+app.include_router(overdrive_webhooks.router, prefix="/api/v1")
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
