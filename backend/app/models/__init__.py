@@ -121,6 +121,15 @@ from .lost_damaged import (
     ClaimsReturnedDispute, ClaimDisputeStatus,
     MendingQueue, LostDamagedSettings
 )
+from .makerspace import (
+    MakerspaceResource, MakerspaceReservation, MakerspaceJob,
+    MakerspaceCertificationType, MakerspaceCertification,
+    MakerspacePayment, ConsumableItem, ConsumableUsage,
+    SafetyIncident, EquipmentMaintenance,
+    ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
+    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
+    ConsumableUnit, PaymentStatus
+)
 from .overdrive import (
     OverDriveCheckout, OverDriveCheckoutStatus, OverDriveHold, OverDriveHoldStatus,
     OverDriveFormat, OverDriveAvailabilityCache, OverDrivePatronToken,
