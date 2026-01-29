@@ -25,6 +25,7 @@ async def get_notification_preferences(
 
     return {
         "user_id": prefs.user_id,
+        # Email preferences
         "email_checkout_receipt": prefs.email_checkout_receipt,
         "email_due_date_reminder": prefs.email_due_date_reminder,
         "email_overdue_notice": prefs.email_overdue_notice,
@@ -35,6 +36,20 @@ async def get_notification_preferences(
         "due_date_reminder_days": prefs.due_date_reminder_days,
         "hold_expiring_reminder_days": prefs.hold_expiring_reminder_days,
         "overdue_notice_intervals": prefs.overdue_notice_intervals,
+        # SMS preferences
+        "sms_notifications_enabled": prefs.sms_notifications_enabled,
+        "sms_phone_number": prefs.sms_phone_number[-4:] if prefs.sms_phone_number else None,
+        "sms_phone_verified": prefs.sms_phone_verified,
+        "sms_checkout_receipt": prefs.sms_checkout_receipt,
+        "sms_due_date_reminder": prefs.sms_due_date_reminder,
+        "sms_overdue_notice": prefs.sms_overdue_notice,
+        "sms_hold_ready": prefs.sms_hold_ready,
+        "sms_hold_expiring": prefs.sms_hold_expiring,
+        "sms_hold_cancelled": prefs.sms_hold_cancelled,
+        "sms_fine_notice": prefs.sms_fine_notice,
+        "sms_event_reminder": prefs.sms_event_reminder,
+        "sms_due_date_reminder_days": prefs.sms_due_date_reminder_days,
+        "sms_event_reminder_hours": prefs.sms_event_reminder_hours,
     }
 
 
@@ -47,6 +62,7 @@ async def update_notification_preferences(
     """Update current user's notification preferences"""
     # Validate fields
     allowed_fields = {
+        # Email preferences
         "email_checkout_receipt",
         "email_due_date_reminder",
         "email_overdue_notice",
@@ -57,6 +73,17 @@ async def update_notification_preferences(
         "due_date_reminder_days",
         "hold_expiring_reminder_days",
         "overdue_notice_intervals",
+        # SMS preferences (phone verification handled by /sms/verify endpoint)
+        "sms_checkout_receipt",
+        "sms_due_date_reminder",
+        "sms_overdue_notice",
+        "sms_hold_ready",
+        "sms_hold_expiring",
+        "sms_hold_cancelled",
+        "sms_fine_notice",
+        "sms_event_reminder",
+        "sms_due_date_reminder_days",
+        "sms_event_reminder_hours",
     }
 
     invalid_fields = set(preferences.keys()) - allowed_fields
@@ -67,7 +94,13 @@ async def update_notification_preferences(
         )
 
     # Validate types
-    for field in ["due_date_reminder_days", "hold_expiring_reminder_days"]:
+    int_fields = [
+        "due_date_reminder_days",
+        "hold_expiring_reminder_days",
+        "sms_due_date_reminder_days",
+        "sms_event_reminder_hours",
+    ]
+    for field in int_fields:
         if field in preferences:
             if not isinstance(preferences[field], int) or preferences[field] < 0:
                 raise HTTPException(
@@ -91,6 +124,7 @@ async def update_notification_preferences(
         "message": "Notification preferences updated successfully",
         "preferences": {
             "user_id": prefs.user_id,
+            # Email preferences
             "email_checkout_receipt": prefs.email_checkout_receipt,
             "email_due_date_reminder": prefs.email_due_date_reminder,
             "email_overdue_notice": prefs.email_overdue_notice,
@@ -101,5 +135,18 @@ async def update_notification_preferences(
             "due_date_reminder_days": prefs.due_date_reminder_days,
             "hold_expiring_reminder_days": prefs.hold_expiring_reminder_days,
             "overdue_notice_intervals": prefs.overdue_notice_intervals,
+            # SMS preferences
+            "sms_notifications_enabled": prefs.sms_notifications_enabled,
+            "sms_phone_verified": prefs.sms_phone_verified,
+            "sms_checkout_receipt": prefs.sms_checkout_receipt,
+            "sms_due_date_reminder": prefs.sms_due_date_reminder,
+            "sms_overdue_notice": prefs.sms_overdue_notice,
+            "sms_hold_ready": prefs.sms_hold_ready,
+            "sms_hold_expiring": prefs.sms_hold_expiring,
+            "sms_hold_cancelled": prefs.sms_hold_cancelled,
+            "sms_fine_notice": prefs.sms_fine_notice,
+            "sms_event_reminder": prefs.sms_event_reminder,
+            "sms_due_date_reminder_days": prefs.sms_due_date_reminder_days,
+            "sms_event_reminder_hours": prefs.sms_event_reminder_hours,
         },
     }

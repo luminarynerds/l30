@@ -20,11 +20,10 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      organization_features, overdrive, overdrive_staff, overdrive_webhooks,
                      patron_claims_returned, patron_communication, patron_segmentation,
                      permissions, privacy, print_notices, reading, reading_minutes,
-                     reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms,
-                     sip2, sparql, staff, staff_catalog, staff_circulation, staff_dashboard,
-                     staff_fines, staff_lost_damaged, staff_makerspace, staff_patrons_account,
-                     staff_reports, staff_rooms, strategic, streaming, training, users,
-                     z3950_cataloging)
+                     reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
+                     staff_catalog, staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
+                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
+                     training, usage_statistics, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
@@ -284,6 +283,7 @@ app.include_router(law_enforcement.router, prefix="/api/v1")
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(sms.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
@@ -300,6 +300,9 @@ app.include_router(sip2.router, prefix="/api/v1")
 # RFID integration
 app.include_router(rfid.router, prefix="/api/v1")
 app.include_router(rfid_simulator.router, prefix="/api/v1")
+
+# Usage Statistics for IMLS/PLA reporting
+app.include_router(usage_statistics.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
