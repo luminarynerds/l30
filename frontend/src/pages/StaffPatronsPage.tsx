@@ -76,8 +76,16 @@ import {
   FileText,
   Wallet,
   History,
+  Trash2,
+  ShieldAlert,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import {
+  checkPatronDeletionEligibility,
+  initiatePatronDeletion,
+  cancelPatronDeletion,
+  StaffDeletionEligibility,
+} from "../services/privacy-api"
 
 type StatusFilter = "all" | "active" | "blocked"
 type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
@@ -151,6 +159,15 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [planNotes, setPlanNotes] = useState("")
   const [isCreatingPlan, setIsCreatingPlan] = useState(false)
   const receiptRef = useRef<HTMLDivElement>(null)
+
+  // Patron deletion state
+  const [showDeletionSection, setShowDeletionSection] = useState(false)
+  const [deletionEligibility, setDeletionEligibility] = useState<StaffDeletionEligibility | null>(null)
+  const [deletionEligibilityLoading, setDeletionEligibilityLoading] = useState(false)
+  const [identityVerified, setIdentityVerified] = useState(false)
+  const [deletionNotes, setDeletionNotes] = useState("")
+  const [isInitiatingDeletion, setIsInitiatingDeletion] = useState(false)
+  const [isCancellingDeletion, setIsCancellingDeletion] = useState(false)
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -394,6 +411,78 @@ export default function StaffPatronsPage(): React.ReactElement {
       setIsCreatingPlan(false)
     }
   }
+
+  // Load patron deletion eligibility
+  const loadDeletionEligibility = async () => {
+    if (!selectedPatron) return
+    setDeletionEligibilityLoading(true)
+    try {
+      const result = await checkPatronDeletionEligibility(selectedPatron.id)
+      setDeletionEligibility(result)
+    } catch (err) {
+      toast.error("Failed to check deletion eligibility")
+    } finally {
+      setDeletionEligibilityLoading(false)
+    }
+  }
+
+  // Handle initiating patron deletion
+  const handleInitiateDeletion = async () => {
+    if (!selectedPatron || !identityVerified) {
+      toast.error("Please confirm identity verification")
+      return
+    }
+    setIsInitiatingDeletion(true)
+    try {
+      const result = await initiatePatronDeletion(
+        selectedPatron.id,
+        identityVerified,
+        deletionNotes || undefined
+      )
+      toast.success(result.message)
+      setIdentityVerified(false)
+      setDeletionNotes("")
+      await loadDeletionEligibility()
+    } catch (err: unknown) {
+      const error = err as { message?: string }
+      toast.error(error.message || "Failed to initiate deletion")
+    } finally {
+      setIsInitiatingDeletion(false)
+    }
+  }
+
+  // Handle cancelling patron deletion
+  const handleCancelPatronDeletion = async () => {
+    if (!selectedPatron) return
+    setIsCancellingDeletion(true)
+    try {
+      const result = await cancelPatronDeletion(selectedPatron.id)
+      toast.success(result.message)
+      await loadDeletionEligibility()
+      // Refresh patron data
+      selectPatron(selectedPatron)
+    } catch (err: unknown) {
+      const error = err as { message?: string }
+      toast.error(error.message || "Failed to cancel deletion")
+    } finally {
+      setIsCancellingDeletion(false)
+    }
+  }
+
+  // Load deletion eligibility when section is opened
+  useEffect(() => {
+    if (showDeletionSection && selectedPatron && !deletionEligibility) {
+      loadDeletionEligibility()
+    }
+  }, [showDeletionSection, selectedPatron])
+
+  // Reset deletion state when patron changes
+  useEffect(() => {
+    setShowDeletionSection(false)
+    setDeletionEligibility(null)
+    setIdentityVerified(false)
+    setDeletionNotes("")
+  }, [selectedPatron?.id])
 
   // Print receipt
   const handlePrintReceipt = () => {
@@ -1313,6 +1402,188 @@ export default function StaffPatronsPage(): React.ReactElement {
                               )}
                             </button>
                           </div>
+                        </div>
+
+                        {/* Delete Account Section */}
+                        <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+                          <div className="flex items-center gap-2 mb-3">
+                            <ShieldAlert className="w-5 h-5 text-red-600" />
+                            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              Delete Patron Account
+                            </h4>
+                          </div>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                            Permanently delete this patron's account and associated data. This action is irreversible.
+                          </p>
+
+                          {!showDeletionSection ? (
+                            <button
+                              onClick={() => setShowDeletionSection(true)}
+                              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Initiate Account Deletion
+                            </button>
+                          ) : (
+                            <div className="p-4 bg-red-50 dark:bg-red-900/10 border-2 border-red-200 dark:border-red-900 rounded-2xl space-y-4">
+                              {deletionEligibilityLoading ? (
+                                <div className="flex justify-center py-8">
+                                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-red-600" />
+                                </div>
+                              ) : deletionEligibility?.has_pending_deletion ? (
+                                // Pending deletion status
+                                <div className="space-y-4">
+                                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                                    <div className="flex items-start gap-3">
+                                      <Clock className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+                                      <div>
+                                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                                          Deletion Scheduled
+                                        </p>
+                                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                                          This account is scheduled for deletion on{" "}
+                                          <strong>{formatDate(deletionEligibility.deletion_scheduled_for!)}</strong>.
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {deletionEligibility.can_cancel_deletion && (
+                                    <div className="flex gap-3">
+                                      <button
+                                        onClick={handleCancelPatronDeletion}
+                                        disabled={isCancellingDeletion}
+                                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                                      >
+                                        {isCancellingDeletion ? (
+                                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                        ) : (
+                                          <CheckCircle className="w-4 h-4" />
+                                        )}
+                                        Cancel Deletion Request
+                                      </button>
+                                      <button
+                                        onClick={() => setShowDeletionSection(false)}
+                                        className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                                      >
+                                        Close
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              ) : !deletionEligibility?.eligible ? (
+                                // Show blockers
+                                <div className="space-y-4">
+                                  <div className="p-4 bg-white dark:bg-earth-800 border border-red-200 dark:border-red-800 rounded-xl">
+                                    <div className="flex items-start gap-3">
+                                      <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+                                      <div>
+                                        <p className="font-medium text-red-800 dark:text-red-200">
+                                          Cannot Delete Account
+                                        </p>
+                                        <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                                          The following must be resolved before deletion:
+                                        </p>
+                                        <ul className="mt-2 space-y-1 text-sm text-red-700 dark:text-red-300">
+                                          {deletionEligibility?.blockers.map((blocker, i) => (
+                                            <li key={i} className="flex items-center gap-2">
+                                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                                              {blocker.description}
+                                              {blocker.count && ` (${blocker.count})`}
+                                              {blocker.total_amount && ` ($${blocker.total_amount.toFixed(2)})`}
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <button
+                                    onClick={() => setShowDeletionSection(false)}
+                                    className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                                  >
+                                    Close
+                                  </button>
+                                </div>
+                              ) : (
+                                // Show deletion form
+                                <div className="space-y-4">
+                                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                                    <div className="flex items-start gap-3">
+                                      <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+                                      <div>
+                                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                                          Important: This action has consequences
+                                        </p>
+                                        <ul className="mt-2 text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                                          <li>- Account will be scheduled for deletion in 30 days</li>
+                                          <li>- All personal data, favorites, and reading lists will be deleted</li>
+                                          <li>- Checkout history will be anonymized (kept for library statistics)</li>
+                                          <li>- Patron cannot re-register with this email for 90 days</li>
+                                        </ul>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="space-y-3">
+                                    <label className="flex items-start space-x-3 cursor-pointer p-3 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+                                      <input
+                                        type="checkbox"
+                                        checked={identityVerified}
+                                        onChange={(e) => setIdentityVerified(e.target.checked)}
+                                        className="w-5 h-5 mt-0.5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                                      />
+                                      <div>
+                                        <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                          I have verified this patron's identity
+                                        </div>
+                                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                          Required for in-person deletion requests (e.g., checked ID, verified account details)
+                                        </div>
+                                      </div>
+                                    </label>
+
+                                    <div>
+                                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                                        Notes (optional)
+                                      </label>
+                                      <textarea
+                                        value={deletionNotes}
+                                        onChange={(e) => setDeletionNotes(e.target.value)}
+                                        placeholder="Reason for deletion request, method of identity verification, etc."
+                                        rows={2}
+                                        className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="flex gap-3">
+                                    <button
+                                      onClick={handleInitiateDeletion}
+                                      disabled={isInitiatingDeletion || !identityVerified}
+                                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                                    >
+                                      {isInitiatingDeletion ? (
+                                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                      ) : (
+                                        <Trash2 className="w-4 h-4" />
+                                      )}
+                                      Schedule Account Deletion
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setShowDeletionSection(false)
+                                        setIdentityVerified(false)
+                                        setDeletionNotes("")
+                                      }}
+                                      className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
