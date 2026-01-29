@@ -10,7 +10,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, book_drop, catalog, circulation,
-                     cohorts, community, edi, equipment, events, favorites, indie_authors,
+                     cohorts, community, edi, equipment, events, favorites, homebound_applications,
+                     homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      law_enforcement, learning, learning_certificates, learning_gamification,
@@ -219,6 +220,12 @@ app.include_router(patron_claims_returned.router, prefix="/api/v1")
 
 # Book drop and batch check-in
 app.include_router(book_drop.router, prefix="/api/v1")
+
+# Homebound delivery service
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")

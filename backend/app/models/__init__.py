@@ -70,6 +70,9 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .bibframe import (
+    BibframeResource, BibframeProperty, BibframeClass, BibframeLiteral
+)
 from .book_drop import (
     BookDrop, BookDropStatus, BackdateMode,
     SIP2Device, SIP2DeviceStatus,
@@ -99,6 +102,18 @@ from .equipment import (
     MaintenanceType,
     ReservationStatus,
     DEFAULT_EQUIPMENT_AGREEMENT,
+)
+from .homebound import (
+    HomeboundApplication, HomeboundApplicationStatus,
+    HomeboundEnrollment, HomeboundEnrollmentStatus,
+    DeliveryFrequency, VolunteerStatus, DeliveryStatus,
+    DeliveryItemStatus, ReadingFormatPreference, RouteStatus,
+    ReadingPreferenceProfile, DeliveryVolunteer, VolunteerSchedule,
+    VolunteerHourLog, DeliveryRoute, Delivery, DeliveryItem,
+    DeliveryFeedback, HomeboundItemRequest
+)
+from .law_enforcement_request import (
+    LawEnforcementRequest, RequestStatus, RequestType, RequestReason
 )
 from .lost_damaged import (
     LostItemRecord, LostItemStatus, LostItemType,
