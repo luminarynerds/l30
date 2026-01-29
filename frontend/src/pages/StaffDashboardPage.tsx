@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Vote } from "lucide-react"
 import toast from "react-hot-toast"
 
 type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic"
@@ -62,6 +62,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
         ]
       },
+      {
+        id: "governance",
+        label: "Governance",
+        icon: <Shield aria-hidden="true" className="w-4 h-4" />,
+        items: [
+          { id: "board" as StaffTab, label: "Board Management", icon: <Vote aria-hidden="true" className="w-5 h-5" />, path: "/board" },
+        ]
+      },
     ]
     const activeCat = categories.find(cat => cat.items.some(item => item.id === activeTab))
     return new Set(activeCat ? [activeCat.id] : ["operations"])
@@ -105,6 +113,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
       items: [
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
+      ]
+    },
+    {
+      id: "governance",
+      label: "Governance",
+      icon: <Shield aria-hidden="true" className="w-4 h-4" />,
+      items: [
+        { id: "board" as StaffTab, label: "Board Management", icon: <Vote aria-hidden="true" className="w-5 h-5" />, path: "/board" },
       ]
     },
   ]
