@@ -10,17 +10,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, catalog, circulation,
-                     cohorts, community, events, favorites, indie_authors,
-                     indie_catalog, indie_discovery, indie_ebooks, indie_lending,
-                     indie_marc, indie_review, inventory, knowledge_base, lcsh,
-                     learning, learning_certificates, learning_gamification,
-                     learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, notifications, organization_features,
-                     patron_communication, patron_segmentation, permissions, privacy,
-                     reading, reading_minutes, reading_programs, releases, reports,
-                     roles, staff, staff_catalog, staff_circulation, staff_dashboard,
-                     staff_fines, staff_patrons_account, staff_reports, strategic,
-                     training, users, z3950_cataloging)
+                     cohorts, community, events, favorites, homebound_applications,
+                     homebound_deliveries, homebound_reports, homebound_volunteers,
+                     indie_authors, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_lending, indie_marc, indie_review, inventory,
+                     knowledge_base, lcsh, learning, learning_certificates,
+                     learning_gamification, learning_lessons, learning_paths,
+                     learning_quizzes, library_agents, lifecycle, notifications,
+                     organization_features, patron_communication, patron_segmentation,
+                     permissions, privacy, reading, reading_minutes, reading_programs,
+                     releases, reports, roles, staff, staff_catalog, staff_circulation,
+                     staff_dashboard, staff_fines, staff_patrons_account, staff_reports,
+                     strategic, training, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -211,6 +212,12 @@ app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
+
+# Homebound delivery service
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
