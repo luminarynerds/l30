@@ -15,7 +15,6 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
-from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +23,13 @@ from ..core.authorization import (
     get_checkout_duration,
     get_checkout_limit,
     get_user_role_settings,
+)
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import (
+    BusinessLogicError,
+    ConflictError,
+    ForbiddenError,
+    ResourceNotFoundError,
 )
 from ..core.cache import invalidate_catalog_cache
 from ..models.catalog import CatalogItem, ItemStatus
@@ -92,21 +98,21 @@ async def checkout_item(
         (CheckoutResponse, Item) tuple
 
     Raises:
-        HTTPException on validation failures
+        Domain exceptions on validation failures
     """
 
     # ROLE-BASED: Patron fine check only (staff can override)
     if not is_staff_operation:
         can_proceed, balance = await check_fine_block(patron, db)
         if not can_proceed:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                message=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
             )
 
     # COMMON: Check if patron is active (staff can see this)
     if not patron.is_active:
-        raise HTTPException(status_code=400, detail="Patron account is blocked")
+        raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
 
     # COMMON: Check checkout limit with FOR UPDATE lock
     max_checkouts = await get_checkout_limit(patron, db)
@@ -121,9 +127,9 @@ async def checkout_item(
     )
     current_count = current_count_result.scalar() or 0
     if current_count >= max_checkouts:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
         )
 
     # COMMON: Lock item and fetch
@@ -132,13 +138,13 @@ async def checkout_item(
     )
     item = item_result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
     # ROLE-BASED: Handle holds (staff can checkout on-hold items for ready patron)
     if item.status == ItemStatus.on_hold:
         if not is_staff_operation:
-            raise HTTPException(
-                status_code=400, detail="Item is on hold for another patron"
+            raise ConflictError(
+                code=ErrorCode.ITEM_ON_HOLD, message="Item is on hold for another patron"
             )
         # Staff: Check if item is ready for THIS patron
         hold_result = await db.execute(
@@ -149,17 +155,17 @@ async def checkout_item(
             )
         )
         if not hold_result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=400, detail="Item is on hold for another patron"
+            raise ConflictError(
+                code=ErrorCode.ITEM_ON_HOLD, message="Item is on hold for another patron"
             )
         # Mark hold fulfilled
         hold = hold_result.scalar_one()
         hold.status = HoldStatus.fulfilled
 
     elif item.status != ItemStatus.available:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Item not available (status: {item.status})",
+        raise ConflictError(
+            code=ErrorCode.ITEM_NOT_AVAILABLE,
+            message=f"Item not available (status: {item.status})",
         )
 
     # COMMON: Check for duplicate checkout
@@ -171,7 +177,7 @@ async def checkout_item(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Already checked out")
+        raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="Already checked out")
 
     # COMMON: Create checkout
     loan_period = await get_checkout_duration(patron, db)
@@ -225,10 +231,10 @@ async def checkin_item(
     )
     checkout = result.scalar_one_or_none()
     if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
 
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(status_code=400, detail="Not active")
+        raise ConflictError(code=ErrorCode.INVALID_STATE, message="Not active")
 
     # Lock item
     item_result = await db.execute(
@@ -282,7 +288,7 @@ async def checkin_by_barcode(
     )
     item = item_result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
     # Find active checkout
     checkout_result = await db.execute(
@@ -293,7 +299,7 @@ async def checkin_by_barcode(
     )
     checkout = checkout_result.scalar_one_or_none()
     if not checkout:
-        raise HTTPException(status_code=404, detail="No active checkout")
+        raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="No active checkout")
 
     # Create fine before marking returned
     await check_and_create_overdue_fine(checkout, db)
@@ -345,19 +351,19 @@ async def renew_checkout(
     )
     checkout = result.scalar_one_or_none()
     if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
 
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(status_code=400, detail="Not active")
+        raise ConflictError(code=ErrorCode.INVALID_STATE, message="Not active")
 
     # ROLE-BASED: Check fines (skip for staff override)
     if not allow_override:
         patron = await db.get(User, patron_id)
         can_proceed, balance = await check_fine_block(patron, db)
         if not can_proceed:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Outstanding fines (${balance:.2f}) block renewal.",
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                message=f"Outstanding fines (${balance:.2f}) block renewal.",
             )
 
     # Common: Get patron and extend due date
@@ -480,17 +486,17 @@ async def place_hold(
     active_holds = result.scalars().all()
 
     if len(active_holds) >= max_holds:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Hold limit reached ({len(active_holds)}/{max_holds}). Cancel existing holds first.",
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=f"Hold limit reached ({len(active_holds)}/{max_holds}). Cancel existing holds first.",
         )
 
     # Check for fine block
     can_proceed, balance = await check_fine_block(patron, db)
     if not can_proceed:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Outstanding fines (${balance:.2f}) block hold placement.",
+        raise ForbiddenError(
+            code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+            message=f"Outstanding fines (${balance:.2f}) block hold placement.",
         )
 
     # Lock item and check status
@@ -500,7 +506,7 @@ async def place_hold(
     item = item_result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
     # Check for duplicate active hold
     existing_hold = await db.execute(
@@ -511,7 +517,7 @@ async def place_hold(
         )
     )
     if existing_hold.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Already have active hold on this item")
+        raise ConflictError(code=ErrorCode.HOLD_EXISTS, message="Already have active hold on this item")
 
     # Check for existing active checkout
     existing_checkout = await db.execute(
@@ -522,7 +528,7 @@ async def place_hold(
         )
     )
     if existing_checkout.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Already have this item checked out")
+        raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="Already have this item checked out")
 
     # Get next position
     position_result = await db.execute(
@@ -655,9 +661,9 @@ async def check_renewal_limit(
     max_renewals = await get_renewal_limit_for_user(patron, db)
 
     if checkout.renewal_count >= max_renewals:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Renewal limit reached ({checkout.renewal_count}/{max_renewals})",
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=f"Renewal limit reached ({checkout.renewal_count}/{max_renewals})",
         )
 
     return True

@@ -25,6 +25,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
                      training, usage_statistics, users, z3950_cataloging)
 from .core.config import get_settings
+from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
@@ -55,6 +56,31 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Global exception handlers for consistent error responses
+@app.exception_handler(APIError)
+async def api_error_handler(request: Request, exc: APIError):
+    """Handle domain exceptions (APIError hierarchy) with consistent response format.
+
+    This allows services to raise domain-specific exceptions (BusinessLogicError,
+    ResourceNotFoundError, etc.) without importing FastAPI, improving reusability.
+    """
+    request_id = request.headers.get("x-request-id", "")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": exc.code.value,
+                "message": exc.message,
+                "request_id": request_id,
+                **({"details": exc.details} if exc.details else {}),
+            }
+        },
+        headers={
+            "X-Request-ID": request_id,
+            **(exc.headers or {}),
+        } if request_id or exc.headers else None,
+    )
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     """Handle HTTP exceptions with consistent response format."""

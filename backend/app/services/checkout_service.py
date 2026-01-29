@@ -4,7 +4,6 @@ import logging
 from datetime import timedelta, datetime, timezone
 from typing import Optional
 
-from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +19,8 @@ from ..core.authorization import (
 )
 from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
+from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
+from ..core.error_codes import ErrorCode
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ async def check_checkout_limit(user: User, db: AsyncSession) -> None:
         db: Database session
 
     Raises:
-        HTTPException: If user has reached checkout limit
+        BusinessLogicError: If user has reached checkout limit
     """
     max_checkouts = await get_checkout_limit(user, db)
 
@@ -75,9 +76,9 @@ async def check_checkout_limit(user: User, db: AsyncSession) -> None:
     current_count = len(checkouts)
 
     if current_count >= max_checkouts:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"You have {current_count} items checked out, which is your maximum of {max_checkouts}. To borrow more items, return at least 1 item first. You can return items at any library branch or book drop.",
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=f"You have {current_count} items checked out, which is your maximum of {max_checkouts}. To borrow more items, return at least 1 item first. You can return items at any library branch or book drop.",
         )
 
 
@@ -99,7 +100,9 @@ async def create_checkout(
         New Checkout object
 
     Raises:
-        HTTPException: If checkout cannot be created
+        ResourceNotFoundError: If item is not found
+        ConflictError: If item is not available or already checked out
+        BusinessLogicError: If user has reached checkout limit
     """
     # Check user checkout limit based on role settings
     await check_checkout_limit(user, db)
@@ -113,15 +116,15 @@ async def create_checkout(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
     # Process any expired holds on this item first
     await process_expired_holds(db, item_id=item.id)
 
     if item.status != ItemStatus.available:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Item is not available for checkout (status: {item.status})",
+        raise ConflictError(
+            code=ErrorCode.ITEM_NOT_AVAILABLE,
+            message=f"Item is not available for checkout (status: {item.status})",
         )
 
     # Check for existing active checkout (with lock to prevent race)
@@ -134,8 +137,8 @@ async def create_checkout(
         .with_for_update()
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400, detail="This item is already checked out"
+        raise ConflictError(
+            code=ErrorCode.ITEM_CHECKED_OUT, message="This item is already checked out"
         )
 
     # Check if user already has this specific item
@@ -147,8 +150,8 @@ async def create_checkout(
         )
     )
     if user_existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400, detail="You already have this item checked out"
+        raise ConflictError(
+            code=ErrorCode.CHECKOUT_EXISTS, message="You already have this item checked out"
         )
 
     # Get loan period from role settings
@@ -261,19 +264,20 @@ async def renew_checkout(
         create_lifecycle_event_func: Optional function to create lifecycle events
 
     Raises:
-        HTTPException: If renewal cannot be completed
+        BusinessLogicError: If checkout is not active or renewal limit exceeded
+        ConflictError: If item has pending holds
     """
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(
-            status_code=400, detail="Only active checkouts can be renewed"
+        raise BusinessLogicError(
+            code=ErrorCode.INVALID_STATE, message="Only active checkouts can be renewed"
         )
 
     # Check renewal limit based on role settings
     max_renewals = await get_max_renewals(user, db)
     if checkout.renewal_count >= max_renewals:
-        raise HTTPException(
-            status_code=400,
-            detail=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal
@@ -286,9 +290,9 @@ async def renew_checkout(
         .with_for_update()
     )
     if holds_result.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400,
-            detail="This item cannot be renewed because another patron is waiting for it. Please return the item by the due date so the next person can borrow it.",
+        raise ConflictError(
+            code=ErrorCode.ITEM_ON_HOLD,
+            message="This item cannot be renewed because another patron is waiting for it. Please return the item by the due date so the next person can borrow it.",
         )
 
     # Use role-based loan period for renewals
