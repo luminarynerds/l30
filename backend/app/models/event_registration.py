@@ -1,6 +1,6 @@
 import enum
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Enum, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -25,5 +25,6 @@ class EventRegistration(Base):
     patron_phone = Column(String(50), nullable=True)
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
+    reminder_requested = Column(Boolean, default=False)
 
     event = relationship("Event", backref="registrations")

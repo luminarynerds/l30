@@ -1,23 +1,26 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { X, Loader2, CheckCircle } from 'lucide-react'
+import { X, Loader2, CheckCircle, Bell } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { registerForEvent, type Event, type RegistrationCreate, type Registration } from '@/services/api'
 
 interface RegistrationModalProps {
   event: Event
   onClose: () => void
+  onRegistrationSuccess?: (registration: Registration, event: Event) => void
 }
 
-export default function RegistrationModal({ event, onClose }: RegistrationModalProps): React.ReactElement {
+export default function RegistrationModal({ event, onClose, onRegistrationSuccess }: RegistrationModalProps): React.ReactElement {
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState<RegistrationCreate>({
     patron_name: '',
     patron_email: '',
     patron_phone: '',
+    reminder_requested: false,
   })
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
+  const [waitlistPosition, setWaitlistPosition] = useState<number | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
 
@@ -39,8 +42,11 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
     onSuccess: (data: Registration) => {
       setRegistrationStatus(data.status)
+      setWaitlistPosition(data.waitlist_position)
       setSuccess(true)
       queryClient.invalidateQueries({ queryKey: ['events'] })
+      // Call the success callback to allow parent to store registration in localStorage
+      onRegistrationSuccess?.(data, event)
     },
   })
 
@@ -103,11 +109,22 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   {registrationStatus === 'waitlisted' ? 'Added to Waitlist' : "You're Registered!"}
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                  {registrationStatus === 'waitlisted'
-                    ? `This event is at capacity. We've added you to the waitlist for "${event.title}". We'll contact you if a spot opens up.`
-                    : `You've successfully registered for "${event.title}". A confirmation has been sent to your email.`}
-                </p>
+                {registrationStatus === 'waitlisted' ? (
+                  <div className="mb-4">
+                    {waitlistPosition && (
+                      <div className="inline-flex items-center gap-2 px-4 py-2 mb-3 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-xl font-semibold">
+                        <span>You are #{waitlistPosition} on the waitlist</span>
+                      </div>
+                    )}
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                      This event is at capacity. We've added you to the waitlist for "{event.title}". We'll contact you if a spot opens up.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                    You've successfully registered for "{event.title}". A confirmation has been sent to your email.
+                  </p>
+                )}
                 <button
                   onClick={onClose}
                   className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
@@ -197,6 +214,32 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     placeholder="(555) 123-4567"
                   />
+                </div>
+
+                <div className="flex items-start gap-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-2xl">
+                  <input
+                    type="checkbox"
+                    id="reminder_requested"
+                    name="reminder_requested"
+                    checked={formData.reminder_requested}
+                    onChange={(e) => setFormData((prev: RegistrationCreate) => ({
+                      ...prev,
+                      reminder_requested: e.target.checked,
+                    }))}
+                    className="mt-1 w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange focus:ring-2"
+                  />
+                  <label
+                    htmlFor="reminder_requested"
+                    className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream/80 cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 font-medium mb-1">
+                      <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                      Send me a reminder
+                    </span>
+                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Get an email reminder before this event starts
+                    </span>
+                  </label>
                 </div>
 
                 {mutation.isError && (
