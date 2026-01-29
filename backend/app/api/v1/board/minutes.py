@@ -133,3 +133,32 @@ async def approve_minutes(
     db_minutes.status = "approved"
     await db.commit()
     return {"message": "Minutes approved"}
+
+
+@router.delete("/meetings/{meeting_id}/minutes")
+async def delete_minutes(
+    meeting_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete meeting minutes (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
+    db_minutes = result.scalar_one_or_none()
+    if not db_minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found")
+
+    # Cannot delete approved minutes
+    if db_minutes.approved:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot delete approved minutes",
+        )
+
+    await db.delete(db_minutes)
+    await db.commit()
+    return {"message": "Minutes deleted"}

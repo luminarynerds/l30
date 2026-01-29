@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import {
+  Plus,
   Trash2,
   Archive,
   Download,
-  Upload,
   Loader2,
   AlertCircle,
   FileIcon,
   Search,
+  CheckCircle,
+  X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
@@ -15,15 +17,22 @@ import api from '../../services/api'
 
 export interface BoardDocument {
   id: number
-  filename: string
-  file_type: string
-  file_size: number
-  category: string
-  uploaded_by: string
-  uploaded_date: string
+  document_type: string
+  title: string
   description?: string
-  is_archived: boolean
-  download_url?: string
+  filename: string
+  file_path: string
+  file_size_bytes?: number
+  mime_type?: string
+  is_public: boolean
+  meeting_id?: number
+  status: string
+  published_date?: string
+  published_by_id?: number
+  view_count: number
+  download_count: number
+  created_at: string
+  updated_at?: string
 }
 
 interface DocumentsSectionProps {
@@ -31,7 +40,25 @@ interface DocumentsSectionProps {
   userRole: string
 }
 
-const CATEGORIES = ['Board Policies', 'Financial Reports', 'Minutes', 'Strategic Plans', 'Other']
+const DOCUMENT_TYPES = [
+  'board_policy',
+  'financial_report',
+  'meeting_minutes',
+  'strategic_plan',
+  'bylaws',
+  'annual_report',
+  'other',
+]
+
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  board_policy: 'Board Policy',
+  financial_report: 'Financial Report',
+  meeting_minutes: 'Meeting Minutes',
+  strategic_plan: 'Strategic Plan',
+  bylaws: 'Bylaws',
+  annual_report: 'Annual Report',
+  other: 'Other',
+}
 
 export default function DocumentsSection({
   token,
@@ -41,16 +68,15 @@ export default function DocumentsSection({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [filterCategory, setFilterCategory] = useState<string>('All')
-  const [filterArchived, setFilterArchived] = useState(false)
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; filename: string } | null>(
-    null
-  )
+  const [filterType, setFilterType] = useState<string>('All')
+  const [showPublished, setShowPublished] = useState(true)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [publishConfirm, setPublishConfirm] = useState<{ id: number; title: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [selectedFiles, setSelectedFiles] = useState<FileList | null>(null)
+  const [showForm, setShowForm] = useState(false)
 
   const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const canCreate = ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
 
   const fetchDocuments = useCallback(async () => {
     if (!token) return
@@ -59,13 +85,12 @@ export default function DocumentsSection({
       setLoading(true)
       setError(null)
       const data = await api.get(`/api/v1/board/documents`)
-      if (data && typeof data === 'object') {
-        const documents = Array.isArray(data) ? data : (data.documents || [])
-        documents.sort(
-          (a: any, b: any) => new Date(b.uploaded_date).getTime() - new Date(a.uploaded_date).getTime()
-        )
-        setDocuments(documents)
-      }
+      const documentsList = Array.isArray(data) ? data : (data.documents || [])
+      documentsList.sort(
+        (a: BoardDocument, b: BoardDocument) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
+      setDocuments(documentsList)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch documents'
       setError(message)
@@ -80,39 +105,20 @@ export default function DocumentsSection({
     fetchDocuments()
   }, [fetchDocuments])
 
-  const handleUpload = async () => {
-    if (!token || !selectedFiles || selectedFiles.length === 0) return
+  const handleCreateDocument = async (formData: any) => {
+    if (!token) return
 
     try {
-      setUploading(true)
-      const formData = new FormData()
-      for (let i = 0; i < selectedFiles.length; i++) {
-        const file = selectedFiles[i]
-        if (file) {
-          formData.append('files', file)
-        }
-      }
-
-      const res = await fetch(`/api/v1/board/documents/upload`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      })
-
-      if (!res.ok) {
-        throw new Error('Failed to upload documents')
-      }
-
-      toast.success(`${selectedFiles.length} document(s) uploaded successfully`)
-      setSelectedFiles(null)
+      setSubmitting(true)
+      await api.post(`/api/v1/board/documents`, formData)
+      toast.success('Document created successfully')
+      setShowForm(false)
       await fetchDocuments()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to upload documents'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to create document'
       toast.error(message)
     } finally {
-      setUploading(false)
+      setSubmitting(false)
     }
   }
 
@@ -125,58 +131,55 @@ export default function DocumentsSection({
       toast.success('Document deleted successfully')
       setDeleteConfirm(null)
       await fetchDocuments()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete document'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to delete document'
       toast.error(message)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleDownloadDocument = async (doc: BoardDocument) => {
-    if (!token || !doc.download_url) {
-      // Fallback download approach
-      const link = document.createElement('a')
-      link.href = `/api/v1/board/documents/${doc.id}/download`
-      link.setAttribute('download', doc.filename)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      return
-    }
+  const handlePublishDocument = async () => {
+    if (!token || !publishConfirm) return
 
     try {
-      const res = await fetch(doc.download_url, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) throw new Error('Failed to download')
-
-      const blob = await res.blob()
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = doc.filename
-      document.body.appendChild(link)
-      link.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(link)
-    } catch (err) {
-      toast.error('Failed to download document')
+      setSubmitting(true)
+      await api.post(`/api/v1/board/documents/${publishConfirm.id}/publish`, {})
+      toast.success('Document published successfully')
+      setPublishConfirm(null)
+      await fetchDocuments()
+    } catch (err: any) {
+      const message = err?.message || 'Failed to publish document'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
     }
+  }
+
+  const handleDownloadDocument = (doc: BoardDocument) => {
+    // Create a download link using the file path
+    const link = document.createElement('a')
+    link.href = doc.file_path
+    link.setAttribute('download', doc.filename)
+    link.setAttribute('target', '_blank')
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
   }
 
   const filteredDocuments = documents.filter((doc) => {
     const matchesSearch =
+      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory = filterCategory === 'All' || doc.category === filterCategory
-    const matchesArchived = doc.is_archived === filterArchived
+    const matchesType = filterType === 'All' || doc.document_type === filterType
+    const matchesStatus = showPublished ? doc.status === 'published' : doc.status === 'draft'
 
-    return matchesSearch && matchesCategory && matchesArchived
+    return matchesSearch && matchesType && matchesStatus
   })
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes'
+  const formatFileSize = (bytes?: number) => {
+    if (!bytes || bytes === 0) return 'Unknown'
     const k = 1024
     const sizes = ['Bytes', 'KB', 'MB', 'GB']
     const i = Math.floor(Math.log(bytes) / Math.log(k))
@@ -194,53 +197,26 @@ export default function DocumentsSection({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
-          Board Documents
-        </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          Archive and retrieve important board documents
-        </p>
-      </div>
-
-      {/* Upload Section */}
-      {isAdmin && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6">
-          <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Upload Documents</h3>
-          <div className="space-y-4">
-            <div className="relative">
-              <input
-                type="file"
-                multiple
-                onChange={(e) => setSelectedFiles(e.target.files)}
-                disabled={uploading}
-                className="w-full"
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
-              />
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
-                Supported formats: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              {selectedFiles && selectedFiles.length > 0 && (
-                <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {selectedFiles.length} file(s) selected
-                </div>
-              )}
-              <button
-                onClick={handleUpload}
-                disabled={uploading || !selectedFiles || selectedFiles.length === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-              >
-                {uploading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-                <Upload className="w-4 h-4" />
-                {uploading ? 'Uploading...' : 'Upload'}
-              </button>
-            </div>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+            Board Documents
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {documents.length} documents on file
+          </p>
         </div>
-      )}
+
+        {canCreate && (
+          <button
+            onClick={() => setShowForm(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Document
+          </button>
+        )}
+      </div>
 
       {/* Search and Filters */}
       <div className="space-y-4">
@@ -257,34 +233,34 @@ export default function DocumentsSection({
 
         <div className="flex flex-wrap gap-2">
           <div>
-            <label htmlFor="documents-category-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
-              Category:
+            <label htmlFor="documents-type-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
+              Type:
             </label>
             <select
-              id="documents-category-filter"
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
+              id="documents-type-filter"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
               className="px-3 py-1 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
             >
-              <option>All</option>
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
+              <option value="All">All Types</option>
+              {DOCUMENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {DOCUMENT_TYPE_LABELS[type] || type}
                 </option>
               ))}
             </select>
           </div>
 
           <button
-            onClick={() => setFilterArchived(!filterArchived)}
+            onClick={() => setShowPublished(!showPublished)}
             className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-              filterArchived
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+              showPublished
+                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                : 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300'
             }`}
           >
             <Archive className="w-4 h-4 inline mr-1" />
-            {filterArchived ? 'Archived' : 'Active'}
+            {showPublished ? 'Published' : 'Drafts'}
           </button>
         </div>
       </div>
@@ -303,7 +279,7 @@ export default function DocumentsSection({
           <div className="p-8 text-center">
             <Archive className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              {searchQuery ? 'No documents found' : 'No documents uploaded'}
+              {searchQuery ? 'No documents found' : `No ${showPublished ? 'published' : 'draft'} documents`}
             </p>
           </div>
         ) : (
@@ -312,16 +288,16 @@ export default function DocumentsSection({
               <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-lsc-200 dark:border-earth-700">
                 <tr>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                    Filename
+                    Document
                   </th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                    Category
+                    Type
                   </th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     Size
                   </th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                    Uploaded
+                    Status
                   </th>
                   <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     Actions
@@ -339,10 +315,13 @@ export default function DocumentsSection({
                         <FileIcon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            {doc.title}
+                          </p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                             {doc.filename}
                           </p>
                           {doc.description && (
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
                               {doc.description}
                             </p>
                           )}
@@ -351,34 +330,46 @@ export default function DocumentsSection({
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                       <span className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-medium">
-                        {doc.category}
+                        {DOCUMENT_TYPE_LABELS[doc.document_type] || doc.document_type}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {formatFileSize(doc.file_size)}
+                      {formatFileSize(doc.file_size_bytes)}
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {new Date(doc.uploaded_date).toLocaleDateString()}
+                    <td className="px-6 py-4 text-sm">
+                      <span
+                        className={`px-2 py-1 rounded text-xs font-medium ${
+                          doc.status === 'published'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                        }`}
+                      >
+                        {doc.status}
+                      </span>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleDownloadDocument(doc)}
                           className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-                          aria-label={`Download document ${doc.filename}`}
+                          aria-label={`Download ${doc.title}`}
                         >
                           <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                         </button>
+                        {isAdmin && doc.status === 'draft' && (
+                          <button
+                            onClick={() => setPublishConfirm({ id: doc.id, title: doc.title })}
+                            className="p-2 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            aria-label={`Publish ${doc.title}`}
+                          >
+                            <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                          </button>
+                        )}
                         {isAdmin && (
                           <button
-                            onClick={() =>
-                              setDeleteConfirm({
-                                id: doc.id,
-                                filename: doc.filename,
-                              })
-                            }
+                            onClick={() => setDeleteConfirm({ id: doc.id, title: doc.title })}
                             className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                            aria-label={`Delete document ${doc.filename}`}
+                            aria-label={`Delete ${doc.title}`}
                           >
                             <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                           </button>
@@ -393,11 +384,33 @@ export default function DocumentsSection({
         )}
       </div>
 
+      {/* Document Form Modal */}
+      {showForm && (
+        <DocumentForm
+          onSubmit={handleCreateDocument}
+          onCancel={() => setShowForm(false)}
+          loading={submitting}
+        />
+      )}
+
+      {/* Publish Confirmation */}
+      <ConfirmDialog
+        isOpen={!!publishConfirm}
+        title="Publish Document?"
+        message={`Are you sure you want to publish "${publishConfirm?.title}"?`}
+        confirmText="Publish"
+        cancelText="Cancel"
+        confirmVariant="success"
+        onConfirm={handlePublishDocument}
+        onCancel={() => setPublishConfirm(null)}
+        loading={submitting}
+      />
+
       {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={!!deleteConfirm}
         title="Delete Document?"
-        message={`Are you sure you want to delete "${deleteConfirm?.filename}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete "${deleteConfirm?.title}"? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
         confirmVariant="danger"
@@ -405,6 +418,227 @@ export default function DocumentsSection({
         onCancel={() => setDeleteConfirm(null)}
         loading={submitting}
       />
+    </div>
+  )
+}
+
+// Document Form Component
+interface DocumentFormProps {
+  onSubmit: (data: any) => Promise<void>
+  onCancel: () => void
+  loading?: boolean
+}
+
+function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps): React.ReactElement {
+  const [formData, setFormData] = useState({
+    document_type: 'other',
+    title: '',
+    description: '',
+    filename: '',
+    file_path: '',
+    file_size_bytes: undefined as number | undefined,
+    mime_type: '',
+    is_public: true,
+  })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+    if (!formData.title.trim()) newErrors.title = 'Title is required'
+    if (!formData.filename.trim()) newErrors.filename = 'Filename is required'
+    if (!formData.file_path.trim()) newErrors.file_path = 'File path is required'
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target
+    const newValue = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
+    setFormData((prev) => ({ ...prev, [name]: newValue }))
+    if (errors[name]) {
+      setErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[name]
+        return newErrors
+      })
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) return
+    await onSubmit(formData)
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
+          <button
+            onClick={onCancel}
+            disabled={loading}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+          >
+            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Document Type *
+            </label>
+            <select
+              name="document_type"
+              value={formData.document_type}
+              onChange={handleChange}
+              disabled={loading}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+            >
+              {DOCUMENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {DOCUMENT_TYPE_LABELS[type] || type}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Title *
+            </label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              disabled={loading}
+              className={`w-full px-4 py-2 rounded-lg border ${
+                errors.title ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              placeholder="Document title"
+            />
+            {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title}</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Description
+            </label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              disabled={loading}
+              rows={3}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              placeholder="Brief description of the document"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Filename *
+            </label>
+            <input
+              type="text"
+              name="filename"
+              value={formData.filename}
+              onChange={handleChange}
+              disabled={loading}
+              className={`w-full px-4 py-2 rounded-lg border ${
+                errors.filename ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              placeholder="document.pdf"
+            />
+            {errors.filename && <p className="text-sm text-red-600 mt-1">{errors.filename}</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              File Path / URL *
+            </label>
+            <input
+              type="text"
+              name="file_path"
+              value={formData.file_path}
+              onChange={handleChange}
+              disabled={loading}
+              className={`w-full px-4 py-2 rounded-lg border ${
+                errors.file_path ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              placeholder="/documents/board/2026/document.pdf or https://..."
+            />
+            {errors.file_path && <p className="text-sm text-red-600 mt-1">{errors.file_path}</p>}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                MIME Type
+              </label>
+              <input
+                type="text"
+                name="mime_type"
+                value={formData.mime_type}
+                onChange={handleChange}
+                disabled={loading}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                placeholder="application/pdf"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                File Size (bytes)
+              </label>
+              <input
+                type="number"
+                name="file_size_bytes"
+                value={formData.file_size_bytes || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, file_size_bytes: e.target.value ? parseInt(e.target.value) : undefined }))}
+                disabled={loading}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                placeholder="1024000"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              id="is_public"
+              name="is_public"
+              checked={formData.is_public}
+              onChange={handleChange}
+              disabled={loading}
+              className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+            />
+            <label htmlFor="is_public" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              Make document public when published
+            </label>
+          </div>
+
+          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={loading}
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+            >
+              {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+              Add Document
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }
