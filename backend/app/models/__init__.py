@@ -151,4 +151,7 @@ from .streaming import (
     StreamingServiceConfig, StreamingBudget, PatronStreamingLimit,
     StreamingCatalogItem, StreamingCheckout, StreamingUsageStats,
     DefaultPatronStreamingLimit
+from .rfid import (
+    RFIDReader, RFIDReaderType, RFIDReaderStatus, RFIDProtocol,
+    RFIDTag, RFIDSession, RFIDSessionType, RFIDScan, SecurityAlert, SecurityAlertType
 )
