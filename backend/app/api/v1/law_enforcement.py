@@ -51,6 +51,7 @@ from ...schemas.law_enforcement_request import (
     TransparencyReportRequest,
     WorkflowStatusUpdate,
 )
+from ...core.authorization import has_permission
 from ...services.law_enforcement_service import LawEnforcementService
 from .auth import get_current_user
 
@@ -63,12 +64,16 @@ router = APIRouter(prefix="/law-enforcement", tags=["law-enforcement"])
 # Role-Based Access Control
 # =============================================================================
 
-# ONLY these roles can access law enforcement endpoints
-AUTHORIZED_ROLES = {UserRole.SUPER_ADMIN, UserRole.ADMIN}
+# Permission code for law enforcement access
+LAW_ENFORCEMENT_PERMISSION = "law_enforcement_access"
 
-# Note: In a production system, you would create specific roles like
-# UserRole.DIRECTOR and UserRole.LEGAL. For now, we use SUPER_ADMIN/ADMIN
-# as proxies since they are the highest-privilege roles.
+# Roles that ALWAYS have access (regardless of permission assignment)
+AUTHORIZED_ROLES = {
+    UserRole.SUPER_ADMIN,
+    UserRole.ADMIN,
+    UserRole.DIRECTOR,
+    UserRole.LEGAL,
+}
 
 
 async def require_law_enforcement_access(
@@ -80,8 +85,9 @@ async def require_law_enforcement_access(
     Dependency that verifies the user has authorization to access
     law enforcement request data.
 
-    SECURITY: This is a critical access control point. Only SUPER_ADMIN
-    and ADMIN roles (representing Director/Legal) are permitted.
+    SECURITY: This is a critical access control point. Access is granted if:
+    1. User has one of the AUTHORIZED_ROLES (SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL), OR
+    2. User has the 'law_enforcement_access' permission explicitly assigned
 
     All access attempts are logged for security audit purposes.
     """
@@ -89,7 +95,17 @@ async def require_law_enforcement_access(
     client_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "unknown")
 
-    if current_user.role not in AUTHORIZED_ROLES:
+    # Check role-based access first
+    has_role_access = current_user.role in AUTHORIZED_ROLES
+
+    # Check permission-based access if role doesn't grant access
+    has_permission_access = False
+    if not has_role_access:
+        has_permission_access = await has_permission(
+            current_user, LAW_ENFORCEMENT_PERMISSION, db
+        )
+
+    if not has_role_access and not has_permission_access:
         # Log unauthorized access attempt
         logger.warning(
             "Unauthorized law enforcement data access attempt",
@@ -106,11 +122,13 @@ async def require_law_enforcement_access(
             detail="Access to law enforcement request data is restricted to authorized personnel only",
         )
 
+    access_method = "role" if has_role_access else "permission"
     logger.info(
         "Law enforcement data access granted",
         extra={
             "user_id": current_user.id,
             "user_role": current_user.role.value,
+            "access_method": access_method,
             "ip_address": client_ip,
         },
     )
