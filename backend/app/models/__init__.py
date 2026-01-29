@@ -70,6 +70,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+<<<<<<< HEAD
 from .bibframe import (
     BibframeResource, BibframeProperty, BibframeClass, BibframeLiteral
 )
@@ -120,5 +121,10 @@ from .lost_damaged import (
     DamagedItemRecord, DamagedItemStatus, DamageSeverity,
     ClaimsReturnedDispute, ClaimDisputeStatus,
     MendingQueue, LostDamagedSettings
+)
+from .overdrive import (
+    OverDriveCheckout, OverDriveCheckoutStatus, OverDriveHold, OverDriveHoldStatus,
+    OverDriveFormat, OverDriveAvailabilityCache, OverDrivePatronToken,
+    OverDriveCirculationStat, OverDriveCatalogLink
 )
 from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
