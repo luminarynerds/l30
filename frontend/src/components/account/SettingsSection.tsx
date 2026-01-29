@@ -1,20 +1,151 @@
 /**
  * Settings Tab
- * Displays user profile information and privacy settings
+ * Displays user profile information, privacy settings, and account deletion options
  */
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import {
+  Download,
+  Trash2,
+  AlertTriangle,
+  Loader2,
+  Eye,
+  EyeOff,
+  XCircle,
+  CheckCircle,
+  Clock,
+  ShieldAlert,
+} from 'lucide-react'
 import { User } from '../../services/api'
+import {
+  checkDeletionEligibility,
+  exportUserData,
+  requestDeletion,
+  cancelDeletionRequest,
+  DeletionEligibility,
+  DataExport,
+} from '../../services/privacy-api'
 
 interface SettingsSectionProps {
   user: User | null
-  onUpdateProfile: (updates: Record<string, any>) => Promise<void>
+  onUpdateProfile: (updates: Record<string, unknown>) => Promise<void>
+  onLogout?: () => Promise<void>
 }
 
 export const SettingsSection: React.FC<SettingsSectionProps> = ({
   user,
   onUpdateProfile,
+  onLogout,
 }) => {
+  // Deletion state
+  const [eligibility, setEligibility] = useState<DeletionEligibility | null>(null)
+  const [eligibilityLoading, setEligibilityLoading] = useState(false)
+  const [showDeleteSection, setShowDeleteSection] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [showDeletePassword, setShowDeletePassword] = useState(false)
+  const [deleteConfirmText, setDeleteConfirmText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  // Export state
+  const [isExporting, setIsExporting] = useState(false)
+
+  // Load eligibility when delete section is opened
+  useEffect(() => {
+    if (showDeleteSection && !eligibility) {
+      loadEligibility()
+    }
+  }, [showDeleteSection])
+
+  const loadEligibility = async () => {
+    setEligibilityLoading(true)
+    try {
+      const result = await checkDeletionEligibility()
+      setEligibility(result)
+    } catch (err) {
+      toast.error('Failed to check deletion eligibility')
+    } finally {
+      setEligibilityLoading(false)
+    }
+  }
+
+  const handleExportData = async () => {
+    setIsExporting(true)
+    try {
+      const data = await exportUserData()
+
+      // Create downloadable JSON file
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `my-library-data-${new Date().toISOString().split('T')[0]}.json`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      toast.success('Your data has been exported')
+    } catch (err) {
+      toast.error('Failed to export data')
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  const handleRequestDeletion = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (deleteConfirmText !== 'DELETE') {
+      toast.error('Please type DELETE to confirm')
+      return
+    }
+
+    if (!deletePassword) {
+      toast.error('Please enter your password')
+      return
+    }
+
+    setIsDeleting(true)
+    try {
+      const result = await requestDeletion(deletePassword)
+      toast.success(result.message)
+      setDeletePassword('')
+      setDeleteConfirmText('')
+      // Reload eligibility to show pending deletion status
+      await loadEligibility()
+    } catch (err: unknown) {
+      const error = err as { message?: string }
+      toast.error(error.message || 'Failed to request deletion')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  const handleCancelDeletion = async () => {
+    setIsCancelling(true)
+    try {
+      const result = await cancelDeletionRequest()
+      toast.success(result.message)
+      await loadEligibility()
+    } catch (err: unknown) {
+      const error = err as { message?: string }
+      toast.error(error.message || 'Failed to cancel deletion')
+    } finally {
+      setIsCancelling(false)
+    }
+  }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
   return (
     <div>
       <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
@@ -88,6 +219,250 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               </div>
             </div>
           </label>
+        </div>
+
+        {/* Data Export */}
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Data</h3>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+            Download a copy of all your library data including checkout history, holds, favorites,
+            and reading lists.
+          </p>
+          <button
+            onClick={handleExportData}
+            disabled={isExporting}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                Exporting...
+              </>
+            ) : (
+              <>
+                <Download className="w-5 h-5" />
+                Export My Data
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Account Deletion */}
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+            <ShieldAlert className="w-5 h-5 text-red-600" />
+            Delete Account
+          </h3>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+            Permanently delete your account and all associated data. This action cannot be undone.
+          </p>
+
+          {!showDeleteSection ? (
+            <button
+              onClick={() => setShowDeleteSection(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors"
+            >
+              <Trash2 className="w-5 h-5" />
+              Delete My Account
+            </button>
+          ) : (
+            <div className="space-y-4 mt-4 p-4 bg-white dark:bg-lsc-brown rounded-2xl border-2 border-red-200 dark:border-red-900">
+              {eligibilityLoading ? (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+                </div>
+              ) : eligibility?.has_pending_deletion ? (
+                // Show pending deletion status
+                <div className="space-y-4">
+                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                          Deletion Scheduled
+                        </p>
+                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                          Your account is scheduled for deletion on{' '}
+                          <strong>{formatDate(eligibility.deletion_scheduled_for!)}</strong>.
+                        </p>
+                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-2">
+                          You can cancel this request before that date if you change your mind.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {eligibility.can_cancel_deletion && (
+                    <div className="flex gap-3">
+                      <button
+                        onClick={handleCancelDeletion}
+                        disabled={isCancelling}
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                      >
+                        {isCancelling ? (
+                          <>
+                            <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                            Cancelling...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="w-5 h-5" />
+                            Keep My Account
+                          </>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => setShowDeleteSection(false)}
+                        className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : !eligibility?.eligible ? (
+                // Show blockers
+                <div className="space-y-4">
+                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-red-800 dark:text-red-200">
+                          Cannot Delete Account
+                        </p>
+                        <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                          Please resolve the following before requesting account deletion:
+                        </p>
+                        <ul className="mt-2 space-y-1 text-sm text-red-700 dark:text-red-300">
+                          {eligibility?.blockers.map((blocker, i) => (
+                            <li key={i} className="flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                              {blocker.description}
+                              {blocker.count && ` (${blocker.count})`}
+                              {blocker.total_amount && ` ($${blocker.total_amount.toFixed(2)})`}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowDeleteSection(false)}
+                    className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              ) : (
+                // Show deletion form
+                <div className="space-y-4">
+                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                          Warning: This action has consequences
+                        </p>
+                        <ul className="mt-2 text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                          <li>- Your account will be scheduled for deletion in 30 days</li>
+                          <li>- All personal data, favorites, and reading lists will be deleted</li>
+                          <li>- Checkout history will be anonymized (kept for library statistics)</li>
+                          <li>- You cannot re-register with this email for 90 days</li>
+                          <li>- You can cancel within the 30-day grace period</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    We recommend{' '}
+                    <button
+                      onClick={handleExportData}
+                      disabled={isExporting}
+                      className="text-lsc-orange hover:underline"
+                    >
+                      exporting your data
+                    </button>{' '}
+                    before deleting your account.
+                  </p>
+
+                  <form onSubmit={handleRequestDeletion} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Confirm your password
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showDeletePassword ? 'text' : 'password'}
+                          value={deletePassword}
+                          onChange={(e) => setDeletePassword(e.target.value)}
+                          placeholder="Enter your password"
+                          className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowDeletePassword(!showDeletePassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        >
+                          {showDeletePassword ? (
+                            <EyeOff className="w-5 h-5" />
+                          ) : (
+                            <Eye className="w-5 h-5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Type <strong>DELETE</strong> to confirm
+                      </label>
+                      <input
+                        type="text"
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder="Type DELETE"
+                        className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        required
+                      />
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="submit"
+                        disabled={isDeleting || deleteConfirmText !== 'DELETE' || !deletePassword}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                      >
+                        {isDeleting ? (
+                          <>
+                            <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                            Processing...
+                          </>
+                        ) : (
+                          <>
+                            <Trash2 className="w-5 h-5" />
+                            Request Account Deletion
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowDeleteSection(false)
+                          setDeletePassword('')
+                          setDeleteConfirmText('')
+                        }}
+                        className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
