@@ -70,3 +70,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .room import (
+    Room, RoomReservation, RoomEquipment, RoomUsageStats,
+    RoomType, ReservationStatus, RecurrencePattern
+)
