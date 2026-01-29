@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "../utils/test-utils"
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter } from "react-router-dom"
 import Layout from "../../components/Layout"
-import { AuthProvider } from "../../contexts/AuthContext"
-import { PreferencesProvider } from "../../contexts/PreferencesContext"
 
 // Mock the API module to prevent real API calls
 vi.mock("../../services/api", () => ({
@@ -27,15 +24,11 @@ beforeEach(() => {
 
 // Helper to render Layout with router, auth, and preferences providers
 const renderLayout = (initialRoute = "/") => {
-  return render(
-    <MemoryRouter initialEntries={[initialRoute]}>
-      <AuthProvider>
-        <PreferencesProvider>
-          <Layout />
-        </PreferencesProvider>
-      </AuthProvider>
-    </MemoryRouter>
-  )
+  return render(<Layout />, {
+    routerProps: {
+      initialEntries: [initialRoute],
+    },
+  })
 }
 
 describe("Layout Component", () => {
