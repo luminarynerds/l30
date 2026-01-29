@@ -18,7 +18,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      library_agents, lifecycle, notifications, organization_features,
                      patron_communication, patron_segmentation, permissions, privacy,
                      reading, reading_minutes, reading_programs, releases, reports,
-                     roles, staff, staff_catalog, staff_circulation, staff_dashboard,
+                     roles, sip2, staff, staff_catalog, staff_circulation, staff_dashboard,
                      staff_fines, staff_patrons_account, staff_reports, strategic,
                      training, users, z3950_cataloging)
 from .core.config import get_settings
@@ -29,6 +29,7 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
+from .services.sip2 import init_sip2_server, shutdown_sip2_server
 
 # Initialize logging and monitoring
 setup_logging()
@@ -231,6 +232,9 @@ app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
+# SIP2 self-checkout terminal management
+app.include_router(sip2.router, prefix="/api/v1")
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -246,10 +250,26 @@ async def startup_event():
     # Initialize background job scheduler
     init_scheduler()
 
+    # Initialize SIP2 server for self-checkout kiosk integration
+    if settings.sip2_enabled:
+        await init_sip2_server()
+        logger.info(
+            "SIP2 server initialized",
+            extra={
+                "host": settings.sip2_host,
+                "port": settings.sip2_port,
+            },
+        )
+
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown, stop scheduler, and dispose database connections."""
+    # Shutdown SIP2 server
+    if settings.sip2_enabled:
+        await shutdown_sip2_server()
+        logger.info("SIP2 server shutdown complete")
+
     # Shutdown background job scheduler
     shutdown_scheduler()
     # Dispose database connection pool
