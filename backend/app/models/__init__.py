@@ -167,3 +167,16 @@ from .usage_statistics import (
     UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
     CountSource, ReportType, ReportStatus
 )
+from .cannabis_strain import (
+    CannabisStrain, TerpeneProfile, TerpeneEducation, CannabisEducationResource,
+    MedicalConditionResource, DrugInteractionWarning, PatronAgeVerification,
+    StrainJournalEntry, PatronStrainList, PatronStrainListItem,
+    PatronTolerancePreferences, ConsumptionLog, StrainReview, ReviewHelpfulVote,
+    DiscussionThread, DiscussionReply, StaffQAQuestion, CannabisEvent,
+    CannabisEventRegistration, DispensaryStrainLink, CannabisLibraryCatalogLink,
+    ResearchReference, PartnerResource, ContentModerationQueue, ContentReport,
+    StaffTrainingResource, AnonymizedUsageStats, PopularStrainReport,
+    StrainType, GrowDifficulty, EducationResourceType, EducationTopic,
+    ConsumptionMethod, StrainEffect, MedicalUse, FlavorProfile, ReviewStatus,
+    DiscussionCategory, EventType
+)
