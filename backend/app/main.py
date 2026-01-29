@@ -23,7 +23,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
                      staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
-                     training, users, z3950_cataloging)
+                     training, usage_statistics, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
@@ -274,6 +274,9 @@ app.include_router(sip2.router, prefix="/api/v1")
 # RFID integration
 app.include_router(rfid.router, prefix="/api/v1")
 app.include_router(rfid_simulator.router, prefix="/api/v1")
+
+# Usage Statistics for IMLS/PLA reporting
+app.include_router(usage_statistics.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
