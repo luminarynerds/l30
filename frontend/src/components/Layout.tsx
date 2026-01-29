@@ -4,6 +4,7 @@ import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, 
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
+import { useThemeToggle } from '../hooks/useThemeToggle'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
@@ -14,18 +15,11 @@ import { clsx } from '../utils/helpers'
 
 export default function Layout(): React.ReactElement {
   const location = useLocation()
-  const { preferences, updatePreferences } = usePreferences()
   const { isAuthenticated } = useAuth()
   const { t } = useTranslation()
+  const { isDark, toggleTheme } = useThemeToggle()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
-
-  const isDark = preferences.theme === 'dark' ||
-    (preferences.theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-
-  const toggleTheme = () => {
-    updatePreferences({ theme: isDark ? 'light' : 'dark' })
-  }
 
   const isActive = (path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
