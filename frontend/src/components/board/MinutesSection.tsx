@@ -18,15 +18,36 @@ import api from '../../services/api'
 
 export interface MeetingMinutes {
   id: number
-  meeting_id?: number
+  meeting_id: number
+  status: string
+  sections?: any[]
+  meeting_called_to_order_at?: string
+  meeting_adjourned_at?: string
+  members_present?: string[]
+  members_absent?: string[]
+  members_excused?: string[]
+  guests_present?: string[]
+  quorum_met?: boolean
+  quorum_count?: string
+  recording_url?: string
+  notes?: string
+  approved: boolean
+  approved_at?: string
+  approved_by_id?: number
+  approval_vote_result?: string
+  created_at: string
+  updated_at?: string
+  // Computed/joined fields from meeting
   meeting_title?: string
-  title: string
-  content: string
-  action_items?: string
-  status: 'DRAFT' | 'APPROVED' | 'PUBLISHED'
-  created_date: string
   meeting_date?: string
-  attendees?: string
+}
+
+export interface BoardMeeting {
+  id: number
+  title: string
+  scheduled_date: string
+  meeting_type: string
+  is_cancelled: boolean
 }
 
 interface MinutesSectionProps {
@@ -39,17 +60,20 @@ export default function MinutesSection({
   userRole,
 }: MinutesSectionProps): React.ReactElement {
   const [minutes, setMinutes] = useState<MeetingMinutes[]>([])
+  const [meetings, setMeetings] = useState<BoardMeeting[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [editingMinutes, setEditingMinutes] = useState<MeetingMinutes | null>(null)
   const [selectedMinutes, setSelectedMinutes] = useState<MeetingMinutes | null>(null)
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
-  const [publishConfirm, setPublishConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; meeting_id: number; title: string } | null>(null)
+  const [approveConfirm, setApproveConfirm] = useState<{ id: number; meeting_id: number; title: string } | null>(null)
+  const [voteResult, setVoteResult] = useState('Approved unanimously')
   const [submitting, setSubmitting] = useState(false)
-  const [filterStatus, setFilterStatus] = useState<MeetingMinutes['status'] | 'ALL'>('ALL')
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'DRAFT' | 'APPROVED'>('ALL')
 
   const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const canEdit = ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
 
   const fetchMinutes = useCallback(async () => {
     if (!token) return
@@ -57,14 +81,17 @@ export default function MinutesSection({
     try {
       setLoading(true)
       setError(null)
+
+      // Fetch approved minutes from the public endpoint
       const data = await api.get(`/api/v1/board/minutes`)
-      if (data && typeof data === 'object') {
-        const minutes = Array.isArray(data) ? data : (data.minutes || [])
-        minutes.sort(
-          (a: any, b: any) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime()
-        )
-        setMinutes(minutes)
-      }
+      const minutesList = Array.isArray(data) ? data : (data.minutes || [])
+
+      // Sort by created_at descending
+      minutesList.sort(
+        (a: MeetingMinutes, b: MeetingMinutes) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
+      setMinutes(minutesList)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch minutes'
       setError(message)
@@ -75,21 +102,48 @@ export default function MinutesSection({
     }
   }, [token])
 
-  useEffect(() => {
-    fetchMinutes()
-  }, [fetchMinutes])
-
-  const handleAddMinutes = async (formData: any) => {
+  const fetchMeetings = useCallback(async () => {
     if (!token) return
 
     try {
+      const data = await api.get(`/api/v1/board/meetings`)
+      const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
+      // Filter out cancelled meetings
+      setMeetings(meetingsList.filter((m: BoardMeeting) => !m.is_cancelled))
+    } catch (err) {
+      console.error('Failed to fetch meetings:', err)
+    }
+  }, [token])
+
+  useEffect(() => {
+    fetchMinutes()
+    fetchMeetings()
+  }, [fetchMinutes, fetchMeetings])
+
+  const handleAddMinutes = async (formData: any) => {
+    if (!token || !formData.meeting_id) {
+      toast.error('Please select a meeting')
+      return
+    }
+
+    try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/minutes`, formData)
+      // Use meeting-based endpoint
+      await api.post(`/api/v1/board/meetings/${formData.meeting_id}/minutes`, {
+        status: formData.status || 'not_started',
+        sections: formData.sections || [],
+        members_present: formData.members_present || [],
+        members_absent: formData.members_absent || [],
+        guests_present: formData.guests_present || [],
+        notes: formData.notes || '',
+        quorum_met: formData.quorum_met,
+        quorum_count: formData.quorum_count,
+      })
       toast.success('Meeting minutes created successfully')
       setShowForm(false)
       await fetchMinutes()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to create minutes'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to create minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -101,29 +155,44 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.put(`/api/v1/board/minutes/${editingMinutes.id}`, formData)
+      // Use meeting-based endpoint for update (same endpoint as create)
+      await api.post(`/api/v1/board/meetings/${editingMinutes.meeting_id}/minutes`, {
+        status: formData.status,
+        sections: formData.sections || [],
+        members_present: formData.members_present || [],
+        members_absent: formData.members_absent || [],
+        guests_present: formData.guests_present || [],
+        notes: formData.notes || '',
+        quorum_met: formData.quorum_met,
+        quorum_count: formData.quorum_count,
+      })
       toast.success('Meeting minutes updated successfully')
       setEditingMinutes(null)
       await fetchMinutes()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to update minutes'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to update minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handlePublishMinutes = async () => {
-    if (!token || !publishConfirm) return
+  const handleApproveMinutes = async () => {
+    if (!token || !approveConfirm) return
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/minutes/${publishConfirm.id}/publish`, {})
-      toast.success('Meeting minutes published successfully')
-      setPublishConfirm(null)
+      // Use meeting-based approve endpoint with vote_result query param
+      await api.post(
+        `/api/v1/board/meetings/${approveConfirm.meeting_id}/minutes/approve?vote_result=${encodeURIComponent(voteResult)}`,
+        {}
+      )
+      toast.success('Meeting minutes approved successfully')
+      setApproveConfirm(null)
+      setVoteResult('Approved unanimously')
       await fetchMinutes()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to publish minutes'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to approve minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -135,32 +204,37 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/minutes/${deleteConfirm.id}`)
+      await api.delete(`/api/v1/board/meetings/${deleteConfirm.meeting_id}/minutes`)
       toast.success('Meeting minutes deleted successfully')
       setDeleteConfirm(null)
       await fetchMinutes()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete minutes'
+    } catch (err: any) {
+      const message = err?.message || 'Failed to delete minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const getStatusColor = (status: MeetingMinutes['status']) => {
-    switch (status) {
-      case 'PUBLISHED':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-      case 'APPROVED':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-      case 'DRAFT':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-      default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+  const getStatusColor = (item: MeetingMinutes) => {
+    if (item.approved) {
+      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     }
+    return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
   }
 
-  const filteredMinutes = filterStatus === 'ALL' ? minutes : minutes.filter((m) => m.status === filterStatus)
+  const getStatusLabel = (item: MeetingMinutes) => {
+    if (item.approved) return 'APPROVED'
+    return 'DRAFT'
+  }
+
+  const filteredMinutes = filterStatus === 'ALL'
+    ? minutes
+    : minutes.filter((m) => {
+        if (filterStatus === 'APPROVED') return m.approved
+        if (filterStatus === 'DRAFT') return !m.approved
+        return true
+      })
 
   if (loading) {
     return (
@@ -183,7 +257,7 @@ export default function MinutesSection({
           </p>
         </div>
 
-        {isAdmin && (
+        {canEdit && (
           <button
             onClick={() => {
               setEditingMinutes(null)
@@ -199,7 +273,7 @@ export default function MinutesSection({
 
       {/* Status Filter */}
       <div className="flex flex-wrap gap-2">
-        {(['ALL', 'DRAFT', 'APPROVED', 'PUBLISHED'] as const).map((status) => (
+        {(['ALL', 'DRAFT', 'APPROVED'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}
@@ -243,14 +317,12 @@ export default function MinutesSection({
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                      {minutesItem.title}
+                      Meeting #{minutesItem.meeting_id} Minutes
                     </h3>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                        minutesItem.status
-                      )}`}
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(minutesItem)}`}
                     >
-                      {minutesItem.status}
+                      {getStatusLabel(minutesItem)}
                     </span>
                   </div>
 
@@ -260,23 +332,27 @@ export default function MinutesSection({
                     </p>
                   )}
 
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
-                    {minutesItem.content}
-                  </p>
+                  {minutesItem.notes && (
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                      {minutesItem.notes}
+                    </p>
+                  )}
 
-                  {minutesItem.action_items && (
+                  {minutesItem.members_present && minutesItem.members_present.length > 0 && (
                     <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
-                      Action items: {minutesItem.action_items.split('\n').length}
+                      {minutesItem.members_present.length} members present
                     </p>
                   )}
 
                   <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3">
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      {new Date(minutesItem.created_date).toLocaleDateString()}
+                      {new Date(minutesItem.created_at).toLocaleDateString()}
                     </div>
-                    {minutesItem.attendees && (
-                      <span>{minutesItem.attendees} attendees</span>
+                    {minutesItem.approved && minutesItem.approval_vote_result && (
+                      <span className="text-green-600 dark:text-green-400">
+                        {minutesItem.approval_vote_result}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -290,26 +366,28 @@ export default function MinutesSection({
                     View
                   </button>
 
-                  {isAdmin && (
+                  {isAdmin && !minutesItem.approved && (
+                    <button
+                      onClick={() =>
+                        setApproveConfirm({
+                          id: minutesItem.id,
+                          meeting_id: minutesItem.meeting_id,
+                          title: `Meeting #${minutesItem.meeting_id}`,
+                        })
+                      }
+                      className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors flex items-center gap-2"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      Approve
+                    </button>
+                  )}
+
+                  {canEdit && !minutesItem.approved && (
                     <>
-                      {minutesItem.status !== 'PUBLISHED' && (
-                        <button
-                          onClick={() =>
-                            setPublishConfirm({
-                              id: minutesItem.id,
-                              title: minutesItem.title,
-                            })
-                          }
-                          className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors flex items-center gap-2"
-                        >
-                          <CheckCircle className="w-4 h-4" />
-                          Publish
-                        </button>
-                      )}
                       <button
                         onClick={() => setEditingMinutes(minutesItem)}
                         className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-                        aria-label={`Edit minutes ${minutesItem.title}`}
+                        aria-label="Edit minutes"
                       >
                         <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                       </button>
@@ -317,11 +395,12 @@ export default function MinutesSection({
                         onClick={() =>
                           setDeleteConfirm({
                             id: minutesItem.id,
-                            title: minutesItem.title,
+                            meeting_id: minutesItem.meeting_id,
+                            title: `Meeting #${minutesItem.meeting_id}`,
                           })
                         }
                         className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                        aria-label={`Delete minutes ${minutesItem.title}`}
+                        aria-label="Delete minutes"
                       >
                         <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                       </button>
@@ -344,9 +423,10 @@ export default function MinutesSection({
       )}
 
       {/* Minutes Form */}
-      {(showForm || editingMinutes) && isAdmin && (
+      {(showForm || editingMinutes) && canEdit && (
         <MinutesForm
           minutes={editingMinutes}
+          meetings={meetings}
           onSubmit={editingMinutes ? handleUpdateMinutes : handleAddMinutes}
           onCancel={() => {
             setShowForm(false)
@@ -356,24 +436,57 @@ export default function MinutesSection({
         />
       )}
 
-      {/* Publish Confirmation */}
-      <ConfirmDialog
-        isOpen={!!publishConfirm}
-        title="Publish Minutes?"
-        message={`Are you sure you want to publish "${publishConfirm?.title}"? Published minutes cannot be edited.`}
-        confirmText="Publish"
-        cancelText="Cancel"
-        confirmVariant="success"
-        onConfirm={handlePublishMinutes}
-        onCancel={() => setPublishConfirm(null)}
-        loading={submitting}
-      />
+      {/* Approve Confirmation */}
+      {approveConfirm && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Approve Minutes?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              Approve the minutes for "{approveConfirm.title}"? Approved minutes cannot be edited.
+            </p>
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Vote Result
+              </label>
+              <input
+                type="text"
+                value={voteResult}
+                onChange={(e) => setVoteResult(e.target.value)}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                placeholder="e.g., Approved 5-0"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setApproveConfirm(null)
+                  setVoteResult('Approved unanimously')
+                }}
+                disabled={submitting}
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleApproveMinutes}
+                disabled={submitting || !voteResult.trim()}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              >
+                {submitting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                Approve
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={!!deleteConfirm}
         title="Delete Minutes?"
-        message={`Are you sure you want to delete "${deleteConfirm?.title}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete the minutes for "${deleteConfirm?.title}"? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
         confirmVariant="danger"
