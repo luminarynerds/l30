@@ -20,17 +20,13 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      organization_features, overdrive, overdrive_staff, overdrive_webhooks,
                      patron_claims_returned, patron_communication, patron_segmentation,
                      permissions, privacy, print_notices, reading, reading_minutes,
-                     reading_programs, releases, reports, roles, rooms, sip2, sparql, staff, staff_catalog,
-                     staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
-                     training, users, z3950_cataloging)
-                     library_agents, lifecycle, notifications, organization_features,
-                     patron_communication, patron_segmentation, permissions, privacy,
-                     reading, reading_minutes, reading_programs, releases, reports,
-                     rfid, rfid_simulator, roles, staff, staff_catalog, staff_circulation,
-                     staff_dashboard, staff_fines, staff_patrons_account, staff_reports,
-                     strategic, training, users, z3950_cataloging)
+                     reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms,
+                     sip2, sparql, staff, staff_catalog, staff_circulation, staff_dashboard,
+                     staff_fines, staff_lost_damaged, staff_makerspace, staff_patrons_account,
+                     staff_reports, staff_rooms, strategic, streaming, training, users,
+                     z3950_cataloging)
 from .core.config import get_settings
+from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
@@ -61,6 +57,31 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Global exception handlers for consistent error responses
+@app.exception_handler(APIError)
+async def api_error_handler(request: Request, exc: APIError):
+    """Handle domain exceptions (APIError hierarchy) with consistent response format.
+
+    This allows services to raise domain-specific exceptions (BusinessLogicError,
+    ResourceNotFoundError, etc.) without importing FastAPI, improving reusability.
+    """
+    request_id = request.headers.get("x-request-id", "")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": exc.code.value,
+                "message": exc.message,
+                "request_id": request_id,
+                **({"details": exc.details} if exc.details else {}),
+            }
+        },
+        headers={
+            "X-Request-ID": request_id,
+            **(exc.headers or {}),
+        } if request_id or exc.headers else None,
+    )
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     """Handle HTTP exceptions with consistent response format."""

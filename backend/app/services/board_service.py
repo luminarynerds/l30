@@ -4,10 +4,14 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional, List
 
-from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import (
+    ResourceNotFoundError,
+    BusinessLogicError,
+)
 from ..models.board import (
     BoardMember, BoardMeeting, AgendaItem, BoardMinutes,
     BoardVote, BoardVoteCast, MeetingActionItem
@@ -53,12 +57,12 @@ async def update_board_member(
         Updated BoardMember object
 
     Raises:
-        HTTPException: If member not found
+        ResourceNotFoundError: If member not found
     """
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     db_member = result.scalar_one_or_none()
     if not db_member:
-        raise HTTPException(status_code=404, detail="Board member not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Board member not found")
 
     for key, value in member_data.items():
         if value is not None:
@@ -107,12 +111,12 @@ async def update_meeting(
         Updated BoardMeeting object
 
     Raises:
-        HTTPException: If meeting not found
+        ResourceNotFoundError: If meeting not found
     """
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
 
     for key, value in meeting_data.items():
         if value is not None:
@@ -139,12 +143,12 @@ async def cancel_meeting(
         Result message dict
 
     Raises:
-        HTTPException: If meeting not found
+        ResourceNotFoundError: If meeting not found
     """
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
 
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
@@ -171,7 +175,8 @@ async def add_agenda_item(
         Created AgendaItem object
 
     Raises:
-        HTTPException: If meeting not found or cancelled
+        ResourceNotFoundError: If meeting not found
+        BusinessLogicError: If meeting is cancelled
     """
     # Verify meeting exists and is not cancelled
     meeting_result = await db.execute(
@@ -179,10 +184,10 @@ async def add_agenda_item(
     )
     meeting = meeting_result.scalar_one_or_none()
     if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
     if meeting.is_cancelled:
-        raise HTTPException(
-            status_code=400, detail="Cannot add agenda items to a cancelled meeting"
+        raise BusinessLogicError(
+            code=ErrorCode.OPERATION_NOT_ALLOWED, message="Cannot add agenda items to a cancelled meeting"
         )
 
     db_item = AgendaItem(
@@ -212,7 +217,8 @@ async def create_minutes(
         Created or updated BoardMinutes object
 
     Raises:
-        HTTPException: If meeting not found or cancelled
+        ResourceNotFoundError: If meeting not found
+        BusinessLogicError: If meeting is cancelled
     """
     # Verify meeting exists and is not cancelled
     meeting_result = await db.execute(
@@ -220,10 +226,10 @@ async def create_minutes(
     )
     meeting = meeting_result.scalar_one_or_none()
     if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
     if meeting.is_cancelled:
-        raise HTTPException(
-            status_code=400, detail="Cannot create minutes for a cancelled meeting"
+        raise BusinessLogicError(
+            code=ErrorCode.OPERATION_NOT_ALLOWED, message="Cannot create minutes for a cancelled meeting"
         )
 
     # Check if minutes already exist for this meeting
@@ -266,12 +272,12 @@ async def approve_minutes(
         Updated BoardMinutes object
 
     Raises:
-        HTTPException: If minutes not found
+        ResourceNotFoundError: If minutes not found
     """
     result = await db.execute(select(BoardMinutes).where(BoardMinutes.id == minutes_id))
     db_minutes = result.scalar_one_or_none()
     if not db_minutes:
-        raise HTTPException(status_code=404, detail="Minutes not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Minutes not found")
 
     db_minutes.approved = True
     db_minutes.approved_at = datetime.now(timezone.utc)
@@ -298,20 +304,20 @@ async def record_vote(
         Created BoardVoteCast object
 
     Raises:
-        HTTPException: If meeting or vote not found
+        ResourceNotFoundError: If meeting or vote not found
     """
     # Verify meeting exists
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)
     )
     if not meeting_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
 
     # Verify vote exists
     vote_id = vote_data.get("vote_id")
     vote_result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
     if not vote_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Vote not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Vote not found")
 
     db_cast = BoardVoteCast(
         **vote_data, cast_by_id=cast_by_id
@@ -340,14 +346,14 @@ async def create_action_item(
         Created MeetingActionItem object
 
     Raises:
-        HTTPException: If meeting not found
+        ResourceNotFoundError: If meeting not found
     """
     # Verify meeting exists
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)
     )
     if not meeting_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Meeting not found")
 
     db_item = MeetingActionItem(
         **item_data, meeting_id=meeting_id, created_by_id=created_by_id

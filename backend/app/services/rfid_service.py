@@ -18,11 +18,18 @@ import socket
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import HTTPException, status
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import (
+    APIError,
+    BusinessLogicError,
+    ConflictError,
+    ResourceNotFoundError,
+    ValidationError,
+)
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.inventory import ItemCopy, InventoryAudit, AuditScan, ItemCondition
@@ -293,7 +300,7 @@ async def get_reader(db: AsyncSession, reader_id: int) -> RFIDReader:
     )
     reader = result.scalar_one_or_none()
     if not reader:
-        raise HTTPException(status_code=404, detail="RFID reader not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID reader not found")
     return reader
 
 
@@ -358,9 +365,9 @@ async def program_tag(
     # Verify reader exists and is online
     reader = await get_reader(db, reader_id)
     if reader.status != RFIDReaderStatus.ONLINE:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Reader is not online (status: {reader.status.value})"
+        raise BusinessLogicError(
+            code=ErrorCode.INVALID_STATE,
+            message=f"Reader is not online (status: {reader.status.value})"
         )
 
     # Verify item exists
@@ -371,14 +378,14 @@ async def program_tag(
     )
     copy = copy_result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Item not found with this barcode")
+        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with this barcode")
 
     # Check if tag already exists for this barcode
     existing_tag = await get_tag_by_barcode(db, item_barcode)
     if existing_tag:
-        raise HTTPException(
-            status_code=400,
-            detail="An active RFID tag already exists for this item"
+        raise ConflictError(
+            code=ErrorCode.RESOURCE_ALREADY_EXISTS,
+            message="An active RFID tag already exists for this item"
         )
 
     # Generate unique tag ID (in production, this comes from the physical tag)
@@ -427,7 +434,7 @@ async def deactivate_tag(
     """Deactivate an RFID tag."""
     tag = await get_tag_by_id(db, tag_id)
     if not tag:
-        raise HTTPException(status_code=404, detail="RFID tag not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID tag not found")
 
     tag.is_active = False
     tag.deactivated_at = utc_now()
@@ -449,7 +456,7 @@ async def update_tag_security(
     """
     tag = await get_tag_by_id(db, tag_id)
     if not tag:
-        raise HTTPException(status_code=404, detail="RFID tag not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID tag not found")
 
     tag.security_bit = security_bit
     tag.updated_at = utc_now()
@@ -496,10 +503,10 @@ async def end_session(db: AsyncSession, session_id: int) -> RFIDSession:
     )
     session = result.scalar_one_or_none()
     if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
 
     if not session.is_active:
-        raise HTTPException(status_code=400, detail="Session is already ended")
+        raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="Session is already ended")
 
     session.is_active = False
     session.ended_at = utc_now()
@@ -525,10 +532,10 @@ async def record_scan(
     )
     session = session_result.scalar_one_or_none()
     if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
 
     if not session.is_active:
-        raise HTTPException(status_code=400, detail="Session is not active")
+        raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="Session is not active")
 
     # Try to resolve tag
     tag_data = await resolve_tag_to_item(db, tag_id)
@@ -588,7 +595,7 @@ async def batch_checkout(
     )
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
 
     # Create session
     session = await create_session(
@@ -710,16 +717,16 @@ async def _process_single_checkout(
             "checkout_id": checkout.id,
             "due_date": checkout.due_date,
         }
-    except HTTPException as e:
+    except APIError as e:
         scan.processed = True
         scan.process_result = "checkout_failed"
-        scan.error_message = e.detail
+        scan.error_message = e.message
         return {
             "tag_id": tag_id,
             "item_barcode": copy.barcode,
             "item_title": catalog_item.title,
             "success": False,
-            "message": e.detail,
+            "message": e.message,
             "checkout_id": None,
             "due_date": None,
         }
@@ -910,16 +917,16 @@ async def _process_single_checkin(
             "fine_amount": fine_amount,
             "next_hold_patron": next_hold_patron,
         }
-    except HTTPException as e:
+    except APIError as e:
         scan.processed = True
         scan.process_result = "checkin_failed"
-        scan.error_message = e.detail
+        scan.error_message = e.message
         return {
             "tag_id": tag_id,
             "item_barcode": copy.barcode,
             "item_title": catalog_item.title,
             "success": False,
-            "message": e.detail,
+            "message": e.message,
             "was_overdue": False,
             "fine_amount": None,
             "next_hold_patron": None,
@@ -991,10 +998,10 @@ async def resolve_security_alert(
     )
     alert = result.scalar_one_or_none()
     if not alert:
-        raise HTTPException(status_code=404, detail="Security alert not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Security alert not found")
 
     if alert.is_resolved:
-        raise HTTPException(status_code=400, detail="Alert is already resolved")
+        raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="Alert is already resolved")
 
     alert.is_resolved = True
     alert.resolved_at = utc_now()
@@ -1086,10 +1093,10 @@ async def process_inventory_scan(
     )
     session = session_result.scalar_one_or_none()
     if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
 
     if session.session_type != RFIDSessionType.INVENTORY_SCAN:
-        raise HTTPException(status_code=400, detail="Session is not an inventory session")
+        raise ValidationError(code=ErrorCode.INVALID_PARAMETER, message="Session is not an inventory session")
 
     # Record scan
     scan = await record_scan(
@@ -1191,7 +1198,7 @@ async def get_shelf_read_results(
     )
     session = session_result.scalar_one_or_none()
     if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
 
     misplaced_items = []
     unknown_tags = []
@@ -1248,7 +1255,7 @@ async def find_missing_items(
         )
         audit = audit_result.scalar_one_or_none()
         if not audit:
-            raise HTTPException(status_code=404, detail="Audit not found")
+            raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Audit not found")
 
         # Get all scanned item copy IDs
         scanned_result = await db.execute(
