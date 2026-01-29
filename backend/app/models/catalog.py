@@ -17,6 +17,7 @@ class ItemType(str, Enum):
     cd = "cd"
     magazine = "magazine"
     game = "game"
+    equipment = "equipment"
     other = "other"
 
 

@@ -70,3 +70,20 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .equipment import (
+    AgreementStatus,
+    Equipment,
+    EquipmentAlert,
+    EquipmentAgreement,
+    EquipmentCheckout,
+    EquipmentCondition,
+    EquipmentConditionLog,
+    EquipmentMaintenance,
+    EquipmentReservation,
+    EquipmentStatus,
+    EquipmentType,
+    MaintenanceStatus,
+    MaintenanceType,
+    ReservationStatus,
+    DEFAULT_EQUIPMENT_AGREEMENT,
+)
