@@ -9,13 +9,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-<<<<<<< HEAD
-                     ai_tools, announcements, auth, board, catalog, circulation,
-                     cohorts, community, edi, events, favorites, indie_authors,
-=======
                      ai_tools, announcements, auth, board, book_drop, catalog, circulation,
-                     cohorts, community, events, favorites, indie_authors,
->>>>>>> origin/claude/book-drop-checkin-ZJ9nu
+                     cohorts, community, edi, equipment, events, favorites, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
                      law_enforcement, learning, learning_certificates, learning_gamification,
