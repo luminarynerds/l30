@@ -70,3 +70,12 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .makerspace import (
+    MakerspaceResource, MakerspaceReservation, MakerspaceJob,
+    MakerspaceCertificationType, MakerspaceCertification,
+    MakerspacePayment, ConsumableItem, ConsumableUsage,
+    SafetyIncident, EquipmentMaintenance,
+    ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
+    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
+    ConsumableUnit, PaymentStatus
+)
