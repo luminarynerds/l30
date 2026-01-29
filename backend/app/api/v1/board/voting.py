@@ -219,3 +219,34 @@ async def close_vote(
         "no": no_count,
         "abstain": abstain_count,
     }
+
+
+@router.delete("/votes/{vote_id}")
+async def delete_vote(
+    vote_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a board vote (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
+    db_vote = result.scalar_one_or_none()
+    if not db_vote:
+        raise HTTPException(status_code=404, detail="Vote not found")
+
+    # Cannot delete votes that are currently open
+    if db_vote.status == "open":
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot delete an open vote. Close it first.",
+        )
+
+    # Delete associated vote casts first
+    await db.execute(
+        BoardVoteCast.__table__.delete().where(BoardVoteCast.vote_id == vote_id)
+    )
+    await db.delete(db_vote)
+    await db.commit()
+    return {"message": "Vote deleted"}

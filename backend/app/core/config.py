@@ -127,6 +127,23 @@ class Settings(BaseSettings):
     clamav_host: str = Field(default="", alias="CLAMAV_HOST")
     clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
 
+    # SIP2 (Self-Checkout Kiosk Integration)
+    sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
+    sip2_host: str = Field(default="0.0.0.0", alias="SIP2_HOST")
+    sip2_port: int = Field(default=6001, alias="SIP2_PORT")
+    sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
+    sip2_library_name: str = Field(
+        default="Little Schitt Creek Library", alias="SIP2_LIBRARY_NAME"
+    )
+    sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
+    sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
+    sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
+    sip2_use_tls: bool = Field(default=False, alias="SIP2_USE_TLS")
+    sip2_tls_cert: str = Field(default="", alias="SIP2_TLS_CERT")
+    sip2_tls_key: str = Field(default="", alias="SIP2_TLS_KEY")
+    sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
+    sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
+
     class Config:
         env_file = ".env"
         extra = "ignore"

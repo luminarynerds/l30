@@ -75,3 +75,4 @@ from .edi import (
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
     EDIShipmentNotice, EDIOrderResponse
 )
+from .sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction

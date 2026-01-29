@@ -16,6 +16,8 @@ COPPA_AGE_THRESHOLD = 13
 class UserRole(str, Enum):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
+    DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
+    LEGAL = "LEGAL"  # Legal counsel - access to law enforcement requests
     STAFF = "STAFF"
     PATRON = "PATRON"
     CHILD = "CHILD"
