@@ -167,3 +167,23 @@ from .usage_statistics import (
     UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
     CountSource, ReportType, ReportStatus
 )
+from .multi_branch import (
+    # Enums
+    BranchType, BranchStatus, DayOfWeek, TransitStatus, TransitPriority,
+    TransitReason, ConsortiumMemberType, ConsortiumMemberStatus,
+    BillingCycleType, BillingItemType, BillingStatus, SettingScopeLevel,
+    FloatingCollectionType,
+    # Library System hierarchy
+    LibrarySystem, SystemSettings, Region, Branch, BranchHours,
+    BranchClosure, BranchSettings, BranchItemCopy,
+    # Transit
+    TransitRequest, TransitShipment, TransitShipmentItem,
+    # Consortium
+    Consortium, ConsortiumMember, ConsortiumSettings,
+    ReciprocalBorrowingSettings, ConsortiumBilling, ConsortiumTransaction,
+    ConsortiumPatronLink, ConsortiumWhiteLabel,
+    # Governance
+    SettingDefinition, SettingOverride,
+    # Reporting
+    BranchStatistics
+)
