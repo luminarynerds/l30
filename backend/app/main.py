@@ -10,16 +10,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
                      ai_tools, announcements, auth, board, catalog, circulation,
-                     cohorts, community, equipment, events, favorites, indie_authors,
-                     indie_catalog, indie_discovery, indie_ebooks, indie_lending,
-                     indie_marc, indie_review, inventory, knowledge_base, lcsh,
-                     law_enforcement, learning, learning_certificates, learning_gamification,
-                     learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, linked_data, notifications,
-                     organization_features, patron_communication, patron_segmentation,
-                     permissions, privacy, reading, reading_minutes, reading_programs,
-                     releases, reports, roles, sip2, sparql, staff, staff_catalog,
-                     staff_circulation, staff_dashboard, staff_fines,
+                     cohorts, community, equipment, events, favorites, gutenberg,
+                     indie_authors, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_lending, indie_marc, indie_review, inventory, knowledge_base,
+                     lcsh, law_enforcement, learning, learning_certificates,
+                     learning_gamification, learning_lessons, learning_paths,
+                     learning_quizzes, library_agents, lifecycle, linked_data,
+                     notifications, organization_features, patron_communication,
+                     patron_segmentation, permissions, privacy, reading, reading_minutes,
+                     reading_programs, releases, reports, roles, sip2, sparql, staff,
+                     staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_reports, strategic, streaming, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
@@ -272,6 +272,9 @@ app.include_router(sip2.router, prefix="/api/v1")
 
 # Streaming services (Hoopla, Kanopy)
 app.include_router(streaming.router, prefix="/api/v1")
+
+# Project Gutenberg free ebooks
+app.include_router(gutenberg.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
