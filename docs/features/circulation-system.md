@@ -21,9 +21,12 @@ The Little Schitt Creek Library circulation system manages the complete lifecycl
 - **Staff**: Checkout items for patrons, checkin items, override renewals, manage lost items
 - **Admin**: Configure fine policies, process background jobs, manage system-wide settings
 
+---
+
 ## Database Models
 
 ### Checkout
+
 **Table**: `checkouts`
 
 Key fields:
@@ -74,12 +77,15 @@ Statuses:
 - `cancelled`: Hold cancelled by patron or system
 - `expired`: Ready hold expired (patron didn't pick up)
 
+---
+
 ## API Endpoints
 
 ### Patron Endpoints (Prefix: `/circulation`)
 
 #### Checkout Item
-```
+
+```json
 POST /circulation/checkout
 Body: { "item_id": 123 }
 ```
@@ -90,7 +96,8 @@ Body: { "item_id": 123 }
 - Returns checkout details
 
 #### Return Item
-```
+
+```json
 POST /circulation/return/{checkout_id}
 POST /circulation/checkin?checkout_id={id}
 ```
@@ -100,7 +107,8 @@ POST /circulation/checkin?checkout_id={id}
 - Sends hold notification to next patron
 
 #### Renew Item
-```
+
+```json
 POST /circulation/renew/{checkout_id}
 ```
 - Checks renewal limit
@@ -110,7 +118,8 @@ POST /circulation/renew/{checkout_id}
 - Returns updated checkout
 
 #### Get Active Checkouts
-```
+
+```json
 GET /circulation/checkouts
 GET /circulation/checkouts/active
 Query: page, per_page
@@ -120,7 +129,8 @@ Query: page, per_page
 - Includes item title and author
 
 #### Get Checkout History
-```
+
+```json
 GET /circulation/history
 Query: limit, offset
 ```
@@ -129,7 +139,8 @@ Query: limit, offset
 - Respects privacy settings
 
 #### Place Hold
-```
+
+```json
 POST /circulation/holds
 Body: { "item_id": 123 }
 ```
@@ -140,7 +151,8 @@ Body: { "item_id": 123 }
 - If item available, marks as ready immediately
 
 #### Get Holds
-```
+
+```json
 GET /circulation/holds
 GET /circulation/holds/active
 Query: page, per_page
@@ -149,7 +161,8 @@ Query: page, per_page
 - Checks and processes expired holds inline
 
 #### Cancel Hold
-```
+
+```json
 DELETE /circulation/holds/{hold_id}
 ```
 - Cancels hold
@@ -158,7 +171,8 @@ DELETE /circulation/holds/{hold_id}
 - Updates item status
 
 #### Get Fines
-```
+
+```json
 GET /circulation/fines
 Query: include_paid, page, per_page
 ```
@@ -167,7 +181,8 @@ Query: include_paid, page, per_page
 - Includes item details
 
 #### Get Fine Summary
-```
+
+```json
 GET /circulation/fines/summary
 ```
 - Total outstanding balance
@@ -177,7 +192,8 @@ GET /circulation/fines/summary
 ### Staff Endpoints (Prefix: `/staff`)
 
 #### Staff Checkout
-```
+
+```json
 POST /staff/checkout
 Body: { "patron_id": 123, "barcode": "ABC123" }
 ```
@@ -187,7 +203,8 @@ Body: { "patron_id": 123, "barcode": "ABC123" }
 - Checks patron limits and fine balance
 
 #### Staff Checkin
-```
+
+```json
 POST /staff/checkin/{checkout_id}
 POST /staff/checkin-barcode
 Body: { "barcode": "ABC123" }
@@ -198,7 +215,8 @@ Body: { "barcode": "ABC123" }
 - Sends hold notification
 
 #### List All Checkouts
-```
+
+```json
 GET /staff/checkouts
 Query: patron_id, status, overdue_only, limit, offset
 ```
@@ -207,7 +225,8 @@ Query: patron_id, status, overdue_only, limit, offset
 - Pagination support
 
 #### Override Renewal
-```
+
+```json
 POST /staff/override-renew/{checkout_id}
 ```
 - Staff can renew even with holds
@@ -215,7 +234,8 @@ POST /staff/override-renew/{checkout_id}
 - For special circumstances
 
 #### Lost Item Management
-```
+
+```json
 GET /staff/lost-items/preview
 GET /staff/lost-items/count
 POST /staff/lost-items/process
@@ -228,7 +248,8 @@ POST /staff/lost-items/process
 ### Background Job Endpoints (Admin Only)
 
 #### Process Expired Holds
-```
+
+```json
 POST /circulation/jobs/process-expired-holds
 ```
 - Processes all expired ready holds
@@ -237,12 +258,15 @@ POST /circulation/jobs/process-expired-holds
 - Recommended frequency: every 15-60 minutes
 
 #### Process Overdue Fines
-```
+
+```json
 POST /circulation/jobs/process-overdue-fines
 ```
 - Updates fines for all overdue checkouts
 - Adds reading minutes for fine-exempt users
 - Recommended frequency: once daily
+
+---
 
 ## Business Rules
 
@@ -289,6 +313,8 @@ For fine-exempt users (children):
 - Prevents duplicate additions across multiple batch jobs
 - Can "read off" debt at library events
 - Checked at checkout (blocks if over limit)
+
+---
 
 ## Workflows
 
@@ -485,6 +511,8 @@ Configuration is managed through:
    - Sends 15 notification emails
    - Updates item statuses
 
+---
+
 ## OverDrive Integration
 
 ### Overview
@@ -578,6 +606,8 @@ Patrons can control OverDrive notifications through their library account:
 - Audit trail logs all preference changes
 - Useful for patrons who temporarily want to disable notifications (e.g., vacation mode)
 
+---
+
 ## Edge Cases and Limitations
 
 ### Edge Case 1: Concurrent Checkout Attempts
@@ -666,3 +696,11 @@ Key service functions (in `/opt/lsc/backend/app/services/`):
 6. **Notification Tests**: Verify emails sent for ready holds
 7. **Privacy Tests**: Verify history hidden when disabled
 8. **Edge Case Tests**: Concurrent checkouts, expired holds, limit enforcement
+
+---
+
+**Last Updated:** January 30, 2026
+
+**Documentation Version:** 1.0
+
+**Next Review:** July 30, 2026
