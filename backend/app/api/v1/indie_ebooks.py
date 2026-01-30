@@ -351,6 +351,28 @@ async def upload_ebook_file(
     if not is_valid:
         raise HTTPException(status_code=400, detail=error_msg)
 
+    # Compute file hash and check against public domain database
+    file_hash = file_service.compute_file_hash(file_content)
+
+    is_public_domain, pd_title, pd_author = await file_service.check_public_domain_hash(
+        file_hash, db
+    )
+
+    if is_public_domain:
+        logger.warning(
+            f"Public domain upload rejected for ebook {ebook_id}: "
+            f"matches '{pd_title}' by {pd_author or 'Unknown'}"
+        )
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"This file appears to be a copy of the public domain work "
+                f"'{pd_title}'{f' by {pd_author}' if pd_author else ''}. "
+                "The Indie Author Program is for original works only. "
+                "Please upload your own original content."
+            )
+        )
+
     # Perform virus/malware scan before accepting the file
     virus_scanner = get_virus_scanner()
     scan_result = await virus_scanner.scan_file(
