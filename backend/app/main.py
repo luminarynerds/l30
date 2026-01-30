@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      permissions, privacy, reading, reading_minutes, reading_programs,
                      releases, reports, roles, sip2, sparql, staff, staff_catalog,
                      staff_circulation, staff_dashboard, staff_fines,
-                     staff_patrons_account, staff_reports, strategic, streaming, training,
+                     staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -238,6 +238,7 @@ app.include_router(staff_catalog.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
+app.include_router(staff_picks.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
 
