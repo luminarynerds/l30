@@ -2,9 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3, TrendingUp, Clock, BookOpen, Award, Calendar,
-  ChevronRight, Target, Zap, CheckCircle, ArrowLeft
+  ChevronRight, Target, Zap, CheckCircle, ArrowLeft, Info
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
 
 interface EnrolledCourse {
@@ -21,6 +22,8 @@ interface UserStats {
   current_streak: number;
   longest_streak: number;
   badges_earned: number;
+  lessons_completed: number;
+  courses_completed: number;
 }
 
 interface WeeklyProgress {
@@ -29,21 +32,49 @@ interface WeeklyProgress {
   minutes: number;
 }
 
+interface WeeklyActivityResponse {
+  activity: WeeklyProgress[];
+  total_lessons: number;
+  total_minutes: number;
+}
+
+interface RecentActivity {
+  lesson_id: number;
+  lesson_title: string;
+  course_id: number;
+  course_title: string;
+  completed_at: string;
+  xp_earned: number;
+}
+
 export default function LearningAnalyticsPage() {
   const { isAuthenticated } = useAuth();
+  const { preferences } = usePreferences();
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
   const [userStats, setUserStats] = useState<UserStats | null>(null);
+  const [weeklyActivity, setWeeklyActivity] = useState<WeeklyActivityResponse | null>(null);
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Check if gamification is hidden (pressure-free mode)
+  const hideGamification = preferences?.hide_gamification || false;
+  const hideStreaks = preferences?.hide_streaks || false;
 
   useEffect(() => {
     if (isAuthenticated) {
       Promise.all([
         api.get('/api/v1/learning/my-courses').catch(() => []),
         api.get('/api/v1/learning/gamification/stats').catch(() => null),
-      ]).then(([courses, stats]) => {
+        api.get('/api/v1/learning/gamification/weekly-activity').catch(() => null),
+        api.get('/api/v1/learning/gamification/analytics').catch(() => null),
+      ]).then(([courses, stats, weekly, analytics]) => {
         setEnrolledCourses(courses);
         setUserStats(stats);
+        setWeeklyActivity(weekly);
+        if (analytics?.recent_activity) {
+          setRecentActivity(analytics.recent_activity);
+        }
       }).catch((err) => {
         console.error('Failed to load analytics data:', err);
         setError('Unable to load analytics. Please try again later.');
@@ -77,15 +108,15 @@ export default function LearningAnalyticsPage() {
       }
     });
 
-    // Mock weekly progress data (in production, this would come from the backend)
-    const weeklyProgress: WeeklyProgress[] = [
-      { day: 'Mon', lessons: 2, minutes: 15 },
-      { day: 'Tue', lessons: 1, minutes: 10 },
-      { day: 'Wed', lessons: 3, minutes: 25 },
+    // Use real weekly activity data from backend, or fallback to empty days
+    const weeklyProgress: WeeklyProgress[] = weeklyActivity?.activity || [
+      { day: 'Mon', lessons: 0, minutes: 0 },
+      { day: 'Tue', lessons: 0, minutes: 0 },
+      { day: 'Wed', lessons: 0, minutes: 0 },
       { day: 'Thu', lessons: 0, minutes: 0 },
-      { day: 'Fri', lessons: 2, minutes: 20 },
-      { day: 'Sat', lessons: 4, minutes: 35 },
-      { day: 'Sun', lessons: 1, minutes: 8 },
+      { day: 'Fri', lessons: 0, minutes: 0 },
+      { day: 'Sat', lessons: 0, minutes: 0 },
+      { day: 'Sun', lessons: 0, minutes: 0 },
     ];
 
     return {
@@ -101,7 +132,7 @@ export default function LearningAnalyticsPage() {
       completionRate: totalCourses > 0 ? Math.round((completedCourses / totalCourses) * 100) : 0,
       lessonCompletionRate: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0,
     };
-  }, [enrolledCourses]);
+  }, [enrolledCourses, weeklyActivity]);
 
   if (!isAuthenticated) {
     return (
@@ -194,18 +225,34 @@ export default function LearningAnalyticsPage() {
             </p>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+          {/* XP Card - Hidden in pressure-free mode */}
+          {!hideGamification ? (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                  <Zap aria-hidden="true" className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total XP</span>
               </div>
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total XP</span>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{userStats?.total_xp || 0}</p>
+              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                Level {userStats?.level || 1}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{userStats?.total_xp || 0}</p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-              Level {userStats?.level || 1}
-            </p>
-          </div>
+          ) : (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
+                </div>
+                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Your Progress</span>
+              </div>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completionRate}%</p>
+              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                Overall completion
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -383,19 +430,21 @@ export default function LearningAnalyticsPage() {
               </div>
             </div>
 
-            {/* Streaks & Badges */}
-            {userStats && (
+            {/* Streaks & Badges - Respects user preferences for pressure-free learning */}
+            {userStats && !hideGamification && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
                 <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Award className="w-5 h-5 text-lsc-orange" />
+                  <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Achievements
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-                    <p className="text-2xl font-bold text-lsc-orange">{userStats.current_streak}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Day Streak</p>
-                  </div>
-                  <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+                  {!hideStreaks && (
+                    <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+                      <p className="text-2xl font-bold text-lsc-orange">{userStats.current_streak}</p>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Day Streak</p>
+                    </div>
+                  )}
+                  <div className={`text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg ${hideStreaks ? 'col-span-2' : ''}`}>
                     <p className="text-2xl font-bold text-lsc-orange">{userStats.badges_earned}</p>
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Badges</p>
                   </div>
@@ -405,6 +454,25 @@ export default function LearningAnalyticsPage() {
                   className="mt-4 block text-center text-sm text-lsc-orange hover:underline"
                 >
                   View all achievements
+                </Link>
+              </div>
+            )}
+
+            {/* Pressure-free alternative - shown when gamification is hidden */}
+            {hideGamification && (
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                  Your Learning Style
+                </h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                  You're learning at your own pace, without pressure. Great choice for sustainable progress!
+                </p>
+                <Link
+                  to="/learn/settings"
+                  className="block text-center text-sm text-lsc-orange hover:underline"
+                >
+                  Adjust learning preferences
                 </Link>
               </div>
             )}
