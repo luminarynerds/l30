@@ -153,6 +153,7 @@ class CourseBase(BaseModel):
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
     access_level: AccessLevel = AccessLevel.patron
+    difficulty: Optional[str] = Field(default="beginner", description="beginner, intermediate, or advanced")
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
@@ -168,6 +169,7 @@ class CourseUpdate(BaseModel):
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
     access_level: Optional[AccessLevel] = None
+    difficulty: Optional[str] = Field(None, description="beginner, intermediate, or advanced")
     is_published: Optional[bool] = None
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
