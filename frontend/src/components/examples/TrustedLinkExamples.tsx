@@ -40,11 +40,11 @@ export function PrivacySecurityResources() {
       isVerified: true,
     },
     {
-      href: 'https://www.canada.ca/en/services/benefits/contact.html',
-      title: 'Service Canada - Personal Information Protection',
-      domain: 'canada.ca',
+      href: '#',
+      title: 'NOS Government - Personal Information Protection',
+      domain: 'gov.nos',
       description:
-        'Official Canadian government resource for understanding your privacy rights and personal data protection.',
+        'Official government resource for understanding your privacy rights and personal data protection.',
       badge: 'Government Service',
       badgeColor: 'green' as const,
       icon: Award,
@@ -99,11 +99,11 @@ export function JobSearchResources() {
       icon: FileText,
     },
     {
-      href: 'https://www.canada.ca/en/services/jobs/opportunities.html',
-      title: 'Government of Canada Jobs Portal',
-      domain: 'canada.ca',
+      href: '#',
+      title: 'NOS Government Jobs Portal',
+      domain: 'gov.nos',
       description:
-        'Official Canadian government job board with public sector employment opportunities.',
+        'Official government job board with public sector employment opportunities.',
       badge: 'Official Government',
       badgeColor: 'green' as const,
       icon: Building2,
@@ -219,11 +219,11 @@ export function HealthWellnessResources() {
       isVerified: true,
     },
     {
-      href: 'https://www.canada.ca/en/services/health.html',
-      title: 'Government of Canada Health Services',
-      domain: 'canada.ca',
+      href: '#',
+      title: 'NOS Health Services',
+      domain: 'gov.nos',
       description:
-        'Official Canadian government resource for health information and service availability.',
+        'Official government resource for health information and service availability.',
       badge: 'Official Government',
       badgeColor: 'green' as const,
       icon: Award,
