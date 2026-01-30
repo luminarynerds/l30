@@ -63,7 +63,13 @@ export async function getMyCheckouts(token: string): Promise<Checkout[]> {
 export async function getMyHolds(token: string): Promise<Hold[]> {
   try {
     return await fetchApi<Hold[]>('/circulation/holds', { token })
-  } catch {
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to view your holds.')
+      }
+      throw new Error(error.detail || 'Failed to fetch your holds')
+    }
     throw new Error('Failed to fetch holds')
   }
 }
@@ -91,7 +97,13 @@ export async function cancelHold(token: string, holdId: number): Promise<void> {
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to cancel hold')
+      if (error.status === 401) {
+        throw new Error('You must be signed in to cancel holds.')
+      }
+      if (error.status === 404) {
+        throw new Error('This hold was not found. It may have already been cancelled.')
+      }
+      throw new Error(error.detail || 'Failed to cancel hold. Please try again.')
     }
     throw error
   }
@@ -131,7 +143,20 @@ export async function placeHold(token: string, itemId: number): Promise<HoldResp
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to place hold')
+      // Provide specific error messages based on status code
+      if (error.status === 401) {
+        throw new Error('You must be signed in to place a hold. Please log in and try again.')
+      }
+      if (error.status === 403) {
+        throw new Error('You do not have permission to place holds. Please contact the library.')
+      }
+      if (error.status === 409) {
+        throw new Error('You already have a hold on this item.')
+      }
+      if (error.status === 422) {
+        throw new Error(error.detail || 'Invalid request. Please check your input and try again.')
+      }
+      throw new Error(error.detail || 'Failed to place hold. Please try again.')
     }
     throw error
   }
