@@ -1318,6 +1318,7 @@ export default function AdminUsersPage(): React.ReactElement {
             onCancel={() => setPasswordResetConfirm(null)}
           />
         )}
+      </div>
     </div>
   )
 }
