@@ -12,7 +12,9 @@ logger = logging.getLogger(__name__)
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
+from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ...models.fine import Fine, FineStatus, FineType
 from ...models.user import User, UserRole
 from ...schemas.circulation import (CheckoutCreate, CheckoutResponse,
                                     HoldCreate, HoldResponse)
@@ -138,7 +140,6 @@ async def checkout_item(
     checkout = await create_checkout(current_user, checkout_in.item_id, db)
 
     # Get item for response
-    from ...models.catalog import CatalogItem
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == checkout.item_id))
     item = result.scalar_one_or_none()
 
@@ -172,8 +173,6 @@ async def checkin_item(
 
     This is an alternative endpoint to POST /return/{checkout_id} for checkins.
     """
-    from ...models.catalog import CatalogItem
-
     # Use FOR UPDATE to lock checkout
     result = await db.execute(
         select(Checkout)
@@ -218,8 +217,6 @@ async def return_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Return a checked out item."""
-    from ...models.catalog import CatalogItem
-
     # Use FOR UPDATE to lock checkout
     result = await db.execute(
         select(Checkout)
@@ -808,7 +805,6 @@ async def renew_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Renew a checkout, extending the due date."""
-    from ...models.catalog import CatalogItem
     from ...core.authorization import get_max_renewals
 
     # Lock the checkout to prevent concurrent modifications

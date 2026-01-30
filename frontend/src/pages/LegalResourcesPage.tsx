@@ -36,8 +36,8 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'Legal Aid',
     icon: <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'Legal Aid Ontario', url: 'https://www.legalaid.on.ca' },
-      { name: 'Pro Bono Ontario', url: 'https://www.probonoontario.org' },
+      { name: 'North of Somewhere Legal Aid', url: '#' },
+      { name: 'Pro Bono NOS', url: '#' },
       { name: 'Community Legal Clinic', url: '#' },
     ],
   },
@@ -45,7 +45,7 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'Court Resources',
     icon: <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'Ontario Court Forms', url: 'https://ontariocourtforms.on.ca' },
+      { name: 'Regional Court Forms', url: '#' },
       { name: 'Small Claims Court Guide', url: '#' },
       { name: 'Family Court Information', url: '#' },
     ],
@@ -54,8 +54,8 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'Housing & Tenants',
     icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'Landlord and Tenant Board', url: 'https://tribunalsontario.ca/ltb/' },
-      { name: 'Tenant Rights Ontario', url: '#' },
+      { name: 'Landlord and Tenant Board', url: '#' },
+      { name: 'Tenant Rights NOS', url: '#' },
       { name: 'Housing Help Centre', url: '#' },
     ],
   },
@@ -175,21 +175,21 @@ const googleRemovalResources: RemovalResource[] = [
 
 const otherRemovalResources: RemovalResource[] = [
   {
-    name: 'Office of the Privacy Commissioner of Canada',
-    description: 'Learn about your privacy rights under Canadian law and how to file complaints about privacy violations.',
-    url: 'https://www.priv.gc.ca/en/',
+    name: 'NOS Privacy Commission',
+    description: 'Learn about your privacy rights under regional law and how to file complaints about privacy violations.',
+    url: '#',
     type: 'official',
   },
   {
     name: 'OptOutPrescreen.com',
-    description: 'Official opt-out service for pre-approved credit and insurance offers in the US and Canada.',
+    description: 'Official opt-out service for pre-approved credit and insurance offers.',
     url: 'https://www.optoutprescreen.com/',
     type: 'tool',
   },
   {
-    name: 'Canada\'s National Do Not Call List',
+    name: 'NOS Do Not Call Registry',
     description: 'Register your phone number to reduce telemarketing calls.',
-    url: 'https://lnnte-dncl.gc.ca/',
+    url: '#',
     type: 'official',
   },
   {
@@ -202,9 +202,9 @@ const otherRemovalResources: RemovalResource[] = [
 
 const dataBrokerOptOuts: RemovalResource[] = [
   {
-    name: 'Canada411 Opt-Out',
-    description: 'Request removal from Canada\'s largest online directory.',
-    url: 'https://www.canada411.ca/',
+    name: 'NOS411 Opt-Out',
+    description: 'Request removal from the regional online directory.',
+    url: '#',
     type: 'tool',
   },
   {
@@ -464,7 +464,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl text-sm font-medium transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
-                  Legal Aid Ontario: 1-800-387-0747
+                  NOS Legal Aid: 1-800-555-HELP
                 </a>
               </div>
             </div>

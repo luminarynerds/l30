@@ -20,6 +20,7 @@
  */
 
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface SkeletonProps {
   /** Custom className for size and additional styling */
@@ -62,6 +63,7 @@ export default function Skeleton({
   variant = 'text',
   size = 'md',
 }: SkeletonProps): React.ReactElement {
+  const { t } = useTranslation()
   const baseClasses = clsx(
     // Base styling
     'bg-lsc-border dark:bg-earth-700',
@@ -80,10 +82,10 @@ export default function Skeleton({
   return (
     <div
       role="status"
-      aria-label="Loading..."
+      aria-label={t('common.loading')}
       className={baseClasses}
     >
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{t('common.loading')}</span>
     </div>
   )
 }

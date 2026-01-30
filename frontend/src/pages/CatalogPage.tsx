@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -27,8 +27,9 @@ import {
   BookText,
   Keyboard,
 } from 'lucide-react'
-import { type CatalogItem } from '@/services/api'
+import { type CatalogItem, searchCatalog } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
 
@@ -331,6 +332,7 @@ function FilterChip({ label, onRemove }: FilterChipProps): React.ReactElement {
 }
 
 export default function CatalogPage(): React.ReactElement {
+  const { t } = useTranslation()
   const {
     quietMode,
     focusMode,
@@ -501,32 +503,19 @@ export default function CatalogPage(): React.ReactElement {
   // Check if any filters are active (must be defined before useEffect that uses it)
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
 
-  // Build query params
-  const buildQueryParams = useCallback(() => {
-    const params = new URLSearchParams()
-    if (submittedQuery) params.append('q', submittedQuery)
-    if (filters.item_type) params.append('item_type', filters.item_type)
-    if (filters.status) params.append('status', filters.status)
-    if (filters.year_min) params.append('year_min', filters.year_min)
-    if (filters.year_max) params.append('year_max', filters.year_max)
-    if (filters.location) params.append('location', filters.location)
-    if (showNewArrivals) params.append('is_new', 'true')
-    if (preferPagination) {
-      params.append('page', currentPage.toString())
-      params.append('per_page', '20')
-    }
-    return params.toString()
-  }, [submittedQuery, filters, showNewArrivals, preferPagination, currentPage])
-
   const { data, isLoading, error } = useQuery({
     queryKey: ['catalog', submittedQuery, filters, showNewArrivals, currentPage, preferPagination],
-    queryFn: async () => {
-      const params = buildQueryParams()
-      const url = `/api/v1/catalog${params ? '?' + params : ''}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('Failed to load catalog')
-      return res.json()
-    },
+    queryFn: () => searchCatalog({
+      query: submittedQuery || undefined,
+      item_type: filters.item_type || undefined,
+      status: filters.status || undefined,
+      year_min: filters.year_min || undefined,
+      year_max: filters.year_max || undefined,
+      location: filters.location || undefined,
+      is_new: showNewArrivals || undefined,
+      page: preferPagination ? currentPage : undefined,
+      per_page: preferPagination ? 20 : undefined,
+    }),
     enabled: true,
   })
 
@@ -609,10 +598,10 @@ export default function CatalogPage(): React.ReactElement {
     <div className={clsx('space-y-8', focusMode && 'focus-deep-dive')}>
       <div className="text-center">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Library Catalog
+          {t('catalog.pageTitle')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          Search our collection of books, audiobooks, DVDs, and more
+          {t('catalog.pageSubtitle')}
         </p>
 
         {/* Keyboard shortcuts hint */}
@@ -633,8 +622,8 @@ export default function CatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               maxLength={500}
-              placeholder="Search by title, author, ISBN..."
-              aria-label="Search catalog by title, author, or ISBN"
+              placeholder={t('catalog.searchPlaceholderShort')}
+              aria-label={t('catalog.searchButton')}
               className="w-full pl-10 pr-10 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
@@ -656,7 +645,7 @@ export default function CatalogPage(): React.ReactElement {
               reduceMotion && 'transition-none'
             )}
           >
-            {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label="Loading" /> : 'Search'}
+            {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
           </button>
           <button
             type="button"
@@ -673,7 +662,7 @@ export default function CatalogPage(): React.ReactElement {
             aria-label={showFilters ? 'Hide filters' : 'Show filters'}
           >
             <Filter className="w-5 h-5" aria-hidden="true" />
-            <span className="hidden sm:inline">Filters</span>
+            <span className="hidden sm:inline">{t('catalog.filters')}</span>
             {hasActiveFilters && (
               <span className="bg-white text-lsc-orange text-xs px-2 py-1 rounded-full min-w-[1.25rem] text-center font-semibold">
                 {activeFilterChips.length}
@@ -699,12 +688,12 @@ export default function CatalogPage(): React.ReactElement {
           {effectiveSimplifiedView ? (
             <>
               <Eye className="w-4 h-4" aria-hidden="true" />
-              Full View
+              {t('catalog.fullView')}
             </>
           ) : (
             <>
               <EyeOff className="w-4 h-4" aria-hidden="true" />
-              Simplified
+              {t('catalog.simplified')}
             </>
           )}
         </button>
@@ -712,8 +701,8 @@ export default function CatalogPage(): React.ReactElement {
 
       {/* Active Filter Chips */}
       {activeFilterChips.length > 0 && (
-        <div className="max-w-4xl mx-auto flex flex-wrap gap-2 items-center" role="region" aria-label="Active filters">
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Active filters:</span>
+        <div className="max-w-4xl mx-auto flex flex-wrap gap-2 items-center" role="region" aria-label={t('catalog.activeFilters')}>
+          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('catalog.activeFilters')}</span>
           {activeFilterChips.map((chip) => (
             <FilterChip
               key={chip.key}
@@ -732,7 +721,7 @@ export default function CatalogPage(): React.ReactElement {
             onClick={handleClearFilters}
             className="text-sm text-lsc-orange hover:underline"
           >
-            Clear all
+            {t('catalog.clearAll')}
           </button>
         </div>
       )}
@@ -749,14 +738,14 @@ export default function CatalogPage(): React.ReactElement {
           aria-label="Search filters"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Refine Results</h2>
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('catalog.refineResults')}</h2>
             {hasActiveFilters && (
               <button
                 onClick={handleClearFilters}
                 className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
-                Clear all
+                {t('catalog.clearAll')}
               </button>
             )}
           </div>
@@ -766,7 +755,7 @@ export default function CatalogPage(): React.ReactElement {
             {/* Format Filter */}
             <div>
               <label htmlFor="filter-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                Format
+                {t('catalog.format')}
               </label>
               <select
                 id="filter-format"
@@ -775,20 +764,20 @@ export default function CatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Any Format</option>
-                <option value="book">📖 Book</option>
-                <option value="audiobook">🎧 Audiobook</option>
-                <option value="ebook">📱 E-Book</option>
-                <option value="dvd">🎬 DVD</option>
-                <option value="cd">💿 CD</option>
-                <option value="magazine">📰 Magazine</option>
-                <option value="game">🎮 Game</option>
+                <option value="book">Book</option>
+                <option value="audiobook">Audiobook</option>
+                <option value="ebook">E-Book</option>
+                <option value="dvd">DVD</option>
+                <option value="cd">CD</option>
+                <option value="magazine">Magazine</option>
+                <option value="game">Game</option>
               </select>
             </div>
 
             {/* Status Filter */}
             <div>
               <label htmlFor="filter-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                Availability
+                {t('catalog.availability')}
               </label>
               <select
                 id="filter-status"
@@ -901,7 +890,7 @@ export default function CatalogPage(): React.ReactElement {
         {/* Loading state with skeleton */}
         {isLoading && (
           <div className="space-y-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Loading catalog items...</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('catalog.loadingItems')}</p>
             <CatalogItemSkeletonList count={5} />
           </div>
         )}
@@ -910,16 +899,16 @@ export default function CatalogPage(): React.ReactElement {
           <div className="text-center py-8" role="alert">
             <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
-              Unable to load search results right now.
+              {t('catalog.unableToLoad')}
             </p>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
-              This is usually a temporary connection issue. Try refreshing the page. If the problem continues after 2-3 attempts, please call (613) 555-1234 for assistance.
+              {t('catalog.temporaryIssue', { phone: '(613) 555-1234' })}
             </p>
             <button
               onClick={() => window.location.reload()}
               className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
             >
-              Refresh Page
+              {t('catalog.refreshPage')}
             </button>
           </div>
         )}
@@ -961,20 +950,20 @@ export default function CatalogPage(): React.ReactElement {
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                   className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-                  aria-label="Previous page"
+                  aria-label={t('common.previous')}
                 >
-                  Previous
+                  {t('common.previous')}
                 </button>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Page {currentPage} of {data.pages}
+                  {t('catalog.pageOf', { current: currentPage, total: data.pages })}
                 </span>
                 <button
                   onClick={() => setCurrentPage(p => Math.min(data.pages, p + 1))}
                   disabled={currentPage === data.pages}
                   className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-                  aria-label="Next page"
+                  aria-label={t('common.next')}
                 >
-                  Next
+                  {t('common.next')}
                 </button>
               </div>
             )}
@@ -986,20 +975,20 @@ export default function CatalogPage(): React.ReactElement {
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
             <p className="mb-2">{getGentleResultsMessage(0, hasActiveFilters)}</p>
             <p className="text-sm">
-              Try different search terms or{' '}
+              {t('catalog.tryDifferent')}{' '}
               <button onClick={handleClearFilters} className="text-lsc-orange hover:underline">
-                clear your filters
+                {t('catalog.clearYourFilters')}
               </button>
             </p>
           </div>
         )}
       </div>
 
-      {!submittedQuery && !hasActiveFilters && !isLoading && (
+      {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="mb-2">Ready to explore our collection</p>
-          <p className="text-sm">Enter a search term or use filters to find items</p>
+          <p className="mb-2">{t('catalog.readyToExplore')}</p>
+          <p className="text-sm">{t('catalog.enterSearchTerm')}</p>
         </div>
       )}
     </div>

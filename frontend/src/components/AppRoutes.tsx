@@ -76,6 +76,8 @@ const LearningPathsPage = lazy(() => import('../pages/LearningPathsPage'))
 const LearningPathDetailPage = lazy(() => import('../pages/LearningPathDetailPage'))
 const AdminLearningPathsPage = lazy(() => import('../pages/AdminLearningPathsPage'))
 const AdminLearningPathFormPage = lazy(() => import('../pages/AdminLearningPathFormPage'))
+const AdminCoursesPage = lazy(() => import('../pages/AdminCoursesPage'))
+const AdminCourseFormPage = lazy(() => import('../pages/AdminCourseFormPage'))
 const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const StrategicAdminPage = lazy(() => import('../pages/StrategicAdminPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
@@ -216,6 +218,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/learning-paths" element={<AdminLearningPathsPage />} />
               <Route path="admin/learning-paths/new" element={<AdminLearningPathFormPage />} />
               <Route path="admin/learning-paths/:id/edit" element={<AdminLearningPathFormPage />} />
+              <Route path="admin/courses" element={<AdminCoursesPage />} />
+              <Route path="admin/courses/new" element={<AdminCourseFormPage />} />
+              <Route path="admin/courses/:id/edit" element={<AdminCourseFormPage />} />
               <Route path="admin/strategic" element={<StrategicAdminPage />} />
               <Route path="admin/users" element={<AdminUsersPage />} />
               <Route path="admin/events" element={<EventManagementPage />} />

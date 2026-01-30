@@ -20,7 +20,8 @@ from ...schemas.learning import (
     CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
-    ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource
+    ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
+    CoursePrerequisitesStatus, PrerequisiteCourseInfo
 )
 from .auth import get_current_user, get_current_user_optional
 from datetime import datetime, timezone
@@ -45,6 +46,115 @@ def is_admin(user: User) -> bool:
 
 def is_staff_or_admin(user: User) -> bool:
     return user.role in [UserRole.STAFF, UserRole.ADMIN]
+
+
+async def check_circular_prerequisites(
+    db: AsyncSession,
+    course_id: int,
+    new_prerequisite_ids: List[int],
+    visited: Optional[set] = None
+) -> bool:
+    """
+    Check if adding new prerequisites would create a circular dependency.
+    Returns True if a cycle would be created, False otherwise.
+
+    A cycle exists if:
+    - course_id is in new_prerequisite_ids (direct self-reference)
+    - Any prerequisite (or prerequisite's prerequisite, etc.) eventually requires course_id
+    """
+    if visited is None:
+        visited = set()
+
+    # Direct self-reference check
+    if course_id in new_prerequisite_ids:
+        return True
+
+    # Check each prerequisite recursively
+    for prereq_id in new_prerequisite_ids:
+        if prereq_id in visited:
+            continue
+
+        visited.add(prereq_id)
+
+        # Get the prerequisite course and its prerequisites
+        result = await db.execute(select(Course).where(Course.id == prereq_id))
+        prereq_course = result.scalar_one_or_none()
+
+        if prereq_course:
+            prereq_prereqs = prereq_course.prerequisite_course_ids or []
+
+            # If course_id is a prerequisite of any of our prerequisites, we have a cycle
+            if course_id in prereq_prereqs:
+                return True
+
+            # Recursively check deeper levels
+            if prereq_prereqs:
+                if await check_circular_prerequisites(db, course_id, prereq_prereqs, visited):
+                    return True
+
+    return False
+
+
+async def get_user_completed_course_ids(
+    db: AsyncSession,
+    user_id: int,
+    course_ids: List[int]
+) -> set:
+    """
+    Get the set of course IDs from the given list that the user has completed.
+    A course is completed when Enrollment.completed_at IS NOT NULL.
+    """
+    if not course_ids:
+        return set()
+
+    result = await db.execute(
+        select(Enrollment.course_id)
+        .where(
+            Enrollment.user_id == user_id,
+            Enrollment.course_id.in_(course_ids),
+            Enrollment.completed_at.isnot(None)
+        )
+    )
+    return {row[0] for row in result.all()}
+
+
+async def get_prerequisite_courses_with_status(
+    db: AsyncSession,
+    prerequisite_ids: List[int],
+    user_id: Optional[int] = None
+) -> List[PrerequisiteCourseInfo]:
+    """
+    Get prerequisite courses with their completion status for a user.
+    If user_id is None, all prerequisites will show as not completed.
+    """
+    if not prerequisite_ids:
+        return []
+
+    # Batch fetch all prerequisite courses
+    result = await db.execute(
+        select(Course).where(Course.id.in_(prerequisite_ids))
+    )
+    prereq_courses = {course.id: course for course in result.scalars().all()}
+
+    # Get completion status if user is provided
+    completed_ids = set()
+    if user_id:
+        completed_ids = await get_user_completed_course_ids(db, user_id, prerequisite_ids)
+
+    # Build response in the order of prerequisite_ids
+    prerequisites = []
+    for prereq_id in prerequisite_ids:
+        course = prereq_courses.get(prereq_id)
+        if course:
+            prerequisites.append(
+                PrerequisiteCourseInfo(
+                    id=course.id,
+                    title=course.title,
+                    completed=prereq_id in completed_ids
+                )
+            )
+
+    return prerequisites
 
 
 # ============ COURSES ============
@@ -146,6 +256,68 @@ async def get_course(
     return course
 
 
+@router.get("/courses/{course_id}/prerequisites", response_model=CoursePrerequisitesStatus)
+async def get_course_prerequisites(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Get the prerequisite courses for a course and their completion status.
+
+    Returns a list of prerequisites with:
+    - id: Course ID
+    - title: Course title
+    - completed: Whether the current user has completed the course (false if not logged in)
+
+    Also returns:
+    - all_met: True if all prerequisites are completed
+    - missing_count: Number of incomplete prerequisites
+    """
+    result = await db.execute(select(Course).where(Course.id == course_id))
+    course = result.scalar_one_or_none()
+
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    # Check if course is published or user is admin
+    if not course.is_published and not (current_user and is_admin(current_user)):
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    # Check access permissions
+    if current_user and not can_access_course(current_user, course):
+        raise HTTPException(
+            status_code=403, detail="You don't have access to this course"
+        )
+    if not current_user and course.access_level != "patron":
+        raise HTTPException(
+            status_code=403, detail="You don't have access to this course"
+        )
+
+    prerequisite_ids = course.prerequisite_course_ids or []
+
+    if not prerequisite_ids:
+        return CoursePrerequisitesStatus(
+            prerequisites=[],
+            all_met=True,
+            missing_count=0
+        )
+
+    # Get prerequisites with completion status
+    user_id = current_user.id if current_user else None
+    prerequisites = await get_prerequisite_courses_with_status(
+        db, prerequisite_ids, user_id
+    )
+
+    incomplete_count = sum(1 for p in prerequisites if not p.completed)
+
+    return CoursePrerequisitesStatus(
+        prerequisites=prerequisites,
+        all_met=incomplete_count == 0,
+        missing_count=incomplete_count
+    )
+
+
 @router.post("/courses", response_model=CourseResponse)
 async def create_course(
     course_in: CourseCreate,
@@ -155,6 +327,21 @@ async def create_course(
     """Create a new course (admin only)."""
     if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Only admins can create courses")
+
+    # Validate prerequisite course IDs exist if provided
+    prereq_ids = course_in.prerequisite_course_ids or []
+    if prereq_ids:
+        prereq_result = await db.execute(
+            select(Course.id).where(Course.id.in_(prereq_ids))
+        )
+        existing_prereq_ids = {row[0] for row in prereq_result.all()}
+        missing_ids = set(prereq_ids) - existing_prereq_ids
+
+        if missing_ids:
+            raise HTTPException(
+                status_code=400,
+                detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
+            )
 
     course = Course(**course_in.model_dump())
     db.add(course)
@@ -181,6 +368,33 @@ async def update_course(
         raise HTTPException(status_code=404, detail="Course not found")
 
     update_data = course_update.model_dump(exclude_unset=True)
+
+    # Validate prerequisite_course_ids if provided
+    if "prerequisite_course_ids" in update_data:
+        new_prereqs = update_data["prerequisite_course_ids"] or []
+
+        if new_prereqs:
+            # Check that all prerequisite courses exist
+            prereq_result = await db.execute(
+                select(Course.id).where(Course.id.in_(new_prereqs))
+            )
+            existing_prereq_ids = {row[0] for row in prereq_result.all()}
+            missing_ids = set(new_prereqs) - existing_prereq_ids
+
+            if missing_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
+                )
+
+            # Check for circular dependencies
+            if await check_circular_prerequisites(db, course_id, new_prereqs):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Cannot set these prerequisites: this would create a circular dependency. "
+                           "A course cannot require itself or require a course that eventually requires it."
+                )
+
     for field, value in update_data.items():
         setattr(course, field, value)
 
@@ -230,6 +444,36 @@ async def enroll_in_course(
         raise HTTPException(
             status_code=403, detail="You don't have access to this course"
         )
+
+    # Check prerequisite courses are completed
+    prerequisite_ids = course.prerequisite_course_ids or []
+    if prerequisite_ids:
+        prerequisites = await get_prerequisite_courses_with_status(
+            db, prerequisite_ids, current_user.id
+        )
+        incomplete_prereqs = [p for p in prerequisites if not p.completed]
+
+        if incomplete_prereqs:
+            missing_titles = [p.title for p in incomplete_prereqs]
+            missing_count = len(incomplete_prereqs)
+
+            # Build a helpful, accessible error message
+            if missing_count == 1:
+                detail = (
+                    f"You must complete the prerequisite course before enrolling: "
+                    f'"{missing_titles[0]}". '
+                    f"Please complete this course first and then try again."
+                )
+            else:
+                titles_list = ", ".join(f'"{t}"' for t in missing_titles[:-1])
+                titles_list += f', and "{missing_titles[-1]}"'
+                detail = (
+                    f"You must complete {missing_count} prerequisite courses before enrolling: "
+                    f"{titles_list}. "
+                    f"Please complete these courses first and then try again."
+                )
+
+            raise HTTPException(status_code=400, detail=detail)
 
     existing = await db.execute(
         select(Enrollment).where(

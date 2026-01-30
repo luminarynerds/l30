@@ -447,8 +447,8 @@ Click the title to visit that website.
 - ✓ "easy vegetarian recipes"
 
 **Use important words:**
-- ❌ "I want to know about birds in Canada"
-- ✓ "Canadian birds identification"
+- ❌ "I want to know about birds in North of Somewhere"
+- ✓ "regional birds identification guide"
 
 **Try different words if first search does not help:**
 - First try: "how to fix leaky faucet"
