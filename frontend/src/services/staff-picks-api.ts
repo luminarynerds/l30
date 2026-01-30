@@ -1,0 +1,182 @@
+/**
+ * Staff Picks API Service
+ * Handles API calls for staff picks management
+ */
+import { fetchApi, isApiError } from '@/lib/api-client'
+import type { CatalogItem } from './catalog-api'
+
+// ==================== Types ====================
+
+export interface CatalogItemSummary {
+  id: number
+  title: string
+  author: string | null
+  item_type: string | null
+}
+
+export interface StaffPicksItem {
+  id: number
+  catalog_item_id: number
+  catalog_item: CatalogItemSummary
+  staff_notes: string | null
+  display_order: number
+  added_at: string
+  added_by_name: string | null
+}
+
+export interface StaffPicksList {
+  id: number
+  title: string
+  description: string | null
+  is_active: boolean
+  display_order: number
+  item_count: number
+  created_at: string
+  updated_at: string
+  created_by_name: string | null
+}
+
+export interface StaffPicksListWithItems extends StaffPicksList {
+  items: StaffPicksItem[]
+}
+
+// ==================== Staff Endpoints ====================
+
+export async function getStaffPicksLists(
+  token: string,
+  includeInactive: boolean = false
+): Promise<StaffPicksList[]> {
+  try {
+    const params = includeInactive ? '?include_inactive=true' : ''
+    return await fetchApi<StaffPicksList[]>(`/staff-picks/lists${params}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to load staff picks lists')
+    }
+    throw error
+  }
+}
+
+export async function createStaffPicksList(
+  token: string,
+  title: string,
+  description?: string
+): Promise<StaffPicksList> {
+  try {
+    return await fetchApi<StaffPicksList>('/staff-picks/lists', {
+      method: 'POST',
+      token,
+      body: { title, description: description || null, is_active: true, display_order: 0 },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create list')
+    }
+    throw error
+  }
+}
+
+export async function getStaffPicksListWithItems(
+  token: string,
+  listId: number
+): Promise<StaffPicksListWithItems> {
+  try {
+    return await fetchApi<StaffPicksListWithItems>(`/staff-picks/lists/${listId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to load list')
+    }
+    throw error
+  }
+}
+
+export async function updateStaffPicksList(
+  token: string,
+  listId: number,
+  updates: { title?: string; description?: string; is_active?: boolean; display_order?: number }
+): Promise<StaffPicksList> {
+  try {
+    return await fetchApi<StaffPicksList>(`/staff-picks/lists/${listId}`, {
+      method: 'PATCH',
+      token,
+      body: updates,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update list')
+    }
+    throw error
+  }
+}
+
+export async function deleteStaffPicksList(token: string, listId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff-picks/lists/${listId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete list')
+    }
+    throw error
+  }
+}
+
+export async function addItemToStaffPicksList(
+  token: string,
+  listId: number,
+  catalogItemId: number,
+  staffNotes?: string
+): Promise<StaffPicksItem> {
+  try {
+    return await fetchApi<StaffPicksItem>(`/staff-picks/lists/${listId}/items`, {
+      method: 'POST',
+      token,
+      body: { catalog_item_id: catalogItemId, staff_notes: staffNotes || null, display_order: 0 },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add item')
+    }
+    throw error
+  }
+}
+
+export async function removeItemFromStaffPicksList(
+  token: string,
+  listId: number,
+  itemId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff-picks/lists/${listId}/items/${itemId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove item')
+    }
+    throw error
+  }
+}
+
+// ==================== Public Endpoints ====================
+
+export async function getPublicStaffPicksLists(limit: number = 10): Promise<StaffPicksList[]> {
+  try {
+    return await fetchApi<StaffPicksList[]>(`/staff-picks/public?limit=${limit}`)
+  } catch {
+    return []
+  }
+}
+
+export async function getPublicStaffPicksList(listId: number): Promise<StaffPicksListWithItems | null> {
+  try {
+    return await fetchApi<StaffPicksListWithItems>(`/staff-picks/public/${listId}`)
+  } catch {
+    return null
+  }
+}

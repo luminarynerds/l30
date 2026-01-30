@@ -37,7 +37,7 @@ import {
   removeFavorite,
   getMyLists,
   addToList,
-  searchCatalog,
+  createList,
   type CatalogItem,
   type Favorite,
   type ReadingList,
@@ -298,17 +298,18 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
     queryKey: ['similar-items', item.id, item.subjects],
     queryFn: async () => {
       // Try to find similar items by subject or author
-      let query = ''
+      const params = new URLSearchParams()
       if (item.subjects) {
         const firstSubject = item.subjects.split(',')[0]?.trim()
-        if (firstSubject) query = firstSubject
+        if (firstSubject) params.append('q', firstSubject)
       } else if (item.author) {
-        query = item.author
+        params.append('q', item.author)
       }
+      params.append('per_page', '4')
 
-      if (!query) return { items: [] }
-
-      const data = await searchCatalog({ query, per_page: 4 })
+      const res = await fetch(`/api/v1/catalog?${params}`)
+      if (!res.ok) return { items: [] }
+      const data = await res.json()
       // Filter out the current item
       return {
         items: data.items.filter((i: CatalogItem) => i.id !== item.id).slice(0, 3)
@@ -388,6 +389,9 @@ export default function CatalogItemPage(): React.ReactElement {
 
   const [showHoldModal, setShowHoldModal] = useState(false)
   const [showListDropdown, setShowListDropdown] = useState(false)
+  const [showCreateListForm, setShowCreateListForm] = useState(false)
+  const [newListName, setNewListName] = useState('')
+  const [creatingList, setCreatingList] = useState(false)
   const [isFavorited, setIsFavorited] = useState(false)
   const [isLoadingFavorite, setIsLoadingFavorite] = useState(false)
   const [listsWithItem, setListsWithItem] = useState<Set<number>>(new Set())
@@ -539,8 +543,33 @@ export default function CatalogItemPage(): React.ReactElement {
   }
 
   const handleCreateNewList = (): void => {
-    toast('Create new lists in your Account page')
-    setShowListDropdown(false)
+    setShowCreateListForm(true)
+  }
+
+  const handleCreateListSubmit = async (): Promise<void> => {
+    if (!token || !item || !newListName.trim()) return
+
+    setCreatingList(true)
+    try {
+      const newList = await createList(token, newListName.trim())
+      await addToList(token, newList.id, item.id)
+      toast.success(`Created "${newList.name}" and added item`)
+      announceToScreenReader(`Created list ${newList.name} and added item`)
+      setListsWithItem(new Set(listsWithItem).add(newList.id))
+      refetchLists()
+      setNewListName('')
+      setShowCreateListForm(false)
+      setShowListDropdown(false)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to create list')
+    } finally {
+      setCreatingList(false)
+    }
+  }
+
+  const handleCancelCreateList = (): void => {
+    setNewListName('')
+    setShowCreateListForm(false)
   }
 
   if (isLoading) {
@@ -828,13 +857,58 @@ export default function CatalogItemPage(): React.ReactElement {
 
                         {/* Create New List Option */}
                         <div className="border-t border-lsc-border dark:border-earth-700">
-                          <button
-                            onClick={handleCreateNewList}
-                            className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
-                          >
-                            <Plus aria-hidden="true" className="w-4 h-4" />
-                            Create New List
-                          </button>
+                          {showCreateListForm ? (
+                            <div className="p-3 space-y-2">
+                              <input
+                                type="text"
+                                value={newListName}
+                                onChange={(e) => setNewListName(e.target.value)}
+                                placeholder="List name..."
+                                maxLength={200}
+                                disabled={creatingList}
+                                autoFocus
+                                className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' && newListName.trim()) {
+                                    handleCreateListSubmit()
+                                  } else if (e.key === 'Escape') {
+                                    handleCancelCreateList()
+                                  }
+                                }}
+                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={handleCreateListSubmit}
+                                  disabled={creatingList || !newListName.trim()}
+                                  className="flex-1 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-1"
+                                >
+                                  {creatingList ? (
+                                    <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
+                                  ) : (
+                                    <>
+                                      <Plus aria-hidden="true" className="w-4 h-4" />
+                                      Create & Add
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={handleCancelCreateList}
+                                  disabled={creatingList}
+                                  className="px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={handleCreateNewList}
+                              className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
+                            >
+                              <Plus aria-hidden="true" className="w-4 h-4" />
+                              Create New List
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}
