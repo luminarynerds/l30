@@ -31,7 +31,7 @@ export default function RegisterPage(): React.ReactElement {
     // Validate form before submission
     const validationResult = validateRegistration(formData)
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to create your account")
       return
     }
 

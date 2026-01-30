@@ -1,13 +1,25 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare } from 'lucide-react';
+import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare, Info } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
-interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; modules: Module[]; }
+interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
+
+interface PrerequisiteCourse {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+interface PrerequisitesStatus {
+  prerequisites: PrerequisiteCourse[];
+  all_met: boolean;
+  missing_count: number;
+}
 
 interface CourseReview {
   id: number;
@@ -39,6 +51,8 @@ export default function CourseDetailPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [ratingSummary, setRatingSummary] = useState<CourseRatingSummary | null>(null);
   const [reviews, setReviews] = useState<CourseReview[]>([]);
+  const [prerequisites, setPrerequisites] = useState<PrerequisitesStatus | null>(null);
+  const [loadingPrereqs, setLoadingPrereqs] = useState(false);
 
   // Ref to track review submission timeout for cleanup
   const reviewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,7 +69,19 @@ export default function CourseDetailPage() {
   useEffect(() => {
     if (id) {
       // Fetch course details - public endpoint for patron-level courses
-      api.get(`/api/v1/learning/courses/${id}`).then(data => { setCourse(data); if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id])); }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
+      api.get(`/api/v1/learning/courses/${id}`).then(data => {
+        setCourse(data);
+        if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id]));
+
+        // Fetch prerequisites if course has any
+        if (data.prerequisite_course_ids && data.prerequisite_course_ids.length > 0) {
+          setLoadingPrereqs(true);
+          api.get(`/api/v1/learning/courses/${id}/prerequisites`)
+            .then(prereqs => setPrerequisites(prereqs))
+            .catch(err => console.error('Failed to load prerequisites:', err))
+            .finally(() => setLoadingPrereqs(false));
+        }
+      }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
 
       // Only fetch enrollment status for authenticated users
       if (isAuthenticated) {
@@ -135,7 +161,25 @@ export default function CourseDetailPage() {
 
   const handleEnroll = async () => {
     setEnrolling(true);
-    try { await api.post(`/api/v1/learning/courses/${id}/enroll`); setIsEnrolled(true); } catch (err: any) { if (err.status === 400) setIsEnrolled(true); }
+    try {
+      await api.post(`/api/v1/learning/courses/${id}/enroll`);
+      setIsEnrolled(true);
+      toast.success('Successfully enrolled in course!');
+    } catch (err: any) {
+      if (err.status === 400) {
+        // Check if this is a prerequisite error
+        const detail = err.data?.detail || err.message || '';
+        if (detail.toLowerCase().includes('prerequisite')) {
+          toast.error(detail);
+        } else if (detail.toLowerCase().includes('already enrolled')) {
+          setIsEnrolled(true);
+        } else {
+          toast.error(detail || 'Unable to enroll. Please try again.');
+        }
+      } else {
+        toast.error('Unable to enroll. Please try again.');
+      }
+    }
     setEnrolling(false);
   };
 
@@ -191,6 +235,87 @@ export default function CourseDetailPage() {
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{course.description}</p>}
             {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-2xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
+
+            {/* Prerequisites Section - Accessible and neurodivergent-friendly */}
+            {prerequisites && prerequisites.prerequisites.length > 0 && (
+              <div
+                className={`mb-6 p-4 rounded-2xl border-2 ${
+                  prerequisites.all_met
+                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                    : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                }`}
+                role="region"
+                aria-label="Course prerequisites"
+              >
+                <h2 className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                  <Info aria-hidden="true" className="w-5 h-5" />
+                  <span>Prerequisites</span>
+                  {prerequisites.all_met ? (
+                    <span className="ml-auto text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
+                      <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                      <span>All completed</span>
+                    </span>
+                  ) : (
+                    <span className="ml-auto text-sm text-amber-600 dark:text-amber-400">
+                      {prerequisites.missing_count} remaining
+                    </span>
+                  )}
+                </h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                  {prerequisites.all_met
+                    ? "Great job! You've completed all prerequisites for this course."
+                    : "Complete these courses first to unlock enrollment:"}
+                </p>
+                <ul className="space-y-2" aria-label="List of prerequisite courses">
+                  {prerequisites.prerequisites.map((prereq) => (
+                    <li key={prereq.id}>
+                      <Link
+                        to={`/learn/course/${prereq.id}`}
+                        className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                          prereq.completed
+                            ? 'bg-green-100 dark:bg-green-900/30 hover:bg-green-200 dark:hover:bg-green-900/50'
+                            : 'bg-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                        }`}
+                      >
+                        {prereq.completed ? (
+                          <CheckCircle
+                            aria-hidden="true"
+                            className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0"
+                          />
+                        ) : (
+                          <Lock
+                            aria-hidden="true"
+                            className="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0"
+                          />
+                        )}
+                        <span className="flex-1 text-lsc-dark dark:text-lsc-cream">
+                          {prereq.title}
+                        </span>
+                        {prereq.completed ? (
+                          <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                            Completed
+                          </span>
+                        ) : (
+                          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                            Required
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {loadingPrereqs && (
+              <div className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-2xl">
+                <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="w-4 h-4 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
+                  <span>Checking prerequisites...</span>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} modules</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} lessons</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} min</span>}</div>
             {isEnrolled ? (
               <div className="flex flex-wrap items-center gap-3">
@@ -208,7 +333,23 @@ export default function CourseDetailPage() {
                 )}
               </div>
             ) : isAuthenticated ? (
-              <button onClick={handleEnroll} disabled={enrolling} className="bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-2xl font-medium">{enrolling ? 'Enrolling...' : 'Enroll Now - Free'}</button>
+              <div className="flex flex-col gap-3">
+                {/* Show warning if prerequisites aren't met */}
+                {prerequisites && !prerequisites.all_met && (
+                  <p className="text-sm text-amber-600 dark:text-amber-400 flex items-center gap-2" role="alert">
+                    <Lock aria-hidden="true" className="w-4 h-4" />
+                    Complete the prerequisite courses above before enrolling
+                  </p>
+                )}
+                <button
+                  onClick={handleEnroll}
+                  disabled={enrolling || (prerequisites && !prerequisites.all_met)}
+                  className="bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-2xl font-medium w-fit"
+                  aria-disabled={prerequisites && !prerequisites.all_met}
+                >
+                  {enrolling ? 'Enrolling...' : 'Enroll Now - Free'}
+                </button>
+              </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium">

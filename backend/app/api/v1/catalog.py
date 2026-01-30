@@ -510,6 +510,103 @@ async def advanced_catalog_search(
     }
 
 
+@router.post("/search/advanced", response_model=dict)
+@limiter.limit("60/minute")
+async def simple_advanced_search(
+    request: Request,
+    search_params: dict,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Simplified advanced catalog search endpoint.
+
+    Request body example:
+    {
+        "title": "Python",
+        "author": "Smith",
+        "subject": "Programming",
+        "isbn": "978-0-123456-78-9",
+        "publisher": "O'Reilly",
+        "operator": "AND",
+        "exclude_subject": "Beginner",
+        "item_type": "book",
+        "status": "available",
+        "year_min": 2020,
+        "year_max": 2024,
+        "location": "Main Library",
+        "page": 1,
+        "per_page": 20
+    }
+
+    All fields are optional except at least one search field should be provided.
+    """
+    from ...services.catalog_search_service import catalog_search_service
+
+    # Extract search parameters
+    title = search_params.get("title")
+    author = search_params.get("author")
+    subject = search_params.get("subject")
+    isbn = search_params.get("isbn")
+    publisher = search_params.get("publisher")
+    operator = search_params.get("operator", "AND")
+    exclude_subject = search_params.get("exclude_subject")
+    item_type_str = search_params.get("item_type")
+    status_str = search_params.get("status")
+    year_min = search_params.get("year_min")
+    year_max = search_params.get("year_max")
+    location = search_params.get("location")
+    page = search_params.get("page", 1)
+    per_page = search_params.get("per_page", 20)
+
+    # Convert string to enums if provided
+    item_type = None
+    if item_type_str:
+        try:
+            item_type = ItemType(item_type_str)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid item_type: {item_type_str}",
+            )
+
+    item_status = None
+    if status_str:
+        try:
+            item_status = ItemStatus(status_str)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status: {status_str}",
+            )
+
+    # Perform search using the service
+    items, total = await catalog_search_service.advanced_search_with_count(
+        db=db,
+        title=title,
+        author=author,
+        subject=subject,
+        isbn=isbn,
+        publisher=publisher,
+        operator=operator,
+        exclude_subject=exclude_subject,
+        item_type=item_type,
+        status=item_status,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        page=page,
+        per_page=per_page,
+    )
+
+    return {
+        "results": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page if total > 0 else 0,
+    }
+
+
 @router.get("/special/new-arrivals", response_model=dict)
 @limiter.limit("60/minute")
 async def get_new_arrivals(

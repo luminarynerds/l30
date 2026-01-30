@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Settings, Eye, Type, Zap, X, Check } from 'lucide-react'
+import { Accessibility, Eye, Type, Zap, X, Check } from 'lucide-react'
 
 export interface EventAccessibilitySettings {
   highContrast: boolean
@@ -232,7 +232,7 @@ export default function EventAccessibilityControls({
           aria-haspopup="dialog"
           aria-label={`Accessibility settings${hasActiveSettings ? ' (active)' : ''}`}
         >
-          <Settings className="w-4 h-4" aria-hidden="true" />
+          <Accessibility className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">Accessibility</span>
           {hasActiveSettings && (
             <span className="w-2 h-2 bg-white rounded-full" aria-hidden="true" />
@@ -258,7 +258,7 @@ export default function EventAccessibilityControls({
               {/* Header */}
               <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <Accessibility className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                   Accessibility
                 </h3>
                 <button
