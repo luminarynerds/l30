@@ -5,10 +5,12 @@ import { useAuth } from '../contexts/AuthContext'
 import { validateRegistration } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
+import { useTranslation } from '../i18n/I18nContext'
 
 export default function RegisterPage(): React.ReactElement {
   const navigate = useNavigate()
   const { register } = useAuth()
+  const { t } = useTranslation()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -31,7 +33,7 @@ export default function RegisterPage(): React.ReactElement {
     // Validate form before submission
     const validationResult = validateRegistration(formData)
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to create your account")
+      setError(Object.values(validationResult.errors)[0] || t('auth.genericRegisterError'))
       return
     }
 
@@ -65,10 +67,10 @@ export default function RegisterPage(): React.ReactElement {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-            {success ? 'Welcome!' : 'Join Our Library'}
+            {success ? t('auth.welcome') : t('auth.joinOurLibrary')}
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
-            {success ? 'Your account has been created' : 'Create a free account to start borrowing'}
+            {success ? t('auth.accountCreated') : t('auth.createFreeAccount')}
           </p>
         </div>
 
@@ -78,18 +80,18 @@ export default function RegisterPage(): React.ReactElement {
             <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
               <p className="text-xl text-lsc-dark dark:text-lsc-cream/50">
-                You're all set!
+                {t('auth.youreAllSet')}
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-lsc-500">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-border mb-2">
-                  Your Library Card Number:
+                  {t('auth.yourLibraryCardNumber')}
                 </p>
                 <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
                   {libraryCard}
                 </p>
               </div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-border">
-                Redirecting you to your account...
+                {t('auth.redirectingToAccount')}
               </p>
             </div>
           </div>
@@ -101,7 +103,7 @@ export default function RegisterPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                    First Name <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.firstName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="first-name"
@@ -114,14 +116,14 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                    placeholder="Jane"
+                    placeholder={t('auth.firstNamePlaceholder')}
                     maxLength={100}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                    Last Name <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.lastName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="last-name"
@@ -133,7 +135,7 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.last_name}
                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                    placeholder="Doe"
+                    placeholder={t('auth.lastNamePlaceholder')}
                     maxLength={100}
                   />
                 </div>
@@ -142,7 +144,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                  Email Address <span className="text-red-600" aria-label="required">*</span>
+                  {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <input
                   id="email"
@@ -155,18 +157,18 @@ export default function RegisterPage(): React.ReactElement {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                  placeholder="your.email@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   maxLength={254}
                 />
                 <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-                  We'll use this to send you important updates
+                  {t('auth.emailHint')}
                 </p>
               </div>
 
               {/* Password */}
               <div>
                 <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                  Create a Password <span className="text-red-600" aria-label="required">*</span>
+                  {t('auth.createPassword')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -180,33 +182,33 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                    placeholder="At least 8 characters"
+                    placeholder={t('auth.passwordPlaceholder')}
                     minLength={8}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
                 <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-                  Use at least 8 characters
+                  {t('auth.passwordHint')}
                 </p>
               </div>
 
               {/* Optional Fields */}
               <details className="group">
                 <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
-                  <span className="group-open:hidden">+ Add phone & address (optional)</span>
-                  <span className="hidden group-open:inline">- Hide optional fields</span>
+                  <span className="group-open:hidden">{t('auth.addOptionalFields')}</span>
+                  <span className="hidden group-open:inline">{t('auth.hideOptionalFields')}</span>
                 </summary>
                 <div className="mt-4 space-y-4">
                   <div>
                     <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                      Phone Number <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                      {t('auth.phoneNumber')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <input
                       id="phone"
@@ -215,13 +217,13 @@ export default function RegisterPage(): React.ReactElement {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="(123) 456-7890"
+                      placeholder={t('auth.phonePlaceholder')}
                     />
                   </div>
 
                   <div>
                     <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
-                      Address <span className="text-lsc-dark/70 text-sm">(optional)</span>
+                      {t('auth.address')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <input
                       id="address"
@@ -230,7 +232,7 @@ export default function RegisterPage(): React.ReactElement {
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                       className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="123 Main St, Little Schitt Creek"
+                      placeholder={t('auth.addressPlaceholder')}
                     />
                   </div>
                 </div>
@@ -257,19 +259,19 @@ export default function RegisterPage(): React.ReactElement {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                    Creating your account...
+                    {t('auth.creatingAccount')}
                   </>
                 ) : (
-                  'Create Account'
+                  t('auth.registerButton')
                 )}
               </button>
 
               {/* Switch to Login */}
               <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                 <p className="text-lsc-dark/70 dark:text-lsc-border">
-                  Already have an account?{' '}
+                  {t('auth.alreadyHaveAccount')}{' '}
                   <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
-                    Sign in
+                    {t('auth.login')}
                   </a>
                 </p>
               </div>
@@ -279,8 +281,8 @@ export default function RegisterPage(): React.ReactElement {
 
         {/* Footer */}
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-          By creating an account, you agree to our{' '}
-          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Privacy Policy</a>
+          {t('auth.byCreatingAccount')}{' '}
+          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
         </p>
       </div>
     </div>

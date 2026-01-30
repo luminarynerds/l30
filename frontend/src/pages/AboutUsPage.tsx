@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Users, Coffee, Cat, Lightbulb, BookOpen } from 'lucide-react'
 import { getStaffBios, getLatestErnieSighting, getCurrentCookie } from '../services/api'
+import { useTranslation } from '../i18n/I18nContext'
 
 export default function AboutUsPage() {
+  const { t } = useTranslation()
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
     queryFn: getStaffBios,
@@ -23,10 +25,10 @@ export default function AboutUsPage() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          About Little Schitt Creek Library
+          {t('aboutUs.pageTitle')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          Meet our team, track Ernie, and discover this week's cookie!
+          {t('aboutUs.pageSubtitle')}
         </p>
       </div>
 
@@ -35,12 +37,12 @@ export default function AboutUsPage() {
         <div className="flex items-center gap-2 mb-4">
           <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Cookie of the Week
+            {t('aboutUs.cookieOfWeek')}
           </h2>
         </div>
         {cookieLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading this week's cookie...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.loadingCookie')}</p>
           </div>
         ) : cookie ? (
           <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-200 dark:border-lsc-700">
@@ -51,13 +53,13 @@ export default function AboutUsPage() {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cookie.description}</p>
             )}
             <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
-              <span>Available: {new Date(cookie.next_friday).toLocaleDateString()}</span>
+              <span>{t('aboutUs.available')}: {new Date(cookie.next_friday).toLocaleDateString()}</span>
               <span>•</span>
-              <span>Set by: {cookie.set_by}</span>
+              <span>{t('aboutUs.setBy')}: {cookie.set_by}</span>
               {cookie.is_classic_recipe && (
                 <>
                   <span>•</span>
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">Classic Recipe</span>
+                  <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">{t('aboutUs.classicRecipe')}</span>
                 </>
               )}
             </div>
@@ -68,13 +70,13 @@ export default function AboutUsPage() {
                 rel="noopener noreferrer"
                 className="inline-block mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange800 dark:hover:text-lsc-orange300 underline text-sm"
               >
-                View Recipe →
+                {t('aboutUs.viewRecipe')} →
               </a>
             )}
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No cookie set for this week yet!</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noCookieSet')}</p>
           </div>
         )}
       </section>
@@ -84,12 +86,12 @@ export default function AboutUsPage() {
         <div className="flex items-center gap-2 mb-4">
           <Cat className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Latest Ernie Sighting
+            {t('aboutUs.latestErnieSighting')}
           </h2>
         </div>
         {ernieLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading Ernie's whereabouts...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.loadingErnie')}</p>
           </div>
         ) : ernieSighting ? (
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-lsc-700">
@@ -97,17 +99,17 @@ export default function AboutUsPage() {
               {ernieSighting.photo_url && (
                 <img
                   src={ernieSighting.photo_url}
-                  alt="Ernie the library cat"
+                  alt={t('aboutUs.ernieAlt')}
                   className="w-full md:w-48 h-48 object-cover rounded-lg"
                 />
               )}
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                  Spotted: {ernieSighting.location}
+                  {t('aboutUs.spotted')}: {ernieSighting.location}
                 </h3>
                 <p className="text-lsc-dark dark:text-lsc-border mb-3">{ernieSighting.activity}</p>
                 <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
-                  <span>Reported by: {ernieSighting.reported_by}</span>
+                  <span>{t('aboutUs.reportedBy')}: {ernieSighting.reported_by}</span>
                   <span>•</span>
                   <span>{new Date(ernieSighting.spotted_at).toLocaleString()}</span>
                 </div>
@@ -116,7 +118,7 @@ export default function AboutUsPage() {
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No recent Ernie sightings. Where could he be?</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noErnieSightings')}</p>
           </div>
         )}
       </section>

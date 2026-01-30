@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { forgotPassword } from '../services/api'
 import { validateEmail } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
+import { useTranslation } from '../i18n/I18nContext'
 
 export default function ForgotPasswordPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -43,15 +45,15 @@ export default function ForgotPasswordPage(): React.ReactElement {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Check Your Email</h2>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.checkYourEmail')}</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-border mb-6">
-            If an account exists with that email, we've sent password reset instructions.
+            {t('auth.passwordResetInstructions')}
           </p>
           <Link
             to="/login"
             className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium"
           >
-            Return to Login
+            {t('auth.returnToLogin')}
           </Link>
         </div>
       </div>
@@ -62,10 +64,10 @@ export default function ForgotPasswordPage(): React.ReactElement {
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
       <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8">
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
-          Forgot Password?
+          {t('auth.forgotPassword')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-border mb-6 text-center">
-          Enter your email and we'll send you a reset link.
+          {t('auth.enterEmailForReset')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -82,7 +84,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Email Address <span className="text-red-600" aria-label="required">*</span>
+              {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
               id="email"
@@ -90,7 +92,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="your@email.com"
+              placeholder={t('auth.emailPlaceholder')}
               required
               aria-required="true"
               aria-invalid={!!error}
@@ -103,14 +105,14 @@ export default function ForgotPasswordPage(): React.ReactElement {
             disabled={isSubmitting}
             className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors"
           >
-            {isSubmitting ? 'Sending...' : 'Send Reset Link'}
+            {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
-          Remember your password?{' '}
+          {t('auth.rememberPassword')}{' '}
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light font-medium">
-            Sign in
+            {t('auth.login')}
           </Link>
         </p>
       </div>
