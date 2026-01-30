@@ -14,13 +14,11 @@ from . import (
     auth,
     board,
     book_drop,
-    # branches,  # Disabled: missing authorization.require_role
     cannabis_strains,
     catalog,
     circulation,
     cohorts,
     community,
-    # consortiums,  # May have import issues
     edi,
     events,
     favorites,
@@ -101,6 +99,7 @@ __all__ = [
     "ai_settings",
     "ai_tools",
     "announcements",
+    "api_status",
     "auth",
     "board",
     "book_drop",

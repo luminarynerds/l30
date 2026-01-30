@@ -15,10 +15,12 @@ from datetime import datetime, time, timedelta, timezone, date
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import HTTPException, status
 from sqlalchemy import select, update, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+
+from ..core.error_codes import ErrorCode
+from ..core.exceptions import ConflictError, ResourceNotFoundError
 
 from ..models.book_drop import (
     BookDrop, BookDropStatus, BackdateMode,
@@ -69,9 +71,9 @@ class BookDropService:
             select(BookDrop).where(BookDrop.code == code)
         )
         if existing.scalar_one_or_none():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Book drop with code '{code}' already exists"
+            raise ConflictError(
+                code=ErrorCode.RESOURCE_ALREADY_EXISTS,
+                message=f"Book drop with code '{code}' already exists"
             )
 
         book_drop = BookDrop(
@@ -141,9 +143,9 @@ class BookDropService:
         """Update book drop configuration"""
         book_drop = await self.get_book_drop(book_drop_id)
         if not book_drop:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Book drop not found"
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Book drop not found"
             )
 
         for key, value in updates.items():
@@ -884,9 +886,9 @@ class BookDropService:
         session = result.scalar_one_or_none()
 
         if not session:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Session not found"
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Session not found"
             )
 
         session.status = CheckInSessionStatus.COMPLETED
