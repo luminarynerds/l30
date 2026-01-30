@@ -9,91 +9,93 @@ import {
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
 import { clsx } from '@/utils/helpers'
-
-const quickLinks = [
-  {
-    icon: BookOpen,
-    title: 'Browse Catalog',
-    description: 'Books, movies, music, and more',
-    link: '/catalog',
-  },
-  {
-    icon: Calendar,
-    title: 'Events & Programs',
-    description: 'Storytime, workshops, book clubs',
-    link: '/events',
-  },
-  {
-    icon: BookOpen,
-    title: 'Reading Programs',
-    description: 'Summer reading, challenges, goals',
-    link: '/programs',
-  },
-  {
-    icon: Monitor,
-    title: 'Digital Resources',
-    description: 'Stream, read, learn from home',
-    link: '/digital',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Ask a Librarian',
-    description: 'Chat with our AI staff anytime',
-    link: '/ask-librarian',
-  },
-  {
-    icon: Cpu,
-    title: 'Makerspace v3.0',
-    description: '3D print your ideas (yes, really)',
-    link: '/makerspace',
-  },
-  {
-    icon: Briefcase,
-    title: 'Business Services',
-    description: 'We help local businesses succeed',
-    link: '/business',
-  },
-  {
-    icon: CreditCard,
-    title: 'Get a Library Card',
-    description: 'Free. Always has been.',
-    link: '/account',
-  },
-]
-
-const resourceCenters = [
-  {
-    icon: Building2,
-    title: 'Business Resources',
-    description: 'Start something. Grow it. We\'ll help.',
-    link: '/business',
-    bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-  },
-  {
-    icon: Scale,
-    title: 'Legal Help',
-    description: 'Court forms, legal aid connections',
-    link: '/legal',
-    bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-  },
-  {
-    icon: Laptop,
-    title: 'Tech Support',
-    description: 'Patient help with computers',
-    link: '/tech',
-    bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-  },
-  {
-    icon: Users,
-    title: 'Community Resources',
-    description: 'Local services, all in one place',
-    link: '/community',
-    bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-  },
-]
+import { useTranslation } from '@/i18n/I18nContext'
 
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
+  const { t } = useTranslation()
+
+  const quickLinks = [
+    {
+      icon: BookOpen,
+      titleKey: 'home.quickLinks.browseCatalog.title',
+      descKey: 'home.quickLinks.browseCatalog.description',
+      link: '/catalog',
+    },
+    {
+      icon: Calendar,
+      titleKey: 'home.quickLinks.eventsPrograms.title',
+      descKey: 'home.quickLinks.eventsPrograms.description',
+      link: '/events',
+    },
+    {
+      icon: BookOpen,
+      titleKey: 'home.quickLinks.readingPrograms.title',
+      descKey: 'home.quickLinks.readingPrograms.description',
+      link: '/programs',
+    },
+    {
+      icon: Monitor,
+      titleKey: 'home.quickLinks.digitalResources.title',
+      descKey: 'home.quickLinks.digitalResources.description',
+      link: '/digital',
+    },
+    {
+      icon: MessageCircle,
+      titleKey: 'home.quickLinks.askLibrarian.title',
+      descKey: 'home.quickLinks.askLibrarian.description',
+      link: '/ask-librarian',
+    },
+    {
+      icon: Cpu,
+      titleKey: 'home.quickLinks.makerspace.title',
+      descKey: 'home.quickLinks.makerspace.description',
+      link: '/makerspace',
+    },
+    {
+      icon: Briefcase,
+      titleKey: 'home.quickLinks.businessServices.title',
+      descKey: 'home.quickLinks.businessServices.description',
+      link: '/business',
+    },
+    {
+      icon: CreditCard,
+      titleKey: 'home.quickLinks.libraryCard.title',
+      descKey: 'home.quickLinks.libraryCard.description',
+      link: '/account',
+    },
+  ]
+
+  const resourceCenters = [
+    {
+      icon: Building2,
+      titleKey: 'home.resourceCenters.business.title',
+      descKey: 'home.resourceCenters.business.description',
+      link: '/business',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Scale,
+      titleKey: 'home.resourceCenters.legal.title',
+      descKey: 'home.resourceCenters.legal.description',
+      link: '/legal',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Laptop,
+      titleKey: 'home.resourceCenters.tech.title',
+      descKey: 'home.resourceCenters.tech.description',
+      link: '/tech',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Users,
+      titleKey: 'home.resourceCenters.community.title',
+      descKey: 'home.resourceCenters.community.description',
+      link: '/community',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+  ]
 
   // Fetch upcoming events for homepage
   const { data: eventsData } = useQuery({
@@ -121,12 +123,12 @@ export default function HomePage(): React.ReactElement {
       {/* Quick Links */}
       <section>
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          Popular Destinations
+          {t('home.quickLinks.title')}
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {quickLinks.map((item) => (
             <Link
-              key={item.title}
+              key={item.titleKey}
               to={item.link}
               className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
             >
@@ -135,10 +137,10 @@ export default function HomePage(): React.ReactElement {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                  {item.title}
+                  {t(item.titleKey)}
                 </h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
-                  {item.description}
+                  {t(item.descKey)}
                 </p>
               </div>
               <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
@@ -150,15 +152,15 @@ export default function HomePage(): React.ReactElement {
       {/* Resource Centers */}
       <section>
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
-          Free Help & Resources
+          {t('home.resourceCenters.title')}
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          More than books—we connect you to services that help.
+          {t('home.resourceCenters.subtitle')}
         </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {resourceCenters.map((item) => (
             <Link
-              key={item.title}
+              key={item.titleKey}
               to={item.link}
               className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all border border-lsc-border hover:border-lsc-orange dark:border-earth-700 dark:hover:border-lsc-orange"
             >
@@ -166,13 +168,13 @@ export default function HomePage(): React.ReactElement {
                 <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors mb-1">
-                {item.title}
+                {t(item.titleKey)}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                {item.description}
+                {t(item.descKey)}
               </p>
               <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                Learn more <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                {t('home.resourceCenters.learnMore')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </div>
             </Link>
           ))}
@@ -184,7 +186,7 @@ export default function HomePage(): React.ReactElement {
         {/* Upcoming Event */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            Coming Up
+            {t('home.featured.comingUp')}
           </h2>
           {upcomingEvent ? (
             <div className="flex gap-4">
@@ -207,13 +209,13 @@ export default function HomePage(): React.ReactElement {
                   {upcomingEvent.location && `• ${upcomingEvent.location}`}
                 </p>
                 <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1">
-                  See all events <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                  {t('home.featured.seeAllEvents')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               </div>
             </div>
           ) : (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              No upcoming events scheduled. <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">View all events</Link>
+              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">{t('home.featured.viewAllEvents')}</Link>
             </p>
           )}
         </div>
@@ -221,7 +223,7 @@ export default function HomePage(): React.ReactElement {
         {/* New in Catalog */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            Just Added to the Catalog
+            {t('home.featured.justAdded')}
           </h2>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -244,11 +246,10 @@ export default function HomePage(): React.ReactElement {
             </div>
           </div>
           <Link to="/catalog" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
-            Browse the full catalog <ArrowRight aria-hidden="true" className="w-4 h-4" />
+            {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         </div>
       </section>
     </div>
   )
 }
-
