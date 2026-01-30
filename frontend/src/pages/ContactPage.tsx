@@ -43,6 +43,14 @@ const faqItems: FAQItem[] = [
     question: 'What is the WiFi password?',
     answer: 'Our public WiFi network is "LSC-Library-Guest" and no password is required. For faster speeds on "LSC-Library-Plus", use your library card number as the password. Free WiFi is available during all open hours.',
   },
+  {
+    question: 'Is the system down? How do I check the status?',
+    answer: 'Check our System Status page anytime to see if the library system is working. You\'ll see the overall status, database health, and which services are online or offline. No login needed — it\'s available to everyone.',
+  },
+  {
+    question: 'Something seems broken. Where do I report it?',
+    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (613) 555-1234 or email howdy@littleschitt.com. Please describe what you were trying to do — that helps us fix it faster.',
+  },
 ]
 
 const subjectOptions = [
@@ -107,6 +115,24 @@ export default function ContactPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
           Have a question or feedback? We would love to hear from you. Reach out using any of the methods below.
         </p>
+      </section>
+
+      {/* Quick Help Banner */}
+      <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-800/50 flex items-center justify-center flex-shrink-0">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">System Status</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Before contacting us, check if the system is working. Our <a href="/api/v1/api-status/dashboard" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
+            </p>
+            <a href="/api/v1/api-status/dashboard" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline font-medium text-sm">
+              View System Status <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* Contact Info Cards */}
