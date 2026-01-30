@@ -147,7 +147,8 @@ async def get_api_endpoints_status(db: AsyncSession = Depends(get_db)):
     """
     try:
         # Check database connectivity first
-        await db.execute("SELECT 1")
+        from sqlalchemy import text
+        await db.execute(text("SELECT 1"))
         db_status = "healthy"
     except Exception as e:
         db_status = f"error: {str(e)}"
@@ -576,7 +577,8 @@ async def get_status_summary(db: AsyncSession = Depends(get_db)):
     Get a quick summary of API system health.
     """
     try:
-        await db.execute("SELECT 1")
+        from sqlalchemy import text
+        await db.execute(text("SELECT 1"))
         db_status = "healthy"
     except Exception as e:
         db_status = f"error: {str(e)}"
