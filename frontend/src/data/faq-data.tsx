@@ -952,12 +952,12 @@ export const faqCategories: FAQCategory[] = [
         ),
       },
       {
-        question: 'I\'m new to Canada. What resources do you have?',
+        question: 'I\'m new to North of Somewhere. What resources do you have?',
         quickAnswer: 'Settlement help, citizenship prep, language learning, and community connections.',
         answer: (
           <div className="space-y-3">
             <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
-              <strong>Welcome to Canada!</strong> The library is here to help you settle in.
+              <strong>Welcome to North of Somewhere!</strong> The library is here to help you settle in.
             </p>
             <p className="font-medium mt-4">Settlement resources:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
