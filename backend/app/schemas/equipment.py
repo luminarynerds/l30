@@ -1,0 +1,546 @@
+"""
+Equipment Lending Schemas for API validation.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.models.equipment import (
+    AgreementStatus,
+    EquipmentCondition,
+    EquipmentStatus,
+    EquipmentType,
+    MaintenanceStatus,
+    MaintenanceType,
+    ReservationStatus,
+)
+
+
+# ============================================================================
+# Equipment Schemas
+# ============================================================================
+
+
+class EquipmentBase(BaseModel):
+    """Base equipment fields."""
+    name: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = None
+    equipment_type: EquipmentType
+    serial_number: Optional[str] = Field(None, max_length=100)
+    barcode: str = Field(..., min_length=1, max_length=50)
+    asset_tag: Optional[str] = Field(None, max_length=50)
+    manufacturer: Optional[str] = Field(None, max_length=100)
+    model: Optional[str] = Field(None, max_length=100)
+    model_year: Optional[int] = None
+    requires_agreement: bool = True
+    max_checkout_days: int = Field(7, ge=1, le=365)
+    fine_per_day: Decimal = Field(Decimal("5.00"), ge=0)
+    max_renewals: int = Field(1, ge=0)
+    replacement_cost: Optional[Decimal] = Field(None, ge=0)
+    purchase_price: Optional[Decimal] = Field(None, ge=0)
+    purchase_date: Optional[date] = None
+    warranty_expires: Optional[date] = None
+    maintenance_schedule_days: Optional[int] = Field(90, ge=1)
+    location: Optional[str] = Field(None, max_length=100)
+    home_location: Optional[str] = Field(None, max_length=100)
+    included_accessories: Optional[str] = None
+    notes: Optional[str] = None
+    image_url: Optional[str] = Field(None, max_length=500)
+    is_high_demand: bool = False
+
+
+class EquipmentCreate(EquipmentBase):
+    """Schema for creating equipment."""
+    pass
+
+
+class EquipmentUpdate(BaseModel):
+    """Schema for updating equipment."""
+    name: Optional[str] = Field(None, min_length=1, max_length=255)
+    description: Optional[str] = None
+    equipment_type: Optional[EquipmentType] = None
+    serial_number: Optional[str] = Field(None, max_length=100)
+    barcode: Optional[str] = Field(None, min_length=1, max_length=50)
+    asset_tag: Optional[str] = Field(None, max_length=50)
+    manufacturer: Optional[str] = Field(None, max_length=100)
+    model: Optional[str] = Field(None, max_length=100)
+    model_year: Optional[int] = None
+    status: Optional[EquipmentStatus] = None
+    condition: Optional[EquipmentCondition] = None
+    requires_agreement: Optional[bool] = None
+    max_checkout_days: Optional[int] = Field(None, ge=1, le=365)
+    fine_per_day: Optional[Decimal] = Field(None, ge=0)
+    max_renewals: Optional[int] = Field(None, ge=0)
+    replacement_cost: Optional[Decimal] = Field(None, ge=0)
+    purchase_price: Optional[Decimal] = Field(None, ge=0)
+    purchase_date: Optional[date] = None
+    warranty_expires: Optional[date] = None
+    maintenance_schedule_days: Optional[int] = Field(None, ge=1)
+    location: Optional[str] = Field(None, max_length=100)
+    home_location: Optional[str] = Field(None, max_length=100)
+    included_accessories: Optional[str] = None
+    notes: Optional[str] = None
+    image_url: Optional[str] = Field(None, max_length=500)
+    is_high_demand: Optional[bool] = None
+
+
+class EquipmentResponse(EquipmentBase):
+    """Schema for equipment response."""
+    id: int
+    status: EquipmentStatus
+    condition: EquipmentCondition
+    last_maintenance_date: Optional[date] = None
+    next_maintenance_date: Optional[date] = None
+    total_checkouts: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    retired_at: Optional[datetime] = None
+    is_available: bool
+    needs_maintenance: bool
+
+    class Config:
+        from_attributes = True
+
+
+class EquipmentListResponse(BaseModel):
+    """Paginated list of equipment."""
+    items: list[EquipmentResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class EquipmentBriefResponse(BaseModel):
+    """Brief equipment response for lists."""
+    id: int
+    name: str
+    equipment_type: EquipmentType
+    barcode: str
+    status: EquipmentStatus
+    condition: EquipmentCondition
+    location: Optional[str] = None
+    is_available: bool
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Equipment Checkout Schemas
+# ============================================================================
+
+
+class EquipmentCheckoutCreate(BaseModel):
+    """Schema for creating equipment checkout."""
+    equipment_id: int
+    patron_id: Optional[int] = None  # For staff checking out for a patron
+    checkout_notes: Optional[str] = None
+
+
+class EquipmentCheckoutReturn(BaseModel):
+    """Schema for returning equipment."""
+    condition_at_return: EquipmentCondition
+    return_notes: Optional[str] = None
+
+
+class EquipmentCheckoutRenew(BaseModel):
+    """Schema for renewing equipment checkout."""
+    notes: Optional[str] = None
+
+
+class EquipmentCheckoutResponse(BaseModel):
+    """Schema for equipment checkout response."""
+    id: int
+    equipment_id: int
+    user_id: Optional[int] = None
+    status: str
+    checked_out_at: datetime
+    due_date: datetime
+    returned_at: Optional[datetime] = None
+    renewal_count: int
+    condition_at_checkout: Optional[EquipmentCondition] = None
+    condition_at_return: Optional[EquipmentCondition] = None
+    checkout_notes: Optional[str] = None
+    return_notes: Optional[str] = None
+    fine_amount: Decimal
+    fine_paid: bool
+
+    # Equipment details
+    equipment_name: Optional[str] = None
+    equipment_type: Optional[EquipmentType] = None
+    equipment_barcode: Optional[str] = None
+
+    # Patron details
+    patron_name: Optional[str] = None
+    patron_email: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class EquipmentCheckoutListResponse(BaseModel):
+    """Paginated list of equipment checkouts."""
+    items: list[EquipmentCheckoutResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+# ============================================================================
+# Equipment Agreement Schemas
+# ============================================================================
+
+
+class AgreementCreate(BaseModel):
+    """Schema for creating equipment agreement."""
+    patron_id: Optional[int] = None  # For staff creating for patron
+    equipment_types_covered: Optional[list[EquipmentType]] = None
+    notes: Optional[str] = None
+
+
+class AgreementSign(BaseModel):
+    """Schema for signing equipment agreement."""
+    signature: str = Field(..., min_length=1, max_length=255)
+
+    @field_validator('signature')
+    @classmethod
+    def validate_signature(cls, v):
+        if not v or not v.strip():
+            raise ValueError('Signature cannot be empty')
+        return v.strip()
+
+
+class AgreementResponse(BaseModel):
+    """Schema for equipment agreement response."""
+    id: int
+    user_id: int
+    agreement_version: str
+    status: AgreementStatus
+    agreement_text: str
+    signature: Optional[str] = None
+    signed_at: Optional[datetime] = None
+    valid_from: Optional[datetime] = None
+    valid_until: Optional[datetime] = None
+    equipment_types_covered: Optional[str] = None
+    is_valid: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    # Patron details
+    patron_name: Optional[str] = None
+    patron_email: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class AgreementListResponse(BaseModel):
+    """Paginated list of agreements."""
+    items: list[AgreementResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class AgreementStatusResponse(BaseModel):
+    """Check if patron has valid agreement."""
+    has_valid_agreement: bool
+    agreement_id: Optional[int] = None
+    signed_at: Optional[datetime] = None
+    valid_until: Optional[datetime] = None
+    equipment_types_covered: Optional[list[str]] = None
+
+
+# ============================================================================
+# Equipment Maintenance Schemas
+# ============================================================================
+
+
+class MaintenanceCreate(BaseModel):
+    """Schema for creating maintenance record."""
+    equipment_id: int
+    maintenance_type: MaintenanceType
+    description: Optional[str] = None
+    scheduled_date: Optional[date] = None
+
+
+class MaintenanceUpdate(BaseModel):
+    """Schema for updating maintenance record."""
+    maintenance_type: Optional[MaintenanceType] = None
+    status: Optional[MaintenanceStatus] = None
+    description: Optional[str] = None
+    issues_found: Optional[str] = None
+    work_performed: Optional[str] = None
+    scheduled_date: Optional[date] = None
+    condition_before: Optional[EquipmentCondition] = None
+    condition_after: Optional[EquipmentCondition] = None
+    parts_cost: Optional[Decimal] = Field(None, ge=0)
+    labor_cost: Optional[Decimal] = Field(None, ge=0)
+    external_vendor: Optional[str] = Field(None, max_length=255)
+    vendor_invoice: Optional[str] = Field(None, max_length=100)
+    requires_followup: Optional[bool] = None
+    followup_notes: Optional[str] = None
+    followup_date: Optional[date] = None
+
+
+class MaintenanceComplete(BaseModel):
+    """Schema for completing maintenance."""
+    work_performed: str
+    condition_after: EquipmentCondition
+    issues_found: Optional[str] = None
+    parts_cost: Decimal = Field(Decimal("0.00"), ge=0)
+    labor_cost: Decimal = Field(Decimal("0.00"), ge=0)
+    external_vendor: Optional[str] = None
+    vendor_invoice: Optional[str] = None
+    requires_followup: bool = False
+    followup_notes: Optional[str] = None
+    followup_date: Optional[date] = None
+
+
+class MaintenanceResponse(BaseModel):
+    """Schema for maintenance record response."""
+    id: int
+    equipment_id: int
+    maintenance_type: MaintenanceType
+    status: MaintenanceStatus
+    description: Optional[str] = None
+    issues_found: Optional[str] = None
+    work_performed: Optional[str] = None
+    scheduled_date: Optional[date] = None
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    condition_before: Optional[EquipmentCondition] = None
+    condition_after: Optional[EquipmentCondition] = None
+    parts_cost: Decimal
+    labor_cost: Decimal
+    total_cost: Decimal
+    external_vendor: Optional[str] = None
+    vendor_invoice: Optional[str] = None
+    performed_by_id: Optional[int] = None
+    requires_followup: bool
+    followup_notes: Optional[str] = None
+    followup_date: Optional[date] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    # Equipment details
+    equipment_name: Optional[str] = None
+    equipment_barcode: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class MaintenanceListResponse(BaseModel):
+    """Paginated list of maintenance records."""
+    items: list[MaintenanceResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+# ============================================================================
+# Equipment Reservation Schemas
+# ============================================================================
+
+
+class ReservationCreate(BaseModel):
+    """Schema for creating equipment reservation."""
+    equipment_id: int
+    start_date: date
+    end_date: date
+    purpose: Optional[str] = None
+    notes: Optional[str] = None
+
+    @field_validator('end_date')
+    @classmethod
+    def validate_dates(cls, v, info):
+        start = info.data.get('start_date')
+        if start and v < start:
+            raise ValueError('End date must be after start date')
+        return v
+
+
+class ReservationUpdate(BaseModel):
+    """Schema for updating reservation."""
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    purpose: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class ReservationResponse(BaseModel):
+    """Schema for reservation response."""
+    id: int
+    equipment_id: int
+    user_id: int
+    status: ReservationStatus
+    start_date: date
+    end_date: date
+    position: int
+    notified_at: Optional[datetime] = None
+    pickup_deadline: Optional[datetime] = None
+    purpose: Optional[str] = None
+    notes: Optional[str] = None
+    confirmed_at: Optional[datetime] = None
+    cancelled_at: Optional[datetime] = None
+    cancellation_reason: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    # Equipment details
+    equipment_name: Optional[str] = None
+    equipment_type: Optional[EquipmentType] = None
+    equipment_barcode: Optional[str] = None
+
+    # Patron details
+    patron_name: Optional[str] = None
+    patron_email: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class ReservationListResponse(BaseModel):
+    """Paginated list of reservations."""
+    items: list[ReservationResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class EquipmentAvailabilityResponse(BaseModel):
+    """Equipment availability check response."""
+    equipment_id: int
+    is_available: bool
+    current_status: EquipmentStatus
+    next_available_date: Optional[date] = None
+    pending_reservations: int
+    queue_position: Optional[int] = None
+
+
+# ============================================================================
+# Equipment Alert Schemas
+# ============================================================================
+
+
+class AlertResponse(BaseModel):
+    """Schema for equipment alert response."""
+    id: int
+    alert_type: str
+    priority: str
+    status: str
+    equipment_id: Optional[int] = None
+    checkout_id: Optional[int] = None
+    reservation_id: Optional[int] = None
+    user_id: Optional[int] = None
+    title: str
+    message: Optional[str] = None
+    days_overdue: Optional[int] = None
+    escalation_level: int
+    created_at: datetime
+    acknowledged_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+
+    # Equipment details
+    equipment_name: Optional[str] = None
+    equipment_barcode: Optional[str] = None
+
+    # Patron details
+    patron_name: Optional[str] = None
+    patron_email: Optional[str] = None
+    patron_phone: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class AlertListResponse(BaseModel):
+    """Paginated list of alerts."""
+    items: list[AlertResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class AlertAcknowledge(BaseModel):
+    """Schema for acknowledging an alert."""
+    notes: Optional[str] = None
+
+
+class AlertResolve(BaseModel):
+    """Schema for resolving an alert."""
+    resolution_notes: str
+
+
+# ============================================================================
+# Equipment Reports Schemas
+# ============================================================================
+
+
+class EquipmentUtilizationReport(BaseModel):
+    """Equipment utilization report."""
+    equipment_id: int
+    equipment_name: str
+    equipment_type: EquipmentType
+    total_checkouts: int
+    total_days_checked_out: int
+    average_checkout_duration: float
+    utilization_rate: float  # Percentage of time checked out
+    last_checkout_date: Optional[date] = None
+
+
+class EquipmentConditionTrend(BaseModel):
+    """Equipment condition trend data."""
+    equipment_id: int
+    equipment_name: str
+    current_condition: EquipmentCondition
+    condition_history: list[dict]  # List of {date, condition} entries
+    degradation_rate: Optional[float] = None  # Percentage per month
+
+
+class PopularEquipmentReport(BaseModel):
+    """Popular equipment report."""
+    equipment_id: int
+    equipment_name: str
+    equipment_type: EquipmentType
+    checkout_count: int
+    unique_patrons: int
+    average_wait_time_days: Optional[float] = None
+    reservation_count: int
+
+
+class EquipmentReportSummary(BaseModel):
+    """Summary equipment report."""
+    total_equipment: int
+    available_equipment: int
+    checked_out_equipment: int
+    in_maintenance: int
+    damaged_or_lost: int
+    overdue_checkouts: int
+    pending_reservations: int
+    maintenance_due_count: int
+    total_replacement_value: Decimal
+    average_utilization_rate: float
+
+
+class PatronEquipmentHistory(BaseModel):
+    """Patron's equipment checkout history."""
+    patron_id: int
+    patron_name: str
+    total_checkouts: int
+    current_checkouts: int
+    overdue_count: int
+    lost_count: int
+    has_valid_agreement: bool
+    agreement_signed_at: Optional[datetime] = None
+    checkouts: list[EquipmentCheckoutResponse]
