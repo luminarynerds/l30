@@ -120,6 +120,18 @@ class BookDrop(Base):
         index=True
     )
 
+    def __init__(self, **kwargs):
+        # Set defaults for Python object creation
+        if 'status' not in kwargs:
+            kwargs['status'] = BookDropStatus.ACTIVE
+        if 'backdate_mode' not in kwargs:
+            kwargs['backdate_mode'] = BackdateMode.FIXED_TIME
+        if 'exempt_overnight_fines' not in kwargs:
+            kwargs['exempt_overnight_fines'] = True
+        if 'max_backdate_hours' not in kwargs:
+            kwargs['max_backdate_hours'] = 16
+        super().__init__(**kwargs)
+
     # Backdating configuration
     backdate_mode = Column(
         SQLEnum(BackdateMode, name="backdate_mode_enum", native_enum=False),
@@ -251,6 +263,24 @@ class CheckInSession(Base):
     holds_trapped = Column(Integer, default=0)
     transits_created = Column(Integer, default=0)
     exceptions_count = Column(Integer, default=0)
+
+    def __init__(self, **kwargs):
+        # Set defaults for Python object creation
+        if 'status' not in kwargs:
+            kwargs['status'] = CheckInSessionStatus.ACTIVE
+        if 'use_backdating' not in kwargs:
+            kwargs['use_backdating'] = False
+        if 'total_items' not in kwargs:
+            kwargs['total_items'] = 0
+        if 'successful_checkins' not in kwargs:
+            kwargs['successful_checkins'] = 0
+        if 'holds_trapped' not in kwargs:
+            kwargs['holds_trapped'] = 0
+        if 'transits_created' not in kwargs:
+            kwargs['transits_created'] = 0
+        if 'exceptions_count' not in kwargs:
+            kwargs['exceptions_count'] = 0
+        super().__init__(**kwargs)
 
     # Relationships
     book_drop = relationship("BookDrop", back_populates="check_in_sessions")
@@ -395,6 +425,34 @@ class CheckInStatistic(Base):
 
     # Processing time (average seconds per item)
     avg_processing_time = Column(Float, default=0)
+
+    def __init__(self, **kwargs):
+        # Set defaults for Python object creation
+        if 'total_checkins' not in kwargs:
+            kwargs['total_checkins'] = 0
+        if 'staff_checkins' not in kwargs:
+            kwargs['staff_checkins'] = 0
+        if 'book_drop_checkins' not in kwargs:
+            kwargs['book_drop_checkins'] = 0
+        if 'self_service_checkins' not in kwargs:
+            kwargs['self_service_checkins'] = 0
+        if 'successful_count' not in kwargs:
+            kwargs['successful_count'] = 0
+        if 'holds_trapped_count' not in kwargs:
+            kwargs['holds_trapped_count'] = 0
+        if 'transits_count' not in kwargs:
+            kwargs['transits_count'] = 0
+        if 'exceptions_count' not in kwargs:
+            kwargs['exceptions_count'] = 0
+        if 'overdue_items_count' not in kwargs:
+            kwargs['overdue_items_count'] = 0
+        if 'total_fines_amount' not in kwargs:
+            kwargs['total_fines_amount'] = 0
+        if 'fines_waived_amount' not in kwargs:
+            kwargs['fines_waived_amount'] = 0
+        if 'avg_processing_time' not in kwargs:
+            kwargs['avg_processing_time'] = 0
+        super().__init__(**kwargs)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
