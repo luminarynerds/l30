@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.mocked(window.localStorage.getItem).mockReturnValue(null)
 })
 
-// Helper to render Layout with router, auth, and preferences providers
+// Helper to render Layout with all necessary providers from test-utils
 const renderLayout = (initialRoute = "/") => {
   return render(<Layout />, {
     routerProps: {
