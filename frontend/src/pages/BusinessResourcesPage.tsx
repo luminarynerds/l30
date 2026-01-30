@@ -72,9 +72,9 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'State Resources',
     icon: <Building2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'Ontario Business Registry', url: 'https://www.ontario.ca/page/business' },
-      { name: 'Small Business Enterprise Centre', url: 'https://www.ontario.ca/page/small-business-enterprise-centre' },
-      { name: 'Canada Business Network', url: 'https://canadabusiness.ca' },
+      { name: 'NOS Business Registry', url: '#' },
+      { name: 'Small Business Enterprise Centre', url: '#' },
+      { name: 'North of Somewhere Business Network', url: '#' },
     ],
   },
   {
@@ -91,7 +91,7 @@ const quickAccessSections: QuickAccessSection[] = [
     icon: <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Census Business Builder', url: 'https://www.census.gov/data/data-tools/cbb.html' },
-      { name: 'Statistics Canada', url: 'https://www.statcan.gc.ca' },
+      { name: 'NOS Statistics Bureau', url: '#' },
       { name: 'IBISWorld (Library Access)', url: '#' },
     ],
   },
