@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      permissions, privacy, reading, reading_minutes, reading_programs,
                      releases, reports, roles, sip2, staff, staff_catalog,
                      staff_circulation, staff_dashboard, staff_fines,
-                     staff_patrons_account, staff_reports, strategic, training,
+                     staff_patrons_account, staff_reports, strategic, streaming, training,
                      users, z3950_cataloging)
 from .core.config import get_settings
 from .core.logging import get_logger, setup_logging
@@ -237,6 +237,7 @@ app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
 app.include_router(sparql.router, prefix="/api/v1")
@@ -244,6 +245,10 @@ app.include_router(sparql.router, prefix="/api/v1")
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
 >>>>>>> origin/main
+=======
+# Streaming services (Hoopla, Kanopy)
+app.include_router(streaming.router, prefix="/api/v1")
+>>>>>>> pr-126
 
 
 @app.on_event("startup")
