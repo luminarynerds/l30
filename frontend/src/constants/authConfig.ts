@@ -30,21 +30,21 @@ export const AUTH_CONFIG = {
     PASSWORD_RESET_SUCCESS: 3000,
   },
 
-  // Validation messages - written for clarity and accessibility
+  // Validation messages - warm, supportive, and community-focused
   VALIDATION_MESSAGES: {
-    EMAIL_REQUIRED: 'Email address is required. Enter the email address you use to log in.',
-    EMAIL_INVALID: 'This email address format is not recognized. Example of valid format: name@example.com',
-    PASSWORD_REQUIRED: 'Password is required. Enter your account password.',
-    PASSWORD_TOO_SHORT: `Password must be at least 8 characters long. Your password is too short.`,
-    PASSWORD_NEEDS_DIGIT: 'Password must contain at least one number (0-9). Add a number to your password.',
-    PASSWORD_MISMATCH: 'The two passwords you entered do not match. Please re-enter both passwords.',
-    CARD_REQUIRED: 'Library card number is required. Find this on your physical library card.',
-    CARD_INVALID: 'Library card format: LSC followed by 6 digits. Example: LSC123456. Check your physical card for this number.',
-    PIN_REQUIRED: 'PIN is required. This is the 4-6 digit number you created when you registered.',
-    PIN_INVALID: 'PIN must be 4, 5, or 6 digits (numbers only, no letters). Example: 1234',
-    PHONE_INVALID: 'Phone number format not recognized. Enter 10 digits, with or without dashes. Example: 613-555-1234',
-    FIRST_NAME_REQUIRED: 'First name is required. Enter your first name as it appears on your ID.',
-    LAST_NAME_REQUIRED: 'Last name is required. Enter your last name as it appears on your ID.',
+    EMAIL_REQUIRED: "We'll need your email to keep you updated on your account",
+    EMAIL_INVALID: "That email doesn't look quite right. It should look something like: name@example.com",
+    PASSWORD_REQUIRED: "Don't forget your password!",
+    PASSWORD_TOO_SHORT: "Your password needs to be at least 8 characters - a bit longer for better security!",
+    PASSWORD_NEEDS_DIGIT: 'Add a number to your password (0-9) to make it stronger',
+    PASSWORD_MISMATCH: "Those passwords don't match. Try typing them both again?",
+    CARD_REQUIRED: "Pop in your library card number - you'll find it on your physical card",
+    CARD_INVALID: 'Library card numbers look like LSC followed by 6 digits - for example, LSC123456. Check your physical card!',
+    PIN_REQUIRED: 'Your PIN is the 4-6 digit number you created when you signed up',
+    PIN_INVALID: 'PINs are 4 to 6 digits, numbers only - like 1234 or 123456',
+    PHONE_INVALID: "That phone number doesn't look quite right. Try a format like (613) 555-1234",
+    FIRST_NAME_REQUIRED: "What should we call you? Your first name helps us personalize your experience",
+    LAST_NAME_REQUIRED: "We'll need your last name too",
   },
 
   // Error codes from API
@@ -55,14 +55,14 @@ export const AUTH_CONFIG = {
     SERVER_ERROR: 500,
   },
 
-  // Error messages - written for clarity with specific next steps
+  // Error messages - warm, supportive, and helpful
   ERROR_MESSAGES: {
-    RATE_LIMITED: 'Too many login attempts. For security, please wait 5 minutes before trying again. If you have forgotten your password, use the "Forgot Password" link.',
-    ACCOUNT_LOCKED: 'Your account is locked for 30 minutes due to multiple failed login attempts. You can try again after 30 minutes, or call (613) 555-1234 for immediate help.',
-    INVALID_CREDENTIALS: 'Login unsuccessful. Please check: (1) Your email is spelled correctly, (2) Your password is correct (check Caps Lock), (3) You are using the right account. If you forgot your password, click "Forgot Password".',
-    NETWORK_ERROR: 'Cannot connect to the server. Please check: (1) Your internet or WiFi is connected, (2) Try refreshing the page, (3) Wait 30 seconds and try again. If the problem continues, call (613) 555-1234.',
-    SERVER_ERROR: 'Our system is temporarily unavailable. Please wait 5 minutes and try again. If this continues, call (613) 555-1234 for assistance.',
-    GENERIC_LOGIN_FAILED: 'Login unsuccessful. Please verify your email and password are correct. If you continue to have trouble, use "Forgot Password" or call (613) 555-1234.',
-    GENERIC_REGISTER_FAILED: 'Registration could not be completed. Common causes: (1) Email address already in use, (2) Password does not meet requirements, (3) Internet connection issue. Please check each and try again.',
+    RATE_LIMITED: "Whoa, that's a lot of attempts! Let's take a 5-minute breather, then try again. If you're having trouble remembering your password, the 'Forgot Password' link is there for you.",
+    ACCOUNT_LOCKED: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or call us at (613) 555-1234 and we'll help sort it out.",
+    INVALID_CREDENTIALS: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
+    NETWORK_ERROR: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, give us a call at (613) 555-1234 - we're happy to help!",
+    SERVER_ERROR: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes. If you need immediate assistance, call us at (613) 555-1234.",
+    GENERIC_LOGIN_FAILED: "Hmm, we couldn't sign you in. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
+    GENERIC_REGISTER_FAILED: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, we're here to help at (613) 555-1234.",
   },
 }
