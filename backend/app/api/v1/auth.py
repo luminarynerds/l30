@@ -189,6 +189,16 @@ async def register(
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
 
+    # Check if email is blocked from re-registration (90-day fraud prevention)
+    from .privacy import check_email_blocked
+    is_blocked, block_expires = await check_email_blocked(db, user_in.email)
+    if is_blocked:
+        # Don't reveal exact reason for security
+        raise HTTPException(
+            status_code=400,
+            detail="This email cannot be used for registration at this time"
+        )
+
     # Validate password
     try:
         validate_password(user_in.password)
