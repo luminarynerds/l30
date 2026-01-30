@@ -1265,6 +1265,8 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
           </>
         )}
+          </>
+        )}
 
         {/* Modals */}
         <AddUserModal
@@ -1318,6 +1320,7 @@ export default function AdminUsersPage(): React.ReactElement {
             onCancel={() => setPasswordResetConfirm(null)}
           />
         )}
+      </div>
     </div>
   )
 }

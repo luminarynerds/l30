@@ -830,7 +830,7 @@ class SafetyIncident(Base):
 # Equipment Maintenance
 # =============================================================================
 
-class EquipmentMaintenance(Base):
+class MakerspaceEquipmentMaintenance(Base):
     """Maintenance schedule and records for makerspace equipment."""
     __tablename__ = "makerspace_maintenance"
 

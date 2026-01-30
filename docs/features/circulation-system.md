@@ -485,6 +485,99 @@ Configuration is managed through:
    - Sends 15 notification emails
    - Updates item statuses
 
+## OverDrive Integration
+
+### Overview
+
+The Little Schitt Creek Library integrates with OverDrive, a major digital library platform, to provide seamless patron notifications for digital holds and checkouts. This integration uses OverDrive's webhook system to automatically notify patrons of important events without requiring manual staff intervention or separate email systems.
+
+The integration delivers event-driven notifications, automatically informing patrons when digital items become available or when their checkouts are about to expire. This reduces support inquiries and ensures patrons never miss important deadlines for their digital library items.
+
+### Supported Events
+
+OverDrive webhooks trigger patron notifications for the following events:
+
+- **hold.ready**: Notifies patron when a reserved digital item becomes available for checkout. Patron has a configurable window (typically 7 days) to claim the item before the hold expires.
+
+- **checkout.expiring**: Sends a reminder email to patron before a digital checkout expires. Default reminder sent 3 days before expiration.
+
+- **checkout.expired**: Notifies patron that a digital checkout has expired and the item is no longer accessible in their account.
+
+- **hold.expired**: Notifies patron that a reserved item was not claimed within the hold window and the hold has been cancelled.
+
+### Automatic Workflows
+
+When OverDrive webhooks are enabled, the system automatically triggers the following workflows:
+
+**Hold Ready Notification**
+- When a reserved digital item becomes available, OverDrive sends a webhook notification
+- System sends email notification to patron (respects notification preferences)
+- Email includes direct link to access the item
+- Patron has 7 days to claim the hold (configurable)
+
+**Checkout Expiring Reminder**
+- 3 days before digital checkout expiration, OverDrive notifies the system
+- Reminder email sent to patron (respects notification preferences)
+- Email includes time remaining and instructions to renew if applicable
+
+**Checkout Expiration Notice**
+- When digital checkout expires, OverDrive notifies the system
+- Confirmation email sent to patron
+- Item automatically removed from patron's active checkouts
+
+**Hold Expiration Notice**
+- When reserved hold window closes, OverDrive notifies the system
+- Notice email sent to patron
+- Hold marked as expired in patron's account
+
+All notifications respect patron preferences. Patrons can configure notification settings for each event type through their library account preferences.
+
+### Configuration
+
+OverDrive webhook integration requires the following configuration:
+
+**Enable/Disable Integration**
+- `OVERDRIVE_ENABLED`: Boolean setting to enable or disable OverDrive integration (default: false)
+- When disabled, OverDrive events are logged but do not trigger notifications
+
+**Webhook Security**
+- `OVERDRIVE_WEBHOOK_SECRET`: Secret key provided by OverDrive used to verify webhook signatures
+- All incoming webhooks are cryptographically signed and verified before processing
+- Prevents unauthorized notifications from being processed
+
+**Email Configuration**
+- Email templates for each event type are customizable by administrators
+- Staff can modify notification text, branding, and call-to-action buttons
+- Email preview available in admin settings before deployment
+
+### Notification Preferences
+
+Patrons can control OverDrive notifications through their library account:
+
+**Accessing Preferences**
+- Preferences available via API: `GET /circulation/notification-preferences`
+- Staff can view and modify patron preferences via admin interface
+- Preferences stored in patron account settings
+
+**Available Preferences**
+- `hold_ready_notifications`: Enable/disable notifications when hold is ready
+- `checkout_expiring_notifications`: Enable/disable expiration reminders
+- `checkout_expired_notifications`: Enable/disable expiration confirmations
+- `hold_expired_notifications`: Enable/disable hold expiration notices
+- `notification_method`: Email (default) or other configured methods
+
+**User-Facing Controls**
+- Patrons access preferences through "Account Settings" > "Notifications"
+- Checkboxes for each notification type with clear descriptions
+- Settings saved immediately
+- Confirmation message displayed when preferences updated
+
+**Staff Management**
+- Staff can view patron notification preferences in patron account details
+- Staff can enable/disable specific notification types if patron requests
+- Audit trail logs all preference changes
+- Useful for patrons who temporarily want to disable notifications (e.g., vacation mode)
+
 ## Edge Cases and Limitations
 
 ### Edge Case 1: Concurrent Checkout Attempts

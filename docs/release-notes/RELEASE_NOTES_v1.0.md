@@ -108,6 +108,37 @@ Little Schitt Creek Library is proud to announce the official release of version
 
 ---
 
+## JANUARY 30, 2026 - POST-RELEASE UPDATES
+
+### OverDrive Webhook Notifications Implementation
+
+Following the initial v1.0.0 release, we have implemented automated webhook notifications for OverDrive integration:
+
+**Features Added**:
+- **Hold Ready Notifications**: Automatic notifications sent when patron holds become available for pickup
+- **Checkout Expiring Reminders**: Proactive reminders sent before item due dates
+- **SMS Notifications**: Hold-ready and expiration alerts available via SMS (when SMS provider is configured)
+- **User Preference Controls**: Patrons can control notification preferences for all notification types
+- **Queue-Based Delivery**: Webhook processing uses background queue to ensure non-blocking notification delivery
+
+**Technical Improvements**:
+- Enhanced error handling and retry logic in webhook processing
+- Comprehensive logging for all notification delivery events
+- GDPR-compliant user preference respecting with audit trails
+
+### Code Cleanup and Maintenance
+
+**Code Quality**:
+- Removed stale TODO comments from indie discovery reviews endpoint
+- Reviews feature disabled but code preserved for future restoration if needed
+
+**Quality Improvements**:
+- Improved error handling in webhook processing pipeline
+- Comprehensive logging for notification delivery tracking
+- Enhanced user preference controls ensuring GDPR compliance
+
+---
+
 ## KNOWN LIMITATIONS
 
 ### v1.0.0 Current Limitations
@@ -476,6 +507,7 @@ We welcome your feedback!
 | Version | Date | Status | Notes |
 |---------|------|--------|-------|
 | 1.0.0 | Jan 21, 2026 | Production | Initial release |
+| 1.0.0+ | Jan 30, 2026 | Production | OverDrive webhook notifications, code cleanup |
 | 0.9.5 | Jan 14, 2026 | Archived | Final beta |
 | 0.9.0 | Jan 1, 2026 | Archived | Beta release |
 | 0.1.0 | Jun 1, 2025 | Archived | Development |
@@ -529,6 +561,6 @@ Training: training@littleschitt.com
 
 **Release Date**: January 21, 2026
 **Status**: Production Ready
-**Last Updated**: January 21, 2026
+**Last Updated**: January 30, 2026
 
 Thank you for using LSC Library System v1.0.0!
