@@ -156,6 +156,7 @@ class CourseBase(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
+    prerequisite_course_ids: List[int] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
 
 
 class CourseCreate(CourseBase):
@@ -171,6 +172,7 @@ class CourseUpdate(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
+    prerequisite_course_ids: Optional[List[int]] = Field(None, description="List of course IDs that must be completed before enrolling")
 
 
 class CourseResponse(CourseBase):
@@ -190,6 +192,29 @@ class CourseWithModules(CourseResponse):
 class CourseListItem(CourseResponse):
     module_count: int = 0
     lesson_count: int = 0
+
+
+# Prerequisite schemas
+class PrerequisiteCourseInfo(BaseModel):
+    """Basic info about a prerequisite course."""
+    id: int
+    title: str
+    completed: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class CoursePrerequisitesStatus(BaseModel):
+    """Status of all prerequisites for a course."""
+    prerequisites: List[PrerequisiteCourseInfo] = []
+    all_met: bool = True
+    missing_count: int = 0
+
+
+class CourseWithPrerequisites(CourseResponse):
+    """Course with detailed prerequisite course information."""
+    prerequisite_courses: List[PrerequisiteCourseInfo] = []
 
 
 # Enrollment schemas
@@ -448,3 +473,76 @@ class ExternalResourceEnrollmentWithResource(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============ ANALYTICS SCHEMAS ============
+
+
+class WeeklyActivityDay(BaseModel):
+    """Single day of weekly activity data."""
+    day: str  # Mon, Tue, Wed, Thu, Fri, Sat, Sun
+    lessons: int = 0
+    minutes: int = 0
+
+
+class WeeklyActivityResponse(BaseModel):
+    """Weekly activity data for the last 7 days."""
+    activity: List[WeeklyActivityDay]
+    total_lessons: int = 0
+    total_minutes: int = 0
+
+
+class RecentActivityItem(BaseModel):
+    """A single activity feed item (lesson completion)."""
+    lesson_id: int
+    lesson_title: str
+    course_id: int
+    course_title: str
+    completed_at: datetime
+    xp_earned: int = 0
+    estimated_minutes: Optional[int] = None
+
+
+class StreakDay(BaseModel):
+    """Single day in streak history."""
+    date: str  # ISO date string
+    had_activity: bool
+
+
+class DifficultyDistribution(BaseModel):
+    """Course difficulty distribution."""
+    beginner: int = 0
+    intermediate: int = 0
+    advanced: int = 0
+
+
+class ComprehensiveAnalyticsResponse(BaseModel):
+    """Comprehensive learning analytics data."""
+    # Course stats
+    total_courses_enrolled: int = 0
+    courses_completed: int = 0
+    courses_in_progress: int = 0
+
+    # Lesson stats
+    total_lessons: int = 0
+    lessons_completed: int = 0
+    lesson_completion_rate: float = 0.0
+
+    # Time stats
+    total_minutes_invested: int = 0
+    total_content_minutes: int = 0
+
+    # XP and Level
+    total_xp: int = 0
+    level: int = 1
+    current_streak: int = 0
+    longest_streak: int = 0
+
+    # Difficulty distribution
+    difficulty_distribution: DifficultyDistribution
+
+    # Streak history (last 30 days)
+    streak_history: List[StreakDay] = []
+
+    # Recent activity feed
+    recent_activity: List[RecentActivityItem] = []
