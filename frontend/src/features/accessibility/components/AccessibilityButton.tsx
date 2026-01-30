@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { Accessibility } from "lucide-react";
 
 interface AccessibilityButtonProps {
   onClick: () => void;
@@ -22,7 +22,7 @@ export default function AccessibilityButton({
       aria-haspopup="dialog"
       className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-full p-4 shadow-xl hover:shadow-2xl transition-all transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
     >
-      <Settings className="w-6 h-6" aria-hidden="true" />
+      <Accessibility className="w-6 h-6" aria-hidden="true" />
     </button>
   );
 }
