@@ -100,7 +100,7 @@ export function validatePhone(phone: string): { isValid: boolean; error?: string
 
   // Must have between 10-15 digits
   if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-    return { isValid: false, error: 'Phone number must contain 10-15 digits' }
+    return { isValid: false, error: "That phone number doesn't look quite right. It should have 10 to 15 digits - like (613) 555-1234" }
   }
 
   // Check overall format (allows spaces, dashes, plus, parentheses)

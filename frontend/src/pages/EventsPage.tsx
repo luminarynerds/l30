@@ -15,6 +15,7 @@ import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPre
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { downloadICalFeed } from '@/utils/calendarExport'
+import { EMPTY_STATE_MESSAGES, getRandomLoadingMessage } from '@/constants/brandMessages'
 
 // Helper to check if event is happening today
 function isToday(dateStr: string): boolean {
@@ -1297,7 +1298,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading events...</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{getRandomLoadingMessage()}</p>
           <EventCardSkeletonList count={5} />
         </div>
       )}
@@ -1401,13 +1402,27 @@ export default function EventsPage(): React.ReactElement {
       {data && data.items.length === 0 && (
         <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p>No events found matching your filters.</p>
-          <button
-            onClick={() => setFilters({})}
-            className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
-          >
-            Clear filters
-          </button>
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            {Object.keys(filters).length > 0 || showPastEvents
+              ? EMPTY_STATE_MESSAGES.events.noEvents.message
+              : EMPTY_STATE_MESSAGES.events.noUpcoming.message}
+          </h3>
+          <p className="text-sm max-w-md mx-auto mb-4">
+            {Object.keys(filters).length > 0 || showPastEvents
+              ? EMPTY_STATE_MESSAGES.events.noEvents.suggestion
+              : EMPTY_STATE_MESSAGES.events.noUpcoming.suggestion}
+          </p>
+          {(Object.keys(filters).length > 0 || showPastEvents) && (
+            <button
+              onClick={() => {
+                setFilters({})
+                setShowPastEvents(false)
+              }}
+              className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+            >
+              {EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
+            </button>
+          )}
         </div>
       )}
 
