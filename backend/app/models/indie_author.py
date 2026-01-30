@@ -20,7 +20,6 @@ from ..core.database import Base
 class AuthorVerificationStatus(str, Enum):
     """Status of author verification process"""
     PENDING = "pending"
-    UNDER_REVIEW = "under_review"
     VERIFIED = "verified"
     REJECTED = "rejected"
     SUSPENDED = "suspended"
