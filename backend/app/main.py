@@ -14,7 +14,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
-                     law_enforcement, learning, learning_certificates, learning_gamification,
+                     law_enforcement, legal, learning, learning_certificates, learning_gamification,
                      learning_lessons, learning_paths, learning_quizzes,
                      library_agents, lifecycle, linked_data, makerspace, notifications,
                      organization_features, overdrive, overdrive_staff, overdrive_webhooks,
@@ -280,6 +280,9 @@ app.include_router(privacy.router, prefix="/api/v1")
 
 # Law enforcement request handling (Director/Legal only)
 app.include_router(law_enforcement.router, prefix="/api/v1")
+
+# Legal Resource Center (self-service forms, legal guides, court info)
+app.include_router(legal.router, prefix="/api/v1")
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
