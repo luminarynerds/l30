@@ -1,0 +1,296 @@
+/**
+ * SearchLoadingState Component
+ *
+ * Displays loading progress with per-source status indicators
+ * while federated search is executing
+ */
+
+import React, { useMemo } from 'react'
+import { Loader2, CheckCircle2, AlertCircle, Clock } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import type { SourceSearchStatus } from '../types/federated-search.types'
+
+// ==================== Types ====================
+
+interface SearchLoadingStateProps {
+  /** Per-source search status */
+  sourceStatus: SourceSearchStatus[]
+  /** Overall search status */
+  status: 'idle' | 'searching' | 'success' | 'error' | 'cancelled'
+  /** Time elapsed in milliseconds */
+  elapsedTimeMs?: number
+  /** CSS class name */
+  className?: string
+}
+
+// ==================== Component ====================
+
+/**
+ * SearchLoadingState Component
+ *
+ * Shows loading progress with animated spinners and per-source status.
+ * Provides feedback on which sources are still loading and how long it's taken.
+ *
+ * Accessibility:
+ * - Live region for status updates (aria-live)
+ * - Semantic progress indicators
+ * - ARIA labels for each source
+ * - Descriptive loading messages
+ * - Keyboard friendly (no interactive elements)
+ *
+ * @example
+ * <SearchLoadingState
+ *   status="searching"
+ *   sourceStatus={[
+ *     { source: 'local-catalog', status: 'success', resultCount: 45 },
+ *     { source: 'open-library', status: 'loading' }
+ *   ]}
+ *   elapsedTimeMs={2500}
+ * />
+ */
+export function SearchLoadingState({
+  sourceStatus,
+  status,
+  elapsedTimeMs = 0,
+  className,
+}: SearchLoadingStateProps): React.ReactElement {
+  const loadingCount = useMemo(() => sourceStatus.filter(s => s.status === 'loading' || s.status === 'pending').length, [sourceStatus])
+
+  const successCount = useMemo(() => sourceStatus.filter(s => s.status === 'success').length, [sourceStatus])
+
+  const errorCount = useMemo(() => sourceStatus.filter(s => s.status === 'error').length, [sourceStatus])
+
+  const progressPercentage = useMemo(() => {
+    if (sourceStatus.length === 0) return 0
+    return Math.round(((successCount + errorCount) / sourceStatus.length) * 100)
+  }, [sourceStatus, successCount, errorCount])
+
+  return (
+    <div className={clsx('space-y-4', className)}>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+          {status === 'searching' && (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin motion-safe:animate-spin" aria-hidden="true" />
+              <span>Searching {sourceStatus.length} sources...</span>
+            </>
+          )}
+          {status === 'success' && (
+            <>
+              <CheckCircle2 className="w-4 h-4 text-green-600" aria-hidden="true" />
+              <span>Search complete</span>
+            </>
+          )}
+          {status === 'error' && (
+            <>
+              <AlertCircle className="w-4 h-4 text-red-600" aria-hidden="true" />
+              <span>Search error</span>
+            </>
+          )}
+          {status === 'cancelled' && (
+            <>
+              <Clock className="w-4 h-4 text-gray-600" aria-hidden="true" />
+              <span>Search cancelled</span>
+            </>
+          )}
+        </h3>
+
+        {/* Time Elapsed */}
+        {elapsedTimeMs > 0 && (
+          <span className="text-xs text-gray-500 dark:text-gray-400" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
+            {formatTime(elapsedTimeMs)}
+          </span>
+        )}
+      </div>
+
+      {/* Progress Bar */}
+      {status === 'searching' && (
+        <div
+          className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden"
+          role="progressbar"
+          aria-valuenow={progressPercentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Search progress: ${progressPercentage}% complete`}
+        >
+          <div
+            className="h-full bg-gradient-to-r from-blue-500 to-cyan-500 motion-safe:transition-all motion-safe:duration-300"
+            style={{ width: `${progressPercentage}%` }}
+          />
+        </div>
+      )}
+
+      {/* Summary Stats */}
+      <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+        <div className="flex justify-between">
+          <span>Sources:</span>
+          <span>
+            <span className="text-green-600 dark:text-green-400 font-medium">{successCount}</span> completed,{' '}
+            <span className="text-blue-600 dark:text-blue-400 font-medium">{loadingCount}</span> loading,{' '}
+            <span className="text-red-600 dark:text-red-400 font-medium">{errorCount}</span> failed
+          </span>
+        </div>
+      </div>
+
+      {/* Per-Source Status List */}
+      <div
+        className="space-y-2"
+        role="region"
+        aria-label="Search source status"
+        aria-live="polite"
+        aria-atomic="false"
+      >
+        {sourceStatus.map((source) => (
+          <SourceStatusItem key={source.source} source={source} />
+        ))}
+      </div>
+
+      {/* Additional Messages */}
+      {status === 'searching' && (
+        <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+          Searching across multiple sources. Results will appear as they arrive.
+        </p>
+      )}
+
+      {status === 'error' && errorCount > 0 && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
+          <p className="text-xs text-red-700 dark:text-red-300">
+            Some sources failed to respond. Showing results from available sources.
+          </p>
+        </div>
+      )}
+
+      {status === 'cancelled' && (
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+          <p className="text-xs text-yellow-700 dark:text-yellow-300">
+            Search was cancelled. Partial results may be displayed.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ==================== Subcomponents ====================
+
+/**
+ * Individual source status item
+ *
+ * @internal
+ */
+function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.ReactElement {
+  const statusIcon = getStatusIcon(source.status)
+  const statusColor = getStatusColor(source.status)
+
+  return (
+    <div className="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+      {/* Status Icon */}
+      <div className={clsx('flex-shrink-0', statusColor.icon)}>
+        {statusIcon}
+      </div>
+
+      {/* Source Name */}
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium text-gray-900 dark:text-white">
+          {formatSourceName(source.source)}
+        </div>
+        {source.status === 'error' && source.error && (
+          <div className="text-xs text-red-600 dark:text-red-400 mt-0.5">{source.error}</div>
+        )}
+      </div>
+
+      {/* Status Label and Time */}
+      <div className="flex-shrink-0 text-right">
+        <div className={clsx('text-xs font-medium', statusColor.text)}>
+          {source.status === 'loading' && 'Loading...'}
+          {source.status === 'pending' && 'Pending...'}
+          {source.status === 'success' && 'Done'}
+          {source.status === 'error' && 'Failed'}
+          {source.status === 'cancelled' && 'Cancelled'}
+        </div>
+        {source.timeMs && (
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            {(source.timeMs / 1000).toFixed(1)}s
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ==================== Utility Functions ====================
+
+/**
+ * Get icon for status
+ *
+ * @internal
+ */
+function getStatusIcon(status: SourceSearchStatus['status']): React.ReactElement {
+  switch (status) {
+    case 'pending':
+    case 'loading':
+      return <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+    case 'success':
+      return <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+    case 'error':
+      return <AlertCircle className="w-4 h-4" aria-hidden="true" />
+    case 'cancelled':
+      return <Clock className="w-4 h-4" aria-hidden="true" />
+    default:
+      return <Clock className="w-4 h-4" aria-hidden="true" />
+  }
+}
+
+/**
+ * Get color scheme for status
+ *
+ * @internal
+ */
+function getStatusColor(status: SourceSearchStatus['status']): {
+  icon: string
+  text: string
+} {
+  switch (status) {
+    case 'pending':
+    case 'loading':
+      return { icon: 'text-blue-500', text: 'text-blue-600 dark:text-blue-400' }
+    case 'success':
+      return { icon: 'text-green-600', text: 'text-green-600 dark:text-green-400' }
+    case 'error':
+      return { icon: 'text-red-600', text: 'text-red-600 dark:text-red-400' }
+    case 'cancelled':
+      return { icon: 'text-gray-500', text: 'text-gray-600 dark:text-gray-400' }
+    default:
+      return { icon: 'text-gray-500', text: 'text-gray-600 dark:text-gray-400' }
+  }
+}
+
+/**
+ * Format source name for display
+ *
+ * @internal
+ */
+function formatSourceName(source: string): string {
+  const names: Record<string, string> = {
+    'local-catalog': 'Local Catalog',
+    'open-library': 'Open Library',
+    'google-books': 'Google Books',
+    'worldcat': 'WorldCat',
+    'isbn-search': 'ISBN Search',
+  }
+  return names[source] || source
+}
+
+/**
+ * Format milliseconds to human readable time
+ *
+ * @internal
+ */
+function formatTime(ms: number): string {
+  if (ms < 1000) return `${ms}ms`
+  const seconds = (ms / 1000).toFixed(1)
+  return `${seconds}s`
+}
+
+export default SearchLoadingState

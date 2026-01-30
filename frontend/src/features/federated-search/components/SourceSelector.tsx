@@ -1,0 +1,245 @@
+/**
+ * SourceSelector Component
+ *
+ * Allows users to select which search sources to query
+ * Shows source status and configuration options
+ */
+
+import React, { useState, useEffect } from 'react'
+import { Check, AlertCircle, Zap } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import * as api from '../services/federatedSearchApi'
+import type { SearchSource, SearchSourceConfig } from '../types/federated-search.types'
+
+// ==================== Types ====================
+
+interface SourceSelectorProps {
+  /** Currently selected sources */
+  selectedSources: SearchSource[]
+  /** Called when selection changes */
+  onSelectionChange: (sources: SearchSource[]) => void
+  /** Show all sources or only enabled ones */
+  showAllSources?: boolean
+  /** CSS class name */
+  className?: string
+  /** Authentication token for API calls */
+  token?: string
+}
+
+// ==================== Component ====================
+
+/**
+ * SourceSelector Component
+ *
+ * Checkbox group for selecting search sources with real-time status.
+ * Shows source descriptions and estimated response times.
+ *
+ * Accessibility:
+ * - Proper checkbox ARIA labels
+ * - Grouped checkbox fieldset
+ * - Keyboard navigable
+ * - Status indicators with text
+ * - Focus management
+ *
+ * @example
+ * <SourceSelector
+ *   selectedSources={['local-catalog']}
+ *   onSelectionChange={(sources) => handleSourceChange(sources)}
+ * />
+ */
+export function SourceSelector({
+  selectedSources,
+  onSelectionChange,
+  showAllSources = false,
+  className,
+  token,
+}: SourceSelectorProps): React.ReactElement {
+  const [sources, setSources] = useState<SearchSourceConfig[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Fetch available sources
+  useEffect(() => {
+    let isMounted = true
+
+    const fetchSources = async () => {
+      try {
+        setLoading(true)
+        const availableSources = await api.getAvailableSources(token)
+        if (isMounted) {
+          setSources(availableSources)
+          setError(null)
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError('Failed to load sources')
+          setSources([])
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchSources()
+
+    return () => {
+      isMounted = false
+    }
+  }, [token])
+
+  const visibleSources = showAllSources ? sources : sources.filter(s => s.enabled)
+
+  if (loading) {
+    return (
+      <div className={clsx('space-y-2', className)}>
+        <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Sources</div>
+        <div className="space-y-2">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className={clsx('space-y-2', className)}>
+        <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Sources</div>
+        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        </div>
+      </div>
+    )
+  }
+
+  const toggleSource = (source: SearchSource) => {
+    if (selectedSources.includes(source)) {
+      onSelectionChange(selectedSources.filter(s => s !== source))
+    } else {
+      onSelectionChange([...selectedSources, source])
+    }
+  }
+
+  const selectAll = () => {
+    onSelectionChange(visibleSources.map(s => s.id))
+  }
+
+  const selectNone = () => {
+    onSelectionChange([])
+  }
+
+  return (
+    <fieldset className={clsx('space-y-3', className)}>
+      <legend className="text-sm font-semibold text-gray-900 dark:text-white">Search Sources</legend>
+
+      {/* Select All/None Buttons */}
+      <div className="flex gap-2">
+        <button
+          onClick={selectAll}
+          className="text-xs px-2 py-1 rounded text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          aria-label="Select all sources"
+        >
+          All
+        </button>
+        <button
+          onClick={selectNone}
+          className="text-xs px-2 py-1 rounded text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          aria-label="Deselect all sources"
+        >
+          None
+        </button>
+      </div>
+
+      {/* Source Checkboxes */}
+      <div className="space-y-2 border-t border-gray-200 dark:border-gray-700 pt-3">
+        {visibleSources.map(source => (
+          <SourceCheckbox
+            key={source.id}
+            source={source}
+            isSelected={selectedSources.includes(source.id)}
+            onChange={() => toggleSource(source.id)}
+          />
+        ))}
+      </div>
+
+      {/* Selected Count */}
+      <div className="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700">
+        {selectedSources.length === 0
+          ? 'No sources selected'
+          : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
+      </div>
+    </fieldset>
+  )
+}
+
+// ==================== Subcomponent ====================
+
+interface SourceCheckboxProps {
+  source: SearchSourceConfig
+  isSelected: boolean
+  onChange: () => void
+}
+
+/**
+ * Individual source checkbox
+ *
+ * @internal
+ */
+function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): React.ReactElement {
+  return (
+    <label className="flex items-start gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors">
+      {/* Checkbox */}
+      <input
+        type="checkbox"
+        checked={isSelected}
+        onChange={onChange}
+        className="w-4 h-4 mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        aria-label={`Include ${source.name} in search`}
+        aria-describedby={`source-desc-${source.id}`}
+      />
+
+      {/* Source Info */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-gray-900 dark:text-white">{source.name}</span>
+
+          {/* Status Badge */}
+          {!source.enabled && (
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+              <AlertCircle className="w-3 h-3" aria-hidden="true" />
+              Disabled
+            </span>
+          )}
+          {source.requiresAuth && (
+            <span
+              className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300"
+              title="Requires authentication"
+            >
+              <Zap className="w-3 h-3" aria-hidden="true" />
+              Auth
+            </span>
+          )}
+        </div>
+
+        {/* Description */}
+        <p id={`source-desc-${source.id}`} className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+          {source.description}
+        </p>
+
+        {/* Metadata */}
+        <div className="flex items-center justify-between mt-1.5 text-xs text-gray-500 dark:text-gray-500">
+          <span>Avg. confidence: {source.averageConfidence}%</span>
+          <span>~{source.estimatedResponseTime}ms</span>
+        </div>
+      </div>
+
+      {/* Checkmark */}
+      {isSelected && <Check className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true" />}
+    </label>
+  )
+}
+
+export default SourceSelector
