@@ -18,7 +18,7 @@ import sqlalchemy as sa
 
 
 revision: str = 'le02_add_director_legal_roles'
-down_revision: Union[str, None] = 'legal001'
+down_revision: Union[str, None] = 'le01_add_law_enforcement'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
