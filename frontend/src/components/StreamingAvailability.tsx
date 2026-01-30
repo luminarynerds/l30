@@ -1,0 +1,259 @@
+import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  getStreamingAvailability,
+  checkoutStreamingContent,
+  CatalogStreamingAvailability,
+  StreamingCatalogItem,
+  formatServiceName,
+  formatContentType,
+  formatDuration,
+} from '../services/streaming-api'
+import {
+  Play,
+  ExternalLink,
+  Smartphone,
+  Globe,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+interface StreamingAvailabilityProps {
+  catalogItemId: number
+  catalogItemTitle?: string
+  compact?: boolean
+}
+
+export default function StreamingAvailability({
+  catalogItemId,
+  catalogItemTitle,
+  compact = false,
+}: StreamingAvailabilityProps) {
+  const { token, isAuthenticated } = useAuth()
+  const [loading, setLoading] = useState(true)
+  const [availability, setAvailability] = useState<CatalogStreamingAvailability | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [checkingOut, setCheckingOut] = useState<number | null>(null)
+
+  useEffect(() => {
+    async function fetchAvailability() {
+      if (!token) {
+        setLoading(false)
+        return
+      }
+      try {
+        const data = await getStreamingAvailability(token, catalogItemId)
+        setAvailability(data)
+        setError(null)
+      } catch (err: any) {
+        if (err.message?.includes('404') || err.message?.includes('not found')) {
+          setAvailability(null)
+        } else {
+          setError(err.message || 'Failed to check streaming availability')
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchAvailability()
+  }, [token, catalogItemId])
+
+  const handleCheckout = async (item: StreamingCatalogItem) => {
+    if (!token) {
+      toast.error('Please sign in to check out streaming content')
+      return
+    }
+
+    setCheckingOut(item.id)
+    try {
+      await checkoutStreamingContent(token, item.id)
+      toast.success(`Successfully checked out "${item.title}"`)
+      // Open the streaming link
+      if (item.web_deep_link) {
+        window.open(item.web_deep_link, '_blank')
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Checkout failed')
+    } finally {
+      setCheckingOut(null)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`}>
+        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+        <span className="text-gray-500">Checking streaming...</span>
+      </div>
+    )
+  }
+
+  if (error) {
+    return null // Silently fail for errors
+  }
+
+  if (!availability || !availability.has_streaming) {
+    return null // Don't show anything if no streaming available
+  }
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2 flex-wrap">
+        {availability.streaming_options.map((option) => (
+          <a
+            key={option.id}
+            href={option.web_deep_link || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              option.service_name === 'hoopla'
+                ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+            }`}
+            title={`Stream on ${option.service_name ? formatServiceName(option.service_name as any) : 'streaming service'}`}
+          >
+            <Play className="w-3.5 h-3.5" />
+            {option.service_name ? formatServiceName(option.service_name as any) : 'Stream'}
+          </a>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-100 p-4">
+      <div className="flex items-center gap-2 mb-3">
+        <Play className="w-5 h-5 text-purple-600" />
+        <h3 className="font-semibold text-gray-900">Streaming Available</h3>
+      </div>
+
+      <div className="space-y-3">
+        {availability.streaming_options.map((option) => (
+          <div
+            key={option.id}
+            className="bg-white rounded-lg p-4 flex items-center justify-between"
+          >
+            <div className="flex items-center gap-4">
+              <div
+                className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                  option.service_name === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                }`}
+              >
+                <Play
+                  className={`w-6 h-6 ${
+                    option.service_name === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                  }`}
+                />
+              </div>
+              <div>
+                <p className="font-medium text-gray-900">
+                  {option.service_name ? formatServiceName(option.service_name as any) : 'Stream'}
+                </p>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <span>{formatContentType(option.content_type)}</span>
+                  {option.duration_minutes && (
+                    <>
+                      <span>•</span>
+                      <span>{formatDuration(option.duration_minutes)}</span>
+                    </>
+                  )}
+                </div>
+                {option.is_available ? (
+                  <div className="flex items-center gap-1 text-sm text-green-600 mt-1">
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    Available now
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 text-sm text-orange-600 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    Currently unavailable
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    onClick={() => handleCheckout(option)}
+                    disabled={checkingOut === option.id || !option.is_available}
+                    className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
+                      option.is_available
+                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                    }`}
+                  >
+                    {checkingOut === option.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Play className="w-4 h-4" />
+                    )}
+                    Check Out
+                  </button>
+                  {option.web_deep_link && (
+                    <a
+                      href={option.web_deep_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Open in browser"
+                    >
+                      <Globe className="w-5 h-5" />
+                    </a>
+                  )}
+                  {option.app_deep_link && (
+                    <a
+                      href={option.app_deep_link}
+                      className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Open in app"
+                    >
+                      <Smartphone className="w-5 h-5" />
+                    </a>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-gray-500">Sign in to check out</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p className="text-xs text-gray-500 mt-3">
+        Streaming checkouts count toward your monthly limit and expire automatically.
+      </p>
+    </div>
+  )
+}
+
+// Compact badge component for use in lists
+export function StreamingBadge({ catalogItemId }: { catalogItemId: number }) {
+  const { token } = useAuth()
+  const [hasStreaming, setHasStreaming] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    async function check() {
+      if (!token) return
+      try {
+        const data = await getStreamingAvailability(token, catalogItemId)
+        setHasStreaming(data.has_streaming)
+      } catch {
+        setHasStreaming(false)
+      }
+    }
+    check()
+  }, [token, catalogItemId])
+
+  if (hasStreaming === null || !hasStreaming) return null
+
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
+      <Play className="w-3 h-3" />
+      Streaming
+    </span>
+  )
+}
