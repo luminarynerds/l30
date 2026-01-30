@@ -995,7 +995,7 @@ export default function CatalogPage(): React.ReactElement {
         )}
       </div>
 
-      {!submittedQuery && !hasActiveFilters && !isLoading && (
+      {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2">Ready to explore our collection</p>
