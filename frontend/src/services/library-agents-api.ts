@@ -313,34 +313,6 @@ export async function searchKnowledgeBase(
   }
 }
 
-export async function getKnowledgeBaseEntries(
-  token: string,
-  options?: {
-    category?: string
-    department?: string
-    page?: number
-    per_page?: number
-  }
-): Promise<{ entries: KnowledgeBaseEntry[]; total: number }> {
-  try {
-    const params = new URLSearchParams()
-    if (options?.category) params.set('category', options.category)
-    if (options?.department) params.set('department', options.department)
-    if (options?.page) params.set('page', String(options.page))
-    if (options?.per_page) params.set('per_page', String(options.per_page))
-    const queryString = params.toString() ? `?${params.toString()}` : ''
-    // Note: This assumes backend has a GET endpoint for listing all entries
-    // If not available, we'll simulate with search
-    const entries = await searchKnowledgeBase('', options, token)
-    return { entries, total: entries.length }
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch knowledge base entries')
-    }
-    throw error
-  }
-}
-
 export async function createKnowledgeBaseEntry(
   token: string,
   data: KnowledgeBaseCreateData

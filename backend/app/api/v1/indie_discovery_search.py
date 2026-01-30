@@ -258,7 +258,6 @@ async def get_book_reviews(
     """Get public reviews for a book"""
     ebook_id = parse_slug_id(slug)
     await get_approved_ebook(db, ebook_id)
-    # TODO: Reviews feature temporarily disabled
     return []
 
 

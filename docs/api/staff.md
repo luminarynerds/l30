@@ -24,10 +24,16 @@ The Staff API provides endpoints for library staff to manage patrons, perform ci
 9. [List All Checkouts](#list-all-checkouts)
 10. [Override Renewal](#override-renewal)
 
+### Automatic Notifications System
+11. [Notification Types](#notification-types)
+12. [User Preference Controls](#user-preference-controls)
+13. [Notification Delivery](#notification-delivery)
+14. [Notification History](#notification-history)
+
 ### Lost Item Management
-11. [Preview Lost Items](#preview-lost-items)
-12. [Get Lost Items Count](#get-lost-items-count)
-13. [Process Lost Items](#process-lost-items)
+15. [Preview Lost Items](#preview-lost-items)
+16. [Get Lost Items Count](#get-lost-items-count)
+17. [Process Lost Items](#process-lost-items)
 
 ---
 
@@ -697,6 +703,242 @@ curl -X POST "http://localhost:8000/api/v1/staff/override-renew/125" \
 - Renewal count is incremented
 - New due date calculated from current time (not old due date)
 - If overdue, status changes back to `active`
+
+---
+
+## Automatic Notifications System
+
+The staff API integrates with automatic notification systems to keep patrons informed about their library activities. This system processes notifications through OverDrive webhooks, user preferences, and a queue-based delivery model.
+
+### Notification Types
+
+#### Hold-Ready Notifications
+
+Sent when a patron's held item becomes available for pickup.
+
+**Trigger:** OverDrive webhook indicates a hold is ready
+**User Preference:** `email_hold_ready`
+**Delivery:** Email notification to patron
+**Example:** "Your hold on 'The Great Gatsby' is ready for pickup at the library"
+
+**Implementation Details:**
+- Triggered automatically when an item is checked in and the next patron in hold queue is notified
+- Respects patron's email preference settings
+- Includes item title, author, and pickup instructions
+- Sent through queue-based delivery system for reliable processing
+
+#### Checkout-Expiring Reminders
+
+Sent shortly before a patron's checkout is due to expire.
+
+**Trigger:** OverDrive webhook or scheduled task
+**User Preference:** `email_due_date_reminder`
+**Delivery:** Email notification to patron
+**Default Timing:** 3 days before due date (configurable)
+**Example:** "Your checkout for 'Clean Code' is due in 3 days on January 28, 2024"
+
+**Implementation Details:**
+- Automatically generated based on checkout due dates
+- Can be triggered by OverDrive webhooks for integrated content
+- Allows patrons to renew before deadline
+- Respects patron's email preference settings
+
+#### Checkout-Expired Notifications
+
+Sent when a patron's checkout becomes overdue.
+
+**Trigger:** Automated job at checkout due date/time
+**Delivery:** Email notification to patron
+**Information Included:** Item details, fine calculation, renewal options
+**Example:** "Your checkout for 'Python Crash Course' is now overdue. Fine accruing at $0.50/day"
+
+**Implementation Details:**
+- Triggered automatically when due date passes
+- Provides information about accruing fines
+- Offers renewal option if eligible
+- Queue-based delivery ensures reliable notification
+
+#### Hold-Expired Notifications
+
+Sent when a patron's hold request expires.
+
+**Trigger:** Scheduled expiration task
+**Delivery:** Email notification to patron
+**Information Included:** Item title, expiration reason, option to re-request
+**Default Hold Period:** 7 days from ready date (configurable)
+
+**Implementation Details:**
+- Notifies patron when hold expires after pickup deadline
+- Allows patron to resubmit hold request
+- Archives hold record for audit purposes
+
+### User Preference Controls
+
+Patrons can manage their notification preferences through their account settings. Staff can view and update these preferences when assisting patrons.
+
+**Preference Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `email_hold_ready` | boolean | Receive email when hold is ready for pickup |
+| `email_due_date_reminder` | boolean | Receive email reminder before checkout expires |
+
+**Managing Patron Notification Preferences:**
+
+Staff can view patron preferences in the Get Patron Details endpoint response, which includes notification settings. To modify preferences, use the Update Patron endpoint.
+
+**Example - View Patron with Notification Preferences:**
+```bash
+curl -X GET "http://localhost:8000/api/v1/staff/patrons/42" \
+  -H "Authorization: Bearer <staff_token>"
+```
+
+Response includes notification settings:
+```json
+{
+  "id": 42,
+  "email": "patron@example.com",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email_hold_ready": true,
+  "email_due_date_reminder": true,
+  ...
+}
+```
+
+**Example - Disable Notifications for Patron:**
+```bash
+curl -X PUT "http://localhost:8000/api/v1/staff/patrons/42" \
+  -H "Authorization: Bearer <staff_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email_hold_ready": false,
+    "email_due_date_reminder": false
+  }'
+```
+
+**Staff Use Cases:**
+- Assisting patrons who no longer want to receive notifications
+- Re-enabling notifications for patrons who opted out
+- Troubleshooting notification delivery issues
+- Reviewing patron communication preferences during account setup
+
+### Notification Delivery
+
+Notifications are delivered through a robust, queue-based system designed for reliability and scalability.
+
+**Delivery Architecture:**
+
+1. **Queue-Based Model (Non-Blocking)**
+   - Notification requests are added to a message queue immediately
+   - Returning the API response doesn't wait for email to be sent
+   - Prevents timeouts on circulation operations
+   - Ensures system performance is not affected by email delays
+
+2. **Email Template System**
+   - Pre-designed HTML and plain-text templates
+   - Personalized with patron and item information
+   - Professional branding and consistent styling
+   - Responsive design for mobile and desktop clients
+
+3. **SMS Support**
+   - SMS notifications available when phone number on file
+   - SMS templates for critical notifications (holds ready, overdue)
+   - Fallback to email if SMS delivery fails
+   - Controlled by separate preference flags per patron
+
+4. **Retry Mechanism**
+   - Failed notifications automatically retry with exponential backoff
+   - Retry count: Up to 3 attempts (configurable)
+   - Retry delay: 5 minutes, 15 minutes, 1 hour
+   - Dead letter queue for notifications exceeding retry limit
+   - Admin alerts for persistent delivery failures
+
+**Delivery Status Tracking:**
+- Each notification attempt is logged with timestamp
+- Success, failure, and retry status recorded
+- Email bounces and permanent failures captured
+- Failed notifications flagged for manual investigation
+
+**Configuration:**
+- Email queue timeout: 5 minutes per send attempt
+- SMS delivery: Real-time with fallback to email
+- Batch processing: Notifications sent in batches of 100 per minute
+- Rate limiting: Prevents overwhelming email service
+
+### Notification History
+
+Patrons can view their notification history, and administrators can query notifications for auditing and troubleshooting purposes.
+
+**Patron Notification History:**
+
+Patrons can access their sent notifications through the Patron API:
+- Email addresses notifications were sent to
+- Notification type (hold-ready, due-date, overdue, etc.)
+- Timestamp of notification
+- Associated item details
+
+**Admin Notification Query:**
+
+Staff with admin privileges can query notification history for:
+- Auditing notification delivery
+- Troubleshooting failed notifications
+- Compliance reporting
+- Usage analytics
+
+**Query Parameters:**
+- `patron_id`: Filter by specific patron
+- `notification_type`: Filter by type (hold_ready, due_date_reminder, checkout_expired, hold_expired)
+- `status`: Filter by status (sent, failed, bounced, pending_retry)
+- `date_range`: Query notifications within date range
+- `limit` and `offset`: Pagination
+
+**Example - Query Notification History:**
+```bash
+# Get failed notifications for specific patron
+curl -X GET "http://localhost:8000/api/v1/staff/notifications?patron_id=42&status=failed" \
+  -H "Authorization: Bearer <admin_token>"
+
+# Get all hold-ready notifications in date range
+curl -X GET "http://localhost:8000/api/v1/staff/notifications?notification_type=hold_ready&start_date=2024-01-01&end_date=2024-01-31" \
+  -H "Authorization: Bearer <admin_token>"
+```
+
+**Response Structure:**
+```json
+{
+  "notifications": [
+    {
+      "id": 1001,
+      "patron_id": 42,
+      "notification_type": "hold_ready",
+      "status": "sent",
+      "recipient": "patron@example.com",
+      "item_id": 55,
+      "item_title": "The Great Gatsby",
+      "sent_at": "2024-01-28T14:30:00Z",
+      "delivery_method": "email",
+      "retry_count": 0
+    }
+  ],
+  "total_count": 150
+}
+```
+
+**Notification Status Values:**
+- `pending`: Queued for delivery
+- `sent`: Successfully delivered
+- `failed`: Delivery failed after all retries
+- `bounced`: Email address invalid
+- `pending_retry`: Scheduled for retry
+- `unsubscribed`: Patron opted out of this notification type
+
+**Use Cases:**
+- Verifying notifications were sent to patrons
+- Investigating why patron claims they didn't receive notification
+- Compliance auditing for required notifications
+- Analyzing notification delivery patterns
+- Identifying problematic email addresses
 
 ---
 

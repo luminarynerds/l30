@@ -14,8 +14,9 @@ Complete guide to managing the library catalog: adding items, editing details, b
 5. [Bulk Operations](#bulk-operations)
 6. [Search and Filter](#search-and-filter)
 7. [Item Metadata](#item-metadata)
-8. [Inventory Management](#inventory-management)
-9. [Troubleshooting](#troubleshooting)
+8. [OverDrive Catalog Integration](#overdrive-catalog-integration)
+9. [Inventory Management](#inventory-management)
+10. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -624,6 +625,71 @@ Call numbers organize items on shelf:
 - Select "Adult Fiction"  System assigns "FIC"
 - Select "Science Fiction"  System suggests "813.6"
 - Can override if needed
+
+---
+
+## OverDrive Catalog Integration
+
+### OverDrive in the Catalog
+
+OverDrive is a digital content service that provides eBooks, audiobooks, and other digital media. These items are integrated into the library's catalog and function alongside physical materials.
+
+### OverDrive Holdings and Synchronization
+
+**How OverDrive items appear in the catalog**:
+
+1. **Catalog Display**: OverDrive items appear in search results just like physical books
+   - Marked with a digital icon or "eBook/Audiobook" label
+   - Show availability status
+   - Display platform information
+
+2. **Automatic Synchronization**: OverDrive holdings are automatically synchronized with the library catalog
+   - Happens on a scheduled basis (usually daily)
+   - Ensures availability data stays current
+   - Updates copy counts and hold queues
+   - No manual staff action required
+
+3. **Patrons and Staff**: Can search for OverDrive items using the same search tools as physical materials
+
+### Patron Holds and Notifications on OverDrive Items
+
+When patrons place holds on OverDrive items:
+
+1. **Holds System**: Works similarly to physical item holds
+   - Patrons can view hold queue position
+   - Automatic notification when item becomes available
+
+2. **Automatic Notifications**: Patrons will receive automatic notifications when items become available
+   - Sent to their email if notifications are enabled in preferences
+   - Notification includes checkout instructions and link to item
+   - Staff do not need to send these manually
+
+3. **Hold Expiration**: If patrons don't act on available holds, they may expire according to system settings
+   - Patrons receive reminders before holds expire
+   - Automatic system notifications keep patrons informed
+
+### Due Date Reminders for OverDrive Checkouts
+
+**Automatic reminder system**:
+
+1. **Before Due Date**: Patrons receive reminder emails automatically before checkouts expire
+   - Reminder timing follows system settings (typically 1-3 days before expiration)
+   - Includes due date and renewal instructions
+   - Applies to all OverDrive items (eBooks, audiobooks, etc.)
+
+2. **No Staff Involvement**: These reminders are automatic system-generated messages
+   - Staff don't need to send manual reminders
+   - Patrons see them as coming from the library system
+
+3. **Easy Renewal**: Reminders include instructions for renewing items if available
+
+### What Catalog Staff Should Know
+
+- OverDrive items sync automatically with the catalog
+- Hold notifications happen automatically without staff action
+- Patrons can access items immediately when holds are ready
+- The system handles all notification communication
+- Regular catalog maintenance (weeding, editing) doesn't affect OverDrive integration
 
 ---
 
