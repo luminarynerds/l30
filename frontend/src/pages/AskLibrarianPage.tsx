@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Send, Sparkles, Users, MessageCircle, ThumbsUp, ThumbsDown, X, ArrowLeft } from "lucide-react";
 import api from "../services/api";
 import toast from "react-hot-toast";
+import { getAgentIcon } from "../utils/icons";
 
 interface Agent {
   id: number;
@@ -203,7 +204,9 @@ export default function AskLibrarianPage() {
                       <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                         {agent.name}
                       </h3>
-                      <span className="text-xl">{agent.emoji}</span>
+                      <span className="text-lsc-orange dark:text-lsc-orange-light">
+                        {getAgentIcon(agent.emoji, "w-5 h-5")}
+                      </span>
                     </div>
                     <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-3">
                       {agent.role}
@@ -276,7 +279,9 @@ export default function AskLibrarianPage() {
                     <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {chatSession.agent.name}
                     </h2>
-                    <span className="text-xl">{chatSession.agent.emoji}</span>
+                    <span className="text-lsc-orange dark:text-lsc-orange-light">
+                      {getAgentIcon(chatSession.agent.emoji, "w-5 h-5")}
+                    </span>
                   </div>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                     {chatSession.agent.role} • {chatSession.agent.department}
