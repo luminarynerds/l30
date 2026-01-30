@@ -14,8 +14,9 @@ Complete guide for administrative functions: staff management, permissions, repo
 5. [Board Management](#board-management)
 6. [Financial Tracking](#financial-tracking)
 7. [Acquisition Management](#acquisition-management)
-8. [System Settings](#system-settings)
-9. [Backup and Recovery](#backup-and-recovery)
+8. [OverDrive Operations and Notifications](#overdrive-operations-and-notifications)
+9. [System Settings](#system-settings)
+10. [Backup and Recovery](#backup-and-recovery)
 
 ---
 
@@ -699,6 +700,61 @@ Process of removing outdated items from collection:
    - Items moved to "Withdrawn" status
    - Removed from circulation
    - May be donated or recycled
+
+---
+
+## OverDrive Operations and Notifications
+
+### Understanding OverDrive in the System
+
+OverDrive is an external digital content provider integrated with the library's catalog and circulation system. Patrons can place holds on OverDrive items and receive automatic notifications throughout the checkout process.
+
+### Hold Notifications
+
+When patrons place holds on OverDrive items:
+
+1. **Hold Ready Notifications**: When a hold becomes available, patrons automatically receive email notifications (if they have email notifications enabled in their preferences)
+2. **Automatic Processing**: These notifications are sent by the system without staff intervention
+3. **Patron Control**: Patrons can enable or disable email notifications in their account preferences
+
+### Checkout Expiration Reminders
+
+OverDrive items have checkout periods that automatically expire:
+
+1. **Automatic Reminders**: Before checkouts expire, patrons receive automatic reminder emails
+2. **Timing**: Reminders are sent according to system settings (typically 1-3 days before expiration)
+3. **No Staff Action Needed**: These reminders happen automatically without staff involvement
+
+### Managing Patron Notification Preferences
+
+Staff can help patrons control their notification settings:
+
+1. **Navigation**: Click **Admin** > **Patron Management** > **Search Patron**
+2. **Open patron account**:
+   - Search for patron by name or ID
+   - Click to open their profile
+3. **Notification Preferences**:
+   - Click **"Notification Preferences"** tab
+   - Options include:
+     - Email notifications for holds ready
+     - Email notifications for expiring checkouts
+     - SMS notifications (if enabled)
+     - Phone call notifications (if enabled)
+     - Language preference
+4. **Enable/Disable Options**:
+   - Check or uncheck notification methods
+   - Patron can opt out of specific types
+5. **Save Changes**:
+   - Click **"Update Preferences"**
+   - Changes take effect immediately
+
+### What Staff Should Know
+
+- Patrons will see notifications as automatic system behavior, not staff action
+- Notification emails contain relevant information (hold status, due date, etc.)
+- If patrons report not receiving notifications, check their preferences are enabled
+- Email notifications require a valid email address in the patron account
+- Notification preferences are per-patron, not system-wide overrides
 
 ---
 

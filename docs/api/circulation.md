@@ -1032,6 +1032,229 @@ curl -X GET "http://localhost:8000/api/v1/circulation/fines?include_paid=false" 
 
 ---
 
+## OverDrive Webhooks
+
+Receive real-time notifications from OverDrive about patron hold status, checkout expiration, and other circulation events.
+
+**Endpoint:** `POST /api/v1/webhooks/overdrive/notify`
+
+**Authentication:** HMAC-SHA256 signature verification (see Security section)
+
+### Supported Event Types
+
+| Event | Description |
+|-------|-------------|
+| `hold.ready` | Notifies patron that their hold is ready for pickup |
+| `checkout.expiring` | Reminds patron that their checkout is about to expire (24 hours before due date) |
+| `checkout.expired` | Notifies patron that their checkout has expired and is overdue |
+| `hold.expired` | Notifies patron that their hold has expired (not picked up within 7 days) |
+
+### Security
+
+OverDrive signs all webhook requests with an HMAC-SHA256 signature to ensure request authenticity.
+
+**Header:** `X-OverDrive-Signature`
+
+**Verification Process:**
+1. Extract the signature from the `X-OverDrive-Signature` header
+2. Compute HMAC-SHA256 of the raw request body using your webhook secret as the key
+3. Compare computed signature with provided signature (constant-time comparison)
+
+**Configuration:**
+Set your webhook secret via environment variable:
+```
+OVERDRIVE_WEBHOOK_SECRET=your_webhook_secret_here
+```
+
+**Verification Example (Python):**
+```python
+import hmac
+import hashlib
+
+def verify_overdrive_signature(request_body, signature, secret):
+    computed_sig = hmac.new(
+        secret.encode(),
+        request_body,
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(computed_sig, signature)
+```
+
+### Request Body Structure
+
+**Hold Ready Event Example:**
+```json
+{
+  "event_type": "hold.ready",
+  "event_id": "evt_1234567890",
+  "timestamp": "2024-01-28T15:30:00Z",
+  "patron": {
+    "external_id": "pat_5",
+    "email": "patron@example.com",
+    "name": "John Doe"
+  },
+  "hold": {
+    "hold_id": "hold_45",
+    "item_id": "item_42",
+    "item_title": "Python Programming for Beginners",
+    "item_author": "John Smith",
+    "pickup_location": "Downtown Library",
+    "expiry_date": "2024-02-04T15:30:00Z"
+  }
+}
+```
+
+**Checkout Expiring Event Example:**
+```json
+{
+  "event_type": "checkout.expiring",
+  "event_id": "evt_1234567891",
+  "timestamp": "2024-02-17T10:00:00Z",
+  "patron": {
+    "external_id": "pat_5",
+    "email": "patron@example.com",
+    "name": "John Doe"
+  },
+  "checkout": {
+    "checkout_id": "chk_123",
+    "item_id": "item_42",
+    "item_title": "Python Programming for Beginners",
+    "item_author": "John Smith",
+    "due_date": "2024-02-18T10:00:00Z",
+    "days_until_expiry": 1
+  }
+}
+```
+
+**Checkout Expired Event Example:**
+```json
+{
+  "event_type": "checkout.expired",
+  "event_id": "evt_1234567892",
+  "timestamp": "2024-02-18T11:00:00Z",
+  "patron": {
+    "external_id": "pat_5",
+    "email": "patron@example.com",
+    "name": "John Doe"
+  },
+  "checkout": {
+    "checkout_id": "chk_123",
+    "item_id": "item_42",
+    "item_title": "Python Programming for Beginners",
+    "item_author": "John Smith",
+    "due_date": "2024-02-18T10:00:00Z",
+    "days_overdue": 1
+  }
+}
+```
+
+**Hold Expired Event Example:**
+```json
+{
+  "event_type": "hold.expired",
+  "event_id": "evt_1234567893",
+  "timestamp": "2024-02-04T15:31:00Z",
+  "patron": {
+    "external_id": "pat_5",
+    "email": "patron@example.com",
+    "name": "John Doe"
+  },
+  "hold": {
+    "hold_id": "hold_45",
+    "item_id": "item_42",
+    "item_title": "Python Programming for Beginners",
+    "item_author": "John Smith",
+    "expiry_date": "2024-02-04T15:30:00Z"
+  }
+}
+```
+
+### Response
+
+**Success (200 OK):**
+```json
+{
+  "ok": true,
+  "message": "Processed hold.ready"
+}
+```
+
+**Fields:**
+- `ok` (boolean): Indicates successful webhook processing
+- `message` (string): Summary of processed event
+
+**Error (400 Bad Request - Invalid Signature):**
+```json
+{
+  "detail": "Invalid webhook signature"
+}
+```
+
+**Error (400 Bad Request - Malformed Payload):**
+```json
+{
+  "detail": "Invalid event payload"
+}
+```
+
+### cURL Example
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/webhooks/overdrive/notify" \
+  -H "X-OverDrive-Signature: abc123def456..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event_type": "hold.ready",
+    "event_id": "evt_1234567890",
+    "timestamp": "2024-01-28T15:30:00Z",
+    "patron": {
+      "external_id": "pat_5",
+      "email": "patron@example.com",
+      "name": "John Doe"
+    },
+    "hold": {
+      "hold_id": "hold_45",
+      "item_id": "item_42",
+      "item_title": "Python Programming for Beginners",
+      "item_author": "John Smith",
+      "pickup_location": "Downtown Library",
+      "expiry_date": "2024-02-04T15:30:00Z"
+    }
+  }'
+```
+
+### Error Handling
+
+**Invalid Signatures:**
+- Webhook is rejected with 400 Bad Request
+- No action is taken on the patron's account
+- OverDrive retry policy applies (typically 3-5 retries with exponential backoff)
+
+**Malformed Events:**
+- Invalid event types or missing required fields return 400 Bad Request
+- Event is not processed
+- Check webhook configuration and OverDrive integration
+
+**Duplicate Events:**
+- Events are idempotent based on `event_id`
+- Retried webhooks with same `event_id` are processed only once
+- Prevents double notifications or status updates
+
+**Processing Failures:**
+- If internal error occurs, return 500 Internal Server Error
+- OverDrive will retry the webhook
+- Check application logs for details
+
+### Notes
+
+- All timestamps are in ISO 8601 format (UTC)
+- Webhook delivery is not guaranteed; implement eventual consistency patterns
+- Webhooks are processed asynchronously to prevent blocking responses
+- Event processing creates appropriate notifications to patrons (email, SMS, push)
+- Hold ready events trigger automatic notification to patron
+
+---
+
 ## Error Handling
 
 ### Fine Blocks

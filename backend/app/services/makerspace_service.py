@@ -19,7 +19,7 @@ from ..models.makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceJob,
     MakerspaceCertificationType, MakerspaceCertification,
     MakerspacePayment, ConsumableItem, ConsumableUsage,
-    SafetyIncident, EquipmentMaintenance,
+    SafetyIncident, MakerspaceEquipmentMaintenance,
     ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
     CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
     PaymentStatus
@@ -1414,30 +1414,30 @@ class MaintenanceService:
         end_date: date | None = None,
         page: int = 1,
         per_page: int = 20
-    ) -> tuple[list[EquipmentMaintenance], int]:
+    ) -> tuple[list[MakerspaceEquipmentMaintenance], int]:
         """Get maintenance records with filtering."""
-        query = select(EquipmentMaintenance)
-        count_query = select(func.count(EquipmentMaintenance.id))
+        query = select(MakerspaceEquipmentMaintenance)
+        count_query = select(func.count(MakerspaceEquipmentMaintenance.id))
 
         if resource_id:
-            query = query.where(EquipmentMaintenance.resource_id == resource_id)
-            count_query = count_query.where(EquipmentMaintenance.resource_id == resource_id)
+            query = query.where(MakerspaceEquipmentMaintenance.resource_id == resource_id)
+            count_query = count_query.where(MakerspaceEquipmentMaintenance.resource_id == resource_id)
 
         if maintenance_type:
-            query = query.where(EquipmentMaintenance.maintenance_type == maintenance_type)
-            count_query = count_query.where(EquipmentMaintenance.maintenance_type == maintenance_type)
+            query = query.where(MakerspaceEquipmentMaintenance.maintenance_type == maintenance_type)
+            count_query = count_query.where(MakerspaceEquipmentMaintenance.maintenance_type == maintenance_type)
 
         if status:
-            query = query.where(EquipmentMaintenance.status == status)
-            count_query = count_query.where(EquipmentMaintenance.status == status)
+            query = query.where(MakerspaceEquipmentMaintenance.status == status)
+            count_query = count_query.where(MakerspaceEquipmentMaintenance.status == status)
 
         if start_date:
-            query = query.where(EquipmentMaintenance.scheduled_date >= start_date)
-            count_query = count_query.where(EquipmentMaintenance.scheduled_date >= start_date)
+            query = query.where(MakerspaceEquipmentMaintenance.scheduled_date >= start_date)
+            count_query = count_query.where(MakerspaceEquipmentMaintenance.scheduled_date >= start_date)
 
         if end_date:
-            query = query.where(EquipmentMaintenance.scheduled_date <= end_date)
-            count_query = count_query.where(EquipmentMaintenance.scheduled_date <= end_date)
+            query = query.where(MakerspaceEquipmentMaintenance.scheduled_date <= end_date)
+            count_query = count_query.where(MakerspaceEquipmentMaintenance.scheduled_date <= end_date)
 
         total_result = await db.execute(count_query)
         total = total_result.scalar() or 0
@@ -1445,10 +1445,10 @@ class MaintenanceService:
         offset = (page - 1) * per_page
         query = (
             query
-            .options(selectinload(EquipmentMaintenance.resource))
+            .options(selectinload(MakerspaceEquipmentMaintenance.resource))
             .offset(offset)
             .limit(per_page)
-            .order_by(EquipmentMaintenance.scheduled_date)
+            .order_by(MakerspaceEquipmentMaintenance.scheduled_date)
         )
 
         result = await db.execute(query)
@@ -1460,12 +1460,12 @@ class MaintenanceService:
     async def get_by_id(
         db: AsyncSession,
         maintenance_id: int
-    ) -> EquipmentMaintenance | None:
+    ) -> MakerspaceEquipmentMaintenance | None:
         """Get a maintenance record by ID."""
         result = await db.execute(
-            select(EquipmentMaintenance)
-            .options(selectinload(EquipmentMaintenance.resource))
-            .where(EquipmentMaintenance.id == maintenance_id)
+            select(MakerspaceEquipmentMaintenance)
+            .options(selectinload(MakerspaceEquipmentMaintenance.resource))
+            .where(MakerspaceEquipmentMaintenance.id == maintenance_id)
         )
         return result.scalar_one_or_none()
 
@@ -1474,9 +1474,9 @@ class MaintenanceService:
         db: AsyncSession,
         scheduled_by_id: int,
         data: dict
-    ) -> EquipmentMaintenance:
+    ) -> MakerspaceEquipmentMaintenance:
         """Schedule a maintenance task."""
-        maintenance = EquipmentMaintenance(
+        maintenance = MakerspaceEquipmentMaintenance(
             scheduled_by_id=scheduled_by_id,
             status=MaintenanceStatus.scheduled,
             **data
@@ -1489,9 +1489,9 @@ class MaintenanceService:
     @staticmethod
     async def start(
         db: AsyncSession,
-        maintenance: EquipmentMaintenance,
+        maintenance: MakerspaceEquipmentMaintenance,
         performed_by_id: int
-    ) -> EquipmentMaintenance:
+    ) -> MakerspaceEquipmentMaintenance:
         """Start a maintenance task."""
         if maintenance.status not in [MaintenanceStatus.scheduled, MaintenanceStatus.overdue]:
             raise ValueError(f"Cannot start maintenance in {maintenance.status} status")
@@ -1512,14 +1512,14 @@ class MaintenanceService:
     @staticmethod
     async def complete(
         db: AsyncSession,
-        maintenance: EquipmentMaintenance,
+        maintenance: MakerspaceEquipmentMaintenance,
         findings: str | None = None,
         parts_replaced: str | None = None,
         parts_cost: Decimal = Decimal("0.00"),
         labor_hours: Decimal = Decimal("0.00"),
         next_maintenance_date: date | None = None,
         notes: str | None = None
-    ) -> EquipmentMaintenance:
+    ) -> MakerspaceEquipmentMaintenance:
         """Complete a maintenance task."""
         if maintenance.status != MaintenanceStatus.in_progress:
             raise ValueError(f"Cannot complete maintenance in {maintenance.status} status")
@@ -1553,14 +1553,14 @@ class MaintenanceService:
     @staticmethod
     async def get_overdue(
         db: AsyncSession
-    ) -> list[EquipmentMaintenance]:
+    ) -> list[MakerspaceEquipmentMaintenance]:
         """Get all overdue maintenance tasks."""
         today = date.today()
         result = await db.execute(
-            select(EquipmentMaintenance)
-            .options(selectinload(EquipmentMaintenance.resource))
-            .where(EquipmentMaintenance.status == MaintenanceStatus.scheduled)
-            .where(EquipmentMaintenance.scheduled_date < today)
+            select(MakerspaceEquipmentMaintenance)
+            .options(selectinload(MakerspaceEquipmentMaintenance.resource))
+            .where(MakerspaceEquipmentMaintenance.status == MaintenanceStatus.scheduled)
+            .where(MakerspaceEquipmentMaintenance.scheduled_date < today)
         )
         return list(result.scalars().all())
 
@@ -1568,17 +1568,17 @@ class MaintenanceService:
     async def get_upcoming(
         db: AsyncSession,
         days: int = 7
-    ) -> list[EquipmentMaintenance]:
+    ) -> list[MakerspaceEquipmentMaintenance]:
         """Get maintenance tasks scheduled within the next N days."""
         today = date.today()
         deadline = today + timedelta(days=days)
         result = await db.execute(
-            select(EquipmentMaintenance)
-            .options(selectinload(EquipmentMaintenance.resource))
-            .where(EquipmentMaintenance.status == MaintenanceStatus.scheduled)
-            .where(EquipmentMaintenance.scheduled_date >= today)
-            .where(EquipmentMaintenance.scheduled_date <= deadline)
-            .order_by(EquipmentMaintenance.scheduled_date)
+            select(MakerspaceEquipmentMaintenance)
+            .options(selectinload(MakerspaceEquipmentMaintenance.resource))
+            .where(MakerspaceEquipmentMaintenance.status == MaintenanceStatus.scheduled)
+            .where(MakerspaceEquipmentMaintenance.scheduled_date >= today)
+            .where(MakerspaceEquipmentMaintenance.scheduled_date <= deadline)
+            .order_by(MakerspaceEquipmentMaintenance.scheduled_date)
         )
         return list(result.scalars().all())
 
