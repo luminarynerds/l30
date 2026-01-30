@@ -8,7 +8,7 @@ import { getAccessToken } from '../utils/tokenStore'
 
 // ==================== Types ====================
 
-export type AuthorVerificationStatus = 'pending' | 'under_review' | 'verified' | 'rejected' | 'suspended'
+export type AuthorVerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
 export type EbookSubmissionStatus = 'draft' | 'submitted' | 'ai_review' | 'staff_review' | 'revision_requested' | 'approved' | 'rejected' | 'unpublished'
 export type ContentRating = 'general' | 'teen' | 'mature'
 export type EbookFormat = 'pdf' | 'epub' | 'mobi' | 'azw3' | 'other'

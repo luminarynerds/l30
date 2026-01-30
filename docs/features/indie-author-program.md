@@ -40,7 +40,7 @@ Key fields:
 - `bio`: Author biography
 - `profile_image_url`: Profile photo
 - `website_url`, `goodreads_url`, `amazon_author_url`: Verification links
-- `verification_status`: pending, under_review, verified, rejected, suspended
+- `verification_status`: pending, verified, rejected, suspended
 - `verification_score`: AI-computed score (0-100)
 - `verification_notes`: Internal staff notes
 - `verified_at`: Verification timestamp
@@ -55,8 +55,7 @@ Key fields:
 Purpose: Author profile with verification status and statistics.
 
 Verification statuses:
-- `pending`: Initial registration
-- `under_review`: Being verified by staff
+- `pending`: Initial registration, awaiting staff verification
 - `verified`: Approved to submit ebooks
 - `rejected`: Verification failed
 - `suspended`: Temporarily suspended
