@@ -26,7 +26,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => { if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
-  const handleSearch = useCallback(async (page = 1) => { if (!token) return; setIsSearching(true); try { const result = await searchCatalog(searchQuery, page); setSearchResults(result); setCurrentPage(page) } catch { toast.error("Search failed") } finally { setIsSearching(false) } }, [token, searchQuery])
+  const handleSearch = useCallback(async (page = 1) => { if (!token) return; setIsSearching(true); try { const result = await searchCatalog({ query: searchQuery, page, per_page: 20 }); setSearchResults(result); setCurrentPage(page) } catch { toast.error("Search failed") } finally { setIsSearching(false) } }, [token, searchQuery])
   useEffect(() => { if (token && isAuthenticated && user?.role !== "PATRON") handleSearch(1) }, [token, isAuthenticated, user])
   const handleSearchSubmit = (e: React.FormEvent) => { e.preventDefault(); handleSearch(1) }
   const openAddForm = () => { setFormData(emptyForm); setEditingItem(null); setShowAddForm(true) }

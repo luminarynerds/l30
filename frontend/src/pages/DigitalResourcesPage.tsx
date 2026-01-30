@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Smartphone, Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap
+  Sparkles, Clock, Zap, Bot, ExternalLink, Shield
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -24,6 +24,8 @@ interface Resource {
   features?: string[] // Key features list
   offlineAccess?: boolean // Can access offline
   downloadLimits?: string // e.g., "5 per week"
+  // Transparency fields
+  privacyPolicyUrl?: string // Link to vendor's privacy policy
   // Exit strategy information for transparency
   exitStrategy?: {
     service: string // Name of service for exit strategy section
@@ -51,6 +53,7 @@ const startHereResources: Resource[] = [
     deviceSupport: 'Desktop + Mobile + App',
     features: ['45,000+ eBooks', '22,000+ audiobooks', 'Magazines', 'Waitlists for popular titles', 'Instant access to many titles'],
     offlineAccess: true,
+    privacyPolicyUrl: 'https://www.overdrive.com/policies/privacy-policy',
     exitStrategy: {
       service: 'Libby',
       steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Items automatically return after lending period'],
@@ -69,6 +72,7 @@ const startHereResources: Resource[] = [
     features: ['Instant borrowing', '10 items per month', 'Movies, TV, music, audiobooks, comics', 'No waitlists', 'No holds, no lines'],
     offlineAccess: true,
     downloadLimits: '10 items per month',
+    privacyPolicyUrl: 'https://www.hoopladigital.com/privacy',
     exitStrategy: {
       service: 'Hoopla Digital',
       steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return after 14 days'],
@@ -88,6 +92,7 @@ const startHereResources: Resource[] = [
     deviceSupport: 'In-library computers only',
     features: ['Brainstorming', 'Editing', 'Cover letter help', 'Private - your words stay on-site', 'No login required'],
     offlineAccess: false,
+    // No external privacy policy - this is our own in-library tool
     exitStrategy: {
       service: 'AI Writing Assistant',
       steps: ['This is an in-library service with no account', 'No cancellation needed', 'Access is automatic on all library computers'],
@@ -109,6 +114,7 @@ const otherResources: Resource[] = [
     features: ['Award-winning films', 'Documentaries', 'The Great Courses', '10 play credits/month', 'High-definition quality'],
     offlineAccess: false,
     downloadLimits: '10 streaming credits per month',
+    privacyPolicyUrl: 'https://www.kanopy.com/privacy',
     exitStrategy: {
       service: 'Kanopy',
       steps: ['Log into your Kanopy account', 'Go to Account Settings', 'Select "Cancel my account"', 'Confirm cancellation'],
@@ -126,6 +132,7 @@ const otherResources: Resource[] = [
     deviceSupport: 'Desktop + Mobile + Tablet + App',
     features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
     offlineAccess: true,
+    privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
     exitStrategy: {
       service: 'PressReader',
       steps: ['Simply stop visiting PressReader', 'No account creation needed', 'No cancellation required'],
@@ -143,6 +150,7 @@ const otherResources: Resource[] = [
     deviceSupport: 'Desktop + Mobile + App',
     features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
     offlineAccess: true,
+    privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
     exitStrategy: {
       service: 'LinkedIn Learning',
       steps: ['Log into your LinkedIn account', 'Go to Account > Manage your account > Learning', 'Visit "Settings"', 'Select "Remove LinkedIn Learning from my account"'],
@@ -160,6 +168,7 @@ const otherResources: Resource[] = [
     deviceSupport: 'Desktop + Mobile + App',
     features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
     offlineAccess: true,
+    privacyPolicyUrl: 'https://mangolanguages.com/legal/privacy-policy/',
     exitStrategy: {
       service: 'Mango Languages',
       steps: ['Simply stop using the platform', 'No account cancellation needed', 'Your progress is automatically saved'],
@@ -179,6 +188,7 @@ const otherResources: Resource[] = [
     deviceSupport: 'In-library computers only',
     features: ['Billions of genealogy records', 'Historical documents', 'Family tree builder', 'DNA matches', 'Expert guidance'],
     offlineAccess: false,
+    privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
     exitStrategy: {
       service: 'Ancestry Library Edition',
       steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
@@ -197,6 +207,7 @@ const otherResources: Resource[] = [
     features: ['Millions of songs', '5 downloads/week (keep forever)', 'Unlimited streaming', 'High-quality MP3s', 'Create playlists'],
     offlineAccess: true,
     downloadLimits: '5 downloads per week (keep forever)',
+    privacyPolicyUrl: 'https://www.freegalmusic.com/privacy-policy',
     exitStrategy: {
       service: 'Freegal Music',
       steps: ['Simply stop using Freegal', 'No account cancellation required', 'Downloaded songs remain yours forever'],
@@ -346,6 +357,42 @@ function ResourceCard({ resource, expanded, onToggle }: {
               </div>
             )}
 
+            {/* Privacy & Transparency section */}
+            {resource.privacyPolicyUrl && (
+              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                <div className="flex items-start gap-3">
+                  <Shield className="w-5 h-5 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="flex-1 space-y-2">
+                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
+                      Privacy & Data
+                    </p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      This is a third-party service with its own data practices.{' '}
+                      <a
+                        href={resource.privacyPolicyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                      >
+                        Read their privacy policy
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    </p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      Don't like what you see?{' '}
+                      <a
+                        href="/contact?subject=Vendor%20Privacy%20Concern"
+                        className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                      >
+                        Tell us
+                      </a>
+                      —we negotiate with vendors on your behalf and want to know what matters to you.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Exit strategy section - transparency and empowerment */}
             {resource.exitStrategy && (
               <ExitStrategySection
@@ -412,6 +459,32 @@ export default function DigitalResourcesPage(): React.ReactElement {
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
             <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium. Popular titles have waitlists due to publisher licensing limits. Some services require a library card to authenticate. We list these limits so you know what to expect.
           </p>
+        </div>
+      </div>
+
+      {/* AI Transparency Disclaimer */}
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-5">
+        <div className="flex gap-4">
+          <Bot aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="space-y-3">
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              AI Transparency: What We Know (and Don't Know)
+            </h2>
+            <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
+              <p>
+                <strong>AI-narrated audiobooks exist in these collections.</strong> OverDrive (Libby) and Hoopla both include audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field—names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
+              </p>
+              <p>
+                <strong>We don't control what's in these collections.</strong> These are third-party services with their own curation decisions. Hoopla in particular uses a pay-per-use model where we pay for access to a broad catalog we didn't individually select. This means content may appear that doesn't meet our usual collection standards, including AI-generated or AI-narrated materials.
+              </p>
+              <p>
+                <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
+              </p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
+                <strong>How to spot AI narration in Libby:</strong> Search for "Digital Voice" or "Synthesized Voice" in the app. Narrator fields with these terms indicate AI narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 

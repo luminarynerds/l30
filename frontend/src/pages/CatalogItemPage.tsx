@@ -37,6 +37,7 @@ import {
   removeFavorite,
   getMyLists,
   addToList,
+  searchCatalog,
   type CatalogItem,
   type Favorite,
   type ReadingList,
@@ -297,18 +298,17 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
     queryKey: ['similar-items', item.id, item.subjects],
     queryFn: async () => {
       // Try to find similar items by subject or author
-      const params = new URLSearchParams()
+      let query = ''
       if (item.subjects) {
         const firstSubject = item.subjects.split(',')[0]?.trim()
-        if (firstSubject) params.append('q', firstSubject)
+        if (firstSubject) query = firstSubject
       } else if (item.author) {
-        params.append('q', item.author)
+        query = item.author
       }
-      params.append('per_page', '4')
 
-      const res = await fetch(`/api/v1/catalog?${params}`)
-      if (!res.ok) return { items: [] }
-      const data = await res.json()
+      if (!query) return { items: [] }
+
+      const data = await searchCatalog({ query, per_page: 4 })
       // Filter out the current item
       return {
         items: data.items.filter((i: CatalogItem) => i.id !== item.id).slice(0, 3)

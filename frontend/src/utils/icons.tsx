@@ -41,6 +41,10 @@ import {
   PartyPopper,
   Pause,
   Lock,
+  Target,
+  Laptop,
+  Leaf,
+  Gamepad2,
   type LucideIcon,
 } from 'lucide-react'
 import { createElement } from 'react'
@@ -113,6 +117,21 @@ export const miscIcons = {
 }
 
 /**
+ * Agent emoji to icon mapping
+ * Maps emoji characters used by library agents to lucide-react icons
+ */
+export const agentEmojiIcons: Record<string, LucideIcon> = {
+  '🎯': Target,      // Marlene - Library Director
+  '💻': Laptop,      // Derek - Assistant Director
+  '📖': BookOpen,    // Pat - Reference Librarian
+  '📚': BookOpen,    // Sophie - Children's Librarian
+  '🌿': Leaf,        // Donna Fay - Elmdale Branch Manager
+  '🎮': Gamepad2,    // Twyla - Youth Services Librarian
+  '🔧': Wrench,      // Jordan - Technology Specialist
+  '📋': Clipboard,   // Thel - Circulation Manager
+}
+
+/**
  * Get a lifecycle event icon component
  */
 export function getLifecycleIcon(eventType: string, className?: string): React.ReactNode {
@@ -147,4 +166,12 @@ export function renderStars(count: number, className?: string): React.ReactNode 
       'aria-hidden': true
     })
   )
+}
+
+/**
+ * Get an agent icon component based on their emoji
+ */
+export function getAgentIcon(emoji: string, className?: string): React.ReactNode {
+  const IconComponent = agentEmojiIcons[emoji] || HelpCircle
+  return createElement(IconComponent, { className: className || 'w-5 h-5', 'aria-hidden': true })
 }

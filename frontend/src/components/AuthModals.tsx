@@ -82,7 +82,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     }
 
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to sign you in")
       return
     }
 
@@ -114,7 +114,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     // Validate form before submission
     const validationResult = validateRegistration(registerData)
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to create your account")
       return
     }
 
@@ -609,10 +609,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
         <ConfirmDialog
           isOpen={confirmClose}
-          title="Close Without Saving?"
-          message="You have entered some information. Are you sure you want to close without saving?"
-          confirmText="Close"
-          cancelText="Cancel"
+          title="Leave without saving?"
+          message="You've started entering some information. Are you sure you want to close? Your progress will be lost."
+          confirmText="Leave anyway"
+          cancelText="Stay and continue"
           confirmVariant="warning"
           onConfirm={handleConfirmClose}
           onCancel={handleCancelClose}
