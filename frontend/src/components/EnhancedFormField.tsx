@@ -241,7 +241,7 @@ export function EnhancedFormField({
           </div>
           {strength.strength === 'weak' && (
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-              Try using uppercase, lowercase, numbers, and special characters
+              Tip: Mix in some uppercase letters, numbers, and special characters for a stronger password
             </p>
           )}
         </div>
