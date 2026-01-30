@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { applyThemeClasses, removeThemeClasses } from '../utils/cssApplicator';
+import { logger } from '@/utils/logger';
 
 /**
  * Hook to apply accessibility settings to the DOM
@@ -15,9 +16,8 @@ import { applyThemeClasses, removeThemeClasses } from '../utils/cssApplicator';
  * - CSS class application
  * - Custom property updates
  *
- * Note: Language changes are managed exclusively by I18nContext via the
- * LanguageSwitcher component. The AccessibilityContext language field
- * should not override I18nContext language.
+ * Note: Language is managed independently by I18nContext and should not be overridden here.
+ * The LanguageSwitcher component handles all language changes through I18nContext.
  */
 export function useThemeApplication(
   settings: AccessibilitySettings
@@ -31,9 +31,6 @@ export function useThemeApplication(
       removeThemeClasses();
     };
   }, [settings]);
-
-  // Language is managed independently by I18nContext
-  // Do not force AccessibilityContext language onto I18nContext
 
   // Listen for system theme changes when theme is set to 'system'
   useEffect(() => {
