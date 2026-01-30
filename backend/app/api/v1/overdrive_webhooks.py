@@ -30,6 +30,8 @@ from ...models.overdrive import (
     OverDrivePatronToken,
 )
 from ...models.user import User
+from ...services.notification_service import notification_service
+from ...models.notification import NotificationType
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -206,8 +208,8 @@ async def handle_hold_ready(data: dict[str, Any], db: AsyncSession) -> None:
     """
     Handle hold ready notification.
 
-    Updates local hold record to ready status and optionally
-    sends notification to patron.
+    Updates local hold record to ready status and sends email notification
+    to patron if enabled in their preferences.
     """
     reserve_id = data.get("reserve_id") or data.get("reserveId")
     if not reserve_id:
@@ -242,8 +244,65 @@ async def handle_hold_ready(data: dict[str, Any], db: AsyncSession) -> None:
 
         logger.info(f"Updated hold {hold.id} to ready status")
 
-        # TODO: Send notification to patron
-        # await send_hold_ready_notification(hold)
+        # Send notification to patron if enabled in preferences
+        try:
+            # Fetch user to get email and check preferences
+            user = await db.execute(
+                select(User).where(User.id == hold.user_id)
+            )
+            patron = user.scalar_one_or_none()
+
+            if patron:
+                # Get notification preferences
+                prefs = await notification_service.get_or_create_preferences(
+                    patron.id, db
+                )
+
+                # Only send if user has enabled hold ready notifications
+                if prefs.email_hold_ready:
+                    # Render hold ready email
+                    subject, html_body = notification_service.render_hold_ready_email(
+                        user=patron,
+                        item=type('obj', (object,), {
+                            'title': hold.title,
+                            'author': hold.author,
+                            'location': None,
+                        })(),
+                        hold=hold,
+                    )
+
+                    # Queue notification for sending
+                    await notification_service.queue_notification(
+                        user_id=patron.id,
+                        notification_type=NotificationType.HOLD_READY,
+                        recipient_email=patron.email,
+                        subject=subject,
+                        html_body=html_body,
+                        context_data={
+                            "hold_id": hold.id,
+                            "title": hold.title,
+                            "expires_at": hold.expires_at.isoformat() if hold.expires_at else None,
+                        },
+                        db=db,
+                    )
+                    logger.info(f"Queued hold ready notification for user {patron.id}")
+
+                    # Also attempt SMS notification if enabled
+                    if hold.expires_at:
+                        expires_date = hold.expires_at.strftime("%B %d, %Y")
+                        sms_sent = await notification_service.send_hold_ready_sms(
+                            user_id=patron.id,
+                            item_title=hold.title,
+                            expires_date=expires_date,
+                            db=db,
+                        )
+                        if sms_sent:
+                            logger.info(f"Queued hold ready SMS for user {patron.id}")
+        except Exception as e:
+            logger.error(
+                f"Error sending notification for hold {hold.id}: {e}",
+                exc_info=True,
+            )
     else:
         logger.info(f"Hold not found for reserve_id: {reserve_id}")
 
@@ -252,8 +311,8 @@ async def handle_checkout_expiring(data: dict[str, Any], db: AsyncSession) -> No
     """
     Handle checkout expiring notification.
 
-    This is a warning that a checkout will expire soon.
-    Can be used to send reminder notifications.
+    Sends a reminder notification when a checkout is about to expire.
+    The warning allows patrons to renew or return the item before expiration.
     """
     reserve_id = data.get("reserve_id") or data.get("reserveId")
     if not reserve_id:
@@ -271,8 +330,68 @@ async def handle_checkout_expiring(data: dict[str, Any], db: AsyncSession) -> No
 
     if checkout:
         logger.info(f"Checkout {checkout.id} is expiring soon")
-        # TODO: Send reminder notification to patron
-        # await send_checkout_expiring_notification(checkout)
+
+        # Send reminder notification to patron if enabled in preferences
+        try:
+            # Fetch user to get email and check preferences
+            user = await db.execute(
+                select(User).where(User.id == checkout.user_id)
+            )
+            patron = user.scalar_one_or_none()
+
+            if patron:
+                # Get notification preferences
+                prefs = await notification_service.get_or_create_preferences(
+                    patron.id, db
+                )
+
+                # Only send if user has enabled due date reminders for checkouts
+                if prefs.email_due_date_reminder:
+                    # Calculate days until expiration
+                    days_until_due = (checkout.expires_at.date() - utc_now().date()).days
+
+                    # Render due date reminder email
+                    subject, html_body = notification_service.render_due_date_reminder_email(
+                        user=patron,
+                        item=type('obj', (object,), {
+                            'title': checkout.title,
+                            'author': checkout.author,
+                            'location': None,
+                        })(),
+                        checkout=type('obj', (object,), {
+                            'due_date': checkout.expires_at,
+                            'checked_out_at': checkout.checked_out_at,
+                        })(),
+                        days_until_due=max(0, days_until_due),
+                    )
+
+                    # Queue notification for sending
+                    await notification_service.queue_notification(
+                        user_id=patron.id,
+                        notification_type=NotificationType.DUE_DATE_REMINDER,
+                        recipient_email=patron.email,
+                        subject=subject,
+                        html_body=html_body,
+                        context_data={
+                            "checkout_id": checkout.id,
+                            "title": checkout.title,
+                            "expires_at": checkout.expires_at.isoformat(),
+                            "days_until_due": max(0, days_until_due),
+                        },
+                        db=db,
+                    )
+                    logger.info(
+                        f"Queued checkout expiring reminder for user {patron.id}"
+                    )
+
+                    # Note: SMS notifications for checkout expiring reminders
+                    # would be implemented via send_checkout_expiring_sms when
+                    # the SMS service is extended to support this notification type
+        except Exception as e:
+            logger.error(
+                f"Error sending notification for checkout {checkout.id}: {e}",
+                exc_info=True,
+            )
     else:
         logger.info(f"Checkout not found for reserve_id: {reserve_id}")
 

@@ -72,7 +72,6 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
-<<<<<<< HEAD
 from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
@@ -135,9 +134,9 @@ from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceJob,
     MakerspaceCertificationType, MakerspaceCertification,
     MakerspacePayment, ConsumableItem, ConsumableUsage,
-    SafetyIncident, EquipmentMaintenance,
+    SafetyIncident, MakerspaceEquipmentMaintenance,
     ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
-    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
+    CertificationStatus, IncidentSeverity,
     ConsumableUnit, PaymentStatus
 )
 from .overdrive import (
@@ -233,5 +232,3 @@ from .multi_branch import (
     # Reporting
     BranchStatistics
 )
-=======
->>>>>>> pr-126

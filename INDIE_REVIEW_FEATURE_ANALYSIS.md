@@ -51,7 +51,7 @@ The following utility scripts still reference the non-existent model:
 
 **File**: `/opt/lsc/backend/app/api/v1/indie_discovery.py`
 
-**Current Implementation** (lines 289-304):
+**Current Implementation** (lines 251-261):
 ```python
 @router.get("/book/{slug}/reviews", response_model=List[ReviewResponse])
 async def get_book_reviews(
@@ -62,14 +62,11 @@ async def get_book_reviews(
 ):
     """Get public reviews for a book"""
     ebook_id = parse_slug_id(slug)
-
-    # Verify ebook exists and is approved
     await get_approved_ebook(db, ebook_id)
-
-    # TODO: Reviews feature temporarily disabled - IndieEbookReview model removed
-    # Return empty list until reviews are re-implemented
     return []
 ```
+
+**Status Update (January 30, 2026)**: The TODO comment was removed during code cleanup. The feature remains disabled intentionally until re-implemented.
 
 **Schema Definition** (lines 157-164):
 ```python
