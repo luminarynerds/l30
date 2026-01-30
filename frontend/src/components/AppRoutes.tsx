@@ -114,6 +114,10 @@ const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
 const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
+// Streaming pages
+const StreamingPage = lazy(() => import('../pages/StreamingPage'))
+const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
+const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -153,6 +157,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="reading-logs" element={<ReadingLogsPage />} />
               <Route path="releases" element={<ReleaseRadarPage />} />
               <Route path="digital" element={<DigitalResourcesPage />} />
+              <Route path="streaming" element={<StreamingPage />} />
               <Route path="ai" element={<AIToolsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<AccountPage />} />
@@ -196,6 +201,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/training" element={<StaffTrainingDashboard />} />
               <Route path="staff/strategic" element={<StaffStrategicPage />} />
               <Route path="staff/rfid" element={<StaffRFIDPage />} />
+              <Route path="staff/streaming" element={<StaffStreamingPage />} />
+              <Route path="staff/streaming/reports" element={<StreamingReportsPage />} />
               {/* Board routes */}
               <Route path="board" element={<BoardMembersPage />} />
               <Route path="board/members" element={<BoardMembersPage />} />

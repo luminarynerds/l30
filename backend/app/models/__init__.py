@@ -72,6 +72,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+<<<<<<< HEAD
 from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
@@ -232,3 +233,5 @@ from .multi_branch import (
     # Reporting
     BranchStatistics
 )
+=======
+>>>>>>> pr-126
