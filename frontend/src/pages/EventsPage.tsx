@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calendar, MapPin, List, Users, Clock, UserPlus, ImageOff, Timer, Printer, History, Image, Sparkles, Tag, AlertTriangle, Star, Zap, Repeat, Bookmark, Settings, CalendarDays, LayoutList, ChevronDown, Download } from 'lucide-react'
 import { getEvents, getEventTags, cancelRegistration, type Event, type EventFilters as Filters, type Registration } from '@/services/api'
+import { useTranslation } from '@/i18n/I18nContext'
 import RegistrationModal from '@/components/RegistrationModal'
 import EventDetailModal from '@/components/EventDetailModal'
 import EventFilters from '@/components/EventFilters'
@@ -84,7 +85,11 @@ function isNewThisWeek(createdAt: string): boolean {
 }
 
 // Helper to get capacity urgency info
-function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number | null): {
+function getCapacityUrgency(
+  spotsRemaining: number | null,
+  maxAttendees: number | null,
+  t: (key: string, params?: Record<string, unknown>) => string
+): {
   message: string | null
   level: 'critical' | 'urgent' | 'warning' | 'normal' | 'full'
   ariaLabel: string | null
@@ -95,32 +100,32 @@ function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number 
 
   if (spotsRemaining === 0) {
     return {
-      message: 'Event Full - Join Waitlist',
+      message: t('events.capacityFull'),
       level: 'full',
-      ariaLabel: 'This event is full. You can join the waitlist.'
+      ariaLabel: t('events.capacityFullAria')
     }
   }
 
   if (spotsRemaining === 1) {
     return {
-      message: 'Last Spot Available!',
+      message: t('events.capacityLast'),
       level: 'critical',
-      ariaLabel: 'Only one spot remaining. Register now!'
+      ariaLabel: t('events.capacityLastAria')
     }
   }
 
   if (spotsRemaining < 5) {
     return {
-      message: `Almost Full - Only ${spotsRemaining} spots left!`,
+      message: t('events.capacityUrgent', { count: spotsRemaining }),
       level: 'urgent',
-      ariaLabel: `Only ${spotsRemaining} spots remaining. Register soon!`
+      ariaLabel: t('events.capacityUrgentAria', { count: spotsRemaining })
     }
   }
 
   return {
-    message: `${spotsRemaining} of ${maxAttendees} spots available`,
+    message: t('events.capacityNormal', { remaining: spotsRemaining, total: maxAttendees }),
     level: 'normal',
-    ariaLabel: `${spotsRemaining} of ${maxAttendees} spots are available`
+    ariaLabel: t('events.capacityNormalAria', { remaining: spotsRemaining, total: maxAttendees })
   }
 }
 
@@ -135,6 +140,7 @@ interface ViewToggleProps {
 }
 
 function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement {
+  const { t } = useTranslation()
   const [showCalendarOptions, setShowCalendarOptions] = useState(false)
 
   const isCalendarView = viewMode === 'calendar-month' || viewMode === 'calendar-week'
@@ -146,16 +152,16 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
     'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown'
 
   return (
-    <div className="flex gap-2" role="group" aria-label="View mode">
+    <div className="flex gap-2" role="group" aria-label={t('events.viewMode')}>
       {/* List View */}
       <button
         onClick={() => onChange('list')}
         className={clsx(buttonBaseClass, viewMode === 'list' ? activeClass : inactiveClass)}
         aria-pressed={viewMode === 'list'}
-        aria-label="List view"
+        aria-label={t('events.listView')}
       >
         <List className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden sm:inline">List</span>
+        <span className="hidden sm:inline">{t('events.list')}</span>
       </button>
 
       {/* Calendar View with dropdown */}
@@ -172,11 +178,11 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
           aria-pressed={isCalendarView}
           aria-haspopup={isCalendarView ? 'menu' : undefined}
           aria-expanded={showCalendarOptions}
-          aria-label="Calendar view"
+          aria-label={t('events.calendarView')}
         >
           <Calendar className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">
-            {viewMode === 'calendar-week' ? 'Week' : 'Month'}
+            {viewMode === 'calendar-week' ? t('events.week') : t('events.month')}
           </span>
           {isCalendarView && <ChevronDown className="w-3 h-3 ml-0.5" aria-hidden="true" />}
         </button>
@@ -191,7 +197,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
             <div
               className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
               role="menu"
-              aria-label="Calendar view options"
+              aria-label={t('events.calendarViewOptions')}
             >
               <button
                 onClick={() => {
@@ -208,7 +214,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
                 aria-checked={viewMode === 'calendar-month'}
               >
                 <CalendarDays className="w-4 h-4" aria-hidden="true" />
-                Month View
+                {t('events.monthView')}
               </button>
               <button
                 onClick={() => {
@@ -225,7 +231,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
                 aria-checked={viewMode === 'calendar-week'}
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
-                Week View
+                {t('events.weekView')}
               </button>
             </div>
           </>
@@ -237,10 +243,10 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
         onClick={() => onChange('agenda')}
         className={clsx(buttonBaseClass, viewMode === 'agenda' ? activeClass : inactiveClass)}
         aria-pressed={viewMode === 'agenda'}
-        aria-label="Agenda view"
+        aria-label={t('events.agendaView')}
       >
         <LayoutList className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Agenda</span>
+        <span className="hidden sm:inline">{t('events.agenda')}</span>
       </button>
     </div>
   )
@@ -248,6 +254,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
 
 // Export All Events Button
 function ExportEventsButton({ events }: { events: Event[] }): React.ReactElement {
+  const { t } = useTranslation()
   const handleExport = () => {
     downloadICalFeed(events, 'library-events.ics')
   }
@@ -256,10 +263,10 @@ function ExportEventsButton({ events }: { events: Event[] }): React.ReactElement
     <button
       onClick={handleExport}
       className="flex items-center gap-2 px-3 py-2 min-h-[44px] text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-      aria-label="Export all events to calendar file"
+      aria-label={t('events.exportAllEvents')}
     >
       <Download className="w-4 h-4" aria-hidden="true" />
-      <span className="hidden sm:inline">Export</span>
+      <span className="hidden sm:inline">{t('events.export')}</span>
     </button>
   )
 }
@@ -430,6 +437,7 @@ function formatFullDate(dateStr: string): string {
 
 // Quick-view popover component for desktop hover
 function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boolean }): React.ReactElement | null {
+  const { t } = useTranslation()
   if (!isVisible) return null
 
   return (
@@ -473,8 +481,8 @@ function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boole
           <p className="flex items-center gap-2">
             <Users aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
             {event.spots_remaining === 0
-              ? 'Event is full'
-              : `${event.spots_remaining} of ${event.max_attendees} spots left`}
+              ? t('events.eventIsFull')
+              : t('events.spotsOfTotal', { remaining: event.spots_remaining, total: event.max_attendees })}
           </p>
         )}
       </div>
@@ -486,7 +494,7 @@ function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boole
       )}
 
       <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
-        Click to view details
+        {t('events.clickToViewDetails')}
       </p>
     </div>
   )
@@ -513,6 +521,7 @@ interface EventCardProps {
 }
 
 function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false }: EventCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [showQuickView, setShowQuickView] = useState(false)
   const [imageError, setImageError] = useState(false)
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -524,7 +533,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
   const isNew = event.created_at && isNewThisWeek(event.created_at)
 
   // Get capacity urgency info
-  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees)
+  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t)
   const isFull = capacityInfo.level === 'full'
 
   const handleMouseEnter = useCallback(() => {
@@ -563,7 +572,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
       onBlur={handleMouseLeave}
       tabIndex={0}
       role="article"
-      aria-label={`Event: ${event.title}`}
+      aria-label={t('events.eventLabel', { title: event.title })}
     >
       {/* Bookmark button - positioned at top right */}
       {onToggleBookmark && !isPast && (
@@ -577,7 +586,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
               ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
               : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
           }`}
-          aria-label={isBookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
+          aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
           aria-pressed={isBookmarked}
         >
           <Bookmark
@@ -628,10 +637,10 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                     <span
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
                       role="status"
-                      aria-label="New event added this week"
+                      aria-label={t('events.newEventLabel')}
                     >
                       <Sparkles className="w-3 h-3" aria-hidden="true" />
-                      New!
+                      {t('events.new')}
                     </span>
                   )}
                 </div>
@@ -646,10 +655,10 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                     }`}
                     role="timer"
                     aria-live="polite"
-                    aria-label={`Event starts in ${timeLeft}`}
+                    aria-label={t('events.eventStartsIn', { time: timeLeft })}
                   >
                     <Timer aria-hidden="true" className="w-3.5 h-3.5" />
-                    Starts in {timeLeft}!
+                    {t('events.startsIn', { time: timeLeft })}
                   </div>
                 )}
 
@@ -681,7 +690,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                   {isPast && (
                     <span className="text-xs px-2 py-1 rounded font-semibold bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center gap-1">
                       <History aria-hidden="true" className="w-3 h-3" />
-                      Past Event
+                      {t('events.pastEvent')}
                     </span>
                   )}
                   {/* Color-coded category badge */}
@@ -737,12 +746,12 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
 
                   {event.registration_count > 0 && (
                     <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
-                      {event.registration_count} registered
+                      {t('events.registeredCount', { count: event.registration_count })}
                     </span>
                   )}
                   {isRegistered && (
                     <span className="text-xs px-2 py-1 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
-                      You're registered
+                      {t('events.registered')}
                     </span>
                   )}
                 </div>
@@ -763,7 +772,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                   }`}
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
-                  {isFull ? 'Waitlist' : 'Register'}
+                  {isFull ? t('events.waitlist') : t('events.register')}
                 </button>
               </div>
             )}
@@ -772,7 +781,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
               <div className="flex-shrink-0 sm:self-start">
                 <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                   <Image aria-hidden="true" className="w-4 h-4" />
-                  Photos available
+                  {t('events.photosAvailable')}
                 </div>
               </div>
             )}
@@ -796,17 +805,18 @@ function FeaturedEventsSection({
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
 }): React.ReactElement | null {
+  const { t } = useTranslation()
   const featuredEvents = events.filter((e) => e.is_featured)
 
   if (featuredEvents.length === 0) return null
 
   return (
-    <section className="mb-8" aria-label="Featured Events">
+    <section className="mb-8" aria-label={t('events.featuredEvents')}>
       <div className="bg-gradient-to-r from-lsc-orange/10 via-amber-50 to-lsc-orange/10 dark:from-lsc-orange/20 dark:via-earth-800 dark:to-lsc-orange/20 rounded-2xl p-6 border-2 border-lsc-orange/30 dark:border-lsc-orange/40">
         <div className="flex items-center gap-2 mb-4">
           <Star className="w-6 h-6 text-lsc-orange fill-lsc-orange" aria-hidden="true" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Featured Events
+            {t('events.featuredEvents')}
           </h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -816,14 +826,14 @@ function FeaturedEventsSection({
               className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all cursor-pointer border-l-4 border-lsc-orange"
               onClick={() => onEventClick(event)}
               role="article"
-              aria-label={`Featured event: ${event.title}`}
+              aria-label={t('events.featuredEventLabel', { title: event.title })}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-lsc-orange text-white">
                       <Star className="w-3 h-3" aria-hidden="true" />
-                      Featured
+                      {t('events.featured')}
                     </span>
                     {event.category && (
                       <span className={`text-xs px-2 py-0.5 rounded ${getCategoryColorClasses(event.category)}`}>
@@ -860,7 +870,7 @@ function FeaturedEventsSection({
                   className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
-                  {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register Now'}
+                  {event.spots_remaining === 0 ? t('events.waitlist') : t('events.registerNow')}
                 </button>
               )}
             </div>
@@ -881,23 +891,24 @@ function HappeningNowSection({
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
 }): React.ReactElement | null {
+  const { t } = useTranslation()
   const todayEvents = events.filter((e) => isToday(e.start_time))
   const thisWeekEvents = events.filter((e) => isThisWeek(e.start_time) && !isToday(e.start_time))
 
   if (todayEvents.length === 0 && thisWeekEvents.length === 0) return null
 
   return (
-    <section className="mb-8 space-y-4" aria-label="Upcoming Soon">
+    <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
       {/* Today's Events */}
       {todayEvents.length > 0 && (
         <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 rounded-2xl p-4 border border-red-200 dark:border-red-800/50">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Happening Today
+              {t('events.happeningToday')}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white">
-              {todayEvents.length} {todayEvents.length === 1 ? 'event' : 'events'}
+              {t('events.eventCount', { count: todayEvents.length })}
             </span>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -923,7 +934,7 @@ function HappeningNowSection({
                     </p>
                     {event.registration_required && event.spots_remaining !== null && (
                       <span className={`text-xs ${event.spots_remaining === 0 ? 'text-red-500' : 'text-green-600 dark:text-green-400'}`}>
-                        {event.spots_remaining === 0 ? 'Waitlist available' : `${event.spots_remaining} spots left`}
+                        {event.spots_remaining === 0 ? t('events.waitlistAvailable') : t('events.spotsLeft', { count: event.spots_remaining })}
                       </span>
                     )}
                   </div>
@@ -935,7 +946,7 @@ function HappeningNowSection({
                       }}
                       className="flex-shrink-0 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
                     >
-                      Register
+                      {t('events.register')}
                     </button>
                   )}
                 </div>
@@ -951,10 +962,10 @@ function HappeningNowSection({
           <div className="flex items-center gap-2 mb-3">
             <Calendar className="w-5 h-5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              This Week
+              {t('events.thisWeek')}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-500 text-white">
-              {thisWeekEvents.length} {thisWeekEvents.length === 1 ? 'event' : 'events'}
+              {t('events.eventCount', { count: thisWeekEvents.length })}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -985,7 +996,7 @@ function HappeningNowSection({
             ))}
             {thisWeekEvents.length > 6 && (
               <div className="flex items-center px-3 py-2 text-sm text-blue-600 dark:text-blue-400 font-medium">
-                +{thisWeekEvents.length - 6} more
+                {t('events.more', { count: thisWeekEvents.length - 6 })}
               </div>
             )}
           </div>
@@ -1005,6 +1016,7 @@ function SeriesEventGroup({
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const displayedEvents = isExpanded ? group.events : group.events.slice(0, 2)
 
@@ -1019,7 +1031,7 @@ function SeriesEventGroup({
               {group.series_name}
             </h3>
             <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/20 text-lsc-orange dark:bg-lsc-orange/30 dark:text-lsc-orange-light">
-              {group.events.length} events in series
+              {t('events.eventsInSeries', { count: group.events.length })}
             </span>
           </div>
           {group.events.length > 2 && (
@@ -1027,7 +1039,7 @@ function SeriesEventGroup({
               onClick={() => setIsExpanded(!isExpanded)}
               className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
             >
-              {isExpanded ? 'Show less' : `Show all ${group.events.length}`}
+              {isExpanded ? t('events.showLess') : t('events.showAll', { count: group.events.length })}
             </button>
           )}
         </div>
@@ -1075,7 +1087,7 @@ function SeriesEventGroup({
                 }}
                 className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
               >
-                {event.spots_remaining === 0 ? 'Waitlist' : 'Register'}
+                {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
               </button>
             )}
           </div>
@@ -1183,12 +1195,12 @@ export default function EventsPage(): React.ReactElement {
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         <div className="text-center md:text-left">
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            {showPastEvents ? 'Past Events Archive' : 'Events & Programs'}
+            {showPastEvents ? t('events.pastEventsArchive') : t('events.pageTitle')}
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             {showPastEvents
-              ? 'Browse historical events from the library archive'
-              : 'Upcoming events at Little Schitt Creek Regional Library'}
+              ? t('events.pageSubtitlePast')
+              : t('events.pageSubtitle')}
           </p>
         </div>
 
@@ -1201,27 +1213,27 @@ export default function EventsPage(): React.ReactElement {
           <button
             onClick={() => setShowPrintModal(true)}
             className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation"
-            aria-label="Print monthly calendar"
+            aria-label={t('events.printCalendar')}
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Print Calendar</span>
+            <span className="hidden sm:inline">{t('events.printCalendar')}</span>
           </button>
 
           {/* Preferences button */}
           <button
             onClick={() => setShowPreferencesModal(true)}
             className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation"
-            aria-label="Set event preferences"
+            aria-label={t('events.preferences')}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Preferences</span>
+            <span className="hidden sm:inline">{t('events.preferences')}</span>
           </button>
 
           {/* Saved events indicator */}
           {personalization.bookmarksCount > 0 && (
             <div className="flex items-center gap-2 px-3 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
               <Bookmark className="w-4 h-4 fill-current" aria-hidden="true" />
-              <span>{personalization.bookmarksCount} saved</span>
+              <span>{t('events.saved', { count: personalization.bookmarksCount })}</span>
             </div>
           )}
 
@@ -1249,8 +1261,8 @@ export default function EventsPage(): React.ReactElement {
                 onChange={(e) => setShowMiniCalendar(e.target.checked)}
                 className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
               />
-              <span className="hidden sm:inline">Mini Calendar</span>
-              <span className="sm:hidden">Mini Cal</span>
+              <span className="hidden sm:inline">{t('events.miniCalendar')}</span>
+              <span className="sm:hidden">{t('events.miniCalShort')}</span>
             </label>
           )}
 
@@ -1305,8 +1317,8 @@ export default function EventsPage(): React.ReactElement {
 
       {error && (
         <div className="text-center text-red-500 dark:text-red-400 py-12">
-          <p className="mb-2">Unable to load events right now.</p>
-          <p className="text-sm">Please refresh the page or try again in a few minutes. If the problem continues, call (613) 555-1234.</p>
+          <p className="mb-2">{t('events.loadError')}</p>
+          <p className="text-sm">{t('events.loadErrorHelp')}</p>
         </div>
       )}
 

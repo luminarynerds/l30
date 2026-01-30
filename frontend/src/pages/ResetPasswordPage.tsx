@@ -4,8 +4,10 @@ import { resetPassword } from '../services/api'
 import { validatePassword, validatePasswordMatch } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
+import { useTranslation } from '../i18n/I18nContext'
 
 export default function ResetPasswordPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const token = searchParams.get('token')
@@ -18,9 +20,9 @@ export default function ResetPasswordPage(): React.ReactElement {
 
   useEffect(() => {
     if (!token) {
-      setError("This reset link isn't working. Please request a new one.")
+      setError(t('auth.invalidResetLink'))
     }
-  }, [token])
+  }, [token, t])
 
   // Navigate to login after successful password reset with cleanup
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function ResetPasswordPage(): React.ReactElement {
     }
 
     if (!token) {
-      setError("This reset link isn't working. Please request a new one.")
+      setError(t('auth.invalidResetLink'))
       return
     }
 
@@ -77,15 +79,15 @@ export default function ResetPasswordPage(): React.ReactElement {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Password Reset!</h2>
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.passwordResetSuccess')}</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-border mb-6">
-            Your password has been successfully reset. Redirecting to login...
+            {t('auth.passwordResetSuccessMessage')}
           </p>
           <Link
             to="/login"
             className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg transition-colors"
           >
-            Sign In Now
+            {t('auth.signInNow')}
           </Link>
         </div>
       </div>
@@ -96,10 +98,10 @@ export default function ResetPasswordPage(): React.ReactElement {
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
       <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
-          Reset Password
+          {t('auth.resetPassword')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-border mb-6 text-center">
-          Enter your new password below.
+          {t('auth.enterNewPassword')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -111,7 +113,7 @@ export default function ResetPasswordPage(): React.ReactElement {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              New Password
+              {t('auth.newPassword')}
             </label>
             <input
               id="password"
@@ -119,7 +121,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="Min 8 characters, 1 number"
+              placeholder={t('auth.newPasswordPlaceholder')}
               required
               minLength={8}
             />
@@ -127,7 +129,7 @@ export default function ResetPasswordPage(): React.ReactElement {
 
           <div>
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Confirm Password
+              {t('auth.confirmPassword')}
             </label>
             <input
               id="confirmPassword"
@@ -135,7 +137,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="Confirm your password"
+              placeholder={t('auth.confirmPasswordPlaceholder')}
               required
             />
           </div>
@@ -145,13 +147,13 @@ export default function ResetPasswordPage(): React.ReactElement {
             disabled={isSubmitting || !token}
             className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors"
           >
-            {isSubmitting ? 'Resetting...' : 'Reset Password'}
+            {isSubmitting ? t('auth.resetting') : t('auth.resetPasswordButton')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light">
-            Back to Login
+            {t('auth.backToLogin')}
           </Link>
         </p>
       </div>

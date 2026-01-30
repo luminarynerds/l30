@@ -4,10 +4,12 @@ import { Eye, EyeOff, Loader2, CreditCard, Mail } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
+import { useTranslation } from '../i18n/I18nContext'
 
 export default function LoginPage(): React.ReactElement {
   const navigate = useNavigate()
   const { login } = useAuth()
+  const { t } = useTranslation()
   const [loginMethod, setLoginMethod] = useState<'email' | 'card'>('email')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -33,7 +35,7 @@ export default function LoginPage(): React.ReactElement {
     }
 
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to sign you in")
+      setError(Object.values(validationResult.errors)[0] || t('auth.genericLoginError'))
       return
     }
 
@@ -60,10 +62,10 @@ export default function LoginPage(): React.ReactElement {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-            Welcome Back
+            {t('auth.welcomeBack')}
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
-            Sign in to your Little Schitt Creek Library account
+            {t('auth.signInToAccount')}
           </p>
         </div>
 
@@ -84,7 +86,7 @@ export default function LoginPage(): React.ReactElement {
                 }`}
               >
                 <Mail className="w-4 h-4" />
-                Email
+                {t('auth.email')}
               </button>
               <button
                 type="button"
@@ -98,7 +100,7 @@ export default function LoginPage(): React.ReactElement {
                 }`}
               >
                 <CreditCard className="w-4 h-4" />
-                Library Card
+                {t('auth.libraryCard')}
               </button>
             </div>
 
@@ -107,7 +109,7 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Email Address <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="email"
@@ -121,14 +123,14 @@ export default function LoginPage(): React.ReactElement {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                    placeholder="your.email@example.com"
+                    placeholder={t('auth.emailPlaceholder')}
                     maxLength={254}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Password <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.password')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -142,13 +144,13 @@ export default function LoginPage(): React.ReactElement {
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Enter your password"
+                      placeholder={t('auth.enterPassword')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
@@ -162,7 +164,7 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Library Card Number <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.libraryCardNumber')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <input
                     id="card"
@@ -175,16 +177,16 @@ export default function LoginPage(): React.ReactElement {
                     value={formData.card}
                     onChange={(e) => setFormData({ ...formData, card: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
-                    placeholder="LSC123456"
+                    placeholder={t('auth.libraryCardPlaceholder')}
                   />
                   <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-                    Your library card number starts with LSC
+                    {t('auth.libraryCardHint')}
                   </p>
                 </div>
 
                 <div>
                   <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    PIN <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.pin')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -197,13 +199,13 @@ export default function LoginPage(): React.ReactElement {
                       value={formData.pin}
                       onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
                       className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Enter your PIN"
+                      placeholder={t('auth.enterPin')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
-                      aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
+                      aria-label={showPassword ? t('auth.hidePin') : t('auth.showPin')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
@@ -233,23 +235,23 @@ export default function LoginPage(): React.ReactElement {
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                  Signing you in...
+                  {t('auth.signingIn')}
                 </>
               ) : (
-                'Sign In'
+                t('auth.loginButton')
               )}
             </button>
 
             {/* Links */}
             <div className="space-y-3 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
               <p className="text-lsc-dark/70 dark:text-lsc-border">
-                Don't have an account?{' '}
+                {t('auth.dontHaveAccount')}{' '}
                 <a href="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
-                  Create one now
+                  {t('auth.createAccountNow')}
                 </a>
               </p>
               <a href="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 hover:underline">
-                Forgot your password?
+                {t('auth.forgotPassword')}
               </a>
             </div>
           </form>
@@ -257,7 +259,7 @@ export default function LoginPage(): React.ReactElement {
 
         {/* Footer */}
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-          Need help? <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">Contact us</a>
+          {t('auth.needHelp')} <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.contactUs')}</a>
         </p>
       </div>
     </div>
