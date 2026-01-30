@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -24,7 +25,7 @@ class EventBase(BaseModel):
     max_attendees: int | None = Field(None, gt=0)
     registration_required: bool = False
     image_url: str | None = Field(None, max_length=2048)
-    is_featured: bool = False
+    is_featured: Optional[bool] = Field(default=False, description="Whether the event is featured")
     series_id: str | None = Field(None, max_length=100)
     series_name: str | None = Field(None, max_length=255)
 

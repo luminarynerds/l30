@@ -23,7 +23,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers
 revision = 'mb001'
-down_revision = None
+down_revision = '_001_reconciliation_mark_applied'
 branch_labels = None
 depends_on = None
 

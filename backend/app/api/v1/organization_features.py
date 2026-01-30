@@ -3,6 +3,7 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -51,15 +52,31 @@ async def update_organization_features(
     Update organization-wide feature settings.
 
     Admin-only endpoint. Performs partial update - only provided fields are changed.
+    Requires the organization_features table to exist in the database.
     """
     _ensure_admin(current_user)
 
-    update_data = payload.dict(exclude_unset=True)
-    features = await OrganizationFeaturesService.update_features(
-        db=db, update_data=update_data, updated_by=current_user
-    )
+    try:
+        update_data = payload.dict(exclude_unset=True)
+        features = await OrganizationFeaturesService.update_features(
+            db=db, update_data=update_data, updated_by=current_user
+        )
+        return OrganizationFeaturesResponse.from_orm(features)
 
-    return OrganizationFeaturesResponse.from_orm(features)
+    except ProgrammingError as e:
+        # Table doesn't exist - cannot perform updates without it
+        if "organization_features" in str(e) or "relation" in str(e).lower():
+            logger.error(
+                f"Update failed: organization_features table does not exist. "
+                f"Admin {current_user.email} attempted to update features."
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Organization features table not initialized. "
+                "Please run database migrations before attempting updates.",
+            )
+        else:
+            raise
 
 
 @router.get("/check/{feature_name}")

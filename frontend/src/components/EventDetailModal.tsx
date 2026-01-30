@@ -574,6 +574,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const headerGradient = getCategoryHeaderGradient(event.category)
 
   return (
+    <>
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div
         role="dialog"
@@ -869,14 +870,15 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
           </div>
         </div>
       </div>
-
-      {/* Review Form Modal */}
-      {showReviewForm && (
-        <EventReviewForm
-          event={event}
-          onClose={() => setShowReviewForm(false)}
-        />
-      )}
     </FocusTrap>
+
+    {/* Review Form Modal (outside FocusTrap to avoid multiple children error) */}
+    {showReviewForm && (
+      <EventReviewForm
+        event={event}
+        onClose={() => setShowReviewForm(false)}
+      />
+    )}
+    </>
   )
 }

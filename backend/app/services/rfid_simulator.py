@@ -67,7 +67,7 @@ class RFIDSimulator:
         self,
         db: AsyncSession,
         name: str = "Test Reader",
-        reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_STATION,
+        reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_DESK,
         location: str = "Test Location",
     ) -> RFIDReader:
         """Create a simulated reader for testing."""
