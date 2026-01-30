@@ -775,13 +775,13 @@ export default function CatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Any Format</option>
-                <option value="book">📖 Book</option>
-                <option value="audiobook">🎧 Audiobook</option>
-                <option value="ebook">📱 E-Book</option>
-                <option value="dvd">🎬 DVD</option>
-                <option value="cd">💿 CD</option>
-                <option value="magazine">📰 Magazine</option>
-                <option value="game">🎮 Game</option>
+                <option value="book">Book</option>
+                <option value="audiobook">Audiobook</option>
+                <option value="ebook">E-Book</option>
+                <option value="dvd">DVD</option>
+                <option value="cd">CD</option>
+                <option value="magazine">Magazine</option>
+                <option value="game">Game</option>
               </select>
             </div>
 
