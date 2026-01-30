@@ -220,7 +220,8 @@ class LawEnforcementRequest(Base):
     __table_args__ = (
         Index('ix_le_request_date_status', 'date_received', 'workflow_status'),
         Index('ix_le_request_type_status', 'request_type', 'workflow_status'),
-        Index('ix_le_request_year', func.extract('year', date_received)),
+        # Note: Functional index on EXTRACT requires IMMUTABLE function workaround
+        # Index('ix_le_request_year', func.extract('year', date_received)),
     )
 
     def __repr__(self) -> str:
