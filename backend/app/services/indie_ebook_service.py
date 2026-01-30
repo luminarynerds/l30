@@ -111,6 +111,50 @@ class EbookFileService:
 
         return True, "", file_format
 
+    def compute_file_hash(self, content: bytes) -> str:
+        """
+        Compute SHA-256 hash of file content.
+
+        Args:
+            content: Raw file bytes
+
+        Returns:
+            Hex-encoded SHA-256 hash
+        """
+        hasher = hashlib.sha256()
+        hasher.update(content)
+        return hasher.hexdigest()
+
+    async def check_public_domain_hash(
+        self,
+        file_hash: str,
+        db: AsyncSession
+    ) -> tuple[bool, Optional[str], Optional[str]]:
+        """
+        Check if a file hash matches a known public domain work.
+
+        Args:
+            file_hash: SHA-256 hash of the uploaded file
+            db: Database session
+
+        Returns:
+            Tuple of (is_public_domain, title, author) if match found,
+            or (False, None, None) if no match
+        """
+        result = await db.execute(
+            select(PublicDomainHash).where(PublicDomainHash.file_hash == file_hash)
+        )
+        pd_match = result.scalar_one_or_none()
+
+        if pd_match:
+            logger.warning(
+                f"Public domain match detected: hash={file_hash}, "
+                f"title='{pd_match.title}', source={pd_match.source}"
+            )
+            return True, pd_match.title, pd_match.author
+
+        return False, None, None
+
     async def save_file(
         self,
         file: BinaryIO,
