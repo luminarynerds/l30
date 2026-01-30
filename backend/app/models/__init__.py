@@ -167,6 +167,10 @@ from .rfid import (
     RFIDReader, RFIDReaderType, RFIDReaderStatus, RFIDProtocol,
     RFIDTag, RFIDSession, RFIDSessionType, RFIDScan, SecurityAlert, SecurityAlertType
 )
+from .gutenberg import (
+    GutenbergBook, GutenbergDownload, GutenbergFavorite, GutenbergSyncStatus,
+    GutenbergFormat, GutenbergBookshelf
+)
 from .usage_statistics import (
     CirculationStatistics, CollectionStatistics, PatronStatistics,
     ProgramStatistics, ComputerUsageStatistics, ReferenceQuestion,

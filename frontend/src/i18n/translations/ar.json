@@ -24,7 +24,8 @@
     "myAccount": "حسابي",
     "login": "تسجيل الدخول",
     "logout": "تسجيل الخروج",
-    "register": "التسجيل"
+    "register": "التسجيل",
+    "freeEbooks": "كتب مجانية"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
