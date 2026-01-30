@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Smartphone, Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap
+  Sparkles, Clock, Zap, Bot
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -412,6 +412,32 @@ export default function DigitalResourcesPage(): React.ReactElement {
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
             <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium. Popular titles have waitlists due to publisher licensing limits. Some services require a library card to authenticate. We list these limits so you know what to expect.
           </p>
+        </div>
+      </div>
+
+      {/* AI Transparency Disclaimer */}
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-5">
+        <div className="flex gap-4">
+          <Bot aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="space-y-3">
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              AI Transparency: What We Know (and Don't Know)
+            </h2>
+            <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
+              <p>
+                <strong>AI-narrated audiobooks exist in these collections.</strong> OverDrive (Libby) and Hoopla both include audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field—names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
+              </p>
+              <p>
+                <strong>We don't control what's in these collections.</strong> These are third-party services with their own curation decisions. Hoopla in particular uses a pay-per-use model where we pay for access to a broad catalog we didn't individually select. This means content may appear that doesn't meet our usual collection standards, including AI-generated or AI-narrated materials.
+              </p>
+              <p>
+                <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
+              </p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
+                <strong>How to spot AI narration in Libby:</strong> Search for "Digital Voice" or "Synthesized Voice" in the app. Narrator fields with these terms indicate AI narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
