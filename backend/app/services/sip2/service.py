@@ -22,7 +22,7 @@ from ...models.fine import Fine, FineStatus
 from ...models.sip2 import SIP2CommandType, SIP2Transaction
 from ...models.user import User
 from ..checkout_service import create_checkout, renew_checkout, return_checkout
-from ..fine_service import get_patron_balance
+from ..fine_service import get_user_fines_summary
 from .messages import (
     SIP2Command,
     SIP2FieldID,
@@ -439,7 +439,8 @@ class SIP2Service:
         # Get fine balance
         fee_amount = ""
         try:
-            balance = await get_patron_balance(patron.id, db)
+            fines_summary = await get_user_fines_summary(patron.id, db)
+            balance = fines_summary.get("total_balance", 0)
             if balance > 0:
                 fee_amount = f"{balance:.2f}"
         except Exception:

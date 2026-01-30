@@ -18,10 +18,10 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, ForeignKey, Integer,
-    Numeric, String, Text, Time, UniqueConstraint, Index, JSON
+    Numeric, String, Text, Time, UniqueConstraint, Index, JSON, and_
 )
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, foreign
 from sqlalchemy.sql import func
 
 from app.core.database import Base
@@ -387,7 +387,12 @@ class Branch(Base):
     hours = relationship("BranchHours", back_populates="branch", cascade="all, delete-orphan")
     closures = relationship("BranchClosure", back_populates="branch", cascade="all, delete-orphan")
     settings = relationship("BranchSettings", back_populates="branch", uselist=False, cascade="all, delete-orphan")
-    item_copies = relationship("BranchItemCopy", back_populates="branch")
+    item_copies = relationship(
+        "BranchItemCopy",
+        primaryjoin=lambda: Branch.id == foreign(BranchItemCopy.current_branch_id),
+        back_populates="current_branch",
+        foreign_keys=lambda: [BranchItemCopy.current_branch_id]
+    )
 
     __table_args__ = (
         UniqueConstraint("library_system_id", "code", name="uq_branch_system_code"),

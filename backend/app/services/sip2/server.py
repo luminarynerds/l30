@@ -10,13 +10,34 @@ import ssl
 from datetime import datetime, timezone
 from typing import Callable
 
-from ...core.config import get_settings
-from ...core.database import AsyncSessionLocal
-from ...core.logging import get_logger
-from .service import SIP2Session, sip2_service
+# Lazy imports to avoid circular dependencies and settings initialization issues
+# These are imported inside functions where they're actually used
+logger = None
+settings = None
 
-logger = get_logger(__name__)
-settings = get_settings()
+
+def _get_logger():
+    """Get logger instance (lazy import)."""
+    global logger
+    if logger is None:
+        from ...core.logging import get_logger
+        logger = get_logger(__name__)
+    return logger
+
+
+def _get_settings():
+    """Get settings instance (lazy import)."""
+    global settings
+    if settings is None:
+        from ...core.config import get_settings
+        settings = get_settings()
+    return settings
+
+
+def _get_async_session_local():
+    """Get AsyncSessionLocal (lazy import)."""
+    from ...core.database import AsyncSessionLocal
+    return AsyncSessionLocal
 
 
 class SIP2Server:
@@ -68,8 +89,9 @@ class SIP2Server:
 
     async def start(self) -> None:
         """Start the SIP2 TCP server."""
+        log = _get_logger()
         if self._running:
-            logger.warning("SIP2 server already running")
+            log.warning("SIP2 server already running")
             return
 
         # Create SSL context if TLS enabled
@@ -83,7 +105,7 @@ class SIP2Server:
                 certfile=self.tls_cert_file,
                 keyfile=self.tls_key_file,
             )
-            logger.info("SIP2 server TLS enabled")
+            log.info("SIP2 server TLS enabled")
 
         try:
             self._server = await asyncio.start_server(
@@ -97,7 +119,7 @@ class SIP2Server:
             self._shutdown_event.clear()
 
             addrs = ", ".join(str(sock.getsockname()) for sock in self._server.sockets)
-            logger.info(
+            log.info(
                 "SIP2 server started",
                 extra={
                     "addresses": addrs,
@@ -112,15 +134,16 @@ class SIP2Server:
                 await self._server.serve_forever()
 
         except Exception as e:
-            logger.error(f"SIP2 server error: {e}", exc_info=True)
+            log.error(f"SIP2 server error: {e}", exc_info=True)
             raise
 
     async def stop(self) -> None:
         """Stop the SIP2 TCP server gracefully."""
+        log = _get_logger()
         if not self._running:
             return
 
-        logger.info("SIP2 server shutting down...")
+        log.info("SIP2 server shutting down...")
         self._running = False
         self._shutdown_event.set()
 
@@ -138,7 +161,7 @@ class SIP2Server:
             await self._server.wait_closed()
             self._server = None
 
-        logger.info(
+        log.info(
             "SIP2 server stopped",
             extra={"connections_closed": len(self._connections)},
         )
@@ -156,10 +179,14 @@ class SIP2Server:
             reader: Async stream reader
             writer: Async stream writer
         """
+        log = _get_logger()
+        # Import sip2_service lazily to avoid circular imports
+        from .service import sip2_service
+
         client_addr = writer.get_extra_info("peername")
         session = sip2_service.create_session(client_addr)
 
-        logger.info(
+        log.info(
             "SIP2 client connected",
             extra={
                 "client_address": f"{client_addr[0]}:{client_addr[1]}",
@@ -170,7 +197,7 @@ class SIP2Server:
 
         # Check connection limit
         if len(self._connections) >= self.max_connections:
-            logger.warning(
+            log.warning(
                 "SIP2 connection limit reached",
                 extra={
                     "client_address": f"{client_addr[0]}:{client_addr[1]}",
@@ -188,12 +215,12 @@ class SIP2Server:
         try:
             await self._client_loop(reader, writer, session)
         except asyncio.CancelledError:
-            logger.info(
+            log.info(
                 "SIP2 client connection cancelled",
                 extra={"session_id": session.session_id},
             )
         except Exception as e:
-            logger.error(
+            log.error(
                 "SIP2 client error",
                 extra={
                     "session_id": session.session_id,
@@ -212,7 +239,7 @@ class SIP2Server:
             except Exception:
                 pass
 
-            logger.info(
+            log.info(
                 "SIP2 client disconnected",
                 extra={
                     "client_address": f"{client_addr[0]}:{client_addr[1]}",
@@ -225,7 +252,7 @@ class SIP2Server:
         self,
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
-        session: SIP2Session,
+        session: "SIP2Session",
     ) -> None:
         """
         Main message loop for a client connection.
@@ -235,6 +262,7 @@ class SIP2Server:
             writer: Async stream writer
             session: SIP2 session object
         """
+        log = _get_logger()
         buffer = ""
 
         while self._running:
@@ -270,7 +298,7 @@ class SIP2Server:
                         await writer.drain()
 
             except asyncio.TimeoutError:
-                logger.info(
+                log.info(
                     "SIP2 client timeout",
                     extra={
                         "session_id": session.session_id,
@@ -280,7 +308,7 @@ class SIP2Server:
                 break
 
             except ConnectionResetError:
-                logger.info(
+                log.info(
                     "SIP2 client connection reset",
                     extra={"session_id": session.session_id},
                 )
@@ -289,7 +317,7 @@ class SIP2Server:
     async def _process_message(
         self,
         message: str,
-        session: SIP2Session,
+        session: "SIP2Session",
     ) -> str:
         """
         Process a SIP2 message and return response.
@@ -301,13 +329,18 @@ class SIP2Server:
         Returns:
             SIP2 response string
         """
+        log = _get_logger()
+        AsyncSessionLocal = _get_async_session_local()
+        # Import sip2_service lazily to avoid circular imports
+        from .service import sip2_service
+
         # Get database session
         async with AsyncSessionLocal() as db:
             try:
                 response = await sip2_service.handle_message(message, session, db)
                 return response
             except Exception as e:
-                logger.error(
+                log.error(
                     "SIP2 message processing error",
                     extra={
                         "session_id": session.session_id,
@@ -354,19 +387,22 @@ async def init_sip2_server() -> None:
     """
     global _sip2_server, _server_task
 
+    log = _get_logger()
+    sett = _get_settings()
+
     # Get configuration from settings
-    enabled = getattr(settings, "sip2_enabled", False)
+    enabled = getattr(sett, "sip2_enabled", False)
     if not enabled:
-        logger.info("SIP2 server disabled in configuration")
+        log.info("SIP2 server disabled in configuration")
         return
 
-    host = getattr(settings, "sip2_host", "0.0.0.0")
-    port = getattr(settings, "sip2_port", 6001)
-    use_tls = getattr(settings, "sip2_use_tls", False)
-    tls_cert = getattr(settings, "sip2_tls_cert", None)
-    tls_key = getattr(settings, "sip2_tls_key", None)
-    timeout = getattr(settings, "sip2_connection_timeout", 300)
-    max_conn = getattr(settings, "sip2_max_connections", 100)
+    host = getattr(sett, "sip2_host", "0.0.0.0")
+    port = getattr(sett, "sip2_port", 6001)
+    use_tls = getattr(sett, "sip2_use_tls", False)
+    tls_cert = getattr(sett, "sip2_tls_cert", None)
+    tls_key = getattr(sett, "sip2_tls_key", None)
+    timeout = getattr(sett, "sip2_connection_timeout", 300)
+    max_conn = getattr(sett, "sip2_max_connections", 100)
 
     _sip2_server = SIP2Server(
         host=host,
@@ -381,7 +417,7 @@ async def init_sip2_server() -> None:
     # Start server in background task
     _server_task = asyncio.create_task(_sip2_server.start())
 
-    logger.info(
+    log.info(
         "SIP2 server initialization scheduled",
         extra={
             "host": host,
@@ -399,6 +435,8 @@ async def shutdown_sip2_server() -> None:
     """
     global _sip2_server, _server_task
 
+    log = _get_logger()
+
     if _sip2_server:
         await _sip2_server.stop()
         _sip2_server = None
@@ -411,4 +449,4 @@ async def shutdown_sip2_server() -> None:
             pass
         _server_task = None
 
-    logger.info("SIP2 server shutdown complete")
+    log.info("SIP2 server shutdown complete")
