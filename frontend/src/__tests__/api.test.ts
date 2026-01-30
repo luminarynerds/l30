@@ -226,12 +226,13 @@ describe("API Service", () => {
         json: () => Promise.resolve(mockResults),
       })
 
-      const result = await searchCatalog("test", 1)
+      const result = await searchCatalog({ query: "test", page: 1, per_page: 20 })
 
       expect(result.items).toHaveLength(1)
       expect(result.total).toBe(1)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/catalog?")
+        expect.stringContaining("/api/v1/catalog?"),
+        expect.any(Object)
       )
     })
   })

@@ -28,16 +28,38 @@ export interface CatalogSearchResult {
   pages: number
 }
 
+export interface CatalogSearchParams {
+  query?: string
+  item_type?: string
+  status?: string
+  year_min?: string
+  year_max?: string
+  location?: string
+  is_new?: boolean
+  page?: number
+  per_page?: number
+}
+
 // ==================== Catalog Functions ====================
 
-export async function searchCatalog(query: string, page = 1): Promise<CatalogSearchResult> {
-  const params = new URLSearchParams()
-  if (query) params.set('q', query)
-  params.set('page', page.toString())
-  params.set('per_page', '20')
+export async function searchCatalog(
+  params: CatalogSearchParams = {}
+): Promise<CatalogSearchResult> {
+  const urlParams = new URLSearchParams()
+
+  if (params.query) urlParams.set('q', params.query)
+  if (params.item_type) urlParams.set('item_type', params.item_type)
+  if (params.status) urlParams.set('status', params.status)
+  if (params.year_min) urlParams.set('year_min', params.year_min)
+  if (params.year_max) urlParams.set('year_max', params.year_max)
+  if (params.location) urlParams.set('location', params.location)
+  if (params.is_new) urlParams.set('is_new', 'true')
+  if (params.page) urlParams.set('page', params.page.toString())
+  if (params.per_page) urlParams.set('per_page', params.per_page.toString())
 
   try {
-    return await fetchApi<CatalogSearchResult>(`/catalog?${params}`)
+    const queryString = urlParams.toString()
+    return await fetchApi<CatalogSearchResult>(`/catalog${queryString ? '?' + queryString : ''}`)
   } catch {
     throw new Error('Failed to search catalog')
   }

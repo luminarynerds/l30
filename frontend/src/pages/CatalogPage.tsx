@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -27,7 +27,7 @@ import {
   BookText,
   Keyboard,
 } from 'lucide-react'
-import { type CatalogItem } from '@/services/api'
+import { type CatalogItem, searchCatalog } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
@@ -503,32 +503,19 @@ export default function CatalogPage(): React.ReactElement {
   // Check if any filters are active (must be defined before useEffect that uses it)
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
 
-  // Build query params
-  const buildQueryParams = useCallback(() => {
-    const params = new URLSearchParams()
-    if (submittedQuery) params.append('q', submittedQuery)
-    if (filters.item_type) params.append('item_type', filters.item_type)
-    if (filters.status) params.append('status', filters.status)
-    if (filters.year_min) params.append('year_min', filters.year_min)
-    if (filters.year_max) params.append('year_max', filters.year_max)
-    if (filters.location) params.append('location', filters.location)
-    if (showNewArrivals) params.append('is_new', 'true')
-    if (preferPagination) {
-      params.append('page', currentPage.toString())
-      params.append('per_page', '20')
-    }
-    return params.toString()
-  }, [submittedQuery, filters, showNewArrivals, preferPagination, currentPage])
-
   const { data, isLoading, error } = useQuery({
     queryKey: ['catalog', submittedQuery, filters, showNewArrivals, currentPage, preferPagination],
-    queryFn: async () => {
-      const params = buildQueryParams()
-      const url = `/api/v1/catalog${params ? '?' + params : ''}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('Failed to load catalog')
-      return res.json()
-    },
+    queryFn: () => searchCatalog({
+      query: submittedQuery || undefined,
+      item_type: filters.item_type || undefined,
+      status: filters.status || undefined,
+      year_min: filters.year_min || undefined,
+      year_max: filters.year_max || undefined,
+      location: filters.location || undefined,
+      is_new: showNewArrivals || undefined,
+      page: preferPagination ? currentPage : undefined,
+      per_page: preferPagination ? 20 : undefined,
+    }),
     enabled: true,
   })
 
@@ -997,7 +984,7 @@ export default function CatalogPage(): React.ReactElement {
         )}
       </div>
 
-      {!submittedQuery && !hasActiveFilters && !isLoading && (
+      {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2">{t('catalog.readyToExplore')}</p>
