@@ -43,7 +43,7 @@ def require_development():
 class CreateReaderRequest(BaseModel):
     """Request to create a simulated reader."""
     name: str = Field(default="Test Reader", min_length=1, max_length=100)
-    reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_STATION
+    reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_DESK
     location: str = Field(default="Test Location", max_length=200)
 
 

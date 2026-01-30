@@ -31,7 +31,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 revision: str = 'legal001'
-down_revision: Union[str, None] = 'od001'
+down_revision: Union[str, None] = '_001_reconciliation_mark_applied'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

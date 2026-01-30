@@ -12,10 +12,15 @@ Usage:
         ...
 """
 
+from typing import Optional
+
 from fastapi import Depends, HTTPException, status
 
 from ...models.user import User, UserRole
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
+
+# Alias for backward compatibility
+get_current_user_optional = get_optional_user
 
 
 # =============================================================================
