@@ -91,24 +91,9 @@ from .edi import (
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
     EDIShipmentNotice, EDIOrderResponse
 )
-# Equipment module not yet implemented
-# from .equipment import (
-#     AgreementStatus,
-#     Equipment,
-#     EquipmentAlert,
-#     EquipmentAgreement,
-#     EquipmentCheckout,
-#     EquipmentCondition,
-#     EquipmentConditionLog,
-#     EquipmentMaintenance,
-#     EquipmentReservation,
-#     EquipmentStatus,
-#     EquipmentType,
-#     MaintenanceStatus,
-#     MaintenanceType,
-#     ReservationStatus,
-#     DEFAULT_EQUIPMENT_AGREEMENT,
-# )
+# Equipment module not exposed via this __init__.py
+# Import directly from app.models.equipment when needed
+# This prevents SQLAlchemy registry conflicts with EquipmentMaintenance
 from .homebound import (
     HomeboundApplication, HomeboundApplicationStatus,
     HomeboundEnrollment, HomeboundEnrollmentStatus,
