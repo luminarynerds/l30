@@ -33,7 +33,7 @@ export default function LoginPage(): React.ReactElement {
     }
 
     if (!validationResult.isValid) {
-      setError(Object.values(validationResult.errors)[0] || 'Please check your information')
+      setError(Object.values(validationResult.errors)[0] || "We need a bit more information to sign you in")
       return
     }
 

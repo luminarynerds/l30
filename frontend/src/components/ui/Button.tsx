@@ -1,19 +1,29 @@
 /**
  * Button component with clear visual hierarchy and accessibility
  * Implements button variants (primary, secondary, tertiary) with proper touch targets
+ *
+ * Features friendly, branded loading text that matches the library's warm voice.
  */
 
 import React from 'react'
 import { clsx } from '@/utils/helpers'
 import { Loader2 } from 'lucide-react'
+import { BUTTON_LOADING_MESSAGES } from '@/constants/brandMessages'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
+
+/** Action types for contextual loading messages */
+export type ButtonLoadingAction = keyof typeof BUTTON_LOADING_MESSAGES
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   isLoading?: boolean
+  /** Custom loading text (overrides loadingAction) */
+  loadingText?: string
+  /** Action type for contextual loading text (e.g., 'save', 'submit', 'register') */
+  loadingAction?: ButtonLoadingAction
   leftIcon?: React.ReactNode
   rightIcon?: React.ReactNode
   fullWidth?: boolean
@@ -36,6 +46,8 @@ export function Button({
   variant = 'primary',
   size = 'md',
   isLoading = false,
+  loadingText,
+  loadingAction = 'default',
   leftIcon,
   rightIcon,
   fullWidth = false,
@@ -44,6 +56,9 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps): React.ReactElement {
+  // Get the appropriate loading text
+  const displayLoadingText = loadingText ?? BUTTON_LOADING_MESSAGES[loadingAction] ?? BUTTON_LOADING_MESSAGES.default
+
   return (
     <button
       className={clsx(
@@ -59,7 +74,7 @@ export function Button({
       {isLoading ? (
         <>
           <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-          <span className="sr-only">Loading...</span>
+          <span>{displayLoadingText}</span>
         </>
       ) : (
         <>
