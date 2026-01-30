@@ -666,9 +666,74 @@ async def get_status_dashboard_html():
                 font-family: monospace;
                 color: #333;
             }
+
+            .icon-inline {
+                display: inline-block;
+                width: 18px;
+                height: 18px;
+                vertical-align: middle;
+                margin-right: 6px;
+                color: #0277bd;
+            }
+
+            .icon-section-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .section-title .icon-inline {
+                width: 20px;
+                height: 20px;
+                margin-right: 8px;
+                color: #333;
+            }
         </style>
     </head>
     <body>
+        <!-- SVG Icon Definitions -->
+        <svg style="display: none;">
+            <defs>
+                <svg id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <svg id="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 17v4"></path>
+                    <path d="M8 21h8"></path>
+                </svg>
+                <svg id="icon-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <svg id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <svg id="icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="6"></circle>
+                    <circle cx="7" cy="7" r="2"></circle>
+                    <circle cx="17" cy="7" r="2"></circle>
+                    <circle cx="7" cy="17" r="2"></circle>
+                    <circle cx="17" cy="17" r="2"></circle>
+                </svg>
+                <svg id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13"></path>
+                    <path d="M22 2l-7 20-5-9-9-5 20-7z"></path>
+                </svg>
+                <svg id="icon-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 17L10 7M10 7L8 3M10 7L14 3"></path>
+                    <circle cx="7" cy="17" r="3"></circle>
+                    <path d="M10 7C10 10.86 13 14 17 14"></path>
+                </svg>
+                <svg id="icon-graduation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6m0 0l-8.97-4.905a1.002 1.002 0 00-.942-.005L2 16m20-6l-9-5-9 5"></path>
+                    <path d="M2 16v-2m20 2v-2"></path>
+                </svg>
+            </defs>
+        </svg>
+
         <div class="header">
             <div class="header-content">
                 <div class="logo">Little Schitt System Status</div>
@@ -680,42 +745,55 @@ async def get_status_dashboard_html():
         </div>
 
         <div class="container">
-            <div class="page-title">System Status</div>
-            <div class="page-subtitle">Real-time monitoring of API and service health</div>
+            <!-- QUICK ANSWER - Top Priority -->
+            <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 24px; margin-bottom: 30px;">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                    <div style="width: 16px; height: 16px; border-radius: 50%; background: #28a745;" id="status-dot"></div>
+                    <div style="font-size: 24px; font-weight: 700; color: #333;" id="status-text">Checking...</div>
+                </div>
+                <div style="font-size: 14px; color: #666; margin-bottom: 8px;" id="status-detail">Loading system status...</div>
+                <div style="font-size: 12px; color: #999;" id="status-time">Last checked: —</div>
+            </div>
 
-            <div class="summary">
-                <div class="summary-item">
-                    <div class="summary-label">Database Status</div>
-                    <div class="summary-value" id="db-status">—</div>
+            <!-- IF PROBLEMS - Show first, then details -->
+            <div id="problem-alert" style="display: none; background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 16px; margin-bottom: 30px;">
+                <div style="font-weight: 600; color: #856404; margin-bottom: 8px;">We're aware of this issue. We're working on it.</div>
+                <div style="font-size: 13px; color: #856404;" id="problem-details"></div>
+            </div>
+
+            <!-- STATS - Simple grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px;">
+                <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Online</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #28a745;" id="online-count">—</div>
                 </div>
-                <div class="summary-item">
-                    <div class="summary-label">APIs Online</div>
-                    <div class="summary-value" id="online-count">—</div>
+                <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Database</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #333;" id="db-status">—</div>
                 </div>
-                <div class="summary-item">
-                    <div class="summary-label">Last Updated</div>
-                    <div class="summary-value" id="last-update" style="font-size: 14px;">—</div>
+                <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Total APIs</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #333;">30</div>
                 </div>
             </div>
 
-            <div class="sections" id="content">
-                <div style="text-align: center; padding: 40px; color: #666;">
-                    <div style="font-size: 24px; margin-bottom: 10px;">⏳</div>
-                    Loading status...
-                </div>
+            <!-- SERVICES - Simple list, not expandable by default -->
+            <div style="background: white; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+                <div style="padding: 16px; background: #fafafa; border-bottom: 1px solid #e0e0e0; font-weight: 600;">Services Status</div>
+                <div id="services-list" style="padding: 16px; space-y: 12px;"></div>
             </div>
 
-            <div class="last-updated" id="last-updated-time"></div>
+            <div class="last-updated" id="last-updated-time" style="margin-top: 20px;"></div>
 
             <!-- API Documentation Section -->
             <div class="api-section">
-                <div class="section-title" style="padding: 20px; border-bottom: 1px solid #e0e0e0; background: #fafafa;">📚 Learn About the Status API</div>
+                <div class="section-title" style="padding: 20px; border-bottom: 1px solid #e0e0e0; background: #fafafa;"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Learn About the Status API</div>
 
                 <div class="api-endpoint">
                     <div class="learning-section">
-                        <div class="learning-title">🎓 What is an API Status Endpoint?</div>
+                        <div class="learning-title"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6m0 0l-8.97-4.905a1.002 1.002 0 00-.942-.005L2 16m20-6l-9-5-9 5"></path><path d="M2 16v-2m20 2v-2"></path></svg>What This Does</div>
                         <div class="learning-content">
-                            An API status endpoint lets anyone check if a service is working without needing special access. Think of it like a "system heartbeat" - it tells you the health of the application in real-time. Companies like GitHub, Stripe, and AWS have these public status pages so users know when things go wrong.
+                            These endpoints tell you instantly if the system is up or down without needing to dig through logs. Instead of "is it working?", you get a JSON response that says "yes it's working" or "something broke". No auth needed. Anyone can hit it.
                         </div>
                     </div>
                 </div>
@@ -726,11 +804,11 @@ async def get_status_dashboard_html():
                         /api/v1/api-status/summary
                         <span class="info-badge">QUICK START</span>
                     </div>
-                    <p style="font-size: 13px; color: #666; margin: 8px 0;">⚡ Quick overview - great for checking if systems are operational</p>
+                    <p style="font-size: 13px; color: #666; margin: 8px 0;"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>The quick answer: "is everything okay?" - yes/no + timestamp</p>
 
                     <div class="expandable-box">
                         <div class="expandable-header" onclick="toggleExpand(event)">
-                            <span>📤 What Gets Sent Back (Response)</span>
+                            <span><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-5-9-9-5 20-7z"></path></svg>What Gets Sent Back (Response)</span>
                             <span class="expand-icon">▶</span>
                         </div>
                         <div class="expandable-content">
@@ -746,32 +824,32 @@ async def get_status_dashboard_html():
                                 <div class="field-explanation">
                                     <div class="field-name">"status"</div>
                                     <div>
-                                        <div class="field-type">string - operational | degraded</div>
-                                        <div class="field-desc">Overall system health status</div>
+                                        <div class="field-type">operational or degraded</div>
+                                        <div class="field-desc">Everything works = "operational". Something broke = "degraded"</div>
                                         <div class="example-badge">"operational"</div>
                                     </div>
                                 </div>
                                 <div class="field-explanation">
                                     <div class="field-name">"database"</div>
                                     <div>
-                                        <div class="field-type">string - healthy | error message</div>
-                                        <div class="field-desc">Whether the database connection is working</div>
+                                        <div class="field-type">healthy or error text</div>
+                                        <div class="field-desc">Can we reach the database? If not, shows the error</div>
                                         <div class="example-badge">"healthy"</div>
                                     </div>
                                 </div>
                                 <div class="field-explanation">
                                     <div class="field-name">"timestamp"</div>
                                     <div>
-                                        <div class="field-type">string (ISO 8601 date)</div>
-                                        <div class="field-desc">When this check was performed</div>
-                                        <div class="example-badge">"2026-01-30T18:09:23.243805"</div>
+                                        <div class="field-type">ISO 8601 date string</div>
+                                        <div class="field-desc">When we checked. Use this to see if the check is stale</div>
+                                        <div class="example-badge">"2026-01-30T18:09:23"</div>
                                     </div>
                                 </div>
                                 <div class="field-explanation">
                                     <div class="field-name">"monitored_endpoints"</div>
                                     <div>
                                         <div class="field-type">number</div>
-                                        <div class="field-desc">Total count of APIs being monitored</div>
+                                        <div class="field-desc">How many different APIs we're watching</div>
                                         <div class="example-badge">30</div>
                                     </div>
                                 </div>
@@ -786,11 +864,11 @@ async def get_status_dashboard_html():
                         /api/v1/api-status/endpoints
                         <span class="info-badge">DETAILED</span>
                     </div>
-                    <p style="font-size: 13px; color: #666; margin: 8px 0;">🔍 Full details on every API - use this for comprehensive monitoring</p>
+                    <p style="font-size: 13px; color: #666; margin: 8px 0;"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>The detailed answer: which specific APIs are working, which are broken</p>
 
                     <div class="expandable-box">
                         <div class="expandable-header" onclick="toggleExpand(event)">
-                            <span>📤 What Gets Sent Back (Response)</span>
+                            <span><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-5-9-9-5 20-7z"></path></svg>What Gets Sent Back (Response)</span>
                             <span class="expand-icon">▶</span>
                         </div>
                         <div class="expandable-content">
@@ -815,18 +893,18 @@ async def get_status_dashboard_html():
 }
                             </div>
                             <div style="font-size: 12px; margin-top: 12px;">
-                                <strong>Response fields:</strong>
+                                <strong>What you get back:</strong>
                                 <div class="field-explanation">
                                     <div class="field-name">timestamp</div>
-                                    <div>When the check was run</div>
+                                    <div>When this check happened (check if data is fresh)</div>
                                 </div>
                                 <div class="field-explanation">
                                     <div class="field-name">summary</div>
-                                    <div>Aggregate stats: total, online, offline, database status</div>
+                                    <div>Quick count: X working, Y broken, database status</div>
                                 </div>
                                 <div class="field-explanation">
                                     <div class="field-name">endpoints[]</div>
-                                    <div>Array of each API with name, path, method, status, last_checked</div>
+                                    <div>List of each API: its name, URL path, if it's online/offline</div>
                                 </div>
                             </div>
                         </div>
@@ -839,39 +917,39 @@ async def get_status_dashboard_html():
                         /api/v1/api-status/dashboard
                         <span class="info-badge">VISUAL</span>
                     </div>
-                    <p style="font-size: 13px; color: #666; margin: 8px 0;">🎨 Human-readable HTML dashboard (this page)</p>
+                    <p style="font-size: 13px; color: #666; margin: 8px 0;"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="7" r="2"></circle><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>Human-readable HTML dashboard (this page)</p>
                 </div>
 
                 <div class="api-endpoint">
                     <div class="learning-section">
-                        <div class="learning-title">💡 How to Use These APIs</div>
+                        <div class="learning-title"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"></circle><path d="M12 17v4"></path><path d="M8 21h8"></path></svg>How to Actually Use This</div>
                         <div class="learning-content">
-                            <strong>Option 1: Quick Check</strong><br>
-                            Fetch <span class="example-badge">/api/v1/api-status/summary</span> every 60 seconds for a quick health pulse
+                            <strong>Just need a quick "is it up?":</strong><br>
+                            Hit <span class="example-badge">/api/v1/api-status/summary</span> when someone asks. Gets you an answer in milliseconds.
                             <br><br>
-                            <strong>Option 2: Detailed Monitoring</strong><br>
-                            Use <span class="example-badge">/api/v1/api-status/endpoints</span> for granular monitoring of each service
+                            <strong>Need to know what specifically broke:</strong><br>
+                            Use <span class="example-badge">/api/v1/api-status/endpoints</span> to see each API individually. Way easier than SSH'ing into production.
                             <br><br>
-                            <strong>Option 3: Integrate</strong><br>
-                            Build alerts, dashboards, or bot integrations (Slack, Discord, PagerDuty)
+                            <strong>Want your Slack to say "everything is broken":</strong><br>
+                            Set up a bot that polls these endpoints every minute and posts alerts. Same pattern everyone uses.
                             <br><br>
-                            <strong>✓ All endpoints are public - no authentication needed!</strong>
+                            <strong>✓ Zero auth. Just curl it. Anyone can use it.</strong>
                         </div>
                     </div>
                 </div>
 
                 <div class="api-endpoint">
                     <div class="learning-section">
-                        <div class="learning-title">🚀 Real-World Use Cases</div>
+                        <div class="learning-title"><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17L10 7M10 7L8 3M10 7L14 3"></path><circle cx="7" cy="17" r="3"></circle><path d="M10 7C10 10.86 13 14 17 14"></path></svg>When You'd Actually Use This</div>
                         <div class="learning-content">
                             <ul>
-                                <li><strong>Status Page:</strong> StatusPage.io or Atlassian Status Page integration</li>
-                                <li><strong>Monitoring Tools:</strong> Datadog, New Relic, Prometheus scraping</li>
-                                <li><strong>Uptime Checks:</strong> UptimeRobot, Pingdom periodic health checks</li>
-                                <li><strong>Slack Bot:</strong> Post hourly status updates to #operations</li>
-                                <li><strong>Mobile App:</strong> Show users a connectivity indicator</li>
-                                <li><strong>Internal Dashboard:</strong> Team visibility into system health</li>
-                                <li><strong>Automated Alerts:</strong> Page on-call engineer if systems go down</li>
+                                <li><strong>Someone Slack's:</strong> "Is production down?" Just curl the summary endpoint</li>
+                                <li><strong>Datadog/New Relic:</strong> Configure to scrape this endpoint for dashboards</li>
+                                <li><strong>Status Page:</strong> Integrate with StatusPage.io so customers see status</li>
+                                <li><strong>Slack Bot:</strong> Post to #ops every minute. One line of code to make a bot</li>
+                                <li><strong>Mobile App:</strong> Show users a "everything is working" or "connection issues" banner</li>
+                                <li><strong>Quick CLI Check:</strong> Alias to check status without logging into anything</li>
+                                <li><strong>Pager Duty:</strong> Alert on-call when status is not "operational"</li>
                             </ul>
                         </div>
                     </div>
@@ -906,113 +984,92 @@ async def get_status_dashboard_html():
 
             async function loadStatus() {
                 try {
-                    const response = await fetch('/api/v1/api-status/endpoints');
-                    const data = await response.json();
+                    const response = await fetch('/api/v1/api-status/summary');
+                    const summary = await response.json();
 
-                    const summary = data.summary;
-                    const endpoints = data.endpoints;
+                    // Fetch detailed endpoints for services list
+                    const endpointResponse = await fetch('/api/v1/api-status/endpoints');
+                    const endpointData = await endpointResponse.json();
+                    const endpoints = endpointData.endpoints;
 
-                    // Update summary
-                    document.getElementById('db-status').textContent = summary.database_status === 'healthy' ? 'Healthy' : 'Degraded';
-                    document.getElementById('online-count').textContent = summary.online;
-                    document.getElementById('last-update').textContent = new Date(data.timestamp).toLocaleTimeString();
+                    const timestamp = new Date(summary.timestamp);
 
-                    // Group endpoints by category
-                    const categories = {
-                        'Authentication & Core': ['Auth', 'Health'],
-                        'Library Management': ['Catalog', 'Circulation', 'Inventory', 'Users'],
-                        'Content & Discovery': ['Reading', 'Learning', 'Indie', 'OverDrive', 'Events'],
-                        'Staff & Operations': ['Staff', 'Admin', 'Acquisition', 'Makerspace'],
-                        'Communication': ['Announcements', 'Notifications', 'Reports']
-                    };
+                    // QUICK ANSWER: Determine overall status
+                    const isOperational = summary.status === 'operational' && summary.database === 'healthy';
+                    const statusColor = isOperational ? '#28a745' : '#ffc107';
+                    const statusText = isOperational ? 'Everything is working' : 'Some services have issues';
+                    const statusDetail = isOperational
+                        ? 'All monitored APIs are responding normally.'
+                        : 'Some services are degraded or offline. Check the list below.';
 
-                    let html = '';
+                    document.getElementById('status-dot').style.background = statusColor;
+                    document.getElementById('status-text').textContent = statusText;
+                    document.getElementById('status-detail').textContent = statusDetail;
+                    document.getElementById('status-time').textContent = 'Last checked: ' + timestamp.toLocaleTimeString();
 
-                    Object.entries(categories).forEach(([category, keywords]) => {
-                        const categoryEndpoints = endpoints.filter(ep =>
-                            keywords.some(keyword => ep.name.includes(keyword))
-                        );
+                    // PROBLEM ALERT: Show if there are issues
+                    const problemAlert = document.getElementById('problem-alert');
+                    const offlineCount = endpoints.filter(ep => ep.status === 'offline').length;
+                    const degradedCount = endpoints.filter(ep => ep.status === 'degraded').length;
 
-                        if (categoryEndpoints.length > 0) {
-                            html += `
-                                <div class="section">
-                                    <div class="section-title">${category}</div>
-                                    <div class="section-content">
-                                        <div class="components">
-                            `;
-
-                            categoryEndpoints.forEach(ep => {
-                                const statusClass = ep.status === 'online' ? 'online' : 'offline';
-                                const statusText = ep.status === 'online' ? 'Operational' : 'Offline';
-                                html += `
-                                    <div class="component ${statusClass}">
-                                        <div class="component-info">
-                                            <div class="component-name">${ep.name}</div>
-                                        </div>
-                                        <div class="component-status ${statusClass}">
-                                            <span class="status-indicator ${statusClass}"></span>
-                                            ${statusText}
-                                        </div>
-                                    </div>
-                                `;
-                            });
-
-                            html += `
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                        }
-                    });
-
-                    // Add uncategorized
-                    const categorizedNames = Object.values(categories).flat();
-                    const uncategorized = endpoints.filter(ep =>
-                        !Object.values(categories).flat().some(keyword => ep.name.includes(keyword))
-                    );
-
-                    if (uncategorized.length > 0) {
-                        html += `
-                            <div class="section">
-                                <div class="section-title">Other Services</div>
-                                <div class="section-content">
-                                    <div class="components">
-                        `;
-
-                        uncategorized.forEach(ep => {
-                            const statusClass = ep.status === 'online' ? 'online' : 'offline';
-                            const statusText = ep.status === 'online' ? 'Operational' : 'Offline';
-                            html += `
-                                <div class="component ${statusClass}">
-                                    <div class="component-info">
-                                        <div class="component-name">${ep.name}</div>
-                                    </div>
-                                    <div class="component-status ${statusClass}">
-                                        <span class="status-indicator ${statusClass}"></span>
-                                        ${statusText}
-                                    </div>
-                                </div>
-                            `;
-                        });
-
-                        html += `
-                                    </div>
-                                </div>
-                            </div>
-                        `;
+                    if (offlineCount > 0 || degradedCount > 0) {
+                        problemAlert.style.display = 'block';
+                        let details = '';
+                        if (offlineCount > 0) details += `${offlineCount} service${offlineCount > 1 ? 's' : ''} offline. `;
+                        if (degradedCount > 0) details += `${degradedCount} service${degradedCount > 1 ? 's' : ''} degraded.`;
+                        document.getElementById('problem-details').textContent = details;
+                    } else {
+                        problemAlert.style.display = 'none';
                     }
 
-                    document.getElementById('content').innerHTML = html;
-                    document.getElementById('last-updated-time').textContent = 'Last updated: ' + new Date(data.timestamp).toLocaleString();
-                } catch (error) {
-                    document.getElementById('content').innerHTML = `
-                        <div class="section">
-                            <div class="section-title">Error</div>
-                            <div class="section-content">
-                                <div style="color: #dc3545;">Unable to load status: ${error.message}</div>
+                    // STATS: Update counts
+                    const onlineCount = endpoints.filter(ep => ep.status === 'online').length;
+                    document.getElementById('online-count').textContent = onlineCount;
+
+                    const dbHealth = summary.database === 'healthy' ? '✓ Connected' : '⚠ Disconnected';
+                    document.getElementById('db-status').textContent = dbHealth;
+
+                    // SERVICES LIST: Simple non-expandable list
+                    const servicesList = document.getElementById('services-list');
+                    let servicesHtml = '<div style="display: grid; gap: 12px;">';
+
+                    endpoints.forEach(ep => {
+                        const statusClass = ep.status === 'online' ? 'online' : (ep.status === 'degraded' ? 'degraded' : 'offline');
+                        const statusColors = {
+                            'online': '#28a745',
+                            'degraded': '#ffc107',
+                            'offline': '#dc3545'
+                        };
+                        const statusTexts = {
+                            'online': 'Operational',
+                            'degraded': 'Degraded',
+                            'offline': 'Offline'
+                        };
+
+                        servicesHtml += `
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 4px; background: #f9f9f9; border-left: 4px solid ${statusColors[statusClass]};">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500; font-size: 14px; color: #333;">${ep.name}</div>
+                                    <div style="font-size: 12px; color: #999; margin-top: 2px;">${ep.endpoint}</div>
+                                </div>
+                                <div style="font-weight: 600; font-size: 13px; color: ${statusColors[statusClass]};"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${statusColors[statusClass]}; margin-right: 6px;"></span>${statusTexts[statusClass]}</div>
                             </div>
-                        </div>
-                    `;
+                        `;
+                    });
+
+                    servicesHtml += '</div>';
+                    servicesList.innerHTML = servicesHtml;
+
+                    // Update timestamp
+                    document.getElementById('last-updated-time').textContent = 'Last updated: ' + timestamp.toLocaleString();
+
+                } catch (error) {
+                    // Show error state
+                    document.getElementById('status-dot').style.background = '#dc3545';
+                    document.getElementById('status-text').textContent = 'Unable to load status';
+                    document.getElementById('status-detail').textContent = 'There was an error connecting to the status API. ' + error.message;
+                    document.getElementById('problem-alert').style.display = 'block';
+                    document.getElementById('problem-details').textContent = 'Try refreshing the page or check back in a few moments.';
                 }
             }
 
