@@ -24,7 +24,8 @@
     "myAccount": "Мой аккаунт",
     "login": "Войти",
     "logout": "Выйти",
-    "register": "Регистрация"
+    "register": "Регистрация",
+    "freeEbooks": "Бесплатные книги"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
