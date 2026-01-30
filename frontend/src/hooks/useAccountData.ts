@@ -12,12 +12,16 @@ import {
   getMyFavorites,
   removeFavorite,
   getMyLists,
+  getList,
+  createList,
   deleteList,
+  removeFromList,
   Checkout,
   Hold,
   FinesSummary,
   Favorite,
   ReadingList,
+  ReadingListWithItems,
 } from '../services/api'
 import toast from 'react-hot-toast'
 
@@ -149,6 +153,7 @@ export function useFavorites(token: string | null) {
 export function useReadingLists(token: string | null) {
   const [lists, setLists] = useState<ReadingList[]>([])
   const [loading, setLoading] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const fetch = useCallback(async () => {
@@ -164,6 +169,22 @@ export function useReadingLists(token: string | null) {
     }
   }, [token])
 
+  const create = useCallback(async (name: string, description?: string) => {
+    if (!token) return null
+    setCreating(true)
+    try {
+      const newList = await createList(token, name, description)
+      toast.success('List created successfully')
+      await fetch()
+      return newList
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create list')
+      return null
+    } finally {
+      setCreating(false)
+    }
+  }, [token, fetch])
+
   const delete_ = useCallback(async (listId: number) => {
     if (!token) return
     setDeletingId(listId)
@@ -178,7 +199,29 @@ export function useReadingLists(token: string | null) {
     }
   }, [token, fetch])
 
-  return { lists, loading, deletingId, fetch, delete: delete_ }
+  const get = useCallback(async (listId: number): Promise<ReadingListWithItems | null> => {
+    if (!token) return null
+    try {
+      return await getList(token, listId)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load list')
+      return null
+    }
+  }, [token])
+
+  const removeItem = useCallback(async (listId: number, catalogItemId: number): Promise<boolean> => {
+    if (!token) return false
+    try {
+      await removeFromList(token, listId, catalogItemId)
+      toast.success('Item removed from list')
+      return true
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to remove item')
+      return false
+    }
+  }, [token])
+
+  return { lists, loading, creating, deletingId, fetch, create, delete: delete_, get, removeItem }
 }
 
 export function useFinesSummary(token: string | null) {
