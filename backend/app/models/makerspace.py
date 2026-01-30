@@ -242,7 +242,7 @@ class MakerspaceResource(Base):
     )
     reservations = relationship("MakerspaceReservation", back_populates="resource")
     jobs = relationship("MakerspaceJob", back_populates="resource")
-    maintenance_records = relationship("EquipmentMaintenance", back_populates="resource")
+    maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource")
     incidents = relationship("SafetyIncident", back_populates="resource")
     consumable_usage = relationship("ConsumableUsage", back_populates="resource")
     created_by = relationship("User", foreign_keys=[created_by_id])

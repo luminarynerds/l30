@@ -1,12 +1,13 @@
 # LSC Library System - Catalog Management Guide
 
-**Read time: 20 minutes**
+**Read time:** 20 minutes
 
 Complete guide to managing the library catalog: adding items, editing details, bulk operations, and search functionality in the Little Schitt Creek Library system.
 
 ---
 
 ## Table of Contents
+
 1. [Catalog Overview](#catalog-overview)
 2. [Adding New Catalog Items](#adding-new-catalog-items)
 3. [Editing Item Details](#editing-item-details)
@@ -46,7 +47,8 @@ The library's complete record of all items available:
 - Location in library
 
 **Example**:
-```
+
+```text
 Catalog Record:
 - Title: The Great Gatsby
 - Author: F. Scott Fitzgerald
@@ -597,7 +599,8 @@ Search across all item data:
 Call numbers organize items on shelf:
 
 **Dewey Decimal System** (most common in public libraries):
-```
+
+```text
 000-099: Computer & Information Sciences
 100-199: Philosophy & Psychology
 200-299: Religion
@@ -762,9 +765,8 @@ Monitor condition over time:
 
 ### Common Catalog Issues
 
-**Problem: ISBN search returns no results**
+**ISBN Search Returns No Results**
 
-**Solutions**:
 1. Verify ISBN is correct (check item or barcode)
 2. ISBN may be for different edition
 3. Try searching by title instead
@@ -772,11 +774,8 @@ Monitor condition over time:
 5. Item may be rare or self-published
 6. Use manual entry if available
 
----
+**Duplicate Catalog Records Exist**
 
-**Problem: Duplicate catalog records exist**
-
-**Solutions**:
 1. Search for title (you'll see both)
 2. Compare records side-by-side
 3. Keep most complete record
@@ -788,33 +787,24 @@ Monitor condition over time:
    - Click **"Merge"**
 5. Delete incomplete record
 
----
+**Item Barcode Scans Incorrectly**
 
-**Problem: Item barcode scans incorrectly**
-
-**Solutions**:
 1. Check barcode for damage/smudges (clean)
 2. Try scanning at different angle
 3. Verify barcode matches item (may have wrong sticker)
 4. Try manual entry of barcode number
 5. Check if barcode is for different item type (DVD vs Book)
 
----
+**Call Number Seems Wrong**
 
-**Problem: Call number seems wrong**
-
-**Solutions**:
 1. Compare with other items in category (should be close)
 2. Check if category selected correctly
 3. Library may use custom system (ask supervisor)
 4. Can manually override auto-generated call number
 5. Verify against library's classification policy
 
----
+**Bulk Import Failed with Errors**
 
-**Problem: Bulk import failed with errors**
-
-**Solutions**:
 1. Download error report
 2. Review which rows failed
 3. Common issues:
@@ -825,11 +815,8 @@ Monitor condition over time:
 4. Fix errors in spreadsheet
 5. Re-upload or manually add failed items
 
----
+**Item Shows as "Available" but Not on Shelf**
 
-**Problem: Item shows as "Available" but not on shelf**
-
-**Solutions**:
 1. Item may be in processing (recently returned)
 2. Check if item marked "Missing"
 3. Item may be in repair room
@@ -866,7 +853,7 @@ Monitor condition over time:
 
 ## Quick Reference: Common Item Types
 
-```
+```text
 BOOKS:
 - Adult Fiction: "FIC" + author's last name
 - Adult Non-Fiction: Dewey number (e.g., "641.5" for cooking)
@@ -887,11 +874,16 @@ SPECIAL:
 
 ---
 
-**Version**: 1.0.0
-**Last Updated**: January 21, 2026
-**Status**: Ready for Staff
+## Metadata
+
+**Last Updated:** January 30, 2026
+
+**Documentation Version:** 1.0
+
+**Target Audience:** Catalog Managers
 
 For related guides, see:
+
 - CIRCULATION_GUIDE.md (checking items in/out)
 - PATRON_MANAGEMENT_GUIDE.md (patron accounts)
 - ADMIN_GUIDE.md (advanced catalog operations)

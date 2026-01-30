@@ -6,7 +6,7 @@ Complete guide for administrative functions: staff management, permissions, repo
 
 ---
 
-## Table of Contents
+## Table Of Contents
 1. [Admin Overview](#admin-overview)
 2. [User Management](#user-management)
 3. [Permission Management](#permission-management)
@@ -212,7 +212,8 @@ Permissions control what staff can do:
 ### Role-Based Permissions
 
 **Circulation Staff Role**:
-```
+
+```bash
 Circulation:
  View: Checkouts, Returns, Holds, Fines
  Create: Checkouts, Holds, Place Holds
@@ -240,7 +241,8 @@ Admin:
 ```
 
 **Reference Librarian Role**:
-```
+
+```bash
 All Circulation Staff permissions PLUS:
 
 Catalog:
@@ -258,7 +260,8 @@ Research:
 ```
 
 **Admin Role**:
-```
+
+```bash
 ALL permissions at all levels
 (Full system access)
 ```
@@ -296,7 +299,8 @@ Create custom role for specific needs:
 Control what data staff can see:
 
 **Examples**:
-```
+
+```bash
 Branch-based: Staff can only see patrons from their branch
 Department-based: Staff can only see materials in their department
 Time-based: Interns can only access system 9-5, Mon-Fri
@@ -890,30 +894,29 @@ In case of data loss or corruption:
 
 ## Troubleshooting Admin Functions
 
-### Problem: Can't add new staff user
+### Problem: Can't Add New Staff User
 
 **Solutions**:
+
 1. Verify you have Admin role
 2. Check email domain (must match library domain)
 3. Verify staff ID is unique
 4. Check if user already exists (search first)
 
----
-
-### Problem: Reports not generating
+### Problem: Reports Not Generating
 
 **Solutions**:
+
 1. Check date range (can't report on future dates)
 2. Ensure filters selected properly
 3. Try clearing filters and regenerating
 4. Check browser for blocked pop-ups
 5. Try exporting instead of viewing on screen
 
----
-
-### Problem: Financial data seems incorrect
+### Problem: Financial Data Seems Incorrect
 
 **Solutions**:
+
 1. Check if all payments recorded (might be pending)
 2. Verify budget was set for current fiscal year
 3. Compare to source (patron payments, invoices)
@@ -922,7 +925,7 @@ In case of data loss or corruption:
 
 ---
 
-## Best Practices for Admins
+## Best Practices For Admins
 
 ### Security
 - Change default passwords for all new accounts
@@ -953,9 +956,11 @@ In case of data loss or corruption:
 
 ---
 
-**Version**: 1.0.0
-**Last Updated**: January 21, 2026
-**Status**: Ready for Administrators
+**Last Updated:** January 30, 2026
+
+**Documentation Version:** 1.0
+
+**Target Audience:** Library Administrators
 
 For related guides, see:
 - CIRCULATION_GUIDE.md (circulation operations)

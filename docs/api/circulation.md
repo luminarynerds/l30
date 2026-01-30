@@ -6,7 +6,7 @@ The Circulation API manages patron checkout, checkin, holds, renewals, and fines
 
 **Base Path:** `/api/v1/circulation`
 
-## Table of Contents
+## Table Of Contents
 
 1. [Checkout Item](#checkout-item)
 2. [Check In Item](#check-in-item)
@@ -1061,8 +1061,10 @@ OverDrive signs all webhook requests with an HMAC-SHA256 signature to ensure req
 3. Compare computed signature with provided signature (constant-time comparison)
 
 **Configuration:**
+
 Set your webhook secret via environment variable:
-```
+
+```bash
 OVERDRIVE_WEBHOOK_SECRET=your_webhook_secret_here
 ```
 
@@ -1294,9 +1296,18 @@ Response examples:
 ### Concurrency Protection
 
 All critical operations use database row locking (SELECT FOR UPDATE) to prevent race conditions:
+
 - Checkout (prevents double-checkout)
 - Hold placement (prevents queue position conflicts)
 - Hold cancellation (prevents queue corruption)
 - Renewal (prevents concurrent renewals)
 
 This ensures data integrity under concurrent load.
+
+---
+
+**Last Updated:** January 30, 2026
+
+**Documentation Version:** 1.0
+
+**Next Review:** July 30, 2026

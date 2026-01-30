@@ -11,6 +11,7 @@ The Staff API provides endpoints for library staff to manage patrons, perform ci
 ## Table of Contents
 
 ### Patron Management
+
 1. [List Patrons](#list-patrons)
 2. [Get Patron Details](#get-patron-details)
 3. [Update Patron](#update-patron)
@@ -18,6 +19,7 @@ The Staff API provides endpoints for library staff to manage patrons, perform ci
 5. [List Staff](#list-staff)
 
 ### Circulation Operations
+
 6. [Staff Checkout](#staff-checkout)
 7. [Staff Check-In by ID](#staff-check-in-by-id)
 8. [Staff Check-In by Barcode](#staff-check-in-by-barcode)
@@ -25,12 +27,14 @@ The Staff API provides endpoints for library staff to manage patrons, perform ci
 10. [Override Renewal](#override-renewal)
 
 ### Automatic Notifications System
+
 11. [Notification Types](#notification-types)
 12. [User Preference Controls](#user-preference-controls)
 13. [Notification Delivery](#notification-delivery)
 14. [Notification History](#notification-history)
 
 ### Lost Item Management
+
 15. [Preview Lost Items](#preview-lost-items)
 16. [Get Lost Items Count](#get-lost-items-count)
 17. [Process Lost Items](#process-lost-items)
@@ -83,6 +87,7 @@ Search and list all patrons with filtering.
 ```
 
 **cURL Example:**
+
 ```bash
 # Search patrons
 curl -X GET "http://localhost:8000/api/v1/staff/patrons?search=john" \
@@ -184,12 +189,14 @@ Get detailed patron information including checkouts, holds, and fines.
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X GET "http://localhost:8000/api/v1/staff/patrons/42" \
   -H "Authorization: Bearer <staff_token>"
 ```
 
 **Use Cases:**
+
 - Comprehensive patron account view
 - Troubleshooting patron issues
 - Account reconciliation
@@ -242,6 +249,7 @@ Update patron profile information.
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X PUT "http://localhost:8000/api/v1/staff/patrons/42" \
   -H "Authorization: Bearer <staff_token>" \
@@ -297,6 +305,7 @@ Block or unblock a patron account.
 ```
 
 **cURL Example:**
+
 ```bash
 # Block patron
 curl -X POST "http://localhost:8000/api/v1/staff/patrons/42/block" \
@@ -312,6 +321,7 @@ curl -X POST "http://localhost:8000/api/v1/staff/patrons/42/block" \
 ```
 
 **Notes:**
+
 - Blocked patrons cannot login or use library services
 - `is_active` becomes `false` when blocked
 - Blocking is reversible
@@ -357,6 +367,7 @@ List all staff members (staff, admin, super admin roles).
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X GET "http://localhost:8000/api/v1/staff" \
   -H "Authorization: Bearer <staff_token>"
@@ -435,6 +446,7 @@ Check out an item FOR a patron (staff-initiated checkout).
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X POST "http://localhost:8000/api/v1/staff/checkout" \
   -H "Authorization: Bearer <staff_token>" \
@@ -446,6 +458,7 @@ curl -X POST "http://localhost:8000/api/v1/staff/checkout" \
 ```
 
 **Business Rules:**
+
 - Checks patron's checkout limit based on role
 - Validates patron is active
 - Handles hold fulfillment if patron has ready hold
@@ -499,12 +512,14 @@ Check in an item by checkout ID.
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X POST "http://localhost:8000/api/v1/staff/checkin/125" \
   -H "Authorization: Bearer <staff_token>"
 ```
 
 **Business Rules:**
+
 - Calculates and creates overdue fines if applicable
 - Processes expired holds before advancing queue
 - Advances hold queue if holds exist
@@ -564,6 +579,7 @@ Check in an item by scanning its barcode.
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X POST "http://localhost:8000/api/v1/staff/checkin-barcode" \
   -H "Authorization: Bearer <staff_token>" \
@@ -572,6 +588,7 @@ curl -X POST "http://localhost:8000/api/v1/staff/checkin-barcode" \
 ```
 
 **Use Cases:**
+
 - Staff workstation with barcode scanner
 - Quick check-in without looking up checkout ID
 - Self-service return kiosk
@@ -618,6 +635,7 @@ Get all active checkouts with filtering (staff view).
 ```
 
 **cURL Examples:**
+
 ```bash
 # Get all active/overdue checkouts
 curl -X GET "http://localhost:8000/api/v1/staff/checkouts" \
@@ -637,6 +655,7 @@ curl -X GET "http://localhost:8000/api/v1/staff/checkouts?status=overdue&limit=1
 ```
 
 **Use Cases:**
+
 - Generate overdue reports
 - Monitor circulation activity
 - Track specific patron's checkouts
@@ -689,17 +708,20 @@ Staff can renew any checkout, bypassing normal restrictions (holds, renewal limi
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X POST "http://localhost:8000/api/v1/staff/override-renew/125" \
   -H "Authorization: Bearer <staff_token>"
 ```
 
 **Override Permissions:**
+
 - Bypasses renewal limit (can renew beyond max)
 - Bypasses hold restrictions (can renew even if holds exist)
 - Useful for special circumstances or patron requests
 
 **Notes:**
+
 - Renewal count is incremented
 - New due date calculated from current time (not old due date)
 - If overdue, status changes back to `active`
@@ -712,7 +734,7 @@ The staff API integrates with automatic notification systems to keep patrons inf
 
 ### Notification Types
 
-#### Hold-Ready Notifications
+**Hold-Ready Notifications**
 
 Sent when a patron's held item becomes available for pickup.
 
@@ -722,12 +744,13 @@ Sent when a patron's held item becomes available for pickup.
 **Example:** "Your hold on 'The Great Gatsby' is ready for pickup at the library"
 
 **Implementation Details:**
+
 - Triggered automatically when an item is checked in and the next patron in hold queue is notified
 - Respects patron's email preference settings
 - Includes item title, author, and pickup instructions
 - Sent through queue-based delivery system for reliable processing
 
-#### Checkout-Expiring Reminders
+**Checkout-Expiring Reminders**
 
 Sent shortly before a patron's checkout is due to expire.
 
@@ -738,12 +761,13 @@ Sent shortly before a patron's checkout is due to expire.
 **Example:** "Your checkout for 'Clean Code' is due in 3 days on January 28, 2024"
 
 **Implementation Details:**
+
 - Automatically generated based on checkout due dates
 - Can be triggered by OverDrive webhooks for integrated content
 - Allows patrons to renew before deadline
 - Respects patron's email preference settings
 
-#### Checkout-Expired Notifications
+**Checkout-Expired Notifications**
 
 Sent when a patron's checkout becomes overdue.
 
@@ -753,12 +777,13 @@ Sent when a patron's checkout becomes overdue.
 **Example:** "Your checkout for 'Python Crash Course' is now overdue. Fine accruing at $0.50/day"
 
 **Implementation Details:**
+
 - Triggered automatically when due date passes
 - Provides information about accruing fines
 - Offers renewal option if eligible
 - Queue-based delivery ensures reliable notification
 
-#### Hold-Expired Notifications
+**Hold-Expired Notifications**
 
 Sent when a patron's hold request expires.
 
@@ -768,6 +793,7 @@ Sent when a patron's hold request expires.
 **Default Hold Period:** 7 days from ready date (configurable)
 
 **Implementation Details:**
+
 - Notifies patron when hold expires after pickup deadline
 - Allows patron to resubmit hold request
 - Archives hold record for audit purposes
@@ -788,12 +814,14 @@ Patrons can manage their notification preferences through their account settings
 Staff can view patron preferences in the Get Patron Details endpoint response, which includes notification settings. To modify preferences, use the Update Patron endpoint.
 
 **Example - View Patron with Notification Preferences:**
+
 ```bash
 curl -X GET "http://localhost:8000/api/v1/staff/patrons/42" \
   -H "Authorization: Bearer <staff_token>"
 ```
 
 Response includes notification settings:
+
 ```json
 {
   "id": 42,
@@ -807,6 +835,7 @@ Response includes notification settings:
 ```
 
 **Example - Disable Notifications for Patron:**
+
 ```bash
 curl -X PUT "http://localhost:8000/api/v1/staff/patrons/42" \
   -H "Authorization: Bearer <staff_token>" \
@@ -818,6 +847,7 @@ curl -X PUT "http://localhost:8000/api/v1/staff/patrons/42" \
 ```
 
 **Staff Use Cases:**
+
 - Assisting patrons who no longer want to receive notifications
 - Re-enabling notifications for patrons who opted out
 - Troubleshooting notification delivery issues
@@ -855,12 +885,14 @@ Notifications are delivered through a robust, queue-based system designed for re
    - Admin alerts for persistent delivery failures
 
 **Delivery Status Tracking:**
+
 - Each notification attempt is logged with timestamp
 - Success, failure, and retry status recorded
 - Email bounces and permanent failures captured
 - Failed notifications flagged for manual investigation
 
 **Configuration:**
+
 - Email queue timeout: 5 minutes per send attempt
 - SMS delivery: Real-time with fallback to email
 - Batch processing: Notifications sent in batches of 100 per minute
@@ -873,6 +905,7 @@ Patrons can view their notification history, and administrators can query notifi
 **Patron Notification History:**
 
 Patrons can access their sent notifications through the Patron API:
+
 - Email addresses notifications were sent to
 - Notification type (hold-ready, due-date, overdue, etc.)
 - Timestamp of notification
@@ -881,12 +914,14 @@ Patrons can access their sent notifications through the Patron API:
 **Admin Notification Query:**
 
 Staff with admin privileges can query notification history for:
+
 - Auditing notification delivery
 - Troubleshooting failed notifications
 - Compliance reporting
 - Usage analytics
 
 **Query Parameters:**
+
 - `patron_id`: Filter by specific patron
 - `notification_type`: Filter by type (hold_ready, due_date_reminder, checkout_expired, hold_expired)
 - `status`: Filter by status (sent, failed, bounced, pending_retry)
@@ -894,6 +929,7 @@ Staff with admin privileges can query notification history for:
 - `limit` and `offset`: Pagination
 
 **Example - Query Notification History:**
+
 ```bash
 # Get failed notifications for specific patron
 curl -X GET "http://localhost:8000/api/v1/staff/notifications?patron_id=42&status=failed" \
@@ -905,6 +941,7 @@ curl -X GET "http://localhost:8000/api/v1/staff/notifications?notification_type=
 ```
 
 **Response Structure:**
+
 ```json
 {
   "notifications": [
@@ -926,6 +963,7 @@ curl -X GET "http://localhost:8000/api/v1/staff/notifications?notification_type=
 ```
 
 **Notification Status Values:**
+
 - `pending`: Queued for delivery
 - `sent`: Successfully delivered
 - `failed`: Delivery failed after all retries
@@ -934,6 +972,7 @@ curl -X GET "http://localhost:8000/api/v1/staff/notifications?notification_type=
 - `unsubscribed`: Patron opted out of this notification type
 
 **Use Cases:**
+
 - Verifying notifications were sent to patrons
 - Investigating why patron claims they didn't receive notification
 - Compliance auditing for required notifications
@@ -981,6 +1020,7 @@ Preview items that would be marked as lost without making changes.
 ```
 
 **cURL Example:**
+
 ```bash
 # Use default threshold (90 days)
 curl -X GET "http://localhost:8000/api/v1/staff/lost-items/preview" \
@@ -1016,6 +1056,7 @@ Quick check for how many items would be marked as lost.
 ```
 
 **cURL Example:**
+
 ```bash
 curl -X GET "http://localhost:8000/api/v1/staff/lost-items/count" \
   -H "Authorization: Bearer <staff_token>"
@@ -1073,6 +1114,7 @@ Process overdue items and mark them as lost with replacement fines.
 ```
 
 **cURL Examples:**
+
 ```bash
 # Dry run (preview)
 curl -X POST "http://localhost:8000/api/v1/staff/lost-items/process" \
@@ -1104,6 +1146,7 @@ curl -X POST "http://localhost:8000/api/v1/staff/lost-items/process" \
 ```
 
 **What This Does:**
+
 1. Finds all checkouts overdue by threshold days
 2. Updates checkout status to `lost`
 3. Updates catalog item status to `lost`
@@ -1112,6 +1155,7 @@ curl -X POST "http://localhost:8000/api/v1/staff/lost-items/process" \
 6. Returns detailed report of actions taken
 
 **Use Cases:**
+
 - Monthly lost item processing
 - Quarterly inventory reconciliation
 - Annual cleanup of overdue items
@@ -1208,21 +1252,35 @@ curl -X POST "http://localhost:8000/api/v1/staff/patrons/42/block" \
 ## Security Notes
 
 ### Authentication
+
 - All staff endpoints require Bearer token authentication
 - Token must belong to user with Staff, Admin, or Super Admin role
 - Insufficient permissions return 403 Forbidden
 
 ### Rate Limiting
+
 - Most endpoints: Standard rate limits
 - Update operations: 30 requests/minute
 - Block operations: 10 requests/minute
 
 ### Audit Logging
+
 - All staff operations should be logged for compliance
 - Include staff user ID, patron ID, and action performed
 - Timestamp and IP address for security auditing
 
 ### Data Protection
+
 - Staff can view patron personal information
 - Follow GDPR/privacy regulations
 - Staff training required on data handling
+
+---
+
+## Footer Metadata
+
+**Last Updated:** January 30, 2026
+
+**Documentation Version:** 1.0
+
+**Next Review:** July 30, 2026
