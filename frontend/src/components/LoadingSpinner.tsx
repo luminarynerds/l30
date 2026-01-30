@@ -6,6 +6,9 @@
  * adapt to user preferences (both from accessibility settings and system
  * prefers-reduced-motion media query).
  *
+ * Features branded, friendly loading messages that reflect the library's
+ * warm, community-focused voice.
+ *
  * @example
  * // Basic usage
  * <LoadingSpinner />
@@ -19,16 +22,19 @@
 
 import { Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { getRandomLoadingMessage, getPageLoadingMessage } from '@/constants/brandMessages'
 
 interface LoadingSpinnerProps {
   /** Size variant of the spinner */
   size?: 'sm' | 'md' | 'lg' | 'xl'
   /** Custom className for additional styling */
   className?: string
-  /** Accessible label for screen readers */
+  /** Accessible label for screen readers (defaults to a friendly branded message) */
   label?: string
   /** Color class for the spinner */
   color?: string
+  /** Whether to show the label text visibly (not just for screen readers) */
+  showLabel?: boolean
 }
 
 const sizeClasses = {
@@ -47,15 +53,21 @@ const sizeClasses = {
  *
  * This is achieved using Tailwind's motion-safe: and motion-reduce: variants
  * which respond to the prefers-reduced-motion media query.
+ *
+ * Uses friendly, branded loading messages by default.
  */
 export default function LoadingSpinner({
   size = 'md',
   className,
-  label = 'Loading',
+  label,
   color = 'text-lsc-orange',
+  showLabel = false,
 }: LoadingSpinnerProps): React.ReactElement {
+  // Use a friendly branded message if no custom label provided
+  const displayLabel = label ?? getRandomLoadingMessage()
+
   return (
-    <span role="status" aria-label={label} className="inline-flex items-center">
+    <span role="status" aria-label={displayLabel} className="inline-flex items-center gap-2">
       <Loader2
         aria-hidden="true"
         className={clsx(
@@ -68,23 +80,37 @@ export default function LoadingSpinner({
           className
         )}
       />
-      <span className="sr-only">{label}</span>
+      {showLabel ? (
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{displayLabel}</span>
+      ) : (
+        <span className="sr-only">{displayLabel}</span>
+      )}
     </span>
   )
 }
 
 /**
  * A full-page centered loading spinner for page-level loading states.
- * Respects reduced motion preferences.
+ * Respects reduced motion preferences and shows a friendly loading message.
  */
 export function PageLoadingSpinner({
-  label = 'Loading page content',
+  label,
+  page,
 }: {
+  /** Custom label (overrides page-specific default) */
   label?: string
+  /** Page context for branded loading message */
+  page?: 'catalog' | 'events' | 'notifications' | 'account'
 }): React.ReactElement {
+  // Use page-specific message if page is provided, otherwise use custom label or default
+  const displayLabel = label ?? (page ? getPageLoadingMessage(page) : getPageLoadingMessage('default'))
+
   return (
-    <div className="flex items-center justify-center min-h-[400px]">
-      <LoadingSpinner size="lg" label={label} />
+    <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+      <LoadingSpinner size="lg" label={displayLabel} />
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 animate-pulse">
+        {displayLabel}
+      </p>
     </div>
   )
 }
@@ -95,15 +121,18 @@ export function PageLoadingSpinner({
  */
 export function ButtonLoadingSpinner({
   className,
+  label = 'Working on it...',
 }: {
   className?: string
+  /** Accessible label for the loading state */
+  label?: string
 }): React.ReactElement {
   return (
     <LoadingSpinner
       size="sm"
       className={className}
       color="currentColor"
-      label="Processing"
+      label={label}
     />
   )
 }
