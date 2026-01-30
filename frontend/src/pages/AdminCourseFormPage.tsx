@@ -16,6 +16,8 @@ import {
   Code,
   Beaker,
   AlertTriangle,
+  Check,
+  Link2,
 } from 'lucide-react';
 import api from '../services/api';
 import AccessibleFormField, {
@@ -25,6 +27,13 @@ import AccessibleFormField, {
   textareaClasses,
 } from '../components/admin/AccessibleFormField';
 import ConfirmDialog from '../components/ConfirmDialog';
+
+// Available course for prerequisite selection
+interface AvailableCourse {
+  id: number;
+  title: string;
+  difficulty: string;
+}
 
 // Types
 interface Lesson {
@@ -60,6 +69,7 @@ interface CourseFormData {
   sensory_warning: string;
   quiz_passing_threshold: string;
   is_published: boolean;
+  prerequisite_course_ids: number[];
 }
 
 // Lesson type configuration with icons and labels
@@ -99,12 +109,17 @@ export default function AdminCourseFormPage() {
     sensory_warning: '',
     quiz_passing_threshold: '70',
     is_published: false,
+    prerequisite_course_ids: [],
   });
 
   const [modules, setModules] = useState<Module[]>([]);
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Available courses for prerequisites
+  const [availableCourses, setAvailableCourses] = useState<AvailableCourse[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
 
   // Delete confirmation state
   const [deleteModuleConfirm, setDeleteModuleConfirm] = useState<{ index: number; title: string } | null>(null);
@@ -143,6 +158,7 @@ export default function AdminCourseFormPage() {
         sensory_warning: data.sensory_warning || '',
         quiz_passing_threshold: data.quiz_passing_threshold?.toString() || '70',
         is_published: data.is_published || false,
+        prerequisite_course_ids: data.prerequisite_course_ids || [],
       });
 
       // Map modules and lessons
@@ -180,6 +196,49 @@ export default function AdminCourseFormPage() {
       fetchCourse();
     }
   }, [isEdit, fetchCourse]);
+
+  // Fetch available courses for prerequisites
+  const fetchAvailableCourses = useCallback(async () => {
+    try {
+      setLoadingCourses(true);
+      const data = await api.get('/api/v1/learning/courses');
+      // Filter out current course when editing
+      const courses = (data.items || data || [])
+        .filter((c: AvailableCourse) => !id || c.id !== parseInt(id))
+        .map((c: any) => ({
+          id: c.id,
+          title: c.title,
+          difficulty: c.difficulty || 'beginner',
+        }));
+      setAvailableCourses(courses);
+    } catch (err) {
+      console.error('Error fetching courses for prerequisites:', err);
+    } finally {
+      setLoadingCourses(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    fetchAvailableCourses();
+  }, [fetchAvailableCourses]);
+
+  // Toggle prerequisite selection
+  const togglePrerequisite = (courseId: number) => {
+    setFormData((prev) => {
+      const current = prev.prerequisite_course_ids;
+      if (current.includes(courseId)) {
+        return {
+          ...prev,
+          prerequisite_course_ids: current.filter((id) => id !== courseId),
+        };
+      } else {
+        return {
+          ...prev,
+          prerequisite_course_ids: [...current, courseId],
+        };
+      }
+    });
+  };
 
   // Update form field
   const updateField = (field: keyof CourseFormData, value: any) => {
@@ -242,6 +301,7 @@ export default function AdminCourseFormPage() {
         sensory_warning: formData.sensory_warning.trim() || null,
         quiz_passing_threshold: parseInt(formData.quiz_passing_threshold) || 70,
         is_published: formData.is_published,
+        prerequisite_course_ids: formData.prerequisite_course_ids,
       };
 
       if (isEdit) {
@@ -616,6 +676,134 @@ export default function AdminCourseFormPage() {
               />
             </div>
           </div>
+        </section>
+
+        {/* Prerequisites Section */}
+        <section
+          className="
+            bg-lsc-white dark:bg-earth-800
+            shadow-md rounded-xl p-6 md:p-8
+            border border-lsc-border dark:border-earth-700
+            mb-8
+          "
+          aria-labelledby="prerequisites-heading"
+        >
+          <div className="mb-6">
+            <h2
+              id="prerequisites-heading"
+              className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"
+            >
+              <Link2 className="w-5 h-5" aria-hidden="true" />
+              Prerequisites
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              Select courses that learners must complete before enrolling in this course.
+              This helps create structured learning paths.
+            </p>
+          </div>
+
+          {loadingCourses ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2
+                className="w-6 h-6 motion-safe:animate-spin text-lsc-orange"
+                aria-hidden="true"
+              />
+              <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                Loading courses...
+              </span>
+            </div>
+          ) : availableCourses.length === 0 ? (
+            <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+              No other courses available to set as prerequisites.
+              {!isEdit && ' Create this course first, then edit it to add prerequisites.'}
+            </p>
+          ) : (
+            <div
+              className="space-y-2"
+              role="group"
+              aria-label="Select prerequisite courses"
+            >
+              {formData.prerequisite_course_ids.length > 0 && (
+                <p
+                  className="text-sm text-lsc-orange font-medium mb-3"
+                  aria-live="polite"
+                >
+                  {formData.prerequisite_course_ids.length} prerequisite
+                  {formData.prerequisite_course_ids.length === 1 ? '' : 's'} selected
+                </p>
+              )}
+
+              <ul className="divide-y divide-lsc-border dark:divide-earth-700">
+                {availableCourses.map((course) => {
+                  const isSelected = formData.prerequisite_course_ids.includes(course.id);
+                  return (
+                    <li key={course.id}>
+                      <button
+                        type="button"
+                        onClick={() => togglePrerequisite(course.id)}
+                        className={`
+                          w-full flex items-center gap-4 p-4 text-left
+                          rounded-lg motion-safe:transition-colors
+                          focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset
+                          min-h-[52px]
+                          ${
+                            isSelected
+                              ? 'bg-lsc-orange/10 border-2 border-lsc-orange'
+                              : 'hover:bg-lsc-cream dark:hover:bg-earth-700 border-2 border-transparent'
+                          }
+                        `}
+                        aria-pressed={isSelected}
+                        aria-label={`${course.title} - ${course.difficulty} level${isSelected ? ' (selected as prerequisite)' : ''}`}
+                      >
+                        {/* Checkbox visual */}
+                        <span
+                          className={`
+                            flex-shrink-0 w-6 h-6 rounded-md border-2
+                            flex items-center justify-center
+                            motion-safe:transition-all
+                            ${
+                              isSelected
+                                ? 'bg-lsc-orange border-lsc-orange'
+                                : 'border-lsc-border dark:border-earth-600'
+                            }
+                          `}
+                          aria-hidden="true"
+                        >
+                          {isSelected && <Check className="w-4 h-4 text-white" />}
+                        </span>
+
+                        {/* Course info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                            {course.title}
+                          </p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                            {course.difficulty} level
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {formData.prerequisite_course_ids.length > 0 && (
+                <div className="pt-4">
+                  <button
+                    type="button"
+                    onClick={() => updateField('prerequisite_course_ids', [])}
+                    className="
+                      text-sm text-red-600 dark:text-red-400
+                      hover:underline focus:outline-none focus:underline
+                      min-h-[44px] px-2
+                    "
+                  >
+                    Clear all prerequisites
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Modules Section */}
