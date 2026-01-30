@@ -204,6 +204,10 @@ export const learningApi = {
     return fetchLearningApi('/my-achievements');
   },
 
+  async getAllAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; category: string }>> {
+    return fetchLearningApi('/achievements');
+  },
+
   async getAllCourses(): Promise<CourseListItem[]> {
     return fetchLearningApi<CourseListItem[]>('/courses');
   },
