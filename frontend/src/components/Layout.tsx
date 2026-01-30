@@ -33,7 +33,7 @@ export default function Layout(): React.ReactElement {
     { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
     { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
     { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
-    { to: '/ask-librarian', label: 'Ask a Librarian', icon: MessageCircle },
+    { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
     { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
   ]
 
@@ -235,8 +235,8 @@ export default function Layout(): React.ReactElement {
                 <li><Link to="/events" className="hover:text-lsc-orange transition-colors">{t('navigation.events')}</Link></li>
                 <li><Link to="/digital" className="hover:text-lsc-orange transition-colors">{t('navigation.digitalResources')}</Link></li>
                 <li><Link to="/about" className="hover:text-lsc-orange transition-colors">{t('common.about')}</Link></li>
-                <li><Link to="/board" className="hover:text-lsc-orange transition-colors">Board of Directors</Link></li>
-                <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">FAQ</Link></li>
+                <li><Link to="/board" className="hover:text-lsc-orange transition-colors">{t('navigation.boardOfDirectors')}</Link></li>
+                <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">{t('navigation.faq')}</Link></li>
               </ul>
             </nav>
           </div>
@@ -258,7 +258,7 @@ export default function Layout(): React.ReactElement {
           {/* Copyright */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
             <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">{t('footer.copyright')}</p>
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">Powered by The Unhinged Librarian, Coffee, & Cannabis</p>
+            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{t('footer.poweredBy')}</p>
           </div>
         </div>
       </footer>
