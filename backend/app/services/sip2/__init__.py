@@ -9,23 +9,34 @@ imported independently for testing without requiring full application dependenci
 
 
 def __getattr__(name: str):
-    """Lazy import for server and service modules to avoid circular dependencies."""
-    if name in ("SIP2Server", "get_sip2_server", "init_sip2_server", "shutdown_sip2_server"):
-        from .server import (
-            SIP2Server,
-            get_sip2_server,
-            init_sip2_server,
-            shutdown_sip2_server,
-        )
-        return {
-            "SIP2Server": SIP2Server,
-            "get_sip2_server": get_sip2_server,
-            "init_sip2_server": init_sip2_server,
-            "shutdown_sip2_server": shutdown_sip2_server,
-        }[name]
-    elif name in ("SIP2Service", "sip2_service"):
-        from .service import SIP2Service, sip2_service
-        return {"SIP2Service": SIP2Service, "sip2_service": sip2_service}[name]
+    """Lazy import for server and service modules to avoid circular dependencies.
+
+    This implementation defers imports until they're actually requested, allowing
+    the application to fully initialize before expensive dependencies are loaded.
+    """
+    try:
+        if name in ("SIP2Server", "get_sip2_server", "init_sip2_server", "shutdown_sip2_server"):
+            from .server import (
+                SIP2Server,
+                get_sip2_server,
+                init_sip2_server,
+                shutdown_sip2_server,
+            )
+            return {
+                "SIP2Server": SIP2Server,
+                "get_sip2_server": get_sip2_server,
+                "init_sip2_server": init_sip2_server,
+                "shutdown_sip2_server": shutdown_sip2_server,
+            }[name]
+        elif name in ("SIP2Service", "sip2_service"):
+            from .service import SIP2Service, sip2_service
+            return {"SIP2Service": SIP2Service, "sip2_service": sip2_service}[name]
+    except Exception as e:
+        # Provide more helpful error message for import failures
+        raise ImportError(
+            f"Failed to import {name} from sip2 package: {str(e)}"
+        ) from e
+
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

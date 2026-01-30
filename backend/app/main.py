@@ -7,23 +7,26 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api.v1 import (acquisition, acquisition_external, acquisition_po,
-                     acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, auth, board, book_drop, cannabis_strains, catalog, circulation,
-                     cohorts, community, edi, equipment, events, favorites, homebound_applications,
-                     homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
-                     indie_catalog, indie_discovery, indie_ebooks, indie_lending,
-                     indie_marc, indie_review, inventory, knowledge_base, lcsh,
-                     law_enforcement, legal, learning, learning_certificates, learning_gamification,
-                     learning_lessons, learning_paths, learning_quizzes,
-                     library_agents, lifecycle, linked_data, makerspace, notifications,
-                     organization_features, overdrive, overdrive_staff, overdrive_webhooks,
-                     patron_claims_returned, patron_communication, patron_segmentation,
-                     permissions, privacy, print_notices, reading, reading_minutes,
-                     reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
-                     staff_catalog, staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
-                     staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, streaming, strategic,
-                     training, usage_statistics, users, z3950_cataloging)
+# Import routers from v1 API modules
+from .api.v1 import (
+    acquisition, acquisition_external, acquisition_po,
+    acquisition_selection, acquisition_vendors, admin, ai_settings,
+    ai_tools, announcements, api_status, auth, board, book_drop, cannabis_strains, catalog, circulation,
+    cohorts, community, edi, events, favorites, homebound_applications,
+    homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
+    indie_catalog, indie_discovery, indie_ebooks, indie_lending,
+    indie_marc, indie_review, inventory, knowledge_base, lcsh,
+    law_enforcement, legal, learning, learning_certificates, learning_gamification,
+    learning_lessons, learning_paths, learning_quizzes,
+    library_agents, lifecycle, linked_data, makerspace, notifications,
+    organization_features, overdrive, overdrive_staff, overdrive_webhooks,
+    patron_claims_returned, patron_communication, patron_segmentation,
+    permissions, privacy, print_notices, reading, reading_minutes,
+    reading_programs, releases, reports, rfid, rfid_simulator, roles, rooms, sip2, sms, sparql, staff,
+    staff_catalog, staff_circulation, staff_dashboard, staff_fines, staff_lost_damaged,
+    staff_makerspace, staff_patrons_account, staff_reports, staff_rooms, strategic,
+    training, usage_statistics, users, z3950_cataloging
+)
 from .core.config import get_settings
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
@@ -190,6 +193,10 @@ app.add_middleware(
 )
 
 # Routers
+# API Status & Health Monitoring (high priority)
+app.include_router(api_status.router, prefix="/api/v1")
+
+# Core routers
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
@@ -378,7 +385,7 @@ async def database_health():
     """
     import time
     from sqlalchemy import text
-    from .core.database import async_engine, async_session_factory
+    from .core.database import engine, AsyncSessionLocal
 
     health_status = {
         "status": "healthy",
@@ -390,7 +397,7 @@ async def database_health():
 
     try:
         # Check connection pool status
-        pool = async_engine.pool
+        pool = engine.pool
         health_status["connection_pool"] = {
             "size": pool.size(),
             "checked_in": pool.checkedin(),
@@ -401,7 +408,7 @@ async def database_health():
 
         # Test query latency with a simple query
         start_time = time.perf_counter()
-        async with async_session_factory() as session:
+        async with AsyncSessionLocal() as session:
             result = await session.execute(text("SELECT 1"))
             _ = result.scalar()
         end_time = time.perf_counter()
