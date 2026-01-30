@@ -72,6 +72,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+<<<<<<< HEAD
 from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
@@ -91,9 +92,24 @@ from .edi import (
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
     EDIShipmentNotice, EDIOrderResponse
 )
-# Equipment module not exposed via this __init__.py
-# Import directly from app.models.equipment when needed
-# This prevents SQLAlchemy registry conflicts with EquipmentMaintenance
+# Equipment module not yet implemented
+# from .equipment import (
+#     AgreementStatus,
+#     Equipment,
+#     EquipmentAlert,
+#     EquipmentAgreement,
+#     EquipmentCheckout,
+#     EquipmentCondition,
+#     EquipmentConditionLog,
+#     EquipmentMaintenance,
+#     EquipmentReservation,
+#     EquipmentStatus,
+#     EquipmentType,
+#     MaintenanceStatus,
+#     MaintenanceType,
+#     ReservationStatus,
+#     DEFAULT_EQUIPMENT_AGREEMENT,
+# )
 from .homebound import (
     HomeboundApplication, HomeboundApplicationStatus,
     HomeboundEnrollment, HomeboundEnrollmentStatus,
@@ -119,9 +135,9 @@ from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceJob,
     MakerspaceCertificationType, MakerspaceCertification,
     MakerspacePayment, ConsumableItem, ConsumableUsage,
-    SafetyIncident, MakerspaceEquipmentMaintenance,
+    SafetyIncident, EquipmentMaintenance,
     ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
-    CertificationStatus, IncidentSeverity,
+    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
     ConsumableUnit, PaymentStatus
 )
 from .overdrive import (
@@ -217,3 +233,4 @@ from .multi_branch import (
     # Reporting
     BranchStatistics
 )
+from .staff_picks import StaffPicksList, StaffPicksItem
