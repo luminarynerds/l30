@@ -1,8 +1,8 @@
 /**
  * Reading Lists Tab
- * Displays user's reading lists with deletion functionality
+ * Displays user's reading lists with creation, viewing, and deletion functionality
  */
-import React from 'react'
+import React, { useState } from 'react'
 import {
   RefreshCw,
   Loader2,
@@ -10,15 +10,23 @@ import {
   Calendar,
   Book,
   Trash2,
+  Plus,
+  X,
+  ArrowLeft,
+  ExternalLink,
 } from 'lucide-react'
-import { ReadingList } from '../../services/api'
+import { ReadingList, ReadingListWithItems, ListItem } from '../../services/api'
 
 interface ListsSectionProps {
   lists: ReadingList[]
   loading: boolean
+  creating: boolean
   deletingId: number | null
   onRefresh: () => void
+  onCreate: (name: string, description?: string) => Promise<ReadingList | null>
   onDelete: (listId: number) => void
+  onGetList: (listId: number) => Promise<ReadingListWithItems | null>
+  onRemoveItem: (listId: number, catalogItemId: number) => Promise<boolean>
 }
 
 /**
@@ -35,25 +43,276 @@ function formatDate(dateStr: string): string {
 export const ListsSection: React.FC<ListsSectionProps> = ({
   lists,
   loading,
+  creating,
   deletingId,
   onRefresh,
+  onCreate,
   onDelete,
+  onGetList,
+  onRemoveItem,
 }) => {
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [newListName, setNewListName] = useState('')
+  const [newListDescription, setNewListDescription] = useState('')
+
+  // View list state
+  const [viewingList, setViewingList] = useState<ReadingListWithItems | null>(null)
+  const [loadingList, setLoadingList] = useState(false)
+  const [removingItemId, setRemovingItemId] = useState<number | null>(null)
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newListName.trim()) return
+
+    const result = await onCreate(newListName.trim(), newListDescription.trim() || undefined)
+    if (result) {
+      setNewListName('')
+      setNewListDescription('')
+      setShowCreateForm(false)
+    }
+  }
+
+  const handleCancelCreate = () => {
+    setNewListName('')
+    setNewListDescription('')
+    setShowCreateForm(false)
+  }
+
+  const handleViewList = async (listId: number) => {
+    setLoadingList(true)
+    const listDetails = await onGetList(listId)
+    if (listDetails) {
+      setViewingList(listDetails)
+    }
+    setLoadingList(false)
+  }
+
+  const handleBackToLists = () => {
+    setViewingList(null)
+  }
+
+  const handleRemoveItem = async (catalogItemId: number) => {
+    if (!viewingList) return
+    setRemovingItemId(catalogItemId)
+    const success = await onRemoveItem(viewingList.id, catalogItemId)
+    if (success) {
+      // Update local state to remove the item
+      setViewingList({
+        ...viewingList,
+        items: viewingList.items.filter(item => item.catalog_item_id !== catalogItemId),
+        item_count: viewingList.item_count - 1,
+      })
+    }
+    setRemovingItemId(null)
+  }
+
+  // View single list mode
+  if (viewingList) {
+    return (
+      <div>
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={handleBackToLists}
+            className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back to Lists
+          </button>
+        </div>
+
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            {viewingList.name}
+          </h2>
+          {viewingList.description && (
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{viewingList.description}</p>
+          )}
+          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span>{viewingList.item_count} {viewingList.item_count === 1 ? 'item' : 'items'}</span>
+            <span>Created: {formatDate(viewingList.created_at)}</span>
+          </div>
+        </div>
+
+        {viewingList.items.length === 0 ? (
+          <div className="text-center py-12">
+            <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">This list is empty</p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              Browse the catalog to add items to this list
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {viewingList.items.map((item) => (
+              <div
+                key={item.id}
+                className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      {item.catalog_item.title}
+                    </h3>
+                    {item.catalog_item.author && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
+                        by {item.catalog_item.author}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      {item.catalog_item.item_type && (
+                        <span className="capitalize">{item.catalog_item.item_type}</span>
+                      )}
+                      <span>Added: {formatDate(item.added_at)}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 ml-4">
+                    <a
+                      href={`/catalog/${item.catalog_item_id}`}
+                      className="px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      View
+                    </a>
+                    <button
+                      onClick={() => handleRemoveItem(item.catalog_item_id)}
+                      disabled={removingItemId === item.catalog_item_id}
+                      className="px-3 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-1"
+                    >
+                      {removingItemId === item.catalog_item_id ? (
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      ) : (
+                        <>
+                          <Trash2 className="w-4 h-4" />
+                          Remove
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // Main lists view
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
           My Reading Lists
         </h2>
-        <button
-          onClick={onRefresh}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowCreateForm(true)}
+            disabled={showCreateForm || creating}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+          >
+            <Plus className="w-5 h-5" />
+            Create List
+          </button>
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {/* Create List Form */}
+      {showCreateForm && (
+        <div className="mb-6 p-6 rounded-2xl border-2 border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+              Create New List
+            </h3>
+            <button
+              onClick={handleCancelCreate}
+              disabled={creating}
+              className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <form onSubmit={handleCreateSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="list-name"
+                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+              >
+                List Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="list-name"
+                type="text"
+                value={newListName}
+                onChange={(e) => setNewListName(e.target.value)}
+                placeholder="e.g., Summer Reading, Favorites, To Read"
+                maxLength={200}
+                required
+                disabled={creating}
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-2xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="list-description"
+                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+              >
+                Description <span className="text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+              </label>
+              <textarea
+                id="list-description"
+                value={newListDescription}
+                onChange={(e) => setNewListDescription(e.target.value)}
+                placeholder="What is this list about?"
+                rows={2}
+                disabled={creating}
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-2xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={creating || !newListName.trim()}
+                className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+              >
+                {creating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4" />
+                    Create List
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelCreate}
+                disabled={creating}
+                className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Loading list details overlay */}
+      {loadingList && (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -63,13 +322,17 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         <div className="text-center py-12">
           <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            Create your first list to start organizing your reading!
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
           {lists.map((list) => (
             <div
               key={list.id}
-              className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800 hover:border-sage/40 transition-colors cursor-pointer"
+              onClick={() => handleViewList(list.id)}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -77,7 +340,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                     {list.name}
                   </h3>
                   {list.description && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">{list.description}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{list.description}</p>
                   )}
                   <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-1">
@@ -93,7 +356,10 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => onDelete(list.id)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onDelete(list.id)
+                  }}
                   disabled={deletingId === list.id}
                   className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
