@@ -530,7 +530,7 @@ YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent.can_help_with)}
 
 LIBRARY CONTEXT:
-- Little Schitt Creek Library is a small-town library in Ontario, Canada
+- Little Schitt Creek Library is a small-town library in North of Somewhere
 - We have 3 locations: Main Branch, Elmdale Branch, and Jeff Chicken Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"

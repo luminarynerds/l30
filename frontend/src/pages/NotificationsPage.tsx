@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext'
 import api from '../services/api'
 import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
+import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
 
 // View density options for different user preferences
 type ViewDensity = 'comfortable' | 'compact'
@@ -640,19 +641,21 @@ export default function NotificationsPage(): React.ReactElement {
             <div className="py-16 px-4 text-center">
               <Bell className="w-16 h-16 text-lsc-dark/10 dark:text-lsc-cream/10 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                No notifications
+                {typeFilter !== 'all' || readFilter !== 'all'
+                  ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.message
+                  : EMPTY_STATE_MESSAGES.notifications.noNotifications.message}
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4 max-w-sm mx-auto leading-relaxed">
                 {typeFilter !== 'all' || readFilter !== 'all'
-                  ? 'No notifications match your current filters. Try adjusting them above.'
-                  : 'Strategic planning updates will appear here when there\'s something that needs your attention.'}
+                  ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.suggestion
+                  : EMPTY_STATE_MESSAGES.notifications.noNotifications.suggestion}
               </p>
               {(typeFilter !== 'all' || readFilter !== 'all') && (
                 <button
                   onClick={() => { setTypeFilter('all'); setReadFilter('all'); }}
-                  className="text-sm text-lsc-orange hover:underline"
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors text-sm"
                 >
-                  Clear filters
+                  {EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.ctaText}
                 </button>
               )}
             </div>

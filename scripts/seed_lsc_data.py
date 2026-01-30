@@ -68,7 +68,7 @@ class LSCDataSeeder:
                 phone=fake.phone_number()[:20],
                 address=fake.street_address()[:200],
                 city="Little Schitt Creek",
-                province="ON",
+                province="NOS",
                 postal_code=fake.postcode()[:10],
                 date_of_birth=fake.date_of_birth(minimum_age=18, maximum_age=80),
                 patron_type="adult",

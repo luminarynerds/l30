@@ -25,6 +25,7 @@ import {
   type LocSearchResult,
   type LocImportResult,
 } from '@/services/linked-data-api'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface LocImportProps {
   /** Authentication token */
@@ -57,6 +58,7 @@ export default function LocImport({
   catalogItemId,
   className = '',
 }: LocImportProps): React.ReactElement {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [searchType, setSearchType] = useState<SearchType>('keyword')
   const [results, setResults] = useState<LocSearchResult[]>([])
@@ -133,10 +135,10 @@ export default function LocImport({
       <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-4">
         <h2 className="text-lg font-serif font-semibold text-white flex items-center gap-2">
           <Download className="w-5 h-5" />
-          Import from Library of Congress
+          {t('linkedData.importFromLoc')}
         </h2>
         <p className="text-white/80 text-sm mt-1">
-          Search and import BIBFRAME records from id.loc.gov
+          {t('linkedData.searchLocDescription')}
         </p>
       </div>
 
@@ -203,7 +205,7 @@ export default function LocImport({
 
         {/* Import Options */}
         <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Import options:</span>
+          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{t('linkedData.importOptions')}</span>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -211,7 +213,7 @@ export default function LocImport({
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createWork: e.target.checked }))}
               className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">Work</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.work')}</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -220,7 +222,7 @@ export default function LocImport({
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createInstance: e.target.checked }))}
               className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">Instance</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.instance')}</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -229,7 +231,7 @@ export default function LocImport({
               onChange={(e) => setImportOptions((prev) => ({ ...prev, linkAuthorities: e.target.checked }))}
               className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">Link authorities</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.linkAuthorities')}</span>
           </label>
         </div>
       </form>
@@ -317,17 +319,17 @@ export default function LocImport({
                     {importing === result.uri ? (
                       <>
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                        Importing...
+                        {t('linkedData.importing')}
                       </>
                     ) : imported.has(result.uri) ? (
                       <>
                         <Check className="w-4 h-4" />
-                        Imported
+                        {t('linkedData.imported')}
                       </>
                     ) : (
                       <>
                         <Download className="w-4 h-4" />
-                        Import
+                        {t('linkedData.import')}
                       </>
                     )}
                   </button>
@@ -337,14 +339,14 @@ export default function LocImport({
           </div>
         ) : !loading && query ? (
           <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
-            No results found. Try a different search term or type.
+            {t('linkedData.noResults')}
           </div>
         ) : !loading ? (
           <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p>Search the Library of Congress catalog to import BIBFRAME records</p>
+            <p>{t('linkedData.searchPrompt')}</p>
             <p className="text-sm mt-2">
-              Supports searching by title, author, subject, ISBN, or LCCN
+              {t('linkedData.supportsSearching')}
             </p>
           </div>
         ) : null}

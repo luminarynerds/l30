@@ -58,7 +58,7 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 };
 
 export default function AchievementsPage() {
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated } = useAuth();
   
   const { data: myAchievements, isLoading: loadingMine } = useQuery({
     queryKey: ['my-achievements'],
@@ -68,13 +68,7 @@ export default function AchievementsPage() {
 
   const { data: allAchievements, isLoading: loadingAll } = useQuery({
     queryKey: ['all-achievements'],
-    queryFn: async () => {
-      const res = await fetch('/api/v1/learning/achievements', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error('Failed to fetch');
-      return res.json();
-    },
+    queryFn: learningApi.getAllAchievements,
     enabled: isAuthenticated,
   });
 
