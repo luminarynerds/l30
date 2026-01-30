@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Search } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface HeroSectionProps {
   title?: string
@@ -9,12 +10,17 @@ interface HeroSectionProps {
 }
 
 const HeroSection: React.FC<HeroSectionProps> = ({
-  title = 'What are you looking for?',
-  subtitle = 'Books, movies, free wifi, a quiet place to work, help with something—we\'re here for it all. Everything\'s free with a library card.',
+  title,
+  subtitle,
   onSearch,
   showSearchChips = true,
 }) => {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Use translated defaults if no props provided
+  const displayTitle = title ?? t('home.hero.title')
+  const displaySubtitle = subtitle ?? t('home.hero.subtitle')
 
   const handleSearch = () => {
     if (onSearch) {
@@ -23,23 +29,23 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const quickChips = [
-    'Digital Resources',
-    'Upcoming Events',
-    'Makerspace Hours',
+    { key: 'digitalResources', label: t('home.hero.chips.digitalResources') },
+    { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents') },
+    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours') },
   ]
 
   return (
     <section className="text-center max-w-3xl mx-auto mb-20">
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif">
-        {title}
+        {displayTitle}
       </h1>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg">
-        {subtitle}
+        {displaySubtitle}
       </p>
 
       <div className="relative max-w-2xl mx-auto">
         <label htmlFor="search" className="sr-only">
-          Search catalog
+          {t('home.hero.searchLabel')}
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
@@ -49,7 +55,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             type="search"
             id="search"
             className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
-            placeholder="Try searching for a book title, author, or topic..."
+            placeholder={t('home.hero.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -58,7 +64,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             onClick={handleSearch}
             className="absolute right-2 top-2 bottom-2 px-6 bg-lsc-brown dark:bg-lsc-brown hover:bg-lsc-dark dark:hover:bg-lsc-dark text-white rounded-lg font-medium transition active:scale-95"
           >
-            Search
+            {t('home.hero.searchButton')}
           </button>
         </div>
       </div>
@@ -66,17 +72,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {showSearchChips && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60 py-1.5">
-            Try:
+            {t('home.hero.tryLabel')}
           </span>
           {quickChips.map((chip) => (
             <button
-              key={chip}
+              key={chip.key}
               onClick={() => {
-                setSearchQuery(chip)
+                setSearchQuery(chip.label)
               }}
               className="text-xs font-medium px-3 py-1.5 rounded-full bg-lsc-border dark:bg-earth-700 hover:bg-lsc-border/80 dark:hover:bg-earth-600 text-lsc-brown dark:text-lsc-cream transition"
             >
-              {chip}
+              {chip.label}
             </button>
           ))}
         </div>

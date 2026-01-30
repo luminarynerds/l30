@@ -1,6 +1,7 @@
 import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -8,6 +9,8 @@ interface InfoCardProps {
 }
 
 const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
+  const { t } = useTranslation()
+
   // Access accessibility settings for reduce motion
   let reduceMotion = false
   try {
@@ -25,21 +28,21 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           <div className="flex items-center gap-2 mb-4 text-lsc-dark/60 dark:text-lsc-cream/60">
             <Clock className="w-5 h-5" />
             <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
-              When We're Open
+              {t('home.hours.title')}
             </h2>
           </div>
           <div className="space-y-2 text-sm text-lsc-dark dark:text-lsc-cream">
             <div className="flex justify-between border-b border-lsc-border dark:border-earth-700 pb-2">
-              <span>Monday - Thursday</span>
-              <span className="font-bold">9 AM - 8 PM</span>
+              <span>{t('home.hours.monThur')}</span>
+              <span className="font-bold">{t('home.hours.timeMonThur')}</span>
             </div>
             <div className="flex justify-between border-b border-lsc-border dark:border-earth-700 pb-2">
-              <span>Friday - Saturday</span>
-              <span className="font-bold">10 AM - 6 PM</span>
+              <span>{t('home.hours.friSat')}</span>
+              <span className="font-bold">{t('home.hours.timeFriSat')}</span>
             </div>
             <div className="flex justify-between">
-              <span>Sunday</span>
-              <span className="font-bold">1 PM - 5 PM</span>
+              <span>{t('home.hours.sunday')}</span>
+              <span className="font-bold">{t('home.hours.timeSunday')}</span>
             </div>
           </div>
         </div>
@@ -47,12 +50,12 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           {isOpen ? (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
               <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
-              Open Now
+              {t('home.hours.openNow')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-3 py-1 rounded-full">
               <span className="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400" />
-              Closed
+              {t('home.hours.closed')}
             </span>
           )}
         </div>
@@ -66,21 +69,21 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
         <div className="flex items-center gap-2 mb-4 text-lsc-dark/60 dark:text-lsc-cream/60">
           <MapPin className="w-5 h-5" />
           <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
-            Where to Find Us
+            {t('home.location.title')}
           </h2>
         </div>
         <address className="not-italic text-sm space-y-3">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-            123 Main Street
+            {t('home.location.address')}
             <br />
-            Little Schitt Creek, ON K6A 1A0
+            {t('home.location.cityState')}
           </p>
           <p>
             <a
               href="tel:6135551234"
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
-              (613) 555-1234
+              {t('home.location.phone')}
             </a>
           </p>
           <p>
@@ -88,12 +91,12 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
               href="mailto:howdy@littleschitt.com"
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
-              howdy@littleschitt.com
+              {t('home.location.email')}
             </a>
           </p>
         </address>
         <p className="mt-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
-          Parking in back. Accessible entrance on Main St.
+          {t('home.location.parkingNote')}
         </p>
       </div>
     )
