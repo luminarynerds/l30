@@ -24,7 +24,8 @@
     "myAccount": "Mein Konto",
     "login": "Anmelden",
     "logout": "Abmelden",
-    "register": "Registrieren"
+    "register": "Registrieren",
+    "freeEbooks": "Kostenlose E-Books"
   },
   "header": {
     "libraryName": "Little Schitt Creek",

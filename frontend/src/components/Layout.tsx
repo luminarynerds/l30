@@ -32,7 +32,7 @@ export default function Layout(): React.ReactElement {
     { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
     { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
     { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-    { to: '/gutenberg', label: 'Free Ebooks', icon: Library },
+    { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
     { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
     { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
     { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
