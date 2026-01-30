@@ -24,7 +24,8 @@
     "myAccount": "我的账户",
     "login": "登录",
     "logout": "退出",
-    "register": "注册"
+    "register": "注册",
+    "freeEbooks": "免费电子书"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
