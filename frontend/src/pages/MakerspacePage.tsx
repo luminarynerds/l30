@@ -24,7 +24,6 @@ import {
 import { getEvents, type Event } from '@/services/api'
 import {
   getResources,
-  getResourceAvailability,
   getCertificationTypes,
   getMyCertifications,
   enrollInCertification,
@@ -33,16 +32,11 @@ import {
   getMyJobs,
   submitJob,
   uploadJobFile,
-  calculateCost,
   getQueueStatus,
-  type MakerspaceResource,
-  type MakerspaceReservation,
-  type MakerspaceJob,
-  type MakerspaceCertificationType,
-  type MakerspaceCertification,
 } from '@/services/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
+import { useAuth } from '@/contexts/AuthContext'
 
 type TabId = 'equipment' | 'booking' | 'workshops' | 'certifications' | 'my-jobs'
 
@@ -112,9 +106,11 @@ export default function MakerspacePage(): React.ReactElement {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
   const [jobFile, setJobFile] = useState<File | null>(null)
   const [jobNotes, setJobNotes] = useState('')
+  const [jobProjectName, setJobProjectName] = useState('')
   const [selectedJobResource, setSelectedJobResource] = useState<number | ''>('')
 
   const queryClient = useQueryClient()
+  const { token, isAuthenticated } = useAuth()
 
   // Fetch makerspace resources from API
   const { data: resourcesData, isLoading: resourcesLoading } = useQuery({
@@ -131,19 +127,37 @@ export default function MakerspacePage(): React.ReactElement {
   // Fetch user's certifications
   const { data: myCertsData, isLoading: myCertsLoading } = useQuery({
     queryKey: ['makerspace', 'my-certifications'],
-    queryFn: () => getMyCertifications(),
+    queryFn: () => {
+      if (!token) {
+        throw new Error('Not authenticated')
+      }
+      return getMyCertifications(token)
+    },
+    enabled: !!token,
   })
 
   // Fetch user's reservations
   const { data: myReservationsData, isLoading: reservationsLoading } = useQuery({
     queryKey: ['makerspace', 'my-reservations'],
-    queryFn: () => getMyReservations(),
+    queryFn: () => {
+      if (!token) {
+        throw new Error('Not authenticated')
+      }
+      return getMyReservations(token)
+    },
+    enabled: !!token,
   })
 
   // Fetch user's jobs
   const { data: myJobsData, isLoading: jobsLoading } = useQuery({
     queryKey: ['makerspace', 'my-jobs'],
-    queryFn: () => getMyJobs(),
+    queryFn: () => {
+      if (!token) {
+        throw new Error('Not authenticated')
+      }
+      return getMyJobs(token)
+    },
+    enabled: !!token,
   })
 
   // Fetch makerspace workshops from the events API
@@ -160,7 +174,12 @@ export default function MakerspacePage(): React.ReactElement {
 
   // Mutation for creating reservations
   const createReservationMutation = useMutation({
-    mutationFn: createReservation,
+    mutationFn: (data: Parameters<typeof createReservation>[1]) => {
+      if (!token) {
+        throw new Error('Please sign in to book equipment.')
+      }
+      return createReservation(token, data)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-reservations'] })
       toast.success('Reservation created successfully!')
@@ -175,7 +194,12 @@ export default function MakerspacePage(): React.ReactElement {
 
   // Mutation for enrolling in certification
   const enrollMutation = useMutation({
-    mutationFn: enrollInCertification,
+    mutationFn: (certificationTypeId: number) => {
+      if (!token) {
+        throw new Error('Please sign in to enroll in certification.')
+      }
+      return enrollInCertification(token, certificationTypeId)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-certifications'] })
       toast.success('Enrolled in certification successfully!')
@@ -187,21 +211,34 @@ export default function MakerspacePage(): React.ReactElement {
 
   // Mutation for submitting jobs
   const submitJobMutation = useMutation({
-    mutationFn: async ({ resourceId, file, notes }: { resourceId: number; file: File; notes: string }) => {
-      // First upload the file
-      const uploadResult = await uploadJobFile(file)
-      // Then submit the job
-      return submitJob({
+    mutationFn: async ({
+      resourceId,
+      file,
+      notes,
+      projectName,
+    }: {
+      resourceId: number
+      file: File
+      notes: string
+      projectName: string
+    }) => {
+      if (!token) {
+        throw new Error('Please sign in to submit a job.')
+      }
+      const job = await submitJob(token, {
         resource_id: resourceId,
-        file_url: uploadResult.file_url,
+        project_name: projectName,
         notes,
       })
+      await uploadJobFile(token, job.id, file)
+      return job
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-jobs'] })
       toast.success('Job submitted successfully! Staff will review it shortly.')
       setJobFile(null)
       setJobNotes('')
+      setJobProjectName('')
       setSelectedJobResource('')
     },
     onError: (error: Error) => {
@@ -255,7 +292,7 @@ export default function MakerspacePage(): React.ReactElement {
       queued: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'In Queue' },
       in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
       completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },
-      ready_for_pickup: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', label: 'Ready for Pickup' },
+      ready_pickup: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', label: 'Ready for Pickup' },
       picked_up: { bg: 'bg-gray-100 dark:bg-gray-900/30', text: 'text-gray-700 dark:text-gray-400', label: 'Picked Up' },
       cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
       failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
@@ -270,6 +307,10 @@ export default function MakerspacePage(): React.ReactElement {
 
   const handleBookingSubmit = () => {
     if (!selectedEquipment || !selectedDate || !selectedTime) return
+    if (!isAuthenticated) {
+      toast.error('Please sign in to book equipment.')
+      return
+    }
 
     // Parse time slot to get start and end times
     const [startStr, endStr] = selectedTime.split(' - ')
@@ -285,28 +326,35 @@ export default function MakerspacePage(): React.ReactElement {
   }
 
   const handleJobSubmit = () => {
-    if (!selectedJobResource || !jobFile) return
+    if (!selectedJobResource || !jobFile || !jobProjectName) return
+    if (!isAuthenticated) {
+      toast.error('Please sign in to submit a job.')
+      return
+    }
     submitJobMutation.mutate({
       resourceId: selectedJobResource as number,
       file: jobFile,
       notes: jobNotes,
+      projectName: jobProjectName,
     })
   }
 
   // Filter resources for job submission (only 3D printers, CNC, etc.)
-  const jobCapableResources = resourcesData?.filter(r =>
-    r.resource_type === 'printer_3d' || r.resource_type === 'cnc_router'
+  const jobCapableResources = resourcesData?.items.filter(resource =>
+    resource.resource_type === '3d_printer' || resource.resource_type === 'cnc_router'
   ) || []
 
   // Check if user has certification for a resource
   const hasResourceCertification = (resourceId: number): boolean => {
-    const resource = resourcesData?.find(r => r.id === resourceId)
+    const resource = resourcesData?.items.find(r => r.id === resourceId)
     if (!resource || !resource.requires_certification) return true
-    // Check if user has any active certification for required types
-    return myCertsData?.some(cert =>
-      cert.status === 'active' &&
-      resource.required_certification_ids?.includes(cert.certification_type_id)
-    ) || false
+    if (!resource.certification_type_id) return false
+    return (
+      myCertsData?.some(cert =>
+        cert.status === 'active' &&
+        cert.certification_type_id === resource.certification_type_id
+      ) || false
+    )
   }
 
   return (
@@ -370,19 +418,14 @@ export default function MakerspacePage(): React.ReactElement {
         </div>
 
         {/* Queue Status Banner */}
-        {queueData && queueData.queue_length > 0 && (
+        {queueData && queueData.total_jobs > 0 && (
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               <div>
                 <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                  Current Print Queue: {queueData.queue_length} job{queueData.queue_length > 1 ? 's' : ''} waiting
+                  Current Print Queue: {queueData.total_jobs} job{queueData.total_jobs > 1 ? 's' : ''} waiting
                 </p>
-                {queueData.estimated_wait_time && (
-                  <p className="text-xs text-blue-600 dark:text-blue-400">
-                    Estimated wait: ~{Math.round(queueData.estimated_wait_time / 60)} hours
-                  </p>
-                )}
               </div>
             </div>
           </div>
@@ -430,9 +473,9 @@ export default function MakerspacePage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading equipment...</p>
               </div>
-            ) : resourcesData && resourcesData.length > 0 ? (
+            ) : resourcesData?.items && resourcesData.items.length > 0 ? (
               <div className="grid md:grid-cols-2 gap-4">
-                {resourcesData.map((resource) => (
+                {resourcesData.items.map((resource) => (
                   <div
                     key={resource.id}
                     className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
@@ -448,17 +491,14 @@ export default function MakerspacePage(): React.ReactElement {
                       </div>
                       {getStatusBadge(resource.status)}
                     </div>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
-                      {resource.description}
-                    </p>
                     {resource.location && (
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
                         <MapPin className="w-3 h-3" /> {resource.location}
                       </p>
                     )}
-                    {resource.hourly_rate && (
+                    {resource.hourly_cost && (
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
-                        <DollarSign className="w-3 h-3" /> ${resource.hourly_rate}/hour
+                        <DollarSign className="w-3 h-3" /> ${resource.hourly_cost}/hour
                       </p>
                     )}
                     <div className="flex items-center justify-between">
@@ -522,7 +562,7 @@ export default function MakerspacePage(): React.ReactElement {
                     className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">Choose equipment...</option>
-                    {resourcesData
+                    {resourcesData?.items
                       ?.filter((r) => r.status === 'available')
                       .map((resource) => (
                         <option key={resource.id} value={resource.id}>
@@ -618,9 +658,9 @@ export default function MakerspacePage(): React.ReactElement {
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                   <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading reservations...</p>
                 </div>
-              ) : myReservationsData && myReservationsData.length > 0 ? (
+              ) : myReservationsData?.items && myReservationsData.items.length > 0 ? (
                 <div className="space-y-3">
-                  {myReservationsData.map((reservation) => (
+                  {myReservationsData.items.map((reservation) => (
                     <div
                       key={reservation.id}
                       className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
@@ -628,7 +668,7 @@ export default function MakerspacePage(): React.ReactElement {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
-                            {reservation.resource?.name || 'Equipment'}
+                            {reservation.resource_name || 'Equipment'}
                           </h4>
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
                             {new Date(reservation.start_time).toLocaleDateString('en-US', {
@@ -698,7 +738,7 @@ export default function MakerspacePage(): React.ReactElement {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
-                            {cert.certification_type?.name || 'Certification'}
+                            {cert.certification_type_name || 'Certification'}
                           </h4>
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
                             {cert.status === 'active' ? (
@@ -753,9 +793,9 @@ export default function MakerspacePage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
                           {certType.description}
                         </p>
-                        {certType.duration_hours && (
+                        {certType.training_duration_hours && (
                           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3">
-                            Duration: ~{certType.duration_hours} hour{certType.duration_hours > 1 ? 's' : ''}
+                            Duration: ~{certType.training_duration_hours} hour{Number(certType.training_duration_hours) > 1 ? 's' : ''}
                           </p>
                         )}
                         <button
@@ -813,6 +853,19 @@ export default function MakerspacePage(): React.ReactElement {
                   </select>
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    Project Name
+                  </label>
+                  <input
+                    type="text"
+                    value={jobProjectName}
+                    onChange={(e) => setJobProjectName(e.target.value)}
+                    placeholder="Enter a project name"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  />
+                </div>
+
                 {/* File Upload */}
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
@@ -861,9 +914,9 @@ export default function MakerspacePage(): React.ReactElement {
                 {/* Submit Button */}
                 <button
                   onClick={handleJobSubmit}
-                  disabled={!selectedJobResource || !jobFile || submitJobMutation.isPending}
+                  disabled={!selectedJobResource || !jobFile || !jobProjectName || submitJobMutation.isPending}
                   className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors flex items-center justify-center gap-2 ${
-                    selectedJobResource && jobFile && !submitJobMutation.isPending
+                    selectedJobResource && jobFile && jobProjectName && !submitJobMutation.isPending
                       ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
@@ -893,9 +946,9 @@ export default function MakerspacePage(): React.ReactElement {
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                   <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading jobs...</p>
                 </div>
-              ) : myJobsData && myJobsData.length > 0 ? (
+              ) : myJobsData?.items && myJobsData.items.length > 0 ? (
                 <div className="space-y-3">
-                  {myJobsData.map((job) => (
+                  {myJobsData.items.map((job) => (
                     <div
                       key={job.id}
                       className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
@@ -903,10 +956,10 @@ export default function MakerspacePage(): React.ReactElement {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
-                            Job #{job.id}
+                            {job.job_number}
                           </h4>
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
-                            {job.resource?.name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
+                            {job.resource_name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
                           </p>
                         </div>
                         {getJobStatusBadge(job.status)}
@@ -918,10 +971,10 @@ export default function MakerspacePage(): React.ReactElement {
                       )}
                       {job.estimated_cost && (
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
-                          Estimated cost: ${job.estimated_cost.toFixed(2)}
+                          Estimated cost: ${Number(job.estimated_cost).toFixed(2)}
                         </p>
                       )}
-                      {job.status === 'ready_for_pickup' && (
+                      {job.status === 'ready_pickup' && (
                         <div className="mt-3 p-3 bg-teal-50 dark:bg-teal-900/20 rounded-xl">
                           <p className="text-sm text-teal-700 dark:text-teal-400 flex items-center gap-2">
                             <CheckCircle className="w-4 h-4" />

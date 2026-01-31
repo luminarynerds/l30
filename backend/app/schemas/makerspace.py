@@ -130,6 +130,7 @@ class MakerspaceResourceSummary(BaseModel):
     location: str | None
     hourly_cost: Decimal
     requires_certification: bool
+    certification_type_id: int | None = None
 
     class Config:
         from_attributes = True
