@@ -155,6 +155,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="catalog" element={<CatalogPage />} />
               <Route path="catalog/:id" element={<CatalogItemPage />} />
               <Route path="events" element={<EventsPage />} />
+              <Route path="events/:seriesSlug" element={<EventsPage />} />
               <Route path="programs" element={<ReadingProgramsPage />} />
               <Route path="reading-logs" element={<ReadingLogsPage />} />
               <Route path="releases" element={<ReleaseRadarPage />} />
