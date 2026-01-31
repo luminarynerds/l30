@@ -2,11 +2,55 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Catalog Types ====================
 
+// Item types supported by the catalog
+export type ItemType =
+  | 'book'
+  | 'audiobook'
+  | 'ebook'
+  | 'dvd'
+  | 'bluray'
+  | 'cd'
+  | 'vinyl'
+  | 'magazine'
+  | 'game'
+  | 'equipment'
+  | 'kit'
+  | 'other'
+
+// Media format for audio/video items
+export type MediaFormat =
+  | 'dvd'
+  | 'bluray'
+  | 'cd'
+  | 'vinyl_lp'
+  | 'vinyl_45'
+  | 'cassette'
+  | 'vhs'
+  | 'laserdisc'
+  | 'other'
+
+// Content ratings (MPAA, ESRB, Music)
+export type ContentRating =
+  | 'G'
+  | 'PG'
+  | 'PG-13'
+  | 'R'
+  | 'NC-17'  // MPAA
+  | 'E'
+  | 'E10+'
+  | 'T'
+  | 'M'
+  | 'AO'     // ESRB
+  | 'Explicit'
+  | 'Clean'  // Music
+  | 'Unrated'
+  | 'Not Rated'
+
 export interface CatalogItem {
   id: number
   title: string
   author: string | null
-  item_type: string
+  item_type: ItemType
   status: string
   isbn: string | null
   publisher: string | null
@@ -18,6 +62,32 @@ export interface CatalogItem {
   location: string | null
   barcode: string | null
   created_at: string
+
+  // Multimedia fields - DVD/Blu-ray/Video
+  director: string | null
+  actors: string | null
+  runtime_minutes: number | null
+  media_format: MediaFormat | null
+  content_rating: ContentRating | null
+  disc_count: number | null
+  studio: string | null
+
+  // Multimedia fields - CD/Vinyl/Audio
+  artist: string | null
+  track_count: number | null
+  music_genre: string | null
+
+  // Multimedia fields - Games
+  platform: string | null
+  player_count: string | null
+  game_genre: string | null
+
+  // Multimedia fields - Equipment/Kits
+  brand: string | null
+  model_number: string | null
+  dimensions: string | null
+  material: string | null
+  kit_contents: string | null
 }
 
 export interface CatalogSearchResult {

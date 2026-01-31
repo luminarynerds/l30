@@ -82,8 +82,11 @@ async def list_catalog_items(
         search_filter = or_(
             CatalogItem.title.ilike(search),
             CatalogItem.author.ilike(search),
+            CatalogItem.artist.ilike(search),
+            CatalogItem.director.ilike(search),
             CatalogItem.isbn.ilike(search),
             CatalogItem.subjects.ilike(search),
+            CatalogItem.brand.ilike(search),
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
@@ -192,8 +195,11 @@ async def search_catalog(
         search_filter = or_(
             CatalogItem.title.ilike(search),
             CatalogItem.author.ilike(search),
+            CatalogItem.artist.ilike(search),
+            CatalogItem.director.ilike(search),
             CatalogItem.isbn.ilike(search),
             CatalogItem.subjects.ilike(search),
+            CatalogItem.brand.ilike(search),
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
@@ -392,7 +398,7 @@ async def advanced_catalog_search(
         }
     }
 
-    Supported fields: title, author, subject, isbn, publisher
+    Supported fields: title, author, artist, director, subject, isbn, publisher, brand, platform
     Supported operators: AND, OR, NOT
     """
     from sqlalchemy import and_, or_, not_
@@ -439,9 +445,13 @@ async def advanced_catalog_search(
         field_map = {
             "title": CatalogItem.title,
             "author": CatalogItem.author,
+            "artist": CatalogItem.artist,
+            "director": CatalogItem.director,
             "subject": CatalogItem.subjects,
             "isbn": CatalogItem.isbn,
             "publisher": CatalogItem.publisher,
+            "brand": CatalogItem.brand,
+            "platform": CatalogItem.platform,
         }
 
         if field not in field_map:
