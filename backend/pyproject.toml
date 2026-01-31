@@ -10,7 +10,7 @@ dependencies = [
     "sqlalchemy>=2.0.25",
     "alembic>=1.13.1",
     "asyncpg>=0.29.0",
-    "python-jose[cryptography]>=3.3.0",
+    "python-jose[cryptography]>=3.4.0",  # CVE-2024-33663, CVE-2024-33664, CVE-2025-61152
     "passlib>=1.7.4",
     "bcrypt==4.0.1",
     "python-multipart>=0.0.6",
