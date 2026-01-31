@@ -18,7 +18,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_quizzes, library_agents, lifecycle, linked_data,
                      notifications, organization_features, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
-                     reading_programs, releases, reports, roles, sip2, sparql, staff,
+                     reading_programs, releases, reports, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
                      users, z3950_cataloging)
@@ -247,6 +247,7 @@ app.include_router(learning_lessons.router, prefix="/api/v1")
 app.include_router(learning_quizzes.router, prefix="/api/v1")
 app.include_router(learning_certificates.router, prefix="/api/v1")
 app.include_router(learning_gamification.router, prefix="/api/v1")
+app.include_router(rubrics.router, prefix="/api/v1")
 
 # Admin user management
 app.include_router(users.router, prefix="/api/v1")

@@ -125,6 +125,10 @@ const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
 const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
 // Public domain eBooks (Project Gutenberg)
 const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
+// Rubrics pages
+const RubricsPage = lazy(() => import('../pages/RubricsPage'))
+const RubricDetailPage = lazy(() => import('../pages/RubricDetailPage'))
+const RubricAssessPage = lazy(() => import('../pages/RubricAssessPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -196,6 +200,11 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="learn/labs/who-wrote-this" element={<WhoWroteThisLab />} />
               <Route path="learn/labs/fix-this-prompt" element={<FixThisPromptLab />} />
               <Route path="learn/labs/real-or-fake" element={<RealOrFakeLab />} />
+              {/* Rubrics routes */}
+              <Route path="rubrics" element={<RubricsPage />} />
+              <Route path="rubrics/:rubricId" element={<RubricDetailPage />} />
+              <Route path="rubrics/:rubricId/assess" element={<RubricAssessPage />} />
+              <Route path="rubrics/:rubricId/assess/:assessmentId" element={<RubricAssessPage />} />
               {/* Staff routes */}
               <Route path="staff" element={<StaffDashboardPage />} />
               <Route path="staff/circulation" element={<StaffCirculationPage />} />
