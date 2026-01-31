@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calendar, MapPin, List, Users, Clock, UserPlus, ImageOff, Timer, Printer, History, Image, Sparkles, Tag, AlertTriangle, Star, Zap, Repeat, Bookmark, Settings, CalendarDays, LayoutList, ChevronDown, Download } from 'lucide-react'
 import { getEvents, getEventTags, cancelRegistration, type Event, type EventFilters as Filters, type Registration } from '@/services/api'
@@ -1086,10 +1087,13 @@ function SeriesEventGroup({
 }
 
 export default function EventsPage(): React.ReactElement {
+  const { seriesSlug } = useParams<{ seriesSlug?: string }>()
   const queryClient = useQueryClient()
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
   const [detailEvent, setDetailEvent] = useState<Event | null>(null)
-  const [filters, setFilters] = useState<Filters>({})
+  const [filters, setFilters] = useState<Filters>(() =>
+    seriesSlug ? { series_id: seriesSlug } : {}
+  )
   const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [showPastEvents, setShowPastEvents] = useState(false)
   const [showPrintModal, setShowPrintModal] = useState(false)
@@ -1100,6 +1104,18 @@ export default function EventsPage(): React.ReactElement {
 
   // Event personalization hook for local storage of registrations, bookmarks, and preferences
   const personalization = useEventPersonalization()
+
+  // Update filters when URL series slug changes
+  useEffect(() => {
+    if (seriesSlug) {
+      setFilters(prev => ({ ...prev, series_id: seriesSlug }))
+    } else {
+      setFilters(prev => {
+        const { series_id, ...rest } = prev
+        return rest
+      })
+    }
+  }, [seriesSlug])
 
   // Cancel registration mutation
   const cancelRegistrationMutation = useMutation({
