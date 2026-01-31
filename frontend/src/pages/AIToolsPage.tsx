@@ -242,13 +242,6 @@ export default function AIToolsPage(): React.ReactElement {
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
           Built by library people for library people. We promise no buzzwords.
         </p>
-        {/* Status badge - inline with content */}
-        <div className="flex justify-center mt-4">
-          <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
-            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            Open until 6 PM today
-          </div>
-        </div>
       </div>
 
       {/* AI Promise */}
