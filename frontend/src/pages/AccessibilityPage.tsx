@@ -11,7 +11,7 @@ export default function AccessibilityPage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Accessibility</h1>
-            <p className="text-lsc-border">Our commitment to inclusive access</p>
+            <p className="text-white/80">Our commitment to inclusive access</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">

@@ -208,11 +208,15 @@ export default function TechSupportPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6">
+          <nav className="flex gap-6" role="tablist" aria-label="Tech support sections">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`tabpanel-${tab.id}`}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
@@ -228,7 +232,7 @@ export default function TechSupportPage(): React.ReactElement {
 
         {/* Tab Content */}
         {activeTab === 'resources' && (
-          <div>
+          <div id="tabpanel-resources" role="tabpanel" aria-labelledby="tab-resources">
             {/* Search */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
@@ -296,7 +300,7 @@ export default function TechSupportPage(): React.ReactElement {
         )}
 
         {activeTab === 'classes' && (
-          <div className="space-y-4">
+          <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>All classes are free!</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
@@ -346,7 +350,7 @@ export default function TechSupportPage(): React.ReactElement {
         )}
 
         {activeTab === 'help' && (
-          <div className="grid md:grid-cols-3 gap-6">
+          <div id="tabpanel-help" role="tabpanel" aria-labelledby="tab-help" className="grid md:grid-cols-3 gap-6">
             {techHelpOptions.map((option) => (
               <div
                 key={option.title}

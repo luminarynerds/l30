@@ -120,7 +120,7 @@ export default function FAQPage(): React.ReactElement {
       <section className="space-y-8">
         {displayCategories.length === 0 ? (
           <div className="text-center py-12">
-            <HelpCircle className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+            <HelpCircle aria-hidden="true" className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
             <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
               No FAQs found matching your search. Try different keywords or{' '}
               <Link to="/contact" className="text-lsc-orange hover:underline">
@@ -144,7 +144,7 @@ export default function FAQPage(): React.ReactElement {
       {/* Still Have Questions */}
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <Users className="w-6 h-6 text-lsc-orange" />
+          <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Still Have Questions?
           </h2>

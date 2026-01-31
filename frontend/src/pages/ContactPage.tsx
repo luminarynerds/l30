@@ -126,10 +126,10 @@ export default function ContactPage(): React.ReactElement {
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">System Status</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Before contacting us, check if the system is working. Our <a href="/api/v1/api-status/dashboard" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
+              Before contacting us, check if the system is working. Our <a href="/status" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
             </p>
-            <a href="/api/v1/api-status/dashboard" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline font-medium text-sm">
-              View System Status <ArrowRight className="w-4 h-4" />
+            <a href="/status" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline font-medium text-sm">
+              View System Status <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </a>
           </div>
         </div>
@@ -188,7 +188,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-cream0 dark:text-lsc-cream/70 dark:text-lsc-cream/80">Map</span>
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Map</span>
             </div>
           </div>
         </div>

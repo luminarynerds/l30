@@ -113,7 +113,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center justify-center gap-3">
-            <BookOpen className="w-8 h-8 text-lsc-orange" />
+            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
             Knowledge Base
           </h1>
           <p className="text-earth-600 dark:text-earth-400 mt-2">Find answers, guides, and recommendations</p>
@@ -123,12 +123,13 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'all' && (
           <div className="max-w-2xl mx-auto mb-8">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
                 placeholder="Search knowledge base..."
+                aria-label="Search knowledge base"
                 className="w-full pl-12 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               />
             </div>
@@ -186,8 +187,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {/* Articles Grid */}
             {loadingEntries ? (
-              <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <div className="flex items-center justify-center h-64" role="status" aria-label="Loading articles">
+                <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -209,10 +210,10 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     )}
                     <div className="mt-3 flex items-center justify-between text-xs text-earth-500 dark:text-earth-400">
                       <div className="flex items-center gap-1">
-                        <ThumbsUp className="w-3 h-3" />
+                        <ThumbsUp aria-hidden="true" className="w-3 h-3" />
                         {entry.helpful_count} found helpful
                       </div>
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     </div>
                   </div>
                 ))}
@@ -221,7 +222,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {entriesData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <FileText className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
                 <p className="text-earth-500 dark:text-earth-400">No articles found.</p>
               </div>
             )}
@@ -381,7 +382,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
         {/* Entry Detail Modal */}
         {selectedEntry && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -390,12 +391,12 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   </span>
                   <span className="text-sm text-earth-500 dark:text-earth-400">{selectedEntry.category}</span>
                 </div>
-                <button onClick={() => setSelectedEntry(null)} className="text-earth-500 hover:text-earth-700">
-                  <X className="w-5 h-5" />
+                <button onClick={() => setSelectedEntry(null)} className="text-earth-500 hover:text-earth-700" aria-label="Close dialog">
+                  <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>
               <div className="p-6 overflow-y-auto max-h-[70vh]">
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-4">{selectedEntry.title}</h2>
+                <h2 id="modal-title" className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-4">{selectedEntry.title}</h2>
                 <div className="prose dark:prose-invert max-w-none">
                   <p className="whitespace-pre-wrap text-earth-700 dark:text-earth-300">
                     {entryDetail?.content || selectedEntry.content}
@@ -403,7 +404,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
                 {selectedEntry.tags && selectedEntry.tags.length > 0 && (
                   <div className="mt-6 flex items-center gap-2 flex-wrap">
-                    <Tag className="w-4 h-4 text-earth-400" />
+                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-400" />
                     {selectedEntry.tags.map((tag) => (
                       <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-400">
                         {tag}
@@ -417,7 +418,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     disabled={helpfulMutation.isPending}
                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600"
                   >
-                    <ThumbsUp className="w-4 h-4" />
+                    <ThumbsUp aria-hidden="true" className="w-4 h-4" />
                     Helpful ({entryDetail?.helpful_count ?? selectedEntry.helpful_count})
                   </button>
                   <span className="text-sm text-earth-500 dark:text-earth-400">
