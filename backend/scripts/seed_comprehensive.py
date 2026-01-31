@@ -184,6 +184,39 @@ EVENTS = [
      "location": "Main Branch", "max_participants": 15,
      "description": "Share your work and get supportive feedback. All genres welcome.",
      "is_published": True, "requires_registration": True},
+
+    # AI Tools Class Series - linked from Digital Resources page
+    {"title": "AI Tools Class: Introduction to ChatGPT", "event_type": "workshop",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=10, hours=14),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=10, hours=16),
+     "location": "Main Branch Computer Lab", "max_participants": 12,
+     "description": "Learn the basics of ChatGPT and how to write effective prompts. No experience necessary. We'll cover what AI can and can't do, privacy considerations, and hands-on practice.",
+     "is_published": True, "requires_registration": True,
+     "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
+
+    {"title": "AI Tools Class: Building Custom GPTs", "event_type": "workshop",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=17, hours=14),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=17, hours=16),
+     "location": "Main Branch Computer Lab", "max_participants": 12,
+     "description": "Create your own custom ChatGPT assistants for specific tasks. Build a research helper, writing coach, or any tool you need. Bring your ideas!",
+     "is_published": True, "requires_registration": True,
+     "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
+
+    {"title": "AI Tools Class: AI for Job Seekers", "event_type": "workshop",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=24, hours=14),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=24, hours=16),
+     "location": "Main Branch Computer Lab", "max_participants": 12,
+     "description": "Use AI tools to polish your resume, prepare for interviews, and research companies. Practical skills for your job search. Bring your resume if you have one.",
+     "is_published": True, "requires_registration": True,
+     "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
+
+    {"title": "AI Tools Class: Fact-Checking and AI Literacy", "event_type": "workshop",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=31, hours=14),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=31, hours=16),
+     "location": "Main Branch Computer Lab", "max_participants": 12,
+     "description": "Learn to spot AI-generated content, verify information, and use AI responsibly. Essential skills for navigating the modern information landscape.",
+     "is_published": True, "requires_registration": True,
+     "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 ]
 
 ANNOUNCEMENTS = [
@@ -271,8 +304,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published) "
-                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true)"
+                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name) "
+                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn)"
                 ), {
                     "t": event_data["title"],
                     "d": event_data["description"],
@@ -282,7 +315,9 @@ async def seed_all():
                     "a": event_data.get("audience", "all"),
                     "c": event_data["event_type"],
                     "m": event_data["max_participants"],
-                    "r": event_data["requires_registration"]
+                    "r": event_data["requires_registration"],
+                    "sid": event_data.get("series_id"),
+                    "sn": event_data.get("series_name")
                 })
                 added += 1
             await session.commit()
