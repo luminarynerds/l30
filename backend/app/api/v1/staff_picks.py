@@ -8,11 +8,11 @@ from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...database import get_db
+from ...core.database import get_db
 from ...models.user import User
 from ...models.staff_picks import StaffPicksList, StaffPicksItem
 from ...models.catalog import CatalogItem
-from ...api.v1.dependencies import require_staff, get_current_user_optional
+from .dependencies import require_staff, get_current_user_optional
 from ...schemas.staff_picks import (
     StaffPicksListCreate,
     StaffPicksListUpdate,
