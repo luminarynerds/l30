@@ -281,7 +281,7 @@ class Region(Base):
     name = Column(String(255), nullable=False)
     description = Column(Text)
 
-    # Region manager
+    # Region manager (SET NULL: preserve manager history if user deleted)
     manager_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
 
     # Status
@@ -363,7 +363,7 @@ class Branch(Base):
     has_book_drop = Column(Boolean, default=True)
     has_self_checkout = Column(Boolean, default=True)
 
-    # Staffing
+    # Staffing (SET NULL: preserve branch manager history if user deleted)
     branch_manager_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
 
     # ILS codes for integration
@@ -474,8 +474,8 @@ class BranchClosure(Base):
     # Recurring annual (e.g., Christmas)
     is_annual = Column(Boolean, default=False)
 
-    # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"))
+    # Metadata (SET NULL: preserve audit trail)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
@@ -620,23 +620,23 @@ class TransitRequest(Base):
     # Associated hold (if for hold fulfillment)
     hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"))
 
-    # Tracking
+    # Tracking (SET NULL: preserve audit trail of staff actions)
     requested_at = Column(DateTime(timezone=True), server_default=func.now())
-    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     approved_at = Column(DateTime(timezone=True))
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     picked_up_at = Column(DateTime(timezone=True))
-    picked_up_by_id = Column(Integer, ForeignKey("users.id"))
+    picked_up_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     shipped_at = Column(DateTime(timezone=True))
 
     received_at = Column(DateTime(timezone=True))
-    received_by_id = Column(Integer, ForeignKey("users.id"))
+    received_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     cancelled_at = Column(DateTime(timezone=True))
-    cancelled_by_id = Column(Integer, ForeignKey("users.id"))
+    cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     cancellation_reason = Column(String(255))
 
     # Expected delivery
@@ -682,15 +682,15 @@ class TransitShipment(Base):
     item_count = Column(Integer, default=0)
     container_count = Column(Integer, default=1)  # Number of bins/bags
 
-    # Tracking
+    # Tracking (SET NULL: preserve audit trail)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     shipped_at = Column(DateTime(timezone=True))
-    shipped_by_id = Column(Integer, ForeignKey("users.id"))
+    shipped_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     received_at = Column(DateTime(timezone=True))
-    received_by_id = Column(Integer, ForeignKey("users.id"))
+    received_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Carrier information (if using external courier)
     carrier = Column(String(100))
@@ -718,10 +718,10 @@ class TransitShipmentItem(Base):
 
     # Tracking
     scanned_in_at = Column(DateTime(timezone=True), server_default=func.now())
-    scanned_in_by_id = Column(Integer, ForeignKey("users.id"))
+    scanned_in_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     received_at = Column(DateTime(timezone=True))
-    received_by_id = Column(Integer, ForeignKey("users.id"))
+    received_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Discrepancy notes
     notes = Column(Text)
@@ -814,7 +814,7 @@ class ConsortiumMember(Base):
     annual_fee = Column(Numeric(10, 2))
     fee_paid_through = Column(Date)
 
-    # Contact for consortium matters
+    # Contact for consortium matters (SET NULL: preserve liaison history)
     liaison_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Metadata
@@ -991,9 +991,9 @@ class ConsortiumTransaction(Base):
     # Transaction type
     transaction_type = Column(String(50), nullable=False)  # e.g., "ill_loan", "reciprocal_checkout", "transit"
 
-    # Parties involved
-    lending_member_id = Column(Integer, ForeignKey("consortium_members.id"))
-    borrowing_member_id = Column(Integer, ForeignKey("consortium_members.id"), index=True)
+    # Parties involved (SET NULL: preserve transaction history)
+    lending_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="SET NULL"))
+    borrowing_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="SET NULL"), index=True)
 
     # Item and patron (if applicable)
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"))
@@ -1194,8 +1194,8 @@ class SettingOverride(Base):
     # The override value
     value = Column(Text, nullable=False)
 
-    # Who set this and when
-    set_by_id = Column(Integer, ForeignKey("users.id"))
+    # Who set this and when (SET NULL: preserve audit trail)
+    set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     set_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Effective dates (optional)

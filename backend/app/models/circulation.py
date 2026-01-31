@@ -63,12 +63,15 @@ class Checkout(Base):
     # Track overdue days already processed for reading minutes (prevents duplicate additions)
     last_overdue_days_processed = Column(Integer, default=0, nullable=False)
 
+    # Timestamps
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
-    user = relationship("User", backref="checkouts")
+    user = relationship("User", back_populates="checkouts")
     item = relationship(
-        "CatalogItem", backref="checkouts"
+        "CatalogItem", back_populates="checkouts"
     )  # Legacy, kept for migration
-    item_copy = relationship("ItemCopy", backref="checkouts")
+    item_copy = relationship("ItemCopy", back_populates="checkouts")
 
     # Partial unique index: prevent multiple active checkouts of the same item
     # This enforces at the database level that an item can only be checked out once
@@ -111,12 +114,13 @@ class Hold(Base):
     position = Column(Integer, default=1)  # Position in hold queue
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     notified_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", backref="holds")
-    item = relationship("CatalogItem", backref="holds")
+    user = relationship("User", back_populates="holds")
+    item = relationship("CatalogItem", back_populates="holds")
 
     # Partial unique index: only prevent duplicate active holds (pending/ready)
     # This allows users to place new holds on items they previously held

@@ -105,7 +105,7 @@ class BookDrop(Base):
 
     # Identification
     name = Column(String(100), nullable=False)
-    code = Column(String(20), unique=True, nullable=False, index=True)
+    code = Column(String(20), nullable=False, index=True)
     description = Column(Text)
 
     # Location
@@ -152,18 +152,22 @@ class BookDrop(Base):
     max_backdate_hours = Column(Integer, default=16)  # Maximum hours to backdate
 
     # SIP2 integration
-    sip2_device_id = Column(Integer, ForeignKey("sip2_devices.id"), nullable=True)
+    sip2_device_id = Column(Integer, ForeignKey("sip2_devices.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit
+    # Audit (SET NULL: preserve book drop creation history)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     sip2_device = relationship("SIP2Device", back_populates="book_drops")
     created_by = relationship("User", foreign_keys=[created_by_id])
     check_in_sessions = relationship("CheckInSession", back_populates="book_drop")
     statistics = relationship("CheckInStatistic", back_populates="book_drop")
+
+    __table_args__ = (
+        UniqueConstraint("code", name="uq_book_drops_code"),
+    )
 
 
 class SIP2Device(Base):
@@ -179,7 +183,7 @@ class SIP2Device(Base):
 
     # Identification
     name = Column(String(100), nullable=False)
-    device_id = Column(String(50), unique=True, nullable=False, index=True)
+    device_id = Column(String(50), nullable=False, index=True)
 
     # Connection settings
     host = Column(String(255), nullable=False)
@@ -217,6 +221,10 @@ class SIP2Device(Base):
     # Relationships
     book_drops = relationship("BookDrop", back_populates="sip2_device")
 
+    __table_args__ = (
+        UniqueConstraint("device_id", name="uq_sip2_devices_device_id"),
+    )
+
 
 class CheckInSession(Base):
     """
@@ -230,7 +238,7 @@ class CheckInSession(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Session identification
-    session_code = Column(String(50), unique=True, nullable=False, index=True)
+    session_code = Column(String(50), nullable=False, index=True)
 
     # Context
     book_drop_id = Column(Integer, ForeignKey("book_drops.id"), nullable=True, index=True)
@@ -291,6 +299,7 @@ class CheckInSession(Base):
     )
 
     __table_args__ = (
+        UniqueConstraint("session_code", name="uq_check_in_sessions_session_code"),
         Index("ix_checkin_sessions_date_branch", "started_at", "branch_location"),
     )
 

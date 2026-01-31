@@ -173,6 +173,9 @@ class User(Base):
     home_branch = relationship("Branch", foreign_keys=[home_branch_id])
     home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
     work_branch = relationship("Branch", foreign_keys=[work_branch_id])
+    # Circulation relationships
+    checkouts = relationship("Checkout", back_populates="user")
+    holds = relationship("Hold", back_populates="user")
 
     @property
     def full_name(self) -> str:
