@@ -14,6 +14,7 @@ class MinutesStatus(str, Enum):
     DRAFT = "draft"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
+    PUBLISHED = "published"
 
 
 class BoardMinutes(Base):
@@ -55,6 +56,11 @@ class BoardMinutes(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id"))
     approval_vote_result = Column(String(200))  # e.g., "Approved 7-0"
 
+    # Public/redacted publication fields
+    public_notes = Column(Text)
+    published_at = Column(DateTime(timezone=True))
+    published_by_id = Column(Integer, ForeignKey("users.id"))
+
     # Recording info
     recording_url = Column(String(1000))
     recording_duration_minutes = Column(String(50))
@@ -72,5 +78,6 @@ class BoardMinutes(Base):
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="minutes")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
+    published_by = relationship("User", foreign_keys=[published_by_id])
     prepared_by = relationship("User", foreign_keys=[prepared_by_id])
     created_by = relationship("User", foreign_keys=[created_by_id])

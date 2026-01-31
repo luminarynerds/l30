@@ -69,9 +69,10 @@ export default function DocumentsSection({
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<string>('All')
-  const [showPublished, setShowPublished] = useState(true)
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('published')
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
   const [publishConfirm, setPublishConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [archiveConfirm, setArchiveConfirm] = useState<{ id: number; title: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
 
@@ -156,6 +157,23 @@ export default function DocumentsSection({
     }
   }
 
+  const handleArchiveDocument = async () => {
+    if (!token || !archiveConfirm) return
+
+    try {
+      setSubmitting(true)
+      await api.post(`/api/v1/board/documents/${archiveConfirm.id}/archive`, {})
+      toast.success('Document archived successfully')
+      setArchiveConfirm(null)
+      await fetchDocuments()
+    } catch (err: any) {
+      const message = err?.message || 'Failed to archive document'
+      toast.error(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const handleDownloadDocument = (doc: BoardDocument) => {
     // Create a download link using the file path
     const link = document.createElement('a')
@@ -173,7 +191,8 @@ export default function DocumentsSection({
       doc.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.description?.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesType = filterType === 'All' || doc.document_type === filterType
-    const matchesStatus = showPublished ? doc.status === 'published' : doc.status === 'draft'
+    const matchesStatus =
+      statusFilter === 'all' ? true : doc.status === statusFilter
 
     return matchesSearch && matchesType && matchesStatus
   })
@@ -251,17 +270,26 @@ export default function DocumentsSection({
             </select>
           </div>
 
-          <button
-            onClick={() => setShowPublished(!showPublished)}
-            className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-              showPublished
-                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-                : 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300'
-            }`}
-          >
-            <Archive className="w-4 h-4 inline mr-1" />
-            {showPublished ? 'Published' : 'Drafts'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {([
+              { value: 'all', label: 'All' },
+              { value: 'published', label: 'Published' },
+              { value: 'draft', label: 'Drafts' },
+              { value: 'archived', label: 'Archived' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                onClick={() => setStatusFilter(option.value)}
+                className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                  statusFilter === option.value
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -279,7 +307,7 @@ export default function DocumentsSection({
           <div className="p-8 text-center">
             <Archive className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              {searchQuery ? 'No documents found' : `No ${showPublished ? 'published' : 'draft'} documents`}
+              {searchQuery ? 'No documents found' : 'No documents match the selected filters'}
             </p>
           </div>
         ) : (
@@ -341,7 +369,9 @@ export default function DocumentsSection({
                         className={`px-2 py-1 rounded text-xs font-medium ${
                           doc.status === 'published'
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                            : doc.status === 'archived'
+                              ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                         }`}
                       >
                         {doc.status}
@@ -363,6 +393,15 @@ export default function DocumentsSection({
                             aria-label={`Publish ${doc.title}`}
                           >
                             <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                          </button>
+                        )}
+                        {isAdmin && doc.status === 'published' && (
+                          <button
+                            onClick={() => setArchiveConfirm({ id: doc.id, title: doc.title })}
+                            className="p-2 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            aria-label={`Archive ${doc.title}`}
+                          >
+                            <Archive className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                           </button>
                         )}
                         {isAdmin && (
@@ -403,6 +442,18 @@ export default function DocumentsSection({
         confirmVariant="success"
         onConfirm={handlePublishDocument}
         onCancel={() => setPublishConfirm(null)}
+        loading={submitting}
+      />
+
+      <ConfirmDialog
+        isOpen={!!archiveConfirm}
+        title="Archive Document?"
+        message={`Are you sure you want to archive "${archiveConfirm?.title}"?`}
+        confirmText="Archive"
+        cancelText="Cancel"
+        confirmVariant="warning"
+        onConfirm={handleArchiveDocument}
+        onCancel={() => setArchiveConfirm(null)}
         loading={submitting}
       />
 
