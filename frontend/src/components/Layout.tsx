@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart, MessageCircle, Library } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
@@ -28,28 +28,37 @@ export default function Layout(): React.ReactElement {
   }
 
   // Desktop navigation structure - using translations
-  const browseItems = [
-    { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
-    { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
-    { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-    { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
-    { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
-    { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-    { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
-  ]
+  const browseItems = useMemo(
+    () => [
+      { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
+      { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
+      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
+      { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
+      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
+      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
+      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
+    ],
+    [t]
+  )
 
-  const programsEventsItems = [
-    { to: '/events', label: t('navigation.events'), icon: Calendar },
-    { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
-  ]
+  const programsEventsItems = useMemo(
+    () => [
+      { to: '/events', label: t('navigation.events'), icon: Calendar },
+      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
+    ],
+    [t]
+  )
 
   // Mobile bottom nav - using translations
-  const bottomNavItems = [
-    { to: '/', label: t('navigation.home'), icon: Home, exact: true },
-    { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
-    { to: '/events', label: t('navigation.events'), icon: Calendar },
-    { to: '/account', label: t('navigation.account'), icon: User },
-  ]
+  const bottomNavItems = useMemo(
+    () => [
+      { to: '/', label: t('navigation.home'), icon: Home, exact: true },
+      { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
+      { to: '/events', label: t('navigation.events'), icon: Calendar },
+      { to: '/account', label: t('navigation.account'), icon: User },
+    ],
+    [t]
+  )
 
   // Apply content density to document root
   useEffect(() => {

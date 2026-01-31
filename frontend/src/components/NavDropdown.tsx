@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -30,7 +30,10 @@ export default function NavDropdown({ label, icon: Icon, items, isActive }: NavD
   const location = useLocation()
 
   // Check if any child is active
-  const hasActiveChild = items.some(item => isActive(item.to, item.exact))
+  const hasActiveChild = useMemo(
+    () => items.some(item => isActive(item.to, item.exact)),
+    [isActive, items]
+  )
 
   // Close on route change
   useEffect(() => {
