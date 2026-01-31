@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....models.board import AgendaItem, BoardMeeting
+from ....models.board import AgendaItem, BoardMeeting, BoardMember
+from ....models.notification import NotificationQueue, NotificationType
 from ....models.user import User
 from ....schemas.board import (AgendaItemBase, AgendaItemResponse,
                                BoardMeetingCreate, BoardMeetingResponse,
@@ -76,6 +77,14 @@ async def create_meeting(
     db.add(db_meeting)
     await db.commit()
     await db.refresh(db_meeting)
+    await queue_meeting_notifications(
+        db,
+        db_meeting,
+        current_user.id,
+        NotificationType.BOARD_MEETING_SCHEDULED,
+        "Board meeting scheduled",
+        "A new board meeting has been scheduled.",
+    )
     return db_meeting
 
 
@@ -156,3 +165,91 @@ async def add_agenda_item(
     await db.commit()
     await db.refresh(db_item)
     return db_item
+
+
+@router.post("/meetings/{meeting_id}/agenda/publish")
+async def publish_agenda(
+    meeting_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Publish a meeting agenda and notify board members (staff/admin)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
+    meeting = result.scalar_one_or_none()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    meeting.agenda_published_at = datetime.now(timezone.utc)
+    meeting.agenda_published_by_id = current_user.id
+    meeting.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+
+    notified = await queue_meeting_notifications(
+        db,
+        meeting,
+        current_user.id,
+        NotificationType.BOARD_AGENDA_PUBLISHED,
+        "Board meeting agenda published",
+        "A meeting agenda is now available for review.",
+    )
+
+    return {"message": "Agenda published", "notified": notified}
+
+
+async def queue_meeting_notifications(
+    db: AsyncSession,
+    meeting: BoardMeeting,
+    actor_id: int,
+    notification_type: NotificationType,
+    subject: str,
+    description: str,
+) -> int:
+    """Queue notifications for current board members."""
+    result = await db.execute(
+        select(BoardMember).where(BoardMember.is_current == True)
+    )
+    members = result.scalars().all()
+    if not members:
+        return 0
+
+    notifications = []
+    for member in members:
+        if not member.user_id:
+            continue
+
+        recipient_email = member.email
+        if member.user and member.user.email:
+            recipient_email = member.user.email
+
+        if not recipient_email:
+            continue
+
+        notifications.append(
+            NotificationQueue(
+                user_id=member.user_id,
+                notification_type=notification_type,
+                recipient_email=recipient_email,
+                subject=subject,
+                html_body=(
+                    f"<p>{description}</p>"
+                    f"<p><strong>{meeting.title}</strong> on {meeting.scheduled_date}</p>"
+                ),
+                context_data={
+                    "meeting_id": meeting.id,
+                    "meeting_title": meeting.title,
+                    "scheduled_date": meeting.scheduled_date.isoformat(),
+                    "created_by_id": actor_id,
+                },
+                scheduled_for=datetime.now(timezone.utc),
+            )
+        )
+
+    if not notifications:
+        return 0
+
+    db.add_all(notifications)
+    await db.commit()
+    return len(notifications)
