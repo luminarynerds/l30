@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
 import type { Skill } from './types';
 import { skillsApi } from './api';
@@ -63,17 +63,19 @@ export const SkillsList: React.FC<{
     }
   };
 
-  const sortedSkills = [...skills].sort((a, b) => {
-    switch (filters.sort) {
-      case 'category':
-        return a.category.localeCompare(b.category);
-      case 'recently_created':
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      case 'name':
-      default:
-        return a.name.localeCompare(b.name);
-    }
-  });
+  const sortedSkills = useMemo(() => {
+    return [...skills].sort((a, b) => {
+      switch (filters.sort) {
+        case 'category':
+          return a.category.localeCompare(b.category);
+        case 'recently_created':
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        case 'name':
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+  }, [filters.sort, skills]);
 
   if (loading && skills.length === 0) {
     return (
