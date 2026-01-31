@@ -12,8 +12,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.models.equipment import (
+from ...core.database import get_db
+from ...models.equipment import (
     Equipment,
     EquipmentCondition,
     EquipmentStatus,
@@ -21,8 +21,8 @@ from app.models.equipment import (
     MaintenanceStatus,
     MaintenanceType,
 )
-from app.models.user import User
-from app.schemas.equipment import (
+from ...models.user import User
+from ...schemas.equipment import (
     AgreementCreate,
     AgreementListResponse,
     AgreementResponse,
@@ -55,8 +55,8 @@ from app.schemas.equipment import (
     ReservationListResponse,
     ReservationResponse,
 )
-from app.services import equipment_service
-from app.services import equipment_reports_service as reports
+from ...services import equipment_service
+from ...services import equipment_reports_service as reports
 
 from .auth import get_current_user
 from .dependencies import is_staff_or_admin, require_staff

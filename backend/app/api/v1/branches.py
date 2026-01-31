@@ -17,10 +17,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.core.authorization import require_role
-from app.models.user import User, UserRole
-from app.models.multi_branch import (
+from ...core.database import get_db
+from ...core.authorization import require_role
+from ...models.user import User, UserRole
+from ...models.multi_branch import (
     BranchStatus,
     BranchType,
     DayOfWeek,
@@ -28,7 +28,7 @@ from app.models.multi_branch import (
     TransitReason,
     TransitStatus,
 )
-from app.schemas.multi_branch import (
+from ...schemas.multi_branch import (
     # Library System
     LibrarySystemCreate,
     LibrarySystemUpdate,
@@ -68,9 +68,9 @@ from app.schemas.multi_branch import (
     BranchItemCopyCreate,
     BranchItemCopyResponse,
 )
-from app.services.branch_service import BranchService
-from app.services.transit_service import TransitService
-from app.services.branch_reporting_service import BranchReportingService
+from ...services.branch_service import BranchService
+from ...services.transit_service import TransitService
+from ...services.branch_reporting_service import BranchReportingService
 
 
 router = APIRouter(prefix="/branches", tags=["branches"])

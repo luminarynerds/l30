@@ -228,12 +228,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/courses" element={<AdminCoursesPage />} />
               <Route path="admin/courses/new" element={<AdminCourseFormPage />} />
               <Route path="admin/courses/:id/edit" element={<AdminCourseFormPage />} />
-<<<<<<< HEAD
               <Route path="admin/courses/:courseId/lessons/:lessonId" element={<AdminLessonEditorPage />} />
               <Route path="admin/courses/templates" element={<AdminCourseTemplatesPage />} />
               <Route path="admin/courses/import" element={<AdminCourseBulkImportPage />} />
-=======
->>>>>>> origin/main
               <Route path="admin/strategic" element={<StrategicAdminPage />} />
               <Route path="admin/users" element={<AdminUsersPage />} />
               <Route path="admin/events" element={<EventManagementPage />} />
