@@ -237,3 +237,4 @@ from .multi_branch import (
     BranchStatistics
 )
 from .staff_picks import StaffPicksList, StaffPicksItem
+from .rubric import Rubric, RubricCriterion, RubricAssessment
