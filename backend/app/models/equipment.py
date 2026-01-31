@@ -148,7 +148,6 @@ class Equipment(Base):
         SQLEnum(EquipmentStatus, name="equipment_status_enum", native_enum=False),
         default=EquipmentStatus.AVAILABLE,
         nullable=False,
-        index=True,
     )
     condition = Column(
         SQLEnum(EquipmentCondition, name="equipment_condition_enum", native_enum=False),
@@ -235,10 +234,10 @@ class EquipmentCheckout(Base):
 
     # Core references
     equipment_id = Column(
-        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False
     )
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
     # Status
@@ -255,12 +254,11 @@ class EquipmentCheckout(Base):
         ),
         default="active",
         nullable=False,
-        index=True,
     )
 
     # Dates
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    due_date = Column(DateTime(timezone=True), nullable=False, index=True)
+    due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
 
     # Renewals
@@ -314,11 +312,11 @@ class EquipmentAgreement(Base):
         Index("ix_equipment_agreements_user_status", "user_id", "status"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Patron
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
     # Agreement details
@@ -327,7 +325,6 @@ class EquipmentAgreement(Base):
         SQLEnum(AgreementStatus, name="agreement_status_enum", native_enum=False),
         default=AgreementStatus.PENDING,
         nullable=False,
-        index=True,
     )
 
     # Agreement content
@@ -384,11 +381,11 @@ class EquipmentMaintenance(Base):
         Index("ix_equipment_maintenance_equipment_status", "equipment_id", "status"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Equipment reference
     equipment_id = Column(
-        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False
     )
 
     # Maintenance type
@@ -402,7 +399,6 @@ class EquipmentMaintenance(Base):
         SQLEnum(MaintenanceStatus, name="maintenance_status_enum", native_enum=False),
         default=MaintenanceStatus.SCHEDULED,
         nullable=False,
-        index=True,
     )
 
     # Description
@@ -411,7 +407,7 @@ class EquipmentMaintenance(Base):
     work_performed = Column(Text, nullable=True)
 
     # Scheduling
-    scheduled_date = Column(Date, nullable=True, index=True)
+    scheduled_date = Column(Date, nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -472,10 +468,10 @@ class EquipmentReservation(Base):
 
     # Core references
     equipment_id = Column(
-        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False
     )
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
     # Status
@@ -483,12 +479,11 @@ class EquipmentReservation(Base):
         SQLEnum(ReservationStatus, name="reservation_status_enum", native_enum=False),
         default=ReservationStatus.PENDING,
         nullable=False,
-        index=True,
     )
 
     # Reservation period
-    start_date = Column(Date, nullable=False, index=True)
-    end_date = Column(Date, nullable=False, index=True)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
 
     # Queue position (for waitlist)
     position = Column(Integer, default=1, nullable=False)
@@ -528,11 +523,11 @@ class EquipmentConditionLog(Base):
 
     __tablename__ = "equipment_condition_logs"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Equipment reference
     equipment_id = Column(
-        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False
     )
 
     # Condition change
@@ -577,7 +572,7 @@ class EquipmentAlert(Base):
         Index("ix_equipment_alerts_status_priority", "status", "priority"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Alert type
     alert_type = Column(
@@ -596,7 +591,6 @@ class EquipmentAlert(Base):
             native_enum=False,
         ),
         nullable=False,
-        index=True,
     )
 
     # Priority (equipment overdue is more urgent than books)
@@ -629,14 +623,13 @@ class EquipmentAlert(Base):
         ),
         default="active",
         nullable=False,
-        index=True,
     )
 
     # References
-    equipment_id = Column(Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=True, index=True)
+    equipment_id = Column(Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=True)
     checkout_id = Column(Integer, ForeignKey("equipment_checkouts.id", ondelete="SET NULL"), nullable=True)
     reservation_id = Column(Integer, ForeignKey("equipment_reservations.id", ondelete="SET NULL"), nullable=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Message
     title = Column(String(255), nullable=False)

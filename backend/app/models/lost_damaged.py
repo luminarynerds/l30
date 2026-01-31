@@ -107,7 +107,6 @@ class LostItemRecord(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Status tracking
@@ -115,12 +114,10 @@ class LostItemRecord(Base):
         SQLEnum(LostItemStatus, name="lost_item_status_enum", native_enum=False),
         default=LostItemStatus.REPORTED,
         nullable=False,
-        index=True,
     )
     lost_type = Column(
         SQLEnum(LostItemType, name="lost_item_type_enum", native_enum=False),
         nullable=False,
-        index=True,
     )
 
     # Financial tracking
@@ -131,7 +128,6 @@ class LostItemRecord(Base):
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Credit for found items
@@ -197,7 +193,7 @@ class DamagedItemRecord(Base):
     """
     __tablename__ = "damaged_item_records"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Item and checkout references
     item_copy_id = Column(
@@ -224,7 +220,6 @@ class DamagedItemRecord(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Status tracking
@@ -232,7 +227,6 @@ class DamagedItemRecord(Base):
         SQLEnum(DamagedItemStatus, name="damaged_item_status_enum", native_enum=False),
         default=DamagedItemStatus.REPORTED,
         nullable=False,
-        index=True,
     )
     severity = Column(
         SQLEnum(DamageSeverity, name="damage_severity_enum", native_enum=False),
@@ -258,7 +252,6 @@ class DamagedItemRecord(Base):
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Repair tracking
@@ -312,14 +305,13 @@ class ClaimsReturnedDispute(Base):
     """
     __tablename__ = "claims_returned_disputes"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # References
     lost_item_record_id = Column(
         Integer,
         ForeignKey("lost_item_records.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
     item_copy_id = Column(
         Integer,
@@ -337,7 +329,6 @@ class ClaimsReturnedDispute(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Status
@@ -345,7 +336,6 @@ class ClaimsReturnedDispute(Base):
         SQLEnum(ClaimDisputeStatus, name="claim_dispute_status_enum", native_enum=False),
         default=ClaimDisputeStatus.PENDING,
         nullable=False,
-        index=True,
     )
 
     # Claim details
@@ -413,20 +403,18 @@ class MendingQueue(Base):
     """
     __tablename__ = "mending_queue"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # References
     damaged_item_record_id = Column(
         Integer,
         ForeignKey("damaged_item_records.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
     item_copy_id = Column(
         Integer,
         ForeignKey("item_copies.id", ondelete="SET NULL"),
         nullable=True,
-        index=True,
     )
 
     # Queue position and priority

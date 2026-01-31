@@ -74,12 +74,12 @@ class OverDriveCheckout(Base):
 
     # Link to local user
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
     # OverDrive identifiers
-    overdrive_checkout_id = Column(String(100), nullable=False, unique=True, index=True)
-    overdrive_product_id = Column(String(100), nullable=False, index=True)
+    overdrive_checkout_id = Column(String(100), nullable=False, unique=True)
+    overdrive_product_id = Column(String(100), nullable=False)
 
     # Content metadata (cached from OverDrive)
     title = Column(String(500), nullable=False)
@@ -95,10 +95,9 @@ class OverDriveCheckout(Base):
         SQLEnum(OverDriveCheckoutStatus, name="overdrivecheckoutstatus", create_type=False),
         default=OverDriveCheckoutStatus.active,
         nullable=False,
-        index=True,
     )
     checked_out_at = Column(DateTime(timezone=True), nullable=False)
-    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
 
     # Download/streaming info
@@ -133,12 +132,12 @@ class OverDriveHold(Base):
 
     # Link to local user
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
     # OverDrive identifiers
-    overdrive_hold_id = Column(String(100), nullable=False, unique=True, index=True)
-    overdrive_product_id = Column(String(100), nullable=False, index=True)
+    overdrive_hold_id = Column(String(100), nullable=False, unique=True)
+    overdrive_product_id = Column(String(100), nullable=False)
 
     # Content metadata (cached from OverDrive)
     title = Column(String(500), nullable=False)
@@ -154,7 +153,6 @@ class OverDriveHold(Base):
         SQLEnum(OverDriveHoldStatus, name="overdriveholdstatus", create_type=False),
         default=OverDriveHoldStatus.pending,
         nullable=False,
-        index=True,
     )
     position = Column(Integer, nullable=True)
     total_holds = Column(Integer, nullable=True)
@@ -197,7 +195,7 @@ class OverDriveAvailabilityCache(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    overdrive_product_id = Column(String(100), nullable=False, unique=True, index=True)
+    overdrive_product_id = Column(String(100), nullable=False, unique=True)
 
     # Availability data
     copies_owned = Column(Integer, default=0, nullable=False)
@@ -230,7 +228,7 @@ class OverDrivePatronToken(Base):
     token_type = Column(String(50), default="bearer", nullable=False)
 
     # Expiration
-    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
 
     # Tracking
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -248,7 +246,7 @@ class OverDriveCirculationStat(Base):
     """
     __tablename__ = "overdrive_circulation_stats"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Date of statistics
     stat_date = Column(Date, nullable=False, index=True)
@@ -296,10 +294,10 @@ class OverDriveCatalogLink(Base):
     )
 
     # OverDrive identifiers
-    overdrive_product_id = Column(String(100), nullable=False, unique=True, index=True)
+    overdrive_product_id = Column(String(100), nullable=False, unique=True)
 
     # ISBN for matching
-    isbn = Column(String(20), nullable=True, index=True)
+    isbn = Column(String(20), nullable=True)
 
     # Cached metadata from OverDrive
     title = Column(String(500), nullable=False)

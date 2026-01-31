@@ -178,7 +178,7 @@ class LegalTopic(Base):
     # Hierarchy
     parent_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     display_order = Column(Integer, default=0)
 
@@ -235,12 +235,12 @@ class LegalForm(Base):
 
     # Form identification
     title = Column(String(500), nullable=False)
-    form_number = Column(String(100), index=True)  # Official form number
+    form_number = Column(String(100))  # Official form number
 
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     category = Column(String(100))  # High-level category
     subcategory = Column(String(100))  # More specific category
@@ -297,8 +297,7 @@ class LegalForm(Base):
     status = Column(
         SQLEnum(FormStatus, name="formstatus", create_type=False),
         default=FormStatus.active,
-        nullable=False,
-        index=True
+        nullable=False
     )
     superseded_by_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
@@ -356,7 +355,7 @@ class LegalFormPacket(Base):
     """Bundle of related forms for common legal needs."""
     __tablename__ = "legal_form_packets"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Packet identification
     name = Column(String(300), nullable=False)
@@ -365,7 +364,7 @@ class LegalFormPacket(Base):
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Description
@@ -430,11 +429,11 @@ class LegalFormPacketItem(Base):
 
     packet_id = Column(
         Integer, ForeignKey("legal_form_packets.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Order within packet
@@ -472,7 +471,7 @@ class LegalGuide(Base):
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Content
@@ -654,7 +653,7 @@ class LegalClinic(Base):
     # Topic/focus
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     description = Column(Text)
 
@@ -749,7 +748,7 @@ class LegalClinicRegistration(Base):
 
     clinic_id = Column(
         Integer, ForeignKey("legal_clinics.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Patron info (can be anonymous)
@@ -768,8 +767,7 @@ class LegalClinicRegistration(Base):
     status = Column(
         SQLEnum(RegistrationStatus, name="registrationstatus", create_type=False),
         default=RegistrationStatus.pending,
-        nullable=False,
-        index=True
+        nullable=False
     )
     waitlist_position = Column(Integer)  # NULL if not on waitlist
 
@@ -932,11 +930,11 @@ class FormCompletionSession(Base):
     # Form being completed
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     packet_id = Column(
         Integer, ForeignKey("legal_form_packets.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Mode
@@ -1218,7 +1216,7 @@ class DeadlineCalculation(Base):
     """Stored deadline calculation for patron reference."""
     __tablename__ = "deadline_calculations"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Session/patron (anonymous possible)
     session_token = Column(String(64), index=True)
@@ -1400,7 +1398,7 @@ class FeeWaiverEligibility(Base):
     """Fee waiver eligibility rules by jurisdiction."""
     __tablename__ = "fee_waiver_eligibility"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Jurisdiction
     jurisdiction = Column(String(100), nullable=False, index=True)
@@ -1456,7 +1454,7 @@ class ExpungementEligibility(Base):
     """Expungement eligibility rules by offense type."""
     __tablename__ = "expungement_eligibility"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Jurisdiction
     jurisdiction = Column(String(100), nullable=False, index=True)
@@ -1603,7 +1601,7 @@ class LegalFormLinkCheck(Base):
 
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Which link
@@ -1633,7 +1631,7 @@ class LegalResourceStatistics(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Time period
-    period_date = Column(Date, nullable=False, index=True)
+    period_date = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)  # daily, weekly, monthly
 
     # Resource
@@ -1670,7 +1668,7 @@ class LegalSearchLog(Base):
 
     # Search query (sanitized)
     query = Column(String(500), nullable=False)
-    query_normalized = Column(String(500), index=True)  # Lowercase, trimmed
+    query_normalized = Column(String(500))  # Lowercase, trimmed
 
     # Results
     result_count = Column(Integer, default=0)
@@ -1754,7 +1752,7 @@ class LegalCatalogLink(Base):
     # Catalog item
     catalog_item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Relevance/display
