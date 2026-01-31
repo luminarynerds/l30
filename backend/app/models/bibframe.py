@@ -207,7 +207,7 @@ class BibframeWork(Base):
     uri = Column(String(500), unique=True, nullable=True, index=True)  # Canonical URI
 
     # Title information (bf:title)
-    title = Column(String(1000), nullable=False, index=True)
+    title = Column(String(1000), nullable=False)
     title_sort = Column(String(1000), nullable=True)  # For sorting (without articles)
     subtitle = Column(String(500), nullable=True)
     title_variant = Column(Text, nullable=True)  # Alternative titles (JSON array)
@@ -294,17 +294,17 @@ class BibframeInstance(Base):
     """
     __tablename__ = "bibframe_instances"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Link to parent Work (required)
-    work_id = Column(Integer, ForeignKey("bibframe_works.id", ondelete="CASCADE"), nullable=False, index=True)
+    work_id = Column(Integer, ForeignKey("bibframe_works.id", ondelete="CASCADE"), nullable=False)
 
     # Core identifiers
     uri = Column(String(500), unique=True, nullable=True, index=True)
 
     # Instance identifiers (bf:identifiedBy)
-    isbn_10 = Column(String(13), nullable=True, index=True)
-    isbn_13 = Column(String(17), nullable=True, index=True)
+    isbn_10 = Column(String(13), nullable=True)
+    isbn_13 = Column(String(17), nullable=True)
     issn = Column(String(10), nullable=True)
     lccn = Column(String(20), nullable=True)
     oclc_number = Column(String(20), nullable=True)
@@ -337,7 +337,7 @@ class BibframeInstance(Base):
     publisher = Column(String(500), nullable=True)
     publisher_place = Column(String(255), nullable=True)
     publication_date = Column(String(50), nullable=True)  # Flexible date format
-    publication_year = Column(Integer, nullable=True, index=True)
+    publication_year = Column(Integer, nullable=True)
     copyright_date = Column(String(20), nullable=True)
 
     # Edition info (bf:editionStatement)
@@ -410,7 +410,7 @@ class BibframeItem(Base):
     """
     __tablename__ = "bibframe_items"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Link to parent Instance (required)
     instance_id = Column(Integer, ForeignKey("bibframe_instances.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -497,7 +497,7 @@ class BibframeContributor(Base):
     """
     __tablename__ = "bibframe_contributors"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Core identifiers
     uri = Column(String(500), unique=True, nullable=True, index=True)
@@ -506,7 +506,7 @@ class BibframeContributor(Base):
     contributor_type = Column(String(20), nullable=False, default="person")  # person, organization, meeting
 
     # Name fields
-    name = Column(String(500), nullable=False, index=True)  # Display name
+    name = Column(String(500), nullable=False)  # Display name
     name_inverted = Column(String(500), nullable=True)  # "Last, First" for persons
     name_sort = Column(String(500), nullable=True)  # Sortable form
 
@@ -527,7 +527,7 @@ class BibframeContributor(Base):
     biography = Column(Text, nullable=True)
 
     # Authority identifiers
-    viaf_id = Column(String(50), nullable=True, index=True)
+    viaf_id = Column(String(50), nullable=True)
     lcnaf_id = Column(String(50), nullable=True, index=True)
     isni = Column(String(20), nullable=True)
     orcid = Column(String(20), nullable=True)
@@ -593,7 +593,7 @@ class BibframeSubject(Base):
     source_id = Column(String(100), nullable=True)  # ID in the authority source
 
     # Authority identifiers
-    lcsh_id = Column(String(50), nullable=True, index=True)
+    lcsh_id = Column(String(50), nullable=True)
     fast_id = Column(String(20), nullable=True)
     wikidata_id = Column(String(20), nullable=True)
 
@@ -637,9 +637,8 @@ class AuthorityLink(Base):
     source = Column(
         SQLEnum(AuthoritySource, name="authoritysource", create_type=False),
         nullable=False,
-        index=True,
     )
-    authority_id = Column(String(100), nullable=False, index=True)
+    authority_id = Column(String(100), nullable=False)
     authority_uri = Column(String(500), nullable=True)
 
     # Label from authority file

@@ -46,7 +46,7 @@ class PatronActivity(Base):
 
     # The patron this activity belongs to
     patron_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
     # Staff member who performed the action (if applicable)
@@ -58,7 +58,6 @@ class PatronActivity(Base):
     activity_type = Column(
         SQLEnum(PatronActivityType, name="patronactivitytype", create_type=False),
         nullable=False,
-        index=True,
     )
 
     # Description of the activity
@@ -91,7 +90,7 @@ class PatronActivity(Base):
     metadata_json = Column(Text, nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="activities")

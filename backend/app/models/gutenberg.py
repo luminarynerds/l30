@@ -66,7 +66,7 @@ class GutenbergBook(Base):
     gutenberg_id = Column(Integer, unique=True, nullable=False, index=True)
 
     # Core metadata
-    title = Column(String(1000), nullable=False, index=True)
+    title = Column(String(1000), nullable=False)
 
     # Authors stored as JSON string: [{"name": "Austen, Jane", "birth_year": 1775, "death_year": 1817}]
     authors = Column(Text, nullable=True)

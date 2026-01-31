@@ -36,28 +36,27 @@ class Checkout(Base):
     id = Column(Integer, primary_key=True, index=True)
     # SET NULL on delete to preserve checkout history for audit/reporting
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
     # Changed from item_id to item_copy_id for individual copy tracking
     # Legacy item_id kept nullable for backwards compatibility during migration
     # SET NULL on delete to preserve checkout history
     item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
     )
     item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True
     )
 
     status = Column(
         SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False),
         default=CheckoutStatus.active,
         nullable=False,
-        index=True,
     )
 
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
-    due_date = Column(DateTime(timezone=True), nullable=False, index=True)
+    due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
     renewal_count = Column(Integer, default=0, nullable=False)
 
@@ -97,17 +96,16 @@ class Hold(Base):
     id = Column(Integer, primary_key=True, index=True)
     # SET NULL on delete to preserve hold history for audit/reporting
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
     )
 
     status = Column(
         SQLEnum(HoldStatus, name="holdstatus", create_type=False),
         default=HoldStatus.pending,
         nullable=False,
-        index=True,
     )
 
     position = Column(Integer, default=1)  # Position in hold queue

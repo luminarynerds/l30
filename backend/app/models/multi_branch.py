@@ -274,8 +274,8 @@ class Region(Base):
     """
     __tablename__ = "regions"
 
-    id = Column(Integer, primary_key=True, index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column(Integer, primary_key=True)
+    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
 
     code = Column(String(20), nullable=False, index=True)  # e.g., "NORTH"
     name = Column(String(255), nullable=False)
@@ -312,7 +312,7 @@ class Branch(Base):
     __tablename__ = "branches"
 
     id = Column(Integer, primary_key=True, index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False, index=True)
+    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id", ondelete="SET NULL"), index=True)
 
     # Identification
@@ -414,7 +414,7 @@ class BranchHours(Base):
     __tablename__ = "branch_hours"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
     day_of_week = Column(
         SQLEnum(DayOfWeek, name="day_of_week_enum", native_enum=False),
@@ -453,8 +453,8 @@ class BranchClosure(Base):
     """Scheduled closures (holidays, renovations, etc.)"""
     __tablename__ = "branch_closures"
 
-    id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column(Integer, primary_key=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
     # Closure period
     start_date = Column(Date, nullable=False)
@@ -491,7 +491,7 @@ class BranchSettings(Base):
     """Branch-specific settings that override system defaults"""
     __tablename__ = "branch_settings"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Override circulation policies (null means use system default)
@@ -545,14 +545,14 @@ class BranchItemCopy(Base):
     """
     __tablename__ = "branch_item_copies"
 
-    id = Column(Integer, primary_key=True, index=True)
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column(Integer, primary_key=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Home branch (may be null for floating items)
-    home_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), index=True)
+    home_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"))
 
     # Current location
-    current_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=False, index=True)
+    current_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=False)
 
     # For floating collections
     is_floating = Column(Boolean, default=False)
@@ -592,14 +592,14 @@ class TransitRequest(Base):
     """Request to move an item between branches"""
     __tablename__ = "transit_requests"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Item being moved
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False, index=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Source and destination
-    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
-    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
+    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
     # Request details
     reason = Column(
@@ -618,7 +618,7 @@ class TransitRequest(Base):
     )
 
     # Associated hold (if for hold fulfillment)
-    hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"), index=True)
+    hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"))
 
     # Tracking
     requested_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -669,14 +669,14 @@ class TransitShipment(Base):
     """Group of items being shipped together between branches"""
     __tablename__ = "transit_shipments"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Shipment identification
     shipment_number = Column(String(50), unique=True, nullable=False, index=True)
 
     # Route
-    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
-    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
+    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
     # Shipment details
     item_count = Column(Integer, default=0)
@@ -712,7 +712,7 @@ class TransitShipmentItem(Base):
     """Individual items in a shipment"""
     __tablename__ = "transit_shipment_items"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     shipment_id = Column(Integer, ForeignKey("transit_shipments.id", ondelete="CASCADE"), nullable=False, index=True)
     transit_request_id = Column(Integer, ForeignKey("transit_requests.id", ondelete="CASCADE"), nullable=False)
 
@@ -787,8 +787,8 @@ class ConsortiumMember(Base):
     __tablename__ = "consortium_members"
 
     id = Column(Integer, primary_key=True, index=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False, index=True)
+    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
+    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
 
     # Membership details
     member_type = Column(
@@ -837,7 +837,7 @@ class ConsortiumSettings(Base):
     """Consortium-wide settings and policies"""
     __tablename__ = "consortium_settings"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Shared catalog settings
@@ -888,7 +888,7 @@ class ReciprocalBorrowingSettings(Base):
     """Member-specific reciprocal borrowing settings"""
     __tablename__ = "reciprocal_borrowing_settings"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Allow patrons from other systems to borrow here
@@ -922,11 +922,11 @@ class ConsortiumBilling(Base):
     """Billing records between consortium members"""
     __tablename__ = "consortium_billing"
 
-    id = Column(Integer, primary_key=True, index=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column(Integer, primary_key=True)
+    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
 
     # Billing parties
-    billing_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
+    billing_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False)
     billed_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Billing details
@@ -986,13 +986,13 @@ class ConsortiumTransaction(Base):
     __tablename__ = "consortium_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, index=True)
+    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
 
     # Transaction type
     transaction_type = Column(String(50), nullable=False)  # e.g., "ill_loan", "reciprocal_checkout", "transit"
 
     # Parties involved
-    lending_member_id = Column(Integer, ForeignKey("consortium_members.id"), index=True)
+    lending_member_id = Column(Integer, ForeignKey("consortium_members.id"))
     borrowing_member_id = Column(Integer, ForeignKey("consortium_members.id"), index=True)
 
     # Item and patron (if applicable)
@@ -1043,7 +1043,7 @@ class ConsortiumPatronLink(Base):
     home_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Linked system
-    linked_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
+    linked_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False)
 
     # Registration at linked system
     linked_card_number = Column(String(50))  # Card number at the linked system
@@ -1177,7 +1177,7 @@ class SettingOverride(Base):
     __tablename__ = "setting_overrides"
 
     id = Column(Integer, primary_key=True, index=True)
-    setting_definition_id = Column(Integer, ForeignKey("setting_definitions.id", ondelete="CASCADE"), nullable=False, index=True)
+    setting_definition_id = Column(Integer, ForeignKey("setting_definitions.id", ondelete="CASCADE"), nullable=False)
 
     # Scope level
     scope_level = Column(
@@ -1186,10 +1186,10 @@ class SettingOverride(Base):
     )
 
     # Scope entity (one of these will be set based on scope_level)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), index=True)
-    region_id = Column(Integer, ForeignKey("regions.id", ondelete="CASCADE"), index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True)
+    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"))
+    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"))
+    region_id = Column(Integer, ForeignKey("regions.id", ondelete="CASCADE"))
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"))
 
     # The override value
     value = Column(Text, nullable=False)
@@ -1223,8 +1223,8 @@ class BranchStatistics(Base):
     """Aggregated statistics per branch for reporting"""
     __tablename__ = "branch_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column(Integer, primary_key=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
     # Period
     period_start = Column(Date, nullable=False)

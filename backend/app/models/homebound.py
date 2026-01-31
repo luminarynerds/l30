@@ -123,8 +123,7 @@ class HomeboundApplication(Base):
     status = Column(
         SQLEnum(HomeboundApplicationStatus, name="homeboundapplicationstatus", create_type=False),
         default=HomeboundApplicationStatus.pending,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Reason for service (medical, mobility, etc.)
@@ -154,7 +153,7 @@ class HomeboundApplication(Base):
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
     reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
@@ -176,7 +175,7 @@ class HomeboundEnrollment(Base):
     """Active enrollment in homebound delivery service."""
     __tablename__ = "homebound_enrollments"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False, unique=True, index=True
@@ -190,8 +189,7 @@ class HomeboundEnrollment(Base):
     status = Column(
         SQLEnum(HomeboundEnrollmentStatus, name="homeboundenrollmentstatus", create_type=False),
         default=HomeboundEnrollmentStatus.active,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Delivery details (copied from application, can be updated)
@@ -215,7 +213,7 @@ class HomeboundEnrollment(Base):
     # Assigned volunteer (if any)
     assigned_volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Enrollment metadata
@@ -262,10 +260,10 @@ class ReadingPreferenceProfile(Base):
     """Reading preference profile for homebound patrons."""
     __tablename__ = "reading_preference_profiles"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
+        nullable=False, unique=True
     )
 
     # Format preferences (ordered by preference)
@@ -318,18 +316,17 @@ class DeliveryVolunteer(Base):
     """Volunteer who delivers to homebound patrons."""
     __tablename__ = "delivery_volunteers"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
+        nullable=False, unique=True
     )
 
     # Volunteer status
     status = Column(
         SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False),
         default=VolunteerStatus.pending_approval,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Contact information (may differ from user profile)
@@ -394,10 +391,10 @@ class VolunteerSchedule(Base):
     """Specific availability schedule for volunteers."""
     __tablename__ = "volunteer_schedules"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Specific date availability
@@ -424,10 +421,10 @@ class VolunteerHourLog(Base):
     """Track volunteer hours for recognition."""
     __tablename__ = "volunteer_hour_logs"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Date and hours
@@ -440,7 +437,7 @@ class VolunteerHourLog(Base):
     # Related delivery (if applicable)
     delivery_route_id = Column(
         Integer, ForeignKey("delivery_routes.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Notes/description
@@ -478,20 +475,19 @@ class DeliveryRoute(Base):
 
     # Route identification
     name = Column(String(100), nullable=False)
-    date = Column(Date, nullable=False, index=True)
+    date = Column(Date, nullable=False)
 
     # Route status
     status = Column(
         SQLEnum(RouteStatus, name="routestatus", create_type=False),
         default=RouteStatus.draft,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Assigned volunteer
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Route planning
@@ -542,18 +538,18 @@ class Delivery(Base):
     """A delivery to a homebound patron."""
     __tablename__ = "deliveries"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Patron and enrollment
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Route assignment
     route_id = Column(
         Integer, ForeignKey("delivery_routes.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     route_order = Column(Integer, nullable=True)  # Order within the route
 
@@ -561,12 +557,11 @@ class Delivery(Base):
     status = Column(
         SQLEnum(DeliveryStatus, name="deliverystatus", create_type=False),
         default=DeliveryStatus.scheduled,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Scheduling
-    scheduled_date = Column(Date, nullable=False, index=True)
+    scheduled_date = Column(Date, nullable=False)
     scheduled_time_start = Column(String(10), nullable=True)
     scheduled_time_end = Column(String(10), nullable=True)
 
@@ -629,16 +624,16 @@ class DeliveryItem(Base):
     """An item included in a delivery."""
     __tablename__ = "delivery_items"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     delivery_id = Column(
         Integer, ForeignKey("deliveries.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Item reference
     item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     item_copy_id = Column(
         Integer, ForeignKey("item_copies.id", ondelete="SET NULL"),
@@ -661,7 +656,7 @@ class DeliveryItem(Base):
     # Checkout integration
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
     checked_out_at = Column(DateTime(timezone=True), nullable=True)
     due_date = Column(Date, nullable=True)
@@ -701,10 +696,10 @@ class DeliveryFeedback(Base):
     """Patron feedback after a delivery."""
     __tablename__ = "delivery_feedback"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     delivery_id = Column(
         Integer, ForeignKey("deliveries.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
+        nullable=False, unique=True
     )
 
     # Overall rating
@@ -750,10 +745,10 @@ class HomeboundItemRequest(Base):
     """Item requests from homebound patrons for their next delivery."""
     __tablename__ = "homebound_item_requests"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Request details
