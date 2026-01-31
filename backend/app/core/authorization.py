@@ -281,12 +281,46 @@ async def get_unpaid_fine_balance(user: User, db: AsyncSession) -> Decimal:
 
 async def check_fine_block(user: User, db: AsyncSession) -> tuple[bool, Decimal]:
     """
-    Check if user can perform circulation operations based on fine threshold.
+    Check if user can perform circulation operations.
+
+    FINE-FREE MODE:
+    - We don't block based on overdue fines (late fees are $0)
+    - We DO block based on lost/damaged item costs (replacement fees)
+    - Main accountability is via check_overdue_block (items 14+ days overdue)
+
     Returns (can_proceed, unpaid_balance)
     """
+    from ..services.fine_service import FINE_FREE_MODE, check_overdue_block
+
     if await is_fine_exempt(user, db):
         return True, Decimal("0.00")
 
+    if FINE_FREE_MODE:
+        # In fine-free mode, check for long-overdue items instead of fines
+        can_checkout, overdue_count = await check_overdue_block(user.id, db)
+        if not can_checkout:
+            # Return the overdue count as a pseudo-balance for error messaging
+            # The actual block reason is overdue items, not money
+            return False, Decimal(str(overdue_count))
+
+        # Still check for lost/damaged item costs (these are replacement fees, not fines)
+        from ..models.fine import Fine, FineStatus, FineType
+        result = await db.execute(
+            select(func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")))
+            .where(
+                Fine.user_id == user.id,
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+                Fine.fine_type.in_([FineType.lost_item, FineType.damaged_item]),
+            )
+        )
+        replacement_balance = result.scalar() or Decimal("0.00")
+
+        # Only block if there are unpaid replacement costs
+        settings = await get_user_role_settings(user, db)
+        max_fine = Decimal(str(settings.max_fine_amount)) / 100 if settings else Decimal("25.00")
+        return replacement_balance < max_fine, replacement_balance
+
+    # Legacy mode: check all fines
     settings = await get_user_role_settings(user, db)
     max_fine = Decimal(str(settings.max_fine_amount)) / 100 if settings else Decimal("25.00")
 
