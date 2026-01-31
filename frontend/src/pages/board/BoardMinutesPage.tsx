@@ -11,11 +11,11 @@ export default function BoardMinutesPage() {
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link
-          to="/board/meetings"
+          to="/board"
           className="inline-flex items-center gap-2 text-lsc-orange hover:text-lsc-orange/80 mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Meetings
+          Back to Board
         </Link>
 
         <MinutesSection token={token} userRole={userRole} />
