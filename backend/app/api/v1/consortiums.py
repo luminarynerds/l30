@@ -17,15 +17,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.core.authorization import require_role
-from app.models.user import User, UserRole
-from app.models.multi_branch import (
+from ...core.database import get_db
+from ...core.authorization import require_role
+from ...models.user import User, UserRole
+from ...models.multi_branch import (
     BillingStatus,
     ConsortiumMemberStatus,
     ConsortiumMemberType,
 )
-from app.schemas.multi_branch import (
+from ...schemas.multi_branch import (
     # Consortium
     ConsortiumCreate,
     ConsortiumUpdate,
@@ -51,8 +51,8 @@ from app.schemas.multi_branch import (
     ConsortiumPatronLinkCreate,
     ConsortiumPatronLinkResponse,
 )
-from app.services.consortium_service import ConsortiumService
-from app.services.consortium_billing_service import ConsortiumBillingService
+from ...services.consortium_service import ConsortiumService
+from ...services.consortium_billing_service import ConsortiumBillingService
 
 
 router = APIRouter(prefix="/consortiums", tags=["consortiums"])

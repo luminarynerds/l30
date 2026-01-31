@@ -28,7 +28,7 @@ from ...schemas.gutenberg import (
     GutenbergSyncTrigger,
 )
 from ...services.gutenberg_service import GutenbergService, GutenbergServiceError
-from .auth import get_current_user, get_optional_current_user
+from .auth import get_current_user, get_current_user_optional
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,7 @@ async def search_books(
     languages: str | None = Query(None, description="Comma-separated language codes (e.g., 'en,fr')"),
     page: int = Query(1, ge=1, description="Page number"),
     source: str = Query("api", description="Search source: 'api' (live) or 'local' (cached)"),
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Search Project Gutenberg books.
@@ -111,7 +111,7 @@ async def search_books(
 @router.post("/search", response_model=GutenbergSearchResponse)
 async def search_books_post(
     search_query: GutenbergSearchQuery,
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Search Project Gutenberg books (POST version for complex queries)."""
@@ -145,7 +145,7 @@ async def search_books_post(
 @router.get("/books/{book_id}", response_model=GutenbergBookDetail)
 async def get_book(
     book_id: int,
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Get book details by local database ID."""
@@ -169,7 +169,7 @@ async def get_book(
 @router.get("/books/gutenberg/{gutenberg_id}", response_model=GutenbergBookDetail)
 async def get_book_by_gutenberg_id(
     gutenberg_id: int,
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Get book details by Project Gutenberg ID.
@@ -211,7 +211,7 @@ async def get_book_by_gutenberg_id(
 async def get_popular_books(
     languages: str | None = Query(None, description="Comma-separated language codes"),
     limit: int = Query(20, ge=1, le=100, description="Number of books to return"),
-    current_user: User | None = Depends(get_optional_current_user),
+    current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Get popular books from the catalog."""

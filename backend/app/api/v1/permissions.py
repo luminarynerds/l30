@@ -10,9 +10,9 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.models.permission import Permission
-from app.models.user import User
+from ...core.database import get_db
+from ...models.permission import Permission
+from ...models.user import User
 
 from .dependencies import require_admin
 
