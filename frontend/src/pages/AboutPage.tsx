@@ -447,7 +447,7 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* The Challenge of 2024 */}
+      {/* Current Challenges */}
       <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="flex items-center gap-3 mb-8">
@@ -455,7 +455,7 @@ export default function AboutPage(): React.ReactElement {
               <Target className="w-5 h-5 text-white" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              The Challenge of 2024
+              Current Challenges
             </h2>
           </div>
 
