@@ -120,7 +120,7 @@ const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementP
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
 const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
-// Project Gutenberg
+// Public domain eBooks (Project Gutenberg)
 const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 
 // Loading fallback component for Suspense
