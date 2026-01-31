@@ -101,14 +101,29 @@ async def checkout_item(
         Domain exceptions on validation failures
     """
 
-    # ROLE-BASED: Patron fine check only (staff can override)
+    # ROLE-BASED: Patron accountability check (staff can override)
     if not is_staff_operation:
-        can_proceed, balance = await check_fine_block(patron, db)
+        from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
+
+        can_proceed, balance_or_count = await check_fine_block(patron, db)
         if not can_proceed:
-            raise ForbiddenError(
-                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
-                message=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
-            )
+            if FINE_FREE_MODE and balance_or_count > 0:
+                # In fine-free mode, the "balance" is actually the count of long-overdue items
+                count = int(balance_or_count)
+                raise ForbiddenError(
+                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    message=(
+                        f"You have {count} item(s) that have been overdue for more than "
+                        f"{OVERDUE_CHECKOUT_PAUSE_DAYS} days. Please return them to resume "
+                        f"checking out new items. We're happy to help if you need assistance!"
+                    ),
+                )
+            else:
+                # Legacy mode or lost/damaged item costs
+                raise ForbiddenError(
+                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items. Please visit the circulation desk for assistance.",
+                )
 
     # COMMON: Check if patron is active (staff can see this)
     if not patron.is_active:
@@ -356,15 +371,27 @@ async def renew_checkout(
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise ConflictError(code=ErrorCode.INVALID_STATE, message="Not active")
 
-    # ROLE-BASED: Check fines (skip for staff override)
+    # ROLE-BASED: Check accountability (skip for staff override)
     if not allow_override:
+        from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
+
         patron = await db.get(User, patron_id)
-        can_proceed, balance = await check_fine_block(patron, db)
+        can_proceed, balance_or_count = await check_fine_block(patron, db)
         if not can_proceed:
-            raise ForbiddenError(
-                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
-                message=f"Outstanding fines (${balance:.2f}) block renewal.",
-            )
+            if FINE_FREE_MODE and balance_or_count > 0:
+                count = int(balance_or_count)
+                raise ForbiddenError(
+                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    message=(
+                        f"You have {count} item(s) overdue for more than {OVERDUE_CHECKOUT_PAUSE_DAYS} days. "
+                        f"Please return them to renew other items."
+                    ),
+                )
+            else:
+                raise ForbiddenError(
+                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items blocks renewal.",
+                )
 
     # Common: Get patron and extend due date
     patron = await db.get(User, patron_id)
@@ -491,13 +518,25 @@ async def place_hold(
             message=f"Hold limit reached ({len(active_holds)}/{max_holds}). Cancel existing holds first.",
         )
 
-    # Check for fine block
-    can_proceed, balance = await check_fine_block(patron, db)
+    # Check for accountability block
+    from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
+
+    can_proceed, balance_or_count = await check_fine_block(patron, db)
     if not can_proceed:
-        raise ForbiddenError(
-            code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
-            message=f"Outstanding fines (${balance:.2f}) block hold placement.",
-        )
+        if FINE_FREE_MODE and balance_or_count > 0:
+            count = int(balance_or_count)
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                message=(
+                    f"You have {count} item(s) overdue for more than {OVERDUE_CHECKOUT_PAUSE_DAYS} days. "
+                    f"Please return them to place new holds."
+                ),
+            )
+        else:
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items blocks hold placement.",
+            )
 
     # Lock item and check status
     item_result = await db.execute(
