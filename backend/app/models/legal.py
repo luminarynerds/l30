@@ -175,7 +175,7 @@ class LegalTopic(Base):
     slug = Column(String(100), nullable=False, unique=True, index=True)
     description = Column(Text)
 
-    # Hierarchy
+    # Hierarchy (SET NULL: preserve topic hierarchy even if parent topic deleted)
     parent_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
         nullable=True
@@ -319,7 +319,7 @@ class LegalForm(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit
+    # Audit (SET NULL: preserve audit trail)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
@@ -403,7 +403,7 @@ class LegalFormPacket(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit
+    # Audit (SET NULL: preserve packet creation history)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
@@ -529,7 +529,7 @@ class LegalGuide(Base):
     helpful_count = Column(Integer, default=0)
     not_helpful_count = Column(Integer, default=0)
 
-    # Audit
+    # Audit (SET NULL: preserve audit trail)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     published_at = Column(DateTime(timezone=True))
@@ -624,7 +624,7 @@ class LegalServiceProvider(Base):
     view_count = Column(Integer, default=0)
     referral_count = Column(Integer, default=0)
 
-    # Audit
+    # Audit (SET NULL: preserve provider creation history)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
@@ -722,7 +722,7 @@ class LegalClinic(Base):
     internal_notes = Column(Text)
     public_notes = Column(Text)
 
-    # Audit
+    # Audit (SET NULL: preserve clinic creation history)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
@@ -896,7 +896,7 @@ class CourtLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
+    # Audit (SET NULL: preserve court location creation history)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
@@ -1530,7 +1530,7 @@ class LegalContentFeedback(Base):
     # Session info (anonymous)
     session_token = Column(String(64))
 
-    # Staff response
+    # Staff response (SET NULL: preserve feedback review history)
     staff_reviewed = Column(Boolean, default=False)
     staff_notes = Column(Text)
     staff_reviewed_by_id = Column(
@@ -1576,7 +1576,7 @@ class LegalContentAuditLog(Base):
     changes = Column(JSONB)  # Before/after values
     change_summary = Column(Text)
 
-    # Who
+    # Who (SET NULL: preserve audit log history)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

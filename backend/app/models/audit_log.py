@@ -79,8 +79,9 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamp when the action occurred
+    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     admin = relationship(

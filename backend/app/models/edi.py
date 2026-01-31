@@ -134,7 +134,7 @@ class VendorEDIProfile(Base):
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
     # Relationships
-    vendor = relationship("Vendor", backref="edi_profile", uselist=False)
+    vendor = relationship("Vendor", back_populates="edi_profile", uselist=False)
 
 
 class EDITransaction(Base):
@@ -200,8 +200,8 @@ class EDITransaction(Base):
     processed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    vendor_edi_profile = relationship("VendorEDIProfile", backref="transactions")
-    purchase_order = relationship("PurchaseOrder", backref="edi_transactions")
+    vendor_edi_profile = relationship("VendorEDIProfile", back_populates="transactions")
+    purchase_order = relationship("PurchaseOrder", back_populates="edi_transactions")
 
 
 class EDIInvoice(Base):
@@ -265,7 +265,7 @@ class EDIInvoice(Base):
     matched_line_items = Column(Integer, default=0)
     total_line_items = Column(Integer, default=0)
 
-    # Approval
+    # Approval (SET NULL: preserve invoice approval history)
     approved_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -288,9 +288,9 @@ class EDIInvoice(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
-    edi_transaction = relationship("EDITransaction", backref="invoices")
-    purchase_order = relationship("PurchaseOrder", backref="edi_invoices")
-    vendor = relationship("Vendor", backref="edi_invoices")
+    edi_transaction = relationship("EDITransaction", back_populates="invoices")
+    purchase_order = relationship("PurchaseOrder", back_populates="edi_invoices")
+    vendor = relationship("Vendor", back_populates="edi_invoices")
     approved_by = relationship("User")
 
 
@@ -354,9 +354,9 @@ class EDIShipmentNotice(Base):
     )
 
     # Relationships
-    edi_transaction = relationship("EDITransaction", backref="shipment_notices")
-    purchase_order = relationship("PurchaseOrder", backref="edi_shipment_notices")
-    vendor = relationship("Vendor", backref="edi_shipment_notices")
+    edi_transaction = relationship("EDITransaction", back_populates="shipment_notices")
+    purchase_order = relationship("PurchaseOrder", back_populates="edi_shipment_notices")
+    vendor = relationship("Vendor", back_populates="edi_shipment_notices")
 
 
 class EDIOrderResponse(Base):
@@ -421,6 +421,6 @@ class EDIOrderResponse(Base):
     )
 
     # Relationships
-    edi_transaction = relationship("EDITransaction", backref="order_responses")
-    purchase_order = relationship("PurchaseOrder", backref="edi_order_responses")
-    vendor = relationship("Vendor", backref="edi_order_responses")
+    edi_transaction = relationship("EDITransaction", back_populates="order_responses")
+    purchase_order = relationship("PurchaseOrder", back_populates="edi_order_responses")
+    vendor = relationship("Vendor", back_populates="edi_order_responses")

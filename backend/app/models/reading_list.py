@@ -20,6 +20,7 @@ class ReadingList(Base):
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="reading_lists")
@@ -47,6 +48,8 @@ class ListItem(Base):
         index=True,
     )
     added_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("list_id", "catalog_item_id", name="uq_list_catalog_item"),

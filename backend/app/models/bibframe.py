@@ -204,7 +204,7 @@ class BibframeWork(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Core identifiers
-    uri = Column(String(500), unique=True, nullable=True, index=True)  # Canonical URI
+    uri = Column(String(500), nullable=True, index=True)  # Canonical URI
 
     # Title information (bf:title)
     title = Column(String(1000), nullable=False)
@@ -270,8 +270,9 @@ class BibframeWork(Base):
                                    foreign_keys="AuthorityLink.work_id")
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
 
-    # Indexes
+    # Indexes and constraints
     __table_args__ = (
+        UniqueConstraint("uri", name="uq_bibframe_works_uri"),
         Index("ix_bibframe_works_title_author", "title"),
         Index("ix_bibframe_works_dewey", "dewey_classification"),
         Index("ix_bibframe_works_lc", "lc_classification"),
@@ -300,7 +301,7 @@ class BibframeInstance(Base):
     work_id = Column(Integer, ForeignKey("bibframe_works.id", ondelete="CASCADE"), nullable=False)
 
     # Core identifiers
-    uri = Column(String(500), unique=True, nullable=True, index=True)
+    uri = Column(String(500), nullable=True, index=True)
 
     # Instance identifiers (bf:identifiedBy)
     isbn_10 = Column(String(13), nullable=True)
@@ -388,8 +389,9 @@ class BibframeInstance(Base):
                                    foreign_keys="AuthorityLink.instance_id")
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
 
-    # Indexes
+    # Indexes and constraints
     __table_args__ = (
+        UniqueConstraint("uri", name="uq_bibframe_instances_uri"),
         Index("ix_bibframe_instances_isbn", "isbn_10", "isbn_13"),
         Index("ix_bibframe_instances_publisher_year", "publisher", "publication_year"),
     )
@@ -416,8 +418,8 @@ class BibframeItem(Base):
     instance_id = Column(Integer, ForeignKey("bibframe_instances.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Core identifiers
-    uri = Column(String(500), unique=True, nullable=True, index=True)
-    barcode = Column(String(50), unique=True, nullable=True, index=True)
+    uri = Column(String(500), nullable=True, index=True)
+    barcode = Column(String(50), nullable=True, index=True)
 
     # Item-specific identifiers
     accession_number = Column(String(50), nullable=True)
@@ -470,8 +472,10 @@ class BibframeItem(Base):
     authority_links = relationship("AuthorityLink", back_populates="item", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.item_id")
 
-    # Indexes
+    # Indexes and constraints
     __table_args__ = (
+        UniqueConstraint("uri", name="uq_bibframe_items_uri"),
+        UniqueConstraint("barcode", name="uq_bibframe_items_barcode"),
         Index("ix_bibframe_items_location", "library_branch", "shelving_location"),
         Index("ix_bibframe_items_call_number", "call_number"),
     )
@@ -500,7 +504,7 @@ class BibframeContributor(Base):
     id = Column(Integer, primary_key=True)
 
     # Core identifiers
-    uri = Column(String(500), unique=True, nullable=True, index=True)
+    uri = Column(String(500), nullable=True, index=True)
 
     # Contributor type
     contributor_type = Column(String(20), nullable=False, default="person")  # person, organization, meeting
@@ -546,8 +550,9 @@ class BibframeContributor(Base):
     authority_links = relationship("AuthorityLink", back_populates="contributor", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.contributor_id")
 
-    # Indexes
+    # Indexes and constraints
     __table_args__ = (
+        UniqueConstraint("uri", name="uq_bibframe_contributors_uri"),
         Index("ix_bibframe_contributors_name_type", "name", "contributor_type"),
         Index("ix_bibframe_contributors_viaf", "viaf_id"),
     )
@@ -571,7 +576,7 @@ class BibframeSubject(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Core identifiers
-    uri = Column(String(500), unique=True, nullable=True, index=True)
+    uri = Column(String(500), nullable=True, index=True)
 
     # Subject type
     subject_type = Column(String(50), nullable=False, default="topic")  # topic, place, temporal, person, organization
@@ -611,6 +616,11 @@ class BibframeSubject(Base):
     works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
     authority_links = relationship("AuthorityLink", back_populates="subject", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.subject_id")
+
+    # Indexes and constraints
+    __table_args__ = (
+        UniqueConstraint("uri", name="uq_bibframe_subjects_uri"),
+    )
 
     def __repr__(self):
         return f"<BibframeSubject(id={self.id}, label='{self.label}')>"
