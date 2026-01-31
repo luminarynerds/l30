@@ -185,7 +185,7 @@ export default function BoardMeetingsPage() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Meeting Information</h2>
+        <h2 className="text-xl font-semibold mb-4 text-gray-900">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
           Regular board meetings are held on the second Tuesday of each month at
           6:00 PM at the Little Schitt Creek Library, 123 Main Street.
