@@ -147,6 +147,18 @@ function stopSpeaking(): void {
   }
 }
 
+// Color palette for fallback covers based on item type
+const ITEM_TYPE_COLORS: Record<string, string> = {
+  book: 'bg-[#4A6fa5]',
+  audiobook: 'bg-[#6B5B95]',
+  ebook: 'bg-[#2C241B]',
+  dvd: 'bg-[#C67C48]',
+  cd: 'bg-[#5D4E6D]',
+  magazine: 'bg-[#8C847B]',
+  game: 'bg-[#6B8E23]',
+  other: 'bg-[#6B7B8C]',
+}
+
 interface ItemCardProps {
   item: CatalogItem
   simplifiedView: boolean
@@ -166,6 +178,7 @@ function ItemCard({
   onSpeak,
   onStopSpeak,
 }: ItemCardProps): React.ReactElement {
+  const [imageError, setImageError] = React.useState(false)
   const currentYear = new Date().getFullYear()
   const isNew = item.created_at ?
     (currentYear - new Date(item.created_at).getFullYear()) === 0 &&
@@ -177,6 +190,7 @@ function ItemCard({
   const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
   const complexity = getComplexityRating(item.page_count, item.item_type)
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
+  const hasCover = item.cover_url && !imageError
 
   const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
 
@@ -189,18 +203,20 @@ function ItemCard({
       <div className="flex gap-4">
         {/* Cover Image - Hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
-          <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-            {item.cover_url ? (
+          <div className="w-16 h-24 rounded flex-shrink-0 overflow-hidden shadow-sm">
+            {hasCover ? (
               <img
-                src={item.cover_url}
+                src={item.cover_url!}
                 alt={`Cover of ${item.title}`}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none'
-                }}
+                loading="lazy"
+                onError={() => setImageError(true)}
               />
-            ) : null}
-            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-cream/50" />
+            ) : (
+              <div className={`w-full h-full flex items-center justify-center ${ITEM_TYPE_COLORS[item.item_type] || ITEM_TYPE_COLORS.other}`}>
+                <BookOpen aria-hidden="true" className="w-8 h-8 text-white/70" />
+              </div>
+            )}
           </div>
         )}
 

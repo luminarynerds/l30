@@ -1,13 +1,36 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, BookOpen } from 'lucide-react'
 
 interface Book {
-  id: string
+  id: string | number
   title: string
   author: string
-  category: string
-  color: string
+  category?: string
+  color?: string
+  cover_url?: string | null
+}
+
+// Color palette for fallback book spines based on category/type
+const CATEGORY_COLORS: Record<string, string> = {
+  novel: 'bg-[#4A6fa5]',
+  fiction: 'bg-[#4A6fa5]',
+  history: 'bg-[#C67C48]',
+  'sci-fi': 'bg-[#2C241B]',
+  science: 'bg-[#2C241B]',
+  cooking: 'bg-[#8C847B]',
+  nature: 'bg-[#6B8E23]',
+  mystery: 'bg-[#5D4E6D]',
+  romance: 'bg-[#C67C8C]',
+  biography: 'bg-[#8B7355]',
+  children: 'bg-[#4A90A4]',
+  default: 'bg-[#6B7B8C]',
+}
+
+function getColorForCategory(category?: string): string {
+  if (!category) return CATEGORY_COLORS.default
+  const key = category.toLowerCase()
+  return CATEGORY_COLORS[key] || CATEGORY_COLORS.default
 }
 
 const defaultBooks: Book[] = [
@@ -47,6 +70,51 @@ const defaultBooks: Book[] = [
     color: 'bg-[#6B8E23]',
   },
 ]
+
+// Book cover component with fallback
+interface BookCoverProps {
+  book: Book
+}
+
+function BookCover({ book }: BookCoverProps): React.ReactElement {
+  const [imageError, setImageError] = useState(false)
+  const hasCover = book.cover_url && !imageError
+
+  if (hasCover) {
+    return (
+      <div className="book-cover h-48 w-full rounded-md shadow-md group-hover:-translate-y-2 transition duration-300 overflow-hidden bg-lsc-cream">
+        <img
+          src={book.cover_url!}
+          alt={`Cover of ${book.title}`}
+          className="w-full h-full object-cover"
+          onError={() => setImageError(true)}
+          loading="lazy"
+        />
+      </div>
+    )
+  }
+
+  // Fallback: styled book spine
+  const bgColor = book.color || getColorForCategory(book.category)
+  return (
+    <div
+      className={`book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative ${bgColor} flex flex-col justify-between p-2 book-spine`}
+      aria-hidden="true"
+    >
+      <div className="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
+        <div className="text-[10px] text-white/80 tracking-widest uppercase">
+          {book.category || 'Book'}
+        </div>
+        <div className="font-serif text-white leading-tight text-sm text-center flex-1 flex items-center justify-center">
+          <BookOpen className="w-8 h-8 opacity-60" />
+        </div>
+        <div className="text-[10px] text-white/90 text-center truncate">
+          {book.author}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 interface BookCarouselProps {
   title?: string
@@ -92,26 +160,14 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
             key={book.id}
             to={`/catalog/${book.id}`}
             className="snap-start shrink-0 w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C67C48] focus-visible:ring-offset-2 rounded-lg"
-            aria-label={`${book.title} by ${book.author} - ${book.category}`}
+            aria-label={`${book.title} by ${book.author}${book.category ? ` - ${book.category}` : ''}`}
           >
-            <div
-              className={`book-cover h-48 w-full rounded-r-md rounded-l-sm shadow-md group-hover:-translate-y-2 transition duration-300 relative ${book.color} flex flex-col justify-between p-2 book-spine`}
-              aria-hidden="true"
-            >
-              <div className="h-full border-l border-white/20 pl-1 flex flex-col justify-between">
-                <div className="text-[10px] text-white/80 tracking-widest uppercase">
-                  {book.category}
-                </div>
-                <div className="font-serif text-white leading-tight text-sm text-center">
-                  {book.title}
-                </div>
-                <div className="text-[10px] text-white/90 text-center">
-                  {book.author}
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48] transition">
+            <BookCover book={book} />
+            <p className="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48] transition truncate">
               {book.title}
+            </p>
+            <p className="text-xs text-lsc-dark/60 truncate">
+              {book.author}
             </p>
           </Link>
         ))}

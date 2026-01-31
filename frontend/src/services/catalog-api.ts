@@ -75,3 +75,78 @@ export async function getCatalogItem(id: number): Promise<CatalogItem> {
     throw new Error('Failed to fetch catalog item')
   }
 }
+
+// ==================== Cover Image Types ====================
+
+export interface CoverStats {
+  total_items: number
+  with_covers: number
+  without_covers: number
+  with_isbn_no_cover: number
+  coverage_percent: number
+}
+
+export interface CoverPopulateResult {
+  id: number
+  title: string
+  status: 'updated' | 'no_cover_found' | 'error'
+  cover_url?: string
+  error?: string
+}
+
+export interface CoverPopulateResponse {
+  processed: number
+  updated: number
+  skipped: number
+  failed: number
+  results: CoverPopulateResult[]
+}
+
+// ==================== Cover Image Functions ====================
+
+export async function getCoverStats(): Promise<CoverStats> {
+  try {
+    return await fetchApi<CoverStats>('/catalog/covers/stats')
+  } catch {
+    throw new Error('Failed to fetch cover statistics')
+  }
+}
+
+export async function fetchCoverForItem(
+  token: string,
+  itemId: number
+): Promise<CatalogItem> {
+  try {
+    return await fetchApi<CatalogItem>(`/catalog/${itemId}/fetch-cover`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch cover')
+    }
+    throw new Error('Failed to fetch cover')
+  }
+}
+
+export async function populateCovers(
+  token: string,
+  options?: { limit?: number; overwrite?: boolean }
+): Promise<CoverPopulateResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.limit) params.set('limit', options.limit.toString())
+    if (options?.overwrite) params.set('overwrite', 'true')
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+
+    return await fetchApi<CoverPopulateResponse>(`/catalog/covers/populate${queryString}`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to populate covers')
+    }
+    throw new Error('Failed to populate covers')
+  }
+}
