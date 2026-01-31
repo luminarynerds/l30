@@ -176,6 +176,26 @@ async def update_board_member_endpoint(
     return db_member
 
 
+@router.delete("/members/{member_id}")
+async def delete_board_member_endpoint(
+    member_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a board member (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
+    db_member = result.scalar_one_or_none()
+    if not db_member:
+        raise HTTPException(status_code=404, detail="Board member not found")
+
+    await db.delete(db_member)
+    await db.commit()
+    return {"message": "Board member deleted"}
+
+
 @router.post("/meetings", response_model=BoardMeetingResponse)
 async def create_meeting_endpoint(
     meeting: BoardMeetingCreate,
@@ -237,6 +257,26 @@ async def cancel_meeting(
     db_meeting.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Meeting cancelled"}
+
+
+@router.delete("/meetings/{meeting_id}")
+async def delete_meeting(
+    meeting_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a meeting (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
+    db_meeting = result.scalar_one_or_none()
+    if not db_meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    await db.delete(db_meeting)
+    await db.commit()
+    return {"message": "Meeting deleted"}
 
 
 @router.post("/meetings/{meeting_id}/agenda", response_model=AgendaItemResponse)
@@ -572,6 +612,31 @@ async def close_vote(
     }
 
 
+@router.delete("/votes/{vote_id}")
+async def delete_vote(
+    vote_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a vote (admin only). Cannot delete closed votes."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
+    db_vote = result.scalar_one_or_none()
+    if not db_vote:
+        raise HTTPException(status_code=404, detail="Vote not found")
+
+    if db_vote.status == "closed":
+        raise HTTPException(
+            status_code=400, detail="Cannot delete a closed vote. Results must be preserved."
+        )
+
+    await db.delete(db_vote)
+    await db.commit()
+    return {"message": "Vote deleted"}
+
+
 # ============ Document Endpoints ============
 
 
@@ -617,6 +682,28 @@ async def publish_document(
     db_doc.updated_at = datetime.now(timezone.utc)
     await db.commit()
     return {"message": "Document published"}
+
+
+@router.delete("/documents/{document_id}")
+async def delete_document(
+    document_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a document (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(
+        select(BoardDocument).where(BoardDocument.id == document_id)
+    )
+    db_doc = result.scalar_one_or_none()
+    if not db_doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    await db.delete(db_doc)
+    await db.commit()
+    return {"message": "Document deleted"}
 
 
 # ============ AI Meeting Prep Endpoints ============
