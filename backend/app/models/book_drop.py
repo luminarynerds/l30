@@ -109,15 +109,14 @@ class BookDrop(Base):
     description = Column(Text)
 
     # Location
-    branch_location = Column(String(100), nullable=False, index=True)
+    branch_location = Column(String(100), nullable=False)
     physical_location = Column(String(255))  # e.g., "Outside main entrance"
 
     # Status
     status = Column(
         SQLEnum(BookDropStatus, name="book_drop_status_enum", native_enum=False),
         default=BookDropStatus.ACTIVE,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     def __init__(self, **kwargs):
@@ -235,7 +234,7 @@ class CheckInSession(Base):
 
     # Context
     book_drop_id = Column(Integer, ForeignKey("book_drops.id"), nullable=True, index=True)
-    branch_location = Column(String(100), nullable=False, index=True)
+    branch_location = Column(String(100), nullable=False)
     workstation_id = Column(String(50))
 
     # Staff
@@ -311,8 +310,7 @@ class CheckInResult(Base):
     session_id = Column(
         Integer,
         ForeignKey("check_in_sessions.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Item identification
@@ -323,8 +321,7 @@ class CheckInResult(Base):
     # Result
     status = Column(
         SQLEnum(CheckInResultStatus, name="check_in_result_status_enum", native_enum=False),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Sort destination (for AMH systems)
@@ -395,15 +392,15 @@ class CheckInStatistic(Base):
         Index("ix_checkin_stats_date_branch", "date", "branch_location"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
-    date = Column(Date, nullable=False, index=True)
+    date = Column(Date, nullable=False)
     hour = Column(Integer, nullable=False)  # 0-23
     day_of_week = Column(Integer, nullable=False)  # 0=Monday, 6=Sunday
 
     # Location
-    branch_location = Column(String(100), nullable=False, index=True)
+    branch_location = Column(String(100), nullable=False)
     book_drop_id = Column(Integer, ForeignKey("book_drops.id"), nullable=True)
 
     # Volume counts

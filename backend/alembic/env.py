@@ -1,8 +1,5 @@
-import asyncio
 from logging.config import fileConfig
-from sqlalchemy import pool
-from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy import engine_from_config, pool
 from alembic import context
 import os
 import sys
@@ -21,7 +18,10 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 def get_url():
-    return os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library")
+    # Get the async URL and convert it to sync for migrations
+    url = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library")
+    # Replace asyncpg with standard postgresql (uses psycopg2) for migrations
+    return url.replace("postgresql+asyncpg://", "postgresql://")
 
 def run_migrations_offline() -> None:
     url = get_url()
@@ -34,25 +34,36 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
-def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
-    with context.begin_transaction():
-        context.run_migrations()
-
-async def run_async_migrations() -> None:
+def run_migrations_online() -> None:
+    print("DEBUG: Starting run_migrations_online")
     configuration = config.get_section(config.config_ini_section)
     configuration["sqlalchemy.url"] = get_url()
-    connectable = async_engine_from_config(
+    print(f"DEBUG: URL configured: {get_url()[:50]}...")
+
+    print("DEBUG: Creating engine")
+    connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    async with connectable.connect() as connection:
-        await connection.run_sync(do_run_migrations)
-    await connectable.dispose()
+    print("DEBUG: Engine created")
 
-def run_migrations_online() -> None:
-    asyncio.run(run_async_migrations())
+    print("DEBUG: Connecting")
+    with connectable.connect() as connection:
+        print("DEBUG: Connected, configuring context")
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata
+        )
+        print("DEBUG: Context configured, beginning transaction")
+        with context.begin_transaction():
+            print("DEBUG: Running migrations")
+            context.run_migrations()
+            print("DEBUG: Migrations complete")
+
+    print("DEBUG: Disposing engine")
+    connectable.dispose()
+    print("DEBUG: Done")
 
 if context.is_offline_mode():
     run_migrations_offline()

@@ -59,20 +59,18 @@ class SMSQueue(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     status = Column(
         SQLEnum(SMSDeliveryStatus, name="smsdeliverystatus", create_type=False),
         default=SMSDeliveryStatus.PENDING,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Recipient info
@@ -93,7 +91,7 @@ class SMSQueue(Base):
     twilio_error_message = Column(Text, nullable=True)
 
     # Scheduling
-    scheduled_for = Column(DateTime(timezone=True), nullable=False, index=True)
+    scheduled_for = Column(DateTime(timezone=True), nullable=False)
     sent_at = Column(DateTime(timezone=True), nullable=True)
     delivered_at = Column(DateTime(timezone=True), nullable=True)
     failed_at = Column(DateTime(timezone=True), nullable=True)
@@ -132,10 +130,10 @@ class SMSDeliveryLog(Base):
 
     __tablename__ = "sms_delivery_log"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     sms_queue_id = Column(
         Integer, ForeignKey("sms_queue.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Status change tracking
@@ -162,15 +160,15 @@ class SMSCostRecord(Base):
 
     __tablename__ = "sms_cost_records"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Time period (monthly aggregation)
-    year = Column(Integer, nullable=False, index=True)
-    month = Column(Integer, nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    month = Column(Integer, nullable=False)
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
@@ -249,15 +247,15 @@ class SMSOptOut(Base):
 
     __tablename__ = "sms_opt_outs"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Phone number that opted out (normalized E.164 format)
-    phone_number = Column(String(20), nullable=False, unique=True, index=True)
+    phone_number = Column(String(20), nullable=False, unique=True)
 
     # Associated user (may be null if phone changed)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # Opt-out details
@@ -281,12 +279,12 @@ class DoNotDisturbHours(Base):
 
     __tablename__ = "do_not_disturb_hours"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # If user_id is null, this is the global/default configuration
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=True, index=True
+        nullable=True
     )
 
     # DND time range (in user's local timezone or library timezone)
@@ -320,10 +318,10 @@ class PhoneVerification(Base):
 
     __tablename__ = "phone_verifications"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        nullable=False
     )
 
     # Phone number being verified (normalized E.164 format)

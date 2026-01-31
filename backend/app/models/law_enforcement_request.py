@@ -121,8 +121,7 @@ class LawEnforcementRequest(Base):
     # Request details
     request_type = Column(
         SQLEnum(RequestType),
-        nullable=False,
-        index=True
+        nullable=False
     )
     date_received = Column(DateTime(timezone=True), nullable=False)
     date_due = Column(DateTime(timezone=True), nullable=True)  # Deadline for response
@@ -132,7 +131,6 @@ class LawEnforcementRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,  # Nullable in case patron is deleted
-        index=True
     )
     patron_name_on_request = Column(String(200), nullable=True)  # Name as appears on request
     patron_identifiers = Column(Text, nullable=True)  # Other identifiers (address, card #, etc.)
@@ -161,8 +159,7 @@ class LawEnforcementRequest(Base):
     workflow_status = Column(
         SQLEnum(WorkflowStatus),
         default=WorkflowStatus.RECEIVED,
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Response tracking
@@ -195,7 +192,7 @@ class LawEnforcementRequest(Base):
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
@@ -246,12 +243,11 @@ class LawEnforcementAuditLog(Base):
     request_id = Column(
         Integer,
         ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # What action was taken
-    action = Column(SQLEnum(AuditActionType), nullable=False, index=True)
+    action = Column(SQLEnum(AuditActionType), nullable=False)
 
     # Who performed the action
     performed_by_id = Column(
@@ -273,8 +269,7 @@ class LawEnforcementAuditLog(Base):
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     # Relationships
@@ -309,8 +304,7 @@ class LawEnforcementChecklist(Base):
     request_id = Column(
         Integer,
         ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        nullable=False
     )
 
     item_type = Column(SQLEnum(ChecklistItemType), nullable=False)
@@ -361,7 +355,7 @@ class LawEnforcementResponseTemplate(Base):
     """
     __tablename__ = "law_enforcement_response_templates"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     name = Column(String(200), nullable=False, unique=True)
     description = Column(Text, nullable=True)

@@ -49,7 +49,7 @@ class Room(Base):
     description = Column(Text, nullable=True)
 
     # Branch/location association (nullable for single-branch libraries)
-    branch_id = Column(Integer, nullable=True, index=True)
+    branch_id = Column(Integer, nullable=True)
     branch_name = Column(String(255), nullable=True)
 
     # Room characteristics
@@ -57,7 +57,6 @@ class Room(Base):
         SQLEnum(RoomType, name="roomtype", create_type=False),
         default=RoomType.study_room,
         nullable=False,
-        index=True,
     )
     capacity = Column(Integer, nullable=False, default=4)
     floor = Column(String(50), nullable=True)
@@ -86,7 +85,7 @@ class Room(Base):
     image_url = Column(String(500), nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, index=True)
+    is_active = Column(Boolean, default=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -112,26 +111,23 @@ class RoomReservation(Base):
     room_id = Column(
         Integer,
         ForeignKey("rooms.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        nullable=False
     )
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True
+        nullable=True
     )
 
     # Reservation timing
-    start_time = Column(DateTime(timezone=True), nullable=False, index=True)
-    end_time = Column(DateTime(timezone=True), nullable=False, index=True)
+    start_time = Column(DateTime(timezone=True), nullable=False)
+    end_time = Column(DateTime(timezone=True), nullable=False)
 
     # Status tracking
     status = Column(
         SQLEnum(ReservationStatus, name="reservationstatus", create_type=False),
         default=ReservationStatus.pending,
         nullable=False,
-        index=True,
     )
 
     # Booking details
@@ -242,10 +238,10 @@ class RoomUsageStats(Base):
     __tablename__ = "room_usage_stats"
 
     id = Column(Integer, primary_key=True, index=True)
-    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False, index=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False)
 
     # Time period
-    date = Column(DateTime(timezone=True), nullable=False, index=True)
+    date = Column(DateTime(timezone=True), nullable=False)
 
     # Metrics
     total_reservations = Column(Integer, default=0)
