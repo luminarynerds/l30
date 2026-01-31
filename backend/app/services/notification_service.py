@@ -103,7 +103,7 @@ class NotificationService:
             </div>
 
             <p style="color: {COLORS['body']};">
-                Please return this item by the due date to avoid late fees.
+                Please return this item by the due date so others can enjoy it too!
                 You can return items at any library branch or book drop.
             </p>
 
@@ -158,7 +158,8 @@ class NotificationService:
             </div>
 
             <p style="color: {COLORS['body']};">
-                Please return or renew this item before the due date to avoid late fees.
+                Please return or renew this item before the due date.
+                Need more time? You can easily renew online or at the library!
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
@@ -193,14 +194,8 @@ class NotificationService:
             else ""
         )
 
+        # Fine-free library: We no longer show fine amounts in overdue notices
         fine_section = ""
-        if fine_amount is not None and fine_amount > 0:
-            fine_section = f"""
-            <tr>
-                <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Current Fine:</td>
-                <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">${fine_amount:.2f}</td>
-            </tr>
-            """
 
         html = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -226,8 +221,8 @@ class NotificationService:
             </div>
 
             <p style="color: {COLORS['body']};">
-                Continued overdue items may result in additional fines and account restrictions.
-                Please return the item to any library branch or book drop.
+                We know life gets busy! Please return this item when you can so others can enjoy it.
+                You can return items at any library branch or book drop. Need help? Just ask!
             </p>
 
             <p style="text-align: center; margin: 30px 0;">

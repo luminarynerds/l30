@@ -23,8 +23,15 @@ from ..models.user import User
 logger = logging.getLogger(__name__)
 
 # Configuration constants (these can be overridden by FinePolicy)
-OVERDUE_FINE_PER_DAY = Decimal("0.25")
-OVERDUE_GRACE_HOURS = 0  # Set to non-zero to allow grace period
+# FINE-FREE LIBRARY: Late fees are $0.00
+# Lost/damaged items still incur replacement costs (handled separately)
+FINE_FREE_MODE = True  # Master switch for fine-free operation
+OVERDUE_FINE_PER_DAY = Decimal("0.00")  # No late fees - we're fine-free!
+OVERDUE_GRACE_HOURS = 48  # 48-hour grace period before marking overdue
+
+# Accountability: Items overdue more than this many days will pause checkout privileges
+# This is a soft block (not monetary) - returns item and privileges are restored
+OVERDUE_CHECKOUT_PAUSE_DAYS = 14
 
 
 def utc_now() -> datetime:
@@ -121,6 +128,20 @@ async def check_and_create_overdue_fine(
     if settings and settings.fine_exempt:
         return None
 
+    # FINE-FREE MODE: Don't create monetary fines for overdue items
+    # We still mark the checkout as overdue for tracking/accountability
+    checkout.status = CheckoutStatus.overdue
+
+    if FINE_FREE_MODE:
+        # In fine-free mode, we don't create fines for late returns
+        # Accountability is handled through checkout pauses (see check_overdue_block)
+        logger.debug(
+            f"Fine-free mode: Skipping fine creation for checkout {checkout.id} "
+            f"(overdue {overdue_days} days)"
+        )
+        return None
+
+    # Legacy fine creation (only runs if FINE_FREE_MODE is False)
     # Check if fine already exists for this checkout
     existing_fine_result = await db.execute(
         select(Fine).where(
@@ -130,7 +151,6 @@ async def check_and_create_overdue_fine(
     existing_fine = existing_fine_result.scalar_one_or_none()
 
     new_amount = OVERDUE_FINE_PER_DAY * overdue_days
-    checkout.status = CheckoutStatus.overdue
 
     if existing_fine:
         # Update existing fine if overdue period has increased
@@ -369,6 +389,90 @@ async def get_overdue_fines_requiring_action(
             )
         )
         .order_by(Fine.amount.desc())
+    )
+
+    result = await db.execute(stmt)
+    return result.scalars().all()
+
+
+# =============================================================================
+# FINE-FREE ACCOUNTABILITY
+# =============================================================================
+
+
+async def check_overdue_block(user_id: int, db: AsyncSession) -> tuple[bool, int]:
+    """
+    Check if user has items overdue beyond the threshold that should pause checkouts.
+
+    This is the fine-free accountability mechanism: instead of charging money,
+    we temporarily pause checkout privileges until long-overdue items are returned.
+
+    Args:
+        user_id: User to check
+        db: Database session
+
+    Returns:
+        (can_checkout, overdue_count) tuple
+        - can_checkout: True if user can checkout, False if blocked
+        - overdue_count: Number of items overdue beyond threshold
+    """
+    from datetime import timedelta
+
+    threshold_date = utc_now() - timedelta(days=OVERDUE_CHECKOUT_PAUSE_DAYS)
+
+    # Count items overdue for more than OVERDUE_CHECKOUT_PAUSE_DAYS
+    stmt = select(func.count(Checkout.id)).where(
+        and_(
+            Checkout.user_id == user_id,
+            Checkout.status == CheckoutStatus.overdue,
+            Checkout.due_date < threshold_date,
+            Checkout.returned_at.is_(None),
+        )
+    )
+
+    result = await db.execute(stmt)
+    overdue_count = result.scalar() or 0
+
+    # Block if any items are past the threshold
+    can_checkout = overdue_count == 0
+
+    if not can_checkout:
+        logger.info(
+            f"Checkout paused for user {user_id}: {overdue_count} item(s) "
+            f"overdue for more than {OVERDUE_CHECKOUT_PAUSE_DAYS} days"
+        )
+
+    return can_checkout, overdue_count
+
+
+async def get_long_overdue_items(user_id: int, db: AsyncSession) -> list[Checkout]:
+    """
+    Get all items that are overdue beyond the checkout pause threshold.
+
+    Useful for showing users exactly which items they need to return.
+
+    Args:
+        user_id: User to check
+        db: Database session
+
+    Returns:
+        List of Checkout objects that are blocking the user
+    """
+    from datetime import timedelta
+
+    threshold_date = utc_now() - timedelta(days=OVERDUE_CHECKOUT_PAUSE_DAYS)
+
+    stmt = (
+        select(Checkout)
+        .where(
+            and_(
+                Checkout.user_id == user_id,
+                Checkout.status == CheckoutStatus.overdue,
+                Checkout.due_date < threshold_date,
+                Checkout.returned_at.is_(None),
+            )
+        )
+        .order_by(Checkout.due_date)
     )
 
     result = await db.execute(stmt)
