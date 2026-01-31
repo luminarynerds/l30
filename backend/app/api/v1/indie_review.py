@@ -10,7 +10,7 @@ Provides endpoints for:
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -26,6 +26,10 @@ from ...schemas.indie_author import (
     StaffReviewRequest, StaffReviewQueueItem, StaffReviewQueueResponse
 )
 from ...services.indie_ebook_service import get_file_service, get_ai_review_service
+from ...core.email import (
+    send_indie_review_notification,
+    send_indie_author_verification_notification,
+)
 from ..v1.auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -123,13 +127,14 @@ async def get_ebook_for_review(
 async def submit_staff_review(
     ebook_id: int,
     review: StaffReviewRequest,
+    background_tasks: BackgroundTasks,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
     """Submit staff review decision for an ebook."""
     result = await db.execute(
         select(IndieEbook)
-        .options(selectinload(IndieEbook.author))
+        .options(selectinload(IndieEbook.author).selectinload(IndieAuthor.user))
         .where(IndieEbook.id == ebook_id)
     )
     ebook = result.scalar_one_or_none()
@@ -184,6 +189,18 @@ async def submit_staff_review(
         f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"
     )
 
+    author_user = ebook.author.user if ebook.author else None
+    if author_user and author_user.email:
+        background_tasks.add_task(
+            send_indie_review_notification,
+            to_email=author_user.email,
+            first_name=author_user.first_name,
+            book_title=ebook.title,
+            decision=ebook.submission_status.value,
+            notes=review.notes,
+            rejection_reason=ebook.rejection_reason,
+        )
+
     return ebook
 
 
@@ -211,12 +228,13 @@ async def get_pending_author_verifications(
 async def verify_author(
     author_id: int,
     verification: IndieAuthorVerificationRequest,
+    background_tasks: BackgroundTasks,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
     """Verify or reject an author application."""
     result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.id == author_id)
+        select(IndieAuthor).options(selectinload(IndieAuthor.user)).where(IndieAuthor.id == author_id)
     )
     author = result.scalar_one_or_none()
     if not author:
@@ -235,6 +253,16 @@ async def verify_author(
         f"verifier={staff_user.id}"
     )
 
+    author_user = author.user if author else None
+    if author_user and author_user.email:
+        background_tasks.add_task(
+            send_indie_author_verification_notification,
+            to_email=author_user.email,
+            first_name=author_user.first_name,
+            decision=author.verification_status.value,
+            notes=author.verification_notes,
+        )
+
     return author
 
 
@@ -252,7 +280,7 @@ async def run_ai_review(ebook_id: int):
         try:
             result = await db.execute(
                 select(IndieEbook)
-                .options(selectinload(IndieEbook.author))
+                .options(selectinload(IndieEbook.author).selectinload(IndieAuthor.user))
                 .where(IndieEbook.id == ebook_id)
             )
             ebook = result.scalar_one_or_none()
@@ -328,6 +356,27 @@ async def run_ai_review(ebook_id: int):
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
 
             await db.commit()
+
+            if ebook.submission_status in [
+                EbookSubmissionStatus.APPROVED,
+                EbookSubmissionStatus.REJECTED,
+            ]:
+                author_user = ebook.author.user if ebook.author else None
+                if author_user and author_user.email:
+                    try:
+                        await send_indie_review_notification(
+                            to_email=author_user.email,
+                            first_name=author_user.first_name,
+                            book_title=ebook.title,
+                            decision=ebook.submission_status.value,
+                            notes=None,
+                            rejection_reason=ebook.rejection_reason,
+                        )
+                    except Exception as e:
+                        logger.warning(
+                            "Failed to send indie review notification",
+                            extra={"ebook_id": ebook_id, "error": str(e)},
+                        )
 
             logger.info(
                 f"AI review completed: ebook={ebook_id}, score={review_result.quality_score}, "

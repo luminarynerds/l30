@@ -243,8 +243,10 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/genre/:genre" element={<IndieGenrePage />} />
               <Route path="indie/collection/:slug" element={<IndieCollectionPage />} />
               <Route path="indie/author/register" element={<IndieAuthorRegisterPage />} />
+              <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
               <Route path="indie/dashboard" element={<IndieAuthorDashboardPage />} />
               <Route path="indie/book/new" element={<IndieBookFormPage />} />
+              <Route path="indie-authors/books/new" element={<IndieBookFormPage />} />
               <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
               <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
               <Route path="staff/makerspace" element={<StaffMakerspacePage />} />
