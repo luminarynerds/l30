@@ -1,0 +1,474 @@
+import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import api from "../services/api";
+import {
+  Upload, FileJson, ArrowLeft, Loader2, Check, X,
+  BookOpen, FileText, AlertCircle, Download
+} from "lucide-react";
+
+interface ImportLesson {
+  title: string;
+  lesson_type: string;
+  content?: Record<string, unknown>;
+  estimated_minutes?: number;
+}
+
+interface ImportModule {
+  title: string;
+  description?: string;
+  lessons: ImportLesson[];
+}
+
+interface ImportCourse {
+  title: string;
+  description?: string;
+  access_level?: string;
+  difficulty?: string;
+  estimated_minutes?: number;
+  modules: ImportModule[];
+}
+
+interface ImportResult {
+  success: boolean;
+  courseTitle: string;
+  courseId?: number;
+  error?: string;
+}
+
+const SAMPLE_JSON = `[
+  {
+    "title": "Introduction to Library Services",
+    "description": "A comprehensive guide to library services for new patrons",
+    "access_level": "patron",
+    "difficulty": "beginner",
+    "estimated_minutes": 60,
+    "modules": [
+      {
+        "title": "Getting Started",
+        "description": "Welcome to the library",
+        "lessons": [
+          {
+            "title": "Welcome to the Library",
+            "lesson_type": "article",
+            "estimated_minutes": 5,
+            "content": { "body": "Welcome! This lesson introduces..." }
+          },
+          {
+            "title": "Library Card Basics",
+            "lesson_type": "video",
+            "estimated_minutes": 10
+          },
+          {
+            "title": "Knowledge Check",
+            "lesson_type": "quiz",
+            "estimated_minutes": 5
+          }
+        ]
+      }
+    ]
+  }
+]`;
+
+export default function AdminCourseBulkImportPage() {
+  const navigate = useNavigate();
+  const [jsonInput, setJsonInput] = useState("");
+  const [parsedCourses, setParsedCourses] = useState<ImportCourse[] | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [results, setResults] = useState<ImportResult[] | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+
+  const handleParse = useCallback(() => {
+    setParseError(null);
+    setParsedCourses(null);
+
+    if (!jsonInput.trim()) {
+      setParseError("Please enter JSON data");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(jsonInput);
+      const courses = Array.isArray(parsed) ? parsed : [parsed];
+
+      // Validate structure
+      for (const course of courses) {
+        if (!course.title) {
+          throw new Error("Each course must have a 'title' field");
+        }
+        if (!course.modules || !Array.isArray(course.modules)) {
+          throw new Error(`Course "${course.title}" must have a 'modules' array`);
+        }
+        for (const module of course.modules) {
+          if (!module.title) {
+            throw new Error(`Each module in "${course.title}" must have a 'title' field`);
+          }
+          if (!module.lessons || !Array.isArray(module.lessons)) {
+            throw new Error(`Module "${module.title}" must have a 'lessons' array`);
+          }
+          for (const lesson of module.lessons) {
+            if (!lesson.title) {
+              throw new Error(`Each lesson in module "${module.title}" must have a 'title' field`);
+            }
+            if (!lesson.lesson_type) {
+              throw new Error(`Lesson "${lesson.title}" must have a 'lesson_type' field`);
+            }
+          }
+        }
+      }
+
+      setParsedCourses(courses);
+      toast.success(`Validated ${courses.length} course(s)`);
+    } catch (err) {
+      const error = err as Error;
+      setParseError(error.message);
+    }
+  }, [jsonInput]);
+
+  const handleImport = async () => {
+    if (!parsedCourses) return;
+
+    setImporting(true);
+    const importResults: ImportResult[] = [];
+
+    for (const course of parsedCourses) {
+      try {
+        // Create the course
+        const courseResponse = await api.post("/learning/courses", {
+          title: course.title,
+          description: course.description || null,
+          access_level: course.access_level || "patron",
+          difficulty: course.difficulty || "beginner",
+          estimated_minutes: course.estimated_minutes || null,
+          xp_reward: 100,
+        });
+
+        const courseId = courseResponse.data.id;
+
+        // Create modules and lessons
+        for (let i = 0; i < course.modules.length; i++) {
+          const moduleData = course.modules[i];
+
+          const moduleResponse = await api.post(`/learning/courses/${courseId}/modules`, {
+            title: moduleData.title,
+            description: moduleData.description || null,
+            sort_order: i,
+          });
+
+          const moduleId = moduleResponse.data.id;
+
+          // Create lessons
+          for (let j = 0; j < moduleData.lessons.length; j++) {
+            const lessonData = moduleData.lessons[j];
+
+            await api.post(`/learning/modules/${moduleId}/lessons`, {
+              title: lessonData.title,
+              lesson_type: lessonData.lesson_type,
+              content: lessonData.content || { body: "" },
+              estimated_minutes: lessonData.estimated_minutes || 10,
+              xp_reward: 10,
+              sort_order: j,
+            });
+          }
+        }
+
+        importResults.push({
+          success: true,
+          courseTitle: course.title,
+          courseId,
+        });
+      } catch (err) {
+        const error = err as { response?: { data?: { detail?: string } }; message?: string };
+        importResults.push({
+          success: false,
+          courseTitle: course.title,
+          error: error.response?.data?.detail || error.message || "Import failed",
+        });
+      }
+    }
+
+    setResults(importResults);
+    setImporting(false);
+
+    const successCount = importResults.filter(r => r.success).length;
+    if (successCount === importResults.length) {
+      toast.success(`Successfully imported ${successCount} course(s)`);
+    } else if (successCount > 0) {
+      toast.success(`Imported ${successCount} of ${importResults.length} courses`);
+    } else {
+      toast.error("Import failed");
+    }
+  };
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === "application/json") {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setJsonInput(event.target?.result as string);
+      };
+      reader.readAsText(file);
+    } else {
+      toast.error("Please drop a JSON file");
+    }
+  }, []);
+
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setJsonInput(event.target?.result as string);
+      };
+      reader.readAsText(file);
+    }
+  }, []);
+
+  const downloadSample = useCallback(() => {
+    const blob = new Blob([SAMPLE_JSON], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "course-import-sample.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, []);
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-8">
+        <button
+          onClick={() => navigate("/admin/courses")}
+          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+        </button>
+        <div>
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            Bulk Import Courses
+          </h1>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            Import multiple courses from JSON
+          </p>
+        </div>
+      </div>
+
+      {/* Results View */}
+      {results && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            Import Results
+          </h2>
+          <div className="space-y-3">
+            {results.map((result, idx) => (
+              <div
+                key={idx}
+                className={`flex items-center gap-3 p-3 rounded-lg ${
+                  result.success
+                    ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+                    : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+                }`}
+              >
+                {result.success ? (
+                  <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
+                ) : (
+                  <X className="w-5 h-5 text-red-600 dark:text-red-400" />
+                )}
+                <div className="flex-1">
+                  <p className={`font-medium ${
+                    result.success
+                      ? 'text-green-800 dark:text-green-300'
+                      : 'text-red-800 dark:text-red-300'
+                  }`}>
+                    {result.courseTitle}
+                  </p>
+                  {result.error && (
+                    <p className="text-sm text-red-600 dark:text-red-400">{result.error}</p>
+                  )}
+                </div>
+                {result.success && result.courseId && (
+                  <button
+                    onClick={() => navigate(`/admin/courses/${result.courseId}/edit`)}
+                    className="text-sm text-lsc-orange hover:underline"
+                  >
+                    Edit
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-3 mt-6">
+            <button
+              onClick={() => {
+                setResults(null);
+                setParsedCourses(null);
+                setJsonInput("");
+              }}
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            >
+              Import More
+            </button>
+            <button
+              onClick={() => navigate("/admin/courses")}
+              className="flex-1 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            >
+              View All Courses
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Import Form */}
+      {!results && (
+        <>
+          {/* File Drop Zone */}
+          <div
+            onDrop={handleDrop}
+            onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+            onDragLeave={() => setDragActive(false)}
+            className={`border-2 border-dashed rounded-lg p-8 text-center mb-6 transition-colors ${
+              dragActive
+                ? 'border-lsc-orange bg-lsc-orange/10'
+                : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50'
+            }`}
+          >
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleFileSelect}
+              className="hidden"
+              id="file-upload"
+            />
+            <label htmlFor="file-upload" className="cursor-pointer">
+              <Upload className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+              <p className="text-lsc-dark dark:text-lsc-cream font-medium">
+                Drop a JSON file here or click to upload
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                Supports single course or array of courses
+              </p>
+            </label>
+          </div>
+
+          {/* JSON Input */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <FileJson className="w-5 h-5" />
+                JSON Data
+              </h2>
+              <button
+                onClick={downloadSample}
+                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+              >
+                <Download className="w-4 h-4" />
+                Download Sample
+              </button>
+            </div>
+
+            <textarea
+              value={jsonInput}
+              onChange={(e) => setJsonInput(e.target.value)}
+              placeholder={SAMPLE_JSON}
+              rows={15}
+              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+            />
+
+            {parseError && (
+              <div className="flex items-start gap-2 mt-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-red-600 dark:text-red-400">
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <p className="text-sm">{parseError}</p>
+              </div>
+            )}
+
+            <button
+              onClick={handleParse}
+              disabled={!jsonInput.trim()}
+              className="mt-4 w-full px-4 py-2 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-earth-600 disabled:opacity-50 transition-colors"
+            >
+              Validate JSON
+            </button>
+          </div>
+
+          {/* Preview */}
+          {parsedCourses && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <Check className="w-5 h-5 text-green-600" />
+                Ready to Import ({parsedCourses.length} course{parsedCourses.length !== 1 ? 's' : ''})
+              </h2>
+
+              <div className="space-y-4 mb-6">
+                {parsedCourses.map((course, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <BookOpen className="w-5 h-5 text-lsc-orange mt-0.5" />
+                      <div className="flex-1">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          {course.title}
+                        </h3>
+                        {course.description && (
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                            {course.description}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                            {course.access_level || 'patron'}
+                          </span>
+                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                            {course.difficulty || 'beginner'}
+                          </span>
+                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                            {course.modules.length} modules
+                          </span>
+                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                            {course.modules.reduce((acc, m) => acc + m.lessons.length, 0)} lessons
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setParsedCourses(null)}
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleImport}
+                  disabled={importing}
+                  className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                >
+                  {importing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Importing...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="w-4 h-4" />
+                      Import Courses
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

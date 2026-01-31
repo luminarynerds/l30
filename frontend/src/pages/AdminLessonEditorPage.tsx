@@ -1,0 +1,703 @@
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import api from "../services/api";
+import {
+  Save, ArrowLeft, Loader2, Plus, Trash2, Eye, EyeOff,
+  FileText, Video, HelpCircle, Beaker, FlaskConical,
+  GripVertical, Check, X
+} from "lucide-react";
+
+type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
+
+interface QuizOption {
+  text: string;
+  is_correct: boolean;
+}
+
+interface QuizQuestion {
+  id?: number;
+  question_text: string;
+  question_type: string;
+  options: QuizOption[];
+  explanation: string;
+  sort_order: number;
+  isNew?: boolean;
+}
+
+interface LessonData {
+  id?: number;
+  module_id: number;
+  title: string;
+  lesson_type: LessonType;
+  content: Record<string, unknown>;
+  estimated_minutes: number | null;
+  sensory_notes: string;
+  xp_reward: number;
+  summary: string;
+  visual_aid_url: string;
+  audio_narration_url: string;
+}
+
+const LESSON_TYPE_CONFIG: Record<LessonType, { icon: React.ReactNode; label: string; description: string }> = {
+  article: {
+    icon: <FileText className="w-5 h-5" />,
+    label: 'Article',
+    description: 'Text-based lesson with markdown support'
+  },
+  video: {
+    icon: <Video className="w-5 h-5" />,
+    label: 'Video',
+    description: 'Video content with transcript'
+  },
+  quiz: {
+    icon: <HelpCircle className="w-5 h-5" />,
+    label: 'Quiz',
+    description: 'Multiple choice assessment'
+  },
+  sandbox: {
+    icon: <Beaker className="w-5 h-5" />,
+    label: 'Sandbox',
+    description: 'Interactive practice environment'
+  },
+  lab: {
+    icon: <FlaskConical className="w-5 h-5" />,
+    label: 'Lab',
+    description: 'Hands-on exercise with instructions'
+  },
+};
+
+export default function AdminLessonEditorPage() {
+  const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isNew = lessonId === 'new';
+
+  const moduleIndex = searchParams.get('module');
+  const lessonIndex = searchParams.get('lesson');
+
+  const [loading, setLoading] = useState(!isNew);
+  const [saving, setSaving] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
+
+  const [lesson, setLesson] = useState<LessonData>({
+    module_id: 0,
+    title: "",
+    lesson_type: "article",
+    content: { body: "" },
+    estimated_minutes: 10,
+    sensory_notes: "",
+    xp_reward: 10,
+    summary: "",
+    visual_aid_url: "",
+    audio_narration_url: "",
+  });
+
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+
+  useEffect(() => {
+    if (!isNew && lessonId) {
+      fetchLesson();
+    }
+  }, [lessonId]);
+
+  const fetchLesson = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/learning/lessons/${lessonId}`);
+      const data = response.data;
+
+      setLesson({
+        id: data.id,
+        module_id: data.module_id,
+        title: data.title,
+        lesson_type: data.lesson_type,
+        content: data.content || { body: "" },
+        estimated_minutes: data.estimated_minutes,
+        sensory_notes: data.sensory_notes || "",
+        xp_reward: data.xp_reward || 10,
+        summary: data.summary || "",
+        visual_aid_url: data.visual_aid_url || "",
+        audio_narration_url: data.audio_narration_url || "",
+      });
+
+      if (data.quiz_questions) {
+        setQuizQuestions(data.quiz_questions.map((q: QuizQuestion) => ({
+          ...q,
+          options: q.options || [],
+          explanation: q.explanation || "",
+        })));
+      }
+    } catch (err) {
+      console.error("Error fetching lesson:", err);
+      toast.error("Failed to load lesson");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const payload = {
+        title: lesson.title,
+        lesson_type: lesson.lesson_type,
+        content: lesson.content,
+        estimated_minutes: lesson.estimated_minutes,
+        sensory_notes: lesson.sensory_notes || null,
+        xp_reward: lesson.xp_reward,
+        summary: lesson.summary || null,
+        visual_aid_url: lesson.visual_aid_url || null,
+        audio_narration_url: lesson.audio_narration_url || null,
+      };
+
+      if (isNew) {
+        // For new lessons, we need the module ID from the course
+        toast.error("Please save the lesson from the course builder");
+        return;
+      } else {
+        await api.put(`/learning/lessons/${lessonId}`, payload);
+      }
+
+      // Save quiz questions if this is a quiz lesson
+      if (lesson.lesson_type === 'quiz') {
+        await saveQuizQuestions();
+      }
+
+      toast.success("Lesson saved");
+      navigate(`/admin/courses/${courseId}/edit`);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } } };
+      toast.error(error.response?.data?.detail || "Failed to save lesson");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveQuizQuestions = async () => {
+    for (let i = 0; i < quizQuestions.length; i++) {
+      const question = quizQuestions[i];
+      const payload = {
+        question_text: question.question_text,
+        question_type: question.question_type || "multiple_choice",
+        options: question.options,
+        explanation: question.explanation || null,
+        sort_order: i,
+      };
+
+      try {
+        if (question.isNew || !question.id) {
+          await api.post(`/learning/lessons/${lessonId}/questions`, payload);
+        } else {
+          await api.put(`/learning/questions/${question.id}`, payload);
+        }
+      } catch (err) {
+        console.error("Error saving question:", err);
+      }
+    }
+  };
+
+  const updateContent = (field: string, value: string) => {
+    setLesson(prev => ({
+      ...prev,
+      content: { ...prev.content, [field]: value }
+    }));
+  };
+
+  const addQuizQuestion = () => {
+    setQuizQuestions(prev => [...prev, {
+      question_text: "",
+      question_type: "multiple_choice",
+      options: [
+        { text: "", is_correct: true },
+        { text: "", is_correct: false },
+        { text: "", is_correct: false },
+        { text: "", is_correct: false },
+      ],
+      explanation: "",
+      sort_order: prev.length,
+      isNew: true,
+    }]);
+  };
+
+  const removeQuizQuestion = async (index: number) => {
+    const question = quizQuestions[index];
+    if (question.id && !question.isNew) {
+      try {
+        await api.delete(`/learning/questions/${question.id}`);
+      } catch (err) {
+        toast.error("Failed to delete question");
+        return;
+      }
+    }
+    setQuizQuestions(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const updateQuestion = (index: number, field: string, value: unknown) => {
+    setQuizQuestions(prev => prev.map((q, i) =>
+      i === index ? { ...q, [field]: value } : q
+    ));
+  };
+
+  const updateOption = (questionIndex: number, optionIndex: number, field: string, value: unknown) => {
+    setQuizQuestions(prev => prev.map((q, qi) =>
+      qi === questionIndex ? {
+        ...q,
+        options: q.options.map((o, oi) =>
+          oi === optionIndex ? { ...o, [field]: value } : o
+        )
+      } : q
+    ));
+  };
+
+  const setCorrectOption = (questionIndex: number, optionIndex: number) => {
+    setQuizQuestions(prev => prev.map((q, qi) =>
+      qi === questionIndex ? {
+        ...q,
+        options: q.options.map((o, oi) => ({
+          ...o,
+          is_correct: oi === optionIndex
+        }))
+      } : q
+    ));
+  };
+
+  const addOption = (questionIndex: number) => {
+    setQuizQuestions(prev => prev.map((q, i) =>
+      i === questionIndex ? {
+        ...q,
+        options: [...q.options, { text: "", is_correct: false }]
+      } : q
+    ));
+  };
+
+  const removeOption = (questionIndex: number, optionIndex: number) => {
+    setQuizQuestions(prev => prev.map((q, i) =>
+      i === questionIndex ? {
+        ...q,
+        options: q.options.filter((_, oi) => oi !== optionIndex)
+      } : q
+    ));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-8">
+        <button
+          onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+        </button>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            {isNew ? "Create Lesson" : "Edit Lesson"}
+          </h1>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            {LESSON_TYPE_CONFIG[lesson.lesson_type].description}
+          </p>
+        </div>
+        <button
+          onClick={() => setPreviewMode(!previewMode)}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+            previewMode
+              ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
+              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+          }`}
+        >
+          {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          {previewMode ? 'Edit' : 'Preview'}
+        </button>
+      </div>
+
+      <form onSubmit={handleSave} className="space-y-6">
+        {/* Basic Info */}
+        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700 space-y-4">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            Lesson Details
+          </h2>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={lesson.title}
+              onChange={(e) => setLesson({ ...lesson, title: e.target.value })}
+              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <label htmlFor="lesson-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Type
+              </label>
+              <select
+                id="lesson-type"
+                value={lesson.lesson_type}
+                onChange={(e) => setLesson({ ...lesson, lesson_type: e.target.value as LessonType })}
+                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              >
+                {Object.entries(LESSON_TYPE_CONFIG).map(([value, config]) => (
+                  <option key={value} value={value}>{config.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Duration (min)
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={lesson.estimated_minutes || ''}
+                onChange={(e) => setLesson({ ...lesson, estimated_minutes: parseInt(e.target.value) || null })}
+                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                XP Reward
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={lesson.xp_reward}
+                onChange={(e) => setLesson({ ...lesson, xp_reward: parseInt(e.target.value) || 0 })}
+                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Sensory Notes
+              </label>
+              <input
+                type="text"
+                value={lesson.sensory_notes}
+                onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
+                placeholder="e.g., loud audio"
+                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Content Editor based on lesson type */}
+        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            {LESSON_TYPE_CONFIG[lesson.lesson_type].icon}
+            Content
+          </h2>
+
+          {/* Article Content */}
+          {lesson.lesson_type === 'article' && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Content (Markdown supported)
+                </label>
+                {previewMode ? (
+                  <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
+                    <div dangerouslySetInnerHTML={{ __html: (lesson.content.body as string || '').replace(/\n/g, '<br/>') }} />
+                  </div>
+                ) : (
+                  <textarea
+                    rows={15}
+                    value={(lesson.content.body as string) || ''}
+                    onChange={(e) => updateContent('body', e.target.value)}
+                    placeholder="Write your lesson content here using Markdown..."
+                    className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                  />
+                )}
+              </div>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                Supports Markdown: **bold**, *italic*, # headings, - lists, [links](url), ```code blocks```
+              </p>
+            </div>
+          )}
+
+          {/* Video Content */}
+          {lesson.lesson_type === 'video' && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Video URL
+                </label>
+                <input
+                  type="url"
+                  value={(lesson.content.video_url as string) || ''}
+                  onChange={(e) => updateContent('video_url', e.target.value)}
+                  placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Transcript
+                </label>
+                <textarea
+                  rows={10}
+                  value={(lesson.content.transcript as string) || ''}
+                  onChange={(e) => updateContent('transcript', e.target.value)}
+                  placeholder="Video transcript for accessibility..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Quiz Content */}
+          {lesson.lesson_type === 'quiz' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {quizQuestions.length} question{quizQuestions.length !== 1 ? 's' : ''}
+                </p>
+                <button
+                  type="button"
+                  onClick={addQuizQuestion}
+                  className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Question
+                </button>
+              </div>
+
+              {quizQuestions.length === 0 ? (
+                <div className="text-center py-8 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg">
+                  <HelpCircle className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-2" />
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No questions yet</p>
+                  <button
+                    type="button"
+                    onClick={addQuizQuestion}
+                    className="mt-2 text-lsc-orange hover:underline"
+                  >
+                    Add your first question
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {quizQuestions.map((question, qIndex) => (
+                    <div
+                      key={qIndex}
+                      className="p-4 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
+                    >
+                      <div className="flex items-start gap-3 mb-4">
+                        <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-grab mt-2" />
+                        <span className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                          Q{qIndex + 1}
+                        </span>
+                        <div className="flex-1">
+                          <textarea
+                            rows={2}
+                            value={question.question_text}
+                            onChange={(e) => updateQuestion(qIndex, 'question_text', e.target.value)}
+                            placeholder="Enter your question..."
+                            className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeQuizQuestion(qIndex)}
+                          className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {/* Options */}
+                      <div className="ml-10 space-y-2">
+                        <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                          Answer Options (click to mark correct)
+                        </p>
+                        {question.options.map((option, oIndex) => (
+                          <div key={oIndex} className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setCorrectOption(qIndex, oIndex)}
+                              className={`p-1 rounded-full transition-colors ${
+                                option.is_correct
+                                  ? 'bg-green-500 text-white'
+                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-green-200 dark:hover:bg-green-900/30'
+                              }`}
+                            >
+                              {option.is_correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                            </button>
+                            <input
+                              type="text"
+                              value={option.text}
+                              onChange={(e) => updateOption(qIndex, oIndex, 'text', e.target.value)}
+                              placeholder={`Option ${oIndex + 1}`}
+                              className="flex-1 border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                            />
+                            {question.options.length > 2 && (
+                              <button
+                                type="button"
+                                onClick={() => removeOption(qIndex, oIndex)}
+                                className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {question.options.length < 6 && (
+                          <button
+                            type="button"
+                            onClick={() => addOption(qIndex)}
+                            className="text-xs text-lsc-orange hover:underline ml-8"
+                          >
+                            + Add option
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Explanation */}
+                      <div className="ml-10 mt-4">
+                        <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                          Explanation (shown after answering)
+                        </label>
+                        <input
+                          type="text"
+                          value={question.explanation}
+                          onChange={(e) => updateQuestion(qIndex, 'explanation', e.target.value)}
+                          placeholder="Explain why this answer is correct..."
+                          className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Sandbox/Lab Content */}
+          {(lesson.lesson_type === 'sandbox' || lesson.lesson_type === 'lab') && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Instructions
+                </label>
+                <textarea
+                  rows={6}
+                  value={(lesson.content.instructions as string) || ''}
+                  onChange={(e) => updateContent('instructions', e.target.value)}
+                  placeholder="Step-by-step instructions for this exercise..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Starter Code / Template
+                </label>
+                <textarea
+                  rows={8}
+                  value={(lesson.content.starter_code as string) || ''}
+                  onChange={(e) => updateContent('starter_code', e.target.value)}
+                  placeholder="// Starter code or template..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Expected Solution (for reference)
+                </label>
+                <textarea
+                  rows={8}
+                  value={(lesson.content.solution as string) || ''}
+                  onChange={(e) => updateContent('solution', e.target.value)}
+                  placeholder="// Expected solution..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Accessibility Options */}
+        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            Accessibility
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Summary (for quick scan mode)
+              </label>
+              <textarea
+                rows={3}
+                value={lesson.summary}
+                onChange={(e) => setLesson({ ...lesson, summary: e.target.value })}
+                placeholder="Brief summary of this lesson..."
+                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Visual Aid URL
+                </label>
+                <input
+                  type="url"
+                  value={lesson.visual_aid_url}
+                  onChange={(e) => setLesson({ ...lesson, visual_aid_url: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Audio Narration URL
+                </label>
+                <input
+                  type="url"
+                  value={lesson.audio_narration_url}
+                  onChange={(e) => setLesson({ ...lesson, audio_narration_url: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <div className="flex justify-end gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+            className="px-6 py-3 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+          >
+            <Save className="w-5 h-5" />
+            {saving ? "Saving..." : "Save Lesson"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

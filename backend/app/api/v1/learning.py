@@ -21,6 +21,8 @@ from ...schemas.learning import (
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
+    ModuleCreate, ModuleUpdate, ModuleResponse,
+    LessonCreate, LessonUpdate, LessonResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo
 )
 from .auth import get_current_user, get_current_user_optional
@@ -422,6 +424,212 @@ async def delete_course(
     await db.delete(course)
     await db.commit()
     return {"message": "Course deleted"}
+
+
+@router.get("/admin/courses", response_model=List[CourseListItem])
+async def list_all_courses_admin(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all courses including unpublished (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can access this endpoint")
+
+    # Subquery for module counts per course
+    module_counts = (
+        select(Module.course_id, func.count(Module.id).label("module_count"))
+        .group_by(Module.course_id)
+        .subquery()
+    )
+
+    # Subquery for lesson counts per course
+    lesson_counts = (
+        select(Module.course_id, func.count(Lesson.id).label("lesson_count"))
+        .join(Lesson, Lesson.module_id == Module.id)
+        .group_by(Module.course_id)
+        .subquery()
+    )
+
+    # Main query with counts joined
+    query = (
+        select(
+            Course,
+            func.coalesce(module_counts.c.module_count, 0).label("module_count"),
+            func.coalesce(lesson_counts.c.lesson_count, 0).label("lesson_count"),
+        )
+        .outerjoin(module_counts, Course.id == module_counts.c.course_id)
+        .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
+    )
+
+    result = await db.execute(query.order_by(Course.created_at.desc()))
+    rows = result.all()
+
+    course_list = []
+    for row in rows:
+        course = row[0]
+        module_count = row[1]
+        lesson_count = row[2]
+
+        course_data = CourseListItem(
+            **{c.name: getattr(course, c.name) for c in course.__table__.columns},
+            module_count=module_count,
+            lesson_count=lesson_count,
+        )
+        course_list.append(course_data)
+
+    return course_list
+
+
+# ============ MODULES ============
+
+
+@router.post("/courses/{course_id}/modules", response_model=ModuleResponse)
+async def create_module(
+    course_id: int,
+    module_in: ModuleCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new module in a course (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can create modules")
+
+    course_result = await db.execute(select(Course).where(Course.id == course_id))
+    if not course_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    module_data = module_in.model_dump()
+    module_data["course_id"] = course_id
+    module = Module(**module_data)
+    db.add(module)
+    await db.commit()
+    await db.refresh(module)
+    return module
+
+
+@router.put("/modules/{module_id}", response_model=ModuleResponse)
+async def update_module(
+    module_id: int,
+    module_update: ModuleUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a module (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can update modules")
+
+    result = await db.execute(
+        select(Module).options(selectinload(Module.lessons)).where(Module.id == module_id)
+    )
+    module = result.scalar_one_or_none()
+
+    if not module:
+        raise HTTPException(status_code=404, detail="Module not found")
+
+    update_data = module_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(module, field, value)
+
+    await db.commit()
+    await db.refresh(module)
+    return module
+
+
+@router.delete("/modules/{module_id}")
+async def delete_module(
+    module_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a module and all its lessons (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can delete modules")
+
+    result = await db.execute(select(Module).where(Module.id == module_id))
+    module = result.scalar_one_or_none()
+
+    if not module:
+        raise HTTPException(status_code=404, detail="Module not found")
+
+    await db.delete(module)
+    await db.commit()
+    return {"message": "Module deleted"}
+
+
+# ============ LESSONS ============
+
+
+@router.post("/modules/{module_id}/lessons", response_model=LessonResponse)
+async def create_lesson(
+    module_id: int,
+    lesson_in: LessonCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new lesson in a module (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can create lessons")
+
+    module_result = await db.execute(select(Module).where(Module.id == module_id))
+    if not module_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Module not found")
+
+    lesson_data = lesson_in.model_dump()
+    lesson_data["module_id"] = module_id
+    lesson = Lesson(**lesson_data)
+    db.add(lesson)
+    await db.commit()
+    await db.refresh(lesson)
+    return lesson
+
+
+@router.put("/lessons/{lesson_id}", response_model=LessonResponse)
+async def update_lesson(
+    lesson_id: int,
+    lesson_update: LessonUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a lesson (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can update lessons")
+
+    result = await db.execute(
+        select(Lesson).options(selectinload(Lesson.variants)).where(Lesson.id == lesson_id)
+    )
+    lesson = result.scalar_one_or_none()
+
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    update_data = lesson_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(lesson, field, value)
+
+    await db.commit()
+    await db.refresh(lesson)
+    return lesson
+
+
+@router.delete("/lessons/{lesson_id}")
+async def delete_lesson(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a lesson (admin only)."""
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only admins can delete lessons")
+
+    result = await db.execute(select(Lesson).where(Lesson.id == lesson_id))
+    lesson = result.scalar_one_or_none()
+
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    await db.delete(lesson)
+    await db.commit()
+    return {"message": "Lesson deleted"}
 
 
 # ============ ENROLLMENTS ============
