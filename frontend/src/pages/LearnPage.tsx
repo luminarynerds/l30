@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3 } from 'lucide-react';
+import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3, Play, Zap, Coffee, Target, Lightbulb, Star, Shuffle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
@@ -38,8 +38,18 @@ interface LearningPath {
   is_enrolled?: boolean;
 }
 
+interface LastLesson {
+  lessonId: number;
+  lessonTitle: string;
+  courseId: number;
+  courseTitle: string;
+  viewedAt: string;
+}
+
 // Helper to get/set recently viewed courses in localStorage
 const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
+const LAST_LESSON_KEY = 'lsc_last_lesson';
+
 const getRecentlyViewed = (): RecentlyViewedCourse[] => {
   try {
     const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
@@ -53,6 +63,46 @@ export const addToRecentlyViewed = (course: { id: number; title: string }) => {
   localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
 };
 
+// Last lesson tracking for quick resume
+export const getLastLesson = (): LastLesson | null => {
+  try {
+    const stored = localStorage.getItem(LAST_LESSON_KEY);
+    return stored ? JSON.parse(stored) : null;
+  } catch { return null; }
+};
+
+export const setLastLesson = (lesson: LastLesson) => {
+  localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
+};
+
+// Daily learning tips
+const LEARNING_TIPS = [
+  { tip: "Take breaks every 25 minutes to help information stick better.", icon: Coffee },
+  { tip: "Try explaining what you learned to someone else - it deepens understanding.", icon: Lightbulb },
+  { tip: "It's okay to revisit lessons. Repetition strengthens memory.", icon: RefreshCw },
+  { tip: "Learning at your own pace is more effective than rushing through.", icon: Clock },
+  { tip: "Celebrate small wins - every lesson completed is progress!", icon: Star },
+  { tip: "If you're feeling stuck, try a different content format like audio or visual.", icon: Shuffle },
+  { tip: "Connect new concepts to things you already know.", icon: Target },
+  { tip: "Your brain processes information while you sleep. Rest matters!", icon: Zap },
+];
+
+const getDailyTip = () => {
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  return LEARNING_TIPS[dayOfYear % LEARNING_TIPS.length];
+};
+
+// Motivational messages based on progress
+const getMotivationalMessage = (completedLessons: number, _totalLessons: number, completedCourses: number): string => {
+  if (completedCourses >= 5) return "You're becoming a learning champion! 🏆";
+  if (completedCourses >= 3) return "Three courses complete! You're on a roll!";
+  if (completedCourses >= 1) return "First course done! That's a big milestone!";
+  if (completedLessons >= 10) return "10+ lessons completed! Keep up the momentum!";
+  if (completedLessons >= 5) return "You're making great progress!";
+  if (completedLessons >= 1) return "You've started your journey. Every step counts!";
+  return "Ready to begin? Pick a course that sparks your curiosity!";
+};
+
 export default function LearnPage() {
   const { user, isAuthenticated } = useAuth();
   const { preferences } = usePreferences();
@@ -60,13 +110,16 @@ export default function LearnPage() {
   const [allCourses, setAllCourses] = useState<RecommendedCourse[]>([]);
   const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedCourse[]>([]);
+  const [lastLesson, setLastLessonState] = useState<LastLesson | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const dailyTip = useMemo(() => getDailyTip(), []);
 
   useEffect(() => {
-    // Load recently viewed from localStorage (works for everyone)
+    // Load recently viewed and last lesson from localStorage (works for everyone)
     setRecentlyViewed(getRecentlyViewed());
+    setLastLessonState(getLastLesson());
 
     // Fetch courses and learning paths (public endpoint)
     const fetchPromises: Promise<any>[] = [
@@ -124,6 +177,56 @@ export default function LearnPage() {
       e.course.description?.toLowerCase().includes(term)
     );
   }, [enrolledCourses, searchTerm]);
+
+  // "Got X minutes?" - time-based course suggestions
+  const quickPicks = useMemo(() => {
+    const enrolledIds = new Set(enrolledCourses.map(e => e.course.id));
+    const availableCourses = allCourses.filter(c => !enrolledIds.has(c.id) && c.estimated_minutes);
+
+    return {
+      fiveMin: availableCourses.filter(c => c.estimated_minutes && c.estimated_minutes <= 10).slice(0, 2),
+      fifteenMin: availableCourses.filter(c => c.estimated_minutes && c.estimated_minutes > 10 && c.estimated_minutes <= 20).slice(0, 2),
+      thirtyMin: availableCourses.filter(c => c.estimated_minutes && c.estimated_minutes > 20 && c.estimated_minutes <= 35).slice(0, 2),
+    };
+  }, [enrolledCourses, allCourses]);
+
+  // Dynamic course collections based on available courses
+  const courseCollections = useMemo(() => {
+    const enrolledIds = new Set(enrolledCourses.map(e => e.course.id));
+    const available = allCourses.filter(c => !enrolledIds.has(c.id));
+
+    return [
+      {
+        id: 'quick-wins',
+        title: 'Quick Wins',
+        description: 'Complete in under 30 minutes',
+        icon: Zap,
+        courses: available.filter(c => c.estimated_minutes && c.estimated_minutes <= 30).slice(0, 3),
+      },
+      {
+        id: 'getting-started',
+        title: 'Getting Started',
+        description: 'Perfect for beginners',
+        icon: Target,
+        courses: available.filter(c => c.difficulty === 'beginner').slice(0, 3),
+      },
+      {
+        id: 'level-up',
+        title: 'Level Up',
+        description: 'Ready for a challenge?',
+        icon: TrendingUp,
+        courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
+      },
+    ].filter(collection => collection.courses.length > 0);
+  }, [enrolledCourses, allCourses]);
+
+  // Motivational message
+  const motivationalMessage = useMemo(() => {
+    const completedCourses = enrolledCourses.filter(e => e.enrollment.completed_at).length;
+    const completedLessons = enrolledCourses.reduce((sum, c) => sum + c.completed_lessons, 0);
+    const totalLessons = enrolledCourses.reduce((sum, c) => sum + c.total_lessons, 0);
+    return getMotivationalMessage(completedLessons, totalLessons, completedCourses);
+  }, [enrolledCourses]);
 
   if (loading) {
     return (
@@ -191,6 +294,72 @@ export default function LearnPage() {
             </Link>
           </div>
         </div>
+
+        {/* Quick Resume Banner */}
+        {lastLesson && !searchTerm && (
+          <Link
+            to={`/learn/lesson/${lastLesson.lessonId}`}
+            className="block mb-6 bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-2xl border border-lsc-orange/30 dark:border-lsc-orange/40 p-4 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/30 transition-colors">
+                <Play aria-hidden="true" className="w-5 h-5 text-lsc-orange ml-0.5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Pick up where you left off</p>
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{lastLesson.lessonTitle}</h3>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate">from {lastLesson.courseTitle}</p>
+              </div>
+              <div className="flex-shrink-0">
+                <span className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm group-hover:bg-lsc-orange/90">
+                  Resume <ChevronRight className="w-4 h-4" />
+                </span>
+              </div>
+            </div>
+          </Link>
+        )}
+
+        {/* "Got X minutes?" Quick Picks */}
+        {!searchTerm && (quickPicks.fiveMin.length > 0 || quickPicks.fifteenMin.length > 0 || quickPicks.thirtyMin.length > 0) && (
+          <div className="mb-6">
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+              <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              Got a few minutes?
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {quickPicks.fiveMin.length > 0 && (
+                <Link
+                  to={`/learn/course/${quickPicks.fiveMin[0].id}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors border border-green-200 dark:border-green-800"
+                >
+                  <Zap className="w-4 h-4" />
+                  <span className="font-medium">~10 min</span>
+                  <span className="text-green-600 dark:text-green-300 truncate max-w-32">{quickPicks.fiveMin[0].title}</span>
+                </Link>
+              )}
+              {quickPicks.fifteenMin.length > 0 && (
+                <Link
+                  to={`/learn/course/${quickPicks.fifteenMin[0].id}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors border border-blue-200 dark:border-blue-800"
+                >
+                  <Coffee className="w-4 h-4" />
+                  <span className="font-medium">~15 min</span>
+                  <span className="text-blue-600 dark:text-blue-300 truncate max-w-32">{quickPicks.fifteenMin[0].title}</span>
+                </Link>
+              )}
+              {quickPicks.thirtyMin.length > 0 && (
+                <Link
+                  to={`/learn/course/${quickPicks.thirtyMin[0].id}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors border border-purple-200 dark:border-purple-800"
+                >
+                  <Target className="w-4 h-4" />
+                  <span className="font-medium">~30 min</span>
+                  <span className="text-purple-600 dark:text-purple-300 truncate max-w-32">{quickPicks.thirtyMin[0].title}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Search Bar */}
         {enrolledCourses.length > 0 && (
@@ -378,6 +547,54 @@ export default function LearnPage() {
               </div>
             )}
 
+            {/* Course Collections */}
+            {courseCollections.length > 0 && !searchTerm && (
+              <div>
+                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <Star aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                  Course Collections
+                </h2>
+                <div className="space-y-4">
+                  {courseCollections.map(collection => {
+                    const IconComponent = collection.icon;
+                    return (
+                      <div key={collection.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+                        <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
+                            <IconComponent aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{collection.title}</h3>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{collection.description}</p>
+                          </div>
+                        </div>
+                        <div className="p-4 flex gap-3 overflow-x-auto">
+                          {collection.courses.map(course => (
+                            <Link
+                              key={course.id}
+                              to={`/learn/course/${course.id}`}
+                              className="flex-shrink-0 w-48 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors group"
+                            >
+                              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange">{course.title}</h4>
+                              <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
+                                {course.estimated_minutes && (
+                                  <span className="flex items-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    {course.estimated_minutes}m
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Empty State */}
             {enrolledCourses.length === 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
@@ -441,6 +658,26 @@ export default function LearnPage() {
                 </Link>
               </div>
             )}
+
+            {/* Motivational Message (for enrolled users) */}
+            {isAuthenticated && enrolledCourses.length > 0 && (
+              <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-brown/10 dark:from-lsc-orange/10 dark:to-lsc-brown/20 rounded-xl p-4 border border-lsc-orange/20 dark:border-lsc-orange/30">
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{motivationalMessage}</p>
+              </div>
+            )}
+
+            {/* Daily Learning Tip */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+                  <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wide mb-1">Tip of the Day</h3>
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip.tip}</p>
+                </div>
+              </div>
+            </div>
 
             {/* Quick Links */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
