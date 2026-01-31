@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
+from ..models.catalog import CatalogingStatus, ContentRating, ItemStatus, ItemType, MediaFormat
 
 
 class CatalogItemBase(BaseModel):
@@ -17,6 +17,32 @@ class CatalogItemBase(BaseModel):
     cover_url: str | None = Field(None, max_length=2048)
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
+
+    # Multimedia fields - DVD/Blu-ray/Video
+    director: str | None = Field(None, max_length=255)
+    actors: str | None = Field(None, max_length=1000)
+    runtime_minutes: int | None = None
+    media_format: MediaFormat | None = None
+    content_rating: ContentRating | None = None
+    disc_count: int | None = None
+    studio: str | None = Field(None, max_length=255)
+
+    # Multimedia fields - CD/Vinyl/Audio
+    artist: str | None = Field(None, max_length=255)
+    track_count: int | None = None
+    music_genre: str | None = Field(None, max_length=100)
+
+    # Multimedia fields - Games
+    platform: str | None = Field(None, max_length=100)
+    player_count: str | None = Field(None, max_length=50)
+    game_genre: str | None = Field(None, max_length=100)
+
+    # Multimedia fields - Equipment/Kits
+    brand: str | None = Field(None, max_length=100)
+    model_number: str | None = Field(None, max_length=100)
+    dimensions: str | None = Field(None, max_length=100)
+    material: str | None = Field(None, max_length=100)
+    kit_contents: str | None = Field(None, max_length=5000)
 
 
 class CatalogItemCreate(CatalogItemBase):
@@ -37,6 +63,32 @@ class CatalogItemUpdate(BaseModel):
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
 
+    # Multimedia fields - DVD/Blu-ray/Video
+    director: str | None = Field(None, max_length=255)
+    actors: str | None = Field(None, max_length=1000)
+    runtime_minutes: int | None = None
+    media_format: MediaFormat | None = None
+    content_rating: ContentRating | None = None
+    disc_count: int | None = None
+    studio: str | None = Field(None, max_length=255)
+
+    # Multimedia fields - CD/Vinyl/Audio
+    artist: str | None = Field(None, max_length=255)
+    track_count: int | None = None
+    music_genre: str | None = Field(None, max_length=100)
+
+    # Multimedia fields - Games
+    platform: str | None = Field(None, max_length=100)
+    player_count: str | None = Field(None, max_length=50)
+    game_genre: str | None = Field(None, max_length=100)
+
+    # Multimedia fields - Equipment/Kits
+    brand: str | None = Field(None, max_length=100)
+    model_number: str | None = Field(None, max_length=100)
+    dimensions: str | None = Field(None, max_length=100)
+    material: str | None = Field(None, max_length=100)
+    kit_contents: str | None = Field(None, max_length=5000)
+
 
 class CatalogItemResponse(CatalogItemBase):
     id: int
@@ -53,8 +105,7 @@ class CatalogItemResponse(CatalogItemBase):
     created_at: datetime
     updated_at: datetime | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class CatalogSearchParams(BaseModel):

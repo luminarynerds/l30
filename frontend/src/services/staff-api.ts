@@ -89,6 +89,32 @@ export interface CatalogItemCreate {
   location?: string
   barcode?: string
   status?: string
+
+  // Multimedia fields - DVD/Blu-ray/Video
+  director?: string
+  actors?: string
+  runtime_minutes?: number
+  media_format?: string
+  content_rating?: string
+  disc_count?: number
+  studio?: string
+
+  // Multimedia fields - CD/Vinyl/Audio
+  artist?: string
+  track_count?: number
+  music_genre?: string
+
+  // Multimedia fields - Games
+  platform?: string
+  player_count?: string
+  game_genre?: string
+
+  // Multimedia fields - Equipment/Kits
+  brand?: string
+  model_number?: string
+  dimensions?: string
+  material?: string
+  kit_contents?: string
 }
 
 // ==================== Patron Statistics Types ====================
