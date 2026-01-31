@@ -11,10 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.database import get_db
-from app.core.rate_limit import limiter
-from app.models.permission import Permission, RolePermission, RoleSettings
-from app.models.user import User, UserRole
+from ...core.database import get_db
+from ...core.rate_limit import limiter
+from ...models.permission import Permission, RolePermission, RoleSettings
+from ...models.user import User, UserRole
 
 from .dependencies import require_admin
 

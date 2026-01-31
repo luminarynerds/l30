@@ -15,16 +15,16 @@ from sqlalchemy import and_, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.database import get_db
-from app.core.security import (
+from ...core.database import get_db
+from ...core.security import (
     generate_library_card,
     hash_password,
     create_reset_token,
     hash_reset_token,
 )
-from app.models.audit_log import AuditAction, AuditLog
-from app.models.user import User, UserRole
-from app.schemas.user import UserResponse
+from ...models.audit_log import AuditAction, AuditLog
+from ...models.user import User, UserRole
+from ...schemas.user import UserResponse
 
 from .auth import get_current_user
 from .dependencies import require_admin
