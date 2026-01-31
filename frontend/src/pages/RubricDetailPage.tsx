@@ -1,0 +1,243 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Loader2, PlayCircle, ClipboardList, Download } from 'lucide-react';
+import { RubricViewer } from '../components/rubrics/RubricViewer';
+import { rubricsApi } from '../components/rubrics/api';
+import type { Rubric, RubricAssessment } from '../components/rubrics/types';
+
+/**
+ * Detail page for viewing a rubric and managing assessments.
+ */
+export default function RubricDetailPage() {
+  const { rubricId } = useParams<{ rubricId: string }>();
+  const navigate = useNavigate();
+  const [rubric, setRubric] = useState<Rubric | null>(null);
+  const [assessments, setAssessments] = useState<RubricAssessment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'view' | 'assessments'>('view');
+
+  useEffect(() => {
+    if (rubricId) {
+      loadRubric();
+      loadAssessments();
+    }
+  }, [rubricId]);
+
+  const loadRubric = async () => {
+    try {
+      setLoading(true);
+      const data = await rubricsApi.get(Number(rubricId));
+      setRubric(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load rubric');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadAssessments = async () => {
+    try {
+      const data = await rubricsApi.listAssessments(Number(rubricId));
+      setAssessments(data);
+    } catch (err) {
+      // User might not be logged in, which is fine
+      console.log('Could not load assessments:', err);
+    }
+  };
+
+  const handleExportCSV = () => {
+    if (!rubric) return;
+
+    const levels = Object.keys(rubric.level_labels || {}).sort((a, b) => Number(b) - Number(a));
+    const criteria = rubric.criteria || [];
+
+    // Build CSV content
+    const headers = ['Criteria', ...levels.map((l) => `${rubric.level_labels?.[l]} (${l})`)];
+    const rows = criteria.map((c) => {
+      return [
+        c.name,
+        ...levels.map((l) => (c.levels[l] || []).join('; ')),
+      ];
+    });
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')),
+    ].join('\n');
+
+    // Download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${rubric.title.replace(/[^a-z0-9]/gi, '_')}_rubric.csv`;
+    link.click();
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-blue-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">Loading rubric...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !rubric) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center">
+          <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
+          <Link to="/rubrics" className="text-blue-600 hover:underline">
+            Back to Rubrics
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Back Link */}
+      <Link
+        to="/rubrics"
+        className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Rubrics
+      </Link>
+
+      {/* Actions Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab('view')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              activeTab === 'view'
+                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+            }`}
+          >
+            View Rubric
+          </button>
+          <button
+            onClick={() => setActiveTab('assessments')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
+              activeTab === 'assessments'
+                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+            }`}
+          >
+            <ClipboardList className="h-4 w-4" />
+            My Assessments
+            {assessments.length > 0 && (
+              <span className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">
+                {assessments.length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            onClick={handleExportCSV}
+            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button
+            onClick={() => navigate(`/rubrics/${rubric.id}/assess`)}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+          >
+            <PlayCircle className="h-4 w-4" />
+            Start Assessment
+          </button>
+        </div>
+      </div>
+
+      {/* Content */}
+      {activeTab === 'view' && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <RubricViewer rubric={rubric} />
+        </div>
+      )}
+
+      {activeTab === 'assessments' && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            My Assessments
+          </h2>
+
+          {assessments.length === 0 ? (
+            <div className="text-center py-8">
+              <ClipboardList className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+              <p className="text-gray-500 dark:text-gray-400 mb-4">
+                You haven't completed any assessments with this rubric yet.
+              </p>
+              <button
+                onClick={() => navigate(`/rubrics/${rubric.id}/assess`)}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                Start Your First Assessment
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {assessments.map((assessment) => (
+                <div
+                  key={assessment.id}
+                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer"
+                  onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)}
+                >
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-medium text-gray-900 dark:text-white">
+                        {assessment.target_identifier}
+                      </h3>
+                      {assessment.target_description && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                          {assessment.target_description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <div
+                        className={`text-lg font-bold ${
+                          assessment.percentage && assessment.percentage >= 75
+                            ? 'text-green-600 dark:text-green-400'
+                            : assessment.percentage && assessment.percentage >= 50
+                            ? 'text-yellow-600 dark:text-yellow-400'
+                            : 'text-red-600 dark:text-red-400'
+                        }`}
+                      >
+                        {assessment.percentage !== undefined ? `${assessment.percentage}%` : 'In Progress'}
+                      </div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400">
+                        {assessment.total_score} / {assessment.max_possible_score}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 mt-3 text-sm text-gray-500 dark:text-gray-400">
+                    <span>
+                      {assessment.is_complete ? (
+                        <span className="text-green-600 dark:text-green-400">Completed</span>
+                      ) : (
+                        <span className="text-amber-600 dark:text-amber-400">Draft</span>
+                      )}
+                    </span>
+                    <span>
+                      {new Date(assessment.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

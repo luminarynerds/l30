@@ -27,3 +27,10 @@ from .streaming import (
     UnifiedSearchQuery, UnifiedSearchResponse,
     CatalogStreamingAvailability, BulkStreamingAvailability, DeepLinkResponse
 )
+from .rubric import (
+    RubricCriterionBase, RubricCriterionCreate, RubricCriterionUpdate, RubricCriterionResponse,
+    RubricBase, RubricCreate, RubricUpdate, RubricResponse, RubricWithCriteria, RubricListItem,
+    RubricAssessmentBase, RubricAssessmentCreate, RubricAssessmentUpdate,
+    RubricAssessmentResponse, RubricAssessmentWithRubric,
+    RubricBulkCriteriaCreate, RubricImport, RubricUsageStats
+)
