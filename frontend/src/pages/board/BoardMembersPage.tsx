@@ -148,7 +148,7 @@ export default function BoardMembersPage() {
       )}
 
       <div className="mt-12 bg-lsc-cream rounded-2xl p-6">
-        <h2 className="text-xl font-semibold mb-4">About the Board</h2>
+        <h2 className="text-xl font-semibold mb-4 text-gray-900">About the Board</h2>
         <p className="text-gray-600 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}
