@@ -148,11 +148,11 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     }
   }, [])
 
-  const toggleDropdown = () => {
+  const toggleDropdown = useCallback(() => {
     setIsOpen((prev) => !prev)
-  }
+  }, [])
 
-  const handleMarkAllRead = async () => {
+  const handleMarkAllRead = useCallback(async () => {
     setMarkingAllRead(true)
     try {
       await api.post('/api/v1/strategic/notifications/mark-all-read')
@@ -163,9 +163,9 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     } finally {
       setMarkingAllRead(false)
     }
-  }
+  }, [])
 
-  const handleNotificationClick = async (notification: Notification) => {
+  const handleNotificationClick = useCallback(async (notification: Notification) => {
     // Mark as read if unread
     if (!notification.is_read) {
       try {
@@ -189,7 +189,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     } else if (notification.related_milestone_id) {
       navigate(`/strategic-plan?milestone=${notification.related_milestone_id}`)
     }
-  }
+  }, [navigate])
 
   const getNotificationIcon = (type: string) => {
     const config = notificationConfig[type] || notificationConfig.progress
