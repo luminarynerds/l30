@@ -120,6 +120,8 @@ const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementP
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
 const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
+// Public domain eBooks
+const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -160,6 +162,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="releases" element={<ReleaseRadarPage />} />
               <Route path="digital" element={<DigitalResourcesPage />} />
               <Route path="streaming" element={<StreamingPage />} />
+              <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<AccountPage />} />
