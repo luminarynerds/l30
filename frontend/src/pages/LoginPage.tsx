@@ -85,7 +85,7 @@ export default function LoginPage(): React.ReactElement {
                     : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
-                <Mail className="w-4 h-4" />
+                <Mail className="w-4 h-4" aria-hidden="true" />
                 {t('auth.email')}
               </button>
               <button
@@ -99,7 +99,7 @@ export default function LoginPage(): React.ReactElement {
                     : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
-                <CreditCard className="w-4 h-4" />
+                <CreditCard className="w-4 h-4" aria-hidden="true" />
                 {t('auth.libraryCard')}
               </button>
             </div>
@@ -149,7 +149,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -179,7 +179,7 @@ export default function LoginPage(): React.ReactElement {
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder={t('auth.libraryCardPlaceholder')}
                   />
-                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     {t('auth.libraryCardHint')}
                   </p>
                 </div>
@@ -204,7 +204,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePin') : t('auth.showPin')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -250,7 +250,7 @@ export default function LoginPage(): React.ReactElement {
                   {t('auth.createAccountNow')}
                 </a>
               </p>
-              <a href="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 hover:underline">
+              <a href="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                 {t('auth.forgotPassword')}
               </a>
             </div>
@@ -258,8 +258,8 @@ export default function LoginPage(): React.ReactElement {
         </div>
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-          {t('auth.needHelp')} <a href="/contact" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.contactUs')}</a>
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+          {t('auth.needHelp')} <a href="/contact" className="hover:underline focus:underline text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</a>
         </p>
       </div>
     </div>
