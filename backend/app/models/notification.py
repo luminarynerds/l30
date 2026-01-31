@@ -43,6 +43,10 @@ class NotificationType(str, Enum):
     TRAINING_SKILL_ASSESSMENT_DUE = "training_skill_assessment_due"
     TRAINING_WEEKLY_DIGEST = "training_weekly_digest"
 
+    # Board governance notifications
+    BOARD_MEETING_SCHEDULED = "board_meeting_scheduled"
+    BOARD_AGENDA_PUBLISHED = "board_agenda_published"
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""

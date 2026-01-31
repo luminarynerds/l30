@@ -41,6 +41,9 @@ class BoardMeeting(Base):
     minutes_approved_date = Column(DateTime(timezone=True))
     minutes_approved_by_id = Column(Integer, ForeignKey("users.id"))
 
+    agenda_published_at = Column(DateTime(timezone=True))
+    agenda_published_by_id = Column(Integer, ForeignKey("users.id"))
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -69,3 +72,4 @@ class BoardMeeting(Base):
     )
     created_by = relationship("User", foreign_keys=[created_by_id])
     minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])
+    agenda_published_by = relationship("User", foreign_keys=[agenda_published_by_id])
