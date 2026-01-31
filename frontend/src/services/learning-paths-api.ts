@@ -1,94 +1,128 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
-// Types
+// Types - aligned with backend schemas
 export interface LearningPath {
   id: number
   title: string
   description: string | null
-  difficulty_level: 'beginner' | 'intermediate' | 'advanced'
-  estimated_hours: number | null
-  status: 'draft' | 'published' | 'archived'
-  course_count: number
-  enrolled_count: number
   thumbnail_url: string | null
-  created_by: number
+  status: 'draft' | 'published' | 'archived'
+  is_public: boolean
+  estimated_hours: number | null
+  difficulty: 'beginner' | 'intermediate' | 'advanced' | null
+  tags: string[]
+  enforce_prerequisites: boolean
   created_at: string
-  updated_at: string
-}
-
-export interface LearningPathDetail extends LearningPath {
-  courses: LearningPathCourse[]
-  enrollment?: LearningPathEnrollment
+  updated_at: string | null
+  created_by_id: number | null
 }
 
 export interface LearningPathCourse {
   id: number
-  path_id: number
+  learning_path_id: number
   course_id: number
-  course_title: string
-  course_description: string | null
-  order: number
-  required: boolean
-  estimated_hours: number | null
+  sort_order: number
+  is_required: boolean
+  prerequisite_course_ids: number[]
+  description: string | null
+  created_at: string
+  // Extended fields from PathCourseWithDetails (only present in detail responses)
+  course_title?: string | null
+  course_thumbnail?: string | null
+  course_estimated_minutes?: number | null
+  course_difficulty?: string | null
+  is_completed?: boolean
+  can_access?: boolean
+}
+
+export interface LearningPathDetail extends LearningPath {
+  courses: LearningPathCourse[]
+  total_courses: number
+  required_courses: number
+  optional_courses: number
+  is_enrolled: boolean
+  enrollment_progress: number
 }
 
 export interface LearningPathEnrollment {
   id: number
   user_id: number
-  path_id: number
-  status: 'active' | 'completed' | 'paused'
+  learning_path_id: number
+  status: 'not_started' | 'in_progress' | 'completed'
   progress_percentage: number
+  completed_course_ids: number[]
   enrolled_at: string
+  started_at: string | null
   completed_at: string | null
-  courses_completed: number
+  last_accessed_at: string | null
+}
+
+export interface LearningPathEnrollmentDetail extends LearningPathEnrollment {
+  path_title: string
+  path_thumbnail: string | null
+  path_description: string | null
   total_courses: number
+  completed_courses: number
+  next_course_id: number | null
 }
 
 export interface LearningPathCreateData {
   title: string
   description?: string
-  difficulty_level: string
-  estimated_hours?: number
   thumbnail_url?: string
+  status?: string
+  is_public?: boolean
+  estimated_hours?: number
+  difficulty?: string
+  tags?: string[]
+  enforce_prerequisites?: boolean
+  courses?: PathCourseCreateData[]
 }
 
 export interface LearningPathUpdateData {
   title?: string
   description?: string
-  difficulty_level?: string
-  estimated_hours?: number
-  status?: string
   thumbnail_url?: string
+  status?: string
+  is_public?: boolean
+  estimated_hours?: number
+  difficulty?: string
+  tags?: string[]
+  enforce_prerequisites?: boolean
 }
 
 export interface PathCourseCreateData {
   course_id: number
-  order?: number
-  required?: boolean
+  sort_order?: number
+  is_required?: boolean
+  prerequisite_course_ids?: number[]
+  description?: string
 }
 
 export interface PathCourseUpdateData {
-  order?: number
-  required?: boolean
+  sort_order?: number
+  is_required?: boolean
+  prerequisite_course_ids?: number[]
+  description?: string
 }
 
 // Public API
 export async function getLearningPaths(params?: {
-  difficulty_level?: string
   status?: string
-  page?: number
-  per_page?: number
-}): Promise<{ items: LearningPath[]; total: number }> {
+  is_public?: boolean
+  skip?: number
+  limit?: number
+}): Promise<LearningPath[]> {
   const token = getAccessToken()
   const searchParams = new URLSearchParams()
-  if (params?.difficulty_level) searchParams.set('difficulty_level', params.difficulty_level)
   if (params?.status) searchParams.set('status', params.status)
-  if (params?.page) searchParams.set('page', params.page.toString())
-  if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
+  if (params?.is_public !== undefined) searchParams.set('is_public', String(params.is_public))
+  if (params?.skip) searchParams.set('skip', params.skip.toString())
+  if (params?.limit) searchParams.set('limit', params.limit.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: LearningPath[]; total: number }>(`/learning-paths${query}`, { token: token || undefined })
+    return await fetchApi<LearningPath[]>(`/learning-paths${query}`, { token: token || undefined })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -124,10 +158,10 @@ export async function enrollInLearningPath(pathId: number): Promise<LearningPath
   }
 }
 
-export async function getMyLearningPathEnrollments(): Promise<LearningPathEnrollment[]> {
+export async function getMyLearningPathEnrollments(): Promise<LearningPathEnrollmentDetail[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<LearningPathEnrollment[]>('/learning-paths/enrollments/my', { token: token || undefined })
+    return await fetchApi<LearningPathEnrollmentDetail[]>('/learning-paths/enrollments/my', { token: token || undefined })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
