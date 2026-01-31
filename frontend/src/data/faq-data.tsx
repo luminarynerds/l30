@@ -17,7 +17,9 @@ import {
   Bot,
   Bell,
   BookMarked,
-  GraduationCap
+  GraduationCap,
+  Feather,
+  Activity
 } from 'lucide-react'
 
 export interface FAQItem {
@@ -1447,7 +1449,7 @@ export const faqCategories: FAQCategory[] = [
   {
     id: 'indie-catalog',
     title: 'Indie Authors & eBooks',
-    icon: <BookOpen className="w-5 h-5" />,
+    icon: <Feather className="w-5 h-5" />,
     description: 'Discover and support independent authors',
     items: [
       {
@@ -1515,7 +1517,7 @@ export const faqCategories: FAQCategory[] = [
   {
     id: 'system-status',
     title: 'System Status & Technical',
-    icon: <Bot className="w-5 h-5" />,
+    icon: <Activity className="w-5 h-5" />,
     description: 'Check if services are working and understand how our APIs work',
     items: [
       {
@@ -1523,7 +1525,7 @@ export const faqCategories: FAQCategory[] = [
         quickAnswer: 'Visit our System Status page to see if everything is working or if something is broken.',
         answer: (
           <div className="space-y-3">
-            <p>Check <a href="/api/v1/api-status/dashboard" className="text-lsc-orange hover:underline font-medium">System Status</a> anytime to see if the library system is up and running.</p>
+            <p>Check <a href="/status" className="text-lsc-orange hover:underline font-medium">System Status</a> anytime to see if the library system is up and running.</p>
             <p className="mt-3">You'll see:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li><strong>Overall status:</strong> Is everything working?</li>
@@ -1559,7 +1561,7 @@ export const faqCategories: FAQCategory[] = [
         answer: (
           <div className="space-y-3">
             <p className="font-medium">Step 1: Check System Status</p>
-            <p>Visit <a href="/api/v1/api-status/dashboard" className="text-lsc-orange hover:underline">System Status</a> first. If a service shows "offline," we're already working on it.</p>
+            <p>Visit <a href="/status" className="text-lsc-orange hover:underline">System Status</a> first. If a service shows "offline," we're already working on it.</p>
             <p className="font-medium mt-4">Step 2: If everything shows "operational" but something still seems broken</p>
             <p>Contact us directly:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
