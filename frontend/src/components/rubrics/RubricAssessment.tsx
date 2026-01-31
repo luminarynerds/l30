@@ -1,0 +1,490 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Save,
+  Send,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  Info,
+  MessageSquare,
+  ExternalLink,
+} from 'lucide-react';
+import type { Rubric, RubricAssessment as RubricAssessmentType, RubricCriterion } from './types';
+import { rubricsApi } from './api';
+
+interface Props {
+  rubric: Rubric;
+  existingAssessment?: RubricAssessmentType | null;
+  onSave?: (assessment: RubricAssessmentType) => void;
+  onComplete?: (assessment: RubricAssessmentType) => void;
+  showToast?: (message: string, type: 'success' | 'error') => void;
+}
+
+/**
+ * Interactive rubric assessment component.
+ * Allows users to score each criterion and add notes.
+ */
+export const RubricAssessment: React.FC<Props> = ({
+  rubric,
+  existingAssessment,
+  onSave,
+  onComplete,
+  showToast,
+}) => {
+  const [targetIdentifier, setTargetIdentifier] = useState(existingAssessment?.target_identifier || '');
+  const [targetDescription, setTargetDescription] = useState(existingAssessment?.target_description || '');
+  const [scores, setScores] = useState<Record<string, number>>(existingAssessment?.scores || {});
+  const [notes, setNotes] = useState<Record<string, string>>(existingAssessment?.notes || {});
+  const [overallNotes, setOverallNotes] = useState(existingAssessment?.overall_notes || '');
+  const [saving, setSaving] = useState(false);
+  const [completing, setCompleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [assessmentId, setAssessmentId] = useState<number | null>(existingAssessment?.id || null);
+  const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
+
+  const criteria = rubric.criteria || [];
+  const levels = Object.keys(rubric.level_labels || {}).sort((a, b) => Number(b) - Number(a));
+
+  // Calculate current score
+  const calculateScore = useCallback(() => {
+    let total = 0;
+    let maxPossible = 0;
+
+    criteria.forEach((criterion) => {
+      const score = scores[String(criterion.id)] || 0;
+      total += score * criterion.weight;
+      maxPossible += rubric.max_score * criterion.weight;
+    });
+
+    return {
+      total,
+      maxPossible,
+      percentage: maxPossible > 0 ? Math.round((total / maxPossible) * 100) : 0,
+    };
+  }, [criteria, scores, rubric.max_score]);
+
+  const { total, maxPossible, percentage } = calculateScore();
+
+  // Check if all criteria have been scored
+  const allScored = criteria.every((c) => scores[String(c.id)] !== undefined);
+
+  const handleScoreChange = (criterionId: number, score: number) => {
+    setScores((prev) => ({
+      ...prev,
+      [String(criterionId)]: score,
+    }));
+  };
+
+  const handleNoteChange = (criterionId: number, note: string) => {
+    setNotes((prev) => ({
+      ...prev,
+      [String(criterionId)]: note,
+    }));
+  };
+
+  const toggleNoteExpand = (criterionId: number) => {
+    setExpandedNotes((prev) => ({
+      ...prev,
+      [String(criterionId)]: !prev[String(criterionId)],
+    }));
+  };
+
+  const handleSave = async () => {
+    if (!targetIdentifier.trim()) {
+      setError('Please enter what you are assessing');
+      return;
+    }
+
+    setError(null);
+    setSaving(true);
+
+    try {
+      let assessment: RubricAssessmentType;
+
+      if (assessmentId) {
+        // Update existing
+        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, {
+          target_identifier: targetIdentifier.trim(),
+          target_description: targetDescription.trim() || undefined,
+          scores,
+          notes,
+          overall_notes: overallNotes.trim() || undefined,
+        });
+      } else {
+        // Create new
+        assessment = await rubricsApi.createAssessment(rubric.id, {
+          rubric_id: rubric.id,
+          target_identifier: targetIdentifier.trim(),
+          target_description: targetDescription.trim() || undefined,
+          scores,
+          notes,
+          overall_notes: overallNotes.trim() || undefined,
+        });
+        setAssessmentId(assessment.id);
+      }
+
+      showToast?.('Assessment saved', 'success');
+      onSave?.(assessment);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save';
+      setError(message);
+      showToast?.(message, 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleComplete = async () => {
+    if (!targetIdentifier.trim()) {
+      setError('Please enter what you are assessing');
+      return;
+    }
+
+    if (!allScored) {
+      setError('Please score all criteria before completing');
+      return;
+    }
+
+    setError(null);
+    setCompleting(true);
+
+    try {
+      let assessment: RubricAssessmentType;
+
+      if (assessmentId) {
+        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, {
+          target_identifier: targetIdentifier.trim(),
+          target_description: targetDescription.trim() || undefined,
+          scores,
+          notes,
+          overall_notes: overallNotes.trim() || undefined,
+          is_complete: true,
+        });
+      } else {
+        assessment = await rubricsApi.createAssessment(rubric.id, {
+          rubric_id: rubric.id,
+          target_identifier: targetIdentifier.trim(),
+          target_description: targetDescription.trim() || undefined,
+          scores,
+          notes,
+          overall_notes: overallNotes.trim() || undefined,
+        });
+        // Then mark complete
+        assessment = await rubricsApi.updateAssessment(rubric.id, assessment.id, {
+          is_complete: true,
+        });
+      }
+
+      showToast?.('Assessment completed!', 'success');
+      onComplete?.(assessment);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to complete';
+      setError(message);
+      showToast?.(message, 'error');
+    } finally {
+      setCompleting(false);
+    }
+  };
+
+  const getScoreColor = (pct: number) => {
+    if (pct >= 75) return 'text-green-600 dark:text-green-400';
+    if (pct >= 50) return 'text-yellow-600 dark:text-yellow-400';
+    return 'text-red-600 dark:text-red-400';
+  };
+
+  return (
+    <div className="rubric-assessment">
+      {/* Header with target info */}
+      <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          Assessment Details
+        </h3>
+        <div className="space-y-4">
+          <div>
+            <label
+              htmlFor="target-identifier"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              What are you assessing? *
+            </label>
+            <input
+              id="target-identifier"
+              type="text"
+              value={targetIdentifier}
+              onChange={(e) => setTargetIdentifier(e.target.value)}
+              placeholder="e.g., ChatGPT, Copilot, My AI Project"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="target-description"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Description (optional)
+            </label>
+            <textarea
+              id="target-description"
+              value={targetDescription}
+              onChange={(e) => setTargetDescription(e.target.value)}
+              rows={2}
+              placeholder="Brief description of what you're assessing..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Score Summary */}
+      <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">Current Score</span>
+            <div className={`text-3xl font-bold ${getScoreColor(percentage)}`}>
+              {total} / {maxPossible}
+            </div>
+          </div>
+          <div className="text-right">
+            <span className="text-sm text-gray-500 dark:text-gray-400">Percentage</span>
+            <div className={`text-3xl font-bold ${getScoreColor(percentage)}`}>
+              {percentage}%
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div
+            className={`h-2 rounded-full transition-all duration-300 ${
+              percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+            }`}
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        {!allScored && (
+          <p className="mt-2 text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1">
+            <Info className="h-4 w-4" />
+            Score all criteria to complete the assessment
+          </p>
+        )}
+      </div>
+
+      {/* Criteria Assessment */}
+      <div className="space-y-6">
+        {criteria.map((criterion, idx) => (
+          <CriterionAssessment
+            key={criterion.id}
+            criterion={criterion}
+            levels={levels}
+            levelLabels={rubric.level_labels}
+            selectedScore={scores[String(criterion.id)]}
+            note={notes[String(criterion.id)] || ''}
+            isNoteExpanded={expandedNotes[String(criterion.id)] || false}
+            onScoreChange={(score) => handleScoreChange(criterion.id, score)}
+            onNoteChange={(note) => handleNoteChange(criterion.id, note)}
+            onToggleNote={() => toggleNoteExpand(criterion.id)}
+            index={idx + 1}
+          />
+        ))}
+      </div>
+
+      {/* Overall Notes */}
+      <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <label
+          htmlFor="overall-notes"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
+          Overall Notes & Summary
+        </label>
+        <textarea
+          id="overall-notes"
+          value={overallNotes}
+          onChange={(e) => setOverallNotes(e.target.value)}
+          rows={4}
+          placeholder="Add any overall observations, recommendations, or action items..."
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+        />
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center gap-2 text-red-700 dark:text-red-300">
+          <AlertCircle className="h-5 w-5 flex-shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-end">
+        <button
+          onClick={handleSave}
+          disabled={saving || completing}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          Save Draft
+        </button>
+        <button
+          onClick={handleComplete}
+          disabled={saving || completing || !allScored}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {completing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CheckCircle className="h-4 w-4" />
+          )}
+          Complete Assessment
+        </button>
+      </div>
+
+      {/* Attribution */}
+      {rubric.source_attribution && (
+        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
+          <p>{rubric.source_attribution}</p>
+          {rubric.source_url && (
+            <a
+              href={rubric.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 mt-1"
+            >
+              View source <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Sub-component for individual criterion assessment
+interface CriterionAssessmentProps {
+  criterion: RubricCriterion;
+  levels: string[];
+  levelLabels: Record<string, string>;
+  selectedScore?: number;
+  note: string;
+  isNoteExpanded: boolean;
+  onScoreChange: (score: number) => void;
+  onNoteChange: (note: string) => void;
+  onToggleNote: () => void;
+  index: number;
+}
+
+const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
+  criterion,
+  levels,
+  levelLabels,
+  selectedScore,
+  note,
+  isNoteExpanded,
+  onScoreChange,
+  onNoteChange,
+  onToggleNote,
+  index,
+}) => {
+  return (
+    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+      {/* Criterion Header */}
+      <div className="bg-gray-100 dark:bg-gray-800 px-4 py-3 flex items-center justify-between">
+        <div>
+          <span className="text-sm text-gray-500 dark:text-gray-400 mr-2">
+            {index}.
+          </span>
+          <span className="font-semibold text-gray-900 dark:text-white">
+            {criterion.name}
+          </span>
+          {criterion.weight > 1 && (
+            <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
+              {criterion.weight}x weight
+            </span>
+          )}
+        </div>
+        <button
+          onClick={onToggleNote}
+          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+          title="Add note"
+        >
+          <MessageSquare className={`h-5 w-5 ${note ? 'fill-blue-500 text-blue-500' : ''}`} />
+        </button>
+      </div>
+
+      {criterion.description && (
+        <div className="px-4 py-2 bg-gray-50 dark:bg-gray-850 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+          {criterion.description}
+        </div>
+      )}
+
+      {/* Level Options */}
+      <div className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {levels.map((level) => {
+            const levelNum = Number(level);
+            const isSelected = selectedScore === levelNum;
+            const descriptors = criterion.levels[level] || [];
+
+            return (
+              <button
+                key={level}
+                onClick={() => onScoreChange(levelNum)}
+                className={`
+                  p-3 rounded-lg border-2 text-left transition-all
+                  ${
+                    isSelected
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+                      : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
+                  }
+                `}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span
+                    className={`font-semibold ${
+                      isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
+                    }`}
+                  >
+                    {levelLabels[level] || `Level ${level}`}
+                  </span>
+                  <span
+                    className={`text-lg font-bold ${
+                      isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
+                    }`}
+                  >
+                    {level}
+                  </span>
+                </div>
+                <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                  {descriptors.slice(0, 2).map((desc, i) => (
+                    <li key={i} className="truncate">
+                      {desc}
+                    </li>
+                  ))}
+                  {descriptors.length > 2 && (
+                    <li className="text-gray-400">+{descriptors.length - 2} more...</li>
+                  )}
+                </ul>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Note Section */}
+      {isNoteExpanded && (
+        <div className="px-4 pb-4">
+          <textarea
+            value={note}
+            onChange={(e) => onNoteChange(e.target.value)}
+            rows={2}
+            placeholder="Add notes for this criterion..."
+            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default RubricAssessment;

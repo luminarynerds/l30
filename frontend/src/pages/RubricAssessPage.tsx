@@ -1,0 +1,174 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
+import { RubricAssessment } from '../components/rubrics/RubricAssessment';
+import { rubricsApi } from '../components/rubrics/api';
+import type { Rubric, RubricAssessment as RubricAssessmentType } from '../components/rubrics/types';
+
+/**
+ * Page for performing an assessment using a rubric.
+ */
+export default function RubricAssessPage() {
+  const { rubricId, assessmentId } = useParams<{ rubricId: string; assessmentId?: string }>();
+  const navigate = useNavigate();
+  const [rubric, setRubric] = useState<Rubric | null>(null);
+  const [existingAssessment, setExistingAssessment] = useState<RubricAssessmentType | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [completed, setCompleted] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  useEffect(() => {
+    if (rubricId) {
+      loadData();
+    }
+  }, [rubricId, assessmentId]);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const rubricData = await rubricsApi.get(Number(rubricId));
+      setRubric(rubricData);
+
+      if (assessmentId) {
+        const assessmentData = await rubricsApi.getAssessment(
+          Number(rubricId),
+          Number(assessmentId)
+        );
+        setExistingAssessment(assessmentData);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const showToast = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleComplete = (assessment: RubricAssessmentType) => {
+    setCompleted(true);
+    setExistingAssessment(assessment);
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-blue-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !rubric) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center">
+          <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
+          <Link to="/rubrics" className="text-blue-600 hover:underline">
+            Back to Rubrics
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (completed && existingAssessment) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 text-center">
+          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/40 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            Assessment Complete!
+          </h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            You've completed your assessment of "{existingAssessment.target_identifier}"
+          </p>
+
+          <div className="bg-gray-50 dark:bg-gray-750 rounded-lg p-6 mb-6">
+            <div className="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+              {existingAssessment.percentage}%
+            </div>
+            <div className="text-gray-500 dark:text-gray-400">
+              {existingAssessment.total_score} / {existingAssessment.max_possible_score} points
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              to={`/rubrics/${rubric.id}`}
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+            >
+              View Rubric
+            </Link>
+            <button
+              onClick={() => {
+                setCompleted(false);
+                setExistingAssessment(null);
+                navigate(`/rubrics/${rubric.id}/assess`);
+              }}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Start New Assessment
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Toast */}
+      {toast && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${
+            toast.type === 'success'
+              ? 'bg-green-100 text-green-800 dark:bg-green-900/80 dark:text-green-200'
+              : 'bg-red-100 text-red-800 dark:bg-red-900/80 dark:text-red-200'
+          }`}
+        >
+          {toast.message}
+        </div>
+      )}
+
+      {/* Back Link */}
+      <Link
+        to={`/rubrics/${rubric.id}`}
+        className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to {rubric.title}
+      </Link>
+
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          {existingAssessment ? 'Edit Assessment' : 'New Assessment'}
+        </h1>
+        <p className="text-gray-600 dark:text-gray-300">
+          Using: <span className="font-medium">{rubric.title}</span>
+        </p>
+      </div>
+
+      {/* Assessment Form */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <RubricAssessment
+          rubric={rubric}
+          existingAssessment={existingAssessment}
+          showToast={showToast}
+          onComplete={handleComplete}
+        />
+      </div>
+    </div>
+  );
+}
