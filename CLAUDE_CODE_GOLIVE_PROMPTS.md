@@ -21,6 +21,8 @@ A comprehensive collection of Claude Code prompts to test, analyze, and prepare 
 13. [Integration Testing](#13-integration-testing)
 14. [Error Handling & Resilience](#14-error-handling--resilience)
 15. [Go-Live Checklist Validation](#15-go-live-checklist-validation)
+16. [UI/UX Quality Assurance](#16-uiux-quality-assurance)
+17. [Database Operations & Optimization](#17-database-operations--optimization)
 
 ---
 
@@ -930,6 +932,305 @@ Perform final go-live validation:
 6. Verify team is ready for support
 7. Check communication plan for launch
 Provide final go/no-go recommendation with any blocking issues.
+```
+
+---
+
+## 16. UI/UX Quality Assurance
+
+### 16.1 Design System Consistency Audit
+```
+Analyze the frontend codebase for design system consistency:
+- Check Tailwind CSS usage patterns across components
+- Verify color palette consistency (brand colors, semantic colors)
+- Check typography scale consistency (font sizes, weights, line heights)
+- Verify spacing/padding consistency using design tokens
+- Check component styling patterns match across pages
+- Identify inline styles that should use design tokens
+- Review custom CSS for conflicts with design system
+Provide a report of design inconsistencies with specific file locations and recommendations.
+```
+
+### 16.2 User Flow Analysis
+```
+Map and analyze critical user flows in the frontend:
+- Patron registration and first-time login experience
+- Book search, discovery, and checkout flow
+- Hold placement and management flow
+- Account settings and profile management
+- Staff circulation desk workflows
+- Learning course enrollment and completion
+For each flow, identify:
+- Number of steps/clicks required
+- Potential friction points or confusion
+- Missing feedback or confirmation states
+- Opportunities to streamline the experience
+Provide UX improvement recommendations prioritized by user impact.
+```
+
+### 16.3 Responsive Design Validation
+```
+Test responsive design implementation across breakpoints:
+- Check layout behavior at mobile (320px, 375px, 414px)
+- Verify tablet layouts (768px, 1024px)
+- Test desktop layouts (1280px, 1440px, 1920px)
+For each breakpoint verify:
+- Navigation collapses/expands correctly
+- Touch targets are minimum 44x44px on mobile
+- Text remains readable without horizontal scrolling
+- Images scale appropriately
+- Tables have mobile-friendly alternatives
+- Modals and dialogs work on small screens
+Report responsive issues with specific components and breakpoints.
+```
+
+### 16.4 Loading States & Skeleton Screens Review
+```
+Audit loading state implementations across the application:
+- Check all async data fetching has loading indicators
+- Verify skeleton screens are used for content areas
+- Check button loading states during form submission
+- Verify page transitions have appropriate loading feedback
+- Check for layout shift when content loads (CLS issues)
+- Verify loading states are accessible (aria-busy, aria-live)
+- Check timeout handling for slow loads
+Identify components missing loading states and provide implementation recommendations.
+```
+
+### 16.5 Error State & Empty State Design
+```
+Review error and empty state handling in the UI:
+- Check all API errors display user-friendly messages
+- Verify empty states have helpful messaging and CTAs
+- Check form validation error display and placement
+- Verify 404 and error pages are properly designed
+- Check network error handling with retry options
+- Verify session timeout has clear messaging
+- Check error states maintain consistent styling
+For each issue found, provide specific component location and recommended improvements.
+```
+
+### 16.6 Interactive Feedback & Micro-interactions
+```
+Analyze interactive feedback throughout the application:
+- Check hover states on all clickable elements
+- Verify focus states are visible and accessible
+- Check active/pressed states on buttons
+- Verify success feedback (toasts, confirmations)
+- Check warning/destructive action confirmations
+- Verify form input feedback (valid, invalid, typing)
+- Check transition animations are smooth (no jank)
+- Verify disabled states are visually clear
+Report missing or inconsistent interactive feedback with recommendations.
+```
+
+### 16.7 Navigation & Information Architecture
+```
+Audit the navigation system and information architecture:
+- Check primary navigation is clear and consistent
+- Verify breadcrumbs are implemented where needed
+- Check back navigation works correctly
+- Verify current page/section is clearly indicated
+- Check search functionality is prominently accessible
+- Verify sidebar navigation scrolls independently
+- Check mobile navigation patterns (hamburger, bottom nav)
+- Verify deep linking works for shareable URLs
+Provide navigation UX improvements and IA recommendations.
+```
+
+### 16.8 Form UX & Validation Patterns
+```
+Review all forms in the application for UX best practices:
+- Check form field labels are clear and visible
+- Verify placeholder text doesn't replace labels
+- Check required field indicators are consistent
+- Verify inline validation provides immediate feedback
+- Check error messages are specific and actionable
+- Verify multi-step forms have progress indicators
+- Check form autofill works correctly
+- Verify tab order is logical
+- Check submit buttons are clearly visible
+- Verify long forms have save/draft functionality
+List forms needing UX improvements with specific recommendations.
+```
+
+### 16.9 Visual Hierarchy & Content Prioritization
+```
+Analyze visual hierarchy and content layout:
+- Check heading hierarchy is logical (h1 -> h2 -> h3)
+- Verify primary actions are visually prominent
+- Check secondary actions are appropriately styled
+- Verify content scanning patterns (F-pattern, Z-pattern)
+- Check whitespace usage for content separation
+- Verify call-to-action placement is effective
+- Check important information is above the fold
+- Verify visual weight guides user attention
+Provide recommendations for improving content prioritization and user focus.
+```
+
+### 16.10 Onboarding & First-Time User Experience
+```
+Evaluate the first-time user experience:
+- Check new patron registration flow for clarity
+- Verify first-login experience has orientation/guidance
+- Check for onboarding tooltips or feature tours
+- Verify empty states guide users to first actions
+- Check help/documentation is easily accessible
+- Verify staff onboarding flow is intuitive
+- Check learning system has clear entry points
+- Verify account setup completion indicators
+Identify gaps in onboarding experience and recommend improvements for user retention.
+```
+
+---
+
+## 17. Database Operations & Optimization
+
+### 17.1 Query Performance Analysis
+```
+Analyze database query performance across the application:
+- Identify slow queries using SQLAlchemy query logging
+- Check for queries missing EXPLAIN ANALYZE optimization
+- Find queries that scan full tables without indexes
+- Identify queries with excessive JOIN operations
+- Check for queries returning more columns than needed (SELECT *)
+- Find repeated queries that should be batched
+- Identify queries in hot paths (circulation, search)
+Profile top 20 slowest queries and provide optimization recommendations with expected improvements.
+```
+
+### 17.2 Index Optimization Audit
+```
+Audit database indexes for optimal performance:
+- List all existing indexes and their usage statistics
+- Identify missing indexes on foreign key columns
+- Check for unused indexes consuming storage
+- Find duplicate or redundant indexes
+- Identify composite index opportunities
+- Check partial index candidates for filtered queries
+- Verify covering indexes for frequent queries
+- Analyze index bloat and fragmentation
+Provide index optimization plan with CREATE/DROP statements and expected impact.
+```
+
+### 17.3 Backup & Recovery Testing
+```
+Validate database backup and recovery procedures:
+- Verify automated backup schedule is configured
+- Test full database backup creation time
+- Verify backup integrity with checksum validation
+- Test point-in-time recovery capability
+- Measure recovery time objective (RTO) actual vs target
+- Test restore procedure on isolated environment
+- Verify backup encryption is enabled
+- Check backup retention policy compliance
+- Test backup monitoring and alerting
+Document backup/recovery procedures and verify they meet go-live requirements.
+```
+
+### 17.4 Data Migration Validation
+```
+Validate data migration completeness and accuracy:
+- Compare record counts between source and target
+- Verify all tables have been migrated
+- Check foreign key relationships are intact
+- Validate data type conversions are correct
+- Verify character encoding preservation (UTF-8)
+- Check for truncated data in text fields
+- Validate date/timestamp conversions
+- Verify numeric precision is maintained
+- Check for orphaned records after migration
+Provide migration validation report with any discrepancies found.
+```
+
+### 17.5 Database Security Hardening
+```
+Audit database security configuration:
+- Verify database user privileges follow least-privilege principle
+- Check application database user has minimal required permissions
+- Verify no direct superuser access from application
+- Check for SQL injection vulnerabilities in raw queries
+- Verify sensitive columns have encryption (PII fields)
+- Check database connection uses SSL/TLS
+- Verify database ports are not publicly exposed
+- Check for default or weak database passwords
+- Verify audit logging for sensitive table access
+Provide security hardening recommendations prioritized by risk.
+```
+
+### 17.6 Connection Pool Tuning
+```
+Analyze and optimize database connection pooling:
+- Review current pool size settings (min, max, overflow)
+- Check connection timeout configurations
+- Analyze connection wait time statistics
+- Identify connection leaks in application code
+- Verify connection health checks are configured
+- Check pool exhaustion handling
+- Analyze peak connection usage patterns
+- Verify async connection handling in FastAPI
+- Check connection recycling settings
+Recommend optimal pool settings for expected production load.
+```
+
+### 17.7 Database Capacity Planning
+```
+Analyze database capacity and growth projections:
+- Calculate current database size (tables, indexes, total)
+- Identify largest tables and growth patterns
+- Project storage needs for 1 year based on growth rate
+- Analyze transaction volume and peak loads
+- Check tablespace configuration and limits
+- Verify disk I/O capacity for expected load
+- Analyze memory requirements for working set
+- Check for tables needing partitioning strategy
+- Project connection requirements at scale
+Provide capacity planning report with scaling recommendations.
+```
+
+### 17.8 Database Monitoring Setup
+```
+Verify database monitoring and alerting is production-ready:
+- Check query performance monitoring is enabled
+- Verify slow query logging is configured
+- Check connection pool metrics are exposed
+- Verify database health checks in application
+- Check disk space monitoring and alerts
+- Verify replication lag monitoring (if applicable)
+- Check deadlock detection and alerting
+- Verify backup success/failure monitoring
+- Check long-running transaction alerts
+List monitoring gaps and provide configuration recommendations.
+```
+
+### 17.9 Data Quality Validation
+```
+Validate data quality and consistency:
+- Check for NULL values in required fields
+- Identify duplicate records in unique-constrained tables
+- Verify referential integrity across all relationships
+- Check for orphaned records in child tables
+- Validate email format consistency in patron records
+- Check phone number format standardization
+- Verify date fields have reasonable values (not future, not ancient)
+- Check for data encoding issues (mojibake)
+- Validate enum/status fields have valid values only
+Provide data quality report with cleanup recommendations.
+```
+
+### 17.10 Database Maintenance Procedures
+```
+Review and validate database maintenance procedures:
+- Check VACUUM/ANALYZE schedule for PostgreSQL
+- Verify index maintenance procedures
+- Check table statistics are up-to-date
+- Verify dead tuple cleanup is working
+- Check for bloated tables needing maintenance
+- Verify transaction ID wraparound prevention
+- Check log rotation and cleanup
+- Verify temporary file cleanup
+- Document maintenance windows and procedures
+Provide maintenance runbook and verify procedures are automated.
 ```
 
 ---
