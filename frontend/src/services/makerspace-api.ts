@@ -80,6 +80,7 @@ export interface ResourceSummary {
   location: string | null
   hourly_cost: string
   requires_certification: boolean
+  certification_type_id: number | null
 }
 
 export interface TimeSlot {
