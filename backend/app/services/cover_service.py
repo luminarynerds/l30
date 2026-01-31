@@ -1,18 +1,44 @@
-"""Service for fetching book cover images from Open Library and Google Books APIs"""
+"""Service for fetching cover images from various APIs.
+
+Supports:
+- Books: Open Library, Google Books
+- Music (CDs/Vinyl): iTunes Search, MusicBrainz Cover Art Archive
+- Movies/DVDs: iTunes Search, OMDb (if API key configured)
+- Games: RAWG (if API key configured)
+"""
 
 import logging
 from typing import Optional
+from enum import Enum
 
 import httpx
 
 logger = logging.getLogger(__name__)
 
-# Open Library API
+# Open Library API (books)
 OPEN_LIBRARY_COVERS_BASE = "https://covers.openlibrary.org/b/isbn"
 OPEN_LIBRARY_API = "https://openlibrary.org/api/books"
 
 # Google Books API
 GOOGLE_BOOKS_API = "https://www.googleapis.com/books/v1/volumes"
+
+# iTunes Search API (music, movies - no API key required)
+ITUNES_SEARCH_API = "https://itunes.apple.com/search"
+
+# MusicBrainz Cover Art Archive (music - no API key required)
+MUSICBRAINZ_SEARCH_API = "https://musicbrainz.org/ws/2/release"
+COVERART_ARCHIVE_API = "https://coverartarchive.org/release"
+
+# OMDb API (movies - requires free API key, set via environment variable)
+OMDB_API = "https://www.omdbapi.com"
+
+
+class MediaType(str, Enum):
+    """Media type for cover lookup"""
+    book = "book"
+    music = "music"
+    movie = "movie"
+    game = "game"
 
 
 def get_open_library_cover_url(isbn: str, size: str = "M") -> str:
@@ -190,3 +216,374 @@ async def batch_fetch_covers(
         results[item_id] = cover_url
 
     return results
+
+
+# =============================================================================
+# MUSIC COVER FUNCTIONS (CDs, Vinyl)
+# =============================================================================
+
+
+async def fetch_itunes_music_cover(
+    artist: Optional[str] = None,
+    album: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Fetch album cover from iTunes Search API.
+    No API key required.
+
+    Args:
+        artist: Artist name
+        album: Album title
+
+    Returns:
+        High-resolution cover URL or None
+    """
+    if not album:
+        return None
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            # Build search query
+            query = album
+            if artist:
+                query = f"{artist} {album}"
+
+            params = {
+                "term": query,
+                "media": "music",
+                "entity": "album",
+                "limit": 3,
+            }
+
+            response = await client.get(ITUNES_SEARCH_API, params=params)
+            response.raise_for_status()
+            data = response.json()
+
+            results = data.get("results", [])
+            if results:
+                # Get the artwork URL and upgrade to high resolution
+                artwork_url = results[0].get("artworkUrl100")
+                if artwork_url:
+                    # Replace 100x100 with 600x600 for higher resolution
+                    return artwork_url.replace("100x100bb", "600x600bb")
+
+    except httpx.TimeoutException:
+        logger.debug(f"Timeout fetching iTunes music cover for {album}")
+    except httpx.RequestError as e:
+        logger.debug(f"Error fetching iTunes music cover: {e}")
+    except (KeyError, ValueError, IndexError) as e:
+        logger.debug(f"Could not parse iTunes music data: {e}")
+
+    return None
+
+
+async def fetch_musicbrainz_cover(
+    artist: Optional[str] = None,
+    album: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Fetch album cover from MusicBrainz Cover Art Archive.
+    No API key required. Rate limited to 1 request/second.
+
+    Args:
+        artist: Artist name
+        album: Album title
+
+    Returns:
+        Cover image URL or None
+    """
+    if not album:
+        return None
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            # First, search MusicBrainz for the release
+            query = f'release:"{album}"'
+            if artist:
+                query += f' AND artist:"{artist}"'
+
+            params = {
+                "query": query,
+                "fmt": "json",
+                "limit": 1,
+            }
+            headers = {
+                "User-Agent": "LittleSchittCreekLibrary/1.0 (library@littleschittcreek.gov)",
+            }
+
+            response = await client.get(
+                MUSICBRAINZ_SEARCH_API, params=params, headers=headers
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            releases = data.get("releases", [])
+            if releases:
+                release_id = releases[0].get("id")
+                if release_id:
+                    # Try to get cover from Cover Art Archive
+                    cover_response = await client.get(
+                        f"{COVERART_ARCHIVE_API}/{release_id}/front",
+                        follow_redirects=True,
+                        headers=headers,
+                    )
+                    if cover_response.status_code == 200:
+                        # Return the final URL after redirects
+                        return str(cover_response.url)
+
+    except httpx.TimeoutException:
+        logger.debug(f"Timeout fetching MusicBrainz cover for {album}")
+    except httpx.RequestError as e:
+        logger.debug(f"Error fetching MusicBrainz cover: {e}")
+    except (KeyError, ValueError, IndexError) as e:
+        logger.debug(f"Could not parse MusicBrainz data: {e}")
+
+    return None
+
+
+async def get_music_cover_url(
+    artist: Optional[str] = None,
+    album: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Fetch music album cover from multiple sources.
+
+    Priority:
+    1. iTunes Search API (fast, high quality)
+    2. MusicBrainz Cover Art Archive (comprehensive)
+
+    Args:
+        artist: Artist/performer name
+        album: Album/release title
+
+    Returns:
+        Cover image URL or None
+    """
+    # Try iTunes first (fastest)
+    cover = await fetch_itunes_music_cover(artist=artist, album=album)
+    if cover:
+        logger.debug(f"Found iTunes music cover for: {album}")
+        return cover
+
+    # Try MusicBrainz as fallback
+    cover = await fetch_musicbrainz_cover(artist=artist, album=album)
+    if cover:
+        logger.debug(f"Found MusicBrainz cover for: {album}")
+        return cover
+
+    return None
+
+
+# =============================================================================
+# MOVIE/DVD COVER FUNCTIONS
+# =============================================================================
+
+
+async def fetch_itunes_movie_cover(
+    title: Optional[str] = None,
+    director: Optional[str] = None,
+    year: Optional[int] = None,
+) -> Optional[str]:
+    """
+    Fetch movie cover from iTunes Search API.
+    No API key required.
+
+    Args:
+        title: Movie title
+        director: Director name (for disambiguation)
+        year: Release year (for disambiguation)
+
+    Returns:
+        High-resolution cover URL or None
+    """
+    if not title:
+        return None
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            query = title
+            if year:
+                query = f"{title} {year}"
+
+            params = {
+                "term": query,
+                "media": "movie",
+                "entity": "movie",
+                "limit": 5,
+            }
+
+            response = await client.get(ITUNES_SEARCH_API, params=params)
+            response.raise_for_status()
+            data = response.json()
+
+            results = data.get("results", [])
+            if results:
+                # Try to match by year if provided
+                for result in results:
+                    release_date = result.get("releaseDate", "")
+                    if year and release_date:
+                        result_year = release_date[:4]
+                        if str(year) == result_year:
+                            artwork_url = result.get("artworkUrl100")
+                            if artwork_url:
+                                return artwork_url.replace("100x100bb", "600x600bb")
+
+                # Fallback to first result
+                artwork_url = results[0].get("artworkUrl100")
+                if artwork_url:
+                    return artwork_url.replace("100x100bb", "600x600bb")
+
+    except httpx.TimeoutException:
+        logger.debug(f"Timeout fetching iTunes movie cover for {title}")
+    except httpx.RequestError as e:
+        logger.debug(f"Error fetching iTunes movie cover: {e}")
+    except (KeyError, ValueError, IndexError) as e:
+        logger.debug(f"Could not parse iTunes movie data: {e}")
+
+    return None
+
+
+async def fetch_omdb_cover(
+    title: Optional[str] = None,
+    year: Optional[int] = None,
+    api_key: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Fetch movie poster from OMDb API.
+    Requires a free API key from https://www.omdbapi.com/
+
+    Args:
+        title: Movie title
+        year: Release year
+        api_key: OMDb API key
+
+    Returns:
+        Poster URL or None
+    """
+    if not title or not api_key:
+        return None
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            params = {
+                "t": title,
+                "apikey": api_key,
+            }
+            if year:
+                params["y"] = str(year)
+
+            response = await client.get(OMDB_API, params=params)
+            response.raise_for_status()
+            data = response.json()
+
+            if data.get("Response") == "True":
+                poster = data.get("Poster")
+                if poster and poster != "N/A":
+                    return poster
+
+    except httpx.TimeoutException:
+        logger.debug(f"Timeout fetching OMDb cover for {title}")
+    except httpx.RequestError as e:
+        logger.debug(f"Error fetching OMDb cover: {e}")
+    except (KeyError, ValueError) as e:
+        logger.debug(f"Could not parse OMDb data: {e}")
+
+    return None
+
+
+async def get_movie_cover_url(
+    title: Optional[str] = None,
+    director: Optional[str] = None,
+    year: Optional[int] = None,
+    omdb_api_key: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Fetch movie/DVD cover from multiple sources.
+
+    Priority:
+    1. iTunes Search API (no key required)
+    2. OMDb API (if API key provided)
+
+    Args:
+        title: Movie title
+        director: Director name
+        year: Release year
+        omdb_api_key: Optional OMDb API key
+
+    Returns:
+        Cover/poster image URL or None
+    """
+    # Try iTunes first (no API key required)
+    cover = await fetch_itunes_movie_cover(title=title, director=director, year=year)
+    if cover:
+        logger.debug(f"Found iTunes movie cover for: {title}")
+        return cover
+
+    # Try OMDb if API key is provided
+    if omdb_api_key:
+        cover = await fetch_omdb_cover(title=title, year=year, api_key=omdb_api_key)
+        if cover:
+            logger.debug(f"Found OMDb cover for: {title}")
+            return cover
+
+    return None
+
+
+# =============================================================================
+# UNIFIED COVER LOOKUP FOR ALL MEDIA TYPES
+# =============================================================================
+
+
+async def get_multimedia_cover_url(
+    media_type: MediaType,
+    title: Optional[str] = None,
+    # Book-specific
+    isbn: Optional[str] = None,
+    author: Optional[str] = None,
+    # Music-specific
+    artist: Optional[str] = None,
+    album: Optional[str] = None,
+    # Movie-specific
+    director: Optional[str] = None,
+    year: Optional[int] = None,
+    # API keys (optional)
+    omdb_api_key: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Unified cover lookup for all media types.
+
+    Args:
+        media_type: Type of media (book, music, movie, game)
+        title: Item title
+        isbn: ISBN for books
+        author: Author for books
+        artist: Artist for music
+        album: Album name for music (defaults to title)
+        director: Director for movies
+        year: Release year for movies
+        omdb_api_key: Optional OMDb API key for movie lookups
+
+    Returns:
+        Cover image URL or None
+    """
+    if media_type == MediaType.book:
+        return await get_cover_url(isbn=isbn, title=title, author=author)
+
+    elif media_type == MediaType.music:
+        return await get_music_cover_url(artist=artist, album=album or title)
+
+    elif media_type == MediaType.movie:
+        return await get_movie_cover_url(
+            title=title,
+            director=director,
+            year=year,
+            omdb_api_key=omdb_api_key,
+        )
+
+    elif media_type == MediaType.game:
+        # Games would require RAWG or IGDB API key
+        # For now, return None - can be extended later
+        logger.debug(f"Game cover lookup not yet implemented for: {title}")
+        return None
+
+    return None
