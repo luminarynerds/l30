@@ -97,7 +97,7 @@ class CirculationStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)  # daily, weekly, monthly, yearly
-    branch_location = Column(String(100), nullable=True, index=True)  # NULL = all branches
+    branch_location = Column(String(100), nullable=True)  # NULL = all branches
 
     # Item type breakdowns (JSONB for flexibility)
     checkouts_by_item_type = Column(JSONB)  # {"book": 100, "dvd": 50, ...}
@@ -147,11 +147,11 @@ class CollectionStatistics(Base):
     """
     __tablename__ = "collection_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Snapshot date
-    snapshot_date = Column(Date, nullable=False, index=True)
-    branch_location = Column(String(100), nullable=True, index=True)
+    snapshot_date = Column(Date, nullable=False)
+    branch_location = Column(String(100), nullable=True)
 
     # Holdings by format/category (JSONB for flexibility)
     items_owned_by_format = Column(JSONB)  # {"book": 5000, "dvd": 500, ...}
@@ -209,13 +209,13 @@ class PatronStatistics(Base):
     """
     __tablename__ = "patron_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)
 
     # Patron counts
     total_registered_patrons = Column(Integer, nullable=False, default=0)
@@ -264,13 +264,13 @@ class ProgramStatistics(Base):
     """
     __tablename__ = "program_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)
 
     # Event counts by category (JSONB)
     events_by_category = Column(JSONB)  # {"storytime": 20, "book_club": 4, ...}
@@ -329,13 +329,13 @@ class ComputerUsageStatistics(Base):
     """
     __tablename__ = "computer_usage_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)
 
     # Session counts
     total_sessions = Column(Integer, nullable=False, default=0)
@@ -384,11 +384,11 @@ class ReferenceQuestion(Base):
     """
     __tablename__ = "reference_questions"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # When and where
-    asked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    branch_location = Column(String(100), nullable=True, index=True)
+    asked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    branch_location = Column(String(100), nullable=True)
 
     # Question type (READ scale)
     question_type = Column(
@@ -443,13 +443,13 @@ class ReferenceStatistics(Base):
     """
     __tablename__ = "reference_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)
 
     # Total
     total_questions = Column(Integer, nullable=False, default=0)
@@ -490,11 +490,11 @@ class VisitCount(Base):
     """
     __tablename__ = "visit_counts"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Date and location
-    count_date = Column(Date, nullable=False, index=True)
-    branch_location = Column(String(100), nullable=True, index=True)
+    count_date = Column(Date, nullable=False)
+    branch_location = Column(String(100), nullable=True)
 
     # Door count
     door_count = Column(Integer, nullable=False, default=0)
@@ -540,13 +540,13 @@ class VisitStatistics(Base):
     """
     __tablename__ = "visit_statistics"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Time period
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)
 
     # Totals
     total_visits = Column(Integer, nullable=False, default=0)
@@ -588,12 +588,12 @@ class PeerComparisonLibrary(Base):
     """
     __tablename__ = "peer_comparison_libraries"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Library identification
-    library_name = Column(String(200), nullable=False, index=True)
+    library_name = Column(String(200), nullable=False)
     library_id = Column(String(50))  # FSCS ID or other identifier
-    state = Column(String(2), index=True)
+    state = Column(String(2))
     city = Column(String(100))
 
     # Comparison criteria
@@ -607,7 +607,7 @@ class PeerComparisonLibrary(Base):
     is_our_library = Column(Boolean, nullable=False, default=False)
 
     # Active for comparison
-    is_active = Column(Boolean, nullable=False, default=True, index=True)
+    is_active = Column(Boolean, nullable=False, default=True)
 
     # Metadata
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
@@ -629,16 +629,15 @@ class PeerComparisonData(Base):
     """
     __tablename__ = "peer_comparison_data"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Library reference
     peer_library_id = Column(
         Integer,
         ForeignKey("peer_comparison_libraries.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
-    data_year = Column(Integer, nullable=False, index=True)
+    data_year = Column(Integer, nullable=False)
     data_source = Column(String(50))  # IMLS, state library, manual
 
     # Core IMLS/PLA metrics
@@ -699,7 +698,7 @@ class StatisticalReport(Base):
     """
     __tablename__ = "statistical_reports"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Report identification
     report_name = Column(String(200), nullable=False)
@@ -732,12 +731,11 @@ class StatisticalReport(Base):
         SQLEnum(ReportStatus, name="report_status_enum", native_enum=False),
         nullable=False,
         default=ReportStatus.PENDING,
-        index=True,
     )
     error_message = Column(Text)
 
     # Who generated it
-    generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     generated_at = Column(DateTime(timezone=True))
 
     # Access tracking
@@ -766,8 +764,8 @@ class UsageStatisticsSettings(Base):
     """
     __tablename__ = "usage_statistics_settings"
 
-    id = Column(Integer, primary_key=True, index=True)
-    branch_location = Column(String(100), nullable=True, index=True)  # NULL = system-wide
+    id = Column(Integer, primary_key=True)
+    branch_location = Column(String(100), nullable=True)  # NULL = system-wide
 
     # Auto-generation settings
     auto_generate_daily = Column(Boolean, nullable=False, default=True)

@@ -65,16 +65,16 @@ class SIP2Transaction(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Session information
-    session_id = Column(String(64), nullable=False, index=True)
-    terminal_id = Column(String(100), nullable=True, index=True)
+    session_id = Column(String(64), nullable=False)
+    terminal_id = Column(String(100), nullable=True)
     institution_id = Column(String(100), nullable=True)
 
     # Request details
     request_id = Column(String(32), nullable=True, index=True)
-    command = Column(SQLEnum(SIP2CommandType), nullable=False, index=True)
+    command = Column(SQLEnum(SIP2CommandType), nullable=False)
 
     # Transaction participants
-    patron_id = Column(String(100), nullable=True, index=True)
+    patron_id = Column(String(100), nullable=True)
     item_id = Column(String(100), nullable=True, index=True)
 
     # Foreign keys to actual records (nullable for audit trail preservation)
@@ -118,7 +118,6 @@ class SIP2Transaction(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
-        index=True,
     )
     response_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -163,7 +162,7 @@ class SIP2Terminal(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Terminal identification
-    terminal_id = Column(String(100), unique=True, nullable=False, index=True)
+    terminal_id = Column(String(100), unique=True, nullable=False)
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
 

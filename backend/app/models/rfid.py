@@ -142,7 +142,6 @@ class RFIDTag(Base):
         String(50),
         ForeignKey("item_copies.barcode"),
         nullable=False,
-        index=True,
     )
 
     # Security
@@ -191,7 +190,7 @@ class RFIDSession(Base):
         Index("ix_rfid_sessions_type_status", "session_type", "is_active"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Session identification
     session_type = Column(
@@ -200,7 +199,7 @@ class RFIDSession(Base):
     )
 
     # Reader and operator
-    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False, index=True)
+    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False)
     operator_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # For batch checkout/checkin
@@ -242,14 +241,13 @@ class RFIDScan(Base):
         Index("ix_rfid_scans_tag_id", "tag_id"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
 
     # Session reference
     session_id = Column(
         Integer,
         ForeignKey("rfid_sessions.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
 
     # Tag identification
@@ -297,7 +295,7 @@ class SecurityAlert(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Alert source
-    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False, index=True)
+    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False)
 
     # Alert type
     alert_type = Column(
