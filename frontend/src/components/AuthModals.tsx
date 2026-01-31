@@ -322,10 +322,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
-                          {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                          {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                         </button>
                       </div>
                     </div>
@@ -349,7 +349,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                         placeholder="LSC123456"
                       />
-                      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                         Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
                       </p>
                     </div>
@@ -371,10 +371,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                           aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
                         >
-                          {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                          {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                         </button>
                       </div>
                     </div>
@@ -423,7 +423,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Forgot Password Link */}
                 <div className="text-center">
-                  <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 hover:underline">
+                  <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                     Forgot your password?
                   </a>
                 </div>
@@ -488,7 +488,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     placeholder="your.email@example.com"
                     maxLength={254}
                   />
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     We use this to send you important updates about your account and items you have on hold.
                   </p>
                 </div>
@@ -512,13 +512,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     Password requirements: at least 8 characters long, and must include at least one number (0-9).
                   </p>
                 </div>
