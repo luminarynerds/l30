@@ -105,10 +105,11 @@ class ItemLifecycleEvent(Base):
     related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
     related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
 
-    # Timestamp
+    # Timestamps
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy")

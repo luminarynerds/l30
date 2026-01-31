@@ -188,7 +188,7 @@ class CannabisStrain(Base):
     # Basic identification
     name = Column(String(200), nullable=False, index=True)
     alternate_names = Column(JSONB, default=[])  # List of other names
-    slug = Column(String(200), unique=True, nullable=False, index=True)
+    slug = Column(String(200), nullable=False, index=True)
 
     # Classification
     strain_type = Column(
@@ -297,6 +297,7 @@ class CannabisStrain(Base):
     )
 
     __table_args__ = (
+        UniqueConstraint("slug", name="uq_cannabis_strains_slug"),
         CheckConstraint("thc_min IS NULL OR thc_min >= 0", name="check_thc_min_positive"),
         CheckConstraint("thc_max IS NULL OR thc_max <= 100", name="check_thc_max_valid"),
         CheckConstraint("cbd_min IS NULL OR cbd_min >= 0", name="check_cbd_min_positive"),
@@ -356,7 +357,7 @@ class TerpeneEducation(Base):
     __tablename__ = "terpene_education"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100), unique=True, nullable=False, index=True)
+    name = Column(String(100), nullable=False, index=True)
     description = Column(Text, nullable=False)
 
     # Characteristics
@@ -383,6 +384,10 @@ class TerpeneEducation(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
+    __table_args__ = (
+        UniqueConstraint("name", name="uq_terpene_education_name"),
+    )
+
 
 # ============================================================================
 # EDUCATIONAL CONTENT MODELS
@@ -402,7 +407,7 @@ class CannabisEducationResource(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(300), nullable=False)
-    slug = Column(String(300), unique=True, nullable=False, index=True)
+    slug = Column(String(300), nullable=False, index=True)
 
     # Content type and categorization
     resource_type = Column(
@@ -451,6 +456,10 @@ class CannabisEducationResource(Base):
 
     # Analytics (anonymized)
     view_count = Column(Integer, default=0)
+
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_cannabis_education_resources_slug"),
+    )
 
 
 class MedicalConditionResource(Base):

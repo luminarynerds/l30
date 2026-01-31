@@ -23,6 +23,7 @@ class Favorite(Base):
         index=True,
     )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("user_id", "catalog_item_id", name="uq_user_catalog_favorite"),
