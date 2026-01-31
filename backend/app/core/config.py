@@ -211,12 +211,43 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> list[str]:
         """Parse comma-separated CORS origins into a list.
 
-        SECURITY: In production, validates that localhost is not included
-        and that origins are explicitly configured.
+        SECURITY: In production, validates:
+        - localhost/127.0.0.1 not included
+        - Origins are explicitly configured
+        - Wildcard (*) not allowed with credentials
+        - HTTPS required for all origins
+        - Valid URL format for each origin
         """
+        import re
+
         origins = [
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]
+
+        # Block wildcard origins - incompatible with credentials and insecure
+        if "*" in origins:
+            raise ValueError(
+                "CORS wildcard origin '*' is not allowed. "
+                "Wildcard origins are incompatible with allow_credentials=True "
+                "and pose significant security risks. Use explicit origins instead."
+            )
+
+        # URL format validation pattern
+        url_pattern = re.compile(
+            r"^https?://"  # Protocol
+            r"[a-zA-Z0-9]"  # Start with alphanumeric
+            r"[a-zA-Z0-9\-\.]*"  # Domain chars
+            r"[a-zA-Z0-9]"  # End with alphanumeric
+            r"(:\d{1,5})?$"  # Optional port
+        )
+
+        for origin in origins:
+            # Validate URL format
+            if not url_pattern.match(origin):
+                raise ValueError(
+                    f"CORS origin '{origin}' is not a valid URL format. "
+                    "Expected format: https://example.com or http://localhost:3000"
+                )
 
         # Security validation for production
         if self.environment == "production":
@@ -228,6 +259,12 @@ class Settings(BaseSettings):
                 if "localhost" in origin.lower() or "127.0.0.1" in origin:
                     raise ValueError(
                         f"CORS origin '{origin}' contains localhost - not allowed in production"
+                    )
+                # Require HTTPS in production
+                if not origin.startswith("https://"):
+                    raise ValueError(
+                        f"CORS origin '{origin}' must use HTTPS in production. "
+                        "HTTP origins are not secure for production deployments."
                     )
 
         return origins

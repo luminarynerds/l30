@@ -129,6 +129,113 @@ class TestSettingsValidation:
             "http://localhost:3000",
         ]
 
+    def test_cors_rejects_wildcard_origin(self):
+        """Test CORS wildcard origin is rejected for security."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="*",
+        )
+        with pytest.raises(ValueError, match="Wildcard origin"):
+            _ = settings.cors_origins_list
+
+    def test_cors_rejects_wildcard_in_list(self):
+        """Test CORS wildcard mixed with other origins is rejected."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="https://example.com,*,http://localhost:3000",
+        )
+        with pytest.raises(ValueError, match="Wildcard origin"):
+            _ = settings.cors_origins_list
+
+    def test_cors_rejects_invalid_url_format(self):
+        """Test CORS rejects malformed URLs."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="not-a-url",
+        )
+        with pytest.raises(ValueError, match="not a valid URL format"):
+            _ = settings.cors_origins_list
+
+    def test_cors_rejects_url_without_protocol(self):
+        """Test CORS rejects URLs without http/https protocol."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="example.com",
+        )
+        with pytest.raises(ValueError, match="not a valid URL format"):
+            _ = settings.cors_origins_list
+
+    def test_cors_production_rejects_localhost(self):
+        """Test CORS rejects localhost origins in production."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            environment="production",
+            cors_origins="https://example.com,http://localhost:3000",
+            pii_encryption_enabled=True,
+            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+        )
+        with pytest.raises(ValueError, match="localhost.*not allowed in production"):
+            _ = settings.cors_origins_list
+
+    def test_cors_production_rejects_http(self):
+        """Test CORS requires HTTPS in production."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            environment="production",
+            cors_origins="http://example.com",
+            pii_encryption_enabled=True,
+            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+        )
+        with pytest.raises(ValueError, match="must use HTTPS in production"):
+            _ = settings.cors_origins_list
+
+    def test_cors_production_accepts_valid_https(self):
+        """Test CORS accepts valid HTTPS origins in production."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            environment="production",
+            cors_origins="https://example.com,https://api.example.com",
+            pii_encryption_enabled=True,
+            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+        )
+        # Should not raise
+        origins = settings.cors_origins_list
+        assert origins == ["https://example.com", "https://api.example.com"]
+
+    def test_cors_accepts_valid_url_with_port(self):
+        """Test CORS accepts URLs with port numbers."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            cors_origins="http://localhost:3000,https://example.com:8443",
+        )
+        origins = settings.cors_origins_list
+        assert "http://localhost:3000" in origins
+        assert "https://example.com:8443" in origins
+
 
 @pytest.mark.unit
 class TestPasswordValidationRules:
