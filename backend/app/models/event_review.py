@@ -20,6 +20,7 @@ class EventReview(Base):
     rating = Column(Integer, nullable=False)  # 1-5 star rating
     comment = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         CheckConstraint("rating >= 1 AND rating <= 5", name="check_rating_range"),

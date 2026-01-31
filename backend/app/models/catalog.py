@@ -172,3 +172,5 @@ class CatalogItem(Base):
     list_items = relationship(
         "ListItem", back_populates="catalog_item", cascade="all, delete-orphan"
     )
+    checkouts = relationship("Checkout", back_populates="item")
+    holds = relationship("Hold", back_populates="item")

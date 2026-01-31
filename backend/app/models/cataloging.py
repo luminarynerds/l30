@@ -71,6 +71,7 @@ class CatalogingQueue(Base):
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     started_at = Column(DateTime(timezone=True))  # When cataloging started
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 

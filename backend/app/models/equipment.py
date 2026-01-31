@@ -192,7 +192,7 @@ class Equipment(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     retired_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Created by
+    # Created by (SET NULL: preserve equipment audit trail if user deleted)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -342,10 +342,10 @@ class EquipmentAgreement(Base):
     # Equipment type coverage (null = all types)
     equipment_types_covered = Column(String(500), nullable=True)  # Comma-separated types
 
-    # Staff processing
+    # Staff processing (SET NULL: preserve agreement history)
     processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Revocation
+    # Revocation (SET NULL: preserve revocation history)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     revoked_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     revocation_reason = Column(Text, nullable=True)
@@ -427,7 +427,7 @@ class EquipmentMaintenance(Base):
     external_vendor = Column(String(255), nullable=True)
     vendor_invoice = Column(String(100), nullable=True)
 
-    # Performed by
+    # Performed by (SET NULL: preserve maintenance history)
     performed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Follow-up
@@ -551,7 +551,7 @@ class EquipmentConditionLog(Base):
     # Photos
     photo_url = Column(Text, nullable=True)
 
-    # Recorded by
+    # Recorded by (SET NULL: preserve condition log history)
     recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamps
@@ -640,7 +640,7 @@ class EquipmentAlert(Base):
     escalation_level = Column(Integer, default=0, nullable=False)
     last_escalated_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Resolution
+    # Resolution (SET NULL: preserve alert history)
     acknowledged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     acknowledged_at = Column(DateTime(timezone=True), nullable=True)
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

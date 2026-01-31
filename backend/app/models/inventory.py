@@ -98,6 +98,7 @@ class ItemCopy(Base):
     condition_changes = relationship(
         "ConditionChange", back_populates="item_copy", cascade="all, delete-orphan"
     )
+    checkouts = relationship("Checkout", back_populates="item_copy")
 
     @property
     def is_available(self) -> bool:
