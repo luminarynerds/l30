@@ -431,6 +431,10 @@ class TrendingService:
         except Exception as e:
             logger.warning(f"Failed to invalidate caches: {e}")
 
+    async def invalidate_cache(self) -> None:
+        """Public helper to invalidate all trending caches."""
+        await self._invalidate_all_caches()
+
     def _build_cache_key(
         self,
         genre: Optional[str],

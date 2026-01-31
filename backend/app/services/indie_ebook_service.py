@@ -31,6 +31,8 @@ from ..models.indie_author import (
 )
 from ..schemas.indie_author import AIReviewResult
 from .ollama_service import get_ollama_service, OllamaError
+from .recommendation_service import get_recommendation_service
+from .trending_service import get_trending_service
 
 logger = logging.getLogger(__name__)
 
@@ -887,6 +889,20 @@ Provide your analysis as JSON."""
 class IndieLendingService:
     """Service for managing indie ebook lending operations."""
 
+    async def _invalidate_indie_caches(self, ebook_id: int) -> None:
+        recommendation_service = get_recommendation_service()
+        trending_service = get_trending_service()
+
+        try:
+            await recommendation_service.clear_cache(ebook_id=ebook_id)
+        except Exception as exc:
+            logger.warning(f"Failed to clear recommendation cache for ebook {ebook_id}: {exc}")
+
+        try:
+            await trending_service.invalidate_cache()
+        except Exception as exc:
+            logger.warning(f"Failed to invalidate trending cache after ebook {ebook_id} update: {exc}")
+
     async def borrow_ebook(
         self,
         ebook: IndieEbook,
@@ -932,6 +948,8 @@ class IndieLendingService:
         await db.commit()
         await db.refresh(borrow)
 
+        await self._invalidate_indie_caches(ebook.id)
+
         return borrow
 
     async def return_ebook(
@@ -966,6 +984,8 @@ class IndieLendingService:
 
         # Check waitlist
         await self._process_waitlist(ebook.id, db)
+
+        await self._invalidate_indie_caches(ebook.id)
 
         return borrow
 
@@ -1028,6 +1048,7 @@ class IndieLendingService:
         overdue = result.scalars().all()
 
         count = 0
+        ebook_ids = set()
         for borrow in overdue:
             borrow.status = BorrowStatus.EXPIRED
 
@@ -1035,12 +1056,15 @@ class IndieLendingService:
             ebook = await db.get(IndieEbook, borrow.ebook_id)
             if ebook:
                 ebook.current_borrows = max(0, ebook.current_borrows - 1)
+                ebook_ids.add(ebook.id)
 
             count += 1
 
         if count > 0:
             await db.commit()
             logger.info(f"Expired {count} overdue indie ebook borrows")
+            for ebook_id in ebook_ids:
+                await self._invalidate_indie_caches(ebook_id)
 
         return count
 

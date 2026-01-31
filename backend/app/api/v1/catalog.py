@@ -262,23 +262,37 @@ async def get_catalog_item_by_barcode(
     request: Request, barcode: str, db: AsyncSession = Depends(get_db)
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
+    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode)
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
     result = await db.execute(
         select(CatalogItem).where(CatalogItem.barcode == barcode)
     )
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found with that barcode")
-    return item
+    response_data = CatalogItemResponse.model_validate(item)
+    await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
+    return response_data
 
 
 @router.get("/{item_id}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
 async def get_catalog_item(request: Request, item_id: int, db: AsyncSession = Depends(get_db)):
+    cache_key = f"catalog:item:id:{item_id}"
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    return item
+    response_data = CatalogItemResponse.model_validate(item)
+    await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
+    return response_data
 
 
 @router.post("", response_model=CatalogItemResponse)
@@ -392,6 +406,16 @@ async def advanced_catalog_search(
             detail="At least one search query is required",
         )
 
+    cache_key = make_cache_key(
+        "catalog:advanced-search",
+        search_params=search_params,
+        page=page,
+        per_page=per_page,
+    )
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
     # Build base query
     query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
@@ -500,7 +524,7 @@ async def advanced_catalog_search(
     result = await db.execute(query)
     items = result.scalars().all()
 
-    return {
+    response_data = {
         "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
         "total": total,
         "page": page,
@@ -508,6 +532,8 @@ async def advanced_catalog_search(
         "pages": (total + per_page - 1) // per_page,
         "search_params": search_params,
     }
+    await set_cached(cache_key, response_data, ttl_seconds=300)
+    return response_data
 
 
 @router.post("/search/advanced", response_model=dict)
