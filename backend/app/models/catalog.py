@@ -14,11 +14,49 @@ class ItemType(str, Enum):
     audiobook = "audiobook"
     ebook = "ebook"
     dvd = "dvd"
+    bluray = "bluray"
     cd = "cd"
+    vinyl = "vinyl"
     magazine = "magazine"
     game = "game"
     equipment = "equipment"
+    kit = "kit"
     other = "other"
+
+
+class MediaFormat(str, Enum):
+    """Physical format for audio/video media"""
+    dvd = "dvd"
+    bluray = "bluray"
+    cd = "cd"
+    vinyl_lp = "vinyl_lp"
+    vinyl_45 = "vinyl_45"
+    cassette = "cassette"
+    vhs = "vhs"
+    laserdisc = "laserdisc"
+    other = "other"
+
+
+class ContentRating(str, Enum):
+    """Content rating for movies, games, music"""
+    # MPAA film ratings
+    g = "G"
+    pg = "PG"
+    pg13 = "PG-13"
+    r = "R"
+    nc17 = "NC-17"
+    # ESRB game ratings
+    e = "E"
+    e10 = "E10+"
+    t = "T"
+    m = "M"
+    ao = "AO"
+    # Music
+    explicit = "Explicit"
+    clean = "Clean"
+    # General
+    unrated = "Unrated"
+    not_rated = "Not Rated"
 
 
 class ItemStatus(str, Enum):
@@ -72,6 +110,38 @@ class CatalogItem(Base):
 
     cover_url = Column(String(500), nullable=True)
     page_count = Column(Integer, nullable=True)
+
+    # Multimedia fields - DVD/Blu-ray/Video
+    director = Column(String(255), nullable=True)
+    actors = Column(String(1000), nullable=True)  # Comma-separated list
+    runtime_minutes = Column(Integer, nullable=True)  # Duration in minutes
+    media_format = Column(
+        SQLEnum(MediaFormat, name="mediaformat", create_type=False),
+        nullable=True,
+    )
+    content_rating = Column(
+        SQLEnum(ContentRating, name="contentrating", create_type=False),
+        nullable=True,
+    )
+    disc_count = Column(Integer, nullable=True)
+    studio = Column(String(255), nullable=True)  # Film/recording studio
+
+    # Multimedia fields - CD/Vinyl/Audio
+    artist = Column(String(255), nullable=True, index=True)
+    track_count = Column(Integer, nullable=True)
+    music_genre = Column(String(100), nullable=True)
+
+    # Multimedia fields - Games
+    platform = Column(String(100), nullable=True)  # e.g., "PlayStation 5", "Nintendo Switch"
+    player_count = Column(String(50), nullable=True)  # e.g., "1-4 players"
+    game_genre = Column(String(100), nullable=True)
+
+    # Multimedia fields - Equipment/Kits (cake pans, tools, etc.)
+    brand = Column(String(100), nullable=True)
+    model_number = Column(String(100), nullable=True)
+    dimensions = Column(String(100), nullable=True)  # e.g., "9 inch round", "12x9x3 inches"
+    material = Column(String(100), nullable=True)  # e.g., "Aluminum", "Silicone"
+    kit_contents = Column(Text, nullable=True)  # List of items in a kit
 
     location = Column(String(100), nullable=True, index=True)
     barcode = Column(String(50), unique=True, nullable=True)

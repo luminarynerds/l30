@@ -52,17 +52,23 @@ const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
   ebook: { icon: <Smartphone className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
   audiobook: { icon: <Headphones className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
   dvd: { icon: <Film className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
+  bluray: { icon: <Film className="w-16 h-16" aria-hidden="true" />, label: 'Blu-ray' },
   cd: { icon: <Disc className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
+  vinyl: { icon: <Disc className="w-16 h-16" aria-hidden="true" />, label: 'Vinyl' },
   magazine: { icon: <Newspaper className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
-  game: { icon: <Gamepad2 className="w-16 h-16" aria-hidden="true" />, label: 'Game' },
+  game: { icon: <Gamepad2 className="w-16 h-16" aria-hidden="true" />, label: 'Video Game' },
+  equipment: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
+  kit: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
   other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
 }
 
 // Sensory warnings for different media types - clear descriptions for neurodivergent users
 const SENSORY_WARNINGS: Record<string, string[]> = {
   dvd: ['Visual warning: May contain flashing lights or rapid scene changes that could affect photosensitive viewers', 'Audio warning: May contain loud or sudden sounds - consider adjusting volume before starting'],
+  bluray: ['Visual warning: May contain flashing lights or rapid scene changes that could affect photosensitive viewers', 'Audio warning: May contain loud or sudden sounds - consider adjusting volume before starting'],
   game: ['Visual warning: May contain flashing lights or rapid visual changes', 'Pacing warning: May require quick reactions or include timed challenges'],
   cd: ['Audio content: Headphones recommended for best listening experience'],
+  vinyl: ['Audio content: Requires a record player to enjoy', 'Handling note: Handle records by edges only to preserve audio quality'],
   audiobook: ['Audio content: Listening time varies by title - check the runtime in details below'],
 }
 
@@ -1006,6 +1012,124 @@ export default function CatalogItemPage(): React.ReactElement {
                 {statusConfig.label}
               </dd>
             </div>
+
+            {/* Multimedia fields - DVD/Blu-ray */}
+            {item.director && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Director</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.director}</dd>
+              </div>
+            )}
+            {item.actors && (
+              <div className="sm:col-span-2">
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Cast</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.actors}</dd>
+              </div>
+            )}
+            {item.runtime_minutes && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Runtime</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">
+                  {Math.floor(item.runtime_minutes / 60)}h {item.runtime_minutes % 60}m
+                </dd>
+              </div>
+            )}
+            {item.studio && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Studio</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.studio}</dd>
+              </div>
+            )}
+            {item.content_rating && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Rating</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.content_rating}</dd>
+              </div>
+            )}
+            {item.disc_count && item.disc_count > 1 && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Discs</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.disc_count}</dd>
+              </div>
+            )}
+            {item.media_format && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Media Format</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream capitalize">{item.media_format.replace('_', ' ')}</dd>
+              </div>
+            )}
+
+            {/* Multimedia fields - CD/Vinyl */}
+            {item.artist && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Artist</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.artist}</dd>
+              </div>
+            )}
+            {item.track_count && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Tracks</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.track_count}</dd>
+              </div>
+            )}
+            {item.music_genre && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Genre</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.music_genre}</dd>
+              </div>
+            )}
+
+            {/* Multimedia fields - Games */}
+            {item.platform && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Platform</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.platform}</dd>
+              </div>
+            )}
+            {item.player_count && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Players</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.player_count}</dd>
+              </div>
+            )}
+            {item.game_genre && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Game Genre</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.game_genre}</dd>
+              </div>
+            )}
+
+            {/* Multimedia fields - Equipment/Kits */}
+            {item.brand && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Brand</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.brand}</dd>
+              </div>
+            )}
+            {item.model_number && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Model</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.model_number}</dd>
+              </div>
+            )}
+            {item.dimensions && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Dimensions</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.dimensions}</dd>
+              </div>
+            )}
+            {item.material && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Material</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.material}</dd>
+              </div>
+            )}
+            {item.kit_contents && (
+              <div className="sm:col-span-2 lg:col-span-3">
+                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Kit Contents</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream whitespace-pre-line">{item.kit_contents}</dd>
+              </div>
+            )}
           </dl>
         </div>
       </div>

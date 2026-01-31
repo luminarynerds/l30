@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
-from ..models.catalog import CatalogItem, ItemType
+from ..models.catalog import CatalogItem, ItemType, ContentRating
 
 
 # MARC21 field definitions
@@ -22,9 +22,13 @@ ITEM_TYPE_TO_MATERIAL_TYPE = {
     ItemType.audiobook: "i",  # Nonmusical sound recording
     ItemType.ebook: "a",  # Language material (computer file)
     ItemType.dvd: "g",  # Projected medium
+    ItemType.bluray: "g",  # Projected medium
     ItemType.cd: "j",  # Musical sound recording
+    ItemType.vinyl: "j",  # Musical sound recording
     ItemType.magazine: "a",  # Language material (serial)
     ItemType.game: "r",  # Three-dimensional artifact
+    ItemType.equipment: "r",  # Three-dimensional artifact
+    ItemType.kit: "o",  # Kit
     ItemType.other: "o",  # Kit
 }
 
@@ -33,10 +37,32 @@ ITEM_TYPE_TO_BIB_LEVEL = {
     ItemType.audiobook: "m",
     ItemType.ebook: "m",
     ItemType.dvd: "m",
+    ItemType.bluray: "m",
     ItemType.cd: "m",
+    ItemType.vinyl: "m",
     ItemType.magazine: "s",  # Serial
     ItemType.game: "m",
+    ItemType.equipment: "m",
+    ItemType.kit: "c",  # Collection
     ItemType.other: "m",
+}
+
+# Content rating display strings
+CONTENT_RATING_DISPLAY = {
+    ContentRating.g: "MPAA rating: G",
+    ContentRating.pg: "MPAA rating: PG",
+    ContentRating.pg13: "MPAA rating: PG-13",
+    ContentRating.r: "MPAA rating: R",
+    ContentRating.nc17: "MPAA rating: NC-17",
+    ContentRating.e: "ESRB rating: E (Everyone)",
+    ContentRating.e10: "ESRB rating: E10+ (Everyone 10+)",
+    ContentRating.t: "ESRB rating: T (Teen)",
+    ContentRating.m: "ESRB rating: M (Mature)",
+    ContentRating.ao: "ESRB rating: AO (Adults Only)",
+    ContentRating.explicit: "Parental advisory: Explicit content",
+    ContentRating.clean: "Clean version",
+    ContentRating.unrated: "Unrated",
+    ContentRating.not_rated: "Not rated",
 }
 
 LANGUAGE_CODES = {
@@ -214,22 +240,33 @@ class CatalogMARCService:
                 )
             )
 
-        # 100 - Main Entry - Personal Name (if author provided)
-        if item.author:
+        # 100 - Main Entry - Personal Name
+        # For music: use artist; for films: use director; otherwise: use author
+        main_entry_name = None
+        if item.item_type in (ItemType.cd, ItemType.vinyl) and item.artist:
+            main_entry_name = item.artist
+        elif item.item_type in (ItemType.dvd, ItemType.bluray) and item.director:
+            main_entry_name = item.director
+        elif item.author:
+            main_entry_name = item.author
+
+        if main_entry_name:
             # Try to format as "Last, First" if possible
-            author_formatted = item.author
-            if "," not in author_formatted and " " in author_formatted:
+            name_formatted = main_entry_name
+            if "," not in name_formatted and " " in name_formatted and "," not in name_formatted:
                 # Simple heuristic: "First Last" -> "Last, First"
-                parts = author_formatted.rsplit(" ", 1)
-                if len(parts) == 2:
-                    author_formatted = f"{parts[1]}, {parts[0]}"
+                # Skip if multiple names (contains "and" or ",")
+                if " and " not in name_formatted.lower():
+                    parts = name_formatted.rsplit(" ", 1)
+                    if len(parts) == 2:
+                        name_formatted = f"{parts[1]}, {parts[0]}"
 
             record.add_field(
                 Field(
                     tag="100",
                     indicators=["1", " "],  # Surname entry
                     subfields=[
-                        Subfield(code="a", value=f"{author_formatted}."),
+                        Subfield(code="a", value=f"{name_formatted}."),
                     ],
                 )
             )
@@ -272,22 +309,60 @@ class CatalogMARCService:
         if item.page_count:
             extent_parts.append(f"{item.page_count} pages")
         elif item.item_type == ItemType.dvd:
-            extent_parts.append("1 videodisc")
+            disc_text = f"{item.disc_count} videodisc" if item.disc_count else "1 videodisc"
+            if item.disc_count and item.disc_count > 1:
+                disc_text += "s"
+            extent_parts.append(disc_text)
+        elif item.item_type == ItemType.bluray:
+            disc_text = f"{item.disc_count} Blu-ray disc" if item.disc_count else "1 Blu-ray disc"
+            if item.disc_count and item.disc_count > 1:
+                disc_text += "s"
+            extent_parts.append(disc_text)
         elif item.item_type == ItemType.cd:
-            extent_parts.append("1 audio disc")
+            disc_text = f"{item.disc_count} audio disc" if item.disc_count else "1 audio disc"
+            if item.disc_count and item.disc_count > 1:
+                disc_text += "s"
+            extent_parts.append(disc_text)
+        elif item.item_type == ItemType.vinyl:
+            disc_text = f"{item.disc_count} vinyl record" if item.disc_count else "1 vinyl record"
+            if item.disc_count and item.disc_count > 1:
+                disc_text += "s"
+            extent_parts.append(disc_text)
         elif item.item_type == ItemType.audiobook:
             extent_parts.append("audio file")
         elif item.item_type == ItemType.ebook:
             extent_parts.append("1 online resource")
+        elif item.item_type == ItemType.kit:
+            extent_parts.append("1 kit")
+        elif item.item_type == ItemType.equipment:
+            extent_parts.append("1 item")
         else:
             extent_parts.append("1 item")
 
-        if extent_parts:
+        # Add dimensions if available (for equipment/kits)
+        physical_subfields = [Subfield(code="a", value=" ".join(extent_parts))]
+        if item.dimensions and item.item_type in (ItemType.equipment, ItemType.kit):
+            physical_subfields.append(Subfield(code="c", value=item.dimensions))
+
+        record.add_field(
+            Field(
+                tag="300",
+                indicators=[" ", " "],
+                subfields=physical_subfields,
+            )
+        )
+
+        # 306 - Playing Time (for audio/video items)
+        if item.runtime_minutes and item.item_type in (ItemType.dvd, ItemType.bluray, ItemType.cd, ItemType.vinyl, ItemType.audiobook):
+            # Convert minutes to HHMMSS format
+            hours = item.runtime_minutes // 60
+            minutes = item.runtime_minutes % 60
+            time_str = f"{hours:02d}{minutes:02d}00"
             record.add_field(
                 Field(
-                    tag="300",
+                    tag="306",
                     indicators=[" ", " "],
-                    subfields=[Subfield(code="a", value=" ".join(extent_parts))],
+                    subfields=[Subfield(code="a", value=time_str)],
                 )
             )
 
@@ -327,7 +402,61 @@ class CatalogMARCService:
                 )
             )
 
-        # 500 - General Note (description)
+        # 500 - General Notes (for equipment: brand, model, material)
+        if item.item_type in (ItemType.equipment, ItemType.kit):
+            note_parts = []
+            if item.brand:
+                note_parts.append(f"Brand: {item.brand}")
+            if item.model_number:
+                note_parts.append(f"Model: {item.model_number}")
+            if item.material:
+                note_parts.append(f"Material: {item.material}")
+            if note_parts:
+                record.add_field(
+                    Field(
+                        tag="500",
+                        indicators=[" ", " "],
+                        subfields=[Subfield(code="a", value="; ".join(note_parts))],
+                    )
+                )
+
+        # 505 - Contents Note (for kits)
+        if item.kit_contents and item.item_type == ItemType.kit:
+            record.add_field(
+                Field(
+                    tag="505",
+                    indicators=["0", " "],  # Complete contents
+                    subfields=[Subfield(code="a", value=item.kit_contents)],
+                )
+            )
+
+        # 508 - Creation/Production Credits Note (for films)
+        if item.item_type in (ItemType.dvd, ItemType.bluray):
+            credits_parts = []
+            if item.director:
+                credits_parts.append(f"Director: {item.director}")
+            if item.studio:
+                credits_parts.append(f"Studio: {item.studio}")
+            if credits_parts:
+                record.add_field(
+                    Field(
+                        tag="508",
+                        indicators=[" ", " "],
+                        subfields=[Subfield(code="a", value="; ".join(credits_parts))],
+                    )
+                )
+
+        # 511 - Participant or Performer Note (for films: actors; for music: performer)
+        if item.actors and item.item_type in (ItemType.dvd, ItemType.bluray):
+            record.add_field(
+                Field(
+                    tag="511",
+                    indicators=["1", " "],  # Cast
+                    subfields=[Subfield(code="a", value=f"Cast: {item.actors}")],
+                )
+            )
+
+        # 520 - Summary/Description
         if item.description:
             summary = item.description[:1500]  # Truncate long descriptions
             record.add_field(
@@ -335,6 +464,30 @@ class CatalogMARCService:
                     tag="520",
                     indicators=[" ", " "],
                     subfields=[Subfield(code="a", value=summary)],
+                )
+            )
+
+        # 521 - Target Audience Note (content rating)
+        if item.content_rating:
+            rating_text = CONTENT_RATING_DISPLAY.get(item.content_rating, item.content_rating.value)
+            record.add_field(
+                Field(
+                    tag="521",
+                    indicators=["8", " "],  # No display constant
+                    subfields=[Subfield(code="a", value=rating_text)],
+                )
+            )
+
+        # 538 - System Details Note (for games: platform)
+        if item.platform and item.item_type == ItemType.game:
+            system_note = f"Platform: {item.platform}"
+            if item.player_count:
+                system_note += f"; {item.player_count}"
+            record.add_field(
+                Field(
+                    tag="538",
+                    indicators=[" ", " "],
+                    subfields=[Subfield(code="a", value=system_note)],
                 )
             )
 
@@ -445,9 +598,19 @@ class CatalogMARCService:
         # dc:title
         ET.SubElement(dc, "dc:title").text = item.title
 
-        # dc:creator
-        if item.author:
-            ET.SubElement(dc, "dc:creator").text = item.author
+        # dc:creator (author for books, director for films, artist for music, brand for equipment)
+        creator = None
+        if item.item_type in (ItemType.cd, ItemType.vinyl) and item.artist:
+            creator = item.artist
+        elif item.item_type in (ItemType.dvd, ItemType.bluray) and item.director:
+            creator = item.director
+        elif item.item_type in (ItemType.equipment, ItemType.kit) and item.brand:
+            creator = item.brand
+        elif item.author:
+            creator = item.author
+
+        if creator:
+            ET.SubElement(dc, "dc:creator").text = creator
 
         # dc:subject
         if item.subjects:

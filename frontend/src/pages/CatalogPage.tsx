@@ -47,9 +47,13 @@ const FORMAT_ICONS: Record<string, React.ReactNode> = {
   audiobook: <Headphones className="w-4 h-4" aria-hidden="true" />,
   ebook: <Smartphone className="w-4 h-4" aria-hidden="true" />,
   dvd: <Film className="w-4 h-4" aria-hidden="true" />,
+  bluray: <Film className="w-4 h-4" aria-hidden="true" />,
   cd: <Disc className="w-4 h-4" aria-hidden="true" />,
+  vinyl: <Disc className="w-4 h-4" aria-hidden="true" />,
   magazine: <Newspaper className="w-4 h-4" aria-hidden="true" />,
   game: <Gamepad2 className="w-4 h-4" aria-hidden="true" />,
+  equipment: <Package className="w-4 h-4" aria-hidden="true" />,
+  kit: <Package className="w-4 h-4" aria-hidden="true" />,
   other: <Package className="w-4 h-4" aria-hidden="true" />,
 }
 
@@ -59,17 +63,23 @@ const FORMAT_LABELS: Record<string, string> = {
   audiobook: 'Audiobook',
   ebook: 'E-Book',
   dvd: 'DVD',
+  bluray: 'Blu-ray',
   cd: 'CD',
+  vinyl: 'Vinyl',
   magazine: 'Magazine',
   game: 'Game',
+  equipment: 'Equipment',
+  kit: 'Kit',
   other: 'Other',
 }
 
 // Sensory warnings for different media types - written clearly for neurodivergent users
 const SENSORY_WARNINGS: Record<string, string[]> = {
   dvd: ['Visual: May contain flashing lights or rapid scene changes', 'Audio: May contain loud or sudden sounds'],
+  bluray: ['Visual: May contain flashing lights or rapid scene changes', 'Audio: May contain loud or sudden sounds'],
   game: ['Visual: May contain flashing lights or rapid visual changes', 'Interaction: May require quick reactions or have time pressure'],
   cd: ['Audio content: Headphones recommended for best experience'],
+  vinyl: ['Audio content: Requires record player to enjoy'],
   audiobook: ['Audio content: Duration and pacing vary by narrator'],
 }
 
@@ -153,9 +163,13 @@ const ITEM_TYPE_COLORS: Record<string, string> = {
   audiobook: 'bg-[#6B5B95]',
   ebook: 'bg-[#2C241B]',
   dvd: 'bg-[#C67C48]',
+  bluray: 'bg-[#1E3A5F]',
   cd: 'bg-[#5D4E6D]',
+  vinyl: 'bg-[#2D2D2D]',
   magazine: 'bg-[#8C847B]',
   game: 'bg-[#6B8E23]',
+  equipment: 'bg-[#4A7C59]',
+  kit: 'bg-[#8B4513]',
   other: 'bg-[#6B7B8C]',
 }
 
@@ -780,13 +794,26 @@ export default function CatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Any Format</option>
-                <option value="book">Book</option>
-                <option value="audiobook">Audiobook</option>
-                <option value="ebook">E-Book</option>
-                <option value="dvd">DVD</option>
-                <option value="cd">CD</option>
-                <option value="magazine">Magazine</option>
-                <option value="game">Game</option>
+                <optgroup label="Books & Reading">
+                  <option value="book">Book</option>
+                  <option value="ebook">E-Book</option>
+                  <option value="audiobook">Audiobook</option>
+                  <option value="magazine">Magazine</option>
+                </optgroup>
+                <optgroup label="Movies & TV">
+                  <option value="dvd">DVD</option>
+                  <option value="bluray">Blu-ray</option>
+                </optgroup>
+                <optgroup label="Music">
+                  <option value="cd">CD</option>
+                  <option value="vinyl">Vinyl</option>
+                </optgroup>
+                <optgroup label="Games & More">
+                  <option value="game">Video Game</option>
+                  <option value="equipment">Equipment</option>
+                  <option value="kit">Kit</option>
+                  <option value="other">Other</option>
+                </optgroup>
               </select>
             </div>
 
