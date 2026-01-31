@@ -115,7 +115,7 @@ curl http://localhost:8000/health
 Open http://localhost:80 in browser
 
 # Database
-docker exec backend python -c "from app.core.database import engine; print('Database connected!')"
+docker exec lsc-backend python -c "from app.core.database import engine; print('Database connected!')"
 ```
 
 ---
