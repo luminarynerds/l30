@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.board import BoardMeeting, BoardMinutes
 from ....models.user import User
-from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
-                               BoardMinutesUpdate)
+from ....schemas.board import (BoardMinutesCreate, BoardMinutesPublish,
+                               BoardMinutesResponse, BoardMinutesUpdate)
 from ..auth import get_current_user
 
 router = APIRouter()
@@ -38,12 +38,11 @@ async def get_approved_minutes(
 # ============ Authenticated Endpoints (Board Members/Staff) ============
 
 
-@router.post("/meetings/{meeting_id}/minutes", response_model=BoardMinutesResponse)
-async def create_minutes(
+async def create_or_update_minutes(
     meeting_id: int,
     minutes: BoardMinutesCreate,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    current_user: User,
+    db: AsyncSession,
 ):
     """Create or update meeting minutes (staff/admin)."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
@@ -83,7 +82,9 @@ async def create_minutes(
         return existing
 
     # Create new minutes with meeting_id from path parameter
-    minutes_data = minutes.model_dump(exclude={"meeting_id"} if hasattr(minutes, "meeting_id") else set())
+    minutes_data = minutes.model_dump(
+        exclude={"meeting_id"} if hasattr(minutes, "meeting_id") else set()
+    )
     db_minutes = BoardMinutes(
         **minutes_data,
         meeting_id=meeting_id,
@@ -93,6 +94,37 @@ async def create_minutes(
     await db.commit()
     await db.refresh(db_minutes)
     return db_minutes
+
+
+@router.post("/minutes", response_model=BoardMinutesResponse)
+async def create_minutes_from_body(
+    minutes: BoardMinutesCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create or update meeting minutes (staff/admin)."""
+    return await create_or_update_minutes(
+        minutes.meeting_id,
+        minutes,
+        current_user,
+        db,
+    )
+
+
+@router.post("/meetings/{meeting_id}/minutes", response_model=BoardMinutesResponse)
+async def create_minutes(
+    meeting_id: int,
+    minutes: BoardMinutesCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create or update meeting minutes (staff/admin)."""
+    return await create_or_update_minutes(
+        meeting_id,
+        minutes,
+        current_user,
+        db,
+    )
 
 
 @router.post("/meetings/{meeting_id}/minutes/approve")
@@ -133,6 +165,37 @@ async def approve_minutes(
     db_minutes.status = "approved"
     await db.commit()
     return {"message": "Minutes approved"}
+
+
+@router.post("/meetings/{meeting_id}/minutes/publish")
+async def publish_minutes(
+    meeting_id: int,
+    payload: BoardMinutesPublish,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Publish meeting minutes with optional redactions (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
+    db_minutes = result.scalar_one_or_none()
+    if not db_minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found")
+
+    if not db_minutes.approved:
+        raise HTTPException(
+            status_code=400, detail="Minutes must be approved before publishing"
+        )
+
+    db_minutes.public_notes = payload.public_notes
+    db_minutes.published_at = datetime.now(timezone.utc)
+    db_minutes.published_by_id = current_user.id
+    db_minutes.status = "published"
+    await db.commit()
+    return {"message": "Minutes published"}
 
 
 @router.delete("/meetings/{meeting_id}/minutes")

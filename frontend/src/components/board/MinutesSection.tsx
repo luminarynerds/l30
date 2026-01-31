@@ -128,8 +128,8 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      // Use meeting-based endpoint
-      await api.post(`/api/v1/board/meetings/${formData.meeting_id}/minutes`, {
+      await api.post(`/api/v1/board/minutes`, {
+        meeting_id: formData.meeting_id,
         status: formData.status || 'not_started',
         sections: formData.sections || [],
         members_present: formData.members_present || [],
@@ -155,8 +155,8 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      // Use meeting-based endpoint for update (same endpoint as create)
-      await api.post(`/api/v1/board/meetings/${editingMinutes.meeting_id}/minutes`, {
+      await api.post(`/api/v1/board/minutes`, {
+        meeting_id: editingMinutes.meeting_id,
         status: formData.status,
         sections: formData.sections || [],
         members_present: formData.members_present || [],

@@ -89,6 +89,8 @@ class BoardMeetingResponse(BoardMeetingBase):
     cancellation_reason: Optional[str] = None
     quorum_met: Optional[bool] = None
     minutes_approved: bool = False
+    agenda_published_at: Optional[datetime] = None
+    agenda_published_by_id: Optional[int] = None
     created_at: datetime
     created_by_id: int
     updated_at: Optional[datetime] = None
@@ -156,6 +158,7 @@ class BoardMinutesBase(BaseModel):
     quorum_count: Optional[str] = None
     recording_url: Optional[str] = None
     notes: Optional[str] = None
+    public_notes: Optional[str] = None
 
 
 class BoardMinutesCreate(BoardMinutesBase):
@@ -173,11 +176,17 @@ class BoardMinutesResponse(BoardMinutesBase):
     approved_at: Optional[datetime] = None
     approved_by_id: Optional[int] = None
     approval_vote_result: Optional[str] = None
+    published_at: Optional[datetime] = None
+    published_by_id: Optional[int] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+
+class BoardMinutesPublish(BaseModel):
+    public_notes: Optional[str] = None
 
 
 # ============ Board Document Schemas ============
