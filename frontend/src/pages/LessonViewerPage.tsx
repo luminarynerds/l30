@@ -12,7 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
-import { addToRecentlyViewed } from './LearnPage';
+import { addToRecentlyViewed, setLastLesson } from './LearnPage';
 
 // Security: Strict DOMPurify config to limit XSS attack surface
 const DOMPURIFY_CONFIG = {
@@ -440,6 +440,19 @@ export default function LessonViewerPage() {
       });
     }
   }, [courseId, isAuthenticated]);
+
+  // Track last lesson for quick resume feature
+  useEffect(() => {
+    if (lesson && courseStructure) {
+      setLastLesson({
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        courseId: courseStructure.id,
+        courseTitle: courseStructure.title,
+        viewedAt: new Date().toISOString(),
+      });
+    }
+  }, [lesson, courseStructure]);
 
   const fetchLesson = async () => {
     try {
