@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = 'add_staff_picks'
-down_revision = None
+down_revision = 'a58748924639'
 branch_labels = None
 depends_on = None
 

@@ -45,6 +45,9 @@ from .reading import (ReadingAchievement, ReadingExport, ReadingLog,
 from .reading_list import ListItem, ReadingList
 from .release_tracker import (AgeRating, ProfileType, ReleaseStatus,
                              TrackerAuthor, TrackerBook, UserFollow)
+from .social_sharing import (
+    ShareEvent, SharePlatform, ShareableResourceType, ShareStatistics
+)
 from .user import (
     RefreshToken, User, UserRole, NoticePreference, AddressStatus
 )

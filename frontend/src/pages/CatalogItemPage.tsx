@@ -45,6 +45,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { clsx } from '@/utils/helpers'
+import ShareButton from '@/components/ShareButton'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -753,6 +754,19 @@ export default function CatalogItemPage(): React.ReactElement {
                   <Clock aria-hidden="true" className="w-5 h-5" />
                   Place Hold
                 </button>
+
+                {/* Share Button */}
+                <ShareButton
+                  resourceType="book"
+                  resourceId={item.id}
+                  title={item.title}
+                  description={item.description || undefined}
+                  author={item.author || undefined}
+                  imageUrl={item.cover_url || undefined}
+                  variant="default"
+                  showCount={true}
+                  platforms={['copy_link', 'facebook', 'twitter', 'email']}
+                />
 
                 {/* Text-to-Speech Button */}
                 <button
