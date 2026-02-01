@@ -154,6 +154,30 @@ export default function AccountPage(): React.ReactElement {
     return success
   }
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const success = await handlePasswordChange(
+        passwordFormData.currentPassword,
+        passwordFormData.newPassword,
+        passwordFormData.confirmPassword
+      )
+      if (success) {
+        toast.success('Password changed successfully')
+        setPasswordFormData({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to change password')
+    }
+  }
+
+  const handleUpdateNotificationPreference = async (field: string, value: boolean | number | number[]) => {
+    const success = await notificationPrefs.update(field, value)
+    if (!success) {
+      toast.error('Failed to update notification preference')
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-cream flex items-center justify-center">
