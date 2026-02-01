@@ -1,5 +1,6 @@
 """Favorites and Reading Lists API endpoints."""
 
+import secrets
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -192,6 +193,10 @@ async def update_list(
     if data.is_public is not None:
         reading_list.is_public = data.is_public
 
+        # Auto-generate share token when list is made public (if not already present)
+        if data.is_public and not reading_list.share_token:
+            reading_list.share_token = generate_share_token()
+
     # Log privacy changes to audit trail
     if data.is_public is not None and data.is_public != old_is_public:
         await PrivacyAuditLogger.log_reading_list_privacy_change(
@@ -227,6 +232,98 @@ async def delete_list(
 
     await db.delete(reading_list)
     await db.commit()
+
+
+# ============================================================================
+# READING LIST SHARING
+# ============================================================================
+
+
+def generate_share_token() -> str:
+    """Generate a unique, URL-safe share token."""
+    return secrets.token_urlsafe(24)[:32]
+
+
+@router.post("/lists/{list_id}/share/generate-token", status_code=status.HTTP_200_OK)
+async def generate_share_token_endpoint(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Generate a new share token for a reading list.
+
+    This endpoint generates a unique, shareable token for a reading list.
+    The list must be marked as public (is_public=true) to generate a token.
+    """
+    # Fetch the reading list
+    result = await db.execute(
+        select(ReadingList).where(
+            ReadingList.id == list_id, ReadingList.user_id == current_user.id
+        )
+    )
+    reading_list = result.scalar_one_or_none()
+    if not reading_list:
+        raise HTTPException(status_code=404, detail="List not found")
+
+    # Require list to be public
+    if not reading_list.is_public:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="List must be public to generate a share token",
+        )
+
+    # Generate new token (replaces any existing token)
+    reading_list.share_token = generate_share_token()
+
+    await db.commit()
+    await db.refresh(reading_list)
+
+    return {
+        "id": reading_list.id,
+        "name": reading_list.name,
+        "share_token": reading_list.share_token,
+        "share_url": f"/api/v1/reading-lists/share/{reading_list.share_token}",
+    }
+
+
+@router.get("/reading-lists/share/{token}", response_model=ReadingListWithItems, tags=["favorites"])
+async def get_shared_reading_list(
+    token: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a publicly shared reading list by token (no authentication required).
+
+    This endpoint allows anyone to view a publicly shared reading list
+    using the share token. The list must be public and have a valid token.
+    """
+    # Validate token format (basic security)
+    if not token or len(token) < 20:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid share token",
+        )
+
+    # Find reading list by share token
+    result = await db.execute(
+        select(ReadingList)
+        .options(selectinload(ReadingList.items).selectinload(ListItem.catalog_item))
+        .where(
+            ReadingList.share_token == token,
+            ReadingList.is_public == True,  # noqa: E712
+        )
+    )
+    reading_list = result.scalar_one_or_none()
+
+    if not reading_list:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reading list not found or is not publicly shared",
+        )
+
+    # Add item count
+    reading_list.item_count = len(reading_list.items)
+
+    return reading_list
 
 
 # ============================================================================
