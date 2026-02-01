@@ -92,7 +92,7 @@ export default function ProgramCard({
               <ProgramTypeIcon className="w-3 h-3" aria-hidden="true" />
               {programTypeInfo.label}
             </div>
-            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream break-words">
+            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
               {program.name}
             </h3>
           </div>
