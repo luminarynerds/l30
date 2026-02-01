@@ -161,6 +161,23 @@ async def browse_public_reading_lists(
         result = await db.execute(query)
         rows = result.fetchall()
 
+        # Get list IDs for efficient share statistics lookup
+        list_ids = [row[0].id for row in rows]
+
+        # Fetch all share statistics in a single query (avoid N+1)
+        share_stats_dict = {}
+        if list_ids:
+            share_stats_result = await db.execute(
+                select(ShareStatistics).where(
+                    and_(
+                        ShareStatistics.resource_type == ShareableResourceType.reading_list,
+                        ShareStatistics.resource_id.in_(list_ids),
+                    )
+                )
+            )
+            for stat in share_stats_result.scalars():
+                share_stats_dict[stat.resource_id] = stat
+
         # Build response data
         lists = []
         for row in rows:
@@ -169,16 +186,8 @@ async def browse_public_reading_lists(
             creator_avatar = row[2]
             item_count = row[3] or 0
 
-            # Get share statistics
-            share_stats = await db.execute(
-                select(ShareStatistics).where(
-                    and_(
-                        ShareStatistics.resource_type == ShareableResourceType.reading_list,
-                        ShareStatistics.resource_id == reading_list.id,
-                    )
-                )
-            )
-            share_stat = share_stats.scalar_one_or_none()
+            # Get share statistics from dictionary (already loaded)
+            share_stat = share_stats_dict.get(reading_list.id)
 
             list_preview = {
                 "id": reading_list.id,
