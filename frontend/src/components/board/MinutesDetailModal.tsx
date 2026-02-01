@@ -5,7 +5,6 @@ import type { MeetingMinutes } from './MinutesSection'
 interface MinutesDetailModalProps {
   minutes: MeetingMinutes
   onClose: () => void
-  userRole: string
 }
 
 export default function MinutesDetailModal({
@@ -122,7 +121,7 @@ Generated on: ${new Date().toLocaleDateString()}
               </h3>
               <div className="space-y-3">
                 {minutes.sections.map((section: any, index: number) => (
-                  <div key={index} className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
+                  <div key={section.id ?? `section-${section.title}-${index}`} className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       {section.title || `Section ${index + 1}`}
                     </p>
