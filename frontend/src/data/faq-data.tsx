@@ -791,7 +791,7 @@ export const faqCategories: FAQCategory[] = [
         ),
       },
       {
-        question: 'Do you have materials for visually impaired patrons?',
+        question: 'Do you have materials for people with visual impairments?',
         quickAnswer: 'Yes! Large print, audiobooks, DAISY, BARD service, screen readers.',
         answer: (
           <div className="space-y-3">
@@ -826,14 +826,14 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         question: 'Do you offer home delivery?',
-        quickAnswer: 'Yes! Free "Books by Mail" for homebound patrons.',
+        quickAnswer: 'Yes! Free "Books by Mail" if you\'re homebound.',
         answer: (
           <div className="space-y-3">
             <p><strong>Yes!</strong> Our <strong>Books by Mail</strong> service is free.</p>
             <p className="font-medium mt-3">Who qualifies:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Patrons who are homebound due to illness</li>
-              <li>Patrons with disabilities</li>
+              <li>Anyone who is homebound due to illness</li>
+              <li>People with disabilities</li>
               <li>Seniors who have difficulty traveling</li>
             </ul>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
@@ -903,7 +903,7 @@ export const faqCategories: FAQCategory[] = [
               <li><strong>Text-to-speech software</strong> — on select computers</li>
               <li><strong>Reading guides/rulers</strong> — to borrow or keep</li>
               <li><strong>Large print books</strong> — easier on the eyes</li>
-              <li><strong>Bookshare access</strong> — for patrons with documented disabilities</li>
+              <li><strong>Bookshare access</strong> — for people with documented disabilities</li>
             </ul>
             <p className="font-medium mt-4">Technology help:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -1203,7 +1203,7 @@ export const faqCategories: FAQCategory[] = [
         quickAnswer: 'Reader Advisory, Writing Assistant, and more AI-powered help.',
         answer: (
           <div className="space-y-3">
-            <p>We offer several free AI tools to help patrons:</p>
+            <p>We offer several free AI tools to help you:</p>
             <div className="grid gap-2 text-sm mt-2">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
                 <strong>Ernie</strong> — General library assistant
