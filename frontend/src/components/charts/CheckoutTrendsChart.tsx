@@ -14,6 +14,43 @@ interface CheckoutTrendsChartProps {
   comparisonMode?: "none" | "previous_period" | "previous_year"
 }
 
+// Accessible data table component for screen readers
+function AccessibleDataTable({
+  data,
+  formatDate,
+  comparisonMode
+}: {
+  data: TrendDataPoint[]
+  formatDate: (dateStr: string) => string
+  comparisonMode: "none" | "previous_period" | "previous_year"
+}) {
+  if (data.length === 0) return null
+
+  return (
+    <table className="sr-only" aria-label="Checkout trends data table">
+      <caption>Checkout trends data for the selected period</caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Current Period Checkouts</th>
+          {comparisonMode === "previous_period" && <th scope="col">Previous Period Checkouts</th>}
+          {comparisonMode === "previous_year" && <th scope="col">Previous Year Checkouts</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((point) => (
+          <tr key={point.date}>
+            <td>{formatDate(point.date)}</td>
+            <td>{point.checkouts}</td>
+            {comparisonMode === "previous_period" && <td>{point.checkouts_previous ?? "N/A"}</td>}
+            {comparisonMode === "previous_year" && <td>{point.checkouts_previous_year ?? "N/A"}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 export default function CheckoutTrendsChart({
   data,
   formatDate,
@@ -61,61 +98,101 @@ export default function CheckoutTrendsChart({
     return null
   }
 
-  return (
-    <ResponsiveContainer width="100%" height={300}>
-      <LineChart
-        data={data}
-        onClick={handleClick}
-        style={{ cursor: onDataPointClick ? 'pointer' : 'default' }}
+  // Generate summary for screen readers
+  const getSummary = () => {
+    if (data.length === 0) return "No checkout data available for the selected period."
+    const total = data.reduce((sum, d) => sum + d.checkouts, 0)
+    const avg = Math.round(total / data.length)
+    const max = Math.max(...data.map(d => d.checkouts))
+    const min = Math.min(...data.map(d => d.checkouts))
+    return `Checkout trends showing ${data.length} data points. Total: ${total.toLocaleString()} checkouts. Average: ${avg.toLocaleString()} per day. Range: ${min.toLocaleString()} to ${max.toLocaleString()}.`
+  }
+
+  if (data.length === 0) {
+    return (
+      <div
+        className="flex items-center justify-center h-[300px] text-lsc-dark/60 dark:text-lsc-cream/60"
+        role="img"
+        aria-label="No checkout trends data available"
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-        <XAxis
-          dataKey="date"
-          tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-          stroke="#8B7B6A"
-          fontSize={12}
-        />
-        <YAxis stroke="#8B7B6A" fontSize={12} />
-        <Tooltip content={<CustomTooltip />} />
-        {comparisonMode !== "none" && <Legend />}
+        No checkout data available for the selected period
+      </div>
+    )
+  }
 
-        {/* Current period data */}
-        <Line
-          type="monotone"
-          dataKey="checkouts"
-          name="Current Period"
-          stroke="#4A6B5D"
-          strokeWidth={2}
-          dot={{ fill: "#4A6B5D", strokeWidth: 2, r: 4 }}
-          activeDot={{ r: 6, cursor: onDataPointClick ? 'pointer' : 'default' }}
-        />
+  return (
+    <figure
+      role="figure"
+      aria-label="Checkout trends chart"
+      className="relative"
+    >
+      {/* Screen reader accessible summary */}
+      <figcaption className="sr-only">
+        {getSummary()}
+      </figcaption>
 
-        {/* Previous period comparison */}
-        {comparisonMode === "previous_period" && (
-          <Line
-            type="monotone"
-            dataKey="checkouts_previous"
-            name="Previous Period"
-            stroke="#D97706"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-            dot={{ fill: "#D97706", strokeWidth: 2, r: 3 }}
-          />
-        )}
+      {/* Accessible data table for screen readers */}
+      <AccessibleDataTable data={data} formatDate={formatDate} comparisonMode={comparisonMode} />
 
-        {/* Year-over-year comparison */}
-        {comparisonMode === "previous_year" && (
-          <Line
-            type="monotone"
-            dataKey="checkouts_previous_year"
-            name="Previous Year"
-            stroke="#7C3AED"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-            dot={{ fill: "#7C3AED", strokeWidth: 2, r: 3 }}
-          />
-        )}
-      </LineChart>
-    </ResponsiveContainer>
+      {/* Visual chart */}
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={300}>
+          <LineChart
+            data={data}
+            onClick={handleClick}
+            style={{ cursor: onDataPointClick ? 'pointer' : 'default' }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+            <XAxis
+              dataKey="date"
+              tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              stroke="#8B7B6A"
+              fontSize={12}
+              aria-label="Date axis"
+            />
+            <YAxis stroke="#8B7B6A" fontSize={12} aria-label="Checkout count axis" />
+            <Tooltip content={<CustomTooltip />} />
+            {comparisonMode !== "none" && <Legend />}
+
+            {/* Current period data - solid line with circle markers */}
+            <Line
+              type="monotone"
+              dataKey="checkouts"
+              name="Current Period"
+              stroke="#4A6B5D"
+              strokeWidth={2}
+              dot={{ fill: "#4A6B5D", strokeWidth: 2, r: 4 }}
+              activeDot={{ r: 6, cursor: onDataPointClick ? 'pointer' : 'default' }}
+            />
+
+            {/* Previous period comparison - dashed line with diamond markers */}
+            {comparisonMode === "previous_period" && (
+              <Line
+                type="monotone"
+                dataKey="checkouts_previous"
+                name="Previous Period"
+                stroke="#D97706"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                dot={{ fill: "#D97706", strokeWidth: 2, r: 3 }}
+              />
+            )}
+
+            {/* Year-over-year comparison - dashed line with square markers */}
+            {comparisonMode === "previous_year" && (
+              <Line
+                type="monotone"
+                dataKey="checkouts_previous_year"
+                name="Previous Year"
+                stroke="#7C3AED"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                dot={{ fill: "#7C3AED", strokeWidth: 2, r: 3 }}
+              />
+            )}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
   )
 }
