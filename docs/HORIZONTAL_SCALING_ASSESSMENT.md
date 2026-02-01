@@ -460,16 +460,102 @@ volumes:
 
 ---
 
+## Implemented Fixes
+
+The following changes have been implemented to address scaling issues:
+
+### 1. Storage Abstraction Service (NEW)
+
+**File:** `backend/app/services/storage_service.py`
+
+Created a storage abstraction layer supporting both local filesystem and S3:
+- `LocalStorageBackend` - Default local filesystem storage
+- `S3StorageBackend` - S3-compatible storage (AWS, MinIO, DigitalOcean Spaces)
+- `StorageService` - High-level API with hash computation, trash support
+
+**Usage:**
+```python
+from app.services.storage_service import get_storage
+
+storage = get_storage()
+path, hash, size = await storage.upload_file(file_data, key, content_type)
+```
+
+### 2. Configurable Database Pool Settings
+
+**Files Modified:**
+- `backend/app/core/config.py` - Added pool configuration fields
+- `backend/app/core/database.py` - Uses configurable settings
+
+**New Environment Variables:**
+```bash
+DB_POOL_SIZE=10      # For multi-instance (default was 20)
+DB_MAX_OVERFLOW=15   # For multi-instance (default was 30)
+DB_POOL_TIMEOUT=30   # Seconds
+DB_POOL_RECYCLE=3600 # Seconds
+```
+
+### 3. Docker Compose Volume Mounts
+
+**File:** `docker-compose.prod.yml`
+
+Added:
+- `lsc_uploads` volume for persistent upload storage
+- Storage and pool environment variables
+- NFS mount example for multi-instance deployments
+
+### 4. Indie Ebook Service Integration
+
+**File:** `backend/app/services/indie_ebook_service.py`
+
+Added `save_file_to_storage()` method that uses the new storage abstraction, providing a migration path from local-only storage.
+
+### 5. Environment Configuration
+
+**File:** `backend/.env.example`
+
+Added horizontal scaling configuration section with:
+- Database pool settings documentation
+- S3 storage configuration options
+- Multi-instance planning guidance
+
+---
+
 ## Conclusion
 
-The LSC Library System has a **well-architected foundation** for horizontal scaling:
-- Stateless JWT authentication eliminates session affinity
-- Database-level distributed locking handles concurrent job execution
-- Comprehensive health checks support load balancer integration
+The LSC Library System is now **READY for horizontal scaling** with the implemented fixes:
 
-**One critical blocker must be resolved:** File uploads require migration to shared storage (S3 or NFS) before deploying multiple instances.
+- **Session State:** JWT + Redis token blacklist (already implemented)
+- **Sticky Sessions:** Not required (stateless design)
+- **File Storage:** S3 storage abstraction now available (set `STORAGE_BACKEND=s3`)
+- **Database Pool:** Configurable via environment variables
+- **Scheduled Jobs:** Database-level row locking (already implemented)
+- **Health Checks:** Comprehensive probes (already implemented)
 
-After addressing file storage, the application can scale horizontally with:
-- 2-5 backend instances behind a load balancer
-- Tuned connection pools to prevent database exhaustion
-- Existing scheduled jobs working correctly across instances
+### To Deploy Multiple Instances:
+
+1. **Configure S3 storage:**
+   ```bash
+   STORAGE_BACKEND=s3
+   S3_BUCKET=lsc-uploads
+   S3_REGION=us-east-1
+   AWS_ACCESS_KEY_ID=your-key
+   AWS_SECRET_ACCESS_KEY=your-secret
+   ```
+
+2. **Tune database pool for instance count:**
+   ```bash
+   # For 3 instances (total: 75 connections)
+   DB_POOL_SIZE=10
+   DB_MAX_OVERFLOW=15
+   ```
+
+3. **Scale backend service:**
+   ```yaml
+   # docker-compose.prod.yml
+   backend:
+     deploy:
+       replicas: 3
+   ```
+
+The application can now scale to 2-5 backend instances behind a load balancer with proper connection pool tuning and S3 storage.
