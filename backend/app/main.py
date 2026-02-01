@@ -299,6 +299,9 @@ app.include_router(link_health.router, prefix="/api/v1")
 # Unified search across physical and digital collections
 app.include_router(unified_search.router, prefix="/api/v1")
 
+# Social sharing meta tags (Open Graph, Twitter Cards)
+app.include_router(meta_tags.router, prefix="/api/v1")
+
 
 @app.on_event("startup")
 async def startup_event():
