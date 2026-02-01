@@ -11,10 +11,44 @@ services:
       POSTGRES_USER: ${DB_USER:-lsc}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME:-lsc_library}
-      POSTGRES_INITDB_ARGS: "-c max_connections=100 -c shared_buffers=256MB -c effective_cache_size=1GB -c work_mem=16MB"
+    command:
+      - "postgres"
+      # Connection and memory settings
+      - "-c"
+      - "max_connections=100"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "effective_cache_size=1GB"
+      - "-c"
+      - "work_mem=16MB"
+      # Autovacuum tuning for better maintenance
+      - "-c"
+      - "autovacuum_vacuum_scale_factor=0.05"
+      - "-c"
+      - "autovacuum_analyze_scale_factor=0.02"
+      - "-c"
+      - "autovacuum_vacuum_cost_limit=1000"
+      - "-c"
+      - "autovacuum_max_workers=4"
+      - "-c"
+      - "log_autovacuum_min_duration=1000"
+      # Slow query logging
+      - "-c"
+      - "log_min_duration_statement=500"
+      - "-c"
+      - "log_lock_waits=on"
+      - "-c"
+      - "log_temp_files=0"
+      # Enable pg_stat_statements for query analysis
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "pg_stat_statements.track=all"
     volumes:
       - lsc_postgres_data_prod:/var/lib/postgresql/data
       - ./backups:/backups:rw
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-extensions.sql:ro
     ports:
       - "127.0.0.1:5432:5432"  # Only accessible from localhost in production
     healthcheck:
