@@ -242,6 +242,7 @@ async def record_fine_payment(
     """Record a payment against a fine.
 
     Handles partial payments and marks fine as paid when balance reaches zero.
+    Uses SELECT FOR UPDATE to prevent race conditions with concurrent payments.
 
     Args:
         fine_id: ID of the fine to pay
@@ -256,8 +257,10 @@ async def record_fine_payment(
     Raises:
         ValueError: If fine not found or amount is invalid
     """
-    # Get fine
-    fine_result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    # Get fine with lock to prevent concurrent payment race conditions
+    fine_result = await db.execute(
+        select(Fine).where(Fine.id == fine_id).with_for_update()
+    )
     fine = fine_result.scalar_one_or_none()
 
     if not fine:
@@ -297,6 +300,8 @@ async def waive_fine(
 ) -> Fine:
     """Waive a fine (forgive the balance).
 
+    Uses SELECT FOR UPDATE to prevent race conditions with concurrent operations.
+
     Args:
         fine_id: ID of the fine to waive
         db: Database session
@@ -309,7 +314,10 @@ async def waive_fine(
     Raises:
         ValueError: If fine not found
     """
-    fine_result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    # Lock fine to prevent concurrent waive/payment race conditions
+    fine_result = await db.execute(
+        select(Fine).where(Fine.id == fine_id).with_for_update()
+    )
     fine = fine_result.scalar_one_or_none()
 
     if not fine:

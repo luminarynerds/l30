@@ -224,8 +224,12 @@ async def waive_fine(
     """Waive a fine.
 
     SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
     """
-    result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    # Lock fine to prevent concurrent waive/payment race conditions
+    result = await db.execute(
+        select(Fine).where(Fine.id == fine_id).with_for_update()
+    )
     fine = result.scalar_one_or_none()
 
     if not fine:
@@ -278,8 +282,12 @@ async def record_payment(
     """Record a payment toward a fine.
 
     SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
     """
-    result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    # Lock fine to prevent concurrent payment race conditions
+    result = await db.execute(
+        select(Fine).where(Fine.id == fine_id).with_for_update()
+    )
     fine = result.scalar_one_or_none()
 
     if not fine:
@@ -445,9 +453,12 @@ async def make_partial_payment(
     """Make a partial payment on a fine with payment tracking and receipt generation.
 
     SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
     """
-    # Get fine
-    result = await db.execute(select(Fine).where(Fine.id == fine_id))
+    # Lock fine to prevent concurrent payment race conditions
+    result = await db.execute(
+        select(Fine).where(Fine.id == fine_id).with_for_update()
+    )
     fine = result.scalar_one_or_none()
     if not fine:
         raise HTTPException(status_code=404, detail="Fine not found")
@@ -792,13 +803,14 @@ async def record_payment_plan_payment(
     """Record a payment toward a patron's payment plan.
 
     SECURITY: Rate limited to 30 requests/minute to prevent abuse.
+    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
     """
-    # Get active payment plan
+    # Lock payment plan to prevent concurrent payment race conditions
     plan_result = await db.execute(
         select(PaymentPlan).where(
             PaymentPlan.user_id == patron_id,
             PaymentPlan.status == PaymentPlanStatus.active,
-        )
+        ).with_for_update()
     )
     plan = plan_result.scalar_one_or_none()
 
