@@ -2,7 +2,7 @@
 add_outreach_tracking
 
 Revision ID: add_outreach_tracking
-Revises: add_rubrics_tables
+Revises: add_rubrics
 Create Date: 2026-02-01
 
 Adds tables for outreach program tracking:
@@ -24,7 +24,7 @@ from sqlalchemy.dialects import postgresql
 
 
 revision: str = 'add_outreach_tracking'
-down_revision: Union[str, None] = 'add_rubrics_tables'
+down_revision: Union[str, None] = 'add_rubrics'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

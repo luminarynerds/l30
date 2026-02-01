@@ -22,7 +22,10 @@ target_metadata = Base.metadata
 
 def get_url():
     # Get the async URL and convert it to sync for migrations
-    url = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library")
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        # Fallback for development - but this should be set in .env
+        url = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library"
     # Replace asyncpg with standard postgresql (uses psycopg2) for migrations
     return url.replace("postgresql+asyncpg://", "postgresql://")
 
