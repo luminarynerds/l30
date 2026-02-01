@@ -448,8 +448,80 @@ def upgrade() -> None:
     op.create_index('ix_outreach_statistics_id', 'outreach_statistics', ['id'])
     op.create_index('ix_outreach_statistics_period', 'outreach_statistics', ['period_start', 'period_end'])
 
+    # Create outreach_notification_templates table
+    op.create_table(
+        'outreach_notification_templates',
+        sa.Column('id', sa.Integer(), nullable=False),
+        sa.Column('name', sa.String(200), nullable=False),
+        sa.Column('notification_type', sa.String(50), nullable=False),
+        sa.Column('channel', sa.String(20), nullable=False),
+        sa.Column('subject', sa.String(500), nullable=True),
+        sa.Column('body', sa.Text(), nullable=False),
+        sa.Column('html_body', sa.Text(), nullable=True),
+        sa.Column('available_variables', postgresql.JSONB(), server_default='[]'),
+        sa.Column('days_before_event', sa.Integer(), nullable=True),
+        sa.Column('send_time', sa.String(10), nullable=True),
+        sa.Column('is_active', sa.Boolean(), default=True),
+        sa.Column('is_default', sa.Boolean(), default=False),
+        sa.Column('created_by_id', sa.Integer(), nullable=True),
+        sa.Column('updated_by_id', sa.Integer(), nullable=True),
+        sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()')),
+        sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+        sa.PrimaryKeyConstraint('id'),
+        sa.ForeignKeyConstraint(['created_by_id'], ['users.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['updated_by_id'], ['users.id'], ondelete='SET NULL')
+    )
+    op.create_index('ix_outreach_notification_templates_id', 'outreach_notification_templates', ['id'])
+    op.create_index('ix_notification_templates_type_channel', 'outreach_notification_templates', ['notification_type', 'channel'])
+
+    # Create outreach_notification_logs table
+    op.create_table(
+        'outreach_notification_logs',
+        sa.Column('id', sa.Integer(), nullable=False),
+        sa.Column('template_id', sa.Integer(), nullable=True),
+        sa.Column('notification_type', sa.String(50), nullable=False),
+        sa.Column('channel', sa.String(20), nullable=False),
+        sa.Column('recipient_type', sa.String(50), nullable=True),
+        sa.Column('recipient_id', sa.Integer(), nullable=True),
+        sa.Column('recipient_email', sa.String(255), nullable=True),
+        sa.Column('recipient_phone', sa.String(30), nullable=True),
+        sa.Column('recipient_name', sa.String(200), nullable=True),
+        sa.Column('partner_id', sa.Integer(), nullable=True),
+        sa.Column('visit_id', sa.Integer(), nullable=True),
+        sa.Column('bulk_checkout_id', sa.Integer(), nullable=True),
+        sa.Column('deposit_id', sa.Integer(), nullable=True),
+        sa.Column('institutional_card_id', sa.Integer(), nullable=True),
+        sa.Column('subject', sa.String(500), nullable=True),
+        sa.Column('body', sa.Text(), nullable=True),
+        sa.Column('status', sa.String(50), default='pending'),
+        sa.Column('sent_at', sa.DateTime(timezone=True), nullable=True),
+        sa.Column('delivered_at', sa.DateTime(timezone=True), nullable=True),
+        sa.Column('failed_at', sa.DateTime(timezone=True), nullable=True),
+        sa.Column('failure_reason', sa.Text(), nullable=True),
+        sa.Column('external_message_id', sa.String(255), nullable=True),
+        sa.Column('triggered_by', sa.String(50), nullable=True),
+        sa.Column('triggered_by_user_id', sa.Integer(), nullable=True),
+        sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()')),
+        sa.PrimaryKeyConstraint('id'),
+        sa.ForeignKeyConstraint(['template_id'], ['outreach_notification_templates.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['partner_id'], ['outreach_partners.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['visit_id'], ['outreach_visits.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['bulk_checkout_id'], ['bulk_checkouts.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['deposit_id'], ['outreach_deposits.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['institutional_card_id'], ['institutional_cards.id'], ondelete='SET NULL'),
+        sa.ForeignKeyConstraint(['triggered_by_user_id'], ['users.id'], ondelete='SET NULL')
+    )
+    op.create_index('ix_outreach_notification_logs_id', 'outreach_notification_logs', ['id'])
+    op.create_index('ix_notification_logs_partner', 'outreach_notification_logs', ['partner_id'])
+    op.create_index('ix_notification_logs_type_status', 'outreach_notification_logs', ['notification_type', 'status'])
+    op.create_index('ix_notification_logs_created', 'outreach_notification_logs', ['created_at'])
+
 
 def downgrade() -> None:
+    # Drop notification tables first (they reference other outreach tables)
+    op.drop_table('outreach_notification_logs')
+    op.drop_table('outreach_notification_templates')
+
     # Drop tables in reverse order (respecting FK dependencies)
     op.drop_table('outreach_statistics')
     op.drop_table('bulk_checkout_items')
