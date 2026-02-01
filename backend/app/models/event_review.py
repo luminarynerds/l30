@@ -1,8 +1,9 @@
 """Event Review Model for post-event feedback."""
 
 from enum import Enum
-from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint
+from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint, ForeignKey
 from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -49,6 +50,13 @@ class EventReview(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    responses = relationship(
+        "EventReviewResponse",
+        back_populates="review",
+        cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         CheckConstraint("rating >= 1 AND rating <= 5", name="check_rating_range"),
