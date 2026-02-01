@@ -650,7 +650,7 @@ export default function AccountPage(): React.ReactElement {
                                   setRecentSelfCheckouts(prev => [result, ...prev.slice(0, 4)])
                                   setScannedItem(null)
                                   setBarcodeInput('')
-                                  fetchCheckouts()
+                                  checkouts.fetch()
                                 } catch (err) {
                                   toast.error(err instanceof Error ? err.message : 'Checkout failed')
                                 } finally {
@@ -759,16 +759,16 @@ export default function AccountPage(): React.ReactElement {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
                     <button
-                      onClick={fetchCheckouts}
-                      disabled={checkoutsLoading}
+                      onClick={checkouts.fetch}
+                      disabled={checkouts.loading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${checkoutsLoading ? 'motion-safe:animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${checkouts.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
-                  {checkoutsLoading ? (
+                  {checkouts.loading ? (
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
@@ -831,16 +831,16 @@ export default function AccountPage(): React.ReactElement {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
                     <button
-                      onClick={fetchHolds}
-                      disabled={holdsLoading}
+                      onClick={holds.fetch}
+                      disabled={holds.loading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'motion-safe:animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${holds.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
-                  {holdsLoading ? (
+                  {holds.loading ? (
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
@@ -912,16 +912,16 @@ export default function AccountPage(): React.ReactElement {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Favorites</h2>
                     <button
-                      onClick={fetchFavorites}
-                      disabled={favoritesLoading}
+                      onClick={favorites.fetch}
+                      disabled={favorites.loading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'motion-safe:animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${favorites.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
-                  {favoritesLoading ? (
+                  {favorites.loading ? (
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
@@ -990,19 +990,19 @@ export default function AccountPage(): React.ReactElement {
                     <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Checkout History</h2>
                     <button
                       onClick={() => {
-                        if (!historyLoading && activeTab === 'history') {
-                          fetchHistory()
+                        if (!history.loading && activeTab === 'history') {
+                          history.fetch()
                         }
                       }}
-                      disabled={historyLoading}
+                      disabled={history.loading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${historyLoading ? 'motion-safe:animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${history.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
-                  {historyLoading ? (
+                  {history.loading ? (
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
@@ -1368,11 +1368,11 @@ export default function AccountPage(): React.ReactElement {
                           Active Sessions
                         </h3>
                         <button
-                          onClick={fetchSessions}
-                          disabled={sessionsLoading}
+                          onClick={sessions.fetch}
+                          disabled={sessions.loading}
                           className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
                         >
-                          <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
+                          <RefreshCw className={`w-4 h-4 ${sessions.loading ? 'motion-safe:animate-spin' : ''}`} />
                           Refresh
                         </button>
                       </div>
@@ -1380,7 +1380,7 @@ export default function AccountPage(): React.ReactElement {
                         These are the devices currently logged into your account. If you see a session you don't recognize, revoke it immediately and change your password.
                       </p>
 
-                      {sessionsLoading ? (
+                      {sessions.loading ? (
                         <div className="flex justify-center py-8">
                           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                         </div>
