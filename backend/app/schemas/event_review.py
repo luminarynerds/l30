@@ -81,3 +81,94 @@ class EventReviewSummary(BaseModel):
     average_rating: float | None
     total_reviews: int
     rating_distribution: dict[int, int]  # {1: count, 2: count, ...}
+
+
+# ============================================================================
+# Content Flagging Schemas
+# ============================================================================
+
+class ContentFlagAnalysisDetail(BaseModel):
+    """Detailed analysis result for a single flag category."""
+
+    id: int
+    flag_category: str
+    category_score: int
+    evidence: dict | None
+
+    class Config:
+        from_attributes = True
+
+
+class ContentFlagListResponse(BaseModel):
+    """Minimal response for flagged content list."""
+
+    id: int
+    review_id: int
+    review_type: str
+    flag_type: str
+    confidence_score: int
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ContentFlagResponse(BaseModel):
+    """Complete response for a single flag with all details."""
+
+    id: int
+    review_id: int
+    review_type: str
+    flag_type: str
+    confidence_score: int
+    analysis_details: dict | None
+    status: str
+    resolved_by: str | None
+    resolved_at: datetime | None
+    resolution_notes: str | None
+    is_correct_flag: bool | None
+    staff_feedback: str | None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ContentFlagFeedbackRequest(BaseModel):
+    """Request to submit staff feedback on a flag."""
+
+    status: str = Field(
+        ...,
+        description="Status: 'resolved', 'false_positive', or 'false_negative'"
+    )
+    is_correct_flag: bool | None = Field(
+        None,
+        description="Whether the flag was correct"
+    )
+    resolution_notes: str | None = Field(
+        None,
+        max_length=1000,
+        description="Notes on how the flag was resolved"
+    )
+    staff_feedback: str | None = Field(
+        None,
+        max_length=2000,
+        description="Feedback for AI model improvement"
+    )
+
+
+class ContentFlagStatisticsResponse(BaseModel):
+    """Statistics on content flagging."""
+
+    total_flags: int
+    avg_confidence: float
+    high_confidence_flags: int
+    false_positives: int
+    false_negatives: int
+    false_positive_rate: float
+
+    class Config:
+        from_attributes = True
