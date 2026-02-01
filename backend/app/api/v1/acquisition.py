@@ -14,7 +14,7 @@ Related modules:
 """
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +25,8 @@ logger = get_logger(__name__)
 from ...models.acquisition import Fund, FundStatus, PurchaseOrder, PurchaseOrderStatus
 from ...models.user import User, UserRole
 from ...schemas.acquisition import (
-    FundCreate, FundResponse, FundRolloverRequest, FundUpdate
+    FundCreate, FundListResponse, FundResponse, FundRolloverRequest,
+    FundRolloverResponse, FundUpdate
 )
 from .auth import get_current_user
 
@@ -38,21 +39,21 @@ router = APIRouter(prefix="/acquisition", tags=["acquisition-funds"])
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_director(user: User):
     """Require user to be admin/director for approvals"""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
-            status_code=403, detail="Director access required for approvals"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Director access required for approvals"
         )
 
 
 # ============ Fund Routes ============
 
 
-@router.get("/funds", response_model=dict)
+@router.get("/funds", response_model=FundListResponse)
 async def list_funds(
     fiscal_year: int | None = Query(None),
     status: FundStatus | None = Query(None),
@@ -84,15 +85,15 @@ async def list_funds(
     result = await db.execute(query)
     funds = result.scalars().all()
 
-    return {
-        "items": [FundResponse.model_validate(f) for f in funds],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+    return FundListResponse(
+        items=[FundResponse.model_validate(f) for f in funds],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
 
 
-@router.post("/funds", response_model=FundResponse)
+@router.post("/funds", response_model=FundResponse, status_code=status.HTTP_201_CREATED)
 async def create_fund(
     fund_in: FundCreate,
     db: AsyncSession = Depends(get_db),
@@ -104,7 +105,7 @@ async def create_fund(
     # Check for duplicate code
     existing = await db.execute(select(Fund).where(Fund.code == fund_in.code))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Fund code already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Fund code already exists")
 
     fund = Fund(**fund_in.model_dump())
     db.add(fund)
@@ -125,7 +126,7 @@ async def get_fund(
     result = await db.execute(select(Fund).where(Fund.id == fund_id))
     fund = result.scalar_one_or_none()
     if not fund:
-        raise HTTPException(status_code=404, detail="Fund not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
     return fund
 
 
@@ -142,7 +143,7 @@ async def update_fund(
     result = await db.execute(select(Fund).where(Fund.id == fund_id))
     fund = result.scalar_one_or_none()
     if not fund:
-        raise HTTPException(status_code=404, detail="Fund not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
 
     # Prevent modifications to closed funds (except reopening by explicitly setting status)
     if fund.status == FundStatus.CLOSED:
@@ -150,7 +151,7 @@ async def update_fund(
         # Only allow changing status (to reopen) on a closed fund
         if "status" not in update_data or len(update_data) > 1:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cannot modify a closed fund. Only the status can be changed to reopen it."
             )
 
@@ -162,7 +163,7 @@ async def update_fund(
     return fund
 
 
-@router.post("/funds/rollover", response_model=dict)
+@router.post("/funds/rollover", response_model=FundRolloverResponse)
 async def rollover_funds(
     request: FundRolloverRequest,
     db: AsyncSession = Depends(get_db),
@@ -182,7 +183,7 @@ async def rollover_funds(
 
     if not source_funds:
         raise HTTPException(
-            status_code=404, detail="No active funds found for source fiscal year"
+            status_code=status.HTTP_404_NOT_FOUND, detail="No active funds found for source fiscal year"
         )
 
     # Check for existing funds in target year (prevent duplicate rollover)
@@ -193,7 +194,7 @@ async def rollover_funds(
     )
     if existing_target.scalar() or 0 > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Funds already exist for fiscal year {request.target_fiscal_year}. "
                    "Cannot rollover to an existing fiscal year."
         )
@@ -218,7 +219,7 @@ async def rollover_funds(
 
     if pending_count > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot rollover: {pending_count} purchase order(s) are still pending. "
                    "All POs must be completed, received, or cancelled before rollover."
         )
@@ -257,12 +258,12 @@ async def rollover_funds(
 
         await db.commit()
 
-        return {
-            "message": f"Rolled over {len(created_funds)} funds to FY{request.target_fiscal_year}",
-            "funds_created": len(created_funds),
-        }
+        return FundRolloverResponse(
+            message=f"Rolled over {len(created_funds)} funds to FY{request.target_fiscal_year}",
+            funds_created=len(created_funds),
+        )
     except Exception as e:
         await db.rollback()
         raise HTTPException(
-            status_code=500, detail=f"Failed to rollover funds: {str(e)}"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to rollover funds: {str(e)}"
         )

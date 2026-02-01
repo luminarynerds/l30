@@ -11,7 +11,7 @@ Provides endpoints for:
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -39,7 +39,7 @@ router = APIRouter(prefix="/homebound/volunteers", tags=["homebound-volunteers"]
 # Volunteer Registration (Self-service)
 # ============================================================================
 
-@router.post("/register", response_model=DeliveryVolunteerResponse)
+@router.post("/register", response_model=DeliveryVolunteerResponse, status_code=status.HTTP_201_CREATED)
 async def register_as_volunteer(
     data: DeliveryVolunteerCreate,
     current_user: User = Depends(require_authenticated),
@@ -48,7 +48,7 @@ async def register_as_volunteer(
     """Register current user as a delivery volunteer."""
     # User can only register themselves
     if data.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Can only register yourself as a volunteer")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Can only register yourself as a volunteer")
 
     try:
         volunteer = await DeliveryVolunteerService.create_volunteer(
@@ -59,7 +59,7 @@ async def register_as_volunteer(
 
         return _build_volunteer_response(volunteer, current_user)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/my-profile", response_model=Optional[DeliveryVolunteerResponse])
@@ -100,7 +100,7 @@ async def update_my_volunteer_profile(
     volunteer = result.scalar_one_or_none()
 
     if not volunteer:
-        raise HTTPException(status_code=404, detail="Volunteer profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -216,7 +216,7 @@ async def get_volunteer(
     volunteer = result.scalar_one_or_none()
 
     if not volunteer:
-        raise HTTPException(status_code=404, detail="Volunteer not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     patron_count = await db.execute(
         select(func.count(HomeboundEnrollment.id))
@@ -242,7 +242,7 @@ async def update_volunteer(
     volunteer = result.scalar_one_or_none()
 
     if not volunteer:
-        raise HTTPException(status_code=404, detail="Volunteer not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -270,7 +270,7 @@ async def update_volunteer_status(
     volunteer = result.scalar_one_or_none()
 
     if not volunteer:
-        raise HTTPException(status_code=404, detail="Volunteer not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     # Handle approval
     if data.status == VolunteerStatus.active and volunteer.status == VolunteerStatus.pending_approval:
@@ -295,7 +295,7 @@ async def update_volunteer_status(
                 approved_by_id=staff_user.id
             )
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     else:
         # Direct status update
         volunteer.status = data.status
@@ -355,7 +355,7 @@ async def get_volunteer_schedule(
     return [VolunteerScheduleResponse.model_validate(s) for s in schedules]
 
 
-@router.post("/{volunteer_id}/schedule", response_model=VolunteerScheduleResponse)
+@router.post("/{volunteer_id}/schedule", response_model=VolunteerScheduleResponse, status_code=status.HTTP_201_CREATED)
 async def create_schedule_entry(
     volunteer_id: int,
     data: VolunteerScheduleCreate,
@@ -368,7 +368,7 @@ async def create_schedule_entry(
         select(DeliveryVolunteer).where(DeliveryVolunteer.id == volunteer_id)
     )
     if not volunteer_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Volunteer not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     # Check for existing entry on this date
     existing = await db.execute(
@@ -398,7 +398,7 @@ async def create_schedule_entry(
     return VolunteerScheduleResponse.model_validate(schedule)
 
 
-@router.delete("/{volunteer_id}/schedule/{schedule_date}")
+@router.delete("/{volunteer_id}/schedule/{schedule_date}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_schedule_entry(
     volunteer_id: int,
     schedule_date: date,
@@ -416,12 +416,12 @@ async def delete_schedule_entry(
     schedule = result.scalar_one_or_none()
 
     if not schedule:
-        raise HTTPException(status_code=404, detail="Schedule entry not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule entry not found")
 
     await db.delete(schedule)
     await db.commit()
 
-    return {"message": "Schedule entry deleted"}
+    return None
 
 
 # ============================================================================
@@ -500,7 +500,7 @@ async def get_volunteer_hours(
     )
 
 
-@router.post("/{volunteer_id}/hours", response_model=VolunteerHourLogResponse)
+@router.post("/{volunteer_id}/hours", response_model=VolunteerHourLogResponse, status_code=status.HTTP_201_CREATED)
 async def log_volunteer_hours(
     volunteer_id: int,
     data: VolunteerHourLogCreate,
@@ -532,7 +532,7 @@ async def log_volunteer_hours(
             volunteer_name=volunteer.user.full_name if volunteer and volunteer.user else None
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/hours/{log_id}/verify", response_model=VolunteerHourLogResponse)
@@ -553,7 +553,7 @@ async def verify_volunteer_hours(
     log = result.scalar_one_or_none()
 
     if not log:
-        raise HTTPException(status_code=404, detail="Hour log not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hour log not found")
 
     log.verified = True
     log.verified_by_id = staff_user.id

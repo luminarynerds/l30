@@ -5,14 +5,14 @@ Provides endpoints for:
 - Vendor CRUD operations
 - Vendor search
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.acquisition import Vendor
 from ...models.user import User, UserRole
-from ...schemas.acquisition import VendorCreate, VendorResponse, VendorUpdate
+from ...schemas.acquisition import VendorCreate, VendorListResponse, VendorResponse, VendorUpdate
 from .auth import get_current_user
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-vendors"])
@@ -21,10 +21,10 @@ router = APIRouter(prefix="/acquisition", tags=["acquisition-vendors"])
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
-@router.get("/vendors", response_model=dict)
+@router.get("/vendors", response_model=VendorListResponse)
 async def list_vendors(
     q: str | None = Query(None),
     is_active: bool | None = Query(None),
@@ -61,15 +61,15 @@ async def list_vendors(
     result = await db.execute(query)
     vendors = result.scalars().all()
 
-    return {
-        "items": [VendorResponse.model_validate(v) for v in vendors],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+    return VendorListResponse(
+        items=[VendorResponse.model_validate(v) for v in vendors],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
 
 
-@router.post("/vendors", response_model=VendorResponse)
+@router.post("/vendors", response_model=VendorResponse, status_code=status.HTTP_201_CREATED)
 async def create_vendor(
     vendor_in: VendorCreate,
     db: AsyncSession = Depends(get_db),
@@ -97,7 +97,7 @@ async def get_vendor(
     result = await db.execute(select(Vendor).where(Vendor.id == vendor_id))
     vendor = result.scalar_one_or_none()
     if not vendor:
-        raise HTTPException(status_code=404, detail="Vendor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
     return vendor
 
 
@@ -114,7 +114,7 @@ async def update_vendor(
     result = await db.execute(select(Vendor).where(Vendor.id == vendor_id))
     vendor = result.scalar_one_or_none()
     if not vendor:
-        raise HTTPException(status_code=404, detail="Vendor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
 
     for field, value in vendor_in.model_dump(exclude_unset=True).items():
         setattr(vendor, field, value)

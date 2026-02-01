@@ -11,7 +11,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Request, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Request, BackgroundTasks, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -49,7 +49,7 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author profile not found")
     return author
 
 
@@ -61,7 +61,7 @@ async def require_verified_author(
     author = await get_author_profile(user, db)
     if author.verification_status != AuthorVerificationStatus.VERIFIED:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Your author account must be verified to perform this action"
         )
     return author
@@ -81,7 +81,7 @@ async def get_author_ebook(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ebook not found")
     return ebook
 
 
@@ -186,7 +186,7 @@ async def get_latest_version_number(ebook_id: int, db: AsyncSession) -> int:
 # Ebook Management Endpoints
 # ============================================================================
 
-@router.post("/ebooks", response_model=IndieEbookResponse)
+@router.post("/ebooks", response_model=IndieEbookResponse, status_code=status.HTTP_201_CREATED)
 async def create_ebook(
     ebook_data: IndieEbookCreate,
     author: IndieAuthor = Depends(require_verified_author),
@@ -276,7 +276,7 @@ async def update_my_ebook(
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot edit ebook in current status"
         )
 
@@ -349,7 +349,7 @@ async def upload_ebook_file(
     )
 
     if not is_valid:
-        raise HTTPException(status_code=400, detail=error_msg)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error_msg)
 
     # Compute file hash and check against public domain database
     file_hash = file_service.compute_file_hash(file_content)
@@ -364,7 +364,7 @@ async def upload_ebook_file(
             f"matches '{pd_title}' by {pd_author or 'Unknown'}"
         )
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 f"This file appears to be a copy of the public domain work "
                 f"'{pd_title}'{f' by {pd_author}' if pd_author else ''}. "
@@ -406,7 +406,7 @@ async def upload_ebook_file(
                 "Please try again later or contact support if the issue persists."
             )
 
-        raise HTTPException(status_code=400, detail=detail)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
 
     # Save file
     from io import BytesIO
@@ -468,13 +468,13 @@ async def submit_ebook_for_review(
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Ebook is not in a submittable state"
         )
 
     if not ebook.file_path:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Please upload the ebook file before submitting"
         )
 
@@ -524,7 +524,7 @@ async def unpublish_ebook(
     ebook = await get_author_ebook(ebook_id, author, db)
 
     if ebook.submission_status != EbookSubmissionStatus.APPROVED:
-        raise HTTPException(status_code=400, detail="Only published ebooks can be unpublished")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only published ebooks can be unpublished")
 
     ebook.submission_status = EbookSubmissionStatus.UNPUBLISHED
     ebook.lending_enabled = False
@@ -596,7 +596,7 @@ async def get_ebook_version(
     version = result.scalar_one_or_none()
 
     if not version:
-        raise HTTPException(status_code=404, detail="Version not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Version not found")
 
     return IndieEbookVersionResponse.model_validate(version)
 
@@ -622,7 +622,7 @@ async def revert_ebook_to_version(
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot revert ebook in current status"
         )
 
@@ -637,7 +637,7 @@ async def revert_ebook_to_version(
     target_version = result.scalar_one_or_none()
 
     if not target_version:
-        raise HTTPException(status_code=404, detail="Version not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Version not found")
 
     # Create a version record for the current state before reverting
     # This ensures we have a complete audit trail
@@ -696,7 +696,7 @@ async def revert_ebook_to_version(
 # Ebook Deletion Endpoint
 # ============================================================================
 
-@router.delete("/ebooks/mine/{ebook_id}", response_model=IndieEbookDeleteResponse)
+@router.delete("/ebooks/mine/{ebook_id}", response_model=IndieEbookDeleteResponse, status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_ebook(
     ebook_id: int,
     delete_request: IndieEbookDeleteRequest,
@@ -732,7 +732,7 @@ async def delete_my_ebook(
 
     if ebook.submission_status not in allowed_statuses:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete ebook in '{ebook.submission_status.value}' status. "
                    f"Allowed statuses: {', '.join(s.value for s in allowed_statuses)}. "
                    "Published ebooks must be unpublished first."

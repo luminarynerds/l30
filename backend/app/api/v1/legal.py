@@ -13,7 +13,7 @@ Complex legal situations require consultation with a licensed attorney.
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -115,7 +115,7 @@ async def list_topics(
     parent_id: Optional[int] = Query(None, description="Filter by parent topic ID"),
     is_active: bool = Query(True, description="Filter by active status"),
     is_featured: Optional[bool] = Query(None, description="Filter by featured status"),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db)
 ):
@@ -127,13 +127,13 @@ async def list_topics(
     """
     topics, total = await legal_service.list_topics(
         db, parent_id=parent_id, is_active=is_active,
-        is_featured=is_featured, skip=skip, limit=limit
+        is_featured=is_featured, skip=offset, limit=limit
     )
     return {
         "topics": [_topic_to_response(t) for t in topics],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -183,7 +183,7 @@ async def get_topic_by_slug(
     return _topic_to_response(topic)
 
 
-@router.post("/topics", response_model=LegalTopicResponse, status_code=201)
+@router.post("/topics", response_model=LegalTopicResponse, status_code=status.HTTP_201_CREATED)
 async def create_topic(
     topic_data: LegalTopicCreate,
     db: AsyncSession = Depends(get_db),
@@ -222,7 +222,7 @@ async def list_forms(
     difficulty_level: Optional[str] = Query(None, description="Filter by difficulty"),
     language: Optional[str] = Query(None, description="Filter by available language"),
     query: Optional[str] = Query(None, description="Search forms"),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -235,20 +235,20 @@ async def list_forms(
     forms, total = await legal_service.list_forms(
         db, topic_id=topic_id, jurisdiction=jurisdiction,
         court_type=court_type, difficulty_level=difficulty_level,
-        language=language, query=query, skip=skip, limit=limit
+        language=language, query=query, skip=offset, limit=limit
     )
     return {
         "forms": [_form_to_summary(f) for f in forms],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
 @router.post("/forms/search", response_model=LegalFormListResponse)
 async def search_forms(
     search_request: LegalFormSearchRequest,
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
 ):
@@ -261,13 +261,13 @@ async def search_forms(
     forms, total = await legal_service.search_forms(
         db, search_request.query,
         filters=search_request.model_dump(exclude={"query"}, exclude_none=True),
-        skip=skip, limit=limit
+        skip=offset, limit=limit
     )
     return {
         "forms": [_form_to_summary(f) for f in forms],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -303,7 +303,7 @@ async def track_form_download(
     return {"status": "recorded"}
 
 
-@router.post("/forms", response_model=LegalFormResponse, status_code=201)
+@router.post("/forms", response_model=LegalFormResponse, status_code=status.HTTP_201_CREATED)
 async def create_form(
     form_data: LegalFormCreate,
     db: AsyncSession = Depends(get_db),
@@ -339,7 +339,7 @@ async def update_form(
 async def list_packets(
     topic_id: Optional[int] = Query(None),
     jurisdiction: Optional[str] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -351,13 +351,13 @@ async def list_packets(
     """
     packets, total = await legal_service.list_packets(
         db, topic_id=topic_id, jurisdiction=jurisdiction,
-        skip=skip, limit=limit
+        skip=offset, limit=limit
     )
     return {
         "packets": [_packet_to_summary(p) for p in packets],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -396,7 +396,7 @@ async def get_packet_by_slug(
     return _packet_to_response(packet)
 
 
-@router.post("/packets", response_model=LegalFormPacketResponse, status_code=201)
+@router.post("/packets", response_model=LegalFormPacketResponse, status_code=status.HTTP_201_CREATED)
 async def create_packet(
     packet_data: LegalFormPacketCreate,
     db: AsyncSession = Depends(get_db),
@@ -420,7 +420,7 @@ async def list_guides(
     topic_id: Optional[int] = Query(None),
     is_featured: Optional[bool] = Query(None),
     reading_level: Optional[str] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -432,13 +432,13 @@ async def list_guides(
     """
     guides, total = await legal_service.list_guides(
         db, topic_id=topic_id, is_featured=is_featured,
-        reading_level=reading_level, skip=skip, limit=limit
+        reading_level=reading_level, skip=offset, limit=limit
     )
     return {
         "guides": [_guide_to_summary(g) for g in guides],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -488,7 +488,7 @@ async def record_guide_feedback(
     return {"status": "recorded"}
 
 
-@router.post("/guides", response_model=LegalGuideResponse, status_code=201)
+@router.post("/guides", response_model=LegalGuideResponse, status_code=status.HTTP_201_CREATED)
 async def create_guide(
     guide_data: LegalGuideCreate,
     db: AsyncSession = Depends(get_db),
@@ -542,7 +542,7 @@ async def list_providers(
     language: Optional[str] = Query(None, description="Filter by language spoken"),
     accepts_walkins: Optional[bool] = Query(None),
     virtual_services: Optional[bool] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -555,33 +555,33 @@ async def list_providers(
         db, provider_type=provider_type, topic_id=topic_id,
         city=city, state=state, language=language,
         accepts_walkins=accepts_walkins, virtual_services=virtual_services,
-        skip=skip, limit=limit
+        skip=offset, limit=limit
     )
     return {
         "providers": [_provider_to_summary(p) for p in providers],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
 @router.post("/providers/search", response_model=LegalServiceProviderListResponse)
 async def search_providers(
     search_request: LegalServiceProviderSearchRequest,
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
 ):
     """Search for legal service providers."""
     providers, total = await legal_service.list_providers(
         db, **search_request.model_dump(exclude_none=True),
-        skip=skip, limit=limit
+        skip=offset, limit=limit
     )
     return {
         "providers": [_provider_to_summary(p) for p in providers],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -600,7 +600,7 @@ async def get_provider(
     return _provider_to_response(provider)
 
 
-@router.post("/providers", response_model=LegalServiceProviderResponse, status_code=201)
+@router.post("/providers", response_model=LegalServiceProviderResponse, status_code=status.HTTP_201_CREATED)
 async def create_provider(
     provider_data: LegalServiceProviderCreate,
     db: AsyncSession = Depends(get_db),
@@ -624,7 +624,7 @@ async def list_clinics(
     from_date: Optional[date] = Query(None),
     to_date: Optional[date] = Query(None),
     is_virtual: Optional[bool] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -636,13 +636,13 @@ async def list_clinics(
     clinics, total = await legal_service.list_clinics(
         db, topic_id=topic_id, provider_id=provider_id,
         from_date=from_date, to_date=to_date,
-        is_virtual=is_virtual, skip=skip, limit=limit
+        is_virtual=is_virtual, skip=offset, limit=limit
     )
     return {
         "clinics": [_clinic_to_summary(c) for c in clinics],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -672,7 +672,7 @@ async def get_clinic(
     return _clinic_to_response(clinic)
 
 
-@router.post("/clinics/{clinic_id}/register", response_model=LegalClinicRegistrationResponse)
+@router.post("/clinics/{clinic_id}/register", response_model=LegalClinicRegistrationResponse, status_code=status.HTTP_201_CREATED)
 async def register_for_clinic(
     clinic_id: int,
     registration_data: LegalClinicRegistrationCreate,
@@ -691,17 +691,16 @@ async def register_for_clinic(
     return _registration_to_response(registration)
 
 
-@router.delete("/clinics/registrations/{registration_id}")
+@router.delete("/clinics/registrations/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_registration(
     registration_id: int,
     db: AsyncSession = Depends(get_db)
 ):
     """Cancel a clinic registration."""
     await legal_service.cancel_clinic_registration(db, registration_id)
-    return {"status": "cancelled"}
 
 
-@router.post("/clinics", response_model=LegalClinicResponse, status_code=201)
+@router.post("/clinics", response_model=LegalClinicResponse, status_code=status.HTTP_201_CREATED)
 async def create_clinic(
     clinic_data: LegalClinicCreate,
     db: AsyncSession = Depends(get_db),
@@ -726,7 +725,7 @@ async def list_courts(
     state: Optional[str] = Query(None),
     has_self_help: Optional[bool] = Query(None),
     e_filing: Optional[bool] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -738,13 +737,13 @@ async def list_courts(
     courts, total = await legal_service.list_courts(
         db, court_type=court_type, jurisdiction=jurisdiction,
         city=city, state=state, has_self_help=has_self_help,
-        e_filing=e_filing, skip=skip, limit=limit
+        e_filing=e_filing, skip=offset, limit=limit
     )
     return {
         "courts": [_court_to_summary(c) for c in courts],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -768,7 +767,7 @@ async def get_court(
     return _court_to_response(court)
 
 
-@router.post("/courts", response_model=CourtLocationResponse, status_code=201)
+@router.post("/courts", response_model=CourtLocationResponse, status_code=status.HTTP_201_CREATED)
 async def create_court(
     court_data: CourtLocationCreate,
     db: AsyncSession = Depends(get_db),
@@ -913,7 +912,7 @@ async def request_wizard_help(
 async def list_glossary_terms(
     query: Optional[str] = Query(None, description="Search terms"),
     letter: Optional[str] = Query(None, description="Filter by first letter"),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db)
 ):
@@ -923,13 +922,13 @@ async def list_glossary_terms(
     Includes plain language definitions and pronunciation guides.
     """
     terms, total = await legal_service.list_glossary_terms(
-        db, query=query, letter=letter, skip=skip, limit=limit
+        db, query=query, letter=letter, skip=offset, limit=limit
     )
     return {
         "terms": [_glossary_to_summary(t) for t in terms],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -952,7 +951,7 @@ async def get_glossary_term(
     return _glossary_to_response(term)
 
 
-@router.post("/glossary", response_model=LegalGlossaryTermResponse, status_code=201)
+@router.post("/glossary", response_model=LegalGlossaryTermResponse, status_code=status.HTTP_201_CREATED)
 async def create_glossary_term(
     term_data: LegalGlossaryTermCreate,
     db: AsyncSession = Depends(get_db),
@@ -1036,7 +1035,7 @@ async def calculate_deadline(
 async def list_know_your_rights_guides(
     situation: Optional[str] = Query(None, description="Filter by situation type"),
     language: Optional[str] = Query(None),
-    skip: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db)
 ):
@@ -1047,13 +1046,13 @@ async def list_know_your_rights_guides(
     landlord disputes, and debt collection.
     """
     guides, total = await legal_service.list_know_your_rights_guides(
-        db, situation=situation, language=language, skip=skip, limit=limit
+        db, situation=situation, language=language, skip=offset, limit=limit
     )
     return {
         "guides": [_kyr_to_summary(g) for g in guides],
         "total": total,
         "limit": limit,
-        "offset": skip
+        "offset": offset
     }
 
 
@@ -1156,7 +1155,7 @@ async def check_expungement_eligibility(
 # Content Feedback
 # ============================================================================
 
-@router.post("/feedback", response_model=LegalContentFeedbackResponse)
+@router.post("/feedback", response_model=LegalContentFeedbackResponse, status_code=status.HTTP_201_CREATED)
 async def submit_feedback(
     feedback_data: LegalContentFeedbackCreate,
     db: AsyncSession = Depends(get_db)

@@ -301,7 +301,7 @@ async def check_deletion_eligibility(
 # =============================================================================
 
 
-@router.post("/child/register")
+@router.post("/child/register", status_code=status.HTTP_201_CREATED)
 async def register_child_account(
     request: ChildRegistrationRequest,
     db: AsyncSession = Depends(get_db),
@@ -323,20 +323,20 @@ async def register_child_account(
 
     if age >= COPPA_AGE_THRESHOLD:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Use regular registration for users {COPPA_AGE_THRESHOLD} or older"
         )
 
     # Check if email exists
     result = await db.execute(select(User).where(User.email == request.email))
     if result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 
     # Check if email is blocked
     is_blocked, block_expires = await check_email_blocked(db, request.email)
     if is_blocked:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This email cannot be used for registration at this time"
         )
 
@@ -344,7 +344,7 @@ async def register_child_account(
     try:
         validate_password(request.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Generate consent token
     consent_token = secrets.token_urlsafe(32)
@@ -404,12 +404,12 @@ async def grant_parental_consent(
     child = result.scalar_one_or_none()
 
     if not child:
-        raise HTTPException(status_code=404, detail="Invalid consent token")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid consent token")
 
     # Check token expiry
     if child.parental_consent_token_expires and \
        datetime.now(timezone.utc) > child.parental_consent_token_expires:
-        raise HTTPException(status_code=400, detail="Consent token has expired")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Consent token has expired")
 
     if request.consent_given:
         child.parental_consent_given = True
@@ -446,7 +446,7 @@ async def resend_parental_consent(
         return {"message": "If a pending child account exists, a consent email has been sent."}
 
     if not child.parental_consent_email:
-        raise HTTPException(status_code=400, detail="No parent email on record")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No parent email on record")
 
     # Generate new consent token
     consent_token = secrets.token_urlsafe(32)
@@ -693,7 +693,7 @@ async def check_my_deletion_eligibility(
     return await check_deletion_eligibility(db, current_user)
 
 
-@router.delete("/account")
+@router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_account(
     request: Request,
     deletion_request: AccountDeletionRequest,
@@ -716,19 +716,19 @@ async def delete_my_account(
     # Verify confirmation
     if deletion_request.confirmation != "DELETE":
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Confirmation must be exactly 'DELETE'"
         )
 
     # Verify password (identity verification)
     if not verify_password(deletion_request.password, current_user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password")
 
     # Check eligibility
     eligibility = await check_deletion_eligibility(db, current_user)
     if not eligibility.eligible:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
         )
 
@@ -799,18 +799,18 @@ async def request_account_deletion(
     # Verify confirmation
     if deletion_request.confirmation != "DELETE":
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Confirmation must be exactly 'DELETE'"
         )
 
     # Verify password (identity verification)
     if not verify_password(deletion_request.password, current_user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password")
 
     # Check if deletion already requested
     if current_user.deletion_requested_at:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Deletion already scheduled for {current_user.deletion_scheduled_for.isoformat()}"
         )
 
@@ -818,7 +818,7 @@ async def request_account_deletion(
     eligibility = await check_deletion_eligibility(db, current_user)
     if not eligibility.eligible:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
         )
 
@@ -873,7 +873,7 @@ async def cancel_account_deletion(
 ):
     """Cancel a scheduled account deletion."""
     if not current_user.deletion_requested_at:
-        raise HTTPException(status_code=400, detail="No deletion request pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No deletion request pending")
 
     # Create audit log
     await create_audit_log(
@@ -934,7 +934,7 @@ async def staff_initiate_deletion(
     # Require identity verification confirmation
     if not deletion_request.identity_verified:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Staff must confirm that patron identity has been verified in person"
         )
 
@@ -945,19 +945,19 @@ async def staff_initiate_deletion(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Prevent staff from deleting admin accounts
     if patron.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Cannot delete admin accounts via this endpoint"
         )
 
     # Check if deletion already requested
     if patron.deletion_requested_at:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Deletion already scheduled for {patron.deletion_scheduled_for.isoformat()}"
         )
 
@@ -965,7 +965,7 @@ async def staff_initiate_deletion(
     eligibility = await check_deletion_eligibility(db, patron)
     if not eligibility.eligible:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete account: {'; '.join(eligibility.blockers)}"
         )
 
@@ -1038,7 +1038,7 @@ async def staff_check_patron_deletion_eligibility(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     return await check_deletion_eligibility(db, patron)
 
@@ -1067,10 +1067,10 @@ async def staff_cancel_patron_deletion(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     if not patron.deletion_requested_at:
-        raise HTTPException(status_code=400, detail="No deletion request pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No deletion request pending")
 
     # Create audit log
     await create_audit_log(

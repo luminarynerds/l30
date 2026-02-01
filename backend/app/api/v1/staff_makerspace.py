@@ -39,7 +39,13 @@ from ...schemas.makerspace import (
     MaintenanceCreate, MaintenanceUpdate, MaintenanceResponse,
     MaintenanceWithDetails, MaintenanceComplete,
     PaymentCreate, PaymentResponse, PaymentRefund,
-    ResourceUtilizationReport, RevenueReport, PopularEquipmentReport, IncidentSummaryReport
+    ResourceUtilizationReport, RevenueReport, PopularEquipmentReport, IncidentSummaryReport,
+    # Staff list response schemas
+    StaffResourceListResponse, StaffCertificationListResponse, StaffCertificationListItem,
+    StaffReservationListResponse, StaffJobListResponse, StaffConsumableListResponse,
+    StaffIncidentListResponse, StaffIncidentListItem,
+    StaffMaintenanceListResponse, StaffMaintenanceListItem,
+    StaffRevenueReportResponse, StaffIncidentSummaryReportResponse,
 )
 from ...services.makerspace_service import (
     MakerspaceResourceService, CertificationService,
@@ -68,7 +74,7 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
 # Resource Management
 # =============================================================================
 
-@router.get("/resources", response_model=dict)
+@router.get("/resources", response_model=StaffResourceListResponse)
 @limiter.limit("60/minute")
 async def list_all_resources(
     request: Request,
@@ -79,7 +85,7 @@ async def list_all_resources(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffResourceListResponse:
     """List all resources (including inactive)."""
     resources, total = await MakerspaceResourceService.get_all(
         db,
@@ -90,15 +96,15 @@ async def list_all_resources(
         per_page=per_page
     )
 
-    return {
-        "items": [MakerspaceResourceResponse.model_validate(r) for r in resources],
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffResourceListResponse(
+        items=[MakerspaceResourceResponse.model_validate(r) for r in resources],
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
-@router.post("/resources", response_model=MakerspaceResourceResponse)
+@router.post("/resources", response_model=MakerspaceResourceResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_resource(
     request: Request,
@@ -128,7 +134,7 @@ async def update_resource(
     """Update a resource."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     resource = await MakerspaceResourceService.update(
         db,
@@ -152,7 +158,7 @@ async def update_resource_status(
     """Update resource status."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     resource = await MakerspaceResourceService.update_status(db, resource, status, notes)
     logger.info(f"Resource {resource.name} status changed to {status} by user {current_user.id}")
@@ -163,7 +169,7 @@ async def update_resource_status(
 # Certification Type Management
 # =============================================================================
 
-@router.post("/certification-types", response_model=CertificationTypeResponse)
+@router.post("/certification-types", response_model=CertificationTypeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_certification_type(
     request: Request,
@@ -191,7 +197,7 @@ async def update_certification_type(
     """Update a certification type."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type:
-        raise HTTPException(status_code=404, detail="Certification type not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
 
     for key, value in cert_data.model_dump(exclude_unset=True).items():
         if value is not None:
@@ -206,7 +212,7 @@ async def update_certification_type(
 # Patron Certification Management
 # =============================================================================
 
-@router.get("/certifications", response_model=dict)
+@router.get("/certifications", response_model=StaffCertificationListResponse)
 @limiter.limit("60/minute")
 async def list_certifications(
     request: Request,
@@ -217,7 +223,7 @@ async def list_certifications(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffCertificationListResponse:
     """List all certifications with filtering."""
     from sqlalchemy import select, func
     from ...models.makerspace import MakerspaceCertification
@@ -260,19 +266,19 @@ async def list_certifications(
 
     items = []
     for cert in certifications:
-        c_dict = CertificationResponse.model_validate(cert).model_dump()
-        c_dict["certification_type_name"] = (
+        cert_data = CertificationResponse.model_validate(cert).model_dump()
+        cert_data["certification_type_name"] = (
             cert.certification_type.name if cert.certification_type else None
         )
-        c_dict["user_name"] = cert.user.full_name if cert.user else None
-        items.append(c_dict)
+        cert_data["user_name"] = cert.user.full_name if cert.user else None
+        items.append(StaffCertificationListItem(**cert_data))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffCertificationListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
 @router.post("/certifications/{user_id}/certify", response_model=CertificationResponse)
@@ -293,7 +299,7 @@ async def certify_user(
     for cert in existing_certs:
         if cert.certification_type_id == certification_type_id:
             if cert.status == CertificationStatus.active:
-                raise HTTPException(status_code=400, detail="User is already certified")
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is already certified")
             cert_to_update = cert
             break
 
@@ -325,7 +331,7 @@ async def suspend_certification(
     """Suspend a certification."""
     certification = await CertificationService.get_certification(db, certification_id)
     if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification not found")
 
     await CertificationService.suspend_certification(
         db, certification, current_user.id, reason
@@ -347,7 +353,7 @@ async def reinstate_certification(
     """Reinstate a suspended certification."""
     certification = await CertificationService.get_certification(db, certification_id)
     if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification not found")
 
     await CertificationService.reinstate_certification(db, certification, notes)
 
@@ -382,7 +388,7 @@ async def get_expiring_certifications(
 # Reservation Management
 # =============================================================================
 
-@router.get("/reservations", response_model=dict)
+@router.get("/reservations", response_model=StaffReservationListResponse)
 @limiter.limit("60/minute")
 async def list_reservations(
     request: Request,
@@ -395,7 +401,7 @@ async def list_reservations(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffReservationListResponse:
     """List all reservations with filtering."""
     reservations, total = await ReservationService.get_reservations(
         db,
@@ -410,19 +416,19 @@ async def list_reservations(
 
     items = []
     for r in reservations:
-        r_dict = ReservationResponse.model_validate(r).model_dump()
-        r_dict["user_name"] = r.user.full_name if r.user else None
-        r_dict["user_email"] = r.user.email if r.user else None
-        r_dict["resource_name"] = r.resource.name if r.resource else None
-        r_dict["resource_type"] = r.resource.resource_type if r.resource else None
-        items.append(r_dict)
+        r_data = ReservationResponse.model_validate(r).model_dump()
+        r_data["user_name"] = r.user.full_name if r.user else None
+        r_data["user_email"] = r.user.email if r.user else None
+        r_data["resource_name"] = r.resource.name if r.resource else None
+        r_data["resource_type"] = r.resource.resource_type if r.resource else None
+        items.append(ReservationWithDetails(**r_data))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffReservationListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
 @router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
@@ -437,7 +443,7 @@ async def approve_reservation(
     """Approve a pending reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     try:
         reservation = await ReservationService.approve(
@@ -446,7 +452,7 @@ async def approve_reservation(
         logger.info(f"Reservation {reservation_id} approved by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
@@ -461,7 +467,7 @@ async def check_in_reservation(
     """Check in a patron for their reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     try:
         reservation = await ReservationService.check_in(
@@ -470,7 +476,7 @@ async def check_in_reservation(
         logger.info(f"Reservation {reservation_id} checked in by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
@@ -485,7 +491,7 @@ async def check_out_reservation(
     """Check out a patron from their reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     consumables = None
     if check_out_data.consumable_usage:
@@ -498,7 +504,7 @@ async def check_out_reservation(
         logger.info(f"Reservation {reservation_id} checked out by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/reservations/{reservation_id}/no-show")
@@ -512,21 +518,21 @@ async def mark_no_show(
     """Mark a reservation as no-show."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     try:
         await ReservationService.mark_no_show(db, reservation)
         logger.info(f"Reservation {reservation_id} marked as no-show by user {current_user.id}")
         return {"message": "Reservation marked as no-show"}
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
 # Job Queue Management
 # =============================================================================
 
-@router.get("/jobs", response_model=dict)
+@router.get("/jobs", response_model=StaffJobListResponse)
 @limiter.limit("60/minute")
 async def list_jobs(
     request: Request,
@@ -538,7 +544,7 @@ async def list_jobs(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffJobListResponse:
     """List all jobs with filtering."""
     jobs, total = await JobQueueService.get_jobs(
         db,
@@ -552,18 +558,18 @@ async def list_jobs(
 
     items = []
     for job in jobs:
-        j_dict = JobResponse.model_validate(job).model_dump()
-        j_dict["user_name"] = job.user.full_name if job.user else None
-        j_dict["user_email"] = job.user.email if job.user else None
-        j_dict["resource_name"] = job.resource.name if job.resource else None
-        items.append(j_dict)
+        j_data = JobResponse.model_validate(job).model_dump()
+        j_data["user_name"] = job.user.full_name if job.user else None
+        j_data["user_email"] = job.user.email if job.user else None
+        j_data["resource_name"] = job.resource.name if job.resource else None
+        items.append(JobWithDetails(**j_data))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffJobListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
 @router.get("/jobs/queue", response_model=list[JobWithDetails])
@@ -600,7 +606,7 @@ async def review_job(
     """Review a submitted job."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     estimates = None
     if review.approved:
@@ -626,7 +632,7 @@ async def review_job(
         )
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/{job_id}/start", response_model=JobResponse)
@@ -640,14 +646,14 @@ async def start_job(
     """Start processing a job."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     try:
         job = await JobQueueService.start_job(db, job)
         logger.info(f"Job {job.job_number} started by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/{job_id}/complete", response_model=JobResponse)
@@ -662,7 +668,7 @@ async def complete_job(
     """Mark a job as completed."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     consumables = None
     if completion.consumable_usage:
@@ -680,7 +686,7 @@ async def complete_job(
         logger.info(f"Job {job.job_number} completed by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/{job_id}/ready-pickup", response_model=JobResponse)
@@ -694,14 +700,14 @@ async def mark_ready_pickup(
     """Mark a job as ready for pickup."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     try:
         job = await JobQueueService.mark_ready_for_pickup(db, job)
         logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/{job_id}/pickup", response_model=JobResponse)
@@ -716,14 +722,14 @@ async def mark_picked_up(
     """Mark a job as picked up."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     try:
         job = await JobQueueService.mark_picked_up(db, job, job.user_id)
         logger.info(f"Job {job.job_number} marked as picked up by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/{job_id}/fail")
@@ -738,14 +744,14 @@ async def fail_job(
     """Mark a job as failed."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     try:
         await JobQueueService.fail_job(db, job, reason)
         logger.info(f"Job {job.job_number} marked as failed by user {current_user.id}")
         return {"message": "Job marked as failed"}
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/jobs/reorder", response_model=list[JobResponse])
@@ -766,7 +772,7 @@ async def reorder_queue(
 # Consumables Inventory
 # =============================================================================
 
-@router.get("/consumables", response_model=dict)
+@router.get("/consumables", response_model=StaffConsumableListResponse)
 @limiter.limit("60/minute")
 async def list_consumables(
     request: Request,
@@ -778,7 +784,7 @@ async def list_consumables(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffConsumableListResponse:
     """List all consumables."""
     consumables, total = await ConsumableService.get_all(
         db,
@@ -790,12 +796,12 @@ async def list_consumables(
         per_page=per_page
     )
 
-    return {
-        "items": [ConsumableResponse.model_validate(c) for c in consumables],
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffConsumableListResponse(
+        items=[ConsumableResponse.model_validate(c) for c in consumables],
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
 @router.get("/consumables/low-stock", response_model=list[ConsumableResponse])
@@ -810,7 +816,7 @@ async def get_low_stock(
     return [ConsumableResponse.model_validate(c) for c in consumables]
 
 
-@router.post("/consumables", response_model=ConsumableResponse)
+@router.post("/consumables", response_model=ConsumableResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_consumable(
     request: Request,
@@ -836,7 +842,7 @@ async def update_consumable(
     """Update a consumable item."""
     consumable = await ConsumableService.get_by_id(db, consumable_id)
     if not consumable:
-        raise HTTPException(status_code=404, detail="Consumable not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consumable not found")
 
     consumable = await ConsumableService.update(
         db, consumable, data=consumable_data.model_dump(exclude_unset=True)
@@ -857,7 +863,7 @@ async def adjust_consumable_stock(
     """Adjust consumable stock level."""
     consumable = await ConsumableService.get_by_id(db, consumable_id)
     if not consumable:
-        raise HTTPException(status_code=404, detail="Consumable not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consumable not found")
 
     try:
         consumable = await ConsumableService.adjust_stock(
@@ -869,14 +875,14 @@ async def adjust_consumable_stock(
         )
         return ConsumableResponse.model_validate(consumable)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
 # Safety Incidents
 # =============================================================================
 
-@router.get("/incidents", response_model=dict)
+@router.get("/incidents", response_model=StaffIncidentListResponse)
 @limiter.limit("60/minute")
 async def list_incidents(
     request: Request,
@@ -889,7 +895,7 @@ async def list_incidents(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffIncidentListResponse:
     """List safety incidents."""
     incidents, total = await SafetyIncidentService.get_incidents(
         db,
@@ -903,20 +909,20 @@ async def list_incidents(
     )
 
     items = []
-    for i in incidents:
-        i_dict = SafetyIncidentResponse.model_validate(i).model_dump()
-        i_dict["resource_name"] = i.resource.name if i.resource else None
-        items.append(i_dict)
+    for incident in incidents:
+        i_data = SafetyIncidentResponse.model_validate(incident).model_dump()
+        i_data["resource_name"] = incident.resource.name if incident.resource else None
+        items.append(StaffIncidentListItem(**i_data))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffIncidentListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
-@router.post("/incidents", response_model=SafetyIncidentResponse)
+@router.post("/incidents", response_model=SafetyIncidentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_incident(
     request: Request,
@@ -946,7 +952,7 @@ async def update_incident(
     """Update a safety incident."""
     incident = await SafetyIncidentService.get_by_id(db, incident_id)
     if not incident:
-        raise HTTPException(status_code=404, detail="Incident not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found")
 
     incident = await SafetyIncidentService.update(
         db, incident, data=incident_data.model_dump(exclude_unset=True)
@@ -966,7 +972,7 @@ async def resolve_incident(
     """Resolve a safety incident."""
     incident = await SafetyIncidentService.get_by_id(db, incident_id)
     if not incident:
-        raise HTTPException(status_code=404, detail="Incident not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found")
 
     await SafetyIncidentService.resolve(
         db, incident, current_user.id, resolution.resolution_notes
@@ -979,7 +985,7 @@ async def resolve_incident(
 # Maintenance
 # =============================================================================
 
-@router.get("/maintenance", response_model=dict)
+@router.get("/maintenance", response_model=StaffMaintenanceListResponse)
 @limiter.limit("60/minute")
 async def list_maintenance(
     request: Request,
@@ -992,7 +998,7 @@ async def list_maintenance(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffMaintenanceListResponse:
     """List maintenance records."""
     records, total = await MaintenanceService.get_maintenance_records(
         db,
@@ -1007,16 +1013,16 @@ async def list_maintenance(
 
     items = []
     for m in records:
-        m_dict = MaintenanceResponse.model_validate(m).model_dump()
-        m_dict["resource_name"] = m.resource.name if m.resource else None
-        items.append(m_dict)
+        m_data = MaintenanceResponse.model_validate(m).model_dump()
+        m_data["resource_name"] = m.resource.name if m.resource else None
+        items.append(StaffMaintenanceListItem(**m_data))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    return StaffMaintenanceListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page
+    )
 
 
 @router.get("/maintenance/overdue", response_model=list[MaintenanceWithDetails])
@@ -1058,7 +1064,7 @@ async def get_upcoming_maintenance(
     return results
 
 
-@router.post("/maintenance", response_model=MaintenanceResponse)
+@router.post("/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def schedule_maintenance(
     request: Request,
@@ -1087,14 +1093,14 @@ async def start_maintenance(
     """Start a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
     if not maintenance:
-        raise HTTPException(status_code=404, detail="Maintenance record not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found")
 
     try:
         maintenance = await MaintenanceService.start(db, maintenance, current_user.id)
         logger.info(f"Maintenance {maintenance_id} started by user {current_user.id}")
         return MaintenanceResponse.model_validate(maintenance)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/maintenance/{maintenance_id}/complete", response_model=MaintenanceResponse)
@@ -1109,7 +1115,7 @@ async def complete_maintenance(
     """Complete a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
     if not maintenance:
-        raise HTTPException(status_code=404, detail="Maintenance record not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found")
 
     try:
         maintenance = await MaintenanceService.complete(
@@ -1125,14 +1131,14 @@ async def complete_maintenance(
         logger.info(f"Maintenance {maintenance_id} completed by user {current_user.id}")
         return MaintenanceResponse.model_validate(maintenance)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
 # Payments
 # =============================================================================
 
-@router.post("/payments", response_model=PaymentResponse)
+@router.post("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_payment(
     request: Request,
@@ -1173,7 +1179,7 @@ async def refund_payment(
     )
     payment = result.scalar_one_or_none()
     if not payment:
-        raise HTTPException(status_code=404, detail="Payment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found")
 
     try:
         payment = await MakerspacePaymentService.refund(
@@ -1182,7 +1188,7 @@ async def refund_payment(
         logger.info(f"Refund of ${refund_data.amount} for payment {payment_id} by user {current_user.id}")
         return PaymentResponse.model_validate(payment)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
@@ -1205,7 +1211,7 @@ async def get_utilization_report(
     )
 
 
-@router.get("/reports/revenue", response_model=dict)
+@router.get("/reports/revenue", response_model=StaffRevenueReportResponse)
 @limiter.limit("30/minute")
 async def get_revenue_report(
     request: Request,
@@ -1213,9 +1219,10 @@ async def get_revenue_report(
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffRevenueReportResponse:
     """Get revenue report."""
-    return await MakerspaceReportsService.get_revenue_report(db, start_date, end_date)
+    report_data = await MakerspaceReportsService.get_revenue_report(db, start_date, end_date)
+    return StaffRevenueReportResponse(**report_data)
 
 
 @router.get("/reports/popular-equipment", response_model=list[dict])
@@ -1234,7 +1241,7 @@ async def get_popular_equipment_report(
     )
 
 
-@router.get("/reports/incidents", response_model=dict)
+@router.get("/reports/incidents", response_model=StaffIncidentSummaryReportResponse)
 @limiter.limit("30/minute")
 async def get_incident_report(
     request: Request,
@@ -1242,6 +1249,7 @@ async def get_incident_report(
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
-):
+) -> StaffIncidentSummaryReportResponse:
     """Get incident summary report."""
-    return await MakerspaceReportsService.get_incident_summary(db, start_date, end_date)
+    report_data = await MakerspaceReportsService.get_incident_summary(db, start_date, end_date)
+    return StaffIncidentSummaryReportResponse(**report_data)

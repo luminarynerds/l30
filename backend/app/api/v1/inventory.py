@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -19,9 +19,10 @@ from ...models.inventory import (AcquisitionSource, AuditScan, ConditionChange,
                                  ItemCopy)
 from ...models.lifecycle import LifecycleEventType
 from ...models.user import User, UserRole
-from ...schemas.inventory import (AuditCreate, AuditResponse, AuditScanCreate,
-                                  AuditScanResponse, ConditionChangeCreate,
-                                  ConditionChangeResponse, ItemCopyCreate,
+from ...schemas.inventory import (AuditCreate, AuditListResponse, AuditResponse,
+                                  AuditScanCreate, AuditScanResponse,
+                                  ConditionChangeCreate, ConditionChangeResponse,
+                                  ItemCopyCreate, ItemCopyListResponse,
                                   ItemCopyResponse, ItemCopyUpdate,
                                   RepairRequest, WithdrawRequest)
 from .auth import get_current_user
@@ -85,7 +86,7 @@ def validate_condition_transition(
     if new in REPAIR_TRANSITIONS.get(current, set()):
         if not allow_repair:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Condition improvement from {current.value} to {new.value} requires the repair endpoint",
             )
         return  # Repair transition is allowed
@@ -93,18 +94,18 @@ def validate_condition_transition(
     if new not in allowed:
         if current == ItemCondition.WITHDRAWN:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cannot change condition of withdrawn items",
             )
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid condition transition from {current.value} to {new.value}",
         )
 
 
 def require_staff(user: User):
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def generate_barcode() -> str:
@@ -115,7 +116,7 @@ def generate_barcode() -> str:
 # ============ Item Copies ============
 
 
-@router.get("/copies", response_model=dict)
+@router.get("/copies", response_model=ItemCopyListResponse)
 async def list_copies(
     catalog_item_id: int | None = Query(None),
     condition: ItemCondition | None = Query(None),
@@ -163,7 +164,7 @@ async def list_copies(
         )
         items.append(item_dict)
 
-    return {"items": items, "total": total, "page": page, "per_page": per_page}
+    return ItemCopyListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.get("/copies/{copy_id}", response_model=ItemCopyResponse)
@@ -182,7 +183,7 @@ async def get_copy(
     )
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Copy not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
 
     response = ItemCopyResponse.model_validate(copy)
     response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
@@ -190,7 +191,7 @@ async def get_copy(
     return response
 
 
-@router.post("/copies", response_model=ItemCopyResponse)
+@router.post("/copies", response_model=ItemCopyResponse, status_code=status.HTTP_201_CREATED)
 async def create_copy(
     copy_in: ItemCopyCreate,
     db: AsyncSession = Depends(get_db),
@@ -204,7 +205,7 @@ async def create_copy(
         select(CatalogItem).where(CatalogItem.id == copy_in.catalog_item_id)
     )
     if not cat_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
 
     # Auto-generate barcode if not provided
     barcode = copy_in.barcode or generate_barcode()
@@ -212,7 +213,7 @@ async def create_copy(
     # Check barcode uniqueness
     existing = await db.execute(select(ItemCopy).where(ItemCopy.barcode == barcode))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Barcode already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Barcode already exists")
 
     # Determine copy number - lock existing copies to prevent duplicate copy numbers
     # from concurrent creates. We lock the actual rows, not just query an aggregate.
@@ -259,7 +260,7 @@ async def update_copy(
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Copy not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
 
     # Track if condition is being changed for audit trail
     update_data = copy_in.model_dump(exclude_unset=True)
@@ -325,7 +326,7 @@ async def withdraw_copy(
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Copy not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
 
     # Capture previous condition before modifying
     previous_condition = copy.condition
@@ -379,7 +380,7 @@ async def repair_copy(
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Copy not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
 
     # Capture previous condition
     previous_condition = copy.condition
@@ -392,7 +393,7 @@ async def repair_copy(
     # Ensure this is actually a repair (improvement in condition)
     if request.new_condition not in REPAIR_TRANSITIONS.get(previous_condition, set()):
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Repair endpoint is only for condition improvements. "
             f"Cannot repair from {previous_condition.value} to {request.new_condition.value}",
         )
@@ -464,7 +465,7 @@ async def get_condition_history(
     return items
 
 
-@router.post("/copies/{copy_id}/condition", response_model=ConditionChangeResponse)
+@router.post("/copies/{copy_id}/condition", response_model=ConditionChangeResponse, status_code=status.HTTP_201_CREATED)
 async def log_condition_change(
     copy_id: int,
     change_in: ConditionChangeCreate,
@@ -477,7 +478,7 @@ async def log_condition_change(
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Copy not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
 
     # Capture previous condition before modifying
     previous_condition = copy.condition
@@ -528,7 +529,7 @@ async def log_condition_change(
 # ============ Inventory Audits ============
 
 
-@router.get("/audits", response_model=dict)
+@router.get("/audits", response_model=AuditListResponse)
 async def list_audits(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
@@ -560,10 +561,10 @@ async def list_audits(
         )
         items.append(item_dict)
 
-    return {"items": items, "total": total, "page": page, "per_page": per_page}
+    return AuditListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
-@router.post("/audits", response_model=AuditResponse)
+@router.post("/audits", response_model=AuditResponse, status_code=status.HTTP_201_CREATED)
 async def create_audit(
     audit_in: AuditCreate,
     db: AsyncSession = Depends(get_db),
@@ -611,14 +612,14 @@ async def get_audit(
     )
     audit = result.scalar_one_or_none()
     if not audit:
-        raise HTTPException(status_code=404, detail="Audit not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
 
     response = AuditResponse.model_validate(audit)
     response.created_by_name = audit.created_by.full_name if audit.created_by else None
     return response
 
 
-@router.post("/audits/{audit_id}/scan", response_model=AuditScanResponse)
+@router.post("/audits/{audit_id}/scan", response_model=AuditScanResponse, status_code=status.HTTP_201_CREATED)
 async def scan_item(
     audit_id: int,
     scan_in: AuditScanCreate,
@@ -636,9 +637,9 @@ async def scan_item(
     )
     audit = audit_result.scalar_one_or_none()
     if not audit:
-        raise HTTPException(status_code=404, detail="Audit not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
     if audit.completed_at:
-        raise HTTPException(status_code=400, detail="Audit is already completed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit is already completed")
 
     # Find item by barcode
     copy_result = await db.execute(
@@ -648,7 +649,7 @@ async def scan_item(
     )
     copy = copy_result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Item not found with this barcode")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with this barcode")
 
     # Check if already scanned - use FOR UPDATE to prevent duplicate scans
     # from concurrent requests scanning the same item
@@ -659,7 +660,7 @@ async def scan_item(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400, detail="Item already scanned in this audit"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Item already scanned in this audit"
         )
 
     # Check if misplaced
@@ -728,9 +729,9 @@ async def complete_audit(
     )
     audit = result.scalar_one_or_none()
     if not audit:
-        raise HTTPException(status_code=404, detail="Audit not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
     if audit.completed_at:
-        raise HTTPException(status_code=400, detail="Audit already completed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit already completed")
 
     audit.completed_at = datetime.now(timezone.utc)
     audit.items_missing = audit.items_expected - audit.items_found
@@ -762,7 +763,7 @@ async def lookup_barcode(
     )
     copy = result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     response = ItemCopyResponse.model_validate(copy)
     response.catalog_title = copy.catalog_item.title if copy.catalog_item else None

@@ -15,7 +15,7 @@ import asyncio
 import logging
 from io import BytesIO
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,9 +24,9 @@ from ...core.email import send_email
 from ...models.user import User, UserRole
 from ...schemas.acquisition import (
     POItemCreate, POItemResponse, POItemUpdate,
-    PurchaseOrderCreate, PurchaseOrderDetail, PurchaseOrderResponse,
-    PurchaseOrderUpdate, ReceiveItemsRequest, RejectionRequest,
-    PurchaseOrderStatus, BudgetValidationResponse, FundSuggestion
+    PurchaseOrderCreate, PurchaseOrderDetail, PurchaseOrderListResponse,
+    PurchaseOrderResponse, PurchaseOrderUpdate, ReceiveItemsRequest,
+    RejectionRequest, PurchaseOrderStatus, BudgetValidationResponse, FundSuggestion
 )
 from ...services.email_templates import (
     render_po_approved_email, render_po_rejected_email,
@@ -45,21 +45,21 @@ router = APIRouter(prefix="/acquisition", tags=["acquisition-po"])
 def require_staff(user: User) -> None:
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_director(user: User) -> None:
     """Require user to be admin/director for approvals"""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
-            status_code=403, detail="Director access required for approvals"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Director access required for approvals"
         )
 
 
 # ============ Purchase Order CRUD ============
 
 
-@router.get("/purchase-orders", response_model=dict)
+@router.get("/purchase-orders", response_model=PurchaseOrderListResponse)
 async def list_purchase_orders(
     status: PurchaseOrderStatus | None = Query(None),
     vendor_id: int | None = Query(None),
@@ -87,10 +87,10 @@ async def list_purchase_orders(
         raise
     except Exception as e:
         logger.exception(f"Error listing purchase orders: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to list purchase orders")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to list purchase orders")
 
 
-@router.post("/purchase-orders", response_model=PurchaseOrderResponse)
+@router.post("/purchase-orders", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 async def create_purchase_order(
     po_in: PurchaseOrderCreate,
     db: AsyncSession = Depends(get_db),
@@ -108,7 +108,7 @@ async def create_purchase_order(
         raise
     except Exception as e:
         logger.exception(f"Error creating purchase order: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to create purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create purchase order")
 
 
 @router.get("/purchase-orders/{po_id}", response_model=PurchaseOrderDetail)
@@ -128,7 +128,7 @@ async def get_purchase_order(
         raise
     except Exception as e:
         logger.exception(f"Error retrieving purchase order {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to retrieve purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to retrieve purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}", response_model=PurchaseOrderResponse)
@@ -150,13 +150,13 @@ async def update_purchase_order(
         raise
     except Exception as e:
         logger.exception(f"Error updating purchase order {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to update purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update purchase order")
 
 
 # ============ PO Items ============
 
 
-@router.post("/purchase-orders/{po_id}/items", response_model=POItemResponse)
+@router.post("/purchase-orders/{po_id}/items", response_model=POItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_po_item(
     po_id: int,
     item_in: POItemCreate,
@@ -175,10 +175,10 @@ async def add_po_item(
         raise
     except Exception as e:
         logger.exception(f"Error adding item to PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to add item to purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to add item to purchase order")
 
 
-@router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=204)
+@router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_purchase_order_item(
     po_id: int,
     item_id: int,
@@ -192,12 +192,12 @@ async def delete_purchase_order_item(
         facade = POFacadeService(db)
         await facade.delete_po_item(po_id, item_id, current_user)
         logger.info(f"Deleted item {item_id} from PO {po_id} by user {current_user.id}")
-        return Response(status_code=204)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except HTTPException:
         raise
     except Exception as e:
         logger.exception(f"Error deleting item {item_id} from PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to delete item from purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete item from purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}/items/{item_id}", response_model=POItemResponse)
@@ -220,7 +220,7 @@ async def update_purchase_order_item(
         raise
     except Exception as e:
         logger.exception(f"Error updating item {item_id} in PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to update purchase order item")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update purchase order item")
 
 
 # ============ Budget Validation ============
@@ -346,7 +346,7 @@ async def validate_po_budget(
         raise
     except Exception as e:
         logger.exception(f"Error validating budget for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to validate budget")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to validate budget")
 
 
 @router.get("/funds/{fund_id}/budget-check", response_model=BudgetValidationResponse)
@@ -371,7 +371,7 @@ async def check_fund_budget(
         fund = result.scalar_one_or_none()
 
         if not fund:
-            raise HTTPException(status_code=404, detail="Fund not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
 
         available = fund.available_amount
         order_total_decimal = Decimal(str(order_total))
@@ -439,7 +439,7 @@ async def check_fund_budget(
         raise
     except Exception as e:
         logger.exception(f"Error checking budget for fund {fund_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to check budget")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to check budget")
 
 
 # ============ PO Workflow ============
@@ -499,7 +499,7 @@ async def submit_for_approval(
     except Exception as e:
         logger.exception(f"Error submitting PO {po_id} for approval: {str(e)}")
         raise HTTPException(
-            status_code=500, detail="Failed to submit purchase order for approval"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit purchase order for approval"
         )
 
 
@@ -544,7 +544,7 @@ async def approve_purchase_order(
         raise
     except Exception as e:
         logger.exception(f"Error approving PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to approve purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to approve purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
@@ -590,7 +590,7 @@ async def reject_purchase_order(
         raise
     except Exception as e:
         logger.exception(f"Error rejecting PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to reject purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to reject purchase order")
 
 
 @router.patch("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
@@ -613,7 +613,7 @@ async def submit_to_vendor(
         raise
     except Exception as e:
         logger.exception(f"Error submitting PO {po_id} to vendor: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to submit order to vendor")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit order to vendor")
 
 
 # ============ Receiving ============
@@ -662,7 +662,7 @@ async def receive_order(
         raise
     except Exception as e:
         logger.exception(f"Error receiving order {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to receive order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to receive order")
 
 
 # ============ PDF and Email ============
@@ -687,7 +687,7 @@ async def download_purchase_order_pdf(
             and po.created_by_id != current_user.id
         ):
             raise HTTPException(
-                status_code=403, detail="Not authorized to view this purchase order"
+                status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this purchase order"
             )
 
         # Run PDF generation in thread executor to avoid blocking event loop
@@ -704,7 +704,7 @@ async def download_purchase_order_pdf(
         raise
     except Exception as e:
         logger.exception(f"Error generating PDF for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to generate PDF")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to generate PDF")
 
 
 @router.post("/purchase-orders/{po_id}/email-vendor")
@@ -727,16 +727,16 @@ async def email_purchase_order_to_vendor(
             and po.created_by_id != current_user.id
         ):
             raise HTTPException(
-                status_code=403, detail="Not authorized to email this purchase order"
+                status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to email this purchase order"
             )
 
         if po.status != PurchaseOrderStatus.APPROVED:
             raise HTTPException(
-                status_code=400, detail="Can only email approved purchase orders"
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Can only email approved purchase orders"
             )
 
         if not po.vendor or not po.vendor.email:
-            raise HTTPException(status_code=400, detail="Vendor email address not set")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Vendor email address not set")
 
         # Run PDF generation in thread executor to avoid blocking event loop
         pdf_bytes = await asyncio.to_thread(generate_po_pdf, po)
@@ -762,4 +762,4 @@ async def email_purchase_order_to_vendor(
         raise
     except Exception as e:
         logger.exception(f"Error preparing email for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to email purchase order")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to email purchase order")

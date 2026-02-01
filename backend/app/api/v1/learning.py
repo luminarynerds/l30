@@ -8,7 +8,7 @@ Provides endpoints for:
 """
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -240,19 +240,19 @@ async def get_course(
     course = result.scalar_one_or_none()
 
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if not course.is_published and not (current_user and is_admin(current_user)):
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if current_user and not can_access_course(current_user, course):
         raise HTTPException(
-            status_code=403, detail="You don't have access to this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
 
     if not current_user and course.access_level != "patron":
         raise HTTPException(
-            status_code=403, detail="You don't have access to this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
 
     return course
@@ -280,20 +280,20 @@ async def get_course_prerequisites(
     course = result.scalar_one_or_none()
 
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Check if course is published or user is admin
     if not course.is_published and not (current_user and is_admin(current_user)):
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Check access permissions
     if current_user and not can_access_course(current_user, course):
         raise HTTPException(
-            status_code=403, detail="You don't have access to this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
     if not current_user and course.access_level != "patron":
         raise HTTPException(
-            status_code=403, detail="You don't have access to this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
 
     prerequisite_ids = course.prerequisite_course_ids or []
@@ -320,7 +320,7 @@ async def get_course_prerequisites(
     )
 
 
-@router.post("/courses", response_model=CourseResponse)
+@router.post("/courses", response_model=CourseResponse, status_code=status.HTTP_201_CREATED)
 async def create_course(
     course_in: CourseCreate,
     db: AsyncSession = Depends(get_db),
@@ -328,7 +328,7 @@ async def create_course(
 ):
     """Create a new course (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can create courses")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create courses")
 
     # Validate prerequisite course IDs exist if provided
     prereq_ids = course_in.prerequisite_course_ids or []
@@ -341,7 +341,7 @@ async def create_course(
 
         if missing_ids:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
             )
 
@@ -361,13 +361,13 @@ async def update_course(
 ):
     """Update a course (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can update courses")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update courses")
 
     result = await db.execute(select(Course).where(Course.id == course_id))
     course = result.scalar_one_or_none()
 
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     update_data = course_update.model_dump(exclude_unset=True)
 
@@ -385,14 +385,14 @@ async def update_course(
 
             if missing_ids:
                 raise HTTPException(
-                    status_code=400,
+                    status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
                 )
 
             # Check for circular dependencies
             if await check_circular_prerequisites(db, course_id, new_prereqs):
                 raise HTTPException(
-                    status_code=400,
+                    status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Cannot set these prerequisites: this would create a circular dependency. "
                            "A course cannot require itself or require a course that eventually requires it."
                 )
@@ -405,7 +405,7 @@ async def update_course(
     return course
 
 
-@router.delete("/courses/{course_id}")
+@router.delete("/courses/{course_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_course(
     course_id: int,
     db: AsyncSession = Depends(get_db),
@@ -413,13 +413,13 @@ async def delete_course(
 ):
     """Delete a course (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can delete courses")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete courses")
 
     result = await db.execute(select(Course).where(Course.id == course_id))
     course = result.scalar_one_or_none()
 
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     await db.delete(course)
     await db.commit()
@@ -433,7 +433,7 @@ async def list_all_courses_admin(
 ):
     """List all courses including unpublished (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can access this endpoint")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can access this endpoint")
 
     # Subquery for module counts per course
     module_counts = (
@@ -483,7 +483,7 @@ async def list_all_courses_admin(
 # ============ MODULES ============
 
 
-@router.post("/courses/{course_id}/modules", response_model=ModuleResponse)
+@router.post("/courses/{course_id}/modules", response_model=ModuleResponse, status_code=status.HTTP_201_CREATED)
 async def create_module(
     course_id: int,
     module_in: ModuleCreate,
@@ -492,11 +492,11 @@ async def create_module(
 ):
     """Create a new module in a course (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can create modules")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create modules")
 
     course_result = await db.execute(select(Course).where(Course.id == course_id))
     if not course_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     module_data = module_in.model_dump()
     module_data["course_id"] = course_id
@@ -516,7 +516,7 @@ async def update_module(
 ):
     """Update a module (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can update modules")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update modules")
 
     result = await db.execute(
         select(Module).options(selectinload(Module.lessons)).where(Module.id == module_id)
@@ -524,7 +524,7 @@ async def update_module(
     module = result.scalar_one_or_none()
 
     if not module:
-        raise HTTPException(status_code=404, detail="Module not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
 
     update_data = module_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -535,7 +535,7 @@ async def update_module(
     return module
 
 
-@router.delete("/modules/{module_id}")
+@router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_module(
     module_id: int,
     db: AsyncSession = Depends(get_db),
@@ -543,13 +543,13 @@ async def delete_module(
 ):
     """Delete a module and all its lessons (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can delete modules")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete modules")
 
     result = await db.execute(select(Module).where(Module.id == module_id))
     module = result.scalar_one_or_none()
 
     if not module:
-        raise HTTPException(status_code=404, detail="Module not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
 
     await db.delete(module)
     await db.commit()
@@ -559,7 +559,7 @@ async def delete_module(
 # ============ LESSONS ============
 
 
-@router.post("/modules/{module_id}/lessons", response_model=LessonResponse)
+@router.post("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
 async def create_lesson(
     module_id: int,
     lesson_in: LessonCreate,
@@ -568,11 +568,11 @@ async def create_lesson(
 ):
     """Create a new lesson in a module (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can create lessons")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create lessons")
 
     module_result = await db.execute(select(Module).where(Module.id == module_id))
     if not module_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Module not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
 
     lesson_data = lesson_in.model_dump()
     lesson_data["module_id"] = module_id
@@ -592,7 +592,7 @@ async def update_lesson(
 ):
     """Update a lesson (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can update lessons")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update lessons")
 
     result = await db.execute(
         select(Lesson).options(selectinload(Lesson.variants)).where(Lesson.id == lesson_id)
@@ -600,7 +600,7 @@ async def update_lesson(
     lesson = result.scalar_one_or_none()
 
     if not lesson:
-        raise HTTPException(status_code=404, detail="Lesson not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
 
     update_data = lesson_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -611,7 +611,7 @@ async def update_lesson(
     return lesson
 
 
-@router.delete("/lessons/{lesson_id}")
+@router.delete("/lessons/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_lesson(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
@@ -619,13 +619,13 @@ async def delete_lesson(
 ):
     """Delete a lesson (admin only)."""
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only admins can delete lessons")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete lessons")
 
     result = await db.execute(select(Lesson).where(Lesson.id == lesson_id))
     lesson = result.scalar_one_or_none()
 
     if not lesson:
-        raise HTTPException(status_code=404, detail="Lesson not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
 
     await db.delete(lesson)
     await db.commit()
@@ -635,7 +635,7 @@ async def delete_lesson(
 # ============ ENROLLMENTS ============
 
 
-@router.post("/courses/{course_id}/enroll", response_model=EnrollmentResponse)
+@router.post("/courses/{course_id}/enroll", response_model=EnrollmentResponse, status_code=status.HTTP_201_CREATED)
 async def enroll_in_course(
     course_id: int,
     db: AsyncSession = Depends(get_db),
@@ -646,11 +646,11 @@ async def enroll_in_course(
     course = result.scalar_one_or_none()
 
     if not course or not course.is_published:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if not can_access_course(current_user, course):
         raise HTTPException(
-            status_code=403, detail="You don't have access to this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
 
     # Check prerequisite courses are completed
@@ -681,7 +681,7 @@ async def enroll_in_course(
                     f"Please complete these courses first and then try again."
                 )
 
-            raise HTTPException(status_code=400, detail=detail)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
 
     existing = await db.execute(
         select(Enrollment).where(
@@ -689,7 +689,7 @@ async def enroll_in_course(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Already enrolled in this course")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already enrolled in this course")
 
     enrollment = Enrollment(user_id=current_user.id, course_id=course_id)
     db.add(enrollment)
@@ -815,29 +815,29 @@ async def get_external_resource(
     resource = result.scalar_one_or_none()
 
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     # Check access level
     if current_user is None:
         if resource.access_level != "patron":
             raise HTTPException(
-                status_code=403, detail="You don't have access to this resource"
+                status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this resource"
             )
     elif current_user.role == UserRole.PATRON:
         if resource.access_level != "patron":
             raise HTTPException(
-                status_code=403, detail="You don't have access to this resource"
+                status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this resource"
             )
     elif current_user.role == UserRole.STAFF:
         if resource.access_level not in ["patron", "staff"]:
             raise HTTPException(
-                status_code=403, detail="You don't have access to this resource"
+                status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this resource"
             )
 
     return resource
 
 
-@router.post("/external-resources", response_model=ExternalResourceResponse, status_code=201)
+@router.post("/external-resources", response_model=ExternalResourceResponse, status_code=status.HTTP_201_CREATED)
 async def create_external_resource(
     resource_in: ExternalResourceCreate,
     db: AsyncSession = Depends(get_db),
@@ -845,14 +845,14 @@ async def create_external_resource(
 ):
     """Create a new external resource (admin only)."""
     if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=403, detail="Only admins can create resources")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create resources")
 
     # Check if URL already exists
     existing = await db.execute(
         select(ExternalResource).where(ExternalResource.source_url == resource_in.source_url)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Resource with this URL already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resource with this URL already exists")
 
     resource = ExternalResource(**resource_in.dict())
     db.add(resource)
@@ -870,7 +870,7 @@ async def update_external_resource(
 ):
     """Update an external resource (admin only)."""
     if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=403, detail="Only admins can update resources")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update resources")
 
     result = await db.execute(
         select(ExternalResource).where(ExternalResource.id == resource_id)
@@ -878,7 +878,7 @@ async def update_external_resource(
     resource = result.scalar_one_or_none()
 
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     update_data = resource_in.dict(exclude_unset=True)
     for field, value in update_data.items():
@@ -890,7 +890,7 @@ async def update_external_resource(
     return resource
 
 
-@router.delete("/external-resources/{resource_id}", status_code=204)
+@router.delete("/external-resources/{resource_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_external_resource(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
@@ -898,7 +898,7 @@ async def delete_external_resource(
 ):
     """Delete an external resource (admin only)."""
     if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=403, detail="Only admins can delete resources")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete resources")
 
     result = await db.execute(
         select(ExternalResource).where(ExternalResource.id == resource_id)
@@ -906,13 +906,13 @@ async def delete_external_resource(
     resource = result.scalar_one_or_none()
 
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     await db.delete(resource)
     await db.commit()
 
 
-@router.post("/external-resources/{resource_id}/click", status_code=201)
+@router.post("/external-resources/{resource_id}/click", status_code=status.HTTP_201_CREATED)
 async def track_external_resource_click(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
@@ -924,7 +924,7 @@ async def track_external_resource_click(
         select(ExternalResource).where(ExternalResource.id == resource_id)
     )
     if not resource_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     # Check if enrollment record already exists
     existing = await db.execute(
@@ -949,7 +949,7 @@ async def track_external_resource_click(
     return {"status": "tracked"}
 
 
-@router.post("/external-resources/{resource_id}/complete", response_model=ExternalResourceEnrollmentResponse)
+@router.post("/external-resources/{resource_id}/complete", response_model=ExternalResourceEnrollmentResponse, status_code=status.HTTP_201_CREATED)
 async def mark_external_resource_complete(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
@@ -971,7 +971,7 @@ async def mark_external_resource_complete(
             select(ExternalResource).where(ExternalResource.id == resource_id)
         )
         if not resource_result.scalar_one_or_none():
-            raise HTTPException(status_code=404, detail="Resource not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
         enrollment = ExternalResourceEnrollment(
             user_id=current_user.id,
@@ -990,7 +990,7 @@ async def mark_external_resource_complete(
     return enrollment
 
 
-@router.post("/external-resources/{resource_id}/rate", response_model=ExternalResourceEnrollmentResponse)
+@router.post("/external-resources/{resource_id}/rate", response_model=ExternalResourceEnrollmentResponse, status_code=status.HTTP_201_CREATED)
 async def rate_external_resource(
     resource_id: int,
     rating: int,
@@ -1000,7 +1000,7 @@ async def rate_external_resource(
 ):
     """Rate an external resource."""
     if rating < 1 or rating > 5:
-        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Rating must be between 1 and 5")
 
     # Check if enrollment record exists
     result = await db.execute(
@@ -1017,7 +1017,7 @@ async def rate_external_resource(
             select(ExternalResource).where(ExternalResource.id == resource_id)
         )
         if not resource_result.scalar_one_or_none():
-            raise HTTPException(status_code=404, detail="Resource not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
         enrollment = ExternalResourceEnrollment(
             user_id=current_user.id,

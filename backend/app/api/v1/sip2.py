@@ -10,7 +10,7 @@ Provides REST endpoints for managing SIP2 self-checkout terminals:
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -97,7 +97,7 @@ class TerminalListResponse(BaseModel):
     terminals: List[TerminalResponse]
     total: int
     page: int
-    limit: int
+    per_page: int
 
 
 class TransactionResponse(BaseModel):
@@ -128,7 +128,7 @@ class TransactionListResponse(BaseModel):
     transactions: List[TransactionResponse]
     total: int
     page: int
-    limit: int
+    per_page: int
 
 
 class TransactionStatsResponse(BaseModel):
@@ -202,11 +202,11 @@ async def list_terminals(
         terminals=[TerminalResponse.model_validate(t) for t in terminals],
         total=total,
         page=page,
-        limit=limit,
+        per_page=limit,
     )
 
 
-@router.post("/terminals", response_model=TerminalResponse, status_code=201)
+@router.post("/terminals", response_model=TerminalResponse, status_code=status.HTTP_201_CREATED)
 async def create_terminal(
     terminal: TerminalCreate,
     db: AsyncSession = Depends(get_db),
@@ -224,7 +224,7 @@ async def create_terminal(
     existing = result.scalar_one_or_none()
     if existing:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Terminal with ID '{terminal.terminal_id}' already exists",
         )
 
@@ -276,7 +276,7 @@ async def get_terminal(
     terminal = result.scalar_one_or_none()
 
     if not terminal:
-        raise HTTPException(status_code=404, detail="Terminal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
 
     return TerminalResponse.model_validate(terminal)
 
@@ -299,7 +299,7 @@ async def update_terminal(
     terminal = result.scalar_one_or_none()
 
     if not terminal:
-        raise HTTPException(status_code=404, detail="Terminal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
 
     # Update fields
     update_data = updates.model_dump(exclude_unset=True)
@@ -330,7 +330,7 @@ async def update_terminal(
     return TerminalResponse.model_validate(terminal)
 
 
-@router.delete("/terminals/{terminal_id}", status_code=204)
+@router.delete("/terminals/{terminal_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_terminal(
     terminal_id: str,
     db: AsyncSession = Depends(get_db),
@@ -347,7 +347,7 @@ async def delete_terminal(
     terminal = result.scalar_one_or_none()
 
     if not terminal:
-        raise HTTPException(status_code=404, detail="Terminal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
 
     await db.delete(terminal)
     await db.commit()
@@ -447,7 +447,7 @@ async def list_transactions(
         ],
         total=total,
         page=page,
-        limit=limit,
+        per_page=limit,
     )
 
 
@@ -468,7 +468,7 @@ async def get_transaction(
     transaction = result.scalar_one_or_none()
 
     if not transaction:
-        raise HTTPException(status_code=404, detail="Transaction not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transaction not found")
 
     return {
         "id": transaction.id,

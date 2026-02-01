@@ -127,6 +127,25 @@ class AuditScanResponse(BaseModel):
         from_attributes = True
 
 
+# ============ List Response Schemas ============
+
+
+class ItemCopyListResponse(BaseModel):
+    """Paginated response for item copies list."""
+    items: list[ItemCopyResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+class AuditListResponse(BaseModel):
+    """Paginated response for inventory audits list."""
+    items: list[AuditResponse]
+    total: int
+    page: int
+    per_page: int
+
+
 # ============ Withdraw Schema ============
 
 

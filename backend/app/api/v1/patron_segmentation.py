@@ -90,6 +90,13 @@ class PatronTagResponse(BaseModel):
         from_attributes = True
 
 
+class BulkTagAssignmentResponse(BaseModel):
+    """Response for bulk tag assignment operation."""
+    assigned: int = Field(..., description="Number of patrons successfully assigned the tag")
+    skipped: int = Field(..., description="Number of patrons skipped (not found or already tagged)")
+    total_requested: int = Field(..., description="Total number of patron IDs in the request")
+
+
 # =============================================================================
 # Pydantic Schemas - Groups
 # =============================================================================
@@ -178,6 +185,23 @@ class GroupExportResponse(BaseModel):
     exported_at: datetime
     member_count: int
     members: list[dict]
+
+
+class BulkMemberAddResponse(BaseModel):
+    """Response for bulk member add operation."""
+    added: int = Field(..., description="Number of patrons successfully added to the group")
+    skipped: int = Field(..., description="Number of patrons skipped (not found, already member, or capacity reached)")
+    total_requested: int = Field(..., description="Total number of patron IDs in the request")
+
+
+class GroupMessageResponse(BaseModel):
+    """Response for group message operation."""
+    status: str = Field(..., description="Status of the message operation")
+    group_id: int = Field(..., description="ID of the group")
+    group_name: str = Field(..., description="Name of the group")
+    recipient_count: int = Field(..., description="Number of recipients the message will be sent to")
+    subject: str = Field(..., description="Subject of the message")
+    message_preview: str = Field(..., description="Preview of the message content")
 
 
 # =============================================================================
@@ -512,7 +536,7 @@ async def remove_tag_from_patron(
     await db.commit()
 
 
-@router.post("/tags/bulk-assign", response_model=dict)
+@router.post("/tags/bulk-assign", response_model=BulkTagAssignmentResponse)
 @limiter.limit("10/minute")
 async def bulk_assign_tag(
     request: Request,
@@ -559,11 +583,11 @@ async def bulk_assign_tag(
 
     await db.commit()
 
-    return {
-        "assigned": assigned_count,
-        "skipped": skipped_count,
-        "total_requested": len(assignment.patron_ids),
-    }
+    return BulkTagAssignmentResponse(
+        assigned=assigned_count,
+        skipped=skipped_count,
+        total_requested=len(assignment.patron_ids),
+    )
 
 
 # =============================================================================
@@ -847,7 +871,7 @@ async def add_group_member(
     )
 
 
-@router.post("/patron-groups/{group_id}/members/bulk", response_model=dict)
+@router.post("/patron-groups/{group_id}/members/bulk", response_model=BulkMemberAddResponse)
 @limiter.limit("10/minute")
 async def bulk_add_group_members(
     request: Request,
@@ -908,11 +932,11 @@ async def bulk_add_group_members(
 
     await db.commit()
 
-    return {
-        "added": added_count,
-        "skipped": skipped_count,
-        "total_requested": len(member_data.patron_ids),
-    }
+    return BulkMemberAddResponse(
+        added=added_count,
+        skipped=skipped_count,
+        total_requested=len(member_data.patron_ids),
+    )
 
 
 @router.delete("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -1014,7 +1038,7 @@ async def get_group_stats(
     )
 
 
-@router.post("/patron-groups/{group_id}/message", response_model=dict)
+@router.post("/patron-groups/{group_id}/message", response_model=GroupMessageResponse)
 @limiter.limit("5/minute")
 async def send_group_message(
     request: Request,
@@ -1040,14 +1064,14 @@ async def send_group_message(
 
     # In a real implementation, this would queue notifications
     # For now, return a summary of what would be sent
-    return {
-        "status": "queued",
-        "group_id": group_id,
-        "group_name": group.name,
-        "recipient_count": len(emails),
-        "subject": message_data.subject,
-        "message_preview": message_data.message[:100] + "..." if len(message_data.message) > 100 else message_data.message,
-    }
+    return GroupMessageResponse(
+        status="queued",
+        group_id=group_id,
+        group_name=group.name,
+        recipient_count=len(emails),
+        subject=message_data.subject,
+        message_preview=message_data.message[:100] + "..." if len(message_data.message) > 100 else message_data.message,
+    )
 
 
 @router.get("/patron-groups/{group_id}/export", response_model=GroupExportResponse)
