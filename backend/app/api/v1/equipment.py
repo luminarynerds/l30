@@ -269,6 +269,7 @@ async def checkout_equipment(
         patron_id=patron_id,
         staff_id=staff_id,
         notes=checkout_in.checkout_notes,
+        deposit_collected=checkout_in.deposit_collected,
     )
 
     # Get equipment details for response
@@ -289,9 +290,16 @@ async def checkout_equipment(
         return_notes=checkout.return_notes,
         fine_amount=checkout.fine_amount,
         fine_paid=checkout.fine_paid,
+        deposit_amount=checkout.deposit_amount,
+        deposit_collected=checkout.deposit_collected,
+        deposit_refunded=checkout.deposit_refunded,
+        deposit_refund_amount=checkout.deposit_refund_amount,
+        deposit_deduction_reason=checkout.deposit_deduction_reason,
         equipment_name=equipment.name if equipment else None,
         equipment_type=equipment.equipment_type if equipment else None,
         equipment_barcode=equipment.barcode if equipment else None,
+        return_instructions=equipment.return_instructions if equipment else None,
+        included_accessories=equipment.included_accessories if equipment else None,
     )
 
 
@@ -309,6 +317,9 @@ async def return_equipment(
         condition_at_return=return_in.condition_at_return,
         staff_id=current_user.id,
         notes=return_in.return_notes,
+        refund_deposit=return_in.refund_deposit,
+        deposit_deduction_amount=return_in.deposit_deduction_amount,
+        deposit_deduction_reason=return_in.deposit_deduction_reason,
     )
 
     equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
@@ -328,9 +339,16 @@ async def return_equipment(
         return_notes=checkout.return_notes,
         fine_amount=checkout.fine_amount,
         fine_paid=checkout.fine_paid,
+        deposit_amount=checkout.deposit_amount,
+        deposit_collected=checkout.deposit_collected,
+        deposit_refunded=checkout.deposit_refunded,
+        deposit_refund_amount=checkout.deposit_refund_amount,
+        deposit_deduction_reason=checkout.deposit_deduction_reason,
         equipment_name=equipment.name if equipment else None,
         equipment_type=equipment.equipment_type if equipment else None,
         equipment_barcode=equipment.barcode if equipment else None,
+        return_instructions=equipment.return_instructions if equipment else None,
+        included_accessories=equipment.included_accessories if equipment else None,
     )
 
 
@@ -348,6 +366,9 @@ async def return_equipment_by_barcode(
         condition_at_return=return_in.condition_at_return,
         staff_id=current_user.id,
         notes=return_in.return_notes,
+        refund_deposit=return_in.refund_deposit,
+        deposit_deduction_amount=return_in.deposit_deduction_amount,
+        deposit_deduction_reason=return_in.deposit_deduction_reason,
     )
 
     equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
@@ -367,9 +388,16 @@ async def return_equipment_by_barcode(
         return_notes=checkout.return_notes,
         fine_amount=checkout.fine_amount,
         fine_paid=checkout.fine_paid,
+        deposit_amount=checkout.deposit_amount,
+        deposit_collected=checkout.deposit_collected,
+        deposit_refunded=checkout.deposit_refunded,
+        deposit_refund_amount=checkout.deposit_refund_amount,
+        deposit_deduction_reason=checkout.deposit_deduction_reason,
         equipment_name=equipment.name if equipment else None,
         equipment_type=equipment.equipment_type if equipment else None,
         equipment_barcode=equipment.barcode if equipment else None,
+        return_instructions=equipment.return_instructions if equipment else None,
+        included_accessories=equipment.included_accessories if equipment else None,
     )
 
 
@@ -405,9 +433,16 @@ async def renew_equipment_checkout(
         return_notes=checkout.return_notes,
         fine_amount=checkout.fine_amount,
         fine_paid=checkout.fine_paid,
+        deposit_amount=checkout.deposit_amount,
+        deposit_collected=checkout.deposit_collected,
+        deposit_refunded=checkout.deposit_refunded,
+        deposit_refund_amount=checkout.deposit_refund_amount,
+        deposit_deduction_reason=checkout.deposit_deduction_reason,
         equipment_name=equipment.name if equipment else None,
         equipment_type=equipment.equipment_type if equipment else None,
         equipment_barcode=equipment.barcode if equipment else None,
+        return_instructions=equipment.return_instructions if equipment else None,
+        included_accessories=equipment.included_accessories if equipment else None,
     )
 
 
@@ -446,9 +481,16 @@ async def get_my_equipment_checkouts(
             return_notes=checkout.return_notes,
             fine_amount=checkout.fine_amount,
             fine_paid=checkout.fine_paid,
+            deposit_amount=checkout.deposit_amount,
+            deposit_collected=checkout.deposit_collected,
+            deposit_refunded=checkout.deposit_refunded,
+            deposit_refund_amount=checkout.deposit_refund_amount,
+            deposit_deduction_reason=checkout.deposit_deduction_reason,
             equipment_name=equipment.name if equipment else None,
             equipment_type=equipment.equipment_type if equipment else None,
             equipment_barcode=equipment.barcode if equipment else None,
+            return_instructions=equipment.return_instructions if equipment else None,
+            included_accessories=equipment.included_accessories if equipment else None,
         ))
 
     return EquipmentCheckoutListResponse(
@@ -497,9 +539,16 @@ async def get_patron_equipment_checkouts(
             return_notes=checkout.return_notes,
             fine_amount=checkout.fine_amount,
             fine_paid=checkout.fine_paid,
+            deposit_amount=checkout.deposit_amount,
+            deposit_collected=checkout.deposit_collected,
+            deposit_refunded=checkout.deposit_refunded,
+            deposit_refund_amount=checkout.deposit_refund_amount,
+            deposit_deduction_reason=checkout.deposit_deduction_reason,
             equipment_name=equipment.name if equipment else None,
             equipment_type=equipment.equipment_type if equipment else None,
             equipment_barcode=equipment.barcode if equipment else None,
+            return_instructions=equipment.return_instructions if equipment else None,
+            included_accessories=equipment.included_accessories if equipment else None,
             patron_name=patron.full_name if patron else None,
             patron_email=patron.email if patron else None,
         ))
