@@ -320,7 +320,228 @@ test.describe("External Links", () => {
       insecureLinks.forEach((link) => console.log(`  ${link}`))
     }
 
-    // This is a warning, not a hard failure
-    // expect(insecureLinks.length).toBe(0)
+    // Enforce security attributes on external links
+    expect(insecureLinks).toEqual([])
+  })
+
+  test("external links should be reachable", async ({ page, request }) => {
+    // Only check the digital resources page which has external links
+    await page.goto("/digital")
+    await page.waitForLoadState("networkidle")
+
+    const externalLinks = await page.locator('a[href^="http"]').all()
+    const checkedUrls = new Set<string>()
+    const brokenLinks: LinkResult[] = []
+    const slowLinks: { url: string; responseTime: number }[] = []
+
+    // Timeout for external requests (10 seconds)
+    const EXTERNAL_TIMEOUT = 10000
+    // Threshold for slow links (5 seconds)
+    const SLOW_THRESHOLD = 5000
+
+    for (const link of externalLinks) {
+      const href = await link.getAttribute("href")
+      if (!href) continue
+
+      // Skip already checked URLs
+      if (checkedUrls.has(href)) continue
+      checkedUrls.add(href)
+
+      // Skip known tracking/analytics URLs
+      if (
+        href.includes("google-analytics") ||
+        href.includes("googletagmanager") ||
+        href.includes("facebook.com/tr") ||
+        href.includes("doubleclick.net")
+      ) {
+        continue
+      }
+
+      const startTime = Date.now()
+
+      try {
+        // Use HEAD request first (faster), fall back to GET
+        const response = await request.head(href, {
+          timeout: EXTERNAL_TIMEOUT,
+          ignoreHTTPSErrors: true, // Allow self-signed certs in dev
+        }).catch(() =>
+          request.get(href, {
+            timeout: EXTERNAL_TIMEOUT,
+            ignoreHTTPSErrors: true,
+          })
+        )
+
+        const responseTime = Date.now() - startTime
+
+        if (response.status() >= 400) {
+          brokenLinks.push({
+            url: href,
+            status: response.status(),
+            sourceUrl: "/digital",
+          })
+        } else if (responseTime > SLOW_THRESHOLD) {
+          slowLinks.push({ url: href, responseTime })
+        }
+      } catch (error) {
+        brokenLinks.push({
+          url: href,
+          status: "error",
+          sourceUrl: "/digital",
+          error: String(error),
+        })
+      }
+    }
+
+    // Log results
+    console.log(`Checked ${checkedUrls.size} external URLs`)
+
+    if (slowLinks.length > 0) {
+      console.log("Slow external links (>5s):")
+      slowLinks.forEach((link) =>
+        console.log(`  ${link.url} - ${link.responseTime}ms`)
+      )
+    }
+
+    if (brokenLinks.length > 0) {
+      console.log("Broken external links:")
+      brokenLinks.forEach((link) => {
+        console.log(`  ${link.url} -> ${link.status}`)
+        if (link.error) console.log(`    Error: ${link.error}`)
+      })
+    }
+
+    // Fail if any critical external links are broken
+    expect(brokenLinks).toEqual([])
+  })
+})
+
+test.describe("Digital Platform Links", () => {
+  // Critical digital platform URLs that must be reachable
+  const digitalPlatformUrls = [
+    {
+      name: "OverDrive",
+      url: "https://www.overdrive.com",
+      critical: true,
+    },
+    {
+      name: "Libby App",
+      url: "https://www.overdrive.com/apps/libby",
+      critical: true,
+    },
+    {
+      name: "Hoopla",
+      url: "https://www.hoopladigital.com",
+      critical: true,
+    },
+    {
+      name: "Kanopy",
+      url: "https://www.kanopy.com",
+      critical: true,
+    },
+  ]
+
+  test("critical digital platform URLs should be reachable", async ({
+    request,
+  }) => {
+    const results: {
+      name: string
+      url: string
+      status: number | "error"
+      responseTime: number
+      error?: string
+    }[] = []
+
+    for (const platform of digitalPlatformUrls) {
+      const startTime = Date.now()
+
+      try {
+        const response = await request.head(platform.url, {
+          timeout: 15000,
+          ignoreHTTPSErrors: true,
+        }).catch(() =>
+          request.get(platform.url, {
+            timeout: 15000,
+            ignoreHTTPSErrors: true,
+          })
+        )
+
+        results.push({
+          name: platform.name,
+          url: platform.url,
+          status: response.status(),
+          responseTime: Date.now() - startTime,
+        })
+      } catch (error) {
+        results.push({
+          name: platform.name,
+          url: platform.url,
+          status: "error",
+          responseTime: Date.now() - startTime,
+          error: String(error),
+        })
+      }
+    }
+
+    // Log all results
+    console.log("\nDigital Platform Health Check:")
+    console.log("================================")
+    results.forEach((result) => {
+      const statusIcon =
+        result.status === 200 || result.status === 301 || result.status === 302
+          ? "✓"
+          : "✗"
+      console.log(
+        `${statusIcon} ${result.name}: ${result.status} (${result.responseTime}ms)`
+      )
+      if (result.error) {
+        console.log(`  Error: ${result.error}`)
+      }
+    })
+
+    // Check critical platforms
+    const failedCritical = results.filter(
+      (r) =>
+        digitalPlatformUrls.find((p) => p.url === r.url)?.critical &&
+        (r.status === "error" ||
+          (typeof r.status === "number" && r.status >= 400))
+    )
+
+    if (failedCritical.length > 0) {
+      console.log("\nCritical platforms failed:")
+      failedCritical.forEach((r) => console.log(`  - ${r.name}: ${r.status}`))
+    }
+
+    // Only fail on critical platform errors
+    expect(failedCritical).toEqual([])
+  })
+
+  test("digital resources page should load without console errors", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text())
+      }
+    })
+
+    await page.goto("/digital")
+    await page.waitForLoadState("networkidle")
+
+    // Filter out known third-party errors
+    const relevantErrors = consoleErrors.filter(
+      (error) =>
+        !error.includes("Failed to load resource") && // Network errors for optional resources
+        !error.includes("favicon") && // Favicon errors
+        !error.includes("third-party") // Third-party script errors
+    )
+
+    if (relevantErrors.length > 0) {
+      console.log("Console errors on /digital page:")
+      relevantErrors.forEach((error) => console.log(`  ${error}`))
+    }
+
+    expect(relevantErrors).toEqual([])
   })
 })

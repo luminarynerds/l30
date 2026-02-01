@@ -15,13 +15,13 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, linked_data,
+                     learning_quizzes, library_agents, lifecycle, link_health, linked_data,
                      notifications, organization_features, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
-                     users, z3950_cataloging)
+                     unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
@@ -282,6 +282,12 @@ app.include_router(streaming.router, prefix="/api/v1")
 
 # Project Gutenberg free ebooks
 app.include_router(gutenberg.router, prefix="/api/v1")
+
+# Link health monitoring
+app.include_router(link_health.router, prefix="/api/v1")
+
+# Unified search across physical and digital collections
+app.include_router(unified_search.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

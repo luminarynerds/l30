@@ -1,0 +1,319 @@
+"""
+Unified Search API Endpoints.
+
+Provides a single search endpoint that queries across all library content sources:
+- Local physical catalog
+- OverDrive digital content (ebooks, audiobooks)
+- Streaming services
+- Indie ebooks
+
+Returns deduplicated, merged results with availability from all sources.
+"""
+from typing import Any
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.database import get_db
+from ...services.unified_search_service import (
+    ContentFormat,
+    ContentSource,
+    UnifiedSearchService,
+    get_unified_search_service,
+)
+
+router = APIRouter(prefix="/search", tags=["search"])
+
+
+# ==================== Schemas ====================
+
+
+class RelatedSourceInfo(BaseModel):
+    """Information about a related source for a search result."""
+    source: str
+    source_id: str
+    format: str
+    is_available: bool
+    formats_available: list[str] = []
+
+
+class UnifiedSearchResultResponse(BaseModel):
+    """A single unified search result."""
+    id: str
+    source: str
+    source_id: str
+    title: str
+    author: str | None = None
+    authors: list[str] = []
+    format: str
+    format_details: list[str] = []
+    description: str | None = None
+    cover_url: str | None = None
+    isbn: str | None = None
+    publisher: str | None = None
+    publication_year: int | None = None
+    subjects: list[str] = []
+    language: str | None = None
+    is_available: bool = False
+    copies_available: int | None = None
+    copies_total: int | None = None
+    hold_count: int | None = None
+    estimated_wait_days: int | None = None
+    download_formats: list[str] = []
+    relevance_score: float = 1.0
+    related_sources: list[RelatedSourceInfo] = []
+
+    class Config:
+        from_attributes = True
+
+
+class UnifiedSearchResponse(BaseModel):
+    """Response from unified search endpoint."""
+    query: str
+    total_results: int
+    results: list[UnifiedSearchResultResponse]
+    sources_searched: list[str]
+    source_counts: dict[str, int]
+    search_time_ms: float
+    has_more: bool = False
+
+
+class QuickSearchResponse(BaseModel):
+    """Response from quick search (autocomplete) endpoint."""
+    query: str
+    suggestions: list[dict[str, Any]]
+
+
+# ==================== Endpoints ====================
+
+
+@router.get("/unified", response_model=UnifiedSearchResponse)
+async def unified_search(
+    q: str = Query(..., min_length=1, max_length=500, description="Search query"),
+    sources: str | None = Query(
+        None,
+        description="Comma-separated list of sources to search (local,overdrive,hoopla,kanopy,indie)",
+    ),
+    formats: str | None = Query(
+        None,
+        description="Comma-separated list of formats to filter (book,ebook,audiobook,dvd,cd,magazine)",
+    ),
+    available_only: bool = Query(
+        False,
+        description="Only return items that are currently available",
+    ),
+    deduplicate: bool = Query(
+        True,
+        description="Merge duplicate results (same ISBN) from different sources",
+    ),
+    limit: int = Query(50, ge=1, le=200, description="Maximum results to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Search across all library content sources.
+
+    This endpoint provides unified search across:
+    - **Local catalog**: Physical books, DVDs, CDs, etc.
+    - **OverDrive**: Digital ebooks and audiobooks
+    - **Hoopla**: Streaming movies, music, audiobooks
+    - **Kanopy**: Streaming films and documentaries
+    - **Indie**: Self-published ebooks
+
+    Results are automatically deduplicated by ISBN, so a title available
+    in both physical and digital formats appears as one result with
+    availability information for all sources.
+
+    **Examples:**
+    - `/search/unified?q=harry+potter` - Search all sources
+    - `/search/unified?q=mystery&formats=ebook,audiobook` - Digital formats only
+    - `/search/unified?q=cookbook&available_only=true` - Only available items
+    - `/search/unified?q=python&sources=local,overdrive` - Specific sources
+    """
+    service = get_unified_search_service(db)
+
+    # Parse source filter
+    source_list = None
+    if sources:
+        source_list = []
+        for s in sources.split(","):
+            s = s.strip().lower()
+            try:
+                source_list.append(ContentSource(s))
+            except ValueError:
+                pass  # Ignore invalid sources
+
+    # Parse format filter
+    format_list = None
+    if formats:
+        format_list = []
+        for f in formats.split(","):
+            f = f.strip().lower()
+            try:
+                format_list.append(ContentFormat(f))
+            except ValueError:
+                pass  # Ignore invalid formats
+
+    result = await service.search(
+        query=q,
+        sources=source_list,
+        formats=format_list,
+        available_only=available_only,
+        limit=limit,
+        offset=offset,
+        deduplicate=deduplicate,
+    )
+
+    return result.to_dict()
+
+
+@router.get("/unified/sources")
+async def get_available_sources():
+    """
+    Get list of available search sources and their status.
+
+    Returns information about which content sources are configured
+    and available for searching.
+    """
+    return {
+        "sources": [
+            {
+                "id": "local",
+                "name": "Physical Catalog",
+                "description": "Books, DVDs, CDs, and other physical items",
+                "enabled": True,
+            },
+            {
+                "id": "overdrive",
+                "name": "OverDrive/Libby",
+                "description": "Digital ebooks and audiobooks",
+                "enabled": True,  # Would check config in production
+            },
+            {
+                "id": "hoopla",
+                "name": "Hoopla",
+                "description": "Streaming movies, TV, music, and audiobooks",
+                "enabled": True,
+            },
+            {
+                "id": "kanopy",
+                "name": "Kanopy",
+                "description": "Streaming films and documentaries",
+                "enabled": True,
+            },
+            {
+                "id": "indie",
+                "name": "Indie Ebooks",
+                "description": "Self-published and independent ebooks",
+                "enabled": True,
+            },
+        ],
+        "formats": [
+            {"id": "book", "name": "Physical Book"},
+            {"id": "ebook", "name": "eBook"},
+            {"id": "audiobook", "name": "Audiobook"},
+            {"id": "dvd", "name": "DVD"},
+            {"id": "bluray", "name": "Blu-ray"},
+            {"id": "cd", "name": "CD"},
+            {"id": "magazine", "name": "Magazine"},
+            {"id": "video_streaming", "name": "Streaming Video"},
+            {"id": "music", "name": "Music"},
+        ],
+    }
+
+
+@router.get("/unified/quick", response_model=QuickSearchResponse)
+async def quick_search(
+    q: str = Query(..., min_length=2, max_length=100, description="Search query"),
+    limit: int = Query(10, ge=1, le=20, description="Maximum suggestions"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Quick search for autocomplete suggestions.
+
+    Returns a lightweight list of title/author suggestions
+    for use in search-as-you-type interfaces.
+    """
+    service = get_unified_search_service(db)
+
+    # Do a quick search with minimal results
+    result = await service.search(
+        query=q,
+        limit=limit,
+        deduplicate=True,
+    )
+
+    suggestions = []
+    for item in result.results:
+        suggestions.append({
+            "id": item.id,
+            "title": item.title,
+            "author": item.author,
+            "format": item.format.value,
+            "source": item.source.value,
+            "is_available": item.is_available,
+            "cover_url": item.cover_url,
+        })
+
+    return {
+        "query": q,
+        "suggestions": suggestions,
+    }
+
+
+@router.get("/unified/item/{source}/{source_id}")
+async def get_unified_item_details(
+    source: str,
+    source_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get detailed information about a specific item.
+
+    Retrieves full details including availability across all sources
+    for items that may have the same ISBN.
+    """
+    service = get_unified_search_service(db)
+
+    # Search by the specific ID
+    try:
+        source_enum = ContentSource(source.lower())
+    except ValueError:
+        return {"error": f"Invalid source: {source}"}
+
+    # For now, do a targeted search
+    # In production, this would fetch directly by ID
+    result = await service.search(
+        query=source_id,
+        sources=[source_enum],
+        limit=1,
+        deduplicate=False,
+    )
+
+    if not result.results:
+        return {"error": "Item not found"}
+
+    item = result.results[0]
+
+    # If item has ISBN, search for it in other sources too
+    if item.isbn:
+        full_result = await service.search(
+            query=item.isbn,
+            deduplicate=True,
+            limit=5,
+        )
+        if full_result.results:
+            item = full_result.results[0]
+
+    return {
+        "item": item.to_dict(),
+        "availability_summary": {
+            "any_available": item.is_available or any(
+                rs.get("is_available") for rs in item.related_sources
+            ),
+            "sources_with_item": [item.source.value] + [
+                rs.get("source") for rs in item.related_sources
+            ],
+        },
+    }
