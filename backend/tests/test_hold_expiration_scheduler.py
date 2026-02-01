@@ -429,20 +429,21 @@ class TestHoldExpiration:
             assert hold_after.status == HoldStatus.expired
 
     @pytest.mark.asyncio
-    async def test_skip_holds_without_expires_at(
+    async def test_skip_holds_without_expires_at_and_recent_notified_at(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that holds without expires_at date are skipped"""
+        """Test that holds with NULL expires_at but recent notified_at are not expired"""
         from app.services.scheduler_service import expire_old_holds
 
-        # Create ready hold without expires_at
+        # Create ready hold without expires_at but with recent notified_at
+        # This should NOT be expired because notified_at + HOLD_EXPIRY_DAYS > now
         hold = Hold(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
             created_at=datetime.now(timezone.utc) - timedelta(days=30),
-            notified_at=datetime.now(timezone.utc),
+            notified_at=datetime.now(timezone.utc),  # Just notified, not expired yet
             expires_at=None,  # No expiry date
         )
         test_db.add(hold)
@@ -454,7 +455,74 @@ class TestHoldExpiration:
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
             await expire_old_holds()
 
-        # Hold should remain ready
+        # Hold should remain ready (notified_at + 7 days > now)
+        result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
+        hold_after = result.scalar_one()
+        assert hold_after.status == HoldStatus.ready
+
+    @pytest.mark.asyncio
+    async def test_expire_hold_with_null_expires_at_but_old_notified_at(
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    ):
+        """Test that holds with NULL expires_at but old notified_at ARE expired"""
+        from app.services.scheduler_service import expire_old_holds
+        from app.services.hold_service import HOLD_EXPIRY_DAYS
+
+        now = datetime.now(timezone.utc)
+        # Create ready hold without expires_at but with OLD notified_at
+        # This SHOULD be expired because notified_at + HOLD_EXPIRY_DAYS < now
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.ready,
+            position=1,
+            created_at=now - timedelta(days=30),
+            notified_at=now - timedelta(days=HOLD_EXPIRY_DAYS + 1),  # Notified 8 days ago
+            expires_at=None,  # No expiry date - but should use notified_at fallback
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        hold_id = hold.id
+
+        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+            mock_email.return_value = True
+            await expire_old_holds()
+
+        # Hold should be expired (notified_at + 7 days < now)
+        result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
+        hold_after = result.scalar_one()
+        assert hold_after.status == HoldStatus.expired
+
+    @pytest.mark.asyncio
+    async def test_skip_holds_without_expires_at_and_notified_at(
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    ):
+        """Test that holds with NULL expires_at AND NULL notified_at are skipped"""
+        from app.services.scheduler_service import expire_old_holds
+
+        # Create ready hold without expires_at AND without notified_at
+        # This edge case should be skipped (no way to determine expiration)
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.ready,
+            position=1,
+            created_at=datetime.now(timezone.utc) - timedelta(days=30),
+            notified_at=None,  # No notified_at
+            expires_at=None,  # No expiry date
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        hold_id = hold.id
+
+        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+            await expire_old_holds()
+
+        # Hold should remain ready (no way to determine expiration)
         result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
         hold_after = result.scalar_one()
         assert hold_after.status == HoldStatus.ready
@@ -669,3 +737,211 @@ class TestHoldExpiration:
         result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
         expired_hold = result.scalar_one()
         assert expired_hold.status == HoldStatus.expired
+
+
+class TestHoldExpirationHelpers:
+    """Test helper functions for hold expiration logic"""
+
+    def test_get_effective_expiration_with_expires_at(self):
+        """Test that expires_at is returned when set"""
+        from app.services.hold_service import get_effective_expiration, HOLD_EXPIRY_DAYS
+
+        now = datetime.now(timezone.utc)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=now + timedelta(days=3),
+            notified_at=now - timedelta(days=4),  # Should be ignored
+        )
+        result = get_effective_expiration(hold)
+        assert result == hold.expires_at
+
+    def test_get_effective_expiration_with_null_expires_at_uses_notified_at(self):
+        """Test that notified_at + HOLD_EXPIRY_DAYS is used when expires_at is NULL"""
+        from app.services.hold_service import get_effective_expiration, HOLD_EXPIRY_DAYS
+
+        now = datetime.now(timezone.utc)
+        notified_time = now - timedelta(days=5)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=None,
+            notified_at=notified_time,
+        )
+        result = get_effective_expiration(hold)
+        expected = notified_time + timedelta(days=HOLD_EXPIRY_DAYS)
+        assert result == expected
+
+    def test_get_effective_expiration_with_both_null(self):
+        """Test that None is returned when both expires_at and notified_at are NULL"""
+        from app.services.hold_service import get_effective_expiration
+
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=None,
+            notified_at=None,
+        )
+        result = get_effective_expiration(hold)
+        assert result is None
+
+    def test_is_hold_expired_with_past_expiration(self):
+        """Test that hold is expired when expiration is in the past"""
+        from app.services.hold_service import is_hold_expired
+
+        now = datetime.now(timezone.utc)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=now - timedelta(hours=1),
+        )
+        assert is_hold_expired(hold, now) is True
+
+    def test_is_hold_expired_with_future_expiration(self):
+        """Test that hold is not expired when expiration is in the future"""
+        from app.services.hold_service import is_hold_expired
+
+        now = datetime.now(timezone.utc)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=now + timedelta(hours=1),
+        )
+        assert is_hold_expired(hold, now) is False
+
+    def test_is_hold_expired_with_non_ready_status(self):
+        """Test that non-ready holds are never considered expired"""
+        from app.services.hold_service import is_hold_expired
+
+        now = datetime.now(timezone.utc)
+        for status in [HoldStatus.pending, HoldStatus.fulfilled, HoldStatus.cancelled, HoldStatus.expired]:
+            hold = Hold(
+                status=status,
+                expires_at=now - timedelta(days=10),  # Long past expiration
+            )
+            assert is_hold_expired(hold, now) is False
+
+    def test_is_hold_expired_with_null_expires_at_and_old_notified_at(self):
+        """Test that hold with NULL expires_at but old notified_at is expired"""
+        from app.services.hold_service import is_hold_expired, HOLD_EXPIRY_DAYS
+
+        now = datetime.now(timezone.utc)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=None,
+            notified_at=now - timedelta(days=HOLD_EXPIRY_DAYS + 1),  # Past threshold
+        )
+        assert is_hold_expired(hold, now) is True
+
+    def test_is_hold_expired_with_null_expires_at_and_recent_notified_at(self):
+        """Test that hold with NULL expires_at but recent notified_at is not expired"""
+        from app.services.hold_service import is_hold_expired
+
+        now = datetime.now(timezone.utc)
+        hold = Hold(
+            status=HoldStatus.ready,
+            expires_at=None,
+            notified_at=now - timedelta(days=3),  # Within threshold
+        )
+        assert is_hold_expired(hold, now) is False
+
+    @pytest.mark.asyncio
+    async def test_fix_null_expires_at_holds_with_notified_at(
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    ):
+        """Test that fix_null_expires_at_holds sets expires_at based on notified_at"""
+        from app.services.hold_service import fix_null_expires_at_holds, HOLD_EXPIRY_DAYS
+
+        now = datetime.now(timezone.utc)
+        notified_time = now - timedelta(days=3)
+
+        # Create hold with NULL expires_at but valid notified_at
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.ready,
+            position=1,
+            notified_at=notified_time,
+            expires_at=None,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        hold_id = hold.id
+
+        # Run the fix
+        fixed_count = await fix_null_expires_at_holds(test_db)
+        await test_db.commit()
+
+        assert fixed_count == 1
+
+        # Verify expires_at was set correctly
+        result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
+        fixed_hold = result.scalar_one()
+        expected_expiration = notified_time + timedelta(days=HOLD_EXPIRY_DAYS)
+        assert fixed_hold.expires_at == expected_expiration
+
+    @pytest.mark.asyncio
+    async def test_fix_null_expires_at_holds_with_null_notified_at(
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    ):
+        """Test that fix_null_expires_at_holds sets both notified_at and expires_at when both are NULL"""
+        from app.services.hold_service import fix_null_expires_at_holds, HOLD_EXPIRY_DAYS
+
+        # Create hold with NULL expires_at AND NULL notified_at
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.ready,
+            position=1,
+            notified_at=None,
+            expires_at=None,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        hold_id = hold.id
+
+        # Run the fix
+        fixed_count = await fix_null_expires_at_holds(test_db)
+        await test_db.commit()
+
+        assert fixed_count == 1
+
+        # Verify both notified_at and expires_at were set
+        result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
+        fixed_hold = result.scalar_one()
+        assert fixed_hold.notified_at is not None
+        assert fixed_hold.expires_at is not None
+        # expires_at should be notified_at + HOLD_EXPIRY_DAYS
+        assert fixed_hold.expires_at == fixed_hold.notified_at + timedelta(days=HOLD_EXPIRY_DAYS)
+
+    @pytest.mark.asyncio
+    async def test_fix_null_expires_at_holds_skips_non_ready(
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    ):
+        """Test that fix_null_expires_at_holds only fixes ready holds"""
+        from app.services.hold_service import fix_null_expires_at_holds
+
+        # Create pending hold with NULL expires_at (should be skipped)
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.pending,
+            position=1,
+            notified_at=None,
+            expires_at=None,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        hold_id = hold.id
+
+        # Run the fix
+        fixed_count = await fix_null_expires_at_holds(test_db)
+        await test_db.commit()
+
+        assert fixed_count == 0
+
+        # Verify hold was not modified
+        result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
+        unfixed_hold = result.scalar_one()
+        assert unfixed_hold.expires_at is None

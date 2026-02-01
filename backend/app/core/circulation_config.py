@@ -20,8 +20,8 @@ HOLD_EXPIRY_DAYS = 7
 OVERDUE_FINE_PER_DAY = Decimal("0.25")
 """Daily fine amount for overdue items."""
 
-OVERDUE_GRACE_HOURS = 0
-"""Grace period in hours before overdue fines start accruing. Set to non-zero to allow grace period."""
+OVERDUE_GRACE_HOURS = 48
+"""Grace period in hours before overdue fines start accruing. 48-hour grace period for patron-friendly policy."""
 
 
 def utc_now() -> datetime:
