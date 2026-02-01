@@ -192,7 +192,7 @@ function ItemCard({
   onSpeak,
   onStopSpeak,
 }: ItemCardProps): React.ReactElement {
-  const [imageError, setImageError] = React.useState(false)
+  const [imageError, setImageError] = useState(false)
   const currentYear = new Date().getFullYear()
   const isNew = item.created_at ?
     (currentYear - new Date(item.created_at).getFullYear()) === 0 &&
