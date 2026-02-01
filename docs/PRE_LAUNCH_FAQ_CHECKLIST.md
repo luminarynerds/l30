@@ -61,7 +61,7 @@ Use this checklist to ensure all user-facing documentation is accurate, complete
 - [x] Computer access: 12 Main/6 Elmdale, time limits documented
 - [x] Printing costs: $0.10/$0.25 per page
 - [x] Meeting room: $25/hour
-- [ ] **FIX REQUIRED:** Line 1526, 1562 - System status links use `/api/v1/api-status/dashboard` instead of proper route
+- [x] ~~**FIX REQUIRED:** Line 1526, 1562 - System status links~~ - FIXED: Links use `/status` which now redirects correctly
 
 ### Accessibility (7 items)
 - [x] All accessibility FAQs complete
@@ -96,7 +96,7 @@ Use this checklist to ensure all user-facing documentation is accurate, complete
 - [ ] **FIX:** Icon duplicates BookOpen (same as Borrowing category)
 
 ### System Status & Technical (3 items)
-- [ ] **FIX REQUIRED:** API endpoint links need proper routes
+- [x] ~~**FIX REQUIRED:** API endpoint links need proper routes~~ - FIXED: `/status` route now works
 - [ ] **FIX:** Icon duplicates Bot (same as AI Tools category)
 
 ---
@@ -323,7 +323,7 @@ Use this checklist to ensure all user-facing documentation is accurate, complete
 ### P0 - Launch Blockers
 1. [ ] Replace all `#` placeholder links in TechSupportPage (10 links)
 2. [ ] Verify/update phone number (613) 555-1234
-3. [ ] Fix API endpoint links in FAQ (lines 1526, 1562)
+3. [x] ~~Fix API endpoint links in FAQ (lines 1526, 1562)~~ - FIXED: `/status` route now works
 4. [ ] Replace `yourlibrary.org` in computer-lab-resources.md
 5. [ ] Fix color contrast issues in ContactPage and AccessibilityPage
 
