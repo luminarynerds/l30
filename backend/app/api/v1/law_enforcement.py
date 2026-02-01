@@ -35,8 +35,10 @@ from ...schemas.law_enforcement_request import (
     ChecklistItemUpdate,
     LawEnforcementRequestCreate,
     LawEnforcementRequestListItem,
+    LawEnforcementRequestListResponse,
     LawEnforcementRequestResponse,
     LawEnforcementRequestUpdate,
+    LawEnforcementStatsResponse,
     LegalReviewUpdate,
     PatronDataExportRequest,
     PatronDataExportResponse,
@@ -193,7 +195,7 @@ async def create_request(
 
 @router.get(
     "/requests",
-    response_model=dict,
+    response_model=LawEnforcementRequestListResponse,
     summary="List law enforcement requests",
     description="List all law enforcement requests with optional filters.",
 )
@@ -237,12 +239,12 @@ async def list_requests(
         for r in requests
     ]
 
-    return {
-        "items": items,
-        "total": total,
-        "skip": skip,
-        "limit": limit,
-    }
+    return LawEnforcementRequestListResponse(
+        items=items,
+        total=total,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get(
@@ -890,6 +892,7 @@ async def render_template(
 
 @router.get(
     "/stats",
+    response_model=LawEnforcementStatsResponse,
     summary="Get law enforcement request statistics",
     description="Get summary statistics for law enforcement requests.",
 )
@@ -951,10 +954,10 @@ async def get_statistics(
     )
     this_year = this_year_result.scalar() or 0
 
-    return {
-        "total_requests": total,
-        "pending_review": pending,
-        "in_progress": in_progress,
-        "completed": completed,
-        "this_year": this_year,
-    }
+    return LawEnforcementStatsResponse(
+        total_requests=total,
+        pending_review=pending,
+        in_progress=in_progress,
+        completed=completed,
+        this_year=this_year,
+    )

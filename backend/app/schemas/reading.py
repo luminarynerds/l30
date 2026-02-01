@@ -255,3 +255,11 @@ class StreakInfoResponse(BaseModel):
     longest_streak: int
     last_log_date: Optional[date] = None
     streak_at_risk: bool = False  # True if user hasn't logged today
+
+
+class LogEntryWithAchievementsResponse(BaseModel):
+    """Schema for log entry creation response with achievements."""
+
+    log_entry: ReadingLogEntryResponse
+    new_achievements: List[ReadingAchievementResponse]
+    achievements_earned: int

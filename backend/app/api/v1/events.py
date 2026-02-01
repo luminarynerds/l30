@@ -13,7 +13,14 @@ from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
 from ...models.event_review import EventReview
 from ...models.user import User, UserRole
-from ...schemas.event import EventCreate, EventResponse, EventUpdate
+from ...schemas.common import PaginatedResponse, PaginationInfo
+from ...schemas.event import (
+    EventCreate,
+    EventResponse,
+    EventUpdate,
+    EventWithStats,
+    RelatedEventsResponse,
+)
 from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse)
@@ -56,7 +63,7 @@ async def list_event_tags(
     return sorted(tags)
 
 
-@router.get("", response_model=dict)
+@router.get("", response_model=PaginatedResponse[EventWithStats])
 @limiter.limit("60/minute")
 async def list_events(
     request: Request,
@@ -69,7 +76,7 @@ async def list_events(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[EventWithStats]:
     query = select(Event).where(Event.is_published == True)
     count_query = select(func.count(Event.id)).where(Event.is_published == True)
 
@@ -142,38 +149,47 @@ async def list_events(
             avg_ratings[row[0]] = round(float(row[1]), 1)
             review_counts[row[0]] = row[2]
 
-    items = []
+    items: list[EventWithStats] = []
     for e in events:
-        event_dict = EventResponse.model_validate(e).model_dump()
-        event_dict["registration_count"] = reg_counts.get(e.id, 0)
+        reg_count = reg_counts.get(e.id, 0)
+        spots_remaining = None
         if e.max_attendees:
-            event_dict["spots_remaining"] = max(
-                0, e.max_attendees - reg_counts.get(e.id, 0)
-            )
-        else:
-            event_dict["spots_remaining"] = None
-        # Include average rating for past events
-        event_dict["average_rating"] = avg_ratings.get(e.id)
-        event_dict["review_count"] = review_counts.get(e.id, 0)
-        items.append(event_dict)
+            spots_remaining = max(0, e.max_attendees - reg_count)
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+        event_with_stats = EventWithStats(
+            **EventResponse.model_validate(e).model_dump(),
+            registration_count=reg_count,
+            spots_remaining=spots_remaining,
+            average_rating=avg_ratings.get(e.id),
+            review_count=review_counts.get(e.id, 0),
+        )
+        items.append(event_with_stats)
+
+    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=page,
+            per_page=per_page,
+            total=total,
+            total_pages=total_pages,
+            has_next=page < total_pages,
+            has_previous=page > 1,
+        ),
+    )
 
 
-@router.get("/{event_id}", response_model=dict)
+@router.get("/{event_id}", response_model=EventWithStats)
 @limiter.limit("120/minute")
-async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(get_db)):
+async def get_event(
+    request: Request, event_id: int, db: AsyncSession = Depends(get_db)
+) -> EventWithStats:
     result = await db.execute(
         select(Event).where(Event.id == event_id).where(Event.is_published == True)
     )
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Get registration count
     count_result = await db.execute(
@@ -183,14 +199,13 @@ async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(
     )
     reg_count = count_result.scalar() or 0
 
-    event_dict = EventResponse.model_validate(event).model_dump()
-    event_dict["registration_count"] = reg_count
+    spots_remaining = None
     if event.max_attendees:
-        event_dict["spots_remaining"] = max(0, event.max_attendees - reg_count)
-    else:
-        event_dict["spots_remaining"] = None
+        spots_remaining = max(0, event.max_attendees - reg_count)
 
     # Include average rating for past events
+    average_rating = None
+    review_count = 0
     now = datetime.now(timezone.utc)
     if event.start_time < now:
         rating_result = await db.execute(
@@ -201,23 +216,26 @@ async def get_event(request: Request, event_id: int, db: AsyncSession = Depends(
             .where(EventReview.event_id == event_id)
         )
         rating_row = rating_result.one()
-        event_dict["average_rating"] = round(float(rating_row[0]), 1) if rating_row[0] else None
-        event_dict["review_count"] = rating_row[1] or 0
-    else:
-        event_dict["average_rating"] = None
-        event_dict["review_count"] = 0
+        average_rating = round(float(rating_row[0]), 1) if rating_row[0] else None
+        review_count = rating_row[1] or 0
 
-    return event_dict
+    return EventWithStats(
+        **EventResponse.model_validate(event).model_dump(),
+        registration_count=reg_count,
+        spots_remaining=spots_remaining,
+        average_rating=average_rating,
+        review_count=review_count,
+    )
 
 
-@router.get("/{event_id}/related", response_model=dict)
+@router.get("/{event_id}/related", response_model=RelatedEventsResponse)
 @limiter.limit("60/minute")
 async def get_related_events(
     request: Request,
     event_id: int,
     limit: int = Query(3, ge=1, le=10, description="Maximum number of related events"),
     db: AsyncSession = Depends(get_db),
-):
+) -> RelatedEventsResponse:
     """
     Get related events based on category and audience.
     Returns up to 'limit' events that share the same category or audience.
@@ -228,7 +246,7 @@ async def get_related_events(
     )
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     now = datetime.now(timezone.utc)
 
@@ -242,7 +260,7 @@ async def get_related_events(
 
     if not conditions:
         # No category or audience to match on
-        return {"items": [], "source_event_id": event_id}
+        return RelatedEventsResponse(items=[], source_event_id=event_id)
 
     query = (
         select(Event)
@@ -269,22 +287,26 @@ async def get_related_events(
         )
         reg_counts = dict(count_result.all())
 
-    items = []
+    items: list[EventWithStats] = []
     for e in related_events:
-        event_dict = EventResponse.model_validate(e).model_dump()
-        event_dict["registration_count"] = reg_counts.get(e.id, 0)
+        reg_count = reg_counts.get(e.id, 0)
+        spots_remaining = None
         if e.max_attendees:
-            event_dict["spots_remaining"] = max(
-                0, e.max_attendees - reg_counts.get(e.id, 0)
-            )
-        else:
-            event_dict["spots_remaining"] = None
-        items.append(event_dict)
+            spots_remaining = max(0, e.max_attendees - reg_count)
 
-    return {"items": items, "source_event_id": event_id}
+        event_with_stats = EventWithStats(
+            **EventResponse.model_validate(e).model_dump(),
+            registration_count=reg_count,
+            spots_remaining=spots_remaining,
+            average_rating=None,  # Related events don't include ratings
+            review_count=0,
+        )
+        items.append(event_with_stats)
+
+    return RelatedEventsResponse(items=items, source_event_id=event_id)
 
 
-@router.post("", response_model=EventResponse)
+@router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 async def create_event(
     event_in: EventCreate,
     db: AsyncSession = Depends(get_db),
@@ -299,7 +321,7 @@ async def create_event(
     except Exception as e:
         await db.rollback()
         logger.error(f"Failed to create event: {e}")
-        raise HTTPException(status_code=500, detail="Failed to create event")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create event")
     return event
 
 
@@ -314,7 +336,7 @@ async def update_event(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Check if reducing max_attendees below current confirmed count
     if event_in.max_attendees is not None:
@@ -326,7 +348,7 @@ async def update_event(
         current_count = count_result.scalar() or 0
         if event_in.max_attendees < current_count:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Cannot reduce capacity below current registration count ({current_count})",
             )
 
@@ -338,7 +360,7 @@ async def update_event(
     return event
 
 
-@router.delete("/{event_id}")
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_event(
     event_id: int,
     db: AsyncSession = Depends(get_db),
@@ -348,14 +370,14 @@ async def delete_event(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     await db.delete(event)
     await db.commit()
     return {"message": "Event deleted successfully"}
 
 
-@router.post("/{event_id}/register", response_model=RegistrationResponse)
+@router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 async def register_for_event(
     event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
 ):
@@ -368,19 +390,19 @@ async def register_for_event(
     )
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Check if event has already started
     now = datetime.now(timezone.utc)
     if event.start_time <= now:
         raise HTTPException(
-            status_code=400, detail="Cannot register for an event that has already started"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot register for an event that has already started"
         )
 
     # Check if event requires registration
     if not event.registration_required:
         raise HTTPException(
-            status_code=400, detail="This event does not require registration"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="This event does not require registration"
         )
 
     # Normalize email for consistent comparison and storage
@@ -400,7 +422,7 @@ async def register_for_event(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400, detail="You are already registered for this event"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You are already registered for this event"
         )
 
     # Check capacity (lock already held on event row)
@@ -462,7 +484,7 @@ async def get_event_registrations(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Get confirmed registrations
     reg_result = await db.execute(
@@ -500,7 +522,7 @@ async def get_event_registrations(
     }
 
 
-@router.delete("/{event_id}/register/{registration_id}")
+@router.delete("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_registration(
     event_id: int,
     registration_id: int,
@@ -513,7 +535,7 @@ async def cancel_registration(
     )
     event = event_result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     result = await db.execute(
         select(EventRegistration)
@@ -522,17 +544,17 @@ async def cancel_registration(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Verify the requester owns this registration
     if registration.patron_email.lower() != patron_email.lower():
         raise HTTPException(
-            status_code=403, detail="Email does not match registration"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Email does not match registration"
         )
 
     # Check if already cancelled
     if registration.status == RegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=400, detail="Registration already cancelled")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
 
     was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
     registration.status = RegistrationStatus.CANCELLED.value
@@ -561,7 +583,7 @@ async def cancel_registration(
     return response
 
 
-@router.delete("/{event_id}/registrations/{registration_id}/admin")
+@router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
 async def staff_cancel_registration(
     event_id: int,
     registration_id: int,
@@ -575,7 +597,7 @@ async def staff_cancel_registration(
     )
     event = event_result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     result = await db.execute(
         select(EventRegistration)
@@ -584,11 +606,11 @@ async def staff_cancel_registration(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Check if already cancelled
     if registration.status == RegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=400, detail="Registration already cancelled")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
 
     was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
     registration.status = RegistrationStatus.CANCELLED.value
@@ -625,7 +647,7 @@ async def staff_cancel_registration(
 # ============================================================================
 
 
-@router.post("/{event_id}/reviews", response_model=EventReviewResponse)
+@router.post("/{event_id}/reviews", response_model=EventReviewResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def submit_event_review(
     request: Request,
@@ -641,13 +663,13 @@ async def submit_event_review(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Check event has ended
     now = datetime.now(timezone.utc)
     if event.start_time > now:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot review an event that hasn't happened yet"
         )
 
@@ -664,7 +686,7 @@ async def submit_event_review(
     registration = reg_result.scalar_one_or_none()
     if not registration:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="You must have attended this event to leave a review"
         )
 
@@ -676,7 +698,7 @@ async def submit_event_review(
     )
     if existing_review.scalar_one_or_none():
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="You have already reviewed this event"
         )
 
@@ -710,7 +732,7 @@ async def get_event_reviews(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Get reviews
     offset = (page - 1) * per_page
@@ -738,7 +760,7 @@ async def get_event_review_summary(
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Get average rating and total count
     stats_result = await db.execute(

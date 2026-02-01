@@ -121,7 +121,7 @@ async def process_expired_holds_endpoint(
     }
 
 
-@router.post("/checkout", response_model=CheckoutResponse)
+@router.post("/checkout", response_model=CheckoutResponse, status_code=status.HTTP_201_CREATED)
 async def checkout_item(
     checkout_in: CheckoutCreate,
     current_user: User = Depends(get_current_user),
@@ -555,7 +555,7 @@ async def get_active_holds(
     ]
 
 
-@router.post("/holds", response_model=HoldResponse)
+@router.post("/holds", response_model=HoldResponse, status_code=status.HTTP_201_CREATED)
 async def place_hold(
     hold_in: HoldCreate,
     current_user: User = Depends(get_current_user),
@@ -582,7 +582,7 @@ async def place_hold(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     # Process any expired holds on this item first
     await process_expired_holds(db, item_id=item.id)
@@ -596,7 +596,7 @@ async def place_hold(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400, detail="You already have a hold on this item"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a hold on this item"
         )
 
     checkout_existing = await db.execute(
@@ -608,7 +608,7 @@ async def place_hold(
     )
     if checkout_existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400, detail="You already have this item checked out"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out"
         )
 
     # Lock all existing holds for this item to prevent race condition on position assignment
@@ -725,7 +725,7 @@ async def get_user_holds(
     ]
 
 
-@router.delete("/holds/{hold_id}")
+@router.delete("/holds/{hold_id}", status_code=status.HTTP_200_OK)
 async def cancel_hold(
     hold_id: int,
     current_user: User = Depends(get_current_user),
@@ -741,10 +741,10 @@ async def cancel_hold(
     hold = result.scalar_one_or_none()
 
     if not hold:
-        raise HTTPException(status_code=404, detail="Hold not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hold not found")
 
     if hold.status not in [HoldStatus.pending, HoldStatus.ready]:
-        raise HTTPException(status_code=400, detail="Hold cannot be cancelled")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Hold cannot be cancelled")
 
     # Lock the item to prevent concurrent status changes
     item_result = await db.execute(

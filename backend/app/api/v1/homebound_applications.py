@@ -11,7 +11,7 @@ Provides endpoints for:
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
@@ -44,7 +44,7 @@ router = APIRouter(prefix="/homebound", tags=["homebound"])
 # Patron Application Endpoints
 # ============================================================================
 
-@router.post("/applications", response_model=HomeboundApplicationResponse)
+@router.post("/applications", response_model=HomeboundApplicationResponse, status_code=status.HTTP_201_CREATED)
 async def create_application(
     data: HomeboundApplicationCreate,
     current_user: User = Depends(require_authenticated),
@@ -72,7 +72,7 @@ async def create_application(
             patron_library_card=application.patron.library_card if application.patron else None
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/applications/my", response_model=list[HomeboundApplicationResponse])
@@ -197,7 +197,7 @@ async def get_application(
     application = result.scalar_one_or_none()
 
     if not application:
-        raise HTTPException(status_code=404, detail="Application not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found")
 
     return HomeboundApplicationResponse(
         **{k: v for k, v in application.__dict__.items() if not k.startswith("_")},
@@ -243,14 +243,14 @@ async def review_application(
             reviewed_by_name=application.reviewer.full_name if application.reviewer else None
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================
 # Staff Enrollment Management Endpoints
 # ============================================================================
 
-@router.post("/staff/enrollments", response_model=HomeboundEnrollmentResponse)
+@router.post("/staff/enrollments", response_model=HomeboundEnrollmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_enrollment(
     data: HomeboundEnrollmentCreate,
     staff_user: User = Depends(require_staff),
@@ -291,7 +291,7 @@ async def create_enrollment(
 
         return _build_enrollment_response(enrollment)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/staff/enrollments", response_model=HomeboundEnrollmentListResponse)
@@ -380,7 +380,7 @@ async def get_enrollment(
     enrollment = result.scalar_one_or_none()
 
     if not enrollment:
-        raise HTTPException(status_code=404, detail="Enrollment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found")
 
     return _build_enrollment_response(enrollment)
 
@@ -400,7 +400,7 @@ async def update_enrollment(
     enrollment = result.scalar_one_or_none()
 
     if not enrollment:
-        raise HTTPException(status_code=404, detail="Enrollment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -455,7 +455,7 @@ async def update_enrollment_status(
 
         return _build_enrollment_response(enrollment)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================
@@ -476,7 +476,7 @@ async def get_reading_preferences(
     prefs = result.scalar_one_or_none()
 
     if not prefs:
-        raise HTTPException(status_code=404, detail="Reading preferences not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading preferences not found")
 
     return ReadingPreferenceProfileResponse.model_validate(prefs)
 
@@ -496,7 +496,7 @@ async def update_reading_preferences(
     prefs = result.scalar_one_or_none()
 
     if not prefs:
-        raise HTTPException(status_code=404, detail="Reading preferences not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading preferences not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -512,7 +512,7 @@ async def update_reading_preferences(
 # Patron Item Requests
 # ============================================================================
 
-@router.post("/item-requests", response_model=HomeboundItemRequestResponse)
+@router.post("/item-requests", response_model=HomeboundItemRequestResponse, status_code=status.HTTP_201_CREATED)
 async def create_item_request(
     data: HomeboundItemRequestCreate,
     current_user: User = Depends(require_authenticated),
@@ -530,7 +530,7 @@ async def create_item_request(
     enrollment = result.scalar_one_or_none()
 
     if not enrollment:
-        raise HTTPException(status_code=400, detail="No active homebound enrollment found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No active homebound enrollment found")
 
     request = HomeboundItemRequest(
         enrollment_id=enrollment.id,

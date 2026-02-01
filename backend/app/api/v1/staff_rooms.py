@@ -92,7 +92,7 @@ async def list_all_rooms(
     }
 
 
-@router.post("", response_model=RoomResponse)
+@router.post("", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_room(
     request: Request,
@@ -106,7 +106,7 @@ async def create_room(
         select(Room).where(Room.name == room_in.name)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="A room with this name already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A room with this name already exists")
 
     room_data = room_in.model_dump()
 
@@ -154,7 +154,7 @@ async def get_room_details(
     result = await db.execute(select(Room).where(Room.id == room_id))
     room = result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     return RoomResponse.model_validate(room)
 
@@ -172,7 +172,7 @@ async def update_room(
     result = await db.execute(select(Room).where(Room.id == room_id))
     room = result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     update_data = room_in.model_dump(exclude_unset=True)
 
@@ -206,7 +206,7 @@ async def update_room(
     return RoomResponse.model_validate(room)
 
 
-@router.delete("/{room_id}")
+@router.delete("/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def deactivate_room(
     request: Request,
@@ -218,7 +218,7 @@ async def deactivate_room(
     result = await db.execute(select(Room).where(Room.id == room_id))
     room = result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     # Check for active reservations
     active_count = await db.execute(
@@ -236,7 +236,7 @@ async def deactivate_room(
 
     if count > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot deactivate room with {count} active/upcoming reservations. Cancel them first."
         )
 
@@ -248,7 +248,7 @@ async def deactivate_room(
         extra={"room_id": room_id, "staff_id": current_user.id}
     )
 
-    return {"message": "Room deactivated successfully"}
+    return None
 
 
 @router.post("/{room_id}/activate")
@@ -263,7 +263,7 @@ async def activate_room(
     result = await db.execute(select(Room).where(Room.id == room_id))
     room = result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     room.is_active = True
     await db.commit()
@@ -446,7 +446,7 @@ async def get_reservation_details(
     )
     reservation = result.scalar_one_or_none()
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     # Get room
     room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
@@ -505,11 +505,11 @@ async def approve_reservation(
     )
     reservation = result.scalar_one_or_none()
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     if reservation.status != ReservationStatus.pending:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Reservation is not pending (current status: {reservation.status.value})"
         )
 
@@ -531,7 +531,7 @@ async def approve_reservation(
         )
         if not is_available:
             raise HTTPException(
-                status_code=409,
+                status_code=status.HTTP_409_CONFLICT,
                 detail="Cannot approve: conflicting reservation exists for this time slot"
             )
 
@@ -545,7 +545,7 @@ async def approve_reservation(
     else:
         if not approval.rejection_reason:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="rejection_reason is required when rejecting a reservation"
             )
         await room_service.reject_reservation(
@@ -598,11 +598,11 @@ async def staff_cancel_reservation(
     )
     reservation = result.scalar_one_or_none()
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     if reservation.status in [ReservationStatus.cancelled, ReservationStatus.completed]:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot cancel reservation with status '{reservation.status.value}'"
         )
 
@@ -647,7 +647,7 @@ async def staff_cancel_reservation(
     )
 
 
-@router.post("/reservations/override", response_model=ReservationResponse)
+@router.post("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_override_booking(
     request: Request,
@@ -667,7 +667,7 @@ async def create_override_booking(
     )
     room = room_result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     # Get patron if specified
     patron = None
@@ -675,7 +675,7 @@ async def create_override_booking(
         patron_result = await db.execute(select(User).where(User.id == override.patron_id))
         patron = patron_result.scalar_one_or_none()
         if not patron:
-            raise HTTPException(status_code=404, detail="Patron not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Find and cancel conflicting reservations
     conflicts = await room_service.get_conflicting_reservations(
@@ -763,11 +763,11 @@ async def staff_check_in_patron(
     )
     reservation = result.scalar_one_or_none()
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     if reservation.status != ReservationStatus.confirmed:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot check in reservation with status '{reservation.status.value}'"
         )
 
@@ -816,7 +816,7 @@ async def list_all_equipment(
     return [EquipmentResponse.model_validate(e) for e in equipment]
 
 
-@router.post("/equipment", response_model=EquipmentResponse)
+@router.post("/equipment", response_model=EquipmentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_equipment(
     request: Request,
@@ -830,7 +830,7 @@ async def create_equipment(
         select(RoomEquipment).where(RoomEquipment.equipment_code == equipment_in.equipment_code)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Equipment code already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Equipment code already exists")
 
     equipment = RoomEquipment(**equipment_in.model_dump())
     db.add(equipment)
@@ -860,7 +860,7 @@ async def update_equipment(
     )
     equipment = result.scalar_one_or_none()
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     update_data = equipment_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -891,7 +891,7 @@ async def get_utilization_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
 
     # Get rooms
     room_query = select(Room).where(Room.is_active == True)
@@ -947,7 +947,7 @@ async def get_popular_times_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
 
     stats = await room_service.get_popular_times(db, room_id, start, end)
 
@@ -982,7 +982,7 @@ async def get_no_show_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
 
     # Get total reservations and no-shows
     total_result = await db.execute(

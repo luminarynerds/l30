@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -124,12 +124,18 @@ def require_staff_or_admin(user: User):
 
 @router.get("", response_model=List[CohortListResponse])
 async def list_cohorts(
-    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """List all cohorts with member and training counts."""
     require_staff_or_admin(current_user)
 
-    result = await db.execute(select(Cohort).order_by(Cohort.created_at.desc()))
+    offset = (page - 1) * per_page
+    result = await db.execute(
+        select(Cohort).order_by(Cohort.created_at.desc()).offset(offset).limit(per_page)
+    )
     cohorts = result.scalars().all()
 
     cohort_list = []

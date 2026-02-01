@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select, extract, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -149,7 +149,7 @@ async def list_fines(
     )
 
 
-@router.post("/fines", response_model=FineResponse)
+@router.post("/fines", response_model=FineResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_fine(
     request: Request,
@@ -165,14 +165,14 @@ async def create_fine(
     patron = patron_result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     if fine_data.checkout_id:
         checkout_result = await db.execute(
             select(Checkout).where(Checkout.id == fine_data.checkout_id)
         )
         if not checkout_result.scalar_one_or_none():
-            raise HTTPException(status_code=404, detail="Checkout not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Checkout not found")
 
     fine = Fine(
         user_id=fine_data.user_id,
@@ -189,7 +189,7 @@ async def create_fine(
         await db.refresh(fine)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to create fine")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create fine")
 
     return FineResponse(
         id=fine.id,
@@ -233,10 +233,10 @@ async def waive_fine(
     fine = result.scalar_one_or_none()
 
     if not fine:
-        raise HTTPException(status_code=404, detail="Fine not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
 
     if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=400, detail=f"Fine is already {fine.status}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
 
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
@@ -291,10 +291,10 @@ async def record_payment(
     fine = result.scalar_one_or_none()
 
     if not fine:
-        raise HTTPException(status_code=404, detail="Fine not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
 
     if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=400, detail=f"Fine is already {fine.status}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
 
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
@@ -304,7 +304,7 @@ async def record_payment(
 
     if remaining_balance < 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Payment of {payment_data.amount} exceeds remaining balance of {fine.amount - fine.amount_paid}",
         )
 
@@ -357,7 +357,7 @@ async def get_patron_fine_history(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get all fines for patron
     fines_result = await db.execute(
@@ -461,10 +461,10 @@ async def make_partial_payment(
     )
     fine = result.scalar_one_or_none()
     if not fine:
-        raise HTTPException(status_code=404, detail="Fine not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
 
     if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=400, detail=f"Fine is already {fine.status}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
 
     # Get patron
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
@@ -474,7 +474,7 @@ async def make_partial_payment(
     remaining_balance = fine.amount - fine.amount_paid
     if payment_data.amount > remaining_balance:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Payment amount ${payment_data.amount} exceeds remaining balance ${remaining_balance}",
         )
 
@@ -518,7 +518,7 @@ async def make_partial_payment(
         await db.refresh(payment_record)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to process payment")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to process payment")
 
     fine_response = FineResponse(
         id=fine.id,
@@ -563,7 +563,7 @@ async def make_partial_payment(
 # ==================== Payment Plan Endpoints ====================
 
 
-@router.post("/patrons/{patron_id}/payment-plan", response_model=PaymentPlanResponse)
+@router.post("/patrons/{patron_id}/payment-plan", response_model=PaymentPlanResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_payment_plan(
     request: Request,
@@ -580,7 +580,7 @@ async def create_payment_plan(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Check for existing active payment plan
     existing_plan_result = await db.execute(
@@ -591,14 +591,14 @@ async def create_payment_plan(
     )
     if existing_plan_result.scalar_one_or_none():
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Patron already has an active payment plan",
         )
 
     # Validate installment amount
     if plan_data.installment_amount > plan_data.total_amount:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Installment amount cannot exceed total amount",
         )
 
@@ -625,7 +625,7 @@ async def create_payment_plan(
         await db.refresh(payment_plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to create payment plan")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create payment plan")
 
     return PaymentPlanResponse(
         id=payment_plan.id,
@@ -663,7 +663,7 @@ async def get_payment_plan(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get active payment plan
     plan_result = await db.execute(
@@ -729,7 +729,7 @@ async def update_payment_plan(
     plan = plan_result.scalar_one_or_none()
 
     if not plan:
-        raise HTTPException(status_code=404, detail="No active payment plan found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active payment plan found")
 
     # Update fields
     if update_data.installment_amount is not None:
@@ -758,7 +758,7 @@ async def update_payment_plan(
         await db.refresh(plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to update payment plan")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update payment plan")
 
     # Get creator info
     creator = None
@@ -815,13 +815,13 @@ async def record_payment_plan_payment(
     plan = plan_result.scalar_one_or_none()
 
     if not plan:
-        raise HTTPException(status_code=404, detail="No active payment plan found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active payment plan found")
 
     # Validate payment
     remaining = plan.total_amount - plan.amount_paid
     if payment_data.amount > remaining:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Payment amount ${payment_data.amount} exceeds remaining balance ${remaining}",
         )
 
@@ -846,7 +846,7 @@ async def record_payment_plan_payment(
         await db.refresh(plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to record payment")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to record payment")
 
     # Get creator info
     creator = None
@@ -894,7 +894,7 @@ async def get_receipt(
     result = await db.execute(select(Fine).where(Fine.id == fine_id))
     fine = result.scalar_one_or_none()
     if not fine:
-        raise HTTPException(status_code=404, detail="Fine not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
 
     # Get patron
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
@@ -916,7 +916,7 @@ async def get_receipt(
 
     payment = payment_result.scalar_one_or_none()
     if not payment:
-        raise HTTPException(status_code=404, detail="No payment found for this fine")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No payment found for this fine")
 
     # Get staff who processed the payment
     processor = None
@@ -974,7 +974,7 @@ async def get_patron_fine_analytics(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get all fines
     fines_result = await db.execute(
@@ -1116,7 +1116,7 @@ async def get_patron_payments(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get patron's fine IDs
     fine_ids_result = await db.execute(

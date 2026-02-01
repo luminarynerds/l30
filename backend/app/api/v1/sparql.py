@@ -32,7 +32,7 @@ LIMIT 10
 from typing import Optional
 import xml.etree.ElementTree as ET
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -191,7 +191,7 @@ async def sparql_query_get(
     results = await sparql_service.execute(query, db)
 
     if "error" in results and results["error"]:
-        raise HTTPException(status_code=400, detail=results["error"])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=results["error"])
 
     if result_format == "xml":
         xml_output = results_to_xml(results)
@@ -256,14 +256,14 @@ async def sparql_query_post(
         query = body.decode("utf-8")
 
     if not query:
-        raise HTTPException(status_code=400, detail="No query provided")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No query provided")
 
     result_format = get_result_format(accept, format)
 
     results = await sparql_service.execute(query, db)
 
     if "error" in results and results["error"]:
-        raise HTTPException(status_code=400, detail=results["error"])
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=results["error"])
 
     if result_format == "xml":
         xml_output = results_to_xml(results)

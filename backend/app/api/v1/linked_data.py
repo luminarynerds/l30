@@ -26,7 +26,7 @@ URIs follow linked data principles:
 import json
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Header, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Header, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -72,6 +72,19 @@ from ...schemas.bibframe import (
     WorkResponse,
     WorkSearchParams,
     WorkUpdate,
+)
+from ...schemas.linked_data import (
+    InstanceListItem,
+    InstancesListResponse,
+    ItemListItem,
+    ItemsListResponse,
+    LocImportInstanceInfo,
+    LocImportResponse,
+    LocImportWorkInfo,
+    WorkListContributor,
+    WorkListItem,
+    WorkListSubject,
+    WorksListResponse,
 )
 from ...services.bibframe_rdf_service import bibframe_rdf_service
 from ...services.loc_bibframe_service import loc_bibframe_service
@@ -134,7 +147,7 @@ def create_linked_data_response(
 # ============================================================================
 
 
-@router.get("/works", response_model=dict)
+@router.get("/works", response_model=WorksListResponse)
 @limiter.limit("60/minute")
 async def list_works(
     request: Request,
@@ -199,26 +212,30 @@ async def list_works(
         )
 
     # Standard JSON response
-    return {
-        "items": [
-            {
-                "id": w.id,
-                "uri": bibframe_rdf_service.get_work_uri(w),
-                "title": w.title,
-                "subtitle": w.subtitle,
-                "work_type": w.work_type.value if w.work_type else None,
-                "language": w.language,
-                "contributors": [{"id": c.id, "name": c.name} for c in w.contributors],
-                "subjects": [{"id": s.id, "label": s.label} for s in w.subjects],
-                "created_at": w.created_at.isoformat() if w.created_at else None,
-            }
+    return WorksListResponse(
+        items=[
+            WorkListItem(
+                id=w.id,
+                uri=bibframe_rdf_service.get_work_uri(w),
+                title=w.title,
+                subtitle=w.subtitle,
+                work_type=w.work_type.value if w.work_type else None,
+                language=w.language,
+                contributors=[
+                    WorkListContributor(id=c.id, name=c.name) for c in w.contributors
+                ],
+                subjects=[
+                    WorkListSubject(id=s.id, label=s.label) for s in w.subjects
+                ],
+                created_at=w.created_at.isoformat() if w.created_at else None,
+            )
             for w in works
         ],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page if total else 0,
-    }
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page if total else 0,
+    )
 
 
 @router.get("/works/{work_id}")
@@ -252,7 +269,7 @@ async def get_work(
     work = result.scalar_one_or_none()
 
     if not work:
-        raise HTTPException(status_code=404, detail="Work not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
 
     format = get_preferred_format(accept)
 
@@ -312,7 +329,7 @@ async def get_work(
     }
 
 
-@router.post("/works", response_model=WorkResponse, status_code=201)
+@router.post("/works", response_model=WorkResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_work(
     request: Request,
@@ -382,7 +399,7 @@ async def update_work(
     work = result.scalar_one_or_none()
 
     if not work:
-        raise HTTPException(status_code=404, detail="Work not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
 
     update_data = work_data.model_dump(exclude_unset=True)
 
@@ -403,7 +420,7 @@ async def update_work(
     return WorkResponse.model_validate(work)
 
 
-@router.delete("/works/{work_id}", status_code=204)
+@router.delete("/works/{work_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def delete_work(
     request: Request,
@@ -415,12 +432,12 @@ async def delete_work(
     work = result.scalar_one_or_none()
 
     if not work:
-        raise HTTPException(status_code=404, detail="Work not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
 
     await db.delete(work)
     await db.commit()
 
-    return Response(status_code=204)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ============================================================================
@@ -428,7 +445,7 @@ async def delete_work(
 # ============================================================================
 
 
-@router.get("/instances", response_model=dict)
+@router.get("/instances", response_model=InstancesListResponse)
 @limiter.limit("60/minute")
 async def list_instances(
     request: Request,
@@ -489,25 +506,25 @@ async def list_instances(
             format,
         )
 
-    return {
-        "items": [
-            {
-                "id": i.id,
-                "uri": bibframe_rdf_service.get_instance_uri(i),
-                "title": i.title,
-                "isbn_13": i.isbn_13,
-                "publisher": i.publisher,
-                "publication_year": i.publication_year,
-                "work_id": i.work_id,
-                "work_title": i.work.title if i.work else None,
-            }
+    return InstancesListResponse(
+        items=[
+            InstanceListItem(
+                id=i.id,
+                uri=bibframe_rdf_service.get_instance_uri(i),
+                title=i.title,
+                isbn_13=i.isbn_13,
+                publisher=i.publisher,
+                publication_year=i.publication_year,
+                work_id=i.work_id,
+                work_title=i.work.title if i.work else None,
+            )
             for i in instances
         ],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page if total else 0,
-    }
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page if total else 0,
+    )
 
 
 @router.get("/instances/{instance_id}")
@@ -535,7 +552,7 @@ async def get_instance(
     instance = result.scalar_one_or_none()
 
     if not instance:
-        raise HTTPException(status_code=404, detail="Instance not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Instance not found")
 
     format = get_preferred_format(accept)
 
@@ -587,7 +604,7 @@ async def get_instance(
     }
 
 
-@router.post("/instances", response_model=InstanceResponse, status_code=201)
+@router.post("/instances", response_model=InstanceResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_instance(
     request: Request,
@@ -600,7 +617,7 @@ async def create_instance(
         select(BibframeWork).where(BibframeWork.id == instance_data.work_id)
     )
     if not work_result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Work not found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Work not found")
 
     instance = BibframeInstance(
         work_id=instance_data.work_id,
@@ -651,7 +668,7 @@ async def create_instance(
 # ============================================================================
 
 
-@router.get("/items", response_model=dict)
+@router.get("/items", response_model=ItemsListResponse)
 @limiter.limit("60/minute")
 async def list_items(
     request: Request,
@@ -685,26 +702,26 @@ async def list_items(
     result = await db.execute(query)
     items = result.scalars().all()
 
-    return {
-        "items": [
-            {
-                "id": it.id,
-                "uri": bibframe_rdf_service.get_item_uri(it),
-                "barcode": it.barcode,
-                "call_number": it.call_number,
-                "branch": it.library_branch,
-                "location": it.shelving_location,
-                "status": it.circulation_status,
-                "instance_id": it.instance_id,
-                "instance_title": it.instance.title if it.instance else None,
-            }
+    return ItemsListResponse(
+        items=[
+            ItemListItem(
+                id=it.id,
+                uri=bibframe_rdf_service.get_item_uri(it),
+                barcode=it.barcode,
+                call_number=it.call_number,
+                branch=it.library_branch,
+                location=it.shelving_location,
+                status=it.circulation_status,
+                instance_id=it.instance_id,
+                instance_title=it.instance.title if it.instance else None,
+            )
             for it in items
         ],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page if total else 0,
-    }
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page if total else 0,
+    )
 
 
 @router.get("/items/{item_id}")
@@ -725,7 +742,7 @@ async def get_item(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     format = get_preferred_format(accept)
 
@@ -760,7 +777,7 @@ async def get_item(
     }
 
 
-@router.post("/items", response_model=ItemResponse, status_code=201)
+@router.post("/items", response_model=ItemResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_item(
     request: Request,
@@ -773,7 +790,7 @@ async def create_item(
         select(BibframeInstance).where(BibframeInstance.id == item_data.instance_id)
     )
     if not inst_result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Instance not found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Instance not found")
 
     item = BibframeItem(
         instance_id=item_data.instance_id,
@@ -832,7 +849,7 @@ async def get_contributor(
     contributor = result.scalar_one_or_none()
 
     if not contributor:
-        raise HTTPException(status_code=404, detail="Contributor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Contributor not found")
 
     format = get_preferred_format(accept)
 
@@ -856,7 +873,7 @@ async def get_contributor(
     }
 
 
-@router.post("/contributors", response_model=ContributorResponse, status_code=201)
+@router.post("/contributors", response_model=ContributorResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_contributor(
     request: Request,
@@ -908,7 +925,7 @@ async def get_subject(
     subject = result.scalar_one_or_none()
 
     if not subject:
-        raise HTTPException(status_code=404, detail="Subject not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found")
 
     return {
         "id": subject.id,
@@ -921,7 +938,7 @@ async def get_subject(
     }
 
 
-@router.post("/subjects", response_model=SubjectResponse, status_code=201)
+@router.post("/subjects", response_model=SubjectResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_subject(
     request: Request,
@@ -978,7 +995,7 @@ async def convert_marc_to_bibframe(
     elif data.marc_json:
         # For JSON, we need to convert to pymarc Record first
         # This is a simplified approach
-        raise HTTPException(status_code=400, detail="MARC JSON not yet supported. Use MARC XML.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MARC JSON not yet supported. Use MARC XML.")
     elif data.catalog_item_id:
         # Convert from existing catalog item
         item_result = await db.execute(
@@ -986,10 +1003,10 @@ async def convert_marc_to_bibframe(
         )
         catalog_item = item_result.scalar_one_or_none()
         if not catalog_item:
-            raise HTTPException(status_code=404, detail="Catalog item not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
         result = marc_to_bibframe_service.convert_catalog_item(catalog_item)
     else:
-        raise HTTPException(status_code=400, detail="Provide marc_xml or catalog_item_id")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Provide marc_xml or catalog_item_id")
 
     if not result or not result.get("work"):
         return MarcToBibframeResponse(
@@ -1067,7 +1084,7 @@ async def search_loc_bibframe(
     )
 
 
-@router.post("/import/loc", response_model=dict)
+@router.post("/import/loc", response_model=LocImportResponse)
 @limiter.limit("5/minute")
 async def import_from_loc(
     request: Request,
@@ -1088,7 +1105,7 @@ async def import_from_loc(
 
     if not result.get("work"):
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=result.get("warnings", ["Import failed"])[0],
         )
 
@@ -1126,20 +1143,20 @@ async def import_from_loc(
     await db.commit()
     await db.refresh(work)
 
-    return {
-        "work": {
-            "id": work.id,
-            "uri": work.uri,
-            "title": work.title,
-        },
-        "instances": [
-            {"id": i.id, "title": i.title, "isbn": i.isbn_13}
+    return LocImportResponse(
+        work=LocImportWorkInfo(
+            id=work.id,
+            uri=work.uri,
+            title=work.title,
+        ),
+        instances=[
+            LocImportInstanceInfo(id=i.id, title=i.title, isbn=i.isbn_13)
             for i in saved_instances
         ],
-        "contributors_count": len(result.get("contributors", [])),
-        "subjects_count": len(result.get("subjects", [])),
-        "warnings": result.get("warnings", []),
-    }
+        contributors_count=len(result.get("contributors", [])),
+        subjects_count=len(result.get("subjects", [])),
+        warnings=result.get("warnings", []),
+    )
 
 
 # ============================================================================
@@ -1171,7 +1188,7 @@ async def get_work_schema_org(
     work = result.scalar_one_or_none()
 
     if not work:
-        raise HTTPException(status_code=404, detail="Work not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
 
     schema = schema_org_service.work_to_schema_org(
         work,
@@ -1205,7 +1222,7 @@ async def get_instance_schema_org(
     instance = result.scalar_one_or_none()
 
     if not instance:
-        raise HTTPException(status_code=404, detail="Instance not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Instance not found")
 
     schema = schema_org_service.instance_to_schema_org(
         instance,
@@ -1237,7 +1254,7 @@ async def get_catalog_item_schema_org(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
 
     schema = schema_org_service.catalog_item_to_schema_org(item)
 
@@ -1330,7 +1347,7 @@ async def export_rdf(
 # ============================================================================
 
 
-@router.post("/authority-links", response_model=AuthorityLinkResponse, status_code=201)
+@router.post("/authority-links", response_model=AuthorityLinkResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_authority_link(
     request: Request,
@@ -1376,7 +1393,7 @@ async def lookup_authority(
     try:
         authority_source = AuthoritySource(source.lower())
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Unknown authority source: {source}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}")
 
     result = await db.execute(
         select(AuthorityLink)

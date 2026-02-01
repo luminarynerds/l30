@@ -16,7 +16,7 @@ Related modules:
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -49,7 +49,7 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author profile not found")
     return author
 
 
@@ -57,7 +57,7 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
 # Author Profile Endpoints
 # ============================================================================
 
-@router.post("/authors/register", response_model=IndieAuthorResponse)
+@router.post("/authors/register", response_model=IndieAuthorResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/hour")
 async def register_as_author(
     request: Request,
@@ -74,7 +74,7 @@ async def register_as_author(
         select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You are already registered as an author")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You are already registered as an author")
 
     # Create author profile
     author = IndieAuthor(

@@ -20,7 +20,7 @@ router = APIRouter(prefix="/lifecycle", tags=["lifecycle"])
 def require_staff(user: User) -> User:
     """Require staff role or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     return user
 
 

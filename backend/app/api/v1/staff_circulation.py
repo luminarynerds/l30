@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,7 +51,7 @@ class CheckoutListResponse(BaseModel):
     total_count: int
 
 
-@router.post("/checkout", response_model=CheckoutResponse)
+@router.post("/checkout", response_model=CheckoutResponse, status_code=status.HTTP_201_CREATED)
 async def staff_checkout(
     checkout_data: StaffCheckout,
     staff_user: User = Depends(require_staff),
@@ -107,7 +107,7 @@ async def staff_checkout(
             f"barcode={checkout_data.barcode}, error={str(e)}",
             exc_info=True
         )
-        raise HTTPException(status_code=500, detail="Internal server error during checkout")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error during checkout")
 
 
 @router.post("/checkin/{checkout_id}", response_model=CheckoutResponse)
@@ -163,7 +163,7 @@ async def staff_checkin(
             f"Staff checkin failed: checkout_id={checkout_id}, error={str(e)}",
             exc_info=True
         )
-        raise HTTPException(status_code=500, detail="Internal server error during checkin")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error during checkin")
 
 
 @router.post("/checkin-barcode")
@@ -221,7 +221,7 @@ async def staff_checkin_barcode(
             f"error={str(e)}",
             exc_info=True
         )
-        raise HTTPException(status_code=500, detail="Internal server error during checkin")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error during checkin")
 
 
 @router.get("/checkouts", response_model=CheckoutListResponse)
@@ -288,11 +288,11 @@ async def list_all_checkouts(
         raise
     except Exception as e:
         logger.error(
-            f"List checkouts failed: patron_id={patron_id}, status={status}, "
+            f"List checkouts failed: patron_id={patron_id}, checkout_status={status}, "
             f"error={str(e)}",
             exc_info=True
         )
-        raise HTTPException(status_code=500, detail="Internal server error listing checkouts")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error listing checkouts")
 
 
 @router.post("/override-renew/{checkout_id}", response_model=CheckoutResponse)
@@ -349,7 +349,7 @@ async def staff_override_renew(
             f"Staff override renew failed: checkout_id={checkout_id}, error={str(e)}",
             exc_info=True
         )
-        raise HTTPException(status_code=500, detail="Internal server error during renewal")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error during renewal")
 
 
 # ============================================================================

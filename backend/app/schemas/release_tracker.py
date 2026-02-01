@@ -261,3 +261,55 @@ class IngestionStats(BaseModel):
     books_updated: int
     duplicates_skipped: int
     errors: int
+
+
+# ============ API Response Schemas ============
+
+
+class AuthorSearchResultItem(BaseModel):
+    """Individual author search result from local or external source."""
+
+    id: str | None = None  # None for external sources
+    name: str
+    source: str  # "local" or "google_books"
+    source_id: str | None = None  # For external sources
+    follower_count: int = 0
+    image_url: str | None = None
+
+
+class AuthorSearchResultsResponse(BaseModel):
+    """Response for author search endpoint."""
+
+    results: list[AuthorSearchResultItem]
+
+
+class FollowedAuthorItem(BaseModel):
+    """Item in the followed authors list."""
+
+    follow_id: int
+    author: AuthorResponse
+    profile_type: str = "parent"
+    notify_on_release: bool = True
+
+
+class FollowedAuthorsResponse(BaseModel):
+    """Response for listing followed authors."""
+
+    items: list[FollowedAuthorItem]
+    total: int
+
+
+class CreateAndFollowAuthorResponse(BaseModel):
+    """Response for create-and-follow author endpoint."""
+
+    author: AuthorResponse
+    status: str = "following"
+
+
+class StaffAuthorsResponse(BaseModel):
+    """Paginated response for staff author listing."""
+
+    items: list[AuthorResponse]
+    total: int
+    page: int
+    per_page: int

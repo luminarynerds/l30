@@ -415,3 +415,42 @@ class BatchReconciliationResponse(BaseModel):
     disputed: int
     errors: int
     results: list[ReconciliationResult] = []
+
+
+# ============ Paginated List Response Schemas ============
+
+
+class EDITransactionListResponse(BaseModel):
+    """Paginated response for EDI transactions list"""
+    items: list[EDITransactionResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class EDIInvoiceListResponse(BaseModel):
+    """Paginated response for EDI invoices list"""
+    items: list[EDIInvoiceResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class EDIOrderResponseListResponse(BaseModel):
+    """Paginated response for EDI order responses list"""
+    items: list[EDIOrderResponseResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class EDIShipmentNoticeListResponse(BaseModel):
+    """Paginated response for EDI shipment notices list"""
+    items: list[EDIShipmentNoticeResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int

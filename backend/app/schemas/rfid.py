@@ -437,3 +437,60 @@ class RFIDDashboardStats(BaseModel):
     unresolved_alerts: int
     recent_sessions: list[RFIDSessionResponse]
     recent_alerts: list[SecurityAlertResponse]
+
+
+# ============ Paginated List Response Schemas ============
+
+
+class RFIDReaderListResponse(BaseModel):
+    """Paginated list of RFID readers"""
+    items: list[RFIDReaderResponse]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "items": [],
+                "total": 100,
+                "page": 1,
+                "per_page": 20,
+            }
+        }
+
+
+class RFIDTagListResponse(BaseModel):
+    """Paginated list of RFID tags"""
+    items: list[RFIDTagResponse]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "items": [],
+                "total": 100,
+                "page": 1,
+                "per_page": 20,
+            }
+        }
+
+
+class SecurityAlertListResponse(BaseModel):
+    """Paginated list of security alerts"""
+    items: list[SecurityAlertResponse]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "items": [],
+                "total": 100,
+                "page": 1,
+                "per_page": 20,
+            }
+        }

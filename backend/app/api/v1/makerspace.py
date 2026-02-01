@@ -22,6 +22,7 @@ from ...models.makerspace import (
     CertificationStatus, PaymentStatus
 )
 from ...models.user import User, UserRole
+from ...schemas.common import PaginationInfo
 from ...schemas.makerspace import (
     MakerspaceResourceResponse, MakerspaceResourceSummary,
     CertificationTypeResponse, CertificationResponse, CertificationWithDetails,
@@ -29,7 +30,11 @@ from ...schemas.makerspace import (
     ReservationCreate, ReservationResponse, ReservationWithDetails,
     AvailabilityResponse, TimeSlot,
     JobCreate, JobResponse, JobWithDetails,
-    CostEstimate, CostCalculationRequest, ConsumableUsageCreate
+    CostEstimate, CostCalculationRequest, ConsumableUsageCreate,
+    PaginatedMakerspaceResourceSummaryResponse,
+    PaginatedReservationWithDetailsResponse,
+    PaginatedJobWithDetailsResponse,
+    QueueJobItem, QueueStatusResponse
 )
 from ...services.makerspace_service import (
     MakerspaceResourceService, CertificationService,
@@ -46,7 +51,7 @@ router = APIRouter(prefix="/makerspace", tags=["makerspace"])
 # Resource Endpoints
 # =============================================================================
 
-@router.get("/resources", response_model=dict)
+@router.get("/resources", response_model=PaginatedMakerspaceResourceSummaryResponse)
 @limiter.limit("60/minute")
 async def list_resources(
     request: Request,
@@ -66,12 +71,18 @@ async def list_resources(
         per_page=per_page
     )
 
-    return {
-        "items": [MakerspaceResourceSummary.model_validate(r) for r in resources],
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    return PaginatedMakerspaceResourceSummaryResponse(
+        data=[MakerspaceResourceSummary.model_validate(r) for r in resources],
+        pagination=PaginationInfo(
+            page=page,
+            per_page=per_page,
+            total=total,
+            total_pages=total_pages,
+            has_next=page < total_pages,
+            has_previous=page > 1
+        )
+    )
 
 
 @router.get("/resources/{resource_id}", response_model=MakerspaceResourceResponse)
@@ -84,10 +95,10 @@ async def get_resource(
     """Get details of a specific resource."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     if not resource.is_active:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     return MakerspaceResourceResponse.model_validate(resource)
 
@@ -104,7 +115,7 @@ async def get_resource_availability(
     """Get available time slots for a resource on a given date."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
     if not resource or not resource.is_active:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     slots = await MakerspaceResourceService.get_availability(
         db, resource_id, target_date, slot_duration_minutes
@@ -152,7 +163,7 @@ async def get_certification_type(
     """Get details of a certification type."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type or not cert_type.is_active:
-        raise HTTPException(status_code=404, detail="Certification type not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
 
     return CertificationTypeResponse.model_validate(cert_type)
 
@@ -182,7 +193,7 @@ async def get_my_certifications(
     return results
 
 
-@router.post("/certifications/enroll/{type_id}", response_model=CertificationResponse)
+@router.post("/certifications/enroll/{type_id}", response_model=CertificationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def enroll_in_certification(
     request: Request,
@@ -193,7 +204,7 @@ async def enroll_in_certification(
     """Enroll in a certification program."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type or not cert_type.is_active:
-        raise HTTPException(status_code=404, detail="Certification type not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
 
     try:
         certification = await CertificationService.start_certification(
@@ -201,7 +212,7 @@ async def enroll_in_certification(
         )
         return CertificationResponse.model_validate(certification)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
@@ -215,13 +226,13 @@ async def complete_training(
     """Mark training as completed (self-paced)."""
     certification = await CertificationService.get_certification(db, certification_id)
     if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification not found")
 
     if certification.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if certification.status != CertificationStatus.pending:
-        raise HTTPException(status_code=400, detail="Certification is not pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending")
 
     certification = await CertificationService.complete_training(db, certification)
     return CertificationResponse.model_validate(certification)
@@ -239,16 +250,16 @@ async def submit_quiz(
     """Submit quiz answers for certification."""
     certification = await CertificationService.get_certification(db, certification_id)
     if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification not found")
 
     if certification.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if certification.status != CertificationStatus.pending:
-        raise HTTPException(status_code=400, detail="Certification is not pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending")
 
     if not certification.training_completed_at:
-        raise HTTPException(status_code=400, detail="Training must be completed first")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Training must be completed first")
 
     # For demo purposes, calculate a score based on answers
     # In production, this would verify against actual quiz questions
@@ -273,7 +284,7 @@ async def submit_quiz(
 # Reservation Endpoints
 # =============================================================================
 
-@router.get("/my/reservations", response_model=dict)
+@router.get("/my/reservations", response_model=PaginatedReservationWithDetailsResponse)
 @limiter.limit("60/minute")
 async def get_my_reservations(
     request: Request,
@@ -303,17 +314,23 @@ async def get_my_reservations(
         r_dict["user_email"] = current_user.email
         r_dict["resource_name"] = r.resource.name if r.resource else None
         r_dict["resource_type"] = r.resource.resource_type if r.resource else None
-        items.append(r_dict)
+        items.append(ReservationWithDetails(**r_dict))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    return PaginatedReservationWithDetailsResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=page,
+            per_page=per_page,
+            total=total,
+            total_pages=total_pages,
+            has_next=page < total_pages,
+            has_previous=page > 1
+        )
+    )
 
 
-@router.post("/reservations", response_model=ReservationResponse)
+@router.post("/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_reservation(
     request: Request,
@@ -338,7 +355,7 @@ async def create_reservation(
         return ReservationResponse.model_validate(reservation)
 
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/reservations/{reservation_id}", response_model=ReservationWithDetails)
@@ -352,13 +369,13 @@ async def get_reservation(
     """Get a specific reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     # Only allow user to see their own reservations (or staff)
     if reservation.user_id != current_user.id and current_user.role not in [
         UserRole.STAFF, UserRole.ADMIN
     ]:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     r_dict = ReservationResponse.model_validate(reservation).model_dump()
     r_dict["user_name"] = reservation.user.full_name if reservation.user else None
@@ -371,7 +388,7 @@ async def get_reservation(
     return ReservationWithDetails(**r_dict)
 
 
-@router.delete("/reservations/{reservation_id}")
+@router.delete("/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def cancel_reservation(
     request: Request,
@@ -383,24 +400,24 @@ async def cancel_reservation(
     """Cancel a reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     if reservation.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     try:
         await ReservationService.cancel(db, reservation, current_user.id, reason)
         logger.info(f"Reservation {reservation_id} cancelled by user {current_user.id}")
-        return {"message": "Reservation cancelled successfully"}
+        return None
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
 # Job Queue Endpoints
 # =============================================================================
 
-@router.get("/my/jobs", response_model=dict)
+@router.get("/my/jobs", response_model=PaginatedJobWithDetailsResponse)
 @limiter.limit("60/minute")
 async def get_my_jobs(
     request: Request,
@@ -425,17 +442,23 @@ async def get_my_jobs(
         j_dict["user_name"] = current_user.full_name
         j_dict["user_email"] = current_user.email
         j_dict["resource_name"] = job.resource.name if job.resource else None
-        items.append(j_dict)
+        items.append(JobWithDetails(**j_dict))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page
-    }
+    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    return PaginatedJobWithDetailsResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=page,
+            per_page=per_page,
+            total=total,
+            total_pages=total_pages,
+            has_next=page < total_pages,
+            has_previous=page > 1
+        )
+    )
 
 
-@router.post("/jobs", response_model=JobResponse)
+@router.post("/jobs", response_model=JobResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def submit_job(
     request: Request,
@@ -453,7 +476,7 @@ async def submit_job(
             )
             if not is_certified:
                 raise HTTPException(
-                    status_code=403,
+                    status_code=status.HTTP_403_FORBIDDEN,
                     detail="Certification required to use this equipment"
                 )
 
@@ -479,13 +502,13 @@ async def upload_job_file(
     """Upload a file for a job."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     if job.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if job.status != JobStatus.submitted:
-        raise HTTPException(status_code=400, detail="Cannot upload file for this job")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot upload file for this job")
 
     # Validate file type
     allowed_extensions = [".stl", ".obj", ".gcode", ".3mf", ".svg", ".dxf"]
@@ -493,7 +516,7 @@ async def upload_job_file(
 
     if file_ext not in allowed_extensions:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"File type not allowed. Allowed types: {', '.join(allowed_extensions)}"
         )
 
@@ -535,12 +558,12 @@ async def get_job(
     """Get a specific job."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     if job.user_id != current_user.id and current_user.role not in [
         UserRole.STAFF, UserRole.ADMIN
     ]:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     j_dict = JobResponse.model_validate(job).model_dump()
     j_dict["user_name"] = job.user.full_name if job.user else None
@@ -561,12 +584,12 @@ async def get_job_by_number(
     """Get a job by job number."""
     job = await JobQueueService.get_by_job_number(db, job_number)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     if job.user_id != current_user.id and current_user.role not in [
         UserRole.STAFF, UserRole.ADMIN
     ]:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     j_dict = JobResponse.model_validate(job).model_dump()
     j_dict["user_name"] = job.user.full_name if job.user else None
@@ -576,7 +599,7 @@ async def get_job_by_number(
     return JobWithDetails(**j_dict)
 
 
-@router.delete("/jobs/{job_id}")
+@router.delete("/jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def cancel_job(
     request: Request,
@@ -588,17 +611,17 @@ async def cancel_job(
     """Cancel a job."""
     job = await JobQueueService.get_by_id(db, job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     if job.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     try:
         await JobQueueService.cancel_job(db, job, reason)
         logger.info(f"Job {job.job_number} cancelled by user {current_user.id}")
-        return {"message": "Job cancelled successfully"}
+        return None
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
@@ -626,14 +649,14 @@ async def calculate_cost(
         )
         return CostEstimate(**result)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
 # Queue Status (Public)
 # =============================================================================
 
-@router.get("/queue", response_model=dict)
+@router.get("/queue", response_model=QueueStatusResponse)
 @limiter.limit("60/minute")
 async def get_queue_status(
     request: Request,
@@ -646,16 +669,16 @@ async def get_queue_status(
     # Return limited info for public view
     queue = []
     for i, job in enumerate(jobs):
-        queue.append({
-            "position": i + 1,
-            "job_number": job.job_number,
-            "status": job.status.value,
-            "estimated_time_minutes": job.estimated_print_time_minutes,
-            "resource_name": job.resource.name if job.resource else None,
-            "submitted_at": job.created_at.isoformat() if job.created_at else None
-        })
+        queue.append(QueueJobItem(
+            position=i + 1,
+            job_number=job.job_number,
+            status=job.status.value,
+            estimated_time_minutes=job.estimated_print_time_minutes,
+            resource_name=job.resource.name if job.resource else None,
+            submitted_at=job.created_at.isoformat() if job.created_at else None
+        ))
 
-    return {
-        "queue": queue,
-        "total_jobs": len(queue)
-    }
+    return QueueStatusResponse(
+        queue=queue,
+        total_jobs=len(queue)
+    )

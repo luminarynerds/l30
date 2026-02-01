@@ -7,7 +7,7 @@ Provides endpoints for:
 """
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -134,7 +134,7 @@ async def staff_search_catalog(
     )
 
 
-@router.post("/catalog", response_model=CatalogItemResponse)
+@router.post("/catalog", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
 async def staff_create_catalog_item(
     item_in: CatalogItemCreate,
     staff_user: User = Depends(require_staff),
@@ -158,7 +158,7 @@ async def staff_get_catalog_item(
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
     return item
 
 
@@ -173,7 +173,7 @@ async def staff_update_catalog_item(
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -184,7 +184,7 @@ async def staff_update_catalog_item(
     return item
 
 
-@router.delete("/catalog/{item_id}")
+@router.delete("/catalog/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def staff_delete_catalog_item(
     item_id: int,
     staff_user: User = Depends(require_staff),
@@ -194,7 +194,7 @@ async def staff_delete_catalog_item(
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     # Check for active checkouts
     checkout_result = await db.execute(
@@ -206,7 +206,7 @@ async def staff_delete_catalog_item(
     active_checkouts = checkout_result.scalar() or 0
     if active_checkouts > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete item with {active_checkouts} active checkout(s)",
         )
 
@@ -220,10 +220,9 @@ async def staff_delete_catalog_item(
     active_holds = hold_result.scalar() or 0
     if active_holds > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete item with {active_holds} active hold(s)",
         )
 
     await db.delete(item)
     await db.commit()
-    return {"ok": True, "message": "Item deleted successfully"}

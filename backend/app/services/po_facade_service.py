@@ -47,6 +47,7 @@ from ..schemas.acquisition import (
     POItemUpdate,
     PurchaseOrderCreate,
     PurchaseOrderDetail,
+    PurchaseOrderListResponse,
     PurchaseOrderResponse,
     PurchaseOrderUpdate,
     ReceiveItemsRequest,
@@ -116,7 +117,7 @@ class POFacadeService:
         page: int = 1,
         per_page: int = 20,
         current_user: Optional[User] = None,
-    ) -> dict:
+    ) -> PurchaseOrderListResponse:
         """
         List purchase orders with filters and pagination.
 
@@ -129,7 +130,7 @@ class POFacadeService:
             current_user: Current user (for authorization)
 
         Returns:
-            Dictionary with items, total, page, per_page
+            PurchaseOrderListResponse with items, total, page, per_page
         """
         if current_user:
             self._require_staff(current_user)
@@ -143,12 +144,12 @@ class POFacadeService:
             per_page=per_page,
         )
 
-        return {
-            "items": [PurchaseOrderResponse.model_validate(o) for o in orders],
-            "total": total,
-            "page": page,
-            "per_page": per_page,
-        }
+        return PurchaseOrderListResponse(
+            items=[PurchaseOrderResponse.model_validate(o) for o in orders],
+            total=total,
+            page=page,
+            per_page=per_page,
+        )
 
     async def create_purchase_order(
         self,

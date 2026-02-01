@@ -7,7 +7,7 @@ import asyncio
 from datetime import date, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -21,18 +21,24 @@ from ...models.release_tracker import (AgeRating, ProfileType, ReleaseStatus,
                                        TrackerAuthor, TrackerBook, UserFollow)
 from ...models.user import User, UserRole
 from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
-                                        AuthorSearchResult, AuthorUpdate,
+                                        AuthorSearchResult,
+                                        AuthorSearchResultItem,
+                                        AuthorSearchResultsResponse,
+                                        AuthorUpdate,
                                         BookCreate, BookResponse,
                                         BookWithLibraryStatus,
+                                        CreateAndFollowAuthorResponse,
                                         CreatePOFromReleasesRequest,
                                         CreatePOFromReleasesResponse,
-                                        FollowCreate, FollowResponse,
+                                        FollowCreate, FollowedAuthorItem,
+                                        FollowedAuthorsResponse, FollowResponse,
                                         FollowUpdate, IngestionStats,
                                         LibrarianReleaseItem,
                                         LibrarianReleasesResponse,
                                         RefreshAllRequest,
                                         RefreshAuthorRequest, ReleaseFeedItem,
-                                        ReleaseFeedResponse)
+                                        ReleaseFeedResponse,
+                                        StaffAuthorsResponse)
 from ...services.google_books_fetcher import GoogleBooksFetcher
 from ...services.release_ingestion import ReleaseIngestionService
 from .auth import get_current_user
@@ -46,19 +52,19 @@ router = APIRouter(prefix="/releases", tags=["releases"])
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_admin(user: User):
     """Require admin for certain operations"""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ Author Search & Discovery ============
 
 
-@router.get("/authors/search", response_model=dict)
+@router.get("/authors/search", response_model=AuthorSearchResultsResponse)
 async def search_authors(
     q: str = Query(..., min_length=2),
     db: AsyncSession = Depends(get_db),
@@ -68,7 +74,7 @@ async def search_authors(
     Search for authors to follow.
     Searches both local database and external APIs.
     """
-    results = []
+    results: list[AuthorSearchResultItem] = []
 
     # Search local authors first
     local_query = (
@@ -79,13 +85,13 @@ async def search_authors(
 
     for author in local_authors:
         results.append(
-            {
-                "id": str(author.id),
-                "name": author.name,
-                "source": "local",
-                "follower_count": author.follower_count,
-                "image_url": author.image_url,
-            }
+            AuthorSearchResultItem(
+                id=str(author.id),
+                name=author.name,
+                source="local",
+                follower_count=author.follower_count,
+                image_url=author.image_url,
+            )
         )
 
     # Search Google Books for more
@@ -96,25 +102,25 @@ async def search_authors(
             for ext_author in external:
                 # Check if already in results
                 if not any(
-                    r["name"].lower() == ext_author.name.lower() for r in results
+                    r.name.lower() == ext_author.name.lower() for r in results
                 ):
                     results.append(
-                        {
-                            "id": None,
-                            "name": ext_author.name,
-                            "source": "google_books",
-                            "source_id": ext_author.source_id,
-                            "follower_count": 0,
-                            "image_url": ext_author.image_url,
-                        }
+                        AuthorSearchResultItem(
+                            id=None,
+                            name=ext_author.name,
+                            source="google_books",
+                            source_id=ext_author.source_id,
+                            follower_count=0,
+                            image_url=ext_author.image_url,
+                        )
                     )
         except Exception:
             pass  # Fail silently on external search
 
-    return {"results": results}
+    return AuthorSearchResultsResponse(results=results)
 
 
-@router.get("/authors", response_model=dict)
+@router.get("/authors", response_model=FollowedAuthorsResponse)
 async def list_followed_authors(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -128,24 +134,24 @@ async def list_followed_authors(
     result = await db.execute(query)
     follows = result.scalars().all()
 
-    items = []
+    items: list[FollowedAuthorItem] = []
     for follow in follows:
         if follow.author:
             items.append(
-                {
-                    "follow_id": follow.id,
-                    "author": AuthorResponse.model_validate(follow.author),
-                    "profile_type": (
+                FollowedAuthorItem(
+                    follow_id=follow.id,
+                    author=AuthorResponse.model_validate(follow.author),
+                    profile_type=(
                         follow.profile_type.value if follow.profile_type else "parent"
                     ),
-                    "notify_on_release": follow.notify_on_release,
-                }
+                    notify_on_release=follow.notify_on_release,
+                )
             )
 
-    return {"items": items, "total": len(items)}
+    return FollowedAuthorsResponse(items=items, total=len(items))
 
 
-@router.post("/authors/{author_id}/follow", response_model=FollowResponse)
+@router.post("/authors/{author_id}/follow", response_model=FollowResponse, status_code=status.HTTP_201_CREATED)
 async def follow_author(
     author_id: UUID,
     follow_in: FollowCreate | None = None,
@@ -160,7 +166,7 @@ async def follow_author(
     author = result.scalar_one_or_none()
 
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
 
     # Check for existing follow
     existing = await db.execute(
@@ -170,7 +176,7 @@ async def follow_author(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Already following this author")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already following this author")
 
     # Create follow
     follow_data = follow_in.model_dump() if follow_in else {}
@@ -183,7 +189,7 @@ async def follow_author(
     return follow
 
 
-@router.delete("/authors/{author_id}/follow")
+@router.delete("/authors/{author_id}/follow", status_code=status.HTTP_204_NO_CONTENT)
 async def unfollow_author(
     author_id: UUID,
     db: AsyncSession = Depends(get_db),
@@ -199,15 +205,15 @@ async def unfollow_author(
     follow = result.scalar_one_or_none()
 
     if not follow:
-        raise HTTPException(status_code=404, detail="Not following this author")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not following this author")
 
     await db.delete(follow)
     await db.commit()
 
-    return {"status": "unfollowed"}
+    return None
 
 
-@router.post("/authors/create-and-follow", response_model=dict)
+@router.post("/authors/create-and-follow", response_model=CreateAndFollowAuthorResponse, status_code=status.HTTP_201_CREATED)
 async def create_and_follow_author(
     name: str = Query(...),
     google_id: str | None = Query(None),
@@ -253,10 +259,10 @@ async def create_and_follow_author(
         db.add(follow)
         await db.commit()
 
-    return {
-        "author": AuthorResponse.model_validate(author),
-        "status": "following",
-    }
+    return CreateAndFollowAuthorResponse(
+        author=AuthorResponse.model_validate(author),
+        status="following",
+    )
 
 
 # ============ Patron Release Feed ============
@@ -438,7 +444,7 @@ async def get_librarian_releases(
     )
 
 
-@router.post("/librarian/create-po", response_model=CreatePOFromReleasesResponse)
+@router.post("/librarian/create-po", response_model=CreatePOFromReleasesResponse, status_code=status.HTTP_201_CREATED)
 async def create_po_from_releases(
     request: CreatePOFromReleasesRequest,
     db: AsyncSession = Depends(get_db),
@@ -623,7 +629,7 @@ async def refresh_all_authors(
 # ============ Staff Author Management ============
 
 
-@router.post("/staff/authors", response_model=AuthorResponse)
+@router.post("/staff/authors", response_model=AuthorResponse, status_code=status.HTTP_201_CREATED)
 async def create_author(
     author_in: AuthorCreate,
     db: AsyncSession = Depends(get_db),
@@ -640,7 +646,7 @@ async def create_author(
     return author
 
 
-@router.get("/staff/authors", response_model=dict)
+@router.get("/staff/authors", response_model=StaffAuthorsResponse)
 async def list_all_authors(
     q: str | None = Query(None),
     active_only: bool = Query(True),
@@ -672,12 +678,12 @@ async def list_all_authors(
     result = await db.execute(query)
     authors = result.scalars().all()
 
-    return {
-        "items": [AuthorResponse.model_validate(a) for a in authors],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+    return StaffAuthorsResponse(
+        items=[AuthorResponse.model_validate(a) for a in authors],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
 
 
 # ============ Helper Functions ============

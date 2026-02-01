@@ -432,7 +432,7 @@ async def get_checkouts(
     ]
 
 
-@router.post("/checkouts", response_model=OverDriveCheckoutResponse)
+@router.post("/checkouts", response_model=OverDriveCheckoutResponse, status_code=status.HTTP_201_CREATED)
 async def checkout_title(
     checkout_request: OverDriveCheckoutRequest,
     current_user: User = Depends(get_current_user),
@@ -704,7 +704,7 @@ async def get_holds(
     ]
 
 
-@router.post("/holds", response_model=OverDriveHoldResponse)
+@router.post("/holds", response_model=OverDriveHoldResponse, status_code=status.HTTP_201_CREATED)
 async def place_hold(
     hold_request: OverDriveHoldRequest,
     current_user: User = Depends(get_current_user),
@@ -779,7 +779,7 @@ async def place_hold(
         )
 
 
-@router.delete("/holds/{hold_id}")
+@router.delete("/holds/{hold_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_hold(
     hold_id: int,
     current_user: User = Depends(get_current_user),
@@ -823,7 +823,7 @@ async def cancel_hold(
         if success:
             hold.status = OverDriveHoldStatus.cancelled
             await db.commit()
-            return {"ok": True, "message": "Hold cancelled successfully"}
+            return None
         else:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

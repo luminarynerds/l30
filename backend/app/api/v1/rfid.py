@@ -6,7 +6,7 @@ Handles RFID reader management, tag operations, batch circulation, and security.
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Query, status, WebSocket, WebSocketDisconnect
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -20,12 +20,15 @@ from ...models.rfid import (
 from ...models.user import User, UserRole
 from ...schemas.rfid import (
     RFIDReaderCreate, RFIDReaderUpdate, RFIDReaderResponse, RFIDReaderStatusUpdate,
+    RFIDReaderListResponse,
     RFIDTagCreate, RFIDTagUpdate, RFIDTagResponse, RFIDTagProgramRequest, RFIDTagProgramResponse,
+    RFIDTagListResponse,
     RFIDSessionCreate, RFIDSessionResponse, RFIDSessionSummary,
     RFIDScanCreate, RFIDScanResponse, RFIDScanBatchRequest, RFIDScanBatchResponse,
     BatchCheckoutRequest, BatchCheckoutResponse,
     BatchCheckinRequest, BatchCheckinResponse,
     SecurityAlertCreate, SecurityAlertResponse, SecurityAlertResolve,
+    SecurityAlertListResponse,
     InventoryScanRequest, ShelfReadRequest, ShelfReadResult,
     MissingItemsRequest, MissingItemResponse,
     ReaderCommandRequest, ReaderCommandResponse,
@@ -47,19 +50,19 @@ router = APIRouter(prefix="/rfid", tags=["rfid"])
 def require_staff(user: User):
     """Require staff role for RFID operations."""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_admin(user: User):
     """Require admin role for reader management."""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ RFID Readers ============
 
 
-@router.get("/readers", response_model=dict)
+@router.get("/readers", response_model=RFIDReaderListResponse)
 async def list_readers(
     reader_type: Optional[RFIDReaderType] = Query(None),
     status: Optional[RFIDReaderStatus] = Query(None),
@@ -104,7 +107,7 @@ async def list_readers(
     }
 
 
-@router.post("/readers", response_model=RFIDReaderResponse)
+@router.post("/readers", response_model=RFIDReaderResponse, status_code=status.HTTP_201_CREATED)
 async def create_reader(
     reader_in: RFIDReaderCreate,
     db: AsyncSession = Depends(get_db),
@@ -118,7 +121,7 @@ async def create_reader(
         select(RFIDReader).where(RFIDReader.serial_number == reader_in.serial_number)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Serial number already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Serial number already registered")
 
     reader = RFIDReader(**reader_in.model_dump())
     db.add(reader)
@@ -141,7 +144,7 @@ async def get_reader(
     )
     reader = result.scalar_one_or_none()
     if not reader:
-        raise HTTPException(status_code=404, detail="Reader not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
     return reader
 
 
@@ -160,7 +163,7 @@ async def update_reader(
     )
     reader = result.scalar_one_or_none()
     if not reader:
-        raise HTTPException(status_code=404, detail="Reader not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
 
     update_data = reader_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -192,7 +195,7 @@ async def reader_heartbeat(
     return reader
 
 
-@router.delete("/readers/{reader_id}")
+@router.delete("/readers/{reader_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_reader(
     reader_id: int,
     db: AsyncSession = Depends(get_db),
@@ -206,17 +209,17 @@ async def delete_reader(
     )
     reader = result.scalar_one_or_none()
     if not reader:
-        raise HTTPException(status_code=404, detail="Reader not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
 
     reader.is_active = False
     await db.commit()
-    return {"message": "Reader deactivated"}
+    return None
 
 
 # ============ RFID Tags ============
 
 
-@router.get("/tags", response_model=dict)
+@router.get("/tags", response_model=RFIDTagListResponse)
 async def list_tags(
     item_barcode: Optional[str] = Query(None),
     is_active: Optional[bool] = Query(None),
@@ -272,7 +275,7 @@ async def get_tag(
 
     tag = await rfid_service.get_tag_by_id(db, tag_id)
     if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tag not found")
 
     # Enrich with item info
     tag_data = await rfid_service.resolve_tag_to_item(db, tag_id)
@@ -285,7 +288,7 @@ async def get_tag(
     return response
 
 
-@router.post("/tags/program", response_model=RFIDTagProgramResponse)
+@router.post("/tags/program", response_model=RFIDTagProgramResponse, status_code=status.HTTP_201_CREATED)
 async def program_tag(
     request: RFIDTagProgramRequest,
     db: AsyncSession = Depends(get_db),
@@ -325,7 +328,7 @@ async def update_tag(
 
     tag = await rfid_service.get_tag_by_id(db, tag_id)
     if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tag not found")
 
     update_data = tag_in.model_dump(exclude_unset=True)
 
@@ -333,7 +336,7 @@ async def update_tag(
     if update_data.get("is_active") is False and tag.is_active:
         if not update_data.get("deactivation_reason"):
             raise HTTPException(
-                status_code=400, detail="Deactivation reason required"
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Deactivation reason required"
             )
         tag.deactivated_at = rfid_service.utc_now()
 
@@ -372,14 +375,14 @@ async def lookup_tag_by_barcode(
 
     tag = await rfid_service.get_tag_by_barcode(db, barcode)
     if not tag:
-        raise HTTPException(status_code=404, detail="No RFID tag found for this barcode")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No RFID tag found for this barcode")
     return tag
 
 
 # ============ Sessions ============
 
 
-@router.post("/sessions", response_model=RFIDSessionResponse)
+@router.post("/sessions", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 async def create_session(
     session_in: RFIDSessionCreate,
     db: AsyncSession = Depends(get_db),
@@ -422,7 +425,7 @@ async def get_session(
     )
     session = result.scalar_one_or_none()
     if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     response = RFIDSessionResponse.model_validate(session)
     response.reader_name = session.reader.name if session.reader else None
@@ -465,7 +468,7 @@ async def get_session_scans(
     return [RFIDScanResponse.model_validate(s) for s in scans]
 
 
-@router.post("/sessions/{session_id}/scan", response_model=RFIDScanResponse)
+@router.post("/sessions/{session_id}/scan", response_model=RFIDScanResponse, status_code=status.HTTP_201_CREATED)
 async def record_scan(
     session_id: int,
     scan_in: RFIDScanCreate,
@@ -570,7 +573,7 @@ async def batch_checkin(
 # ============ Security Alerts ============
 
 
-@router.get("/security/alerts", response_model=dict)
+@router.get("/security/alerts", response_model=SecurityAlertListResponse)
 async def list_security_alerts(
     reader_id: Optional[int] = Query(None),
     is_resolved: Optional[bool] = Query(None),
@@ -630,7 +633,7 @@ async def list_security_alerts(
     return {"items": items, "total": total, "page": page, "per_page": per_page}
 
 
-@router.post("/security/alerts", response_model=SecurityAlertResponse)
+@router.post("/security/alerts", response_model=SecurityAlertResponse, status_code=status.HTTP_201_CREATED)
 async def create_security_alert(
     alert_in: SecurityAlertCreate,
     db: AsyncSession = Depends(get_db),
@@ -695,7 +698,7 @@ async def resolve_security_alert(
 # ============ Inventory Mode ============
 
 
-@router.post("/inventory/start", response_model=RFIDSessionResponse)
+@router.post("/inventory/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 async def start_inventory_session(
     request: InventoryScanRequest,
     db: AsyncSession = Depends(get_db),
@@ -757,7 +760,7 @@ async def process_inventory_scan(
 # ============ Shelf Reading ============
 
 
-@router.post("/shelf-read/start", response_model=RFIDSessionResponse)
+@router.post("/shelf-read/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 async def start_shelf_read(
     request: ShelfReadRequest,
     db: AsyncSession = Depends(get_db),
