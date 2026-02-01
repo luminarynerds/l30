@@ -272,8 +272,7 @@ describe('WCAG 2.2 Compliance', () => {
 
       const buttons = screen.getAllByRole('button');
       buttons.forEach((button) => {
-        const rect = button.getBoundingClientRect();
-        // Note: In real tests, you'd check computed styles
+        // Note: In real tests, you'd check computed styles via getBoundingClientRect()
         // This is a placeholder for the concept
         expect(button).toBeInTheDocument();
       });
@@ -295,7 +294,6 @@ describe('WCAG 2.2 Compliance', () => {
     it('all interactive elements should be keyboard accessible', async () => {
       render(<AccessibilityPresetSelector />);
       const search = screen.getByRole('searchbox');
-      const reset = screen.getByRole('button', { name: /reset/i });
 
       // Tab to search
       search.focus();
@@ -303,6 +301,8 @@ describe('WCAG 2.2 Compliance', () => {
 
       // Tab to reset button
       await userEvent.tab();
+      const resetButton = screen.getByRole('button', { name: /reset/i });
+      expect(resetButton).toBeInTheDocument();
       // Continue testing tab order...
     });
   });

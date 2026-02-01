@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import DOMPurify from "dompurify";
 import api from "../services/api";
 import {
   Save, ArrowLeft, Loader2, Plus, Trash2, Eye, EyeOff,
@@ -415,7 +416,7 @@ export default function AdminLessonEditorPage() {
                 </label>
                 {previewMode ? (
                   <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
-                    <div dangerouslySetInnerHTML={{ __html: (lesson.content.body as string || '').replace(/\n/g, '<br/>') }} />
+                    <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((lesson.content.body as string || '').replace(/\n/g, '<br/>')) }} />
                   </div>
                 ) : (
                   <textarea
