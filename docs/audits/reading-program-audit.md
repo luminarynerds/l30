@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-The reading program features have been audited across badges/achievements, point calculations, leaderboards, certificates, progress tracking, and enrollment flows. **Two privacy issues were identified in leaderboard implementations** that expose user IDs. Otherwise, the system is well-implemented with proper validation, authorization, and data persistence.
+The reading program features have been audited across badges/achievements, point calculations, leaderboards, certificates, progress tracking, and enrollment flows. **Two privacy issues were identified in leaderboard implementations** that exposed user IDs - **these have been fixed**. A minor issue with goal badge progress display was also fixed. Test coverage has been added for leaderboard privacy and achievement edge cases.
 
 ---
 
@@ -54,8 +54,9 @@ The reading program features have been audited across badges/achievements, point
 - ✅ Uses `db.begin_nested()` savepoint to handle concurrent badge awards
 - ✅ Catches `IntegrityError` gracefully when badge already awarded
 
-### Minor Issue
-- Goal badge progress calculation in `get_user_achievement_progress()` returns 0 for goal badges instead of actual progress percentage (line 359-362)
+### Minor Issue (FIXED)
+- ~~Goal badge progress calculation in `get_user_achievement_progress()` returns 0 for goal badges instead of actual progress percentage~~
+- **Fix Applied:** Updated to calculate actual goal progress based on registration's goal_target and program's reading_goal_type
 
 ---
 
@@ -94,58 +95,33 @@ The reading program features have been audited across badges/achievements, point
 
 ## 3. Leaderboard Privacy
 
-**Status:** ⚠️ ISSUES FOUND
+**Status:** ✅ FIXED
 
-### Issue 1: User ID Exposure in Reading Programs Leaderboard
+### Issue 1: User ID Exposure in Reading Programs Leaderboard (FIXED)
 
 **Location:** `backend/app/api/v1/reading_programs.py:740-902`
 
-**Problem:** The `LeaderboardEntry` model and response expose `user_id` directly:
-```python
-class LeaderboardEntry(BaseModel):
-    rank: int
-    user_id: int  # EXPOSED
-    display_name: str
-    ...
-```
+**Problem:** The `LeaderboardEntry` model and response were exposing `user_id` directly.
 
-The response at line 892-902 includes raw user IDs:
-```python
-entries.append(LeaderboardEntry(
-    rank=i,
-    user_id=entry["user_id"],  # PRIVACY ISSUE
-    ...
-))
-```
+**Fix Applied:** Removed `user_id` from `LeaderboardEntry` model and response construction.
 
-**Risk:** User IDs can be used to correlate identities across endpoints or enumerate users.
-
-### Issue 2: User ID Exposure in Read to Reduce Leaderboard
+### Issue 2: User ID Exposure in Read to Reduce Leaderboard (FIXED)
 
 **Location:** `backend/app/api/v1/reading.py:475-503`
 
-**Problem:** Returns `user_id` in leaderboard response:
-```python
-return [
-    {
-        "rank": i + 1,
-        "user_id": u.id,  # EXPOSED
-        "user_name": f"{u.first_name} {u.last_name[0]}." if u.last_name else u.first_name,
-        ...
-    }
-    ...
-]
-```
+**Problem:** Was returning `user_id` and partial names in leaderboard response.
 
-**Risk:** Combined with partial name exposure, this allows identity correlation.
+**Fix Applied:** Removed `user_id` and `user_name` fields, replaced with anonymized `display_name` using same format as other leaderboards (`"X***"` or `"Reader #XXXX"`).
 
 ### Positive Findings
 - ✅ Display names are properly anonymized: `f"Reader #{reg.user_id % 10000:04d}"` or `f"{first_name[:1]}***"`
 - ✅ Streak and badge endpoints check authorization before returning data
 - ✅ Progress endpoints restrict access to own registrations or staff
 
-### Recommendation
-Remove `user_id` from leaderboard responses or replace with an opaque identifier (e.g., hash or randomized ID).
+### Recommendation (IMPLEMENTED)
+~~Remove `user_id` from leaderboard responses or replace with an opaque identifier.~~
+
+**Status:** Fixed in this audit. User IDs have been removed from all leaderboard responses.
 
 ---
 
@@ -266,28 +242,29 @@ days_participated = len(set(e.logged_at.date() for e in log_entries))
 - ✅ Invalid pages/minutes validation
 - ✅ Complete workflow integration test
 
-### Missing Test Coverage
-- ⚠️ Leaderboard privacy (user_id exposure)
-- ⚠️ Achievement awarding edge cases
-- ⚠️ Streak calculation with gaps
-- ⚠️ Program date boundary conditions
+### Missing Test Coverage (ADDRESSED)
+- ✅ Leaderboard privacy - Added in `test_reading_program_security.py`
+- ✅ Achievement awarding edge cases - Added in `test_reading_program_security.py`
+- ✅ Streak calculation with gaps - Added in `test_reading_program_security.py`
+- ⚠️ Program date boundary conditions (future work)
 
 ---
 
 ## Recommendations
 
-### High Priority
-1. **Remove user_id from leaderboard responses** - Replace with opaque identifier or remove entirely
-   - `reading_programs.py:740-744` - Remove from LeaderboardEntry model
-   - `reading.py:494` - Remove from leaderboard response
+### High Priority (COMPLETED)
+1. ~~**Remove user_id from leaderboard responses**~~ ✅ FIXED
+   - Removed `user_id` from `LeaderboardEntry` model in `reading_programs.py`
+   - Removed `user_id` and `user_name` from `/reading/leaderboard` response
 
-### Medium Priority
-2. **Fix goal badge progress display** - Currently shows 0% for goal badges
-   - `reading_achievement_service.py:358-362`
+### Medium Priority (COMPLETED)
+2. ~~**Fix goal badge progress display**~~ ✅ FIXED
+   - Updated `reading_achievement_service.py` to calculate actual goal progress
 
-### Low Priority
-3. **Add leaderboard privacy tests** - Ensure no PII in responses
-4. **Consider rate limiting** on achievement checking to prevent abuse
+### Low Priority (COMPLETED)
+3. ~~**Add leaderboard privacy tests**~~ ✅ ADDED
+   - Added `test_reading_program_security.py` with privacy tests
+4. **Consider rate limiting** on achievement checking to prevent abuse (future work)
 
 ---
 
