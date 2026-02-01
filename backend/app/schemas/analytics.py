@@ -339,6 +339,90 @@ class FineStats(BaseModel):
 # ============================================================================
 
 
+# ============================================================================
+# Social Sharing Analytics Schemas
+# ============================================================================
+
+
+class SharedResource(BaseModel):
+    """Information about a shared resource."""
+
+    resource_id: int
+    resource_type: str
+    title: str
+    author: Optional[str] = None
+    share_count: int
+
+
+class PlatformBreakdown(BaseModel):
+    """Share breakdown by platform."""
+
+    platform: str
+    share_count: int
+    percentage: float
+
+
+class TopSharer(BaseModel):
+    """Top user by share count."""
+
+    user_id: int
+    user_name: str
+    email: str
+    total_shares: int
+    favorite_platform: Optional[str] = None
+
+
+class ShareTrendDataPoint(BaseModel):
+    """Single data point in share trends."""
+
+    date: str
+    total_shares: int
+    unique_sharers: int
+
+
+class SharingDashboardResponse(BaseModel):
+    """Sharing analytics dashboard response."""
+
+    # Top resources
+    top_shared_resources: List[SharedResource] = Field(
+        ..., description="Top 10 most shared resources (books, events, lists)"
+    )
+
+    # Platform breakdown
+    platform_breakdown: List[PlatformBreakdown] = Field(
+        ..., description="Share count by platform with percentages"
+    )
+
+    # Metrics
+    total_shares: int = Field(..., description="Total number of shares in period")
+    unique_sharers: int = Field(..., description="Number of unique users who shared")
+    avg_shares_per_user: float = Field(
+        ..., description="Average shares per active sharer"
+    )
+
+    # Top sharers
+    top_sharers: List[TopSharer] = Field(
+        ..., description="Top 10 most active sharers"
+    )
+
+    # Trends
+    share_trends: List[ShareTrendDataPoint] = Field(
+        ..., description="Share activity trends over specified period"
+    )
+    shares_trend: Optional[TrendData] = Field(
+        None, description="Overall shares trend vs previous period"
+    )
+
+    # Most popular platform
+    top_platform: str = Field(..., description="Most used sharing platform")
+    top_platform_percentage: float = Field(
+        ..., description="% of total shares for top platform"
+    )
+
+    # Metadata
+    metadata: StatsMetadata
+
+
 class AnalyticsDashboardResponse(BaseModel):
     """Unified analytics dashboard response."""
 
