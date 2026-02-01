@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
@@ -17,6 +17,12 @@ import {
   AtRiskPatron,
 } from "../services/api"
 import {
+  BulkOperationsPanel,
+  useBulkSelection,
+  type BulkAction,
+  type BulkOperationResult,
+} from "../components/staff"
+import {
   getPatronFineHistory,
   makePartialPayment,
   createPaymentPlan,
@@ -34,6 +40,37 @@ import {
   PaymentMethod,
   PaymentPlanFrequency,
   FineType,
+  // Patron merge functions
+  findDuplicatePatrons,
+  previewPatronMerge,
+  mergePatronRecords,
+  getPatronMergeHistory,
+  getMergeAuditDetails,
+  DuplicatePatron,
+  MergePreview,
+  MergeHistoryResponse,
+  MergeAuditDetails,
+  // Library card functions
+  getLibraryCardData,
+  logCardPrinted,
+  LibraryCardData,
+  // Account settings functions
+  getPatronAccountSettings,
+  updatePatronAccountSettings,
+  AccountSettings,
+  AccountSettingsUpdate,
+  // Estate/Deceased management functions
+  markPatronDeceased,
+  getEstateOutstanding,
+  updateEstateContact,
+  markEstateResolved,
+  MarkDeceasedRequest,
+  EstateOutstandingResponse,
+  // Bulk operations
+  bulkBlockPatrons,
+  bulkWaiveFines,
+  bulkSendNotification,
+  exportPatrons,
 } from "../services/staff-api"
 import {
   getPatronNotes,
@@ -131,6 +168,21 @@ import {
   Plus,
   StickyNote,
   Eye,
+  GitMerge,
+  Copy,
+  UserMinus,
+  Heart,
+  Settings,
+  Shield,
+  AlertOctagon,
+  Archive,
+  ArrowRight,
+  Check,
+  Link,
+  Unlink,
+  CheckSquare,
+  Square,
+  Download,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -168,6 +220,17 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [isSearching, setIsSearching] = useState(false)
+
+  // Bulk operations state
+  const [isBulkMode, setIsBulkMode] = useState(false)
+  const {
+    selectedIds: bulkSelectedIds,
+    setSelectedIds: setBulkSelectedIds,
+    toggleSelection: toggleBulkSelection,
+    isSelected: isBulkSelected,
+    clearSelection: clearBulkSelection,
+  } = useBulkSelection()
+  const [bulkOperationResult, setBulkOperationResult] = useState<BulkOperationResult | null>(null)
 
   // Patron list state
   const [patrons, setPatrons] = useState<Patron[]>([])
@@ -235,6 +298,70 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [messageType, setMessageType] = useState<MessageType>("custom")
   // Message viewer state
   const [viewingMessage, setViewingMessage] = useState<PatronMessage | null>(null)
+
+  // Patron Merging state
+  const [showDuplicatesModal, setShowDuplicatesModal] = useState(false)
+  const [duplicates, setDuplicates] = useState<DuplicatePatron[]>([])
+  const [isLoadingDuplicates, setIsLoadingDuplicates] = useState(false)
+  const [selectedDuplicate, setSelectedDuplicate] = useState<DuplicatePatron | null>(null)
+  const [showMergePreviewModal, setShowMergePreviewModal] = useState(false)
+  const [mergePreview, setMergePreview] = useState<MergePreview | null>(null)
+  const [isLoadingMergePreview, setIsLoadingMergePreview] = useState(false)
+  const [isMerging, setIsMerging] = useState(false)
+  const [mergeOptions, setMergeOptions] = useState({
+    merge_checkouts: true,
+    merge_holds: true,
+    merge_fines: true,
+    merge_history: true,
+  })
+  const [showMergeHistoryModal, setShowMergeHistoryModal] = useState(false)
+  const [mergeHistory, setMergeHistory] = useState<MergeHistoryResponse | null>(null)
+  const [isLoadingMergeHistory, setIsLoadingMergeHistory] = useState(false)
+  const [selectedMergeAudit, setSelectedMergeAudit] = useState<MergeAuditDetails | null>(null)
+  const [isLoadingAuditDetails, setIsLoadingAuditDetails] = useState(false)
+
+  // Library Card Printing state
+  const [showCardPreviewModal, setShowCardPreviewModal] = useState(false)
+  const [libraryCardData, setLibraryCardData] = useState<LibraryCardData | null>(null)
+  const [isLoadingCardData, setIsLoadingCardData] = useState(false)
+  const [selectedCardType, setSelectedCardType] = useState<"standard" | "youth" | "senior">("standard")
+  const [isPrintingCard, setIsPrintingCard] = useState(false)
+  const [cardPrintReason, setCardPrintReason] = useState("")
+  const [isReplacementCard, setIsReplacementCard] = useState(false)
+  const cardPreviewRef = useRef<HTMLDivElement>(null)
+
+  // Estate/Deceased Management state
+  const [showDeceasedModal, setShowDeceasedModal] = useState(false)
+  const [isMarkingDeceased, setIsMarkingDeceased] = useState(false)
+  const [deceasedForm, setDeceasedForm] = useState<MarkDeceasedRequest>({})
+  const [showEstatePanel, setShowEstatePanel] = useState(false)
+  const [estateData, setEstateData] = useState<EstateOutstandingResponse | null>(null)
+  const [isLoadingEstateData, setIsLoadingEstateData] = useState(false)
+  const [estateContactForm, setEstateContactForm] = useState({
+    estate_contact_name: "",
+    estate_contact_email: "",
+    estate_contact_phone: "",
+    notes: "",
+  })
+  const [isUpdatingEstateContact, setIsUpdatingEstateContact] = useState(false)
+  const [estateResolutionNotes, setEstateResolutionNotes] = useState("")
+  const [isResolvingEstate, setIsResolvingEstate] = useState(false)
+
+  // Account Settings state
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false)
+  const [accountSettings, setAccountSettings] = useState<AccountSettings | null>(null)
+  const [isLoadingSettings, setIsLoadingSettings] = useState(false)
+  const [isSavingSettings, setIsSavingSettings] = useState(false)
+  const [settingsForm, setSettingsForm] = useState<AccountSettingsUpdate>({})
+
+  // Deletion management state
+  const [showDeletionSection, setShowDeletionSection] = useState(false)
+  const [deletionEligibility, setDeletionEligibility] = useState<StaffDeletionEligibility | null>(null)
+  const [deletionEligibilityLoading, setDeletionEligibilityLoading] = useState(false)
+  const [identityVerified, setIdentityVerified] = useState(false)
+  const [deletionNotes, setDeletionNotes] = useState("")
+  const [isInitiatingDeletion, setIsInitiatingDeletion] = useState(false)
+  const [isCancellingDeletion, setIsCancellingDeletion] = useState(false)
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -701,6 +828,276 @@ export default function StaffPatronsPage(): React.ReactElement {
     }
   }
 
+  // ==================== Patron Merging Handlers ====================
+
+  const handleFindDuplicates = async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingDuplicates(true)
+    setShowDuplicatesModal(true)
+    try {
+      const result = await findDuplicatePatrons(token, selectedPatron.id)
+      setDuplicates(result.duplicates)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to find duplicates")
+      setShowDuplicatesModal(false)
+    } finally {
+      setIsLoadingDuplicates(false)
+    }
+  }
+
+  const handleSelectDuplicateForMerge = async (duplicate: DuplicatePatron) => {
+    if (!token || !selectedPatron) return
+    setSelectedDuplicate(duplicate)
+    setIsLoadingMergePreview(true)
+    setShowMergePreviewModal(true)
+    try {
+      const preview = await previewPatronMerge(token, {
+        primary_patron_id: selectedPatron.id,
+        secondary_patron_id: duplicate.id,
+        ...mergeOptions,
+      })
+      setMergePreview(preview)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to preview merge")
+      setShowMergePreviewModal(false)
+    } finally {
+      setIsLoadingMergePreview(false)
+    }
+  }
+
+  const handleExecuteMerge = async () => {
+    if (!token || !selectedPatron || !selectedDuplicate) return
+    if (!window.confirm("Are you sure you want to merge these patron records? This action cannot be undone.")) return
+    setIsMerging(true)
+    try {
+      const result = await mergePatronRecords(token, {
+        primary_patron_id: selectedPatron.id,
+        secondary_patron_id: selectedDuplicate.id,
+        ...mergeOptions,
+      })
+      toast.success(result.message)
+      setShowMergePreviewModal(false)
+      setShowDuplicatesModal(false)
+      setSelectedDuplicate(null)
+      setMergePreview(null)
+      // Refresh patron data
+      await selectPatron(selectedPatron)
+      fetchPatrons()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to merge patrons")
+    } finally {
+      setIsMerging(false)
+    }
+  }
+
+  const handleLoadMergeHistory = async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingMergeHistory(true)
+    setShowMergeHistoryModal(true)
+    try {
+      const history = await getPatronMergeHistory(token, selectedPatron.id)
+      setMergeHistory(history)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load merge history")
+      setShowMergeHistoryModal(false)
+    } finally {
+      setIsLoadingMergeHistory(false)
+    }
+  }
+
+  const handleViewMergeAuditDetails = async (auditId: number) => {
+    if (!token) return
+    setIsLoadingAuditDetails(true)
+    try {
+      const details = await getMergeAuditDetails(token, auditId)
+      setSelectedMergeAudit(details)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load audit details")
+    } finally {
+      setIsLoadingAuditDetails(false)
+    }
+  }
+
+  // ==================== Library Card Printing Handlers ====================
+
+  const handleShowCardPreview = async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingCardData(true)
+    setShowCardPreviewModal(true)
+    try {
+      const cardData = await getLibraryCardData(token, selectedPatron.id, selectedCardType)
+      setLibraryCardData(cardData)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load card data")
+      setShowCardPreviewModal(false)
+    } finally {
+      setIsLoadingCardData(false)
+    }
+  }
+
+  const handlePrintCard = async () => {
+    if (!token || !selectedPatron || !libraryCardData) return
+    setIsPrintingCard(true)
+    try {
+      // Log the card print
+      await logCardPrinted(token, selectedPatron.id, {
+        card_type: selectedCardType,
+        is_replacement: isReplacementCard,
+        reason: cardPrintReason || undefined,
+      })
+
+      // Print the card preview
+      if (cardPreviewRef.current) {
+        const printContents = cardPreviewRef.current.innerHTML
+        const printWindow = window.open("", "_blank")
+        if (printWindow) {
+          printWindow.document.write(`
+            <html>
+              <head>
+                <title>Library Card - ${libraryCardData.patron_name}</title>
+                <style>
+                  body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+                  .card { width: 3.375in; height: 2.125in; border: 1px solid #333; border-radius: 8px; padding: 16px; box-sizing: border-box; }
+                  .header { font-size: 14px; font-weight: bold; color: #8B4513; margin-bottom: 8px; }
+                  .name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+                  .card-number { font-family: monospace; font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
+                  .barcode { font-family: 'Libre Barcode 39', monospace; font-size: 32px; margin: 8px 0; }
+                  .expiry { font-size: 10px; color: #666; }
+                  .card-type { font-size: 10px; text-transform: uppercase; color: #8B4513; }
+                </style>
+              </head>
+              <body>${printContents}</body>
+            </html>
+          `)
+          printWindow.document.close()
+          printWindow.print()
+        }
+      }
+
+      toast.success("Card printed successfully")
+      setCardPrintReason("")
+      setIsReplacementCard(false)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to print card")
+    } finally {
+      setIsPrintingCard(false)
+    }
+  }
+
+  // ==================== Estate/Deceased Management Handlers ====================
+
+  const handleMarkDeceased = async () => {
+    if (!token || !selectedPatron) return
+    setIsMarkingDeceased(true)
+    try {
+      const result = await markPatronDeceased(token, selectedPatron.id, deceasedForm)
+      toast.success(result.message)
+      setShowDeceasedModal(false)
+      setDeceasedForm({})
+      // Refresh patron data
+      await selectPatron(selectedPatron)
+      fetchPatrons()
+      // Show estate panel if follow-up required
+      if (result.estate_followup_required) {
+        setShowEstatePanel(true)
+        handleLoadEstateData()
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to mark patron as deceased")
+    } finally {
+      setIsMarkingDeceased(false)
+    }
+  }
+
+  const handleLoadEstateData = async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingEstateData(true)
+    try {
+      const data = await getEstateOutstanding(token, selectedPatron.id)
+      setEstateData(data)
+      setEstateContactForm({
+        estate_contact_name: data.estate_contact_name || "",
+        estate_contact_email: data.estate_contact_email || "",
+        estate_contact_phone: data.estate_contact_phone || "",
+        notes: data.notes || "",
+      })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load estate data")
+    } finally {
+      setIsLoadingEstateData(false)
+    }
+  }
+
+  const handleUpdateEstateContact = async () => {
+    if (!token || !selectedPatron) return
+    setIsUpdatingEstateContact(true)
+    try {
+      await updateEstateContact(token, selectedPatron.id, estateContactForm)
+      toast.success("Estate contact updated")
+      await handleLoadEstateData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update estate contact")
+    } finally {
+      setIsUpdatingEstateContact(false)
+    }
+  }
+
+  const handleResolveEstate = async () => {
+    if (!token || !selectedPatron) return
+    if (!window.confirm("Are you sure you want to mark this estate as resolved? All outstanding items and fines must be cleared first.")) return
+    setIsResolvingEstate(true)
+    try {
+      const result = await markEstateResolved(token, selectedPatron.id, estateResolutionNotes || undefined)
+      toast.success(result.message)
+      setEstateResolutionNotes("")
+      await handleLoadEstateData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to resolve estate")
+    } finally {
+      setIsResolvingEstate(false)
+    }
+  }
+
+  // ==================== Account Settings Handlers ====================
+
+  const handleLoadAccountSettings = async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingSettings(true)
+    setShowSettingsPanel(true)
+    try {
+      const settings = await getPatronAccountSettings(token, selectedPatron.id)
+      setAccountSettings(settings)
+      setSettingsForm({
+        notification_email: settings.notification_email,
+        notification_sms: settings.notification_sms,
+        notification_hold_ready: settings.notification_hold_ready,
+        notification_due_reminder: settings.notification_due_reminder,
+        notification_overdue: settings.notification_overdue,
+        checkout_limit: settings.checkout_limit,
+        hold_limit: settings.hold_limit,
+      })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load account settings")
+      setShowSettingsPanel(false)
+    } finally {
+      setIsLoadingSettings(false)
+    }
+  }
+
+  const handleSaveAccountSettings = async () => {
+    if (!token || !selectedPatron) return
+    setIsSavingSettings(true)
+    try {
+      const updated = await updatePatronAccountSettings(token, selectedPatron.id, settingsForm)
+      setAccountSettings(updated)
+      toast.success("Account settings saved")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save account settings")
+    } finally {
+      setIsSavingSettings(false)
+    }
+  }
+
   // Helper to get fine type display name
   const getFineTypeLabel = (type: FineType): string => {
     switch (type) {
@@ -749,6 +1146,136 @@ export default function StaffPatronsPage(): React.ReactElement {
   const filteredPatrons = activeAlertFilter !== "none"
     ? patrons.filter((p) => getAtRiskPatronIds().includes(p.id))
     : patrons
+
+  // All patron IDs for bulk operations
+  const allPatronIds = useMemo(() => filteredPatrons.map(p => p.id), [filteredPatrons])
+  const pagePatronIds = useMemo(() => filteredPatrons.map(p => p.id), [filteredPatrons])
+
+  // Bulk operation handlers
+  const handleBulkBlock = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    if (!token) throw new Error("Not authenticated")
+    const result = await bulkBlockPatrons(token, {
+      patron_ids: ids,
+      blocked: true,
+      reason: "Bulk operation by staff",
+    })
+    if (result.success) {
+      toast.success(result.message)
+      performSearch() // Refresh patron list
+    }
+    return {
+      success: result.success,
+      successCount: result.processed_count,
+      failureCount: result.failed_ids.length,
+      message: result.message,
+      failedIds: result.failed_ids,
+    }
+  }, [token])
+
+  const handleBulkUnblock = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    if (!token) throw new Error("Not authenticated")
+    const result = await bulkBlockPatrons(token, {
+      patron_ids: ids,
+      blocked: false,
+    })
+    if (result.success) {
+      toast.success(result.message)
+      performSearch()
+    }
+    return {
+      success: result.success,
+      successCount: result.processed_count,
+      failureCount: result.failed_ids.length,
+      message: result.message,
+      failedIds: result.failed_ids,
+    }
+  }, [token])
+
+  const handleBulkWaiveFines = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    if (!token) throw new Error("Not authenticated")
+    const result = await bulkWaiveFines(token, {
+      patron_ids: ids,
+      reason: "Bulk waiver by staff",
+    })
+    if (result.success) {
+      toast.success(`Waived ${result.fines_waived} fines totaling $${result.total_amount_waived.toFixed(2)}`)
+      performSearch()
+    }
+    return {
+      success: result.success,
+      successCount: result.patrons_processed,
+      failureCount: result.failed_ids.length,
+      message: result.message,
+      failedIds: result.failed_ids,
+    }
+  }, [token])
+
+  const handleBulkExport = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    if (!token) throw new Error("Not authenticated")
+    const blob = await exportPatrons(token, { patronIds: ids, format: "csv" })
+    if (blob instanceof Blob) {
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `patrons-export-${new Date().toISOString().split("T")[0]}.csv`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    }
+    toast.success(`Exported ${ids.length} patrons`)
+    return {
+      success: true,
+      successCount: ids.length,
+      failureCount: 0,
+      message: `Exported ${ids.length} patrons to CSV`,
+    }
+  }, [token])
+
+  // Bulk actions for the panel
+  const bulkActions: BulkAction[] = useMemo(() => {
+    const activeCount = filteredPatrons.filter(p => bulkSelectedIds.includes(p.id) && p.is_active).length
+    const blockedCount = filteredPatrons.filter(p => bulkSelectedIds.includes(p.id) && !p.is_active).length
+    return [
+      {
+        id: "block",
+        label: "Block Patrons",
+        icon: <Ban className="w-4 h-4" />,
+        description: "Block selected patron accounts",
+        variant: "danger" as const,
+        confirmMessage: (count: number) => `Are you sure you want to block ${count} patron accounts?`,
+        onExecute: handleBulkBlock,
+        disabled: activeCount === 0,
+        disabledReason: "No active patrons selected",
+      },
+      {
+        id: "unblock",
+        label: "Unblock Patrons",
+        icon: <CheckCircle className="w-4 h-4" />,
+        description: "Unblock selected patron accounts",
+        confirmMessage: (count: number) => `Unblock ${count} patron accounts?`,
+        onExecute: handleBulkUnblock,
+        disabled: blockedCount === 0,
+        disabledReason: "No blocked patrons selected",
+      },
+      {
+        id: "waive-fines",
+        label: "Waive All Fines",
+        icon: <DollarSign className="w-4 h-4" />,
+        description: "Waive all outstanding fines",
+        variant: "warning" as const,
+        confirmMessage: (count: number) => `Waive all fines for ${count} patrons? This cannot be undone.`,
+        onExecute: handleBulkWaiveFines,
+      },
+      {
+        id: "export",
+        label: "Export to CSV",
+        icon: <Download className="w-4 h-4" />,
+        description: "Export selected patron data",
+        onExecute: handleBulkExport,
+      },
+    ]
+  }, [filteredPatrons, bulkSelectedIds, handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport])
 
   // Handle clicking on an at-risk alert
   const handleAlertClick = (filterType: "overdue" | "fines" | "inactive") => {
@@ -1184,20 +1711,56 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       Patrons
                     </h2>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {activeAlertFilter !== "none" ? (
-                        <span className="flex items-center gap-1">
-                          <span className={`w-2 h-2 rounded-full ${
-                            activeAlertFilter === "overdue" ? "bg-red-500" :
-                            activeAlertFilter === "fines" ? "bg-amber-500" : "bg-gray-500"
-                          }`} />
-                          {filteredPatrons.length} filtered
-                        </span>
-                      ) : (
-                        <>{totalPatrons} total</>
-                      )}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setIsBulkMode(!isBulkMode)
+                          if (isBulkMode) {
+                            clearBulkSelection()
+                            setBulkOperationResult(null)
+                          }
+                        }}
+                        className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                          isBulkMode
+                            ? "bg-lsc-orange text-white"
+                            : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
+                        }`}
+                      >
+                        {isBulkMode ? "Exit Bulk" : "Bulk Mode"}
+                      </button>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {activeAlertFilter !== "none" ? (
+                          <span className="flex items-center gap-1">
+                            <span className={`w-2 h-2 rounded-full ${
+                              activeAlertFilter === "overdue" ? "bg-red-500" :
+                              activeAlertFilter === "fines" ? "bg-amber-500" : "bg-gray-500"
+                            }`} />
+                            {filteredPatrons.length} filtered
+                          </span>
+                        ) : (
+                          <>{totalPatrons} total</>
+                        )}
+                      </span>
+                    </div>
                   </div>
+
+                  {/* Bulk Operations Panel */}
+                  {isBulkMode && (
+                    <div className="mt-4">
+                      <BulkOperationsPanel
+                        selectedIds={bulkSelectedIds}
+                        totalItems={filteredPatrons.length}
+                        actions={bulkActions}
+                        onSelectionChange={setBulkSelectedIds}
+                        allItemIds={allPatronIds}
+                        pageItemIds={pagePatronIds}
+                        itemLabel="patrons"
+                        lastResult={bulkOperationResult}
+                        onResultDismiss={() => setBulkOperationResult(null)}
+                        compact
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {isSearching && filteredPatrons.length === 0 ? (
@@ -1222,30 +1785,54 @@ export default function StaffPatronsPage(): React.ReactElement {
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
                     {filteredPatrons.map((patron) => (
-                      <button
+                      <div
                         key={patron.id}
-                        onClick={() => selectPatron(patron)}
                         className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
                           selectedPatron?.id === patron.id
                             ? "bg-lsc-cream dark:bg-lsc-brown/30"
+                            : isBulkSelected(patron.id)
+                            ? "bg-lsc-orange/10 dark:bg-lsc-orange/20"
                             : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                         }`}
                       >
-                        <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            patron.is_active
-                              ? "bg-lsc-cream dark:bg-lsc-brown/30"
-                              : "bg-red-100 dark:bg-red-900/30"
-                          }`}
+                        {/* Bulk Selection Checkbox */}
+                        {isBulkMode && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              toggleBulkSelection(patron.id)
+                            }}
+                            className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                            aria-label={isBulkSelected(patron.id) ? "Deselect patron" : "Select patron"}
+                          >
+                            {isBulkSelected(patron.id) ? (
+                              <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                            ) : (
+                              <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
+
+                        <button
+                          onClick={() => !isBulkMode && selectPatron(patron)}
+                          className="flex-1 flex items-center gap-3 min-w-0"
+                          disabled={isBulkMode}
                         >
-                          <User
-                            className={`w-5 h-5 ${
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                               patron.is_active
-                                ? "text-lsc-orange dark:text-lsc-orange-light"
-                                : "text-red-600 dark:text-red-400"
+                                ? "bg-lsc-cream dark:bg-lsc-brown/30"
+                                : "bg-red-100 dark:bg-red-900/30"
                             }`}
-                          />
-                        </div>
+                          >
+                            <User
+                              className={`w-5 h-5 ${
+                                patron.is_active
+                                  ? "text-lsc-orange dark:text-lsc-orange-light"
+                                  : "text-red-600 dark:text-red-400"
+                              }`}
+                            />
+                          </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
@@ -1276,7 +1863,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                             </span>
                           )}
                         </div>
-                      </button>
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -1592,10 +2180,167 @@ export default function StaffPatronsPage(): React.ReactElement {
                           </div>
                         </div>
 
+                        {/* Account Actions */}
+                        <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+                          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                            Account Actions
+                          </h4>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {/* Print Library Card */}
+                            <button
+                              onClick={handleShowCardPreview}
+                              className="flex flex-col items-center gap-2 p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors"
+                            >
+                              <CreditCard className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Print Card</span>
+                            </button>
+
+                            {/* Find Duplicates */}
+                            <button
+                              onClick={handleFindDuplicates}
+                              className="flex flex-col items-center gap-2 p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors"
+                            >
+                              <Copy className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Find Duplicates</span>
+                            </button>
+
+                            {/* Account Settings */}
+                            <button
+                              onClick={handleLoadAccountSettings}
+                              className="flex flex-col items-center gap-2 p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors"
+                            >
+                              <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Settings</span>
+                            </button>
+
+                            {/* Merge History */}
+                            <button
+                              onClick={handleLoadMergeHistory}
+                              className="flex flex-col items-center gap-2 p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors"
+                            >
+                              <GitMerge className="w-6 h-6 text-green-600 dark:text-green-400" />
+                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Merge History</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Estate/Deceased Management (shown if applicable) */}
+                        <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <Heart className="w-5 h-5 text-gray-500" />
+                              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                Deceased / Estate Management
+                              </h4>
+                            </div>
+                          </div>
+                          <div className="p-4 bg-gray-50 dark:bg-earth-700/50 rounded-xl">
+                            {showEstatePanel && estateData ? (
+                              <div className="space-y-4">
+                                {/* Estate Status */}
+                                <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                                  <AlertOctagon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                                  <div className="flex-1">
+                                    <p className="font-medium text-amber-800 dark:text-amber-200">
+                                      Estate Follow-up Required
+                                    </p>
+                                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                                      {estateData.checkouts.length} items outstanding, ${estateData.total_fines_amount.toFixed(2)} in fines
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Estate Contact Info */}
+                                <div className="space-y-2">
+                                  <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Estate Contact</label>
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                    <input
+                                      type="text"
+                                      placeholder="Contact Name"
+                                      value={estateContactForm.estate_contact_name}
+                                      onChange={(e) => setEstateContactForm(f => ({ ...f, estate_contact_name: e.target.value }))}
+                                      className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                                    />
+                                    <input
+                                      type="email"
+                                      placeholder="Contact Email"
+                                      value={estateContactForm.estate_contact_email}
+                                      onChange={(e) => setEstateContactForm(f => ({ ...f, estate_contact_email: e.target.value }))}
+                                      className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                                    />
+                                    <input
+                                      type="tel"
+                                      placeholder="Contact Phone"
+                                      value={estateContactForm.estate_contact_phone}
+                                      onChange={(e) => setEstateContactForm(f => ({ ...f, estate_contact_phone: e.target.value }))}
+                                      className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                                    />
+                                  </div>
+                                  <button
+                                    onClick={handleUpdateEstateContact}
+                                    disabled={isUpdatingEstateContact}
+                                    className="mt-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-1"
+                                  >
+                                    {isUpdatingEstateContact ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+                                    Update Contact
+                                  </button>
+                                </div>
+
+                                {/* Outstanding Items */}
+                                {estateData.checkouts.length > 0 && (
+                                  <div className="space-y-2">
+                                    <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Outstanding Items</label>
+                                    <div className="space-y-1">
+                                      {estateData.checkouts.map((item) => (
+                                        <div key={item.checkout_id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded-lg text-sm">
+                                          <span className="text-lsc-dark dark:text-lsc-cream">{item.title}</span>
+                                          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Estate Resolution */}
+                                <div className="pt-3 border-t border-lsc-border dark:border-earth-600">
+                                  <textarea
+                                    placeholder="Resolution notes..."
+                                    value={estateResolutionNotes}
+                                    onChange={(e) => setEstateResolutionNotes(e.target.value)}
+                                    rows={2}
+                                    className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream mb-2"
+                                  />
+                                  <button
+                                    onClick={handleResolveEstate}
+                                    disabled={isResolvingEstate || estateData.checkouts.length > 0 || estateData.total_fines_amount > 0}
+                                    className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                  >
+                                    {isResolvingEstate ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                                    Mark Estate Resolved
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                  Manage patron records in case of death. This will lock the account and initiate estate follow-up procedures.
+                                </p>
+                                <button
+                                  onClick={() => setShowDeceasedModal(true)}
+                                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors whitespace-nowrap"
+                                >
+                                  <UserMinus className="w-4 h-4" />
+                                  Mark Deceased
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
                         {/* Delete Account Section */}
                         <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
                           <div className="flex items-center gap-2 mb-3">
-                            <ShieldAlert className="w-5 h-5 text-red-600" />
+                            <Shield className="w-5 h-5 text-red-600" />
                             <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                               Delete Patron Account
                             </h4>
@@ -1990,6 +2735,688 @@ export default function StaffPatronsPage(): React.ReactElement {
           </div>
         </section>
       </div>
+
+      {/* ==================== MODALS ==================== */}
+
+      {/* Find Duplicates Modal */}
+      {showDuplicatesModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Copy className="w-5 h-5 text-purple-600" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Find Duplicate Patrons
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowDuplicatesModal(false)
+                  setDuplicates([])
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto max-h-[60vh]">
+              {isLoadingDuplicates ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+                </div>
+              ) : duplicates.length === 0 ? (
+                <div className="text-center py-8">
+                  <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+                  <p className="text-lsc-dark dark:text-lsc-cream font-medium">No duplicates found</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    This patron does not appear to have any duplicate records
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                    Found {duplicates.length} potential duplicate(s). Select one to merge.
+                  </p>
+                  {duplicates.map((dup) => (
+                    <div
+                      key={dup.id}
+                      className="p-4 border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              {dup.first_name} {dup.last_name}
+                            </p>
+                            <span className={`px-2 py-0.5 text-xs rounded ${
+                              dup.match_type === 'email' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                              dup.match_type === 'name' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' :
+                              'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                            }`}>
+                              {dup.match_type} match ({Math.round(dup.match_score * 100)}%)
+                            </span>
+                          </div>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{dup.email}</p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            {dup.library_card && <span>Card: {dup.library_card}</span>}
+                            <span>{dup.total_checkouts} checkouts</span>
+                            <span>{dup.total_holds} holds</span>
+                            {dup.fines_balance > 0 && <span className="text-orange-600">${Number(dup.fines_balance).toFixed(2)} fines</span>}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleSelectDuplicateForMerge(dup)}
+                          className="px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-1"
+                        >
+                          <GitMerge className="w-4 h-4" />
+                          Merge
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Merge Preview Modal */}
+      {showMergePreviewModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-3xl w-full max-h-[80vh] overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <GitMerge className="w-5 h-5 text-green-600" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Merge Preview
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowMergePreviewModal(false)
+                  setMergePreview(null)
+                  setSelectedDuplicate(null)
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto max-h-[60vh]">
+              {isLoadingMergePreview ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-green-600" />
+                </div>
+              ) : mergePreview ? (
+                <div className="space-y-4">
+                  {/* Comparison View */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-500">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span className="text-xs font-medium text-green-700 dark:text-green-300">KEEP (Primary)</span>
+                      </div>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">{mergePreview.primary_patron.name}</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{mergePreview.primary_patron.email}</p>
+                      {mergePreview.primary_patron.library_card && (
+                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {mergePreview.primary_patron.library_card}</p>
+                      )}
+                    </div>
+                    <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border-2 border-red-500">
+                      <div className="flex items-center gap-2 mb-2">
+                        <XCircle className="w-4 h-4 text-red-600" />
+                        <span className="text-xs font-medium text-red-700 dark:text-red-300">DELETE (Secondary)</span>
+                      </div>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">{mergePreview.secondary_patron.name}</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{mergePreview.secondary_patron.email}</p>
+                      {mergePreview.secondary_patron.library_card && (
+                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {mergePreview.secondary_patron.library_card}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Transfer Summary */}
+                  <div className="p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Data to Transfer</h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.checkouts_to_transfer}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Checkouts</p>
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.holds_to_transfer}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Holds</p>
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.fines_to_transfer}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Fines</p>
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.reading_lists_to_transfer || 0}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Reading Lists</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Warning */}
+                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-amber-800 dark:text-amber-200">This action cannot be undone</p>
+                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                          The secondary patron account will be permanently deleted. All data will be transferred to the primary account. An audit record will be created for recovery purposes.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex justify-end gap-3 pt-4">
+                    <button
+                      onClick={() => {
+                        setShowMergePreviewModal(false)
+                        setMergePreview(null)
+                        setSelectedDuplicate(null)
+                      }}
+                      className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleExecuteMerge}
+                      disabled={isMerging}
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {isMerging ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <GitMerge className="w-4 h-4" />
+                      )}
+                      Confirm Merge
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Merge History Modal */}
+      {showMergeHistoryModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <History className="w-5 h-5 text-green-600" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Merge History
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowMergeHistoryModal(false)
+                  setMergeHistory(null)
+                  setSelectedMergeAudit(null)
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto max-h-[60vh]">
+              {isLoadingMergeHistory ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-green-600" />
+                </div>
+              ) : mergeHistory && mergeHistory.total_merges === 0 ? (
+                <div className="text-center py-8">
+                  <Archive className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                  <p className="text-lsc-dark dark:text-lsc-cream">No merge history</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    This patron has not been involved in any merges
+                  </p>
+                </div>
+              ) : mergeHistory ? (
+                <div className="space-y-4">
+                  {mergeHistory.as_primary.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                        <ArrowRight className="w-4 h-4 text-green-500" />
+                        Merged INTO this account ({mergeHistory.as_primary.length})
+                      </h4>
+                      <div className="space-y-2">
+                        {mergeHistory.as_primary.map((audit) => (
+                          <div
+                            key={audit.id}
+                            className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                                  Merged <strong>{audit.deleted_patron_name || `Patron #${audit.secondary_patron_id}`}</strong>
+                                </p>
+                                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                  {formatDateTime(audit.merged_at)} by {audit.merged_by_name || 'Unknown'}
+                                </p>
+                              </div>
+                              <span className="text-xs bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-2 py-1 rounded">
+                                +{audit.total_items_transferred} items
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {mergeHistory.as_secondary.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                        <Unlink className="w-4 h-4 text-red-500" />
+                        Previous merges of this ID (deleted)
+                      </h4>
+                      <div className="space-y-2">
+                        {mergeHistory.as_secondary.map((audit) => (
+                          <div
+                            key={audit.id}
+                            className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                                  Merged into Patron #{audit.primary_patron_id}
+                                </p>
+                                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                  {formatDateTime(audit.merged_at)} by {audit.merged_by_name || 'Unknown'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Library Card Preview Modal */}
+      {showCardPreviewModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-lsc-orange" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Library Card Preview
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowCardPreviewModal(false)
+                  setLibraryCardData(null)
+                  setCardPrintReason("")
+                  setIsReplacementCard(false)
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4">
+              {isLoadingCardData ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                </div>
+              ) : libraryCardData ? (
+                <div className="space-y-4">
+                  {/* Card Preview */}
+                  <div ref={cardPreviewRef} className="p-6 bg-gradient-to-br from-lsc-orange to-lsc-brown rounded-xl text-white">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-lg font-bold">{libraryCardData.library_name}</span>
+                      <span className="text-xs uppercase tracking-wider opacity-80">{selectedCardType}</span>
+                    </div>
+                    <div className="mb-4">
+                      <p className="text-xl font-semibold">{libraryCardData.patron_name}</p>
+                      <p className="font-mono text-lg tracking-wider mt-1">{libraryCardData.library_card_number}</p>
+                    </div>
+                    <div className="flex items-center justify-between text-xs opacity-80">
+                      <span>Issued: {formatDate(libraryCardData.issue_date)}</span>
+                      {libraryCardData.expiration_date && (
+                        <span>Expires: {formatDate(libraryCardData.expiration_date)}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Type Selection */}
+                  <div>
+                    <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">Card Type</label>
+                    <select
+                      value={selectedCardType}
+                      onChange={(e) => setSelectedCardType(e.target.value as "standard" | "youth" | "senior")}
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    >
+                      <option value="standard">Standard</option>
+                      <option value="youth">Youth</option>
+                      <option value="senior">Senior</option>
+                    </select>
+                  </div>
+
+                  {/* Replacement Card Checkbox */}
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isReplacementCard}
+                      onChange={(e) => setIsReplacementCard(e.target.checked)}
+                      className="w-4 h-4 text-lsc-orange rounded"
+                    />
+                    <span className="text-sm text-lsc-dark dark:text-lsc-cream">This is a replacement card</span>
+                  </label>
+
+                  {/* Reason for Replacement */}
+                  {isReplacementCard && (
+                    <div>
+                      <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">Reason</label>
+                      <input
+                        type="text"
+                        value={cardPrintReason}
+                        onChange={(e) => setCardPrintReason(e.target.value)}
+                        placeholder="Lost, damaged, name change..."
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                  )}
+
+                  {/* Print Button */}
+                  <button
+                    onClick={handlePrintCard}
+                    disabled={isPrintingCard}
+                    className="w-full py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isPrintingCard ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Printer className="w-5 h-5" />
+                    )}
+                    Print Library Card
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mark Deceased Modal */}
+      {showDeceasedModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Heart className="w-5 h-5 text-gray-500" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Mark Patron as Deceased
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowDeceasedModal(false)
+                  setDeceasedForm({})
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4">
+              {/* Warning */}
+              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-amber-800 dark:text-amber-200">Sensitive Action</p>
+                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                      This will lock the patron account and initiate estate follow-up procedures for any outstanding items or fines.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Date of Death */}
+              <div>
+                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">
+                  Date of Death (if known)
+                </label>
+                <input
+                  type="date"
+                  value={deceasedForm.date_of_death || ""}
+                  onChange={(e) => setDeceasedForm(f => ({ ...f, date_of_death: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+
+              {/* Estate Contact */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Estate Contact Information</label>
+                <input
+                  type="text"
+                  placeholder="Contact Name"
+                  value={deceasedForm.estate_contact_name || ""}
+                  onChange={(e) => setDeceasedForm(f => ({ ...f, estate_contact_name: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                />
+                <input
+                  type="email"
+                  placeholder="Contact Email"
+                  value={deceasedForm.estate_contact_email || ""}
+                  onChange={(e) => setDeceasedForm(f => ({ ...f, estate_contact_email: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                />
+                <input
+                  type="tel"
+                  placeholder="Contact Phone"
+                  value={deceasedForm.estate_contact_phone || ""}
+                  onChange={(e) => setDeceasedForm(f => ({ ...f, estate_contact_phone: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+
+              {/* Notes */}
+              <div>
+                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">Notes</label>
+                <textarea
+                  value={deceasedForm.notes || ""}
+                  onChange={(e) => setDeceasedForm(f => ({ ...f, notes: e.target.value }))}
+                  placeholder="Any additional information..."
+                  rows={3}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  onClick={() => {
+                    setShowDeceasedModal(false)
+                    setDeceasedForm({})
+                  }}
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleMarkDeceased}
+                  disabled={isMarkingDeceased}
+                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {isMarkingDeceased ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <UserMinus className="w-4 h-4" />
+                  )}
+                  Mark as Deceased
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Account Settings Modal */}
+      {showSettingsPanel && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[80vh] overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Settings className="w-5 h-5 text-blue-600" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Account Settings
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowSettingsPanel(false)
+                  setAccountSettings(null)
+                }}
+                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto max-h-[60vh]">
+              {isLoadingSettings ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                </div>
+              ) : accountSettings ? (
+                <div className="space-y-6">
+                  {/* Notification Preferences */}
+                  <div>
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                      <Bell className="w-4 h-4" />
+                      Notification Preferences
+                    </h4>
+                    <div className="space-y-3">
+                      <label className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg cursor-pointer">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Email Notifications</span>
+                        <input
+                          type="checkbox"
+                          checked={settingsForm.notification_email ?? accountSettings.notification_email}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, notification_email: e.target.checked }))}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg cursor-pointer">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">SMS Notifications</span>
+                        <input
+                          type="checkbox"
+                          checked={settingsForm.notification_sms ?? accountSettings.notification_sms}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, notification_sms: e.target.checked }))}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg cursor-pointer">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Hold Ready Alerts</span>
+                        <input
+                          type="checkbox"
+                          checked={settingsForm.notification_hold_ready ?? accountSettings.notification_hold_ready}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, notification_hold_ready: e.target.checked }))}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg cursor-pointer">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Due Date Reminders</span>
+                        <input
+                          type="checkbox"
+                          checked={settingsForm.notification_due_reminder ?? accountSettings.notification_due_reminder}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, notification_due_reminder: e.target.checked }))}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg cursor-pointer">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Overdue Notifications</span>
+                        <input
+                          type="checkbox"
+                          checked={settingsForm.notification_overdue ?? accountSettings.notification_overdue}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, notification_overdue: e.target.checked }))}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Account Limits */}
+                  <div>
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Account Limits
+                    </h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 block">Checkout Limit</label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          value={settingsForm.checkout_limit ?? accountSettings.checkout_limit}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, checkout_limit: parseInt(e.target.value) || 0 }))}
+                          className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 block">Hold Limit</label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="50"
+                          value={settingsForm.hold_limit ?? accountSettings.hold_limit}
+                          onChange={(e) => setSettingsForm(f => ({ ...f, hold_limit: parseInt(e.target.value) || 0 }))}
+                          className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Account Statistics */}
+                  <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Account Statistics</h4>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-blue-600 dark:text-blue-300">Saved Searches:</span>
+                        <span className="ml-2 font-medium text-blue-800 dark:text-blue-200">{accountSettings.saved_searches_count}</span>
+                      </div>
+                      <div>
+                        <span className="text-blue-600 dark:text-blue-300">Reading Lists:</span>
+                        <span className="ml-2 font-medium text-blue-800 dark:text-blue-200">{accountSettings.reading_lists_count}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Save Button */}
+                  <button
+                    onClick={handleSaveAccountSettings}
+                    disabled={isSavingSettings}
+                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isSavingSettings ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Save className="w-5 h-5" />
+                    )}
+                    Save Settings
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
