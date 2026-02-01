@@ -111,6 +111,9 @@ class Vendor(Base):
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
     edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
+    edi_invoices = relationship("EDIInvoice", back_populates="vendor", cascade="all, delete-orphan")
+    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="vendor", cascade="all, delete-orphan")
+    edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
 
 
 class SelectionListItem(Base):
@@ -203,6 +206,10 @@ class PurchaseOrder(Base):
     )
     created_by = relationship("User", foreign_keys=[created_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
+    edi_transactions = relationship("EDITransaction", back_populates="purchase_order", cascade="all, delete-orphan")
+    edi_invoices = relationship("EDIInvoice", back_populates="purchase_order", cascade="all, delete-orphan")
+    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="purchase_order", cascade="all, delete-orphan")
+    edi_order_responses = relationship("EDIOrderResponse", back_populates="purchase_order", cascade="all, delete-orphan")
 
     @property
     def vendor_name(self) -> str | None:
