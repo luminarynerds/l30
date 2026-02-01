@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.circulation_config import OVERDUE_GRACE_HOURS
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.permission import RoleSettings
@@ -27,7 +28,6 @@ logger = logging.getLogger(__name__)
 # Lost/damaged items still incur replacement costs (handled separately)
 FINE_FREE_MODE = True  # Master switch for fine-free operation
 OVERDUE_FINE_PER_DAY = Decimal("0.00")  # No late fees - we're fine-free!
-OVERDUE_GRACE_HOURS = 48  # 48-hour grace period before marking overdue
 
 # Accountability: Items overdue more than this many days will pause checkout privileges
 # This is a soft block (not monetary) - returns item and privileges are restored

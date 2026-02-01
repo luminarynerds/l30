@@ -9,14 +9,16 @@ Handles:
 - Setting inheritance and overrides
 """
 
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
+from app.core.timezone_utils import utc_to_local
 from app.models.multi_branch import (
     Branch,
     BranchClosure,
@@ -369,8 +371,28 @@ class BranchService:
         if check_datetime is None:
             check_datetime = datetime.now(timezone.utc)
 
-        check_date = check_datetime.date()
-        check_time = check_datetime.time()
+        # Fetch branch with library_system to get timezone
+        result = await self.db.execute(
+            select(Branch)
+            .options(joinedload(Branch.library_system))
+            .where(Branch.id == branch_id)
+        )
+        branch = result.scalar_one_or_none()
+
+        if not branch:
+            return False, "Branch not found"
+
+        # Get branch timezone from library_system, default to UTC if not set
+        branch_timezone = (
+            branch.library_system.timezone
+            if branch.library_system and branch.library_system.timezone
+            else "UTC"
+        )
+
+        # Convert UTC datetime to branch's local timezone before extracting date/time
+        local_datetime = utc_to_local(check_datetime, branch_timezone)
+        check_date = local_datetime.date()
+        check_time = local_datetime.time()
 
         # First check for closures
         result = await self.db.execute(
@@ -392,8 +414,8 @@ class BranchService:
             else:
                 return False, closure.reason
 
-        # Get today's hours
-        day_name = check_datetime.strftime("%A").lower()
+        # Get today's hours (use local datetime for correct day of week)
+        day_name = local_datetime.strftime("%A").lower()
         day_of_week = DayOfWeek(day_name)
 
         hours = await self.get_branch_hours(branch_id, check_date)
@@ -452,12 +474,47 @@ class BranchService:
         library_system_id: int | None = None,
         days_ahead: int = 30
     ) -> list[BranchClosure]:
-        """Get upcoming closures for a branch or system."""
-        today = date.today()
-        end_date = date.today()
+        """Get upcoming closures for a branch or system.
 
+        Args:
+            branch_id: Filter closures for a specific branch. When provided,
+                "today" is calculated in the branch's timezone.
+            library_system_id: Filter closures for all branches in a system.
+            days_ahead: Number of days into the future to include closures.
+                Closures with start_date within this range are returned.
+
+        Returns:
+            List of closures ordered by start_date.
+        """
+        # Determine "today" based on the appropriate timezone
+        if branch_id:
+            # Get the branch's timezone from its library system
+            result = await self.db.execute(
+                select(Branch)
+                .options(joinedload(Branch.library_system))
+                .where(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
+
+            if branch and branch.library_system and branch.library_system.timezone:
+                branch_tz = ZoneInfo(branch.library_system.timezone)
+                today = datetime.now(branch_tz).date()
+            else:
+                # Fallback to UTC if branch not found or no timezone set
+                today = datetime.now(timezone.utc).date()
+        else:
+            # For system-wide queries, use UTC as a reasonable default
+            today = datetime.now(timezone.utc).date()
+
+        # Calculate the end of the date range using days_ahead
+        end_date = today + timedelta(days=days_ahead)
+
+        # Build query: closures that haven't ended yet AND start within the date range
         query = select(BranchClosure).where(
-            BranchClosure.end_date >= today
+            and_(
+                BranchClosure.end_date >= today,
+                BranchClosure.start_date <= end_date
+            )
         )
 
         if branch_id:
