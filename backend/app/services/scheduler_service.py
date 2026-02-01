@@ -888,6 +888,134 @@ async def process_expired_suspensions() -> None:
         raise
 
 
+async def send_homebound_delivery_reminders() -> None:
+    """Send reminder notifications for homebound deliveries scheduled for tomorrow.
+
+    This job runs daily at 8 AM and:
+    1. Finds all deliveries scheduled for the next day
+    2. Sends email/SMS reminders to patrons
+    3. Includes delivery time window and item count
+    4. Respects patron notification preferences
+
+    Configurable via HOMEBOUND_DELIVERY_REMINDER_DAYS setting.
+    """
+    logger.info("Starting homebound delivery reminder job")
+    reminders_sent = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .delivery_notification_service import (
+                DeliveryNotificationService,
+                DeliveryNotificationScheduler,
+                NotificationConfig,
+            )
+
+            # Initialize notification service with config from settings
+            config = NotificationConfig(
+                email_enabled=True,
+                sms_enabled=settings.sms_enabled,
+                email_from=settings.from_email,
+                email_from_name="Library Homebound Services",
+                reminder_days_before=settings.homebound_delivery_reminder_days,
+                feedback_delay_hours=settings.homebound_feedback_delay_hours,
+            )
+
+            notification_service = DeliveryNotificationService(config)
+            scheduler_service = DeliveryNotificationScheduler(notification_service, db)
+
+            results = await scheduler_service.send_delivery_reminders()
+
+            for result in results:
+                if result.success:
+                    reminders_sent += 1
+                else:
+                    errors += 1
+                    logger.warning(
+                        f"Failed to send delivery reminder",
+                        extra={
+                            "recipient_id": result.recipient_id,
+                            "channel": result.channel.value,
+                            "error": result.error_message,
+                        },
+                    )
+
+        logger.info(
+            "Homebound delivery reminder job completed",
+            extra={
+                "reminders_sent": reminders_sent,
+                "errors": errors,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error sending homebound delivery reminders: {e}", exc_info=True)
+        raise
+
+
+async def send_homebound_feedback_requests() -> None:
+    """Send feedback request notifications for completed homebound deliveries.
+
+    This job runs daily at 10 AM and:
+    1. Finds deliveries completed 24+ hours ago (configurable)
+    2. Skips deliveries that already have feedback
+    3. Sends feedback request emails/SMS to patrons
+    4. Links to the feedback submission page
+
+    Configurable via HOMEBOUND_FEEDBACK_DELAY_HOURS setting.
+    """
+    logger.info("Starting homebound feedback request job")
+    requests_sent = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .delivery_notification_service import (
+                DeliveryNotificationService,
+                DeliveryNotificationScheduler,
+                NotificationConfig,
+            )
+
+            # Initialize notification service with config from settings
+            config = NotificationConfig(
+                email_enabled=True,
+                sms_enabled=settings.sms_enabled,
+                email_from=settings.from_email,
+                email_from_name="Library Homebound Services",
+                reminder_days_before=settings.homebound_delivery_reminder_days,
+                feedback_delay_hours=settings.homebound_feedback_delay_hours,
+            )
+
+            notification_service = DeliveryNotificationService(config)
+            scheduler_service = DeliveryNotificationScheduler(notification_service, db)
+
+            results = await scheduler_service.send_feedback_requests()
+
+            for result in results:
+                if result.success:
+                    requests_sent += 1
+                else:
+                    errors += 1
+                    logger.warning(
+                        f"Failed to send feedback request",
+                        extra={
+                            "recipient_id": result.recipient_id,
+                            "channel": result.channel.value,
+                            "error": result.error_message,
+                        },
+                    )
+
+        logger.info(
+            "Homebound feedback request job completed",
+            extra={
+                "requests_sent": requests_sent,
+                "errors": errors,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error sending homebound feedback requests: {e}", exc_info=True)
+        raise
+
+
 async def process_child_to_adult_transitions() -> None:
     """Process automatic child-to-adult account transitions.
 
@@ -1354,6 +1482,26 @@ def init_scheduler() -> None:
         misfire_grace_time=1800,  # 30 minute grace period
     )
 
+    # Homebound delivery reminders at 8 AM (day before deliveries)
+    scheduler.add_job(
+        send_homebound_delivery_reminders,
+        CronTrigger(hour=8, minute=0),
+        id="homebound_delivery_reminders",
+        name="Homebound Delivery Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
+    scheduler.add_job(
+        send_homebound_feedback_requests,
+        CronTrigger(hour=10, minute=0),
+        id="homebound_feedback_requests",
+        name="Homebound Feedback Requests",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -1370,6 +1518,8 @@ def init_scheduler() -> None:
                 "room_reservation_completion (every 15 minutes)",
                 "room_reservation_reminders (7:00 AM)",
                 "annual_closure_renewal (January 1st, 1:00 AM)",
+                "homebound_delivery_reminders (8:00 AM)",
+                "homebound_feedback_requests (10:00 AM)",
             ],
         },
     )

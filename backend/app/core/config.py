@@ -197,6 +197,20 @@ class Settings(BaseSettings):
     sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
     sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
 
+    # Mapping API (Route Optimization for Homebound Deliveries)
+    mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")  # none, google_maps, osrm, mapbox
+    google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
+    mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
+    osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
+
+    # Homebound Delivery Settings
+    homebound_default_checkout_days: int = Field(default=28, alias="HOMEBOUND_DEFAULT_CHECKOUT_DAYS")
+    homebound_delivery_reminder_days: int = Field(default=1, alias="HOMEBOUND_DELIVERY_REMINDER_DAYS")
+    homebound_feedback_delay_hours: int = Field(default=24, alias="HOMEBOUND_FEEDBACK_DELAY_HOURS")
+    homebound_max_items_per_delivery: int = Field(default=10, alias="HOMEBOUND_MAX_ITEMS_PER_DELIVERY")
+    homebound_service_time_minutes: int = Field(default=10, alias="HOMEBOUND_SERVICE_TIME_MINUTES")
+    homebound_average_speed_mph: float = Field(default=25.0, alias="HOMEBOUND_AVERAGE_SPEED_MPH")
+
     class Config:
         env_file = ".env"
         extra = "ignore"
