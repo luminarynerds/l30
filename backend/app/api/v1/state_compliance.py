@@ -390,3 +390,477 @@ async def initialize_default_configurations(
         "message": f"Initialized {created} state compliance configurations",
         "created_count": created,
     }
+
+
+# =============================================================================
+# Local (County/Municipal) Compliance Endpoints
+# =============================================================================
+
+
+@router.get("/local/{state_code}", response_model=List[dict])
+async def list_local_configs_for_state(
+    state_code: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    List all local compliance configurations for a state.
+
+    Returns county, city, and district-level compliance overrides.
+    """
+    service = StateComplianceService(db)
+    configs = await service.get_local_configs_for_state(state_code.upper())
+
+    return [
+        {
+            "id": c.id,
+            "jurisdiction_type": c.jurisdiction_type,
+            "jurisdiction_name": c.jurisdiction_name,
+            "jurisdiction_code": c.jurisdiction_code,
+            "has_privacy_override": c.privacy_stricter_than_state,
+            "has_retention_override": c.local_retention_override,
+            "sanctuary_city": c.sanctuary_city_policies,
+            "is_active": c.is_active,
+        }
+        for c in configs
+    ]
+
+
+@router.get("/effective/{state_code}", response_model=dict)
+async def get_effective_compliance(
+    state_code: str,
+    jurisdiction: Optional[str] = Query(None, description="Local jurisdiction name"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Get effective compliance requirements combining state and local.
+
+    When a jurisdiction is specified, local requirements override
+    state requirements where applicable (stricter takes precedence).
+    """
+    service = StateComplianceService(db)
+    return await service.get_effective_compliance(state_code.upper(), jurisdiction)
+
+
+# =============================================================================
+# Regulation Monitoring Endpoints
+# =============================================================================
+
+
+@router.get("/regulations", response_model=List[dict])
+async def list_regulations(
+    jurisdiction_type: Optional[str] = Query(None, description="federal, state, or local"),
+    jurisdiction_code: Optional[str] = Query(None, description="State code for state/local"),
+    status: Optional[str] = Query(None, description="proposed, pending, enacted, effective, repealed"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    List tracked regulations with optional filters.
+
+    Returns regulations being monitored for compliance changes.
+    """
+    from ...models.state_compliance import RegulationChangeStatus
+
+    status_enum = None
+    if status:
+        try:
+            status_enum = RegulationChangeStatus(status)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid status: {status}"
+            )
+
+    service = StateComplianceService(db)
+    regulations = await service.get_active_regulations(
+        jurisdiction_type=jurisdiction_type,
+        jurisdiction_code=jurisdiction_code,
+        status=status_enum,
+    )
+
+    return [
+        {
+            "id": r.id,
+            "regulation_name": r.regulation_name,
+            "regulation_number": r.regulation_number,
+            "jurisdiction_type": r.jurisdiction_type,
+            "jurisdiction_code": r.jurisdiction_code,
+            "source": r.source.value,
+            "status": r.status.value,
+            "effective_date": r.effective_date.isoformat() if r.effective_date else None,
+            "priority": r.priority,
+            "requires_action": r.requires_action,
+            "action_deadline": r.action_deadline.isoformat() if r.action_deadline else None,
+        }
+        for r in regulations
+    ]
+
+
+@router.get("/regulations/requiring-action", response_model=List[dict])
+async def list_regulations_requiring_action(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_higher),
+):
+    """
+    List regulations that require action.
+
+    Returns regulations with pending action items that haven't been reviewed.
+    Requires DIRECTOR or higher access.
+    """
+    service = StateComplianceService(db)
+    regulations = await service.get_regulations_requiring_action()
+
+    return [
+        {
+            "id": r.id,
+            "regulation_name": r.regulation_name,
+            "regulation_number": r.regulation_number,
+            "jurisdiction_type": r.jurisdiction_type,
+            "priority": r.priority,
+            "action_deadline": r.action_deadline.isoformat() if r.action_deadline else None,
+            "action_notes": r.action_notes,
+            "affects": {
+                "patron_privacy": r.affects_patron_privacy,
+                "data_retention": r.affects_data_retention,
+                "law_enforcement": r.affects_law_enforcement,
+                "accessibility": r.affects_accessibility,
+            },
+        }
+        for r in regulations
+    ]
+
+
+@router.get("/regulations/deadlines", response_model=List[dict])
+async def get_regulation_deadlines(
+    days_ahead: int = Query(30, ge=1, le=365),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Get upcoming regulation action deadlines.
+
+    Returns deadlines within the specified number of days, including overdue items.
+    """
+    service = StateComplianceService(db)
+    return await service.check_regulation_deadlines(days_ahead)
+
+
+@router.get("/alerts", response_model=List[dict])
+async def list_unresolved_alerts(
+    priority: Optional[str] = Query(None, description="critical, high, medium, low"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    List unresolved regulation alerts.
+
+    Returns alerts that haven't been resolved, optionally filtered by priority.
+    """
+    service = StateComplianceService(db)
+    alerts = await service.get_unresolved_alerts(priority=priority)
+
+    return [
+        {
+            "id": a.id,
+            "regulation_monitor_id": a.regulation_monitor_id,
+            "alert_type": a.alert_type,
+            "title": a.title,
+            "description": a.description,
+            "priority": a.priority,
+            "assigned_to_id": a.assigned_to_id,
+            "created_at": a.created_at.isoformat() if a.created_at else None,
+        }
+        for a in alerts
+    ]
+
+
+@router.post("/alerts/{alert_id}/resolve")
+async def resolve_regulation_alert(
+    alert_id: int,
+    resolution_notes: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_higher),
+):
+    """
+    Mark a regulation alert as resolved.
+
+    Requires DIRECTOR or higher access.
+    """
+    service = StateComplianceService(db)
+    try:
+        alert = await service.resolve_alert(
+            alert_id=alert_id,
+            resolved_by_id=current_user.id,
+            resolution_notes=resolution_notes,
+        )
+        return {
+            "message": "Alert resolved",
+            "alert_id": alert.id,
+            "resolved_at": alert.resolved_at.isoformat(),
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+# =============================================================================
+# Compliance Dashboard Endpoints
+# =============================================================================
+
+
+@router.get("/dashboard", response_model=dict)
+async def get_compliance_dashboard(
+    state_code: Optional[str] = Query(None, description="Filter by state"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Get compliance dashboard data.
+
+    Returns aggregated compliance data including deadlines, alerts,
+    compliance scores, and status summaries.
+    """
+    service = StateComplianceService(db)
+    return await service.get_compliance_dashboard_data(
+        user_id=current_user.id,
+        state_code=state_code.upper() if state_code else None,
+    )
+
+
+@router.put("/dashboard/config", response_model=dict)
+async def update_dashboard_config(
+    enabled_widgets: Optional[List[str]] = None,
+    email_alerts_enabled: Optional[bool] = None,
+    alert_frequency: Optional[str] = None,
+    default_state_filter: Optional[str] = None,
+    default_date_range_days: Optional[int] = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Update user's compliance dashboard configuration.
+
+    Allows customizing which widgets to display and alert preferences.
+    """
+    service = StateComplianceService(db)
+    kwargs = {}
+    if enabled_widgets is not None:
+        kwargs["enabled_widgets"] = enabled_widgets
+    if email_alerts_enabled is not None:
+        kwargs["email_alerts_enabled"] = email_alerts_enabled
+    if alert_frequency is not None:
+        kwargs["alert_frequency"] = alert_frequency
+    if default_state_filter is not None:
+        kwargs["default_state_filter"] = default_state_filter.upper()
+    if default_date_range_days is not None:
+        kwargs["default_date_range_days"] = default_date_range_days
+
+    config = await service.create_or_update_dashboard_config(
+        user_id=current_user.id, **kwargs
+    )
+
+    return {
+        "message": "Dashboard configuration updated",
+        "enabled_widgets": config.enabled_widgets,
+        "email_alerts_enabled": config.email_alerts_enabled,
+        "alert_frequency": config.alert_frequency,
+    }
+
+
+# =============================================================================
+# VPAT (Accessibility) Endpoints
+# =============================================================================
+
+
+@router.get("/vpat/current", response_model=dict)
+async def get_current_vpat(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Get the current VPAT report.
+
+    Returns the most recent VPAT (Voluntary Product Accessibility Template)
+    accessibility conformance report.
+    """
+    service = StateComplianceService(db)
+    vpat = await service.get_current_vpat()
+
+    if not vpat:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No VPAT report found"
+        )
+
+    return {
+        "id": vpat.id,
+        "report_name": vpat.report_name,
+        "report_version": vpat.report_version,
+        "product_name": vpat.product_name,
+        "product_version": vpat.product_version,
+        "evaluation_date": vpat.evaluation_date.isoformat(),
+        "overall_conformance": vpat.overall_conformance.value,
+        "wcag_version": vpat.wcag_version,
+        "wcag_level": vpat.wcag_level,
+        "is_current": vpat.is_current,
+    }
+
+
+@router.get("/vpat/{vpat_id}/document", response_model=dict)
+async def get_vpat_document(
+    vpat_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Generate a complete VPAT document.
+
+    Returns the full VPAT document structure that can be rendered
+    to HTML, PDF, or other formats.
+    """
+    service = StateComplianceService(db)
+    try:
+        return await service.generate_vpat_document(vpat_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+class CreateVPATRequest(BaseModel):
+    """Request to create a new VPAT report."""
+    report_name: str = Field(..., min_length=1, max_length=255)
+    report_version: str = Field(..., min_length=1, max_length=20)
+    evaluation_date: date
+    product_version: Optional[str] = None
+    evaluator_name: Optional[str] = None
+    evaluator_organization: Optional[str] = None
+    wcag_version: str = "2.1"
+    wcag_level: str = "AA"
+    initialize_criteria: bool = True
+
+
+@router.post("/vpat", status_code=status.HTTP_201_CREATED, response_model=dict)
+async def create_vpat_report(
+    request: CreateVPATRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_higher),
+):
+    """
+    Create a new VPAT report.
+
+    Creates a new VPAT accessibility conformance report. If initialize_criteria
+    is True, populates the report with all WCAG 2.1 AA criteria.
+
+    Requires DIRECTOR or higher access.
+    """
+    from ...models.state_compliance import VPATConformanceLevel
+
+    service = StateComplianceService(db)
+    vpat = await service.create_vpat_report(
+        report_name=request.report_name,
+        report_version=request.report_version,
+        evaluation_date=request.evaluation_date,
+        created_by_id=current_user.id,
+        product_version=request.product_version,
+        evaluator_name=request.evaluator_name,
+        evaluator_organization=request.evaluator_organization,
+        wcag_version=request.wcag_version,
+        wcag_level=request.wcag_level,
+    )
+
+    criteria_count = 0
+    if request.initialize_criteria:
+        criteria_count = await service.initialize_vpat_with_default_criteria(
+            vpat_report_id=vpat.id,
+            default_conformance=VPATConformanceLevel.NOT_EVALUATED,
+        )
+
+    return {
+        "id": vpat.id,
+        "report_name": vpat.report_name,
+        "report_version": vpat.report_version,
+        "criteria_initialized": criteria_count,
+        "message": f"VPAT report created with {criteria_count} criteria",
+    }
+
+
+@router.get("/vpat/{vpat_id}/criteria", response_model=List[dict])
+async def get_vpat_criteria(
+    vpat_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_or_higher),
+):
+    """
+    Get all criteria for a VPAT report.
+
+    Returns the evaluation status for each WCAG criterion.
+    """
+    service = StateComplianceService(db)
+    criteria = await service.get_vpat_criteria(vpat_id)
+
+    return [
+        {
+            "id": c.id,
+            "standard": c.standard,
+            "criterion_id": c.criterion_id,
+            "criterion_name": c.criterion_name,
+            "level": c.level,
+            "conformance_level": c.conformance_level.value,
+            "remarks": c.remarks,
+        }
+        for c in criteria
+    ]
+
+
+class UpdateVPATCriterionRequest(BaseModel):
+    """Request to update a VPAT criterion."""
+    conformance_level: str = Field(..., description="supports, partially_supports, does_not_support, not_applicable")
+    remarks: Optional[str] = None
+
+
+@router.put("/vpat/criteria/{criterion_id}", response_model=dict)
+async def update_vpat_criterion(
+    criterion_id: int,
+    request: UpdateVPATCriterionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_higher),
+):
+    """
+    Update a VPAT criterion evaluation.
+
+    Sets the conformance level and remarks for a specific criterion.
+    Requires DIRECTOR or higher access.
+    """
+    from sqlalchemy import select
+    from ...models.state_compliance import VPATConformanceLevel, VPATCriterion
+
+    try:
+        conformance = VPATConformanceLevel(request.conformance_level)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid conformance level: {request.conformance_level}"
+        )
+
+    result = await db.execute(
+        select(VPATCriterion).where(VPATCriterion.id == criterion_id)
+    )
+    criterion = result.scalar_one_or_none()
+
+    if not criterion:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Criterion {criterion_id} not found"
+        )
+
+    criterion.conformance_level = conformance
+    criterion.remarks = request.remarks
+    await db.commit()
+
+    return {
+        "id": criterion.id,
+        "criterion_id": criterion.criterion_id,
+        "conformance_level": criterion.conformance_level.value,
+        "remarks": criterion.remarks,
+        "message": "Criterion updated",
+    }
