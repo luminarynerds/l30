@@ -25,7 +25,7 @@ export async function issueCertificate(courseId: number): Promise<Certificate> {
   try {
     return await fetchApi<Certificate>(`/learning/courses/${courseId}/certificate`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -38,7 +38,7 @@ export async function issueCertificate(courseId: number): Promise<Certificate> {
 export async function getMyCertificates(): Promise<Certificate[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Certificate[]>('/learning/certificates', { token: token || undefined })
+    return await fetchApi<Certificate[]>('/learning/certificates', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -50,7 +50,7 @@ export async function getMyCertificates(): Promise<Certificate[]> {
 export async function verifyCertificate(certificateNumber: string): Promise<CertificateVerification> {
   const token = getAccessToken()
   try {
-    return await fetchApi<CertificateVerification>(`/learning/certificates/${encodeURIComponent(certificateNumber)}/verify`, { token: token || undefined })
+    return await fetchApi<CertificateVerification>(`/learning/certificates/${encodeURIComponent(certificateNumber)}/verify`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')

@@ -134,7 +134,7 @@ export async function getSkills(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Skill[]; total: number }>(`/training/skills${query}`, { token: token || undefined })
+    return await fetchApi<{ items: Skill[]; total: number }>(`/training/skills${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -146,7 +146,7 @@ export async function getSkills(params?: {
 export async function getSkill(id: number): Promise<Skill> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Skill>(`/training/skills/${id}`, { token: token || undefined })
+    return await fetchApi<Skill>(`/training/skills/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -160,7 +160,7 @@ export async function createSkill(data: SkillCreateData): Promise<Skill> {
   try {
     return await fetchApi<Skill>('/training/skills', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -176,7 +176,7 @@ export async function updateSkill(id: number, data: SkillUpdateData): Promise<Sk
   try {
     return await fetchApi<Skill>(`/training/skills/${id}`, {
       method: 'PUT',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -192,7 +192,7 @@ export async function deleteSkill(id: number): Promise<void> {
   try {
     await fetchApi<void>(`/training/skills/${id}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -206,7 +206,7 @@ export async function deleteSkill(id: number): Promise<void> {
 export async function getSkillGapAnalysis(): Promise<SkillGapAnalysis[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<SkillGapAnalysis[]>('/training/skills/gap-analysis', { token: token || undefined })
+    return await fetchApi<SkillGapAnalysis[]>('/training/skills/gap-analysis', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -218,7 +218,7 @@ export async function getSkillGapAnalysis(): Promise<SkillGapAnalysis[]> {
 export async function getSkillAssessmentQuestions(skillId: number): Promise<AssessmentQuestion[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<AssessmentQuestion[]>(`/training/skills/${skillId}/questions`, { token: token || undefined })
+    return await fetchApi<AssessmentQuestion[]>(`/training/skills/${skillId}/questions`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -232,7 +232,7 @@ export async function createAssessmentQuestion(skillId: number, data: Omit<Asses
   try {
     return await fetchApi<AssessmentQuestion>(`/training/skills/${skillId}/questions`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -248,7 +248,7 @@ export async function deleteAssessmentQuestion(skillId: number, questionId: numb
   try {
     await fetchApi<void>(`/training/skills/${skillId}/questions/${questionId}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -264,7 +264,7 @@ export async function reorderAssessmentQuestions(skillId: number, questionIds: n
   try {
     await fetchApi<void>(`/training/skills/${skillId}/questions/reorder`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { question_ids: questionIds },
       skipJsonParse: true,
     })
@@ -283,7 +283,7 @@ export async function getUsersBySkillLevel(skillId: number, params?: { min_level
   if (params?.max_level) searchParams.set('max_level', params.max_level.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<UserSkillProgress[]>(`/training/skills/${skillId}/users${query}`, { token: token || undefined })
+    return await fetchApi<UserSkillProgress[]>(`/training/skills/${skillId}/users${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -305,7 +305,7 @@ export async function getCohorts(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Cohort[]; total: number }>(`/cohorts${query}`, { token: token || undefined })
+    return await fetchApi<{ items: Cohort[]; total: number }>(`/cohorts${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -317,7 +317,7 @@ export async function getCohorts(params?: {
 export async function getCohort(id: number): Promise<Cohort & { members: CohortMember[]; trainings: CohortTraining[] }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Cohort & { members: CohortMember[]; trainings: CohortTraining[] }>(`/cohorts/${id}`, { token: token || undefined })
+    return await fetchApi<Cohort & { members: CohortMember[]; trainings: CohortTraining[] }>(`/cohorts/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -331,7 +331,7 @@ export async function createCohort(data: CohortCreateData): Promise<Cohort> {
   try {
     return await fetchApi<Cohort>('/cohorts', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -347,7 +347,7 @@ export async function updateCohort(id: number, data: CohortUpdateData): Promise<
   try {
     return await fetchApi<Cohort>(`/cohorts/${id}`, {
       method: 'PUT',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -363,7 +363,7 @@ export async function deleteCohort(id: number): Promise<void> {
   try {
     await fetchApi<void>(`/cohorts/${id}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -379,7 +379,7 @@ export async function addCohortMember(cohortId: number, data: { user_id: number;
   try {
     return await fetchApi<CohortMember>(`/cohorts/${cohortId}/members`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -395,7 +395,7 @@ export async function removeCohortMember(cohortId: number, userId: number): Prom
   try {
     await fetchApi<void>(`/cohorts/${cohortId}/members/${userId}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -411,7 +411,7 @@ export async function addCohortTraining(cohortId: number, data: { training_id: n
   try {
     return await fetchApi<CohortTraining>(`/cohorts/${cohortId}/trainings`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -427,7 +427,7 @@ export async function removeCohortTraining(cohortId: number, trainingId: number)
   try {
     await fetchApi<void>(`/cohorts/${cohortId}/trainings/${trainingId}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
