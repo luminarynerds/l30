@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
@@ -16,6 +17,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   showSearchChips = true,
 }) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
 
   // Use translated defaults if no props provided
@@ -28,10 +30,11 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     }
   }
 
+  // Quick chips that navigate directly to relevant pages
   const quickChips = [
-    { key: 'digitalResources', label: t('home.hero.chips.digitalResources') },
-    { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents') },
-    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours') },
+    { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
+    { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' },
+    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' },
   ]
 
   return (
@@ -77,9 +80,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           {quickChips.map((chip) => (
             <button
               key={chip.key}
-              onClick={() => {
-                setSearchQuery(chip.label)
-              }}
+              onClick={() => navigate(chip.link)}
               className="text-xs font-medium px-3 py-1.5 rounded-full bg-lsc-border dark:bg-earth-700 hover:bg-lsc-border/80 dark:hover:bg-earth-600 text-lsc-brown dark:text-lsc-cream transition"
             >
               {chip.label}
