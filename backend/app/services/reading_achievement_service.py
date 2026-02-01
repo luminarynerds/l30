@@ -339,6 +339,24 @@ class ReadingAchievementService:
         )
         registration = reg_result.scalar_one_or_none()
 
+        # Get program for goal type
+        program = None
+        if registration:
+            program_result = await self.db.execute(
+                select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
+            )
+            program = program_result.scalar_one_or_none()
+
+        # Calculate goal progress percentage for goal badges
+        goal_progress = 0
+        if registration and registration.goal_target and registration.goal_target > 0 and program:
+            if program.reading_goal_type == "minutes":
+                goal_progress = (stats["minutes"] / registration.goal_target) * 100
+            elif program.reading_goal_type == "books":
+                goal_progress = (stats["books"] / registration.goal_target) * 100
+            elif program.reading_goal_type == "pages":
+                goal_progress = (stats["pages"] / registration.goal_target) * 100
+
         progress_list = []
         for badge_id, badge_def in BADGE_DEFINITIONS.items():
             badge_type = badge_def["type"]
@@ -356,8 +374,8 @@ class ReadingAchievementService:
             elif badge_type == "ratings":
                 current = stats["ratings"]
             elif badge_type == "goal":
-                # Skip goal badges for now - complex calculation
-                current = 0
+                # Goal badges use progress percentage as current value
+                current = round(goal_progress, 1)
             else:
                 current = 0
 
