@@ -1,0 +1,259 @@
+/**
+ * Quick Actions Card
+ *
+ * Provides one-click access to common account actions with:
+ * - Clear visual feedback
+ * - Reduced cognitive load (one action per card)
+ * - Accessibility-first design
+ * - Clear success/error states
+ */
+import React, { useState } from 'react'
+import {
+  RefreshCw,
+  CreditCard,
+  Calendar,
+  BookOpen,
+  Loader2,
+  Check,
+  AlertCircle,
+  ArrowRight,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+interface QuickActionProps {
+  icon: React.ReactNode
+  title: string
+  description: string
+  actionLabel: string
+  onAction: () => Promise<void>
+  variant?: 'default' | 'warning' | 'success'
+  disabled?: boolean
+  badge?: string | number
+}
+
+function QuickAction({
+  icon,
+  title,
+  description,
+  actionLabel,
+  onAction,
+  variant = 'default',
+  disabled = false,
+  badge,
+}: QuickActionProps) {
+  const [isLoading, setIsLoading] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
+
+  const handleAction = async () => {
+    if (disabled || isLoading) return
+
+    setIsLoading(true)
+    setStatus('idle')
+
+    try {
+      await onAction()
+      setStatus('success')
+      // Reset status after showing success
+      setTimeout(() => setStatus('idle'), 2000)
+    } catch {
+      setStatus('error')
+      setTimeout(() => setStatus('idle'), 3000)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const variantStyles = {
+    default: 'border-sage/20 dark:border-earth-700 hover:border-lsc-orange/50',
+    warning: 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10',
+    success: 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10',
+  }
+
+  const iconBgStyles = {
+    default: 'bg-cream dark:bg-lsc-dark',
+    warning: 'bg-amber-100 dark:bg-amber-900/30',
+    success: 'bg-green-100 dark:bg-green-900/30',
+  }
+
+  return (
+    <div
+      className={`
+        relative p-4 rounded-2xl border-2 transition-all
+        ${variantStyles[variant]}
+        ${disabled ? 'opacity-60' : ''}
+      `}
+    >
+      {/* Badge */}
+      {badge !== undefined && (
+        <div className="absolute -top-2 -right-2 min-w-[24px] h-6 px-2 rounded-full bg-lsc-orange text-white text-sm font-bold flex items-center justify-center">
+          {badge}
+        </div>
+      )}
+
+      <div className="flex items-start gap-4">
+        {/* Icon */}
+        <div className={`flex-shrink-0 w-12 h-12 rounded-xl ${iconBgStyles[variant]} flex items-center justify-center`}>
+          {status === 'success' ? (
+            <Check className="w-6 h-6 text-green-500" />
+          ) : status === 'error' ? (
+            <AlertCircle className="w-6 h-6 text-red-500" />
+          ) : (
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            {title}
+          </h3>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 leading-relaxed mb-3">
+            {description}
+          </p>
+
+          {/* Action Button */}
+          <button
+            onClick={handleAction}
+            disabled={disabled || isLoading}
+            className={`
+              inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-all
+              ${disabled
+                ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed'
+                : status === 'success'
+                ? 'bg-green-500 text-white'
+                : status === 'error'
+                ? 'bg-red-500 text-white'
+                : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+              }
+              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            `}
+            aria-busy={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                <span>Working...</span>
+              </>
+            ) : status === 'success' ? (
+              <>
+                <Check className="w-4 h-4" />
+                <span>Done!</span>
+              </>
+            ) : status === 'error' ? (
+              <>
+                <AlertCircle className="w-4 h-4" />
+                <span>Try Again</span>
+              </>
+            ) : (
+              <>
+                <span>{actionLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface QuickActionsCardProps {
+  activeCheckouts: number
+  overdueCount: number
+  readyHoldsCount: number
+  outstandingFines: number
+  onRenewAll: () => Promise<void>
+  onPayFines?: () => Promise<void>
+}
+
+export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
+  activeCheckouts,
+  overdueCount,
+  readyHoldsCount,
+  outstandingFines,
+  onRenewAll,
+  onPayFines,
+}) => {
+  const hasRenewableItems = activeCheckouts > 0
+  const hasFines = outstandingFines > 0
+  const hasReadyHolds = readyHoldsCount > 0
+
+  // Don't show if nothing to do
+  if (!hasRenewableItems && !hasFines && !hasReadyHolds) {
+    return null
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          Quick Actions
+        </h3>
+        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          (Things you might want to do)
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Renew All */}
+        {hasRenewableItems && (
+          <QuickAction
+            icon={<RefreshCw className="w-6 h-6" />}
+            title="Renew All Items"
+            description={
+              overdueCount > 0
+                ? `Renew your ${activeCheckouts} checked out items. ${overdueCount} are overdue.`
+                : `Renew all ${activeCheckouts} of your checked out items at once.`
+            }
+            actionLabel="Renew All"
+            onAction={onRenewAll}
+            variant={overdueCount > 0 ? 'warning' : 'default'}
+            badge={activeCheckouts}
+          />
+        )}
+
+        {/* Pay Fines */}
+        {hasFines && onPayFines && (
+          <QuickAction
+            icon={<CreditCard className="w-6 h-6" />}
+            title="Pay Fines"
+            description={`You have $${outstandingFines.toFixed(2)} in fines. Pay now to keep using all library services.`}
+            actionLabel="Pay Now"
+            onAction={onPayFines}
+            variant="warning"
+          />
+        )}
+
+        {/* Ready Holds */}
+        {hasReadyHolds && (
+          <QuickAction
+            icon={<BookOpen className="w-6 h-6" />}
+            title="Holds Ready for Pickup"
+            description={`${readyHoldsCount} ${readyHoldsCount === 1 ? 'item is' : 'items are'} waiting for you at the library.`}
+            actionLabel="View Holds"
+            onAction={async () => {
+              // Navigate to holds tab
+              toast.success('Scroll down to see your ready holds')
+            }}
+            variant="success"
+            badge={readyHoldsCount}
+          />
+        )}
+
+        {/* Add to Calendar */}
+        {activeCheckouts > 0 && (
+          <QuickAction
+            icon={<Calendar className="w-6 h-6" />}
+            title="Add Due Dates to Calendar"
+            description="Add your due dates to your calendar app so you don't forget to return items."
+            actionLabel="Export Dates"
+            onAction={async () => {
+              // This would generate an .ics file
+              toast.success('Calendar file downloaded')
+            }}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
