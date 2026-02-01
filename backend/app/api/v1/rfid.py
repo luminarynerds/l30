@@ -868,9 +868,10 @@ async def get_dashboard(
 async def rfid_websocket(
     websocket: WebSocket,
     subscriptions: Optional[str] = Query(None),
+    session_id: Optional[str] = Query(None, alias="sessionId"),
 ):
     """
-    WebSocket endpoint for real-time RFID updates.
+    WebSocket endpoint for real-time RFID updates with reconnection support.
 
     Connect with optional subscription channels:
     - session:{session_id} - Updates for a specific session
@@ -878,22 +879,39 @@ async def rfid_websocket(
     - security - All security alerts
     - all - All events (default)
 
-    Query parameter 'subscriptions' is a comma-separated list of channels.
+    Query parameters:
+    - subscriptions: Comma-separated list of channels (e.g., "session:1,security")
+    - sessionId: Session ID from previous connection for reconnection support
+
     Example: /api/v1/rfid/ws?subscriptions=session:1,security
+    Reconnect: /api/v1/rfid/ws?sessionId=abc123&subscriptions=session:1,security
 
     Messages sent to clients:
+    - session_init: Sent on connect with session ID and queued message count
+    - queue_delivered: Sent after delivering queued messages on reconnect
     - scan: Tag was scanned
     - security_alert: Security gate triggered
     - session_status: Session started/ended/updated
     - reader_status: Reader came online/offline
     - batch_progress: Progress during batch checkout/checkin
+
+    Features:
+    - Messages are queued for up to 5 minutes during disconnection
+    - Maximum 100 messages queued per client
+    - Session preserved for 10 minutes after disconnect
+    - Oldest messages dropped when queue is full (graceful degradation)
     """
     # Parse subscriptions
     sub_list = None
     if subscriptions:
         sub_list = [s.strip() for s in subscriptions.split(",") if s.strip()]
 
-    await rfid_ws_manager.connect(websocket, sub_list)
+    # Connect with optional session_id for reconnection
+    assigned_session_id = await rfid_ws_manager.connect(
+        websocket,
+        sub_list,
+        session_id=session_id
+    )
 
     try:
         while True:
@@ -921,10 +939,56 @@ async def rfid_websocket(
             elif data.get("action") == "ping":
                 await websocket.send_json({"event_type": "pong"})
 
+            elif data.get("action") == "get_session_info":
+                # Allow client to query their session info
+                session_info = rfid_ws_manager.get_session_info(assigned_session_id)
+                await websocket.send_json({
+                    "event_type": "session_info",
+                    "session": session_info,
+                })
+
+            elif data.get("action") == "terminate_session":
+                # Client explicitly wants to end session (e.g., logout)
+                await rfid_ws_manager.terminate_session(assigned_session_id)
+                await websocket.send_json({
+                    "event_type": "session_terminated",
+                    "session_id": assigned_session_id,
+                })
+                # Close the connection after termination
+                await websocket.close()
+                break
+
     except WebSocketDisconnect:
         await rfid_ws_manager.disconnect(websocket)
     except Exception as e:
         await rfid_ws_manager.disconnect(websocket)
+
+
+@router.get("/ws/session/{session_id}")
+async def get_websocket_session_info(
+    session_id: str,
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about a specific WebSocket session (admin only)."""
+    require_admin(current_user)
+    session_info = rfid_ws_manager.get_session_info(session_id)
+    if not session_info:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
+    return session_info
+
+
+@router.delete("/ws/session/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def terminate_websocket_session(
+    session_id: str,
+    current_user: User = Depends(get_current_user),
+):
+    """Terminate a WebSocket session (admin only)."""
+    require_admin(current_user)
+    session_info = rfid_ws_manager.get_session_info(session_id)
+    if not session_info:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
+    await rfid_ws_manager.terminate_session(session_id)
+    return None
 
 
 @router.get("/ws/stats")
