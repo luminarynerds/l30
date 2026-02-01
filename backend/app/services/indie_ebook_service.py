@@ -33,6 +33,7 @@ from ..schemas.indie_author import AIReviewResult
 from .ollama_service import get_ollama_service, OllamaError
 from .recommendation_service import get_recommendation_service
 from .trending_service import get_trending_service
+from .storage_service import get_storage, StorageService
 
 logger = logging.getLogger(__name__)
 
@@ -197,6 +198,68 @@ class EbookFileService:
             )
 
         return str(file_path), file_hash, file_size
+
+    async def save_file_to_storage(
+        self,
+        file: BinaryIO,
+        author_id: int,
+        ebook_id: int,
+        original_filename: str,
+        storage: StorageService = None
+    ) -> tuple[str, str, int]:
+        """
+        Save uploaded file using the storage abstraction layer.
+
+        This method supports both local and S3 storage backends,
+        enabling horizontal scaling of the application.
+
+        Args:
+            file: File-like object to upload
+            author_id: ID of the author
+            ebook_id: ID of the ebook
+            original_filename: Original name of the uploaded file
+            storage: StorageService instance (uses global if not provided)
+
+        Returns:
+            Tuple of (storage_key, file_hash, file_size)
+        """
+        if storage is None:
+            storage = get_storage()
+
+        # Generate storage key
+        key = storage.generate_unique_key(
+            prefix=f"indie_ebooks/{author_id}",
+            filename=original_filename,
+            include_timestamp=True,
+        )
+
+        # Determine content type from extension
+        ext = Path(original_filename).suffix.lower()
+        content_types = {
+            ".pdf": "application/pdf",
+            ".epub": "application/epub+zip",
+            ".mobi": "application/x-mobipocket-ebook",
+            ".azw3": "application/vnd.amazon.ebook",
+        }
+        content_type = content_types.get(ext, "application/octet-stream")
+
+        try:
+            storage_path, file_hash, file_size = await storage.upload_file(
+                file_data=file,
+                key=key,
+                content_type=content_type,
+            )
+            logger.info(
+                f"Saved ebook file via storage service: key={key}, "
+                f"hash={file_hash[:16]}..., size={file_size}"
+            )
+            return storage_path, file_hash, file_size
+        except Exception as e:
+            logger.error(f"Failed to save ebook file via storage service: {e}")
+            raise InternalServerError(
+                code=ErrorCode.FILE_OPERATION_ERROR,
+                message="Failed to save ebook file"
+            )
 
     async def delete_file(self, file_path: str) -> bool:
         """Delete a file from storage."""
