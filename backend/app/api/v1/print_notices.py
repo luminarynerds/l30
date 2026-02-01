@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
+from ...utils.range_response import create_range_response
 from ...models.print_notice import (
     PrintNotice, PrintNoticeBatch, PrintNoticeBatchStatus,
     PrintNoticeCostConfig, PrintNoticeHistory, PrintNoticeStatus, PrintNoticeType
@@ -345,10 +346,24 @@ async def get_notice(
 @router.get("/notices/{notice_id}/pdf")
 async def get_notice_pdf(
     notice_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Download the PDF for a specific notice."""
+    """
+    Download the PDF for a specific notice.
+
+    Supports HTTP 206 Partial Content for resumable downloads:
+    - Use Range header to request specific byte ranges
+    - Example: Range: bytes=0-1023 (first 1KB)
+    - Example: Range: bytes=1024- (from 1KB to end)
+
+    Returns:
+    - 200 OK: Full file content (no Range header)
+    - 206 Partial Content: Requested byte range(s)
+    - 304 Not Modified: If ETag matches (cache hit)
+    - 416 Range Not Satisfiable: Invalid range requested
+    """
     service = PrintNoticeService(db)
     notice = await service.get_notice(notice_id)
 
@@ -358,10 +373,13 @@ async def get_notice_pdf(
     if not notice.pdf_file_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF not yet generated")
 
-    return FileResponse(
-        notice.pdf_file_path,
+    # Return range-aware response with streaming support
+    return await create_range_response(
+        request=request,
+        file_path=notice.pdf_file_path,
         media_type="application/pdf",
-        filename=f"notice_{notice_id}.pdf"
+        filename=f"notice_{notice_id}.pdf",
+        include_etag=True
     )
 
 
@@ -568,10 +586,24 @@ async def generate_batch_pdfs(
 @router.get("/batches/{batch_id}/manifest")
 async def get_batch_manifest(
     batch_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Download the manifest PDF for a batch."""
+    """
+    Download the manifest PDF for a batch.
+
+    Supports HTTP 206 Partial Content for resumable downloads:
+    - Use Range header to request specific byte ranges
+    - Example: Range: bytes=0-1023 (first 1KB)
+    - Example: Range: bytes=1024- (from 1KB to end)
+
+    Returns:
+    - 200 OK: Full file content (no Range header)
+    - 206 Partial Content: Requested byte range(s)
+    - 304 Not Modified: If ETag matches (cache hit)
+    - 416 Range Not Satisfiable: Invalid range requested
+    """
     service = PrintNoticeService(db)
     batch = await service.get_batch(batch_id)
 
@@ -581,10 +613,13 @@ async def get_batch_manifest(
     if not batch.manifest_pdf_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Manifest not yet generated")
 
-    return FileResponse(
-        batch.manifest_pdf_path,
+    # Return range-aware response with streaming support
+    return await create_range_response(
+        request=request,
+        file_path=batch.manifest_pdf_path,
         media_type="application/pdf",
-        filename=f"manifest_{batch.batch_number}.pdf"
+        filename=f"manifest_{batch.batch_number}.pdf",
+        include_etag=True
     )
 
 

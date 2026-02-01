@@ -18,7 +18,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_quizzes, library_agents, lifecycle, linked_data,
                      notifications, organization_features, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
-                     reading_programs, releases, reports, roles, rubrics, sip2, sparql, staff,
+                     reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
                      users, z3950_cataloging)
@@ -32,6 +32,7 @@ from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 from .services.sip2 import init_sip2_server, shutdown_sip2_server
+from .services.rfid_websocket import rfid_ws_manager
 
 # Initialize logging and monitoring
 setup_logging()
@@ -272,6 +273,9 @@ app.include_router(sparql.router, prefix="/api/v1")
 # SIP2 self-checkout terminal management
 app.include_router(sip2.router, prefix="/api/v1")
 
+# RFID reader and tag management
+app.include_router(rfid.router, prefix="/api/v1")
+
 # Streaming services (Hoopla, Kanopy)
 app.include_router(streaming.router, prefix="/api/v1")
 
@@ -304,10 +308,18 @@ async def startup_event():
             },
         )
 
+    # Start RFID WebSocket session cleanup task
+    await rfid_ws_manager.start_cleanup_task()
+    logger.info("RFID WebSocket cleanup task started")
+
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown, stop scheduler, and dispose database connections."""
+    # Stop RFID WebSocket cleanup task
+    await rfid_ws_manager.stop_cleanup_task()
+    logger.info("RFID WebSocket cleanup task stopped")
+
     # Shutdown SIP2 server
     if settings.sip2_enabled:
         await shutdown_sip2_server()
