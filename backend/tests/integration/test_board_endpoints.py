@@ -1034,3 +1034,318 @@ class TestVoteStateManagement:
 
         assert response.status_code == 400
         assert "not open" in response.json()["detail"].lower()
+
+
+# ============ Public Meeting Notice Compliance Tests ============
+
+
+@pytest.mark.integration
+class TestPublicMeetingNoticeCompliance:
+    """Test public meeting notice compliance endpoints."""
+
+    async def test_generate_meeting_notice(self, client, staff_user, test_meeting, test_db):
+        """Test generating a public meeting notice."""
+        from app.models.board import AgendaItem
+
+        # Add agenda items
+        agenda_item = AgendaItem(
+            meeting_id=test_meeting.id,
+            item_number="1",
+            title="Call to Order",
+            description="Opening of meeting",
+            sort_order=1,
+            created_by_id=staff_user.id,
+        )
+        test_db.add(agenda_item)
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        request_data = {
+            "include_agenda": True,
+            "include_accessibility_info": True,
+        }
+
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/generate",
+            json=request_data,
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["meeting_id"] == test_meeting.id
+        assert "PUBLIC MEETING NOTICE" in data["notice_content"]
+        assert test_meeting.title in data["notice_content"]
+        assert data["includes_agenda"] is True
+        assert data["includes_accessibility_info"] is True
+
+    async def test_generate_notice_unauthorized(self, client, board_member_user, test_meeting):
+        """Test that non-staff cannot generate notices."""
+        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        assert headers is not None
+
+        request_data = {"include_agenda": True}
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/generate",
+            json=request_data,
+            headers=headers,
+        )
+
+        assert response.status_code == 403
+        assert "staff" in response.json()["detail"].lower()
+
+    async def test_post_meeting_notice(self, client, staff_user, test_meeting):
+        """Test posting a meeting notice to a location."""
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        request_data = {
+            "location": "website",
+            "url": "https://library.example.com/board/meetings",
+            "notes": "Posted to main website",
+        }
+
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
+            json=request_data,
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["notice_status"] == "posted"
+        assert len(data["posting_locations"]) == 1
+        assert data["posting_locations"][0]["location"] == "website"
+
+    async def test_post_multiple_notice_locations(self, client, staff_user, test_meeting):
+        """Test posting notice to multiple locations."""
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        # Post to website
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
+            json={"location": "website", "url": "https://library.example.com"},
+            headers=headers,
+        )
+        assert response.status_code == 200
+
+        # Post to bulletin board
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
+            json={"location": "bulletin_board", "notes": "Main entrance"},
+            headers=headers,
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["posting_locations"]) == 2
+
+    async def test_check_notice_compliance_not_posted(self, client, staff_user, test_meeting):
+        """Test compliance check for meeting without posted notice."""
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        response = client.get(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/compliance",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["meeting_id"] == test_meeting.id
+        assert data["is_compliant"] is False
+        assert "Notice has not been posted" in data["compliance_issues"]
+
+    async def test_check_notice_compliance_posted(self, client, staff_user, test_meeting, test_db):
+        """Test compliance check for meeting with posted notice."""
+        from app.models.board import BoardMeeting
+        from sqlalchemy import select
+
+        # Update meeting with notice posted 5 days ago (compliant)
+        result = await test_db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == test_meeting.id)
+        )
+        meeting = result.scalar_one()
+        meeting.notice_status = "posted"
+        meeting.notice_posted_at = datetime.now(timezone.utc) - timedelta(days=5)
+        meeting.notice_lead_days_required = 2
+        meeting.notice_posting_locations = [
+            {"location": "website", "url": "https://example.com", "posted_at": datetime.now(timezone.utc).isoformat()}
+        ]
+        meeting.accessibility_info = "ADA compliant venue"
+        meeting.agenda_published_at = datetime.now(timezone.utc)
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        response = client.get(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/compliance",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["is_compliant"] is True
+        assert data["actual_lead_days"] >= 2
+
+    async def test_compliance_report(self, client, staff_user, test_meeting):
+        """Test getting compliance report for multiple meetings."""
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        response = client.get(
+            "/api/v1/board/notices/compliance-report?upcoming_only=true",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+
+    async def test_publish_meeting_notice(self, client, admin_user, test_meeting, test_db):
+        """Test publishing a meeting notice (admin only)."""
+        from app.models.board import BoardMeeting
+        from sqlalchemy import select
+
+        # First post the notice
+        result = await test_db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == test_meeting.id)
+        )
+        meeting = result.scalar_one()
+        meeting.notice_status = "posted"
+        meeting.notice_posted_at = datetime.now(timezone.utc)
+        meeting.notice_posting_locations = [{"location": "website"}]
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        assert headers is not None
+
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["notice_status"] == "published"
+
+    async def test_publish_notice_requires_posting(self, client, admin_user, test_meeting):
+        """Test that publishing requires notice to be posted first."""
+        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        assert headers is not None
+
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
+            headers=headers,
+        )
+
+        assert response.status_code == 400
+        assert "posted" in response.json()["detail"].lower()
+
+    async def test_publish_notice_admin_only(self, client, staff_user, test_meeting, test_db):
+        """Test that only admins can publish notices."""
+        from app.models.board import BoardMeeting
+        from sqlalchemy import select
+
+        # First post the notice
+        result = await test_db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == test_meeting.id)
+        )
+        meeting = result.scalar_one()
+        meeting.notice_status = "posted"
+        meeting.notice_posting_locations = [{"location": "website"}]
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        response = client.post(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
+            headers=headers,
+        )
+
+        assert response.status_code == 403
+        assert "admin" in response.json()["detail"].lower()
+
+    async def test_remove_posting_location(self, client, staff_user, test_meeting, test_db):
+        """Test removing a posting location."""
+        from app.models.board import BoardMeeting
+        from sqlalchemy import select
+
+        # Add posting locations
+        result = await test_db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == test_meeting.id)
+        )
+        meeting = result.scalar_one()
+        meeting.notice_status = "posted"
+        meeting.notice_posting_locations = [
+            {"location": "website", "url": "https://example.com"},
+            {"location": "bulletin_board", "notes": "Main entrance"},
+        ]
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        response = client.delete(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/posting/website",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["posting_locations"]) == 1
+        assert data["posting_locations"][0]["location"] == "bulletin_board"
+
+    async def test_cannot_modify_published_notice(self, client, staff_user, test_meeting, test_db):
+        """Test that published notices cannot be modified."""
+        from app.models.board import BoardMeeting
+        from sqlalchemy import select
+
+        # Set notice as published
+        result = await test_db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == test_meeting.id)
+        )
+        meeting = result.scalar_one()
+        meeting.notice_status = "published"
+        meeting.notice_posting_locations = [{"location": "website"}]
+        await test_db.commit()
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        assert headers is not None
+
+        response = client.delete(
+            f"/api/v1/board/meetings/{test_meeting.id}/notice/posting/website",
+            headers=headers,
+        )
+
+        assert response.status_code == 400
+        assert "published" in response.json()["detail"].lower()
+
+    async def test_executive_session_compliance(self, client, staff_user, test_db, admin_user):
+        """Test compliance check for executive session requirements."""
+        from app.models.board import BoardMeeting
+
+        # Create meeting with executive session but no reason
+        meeting = BoardMeeting(
+            meeting_type="regular",
+            title="Meeting with Executive Session",
+            scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+            has_executive_session=True,
+            executive_session_reason=None,  # Missing reason
+            created_by_id=admin_user.id,
+        )
+        test_db.add(meeting)
+        await test_db.commit()
+        await test_db.refresh(meeting)
+
+        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        response = client.get(
+            f"/api/v1/board/meetings/{meeting.id}/notice/compliance",
+            headers=headers,
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert "Executive session marked but no legal reason provided" in data["compliance_issues"]
