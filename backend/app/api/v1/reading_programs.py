@@ -50,6 +50,80 @@ def require_staff(user: User):
 # ============================================================================
 
 
+@router.get("", response_model=PaginatedProgramsResponse)
+@limiter.limit("60/minute")
+async def list_reading_programs_root(
+    request: Request,
+    active_only: bool = Query(False, description="Show only active programs"),
+    program_type: Optional[ReadingProgramType] = Query(
+        None, description="Filter by program type"
+    ),
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of programs to return"),
+    offset: int = Query(0, ge=0, description="Number of programs to skip"),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all reading programs with pagination. Root endpoint."""
+    query = select(ReadingProgram)
+
+    # Filter by active status
+    if active_only:
+        query = query.where(ReadingProgram.is_active == True)
+
+    # Filter by program type
+    if program_type:
+        query = query.where(ReadingProgram.program_type == program_type)
+
+    # Get total count
+    count_result = await db.execute(select(func.count(ReadingProgram.id)).where(
+        (ReadingProgram.is_active == True) if active_only else True,
+        (ReadingProgram.program_type == program_type) if program_type else True,
+    ))
+    total = count_result.scalar() or 0
+
+    # Apply pagination
+    query = query.offset(offset).limit(limit).order_by(ReadingProgram.created_at.desc())
+
+    result = await db.execute(query)
+    programs = result.scalars().all()
+
+    # Calculate stats for each program
+    items = []
+    for program in programs:
+        # Get registration count
+        reg_count_result = await db.execute(
+            select(func.count(ReadingRegistration.id)).where(
+                ReadingRegistration.program_id == program.id
+            )
+        )
+        registration_count = reg_count_result.scalar() or 0
+
+        # Get total minutes and books
+        stats_result = await db.execute(
+            select(
+                func.sum(ReadingLogEntry.minutes_read),
+                func.count(ReadingLogEntry.id),
+            ).where(ReadingLogEntry.registration_id.in_(
+                select(ReadingRegistration.id).where(
+                    ReadingRegistration.program_id == program.id
+                )
+            ))
+        )
+        minutes, books = stats_result.first() or (0, 0)
+
+        response = ReadingProgramResponse.model_validate(program)
+        response.registration_count = registration_count
+        response.total_minutes_read = minutes or 0
+        response.total_books_read = books or 0
+        items.append(response)
+
+    return PaginatedProgramsResponse(
+        items=items,
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
 @router.post("/programs", response_model=ReadingProgramResponse, status_code=status.HTTP_201_CREATED)
 async def create_reading_program(
     program: ReadingProgramCreate,
