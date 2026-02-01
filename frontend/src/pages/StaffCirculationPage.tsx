@@ -1,10 +1,19 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, Patron, PatronCheckout } from "../services/api"
-import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone } from "lucide-react"
+import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode } from "lucide-react"
 import toast from "react-hot-toast"
+import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
+import KeyboardShortcutsHelpModal from "../components/staff/KeyboardShortcutsHelpModal"
+
+// Barcode validation - checks if input looks like a valid barcode format
+const isValidBarcodeFormat = (value: string): boolean => {
+  if (!value || value.length < 4) return false
+  // Common barcode formats: ISBN (10/13 digits), library barcodes (alphanumeric, 8-14 chars)
+  return /^[\dA-Z-]{4,20}$/i.test(value.trim())
+}
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -19,6 +28,23 @@ export default function StaffCirculationPage(): React.ReactElement {
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [isCheckingIn, setIsCheckingIn] = useState(false)
   const [loadingCheckouts, setLoadingCheckouts] = useState(false)
+  const [selectedResultIndex, setSelectedResultIndex] = useState(-1)
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false)
+  const [checkinSuccess, setCheckinSuccess] = useState(false)
+
+  // Refs for keyboard navigation
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const checkoutInputRef = useRef<HTMLInputElement>(null)
+
+  // Autofocus search input on mount
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user && user.role !== "PATRON") {
+      // Small delay to ensure DOM is ready
+      const timer = setTimeout(() => searchInputRef.current?.focus(), 100)
+      return () => clearTimeout(timer)
+    }
+  }, [authLoading, isAuthenticated, user])
 
   useEffect(() => { if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
@@ -49,9 +75,12 @@ export default function StaffCirculationPage(): React.ReactElement {
     e.preventDefault()
     if (!token || !selectedPatron || !itemBarcode.trim()) return
     setIsCheckingOut(true)
+    setCheckoutSuccess(false)
     try {
       await staffCheckoutItem(token, selectedPatron.id, itemBarcode)
       toast.success("Item checked out!")
+      setCheckoutSuccess(true)
+      setTimeout(() => setCheckoutSuccess(false), 1500) // Show success for 1.5s
       setItemBarcode("")
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
@@ -62,9 +91,12 @@ export default function StaffCirculationPage(): React.ReactElement {
     e.preventDefault()
     if (!token || !checkinBarcode.trim()) return
     setIsCheckingIn(true)
+    setCheckinSuccess(false)
     try {
       const result = await staffCheckinItem(token, checkinBarcode)
       toast.success(result.message || "Item checked in!")
+      setCheckinSuccess(true)
+      setTimeout(() => setCheckinSuccess(false), 1500) // Show success for 1.5s
       setCheckinBarcode("")
       if (selectedPatron) {
         const checkouts = await getPatronCheckouts(token, selectedPatron.id)
@@ -76,57 +108,157 @@ export default function StaffCirculationPage(): React.ReactElement {
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   const isOverdue = (d: string) => new Date(d) < new Date()
 
+  // Debounced patron search - triggers 300ms after user stops typing
+  useEffect(() => {
+    if (!token || !patronQuery.trim() || patronQuery.length < 2) {
+      if (patronQuery.length === 0) setSearchResults([])
+      return
+    }
+    const timer = setTimeout(async () => {
+      setIsSearching(true)
+      try {
+        const result = await searchPatrons(token, patronQuery)
+        setSearchResults(result.patrons)
+        setSelectedResultIndex(-1)
+      } catch {
+        // Silent fail for debounced search - user can still submit manually
+      } finally {
+        setIsSearching(false)
+      }
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [patronQuery, token])
+
+  // Keyboard shortcut handlers
+  const handleFocusSearch = useCallback(() => {
+    searchInputRef.current?.focus()
+  }, [])
+
+  const handleEscape = useCallback(() => {
+    if (searchResults.length > 0) {
+      setSearchResults([])
+      setSelectedResultIndex(-1)
+    } else if (selectedPatron) {
+      setSelectedPatron(null)
+      setPatronCheckouts([])
+    }
+  }, [searchResults.length, selectedPatron])
+
+  const handleNavigateUp = useCallback(() => {
+    if (searchResults.length > 0) {
+      setSelectedResultIndex((prev: number) => prev > 0 ? prev - 1 : searchResults.length - 1)
+    }
+  }, [searchResults.length])
+
+  const handleNavigateDown = useCallback(() => {
+    if (searchResults.length > 0) {
+      setSelectedResultIndex((prev: number) => prev < searchResults.length - 1 ? prev + 1 : 0)
+    }
+  }, [searchResults.length])
+
+  const handleEnter = useCallback(() => {
+    if (searchResults.length > 0 && selectedResultIndex >= 0) {
+      selectPatron(searchResults[selectedResultIndex])
+    }
+  }, [searchResults, selectedResultIndex])
+
+  const handleQuickCheckout = useCallback(() => {
+    if (selectedPatron && selectedPatron.is_active) {
+      checkoutInputRef.current?.focus()
+    }
+  }, [selectedPatron])
+
+  // Integrate keyboard shortcuts
+  usePatronKeyboardShortcuts({
+    onFocusSearch: handleFocusSearch,
+    onEscape: handleEscape,
+    onNavigateUp: handleNavigateUp,
+    onNavigateDown: handleNavigateDown,
+    onEnter: handleEnter,
+    onEdit: () => {}, // Not applicable on circulation page
+    onBlockToggle: () => {}, // Not applicable on circulation page
+    onAddNote: () => {}, // Not applicable on circulation page
+    onShowHelp: () => setShowShortcutsHelp(true),
+    onQuickCheckout: handleQuickCheckout,
+    enabled: !showShortcutsHelp,
+  })
+
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
   if (!isAuthenticated || !user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
         <StaffSidebar activeTab="circulation" />
-        <section className="flex-1 min-w-0 space-y-6">
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Circulation Desk</h1>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="space-y-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Find Patron</h2>
+        <section className="flex-1 min-w-0 space-y-4 md:space-y-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl md:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Circulation Desk</h1>
+            <button
+              onClick={() => setShowShortcutsHelp(true)}
+              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+              aria-label="Show keyboard shortcuts"
+            >
+              <Keyboard className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Shortcuts</span>
+              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            <div className="space-y-4 md:space-y-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
+                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
                 <form onSubmit={handlePatronSearch} className="flex gap-2">
-                  <input type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label="Search patrons by name, email, or card number" placeholder="Search by name, email, or card number" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent" />
-                  <button type="submit" disabled={isSearching} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}Search</button>
+                  <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label="Search patrons by name, email, or card number" placeholder="Search by name, email, or card number (Ctrl+F)" className="flex-1 px-3 md:px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
+                  <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
                 </form>
                 {searchResults.length > 0 && (
-                  <div className="mt-4 space-y-2">
-                    {searchResults.map((patron) => (
-                      <button key={patron.id} onClick={() => selectPatron(patron)} className="w-full flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors text-left">
-                        <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" /></div>
-                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.first_name} {patron.last_name}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{patron.email}</p></div>
-                        <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80">{patron.library_card}</span>
+                  <div className="mt-4 space-y-2" role="listbox" aria-label="Search results">
+                    {searchResults.map((patron, index) => (
+                      <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-2xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-orange/20 dark:bg-lsc-orange/10 ring-2 ring-lsc-orange" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
+                        <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
+                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate">{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">{patron.email}</p></div>
+                        <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80 hidden sm:block">{patron.library_card}</span>
                       </button>
                     ))}
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center pt-1">Use ↑↓ arrows to navigate, Enter to select</p>
                   </div>
                 )}
               </div>
 
               {selectedPatron && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-                  <div className="flex items-start justify-between mb-4">
-                    <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron</h2>
-                    <button aria-label="Clear selected patron" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border"><X aria-hidden="true" className="w-5 h-5" /></button>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
+                  <div className="flex items-start justify-between mb-3 md:mb-4">
+                    <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
+                    <button aria-label="Clear selected patron (Escape)" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center"><User aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" /></div>
-                    <div><p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{selectedPatron.first_name} {selectedPatron.last_name}</p>{!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}</div>
+                  <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
+                    <div className="w-12 h-12 md:w-16 md:h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-6 h-6 md:w-8 md:h-8 text-lsc-orange dark:text-lsc-orange-light" /></div>
+                    <div className="min-w-0"><p className="text-lg md:text-xl font-semibold text-lsc-dark dark:text-lsc-cream truncate">{selectedPatron.first_name} {selectedPatron.last_name}</p>{!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}</div>
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><Mail aria-hidden="true" className="w-4 h-4" />{selectedPatron.email}</div>
-                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><Phone aria-hidden="true" className="w-4 h-4" />{selectedPatron.phone}</div>}
-                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><CreditCard aria-hidden="true" className="w-4 h-4" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
+                  <div className="space-y-1.5 md:space-y-2 text-xs md:text-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 truncate"><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
+                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
+                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
                   </div>
                   <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout</h3>
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">C</kbd></h3>
                     <form onSubmit={handleCheckout} className="flex gap-2">
-                      <input type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value)} aria-label="Item barcode" placeholder="Scan or enter item barcode" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono" disabled={!selectedPatron.is_active} />
-                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
+                      <div className="relative flex-1">
+                        <input ref={checkoutInputRef} type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-2xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkoutSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(itemBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} disabled={!selectedPatron.is_active} />
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                          {isCheckingOut ? (
+                            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                          ) : checkoutSuccess ? (
+                            <CheckCircle2 className="w-4 h-4 text-green-500" aria-hidden="true" />
+                          ) : isValidBarcodeFormat(itemBarcode) ? (
+                            <Barcode className="w-4 h-4 text-lsc-orange/70" aria-hidden="true" />
+                          ) : itemBarcode.length > 0 ? (
+                            <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                          ) : null}
+                        </div>
+                      </div>
+                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
                     </form>
                     {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">This patron is blocked and cannot check out items.</p>}
                   </div>
@@ -134,30 +266,43 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
             </div>
 
-            <div className="space-y-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Quick Check-In</h2>
+            <div className="space-y-4 md:space-y-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
+                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In</h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
-                  <input type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value)} aria-label="Item barcode" placeholder="Scan or enter item barcode" className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono" />
-                  <button type="submit" disabled={isCheckingIn} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-sage-400 text-white rounded-2xl font-medium">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check In"}</button>
+                  <div className="relative flex-1">
+                    <input type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-2xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                      {isCheckingIn ? (
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                      ) : checkinSuccess ? (
+                        <CheckCircle2 className="w-4 h-4 text-green-500" aria-hidden="true" />
+                      ) : isValidBarcodeFormat(checkinBarcode) ? (
+                        <Barcode className="w-4 h-4 text-lsc-orange/70" aria-hidden="true" />
+                      ) : checkinBarcode.length > 0 ? (
+                        <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                      ) : null}
+                    </div>
+                  </div>
+                  <button type="submit" disabled={isCheckingIn || !isValidBarcodeFormat(checkinBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium text-sm md:text-base transition-colors">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check In"}</button>
                 </form>
               </div>
 
               {selectedPatron && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Current Checkouts ({patronCheckouts.length})</h2>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
+                  <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Current Checkouts ({patronCheckouts.length})</h2>
                   {loadingCheckouts ? (
-                    <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
+                    <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">No items checked out</p>
+                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">No items checked out</p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-2 md:space-y-3">
                       {patronCheckouts.map((checkout) => (
-                        <div key={checkout.id} className={`flex items-start gap-3 p-3 rounded-2xl ${isOverdue(checkout.due_date) ? "bg-lsc-cream dark:bg-lsc-dark/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
-                          <Book className={`w-5 h-5 mt-0.5 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
+                        <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl md:rounded-2xl ${isOverdue(checkout.due_date) ? "bg-lsc-cream dark:bg-lsc-dark/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
+                          <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title || "Unknown Item"}</p>
-                            {checkout.item_author && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">by {checkout.item_author}</p>}
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate">{checkout.item_title || "Unknown Item"}</p>
+                            {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">by {checkout.item_author}</p>}
                             <div className="flex items-center gap-2 mt-1">
                               {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
                             </div>
@@ -172,6 +317,12 @@ export default function StaffCirculationPage(): React.ReactElement {
           </div>
         </section>
       </div>
+
+      {/* Keyboard Shortcuts Help Modal */}
+      <KeyboardShortcutsHelpModal
+        isOpen={showShortcutsHelp}
+        onClose={() => setShowShortcutsHelp(false)}
+      />
     </div>
   )
 }
