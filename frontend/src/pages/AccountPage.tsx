@@ -11,7 +11,7 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
-  CheckCircle, XCircle, MapPin, BookOpen,
+  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -24,6 +24,7 @@ import {
   NotificationsSection,
   SecuritySection,
   SettingsSection,
+  AccessibilitySettingsSection,
 } from '../components/account'
 import {
   useCheckouts,
@@ -41,7 +42,7 @@ import {
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 
 type AuthMode = 'login' | 'register'
-type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
+type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
 
 export default function AccountPage(): React.ReactElement {
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
@@ -257,18 +258,58 @@ export default function AccountPage(): React.ReactElement {
 
   const selfCheckoutEnabled = isFeatureEnabled('self_checkout_enabled')
 
+  // Calculate badge counts for navigation
+  const activeCheckoutsCount = checkouts.checkouts?.filter(
+    (c) => c.status === 'active' || c.status === 'overdue'
+  ).length ?? 0
+  const overdueCount = checkouts.checkouts?.filter(
+    (c) => new Date(c.due_date) < new Date()
+  ).length ?? 0
+  const activeHoldsCount = holds.holds?.filter(
+    (h) => h.status === 'pending' || h.status === 'ready'
+  ).length ?? 0
+  const readyHoldsCount = holds.holds?.filter((h) => h.status === 'ready').length ?? 0
+
   const tabs = [
-    { id: 'overview' as const, label: 'Overview', icon: User },
-    ...(selfCheckoutEnabled ? [{ id: 'self-checkout' as const, label: 'Self-Checkout', icon: ScanBarcode }] : []),
-    { id: 'checkouts' as const, label: 'Checkouts', icon: Book },
-    { id: 'holds' as const, label: 'Holds', icon: Clock },
-    { id: 'favorites' as const, label: 'Favorites', icon: Heart },
-    { id: 'lists' as const, label: 'Lists', icon: List },
-    { id: 'history' as const, label: 'History', icon: History },
-    { id: 'settings' as const, label: 'Settings', icon: Settings },
-    { id: 'notifications' as const, label: 'Notifications', icon: Bell },
-    { id: 'security' as const, label: 'Security', icon: Shield },
+    { id: 'overview' as const, label: 'Overview', icon: User, badge: undefined, urgent: false },
+    ...(selfCheckoutEnabled ? [{ id: 'self-checkout' as const, label: 'Self-Checkout', icon: ScanBarcode, badge: undefined, urgent: false }] : []),
+    { id: 'checkouts' as const, label: 'Checkouts', icon: Book, badge: activeCheckoutsCount > 0 ? activeCheckoutsCount : undefined, urgent: overdueCount > 0 },
+    { id: 'holds' as const, label: 'Holds', icon: Clock, badge: activeHoldsCount > 0 ? activeHoldsCount : undefined, urgent: readyHoldsCount > 0 },
+    { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
+    { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
+    { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
+    { id: 'accessibility' as const, label: 'Accessibility', icon: Accessibility, badge: undefined, urgent: false },
+    { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+    { id: 'notifications' as const, label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
+    { id: 'security' as const, label: 'Security', icon: Shield, badge: undefined, urgent: false },
   ]
+
+  // Keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent, tabIndex: number) => {
+    const tabCount = tabs.length
+    let newIndex = tabIndex
+
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      newIndex = (tabIndex + 1) % tabCount
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      newIndex = (tabIndex - 1 + tabCount) % tabCount
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      newIndex = 0
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      newIndex = tabCount - 1
+    }
+
+    if (newIndex !== tabIndex) {
+      setActiveTab(tabs[newIndex].id)
+      // Focus the new tab button
+      const buttons = document.querySelectorAll('[role="tab"]')
+      ;(buttons[newIndex] as HTMLElement)?.focus()
+    }
+  }
 
   return (
     <div className="min-h-screen bg-cream dark:bg-lsc-dark">
@@ -288,28 +329,74 @@ export default function AccountPage(): React.ReactElement {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Navigation Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-4">
-              <nav className="space-y-1">
-                {tabs.map((tab) => {
+              <nav
+                className="space-y-1"
+                role="tablist"
+                aria-label="Account sections"
+                aria-orientation="vertical"
+              >
+                {tabs.map((tab, index) => {
                   const Icon = tab.icon
+                  const isActive = activeTab === tab.id
                   return (
                     <button
                       key={tab.id}
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`tabpanel-${tab.id}`}
+                      tabIndex={isActive ? 0 : -1}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${
-                        activeTab === tab.id
+                      onKeyDown={(e) => handleKeyDown(e, index)}
+                      className={`
+                        w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors
+                        focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+                        ${isActive
                           ? 'bg-lsc-orange text-white'
                           : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-sage/10'
-                      }`}
+                        }
+                      `}
                     >
-                      <Icon className="w-5 h-5" />
-                      <span>{tab.label}</span>
-                      <ChevronRight className="w-4 h-4 ml-auto" />
+                      <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                      <span className="flex-1 text-left">{tab.label}</span>
+                      {/* Badge with count */}
+                      {tab.badge !== undefined && (
+                        <span
+                          className={`
+                            min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold flex items-center justify-center
+                            ${isActive
+                              ? 'bg-white/20 text-white'
+                              : tab.urgent
+                              ? 'bg-red-500 text-white'
+                              : 'bg-lsc-orange/20 text-lsc-orange'
+                            }
+                          `}
+                          aria-label={`${tab.badge} items`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                      {/* Urgent indicator (green dot for ready holds) */}
+                      {!tab.badge && tab.urgent && (
+                        <span
+                          className="w-2 h-2 rounded-full bg-green-500"
+                          aria-label="Items ready"
+                        />
+                      )}
+                      <ChevronRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                     </button>
                   )
                 })}
               </nav>
+
+              {/* Keyboard shortcut hint */}
+              <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+                  Use arrow keys to navigate
+                </p>
+              </div>
             </div>
           </div>
 
@@ -322,6 +409,28 @@ export default function AccountPage(): React.ReactElement {
                   holds={holds.holds}
                   holdsLoading={holds.loading}
                   finesSummary={finesSummary.finesSummary}
+                  onTabChange={(tab) => setActiveTab(tab as AccountTab)}
+                  onRenewAll={async () => {
+                    // Renew all eligible checkouts
+                    const renewableCheckouts = checkouts.checkouts?.filter(
+                      (c) => c.status === 'active' && c.renewals_remaining > 0
+                    ) ?? []
+                    let renewed = 0
+                    for (const checkout of renewableCheckouts) {
+                      try {
+                        await checkouts.renew(checkout.id)
+                        renewed++
+                      } catch {
+                        // Continue with others
+                      }
+                    }
+                    if (renewed > 0) {
+                      toast.success(`Renewed ${renewed} item${renewed > 1 ? 's' : ''}`)
+                      checkouts.fetch()
+                    } else {
+                      toast.error('No items could be renewed')
+                    }
+                  }}
                 />
               )}
 
@@ -1328,6 +1437,10 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {activeTab === 'accessibility' && (
+                <AccessibilitySettingsSection />
               )}
             </div>
           </div>
