@@ -1,0 +1,600 @@
+/**
+ * BulkPatronOperations Component
+ *
+ * Provides bulk operations specific to patron management:
+ * - Bulk block/unblock patrons
+ * - Bulk waive fines
+ * - Bulk send notifications
+ * - Bulk update patron status
+ * - Bulk export patrons
+ */
+
+import { useState, useCallback, useMemo } from 'react'
+import {
+  Ban,
+  CheckCircle,
+  DollarSign,
+  Bell,
+  UserCog,
+  Download,
+  Mail,
+  Shield,
+  AlertTriangle,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import BulkOperationsPanel, {
+  type BulkAction,
+  type BulkOperationResult,
+  useBulkSelection,
+} from './BulkOperationsPanel'
+import {
+  bulkBlockPatrons,
+  bulkWaiveFines,
+  bulkSendNotification,
+  exportPatrons,
+  type Patron,
+  type BulkBlockResponse,
+  type BulkWaiveFinesResponse,
+  type BulkNotificationResponse,
+} from '@/services/staff-api'
+
+// ==================== Types ====================
+
+interface BulkPatronOperationsProps {
+  /** List of patrons currently displayed */
+  patrons: Patron[]
+  /** All patron IDs in the current filtered list */
+  allPatronIds: number[]
+  /** Auth token */
+  token: string
+  /** Callback when operations complete (to refresh data) */
+  onOperationComplete?: () => void
+  /** Optional: Custom class name */
+  className?: string
+  /** Optional: Compact mode */
+  compact?: boolean
+}
+
+interface NotificationFormData {
+  subject: string
+  message: string
+  notificationType: 'general' | 'reminder' | 'alert'
+}
+
+type PatronStatusAction = 'block' | 'unblock' | 'suspend' | 'unsuspend'
+
+// ==================== Component ====================
+
+export default function BulkPatronOperations({
+  patrons,
+  allPatronIds,
+  token,
+  onOperationComplete,
+  className = '',
+  compact = false,
+}: BulkPatronOperationsProps): React.ReactElement {
+  // Selection state
+  const {
+    selectedIds,
+    setSelectedIds,
+    selectedCount,
+  } = useBulkSelection()
+
+  // Modal states
+  const [showNotificationModal, setShowNotificationModal] = useState(false)
+  const [showWaiveFinesModal, setShowWaiveFinesModal] = useState(false)
+  const [notificationData, setNotificationData] = useState<NotificationFormData>({
+    subject: '',
+    message: '',
+    notificationType: 'general',
+  })
+  const [waiveFinesReason, setWaiveFinesReason] = useState('')
+  const [lastResult, setLastResult] = useState<BulkOperationResult | null>(null)
+
+  // Get page patron IDs
+  const pagePatronIds = useMemo(() => patrons.map(p => p.id), [patrons])
+
+  // Get selected patrons info
+  const selectedPatrons = useMemo(() => {
+    return patrons.filter(p => selectedIds.includes(p.id))
+  }, [patrons, selectedIds])
+
+  // Count active/blocked in selection
+  const activeCount = useMemo(() => {
+    return selectedPatrons.filter(p => p.is_active).length
+  }, [selectedPatrons])
+
+  const blockedCount = useMemo(() => {
+    return selectedPatrons.filter(p => !p.is_active).length
+  }, [selectedPatrons])
+
+  // Bulk block patrons
+  const handleBulkBlock = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkBlockResponse>> => {
+    try {
+      const result = await bulkBlockPatrons(token, {
+        patron_ids: ids,
+        blocked: true,
+        reason: 'Bulk operation by staff',
+      })
+
+      const opResult: BulkOperationResult<BulkBlockResponse> = {
+        success: result.success,
+        successCount: result.processed_count,
+        failureCount: result.failed_ids.length,
+        message: result.message,
+        failedIds: result.failed_ids,
+        details: result,
+      }
+
+      if (result.success) {
+        toast.success(result.message)
+        onOperationComplete?.()
+      }
+
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to block patrons'
+      toast.error(message)
+      throw error
+    }
+  }, [token, onOperationComplete])
+
+  // Bulk unblock patrons
+  const handleBulkUnblock = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkBlockResponse>> => {
+    try {
+      const result = await bulkBlockPatrons(token, {
+        patron_ids: ids,
+        blocked: false,
+      })
+
+      const opResult: BulkOperationResult<BulkBlockResponse> = {
+        success: result.success,
+        successCount: result.processed_count,
+        failureCount: result.failed_ids.length,
+        message: result.message,
+        failedIds: result.failed_ids,
+        details: result,
+      }
+
+      if (result.success) {
+        toast.success(result.message)
+        onOperationComplete?.()
+      }
+
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to unblock patrons'
+      toast.error(message)
+      throw error
+    }
+  }, [token, onOperationComplete])
+
+  // Bulk waive fines
+  const handleBulkWaiveFines = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkWaiveFinesResponse>> => {
+    try {
+      const result = await bulkWaiveFines(token, {
+        patron_ids: ids,
+        reason: waiveFinesReason || 'Bulk waiver by staff',
+      })
+
+      const opResult: BulkOperationResult<BulkWaiveFinesResponse> = {
+        success: result.success,
+        successCount: result.patrons_processed,
+        failureCount: result.failed_ids.length,
+        message: result.message,
+        failedIds: result.failed_ids,
+        details: result,
+      }
+
+      if (result.success) {
+        toast.success(`Waived ${result.fines_waived} fines totaling $${result.total_amount_waived.toFixed(2)}`)
+        onOperationComplete?.()
+      }
+
+      setShowWaiveFinesModal(false)
+      setWaiveFinesReason('')
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to waive fines'
+      toast.error(message)
+      throw error
+    }
+  }, [token, waiveFinesReason, onOperationComplete])
+
+  // Bulk send notification
+  const handleBulkNotify = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkNotificationResponse>> => {
+    if (!notificationData.subject.trim() || !notificationData.message.trim()) {
+      throw new Error('Please fill in subject and message')
+    }
+
+    try {
+      const result = await bulkSendNotification(token, {
+        patron_ids: ids,
+        subject: notificationData.subject,
+        message: notificationData.message,
+        notification_type: notificationData.notificationType,
+      })
+
+      const opResult: BulkOperationResult<BulkNotificationResponse> = {
+        success: result.success,
+        successCount: result.sent_count,
+        failureCount: result.failed_ids.length,
+        message: result.message,
+        failedIds: result.failed_ids,
+        details: result,
+      }
+
+      if (result.success) {
+        toast.success(result.message)
+        onOperationComplete?.()
+      }
+
+      setShowNotificationModal(false)
+      setNotificationData({ subject: '', message: '', notificationType: 'general' })
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to send notifications'
+      toast.error(message)
+      throw error
+    }
+  }, [token, notificationData, onOperationComplete])
+
+  // Bulk export
+  const handleBulkExport = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    try {
+      const blob = await exportPatrons(token, {
+        patronIds: ids,
+        format: 'csv',
+      })
+
+      // Handle blob download
+      if (blob instanceof Blob) {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `patrons-export-${new Date().toISOString().split('T')[0]}.csv`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+
+      const opResult: BulkOperationResult = {
+        success: true,
+        successCount: ids.length,
+        failureCount: 0,
+        message: `Exported ${ids.length} patrons to CSV`,
+      }
+
+      toast.success(`Exported ${ids.length} patrons`)
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to export patrons'
+      toast.error(message)
+      throw error
+    }
+  }, [token])
+
+  // Define bulk actions
+  const bulkActions: BulkAction[] = useMemo(() => [
+    {
+      id: 'block',
+      label: 'Block Patrons',
+      icon: <Ban className="w-4 h-4" />,
+      description: 'Block selected patron accounts',
+      variant: 'danger',
+      confirmMessage: (count) => `Are you sure you want to block ${count} patron accounts? They will not be able to check out items or access their accounts.`,
+      onExecute: handleBulkBlock,
+      disabled: activeCount === 0,
+      disabledReason: 'No active patrons selected',
+    },
+    {
+      id: 'unblock',
+      label: 'Unblock Patrons',
+      icon: <CheckCircle className="w-4 h-4" />,
+      description: 'Unblock selected patron accounts',
+      onExecute: handleBulkUnblock,
+      confirmMessage: (count) => `Unblock ${count} patron accounts?`,
+      disabled: blockedCount === 0,
+      disabledReason: 'No blocked patrons selected',
+    },
+    {
+      id: 'waive-fines',
+      label: 'Waive All Fines',
+      icon: <DollarSign className="w-4 h-4" />,
+      description: 'Waive all outstanding fines for selected patrons',
+      variant: 'warning',
+      onExecute: async (ids) => {
+        // Show modal to get reason
+        setShowWaiveFinesModal(true)
+        // Return a pending result - actual execution happens from modal
+        return new Promise((resolve) => {
+          // Store resolve function to call from modal
+          const checkModal = setInterval(() => {
+            if (!showWaiveFinesModal) {
+              clearInterval(checkModal)
+              resolve({
+                success: true,
+                successCount: 0,
+                failureCount: 0,
+                message: 'Modal closed',
+              })
+            }
+          }, 100)
+        })
+      },
+      requiresInput: true,
+    },
+    {
+      id: 'notify',
+      label: 'Send Notification',
+      icon: <Bell className="w-4 h-4" />,
+      description: 'Send a notification to selected patrons',
+      onExecute: async (ids) => {
+        // Show modal to compose message
+        setShowNotificationModal(true)
+        return new Promise((resolve) => {
+          const checkModal = setInterval(() => {
+            if (!showNotificationModal) {
+              clearInterval(checkModal)
+              resolve({
+                success: true,
+                successCount: 0,
+                failureCount: 0,
+                message: 'Modal closed',
+              })
+            }
+          }, 100)
+        })
+      },
+      requiresInput: true,
+    },
+    {
+      id: 'export',
+      label: 'Export to CSV',
+      icon: <Download className="w-4 h-4" />,
+      description: 'Export selected patron data to CSV file',
+      onExecute: handleBulkExport,
+    },
+  ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount, showWaiveFinesModal, showNotificationModal])
+
+  return (
+    <div className={className}>
+      <BulkOperationsPanel
+        selectedIds={selectedIds}
+        totalItems={allPatronIds.length}
+        actions={bulkActions}
+        onSelectionChange={setSelectedIds}
+        allItemIds={allPatronIds}
+        pageItemIds={pagePatronIds}
+        itemLabel="patrons"
+        lastResult={lastResult}
+        onResultDismiss={() => setLastResult(null)}
+        compact={compact}
+      />
+
+      {/* Selection Summary */}
+      {selectedCount > 0 && !compact && (
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          {activeCount > 0 && (
+            <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
+              {activeCount} active
+            </span>
+          )}
+          {blockedCount > 0 && (
+            <span className="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full">
+              {blockedCount} blocked
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Waive Fines Modal */}
+      {showWaiveFinesModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowWaiveFinesModal(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="waive-fines-title"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
+                <DollarSign className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              </div>
+              <div>
+                <h3
+                  id="waive-fines-title"
+                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  Waive Fines
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  For {selectedCount} selected patrons
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="waive-reason"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Reason for waiving fines
+                </label>
+                <input
+                  id="waive-reason"
+                  type="text"
+                  value={waiveFinesReason}
+                  onChange={(e) => setWaiveFinesReason(e.target.value)}
+                  placeholder="e.g., Amnesty Day, System error, etc."
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+
+              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-amber-700 dark:text-amber-300">
+                    This will waive all outstanding fines for the selected patrons. This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowWaiveFinesModal(false)
+                    setWaiveFinesReason('')
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleBulkWaiveFines(selectedIds)}
+                  className="flex-1 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium transition-colors"
+                >
+                  Waive Fines
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Notification Modal */}
+      {showNotificationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowNotificationModal(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notification-title"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-lg w-full p-6"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                <Bell className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              </div>
+              <div>
+                <h3
+                  id="notification-title"
+                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  Send Notification
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  To {selectedCount} selected patrons
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Notification Type */}
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Notification Type
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['general', 'reminder', 'alert'] as const).map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setNotificationData(prev => ({ ...prev, notificationType: type }))}
+                      className={`px-3 py-2 rounded-xl border text-sm font-medium capitalize transition-colors ${
+                        notificationData.notificationType === type
+                          ? 'bg-lsc-orange text-white border-lsc-orange'
+                          : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Subject */}
+              <div>
+                <label
+                  htmlFor="notification-subject"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Subject
+                </label>
+                <input
+                  id="notification-subject"
+                  type="text"
+                  value={notificationData.subject}
+                  onChange={(e) => setNotificationData(prev => ({ ...prev, subject: e.target.value }))}
+                  placeholder="Notification subject..."
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+
+              {/* Message */}
+              <div>
+                <label
+                  htmlFor="notification-message"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="notification-message"
+                  value={notificationData.message}
+                  onChange={(e) => setNotificationData(prev => ({ ...prev, message: e.target.value }))}
+                  placeholder="Enter your message..."
+                  rows={4}
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowNotificationModal(false)
+                    setNotificationData({ subject: '', message: '', notificationType: 'general' })
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleBulkNotify(selectedIds)}
+                  disabled={!notificationData.subject.trim() || !notificationData.message.trim()}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ==================== Export Selection Handler ====================
+
+/**
+ * Export helper for integrating with existing patron tables
+ */
+export { useBulkSelection }
