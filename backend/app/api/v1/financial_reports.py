@@ -1,0 +1,388 @@
+"""
+Financial Reports API Endpoints
+
+Provides comprehensive financial reporting and analytics including:
+- Revenue summary by category
+- Fine collection trends
+- Payment method analysis
+- Waived fine tracking
+- Outstanding balance aging reports
+- Budget vs actual analysis
+- Export capabilities (CSV, JSON)
+"""
+
+import logging
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Optional
+
+from fastapi import Request, APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi.responses import StreamingResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.database import get_db
+from ...core.rate_limit import limiter
+from ...models.user import User
+from ...schemas.financial_reports import (
+    RevenueSummaryResponse,
+    FineTrendsResponse,
+    PaymentMethodsResponse,
+    WaivedFinesResponse,
+    OutstandingBalancesResponse,
+    BudgetVsActualResponse,
+    ExportResponse,
+)
+from ...services.financial_reports_service import FinancialReportsService
+from .dependencies import require_admin
+
+router = APIRouter(prefix="/financial", tags=["financial-reports"])
+logger = logging.getLogger(__name__)
+
+
+@router.get("/reports/revenue-summary", response_model=RevenueSummaryResponse)
+@limiter.limit("10/minute")
+async def get_revenue_summary(
+     request: Request,
+    start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
+    end_date: Optional[str] = Query(None, description="End date (ISO format)"),
+    use_cache: bool = Query(True, description="Use cached results"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> RevenueSummaryResponse:
+    """
+    Get revenue summary with breakdown by fine type.
+
+    Returns total revenue, count by type, and monthly breakdown.
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        # Parse dates if provided
+        start = None
+        end = None
+        if start_date:
+            start = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+        if end_date:
+            end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+
+        service = FinancialReportsService(db)
+        data = await service.get_revenue_summary(start, end, use_cache)
+
+        return RevenueSummaryResponse(**data)
+    except ValueError as e:
+        logger.warning(f"Invalid date format: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
+        )
+    except Exception as e:
+        logger.error(f"Error getting revenue summary: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate revenue summary",
+        )
+
+
+@router.get("/reports/fine-trends", response_model=FineTrendsResponse)
+@limiter.limit("10/minute")
+async def get_fine_trends(
+    request: Request,
+    days: int = Query(90, ge=1, le=365, description="Number of days to analyze"),
+    use_cache: bool = Query(True, description="Use cached results"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> FineTrendsResponse:
+    """
+    Get fine collection trends over specified period.
+
+    Returns daily collection data and outstanding balance trends.
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_fine_trends(days, use_cache)
+        return FineTrendsResponse(**data)
+    except Exception as e:
+        logger.error(f"Error getting fine trends: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate fine trends",
+        )
+
+
+@router.get("/reports/payment-methods", response_model=PaymentMethodsResponse)
+@limiter.limit("10/minute")
+async def get_payment_methods(
+    request: Request,
+    start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
+    end_date: Optional[str] = Query(None, description="End date (ISO format)"),
+    use_cache: bool = Query(True, description="Use cached results"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> PaymentMethodsResponse:
+    """
+    Get payment method usage analysis.
+
+    Returns breakdown of fine payments by method (cash, card, check, online, etc.)
+    with counts and percentages.
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        start = None
+        end = None
+        if start_date:
+            start = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+        if end_date:
+            end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+
+        service = FinancialReportsService(db)
+        data = await service.get_payment_methods(start, end, use_cache)
+        return PaymentMethodsResponse(**data)
+    except ValueError as e:
+        logger.warning(f"Invalid date format: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
+        )
+    except Exception as e:
+        logger.error(f"Error getting payment methods: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate payment methods report",
+        )
+
+
+@router.get("/reports/waived-fines", response_model=WaivedFinesResponse)
+@limiter.limit("10/minute")
+async def get_waived_fines(
+    request: Request,
+    start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
+    end_date: Optional[str] = Query(None, description="End date (ISO format)"),
+    limit: int = Query(100, ge=1, le=1000, description="Maximum records to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> WaivedFinesResponse:
+    """
+    Get waived and adjusted fines report.
+
+    Returns detailed list of waived fines with information about who waived them
+    and why (from notes).
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        start = None
+        end = None
+        if start_date:
+            start = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+        if end_date:
+            end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+
+        service = FinancialReportsService(db)
+        data = await service.get_waived_fines(start, end, limit, offset)
+        return WaivedFinesResponse(**data)
+    except ValueError as e:
+        logger.warning(f"Invalid date format: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
+        )
+    except Exception as e:
+        logger.error(f"Error getting waived fines: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate waived fines report",
+        )
+
+
+@router.get("/reports/outstanding-balances", response_model=OutstandingBalancesResponse)
+@limiter.limit("10/minute")
+async def get_outstanding_balances(
+    request: Request,
+    minimum_balance: float = Query(
+        0.01,
+        ge=0,
+        description="Minimum balance to include (filters out amounts < this)",
+    ),
+    limit: int = Query(100, ge=1, le=1000, description="Maximum records to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> OutstandingBalancesResponse:
+    """
+    Get aging report for outstanding fine balances.
+
+    Categorizes unpaid fines by age:
+    - Current (0-30 days)
+    - 31-60 days
+    - 61-90 days
+    - 90+ days
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_outstanding_balances(
+            Decimal(str(minimum_balance)), limit, offset
+        )
+        return OutstandingBalancesResponse(**data)
+    except Exception as e:
+        logger.error(f"Error getting outstanding balances: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate outstanding balances report",
+        )
+
+
+@router.get("/reports/budget-vs-actual", response_model=BudgetVsActualResponse)
+@limiter.limit("10/minute")
+async def get_budget_vs_actual(
+    request: Request,
+    year: Optional[int] = Query(None, description="Year to analyze"),
+    use_cache: bool = Query(True, description="Use cached results"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> BudgetVsActualResponse:
+    """
+    Get budget vs actual revenue analysis.
+
+    Returns monthly actual revenue data. Budget data can be configured
+    in the database when budget tracking is implemented.
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_budget_vs_actual(year, use_cache)
+        return BudgetVsActualResponse(**data)
+    except Exception as e:
+        logger.error(f"Error getting budget vs actual: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate budget vs actual report",
+        )
+
+
+@router.get("/reports/export/{report_type}")
+@limiter.limit("5/minute")
+async def export_report(
+    request: Request,
+    report_type: str = Path(..., description="Type of report to export"),
+    format: str = Query("csv", regex="^(csv|json)$", description="Export format"),
+    start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
+    end_date: Optional[str] = Query(None, description="End date (ISO format)"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Export financial report to CSV or JSON format.
+
+    Supported report types:
+    - revenue_summary
+    - payment_methods
+    - outstanding_balances
+    - fine_trends
+
+    **Access**: Admin only
+
+    **Rate limit**: 5 requests/minute
+    """
+    try:
+        valid_reports = [
+            "revenue_summary",
+            "payment_methods",
+            "outstanding_balances",
+            "fine_trends",
+        ]
+
+        if report_type not in valid_reports:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid report type. Valid options: {', '.join(valid_reports)}",
+            )
+
+        start = None
+        end = None
+        if start_date:
+            start = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+        if end_date:
+            end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+
+        service = FinancialReportsService(db)
+
+        if format == "csv":
+            csv_content = await service.export_to_csv(report_type, start, end)
+            filename = f"{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.csv"
+
+            return StreamingResponse(
+                iter([csv_content]),
+                media_type="text/csv",
+                headers={"Content-Disposition": f"attachment; filename={filename}"},
+            )
+        else:  # JSON format
+            if report_type == "revenue_summary":
+                data = await service.get_revenue_summary(start, end, use_cache=False)
+            elif report_type == "payment_methods":
+                data = await service.get_payment_methods(start, end, use_cache=False)
+            elif report_type == "outstanding_balances":
+                data = await service.get_outstanding_balances(limit=10000)
+            else:  # fine_trends
+                data = await service.get_fine_trends(90, use_cache=False)
+
+            return {"report_type": report_type, "data": data}
+
+    except ValueError as e:
+        logger.warning(f"Invalid date format: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
+        )
+    except Exception as e:
+        logger.error(f"Error exporting report: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to export report",
+        )
+
+
+@router.post("/cache/clear")
+@limiter.limit("5/minute")
+async def clear_cache(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Clear the financial reports cache.
+
+    This forces fresh data generation on next report request.
+
+    **Access**: Admin only
+
+    **Rate limit**: 5 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        await service.clear_cache()
+        return {"status": "success", "message": "Cache cleared"}
+    except Exception as e:
+        logger.error(f"Error clearing cache: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to clear cache",
+        )
