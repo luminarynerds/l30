@@ -868,8 +868,7 @@ class OutreachNotificationTemplate(Base):
         Index("ix_notification_templates_type_channel", "notification_type", "channel"),
         UniqueConstraint(
             "notification_type", "channel", "is_default",
-            name="uq_default_template_per_type_channel",
-            sqlite_where=Column("is_default") == True  # Partial unique constraint
+            name="uq_default_template_per_type_channel"
         ),
     )
 
