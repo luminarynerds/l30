@@ -1502,6 +1502,16 @@ def init_scheduler() -> None:
         misfire_grace_time=1800,  # 30 minute grace period
     )
 
+    # SSL/TLS certificate expiration check at 6 AM
+    scheduler.add_job(
+        check_certificate_expiration,
+        CronTrigger(hour=6, minute=30),
+        id="certificate_expiration_check",
+        name="SSL Certificate Expiration Check",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     # Database subscription status update at 1 AM
     scheduler.add_job(
         update_database_subscription_statuses,
@@ -1581,6 +1591,7 @@ def init_scheduler() -> None:
                 "daily_fine_calculation (2:00 AM)",
                 "hourly_hold_expiration (every hour at :00)",
                 "daily_overdue_notifications (6:00 AM)",
+                "certificate_expiration_check (6:30 AM)",
                 "daily_data_retention (3:00 AM)",
                 "child_to_adult_transitions (4:00 AM)",
                 "expired_suspension_processing (every hour at :30)",
@@ -1878,6 +1889,42 @@ async def _send_database_renewal_email(
             exc_info=True,
         )
         return False
+
+
+async def check_certificate_expiration() -> None:
+    """Check SSL/TLS certificate expiration and log warnings.
+
+    This job runs daily at 6 AM and:
+    1. Checks Let's Encrypt certificate expiration
+    2. Checks SIP2 TLS certificate if configured
+    3. Validates external domain certificate
+    4. Logs warnings for certificates expiring within 14 days
+    5. Logs critical alerts for certificates expiring within 7 days
+
+    Certificate monitoring helps prevent outages due to expired certificates.
+    Alerts are logged and can be picked up by Prometheus via log metrics.
+    """
+    logger.info("Starting certificate expiration check")
+
+    try:
+        from .certificate_monitor_service import run_certificate_check
+
+        summary = await run_certificate_check()
+
+        logger.info(
+            "Certificate expiration check completed",
+            extra={
+                "total_checked": summary["total_checked"],
+                "valid": summary["valid"],
+                "warning": summary["warning"],
+                "critical": summary["critical"],
+                "expired": summary["expired"],
+                "errors": summary["errors"],
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error checking certificate expiration: {e}", exc_info=True)
+        raise
 
 
 async def update_database_subscription_statuses() -> None:

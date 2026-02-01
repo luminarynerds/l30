@@ -2,6 +2,7 @@
 import json
 import hashlib
 import logging
+import ssl
 from typing import Optional, Any
 from datetime import datetime
 
@@ -15,15 +16,54 @@ settings = get_settings()
 redis_client: Optional[redis.Redis] = None
 
 
+def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
+    """Create SSL context for Redis connection if SSL is enabled.
+
+    Returns:
+        ssl.SSLContext if SSL is enabled, None otherwise
+    """
+    if not settings.redis_ssl:
+        return None
+
+    context = ssl.create_default_context()
+
+    # Configure certificate verification
+    if settings.redis_ssl_cert_reqs == "required":
+        context.check_hostname = True
+        context.verify_mode = ssl.CERT_REQUIRED
+    elif settings.redis_ssl_cert_reqs == "optional":
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_OPTIONAL
+    else:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+
+    # Load CA certificates if specified
+    if settings.redis_ssl_ca_certs:
+        context.load_verify_locations(settings.redis_ssl_ca_certs)
+
+    return context
+
+
 async def get_redis() -> redis.Redis:
     """Get or create async Redis connection.
 
     Returns:
         redis.Redis: Async Redis client instance
+
+    Note:
+        When REDIS_SSL=true, connections are encrypted using TLS.
+        Configure REDIS_SSL_CERT_REQS and REDIS_SSL_CA_CERTS for
+        certificate verification settings.
     """
     global redis_client
     if redis_client is None:
-        redis_client = redis.from_url(settings.redis_url, decode_responses=True)
+        ssl_context = _get_redis_ssl_context()
+        redis_client = redis.from_url(
+            settings.redis_url,
+            decode_responses=True,
+            ssl=ssl_context,
+        )
     return redis_client
 
 
