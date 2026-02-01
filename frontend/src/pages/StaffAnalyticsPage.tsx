@@ -26,6 +26,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Minus,
+  Share2,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -1217,6 +1218,14 @@ export default function StaffAnalyticsPage(): React.ReactElement {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate("/admin/analytics/sharing")}
+                className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                title="View Social Sharing Analytics"
+              >
+                <Share2 className="w-4 h-4" aria-hidden="true" />
+                Sharing
+              </button>
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${

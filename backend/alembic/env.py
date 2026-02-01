@@ -6,6 +6,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# Prevent async engine creation during migrations
+os.environ['ALEMBIC_MIGRATION'] = 'true'
+
 from app.core.database import Base
 # Import all models to ensure metadata is populated
 from app.models import *  # This imports everything from __init__.py
