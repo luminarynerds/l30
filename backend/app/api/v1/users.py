@@ -464,6 +464,7 @@ async def list_users(
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user_data: UserCreateAdmin,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -498,6 +499,19 @@ async def create_user(
     )
 
     db.add(user)
+    await db.flush()  # Flush to get the user ID before audit log
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.CREATE_USER,
+        target_user_id=user.id,
+        details={"email": user.email, "role": user.role.value},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+
     await db.commit()
     await db.refresh(user)
     return user
@@ -521,6 +535,7 @@ async def get_user(
 async def update_user(
     user_id: int,
     user_update: UserUpdateAdmin,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -540,8 +555,33 @@ async def update_user(
                 detail="Only SUPER_ADMIN can promote users to SUPER_ADMIN role"
             )
 
+    # Capture old values before update for audit logging
+    old_values = {}
+    for field in update_data.keys():
+        old_val = getattr(user, field)
+        # Convert enum to string for comparison
+        old_values[field] = old_val.value if hasattr(old_val, "value") else old_val
+
     for field, value in update_data.items():
         setattr(user, field, value)
+
+    # Get changed fields for audit log
+    new_values = {}
+    for field in update_data.keys():
+        new_val = getattr(user, field)
+        new_values[field] = new_val.value if hasattr(new_val, "value") else new_val
+    changed_fields = get_changed_fields(old_values, new_values)
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.UPDATE_USER,
+        target_user_id=user.id,
+        details={"changes": changed_fields} if changed_fields else None,
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
 
     await db.commit()
     await db.refresh(user)
@@ -551,6 +591,7 @@ async def update_user(
 @router.delete("/{user_id}")
 async def deactivate_user(
     user_id: int,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -566,6 +607,18 @@ async def deactivate_user(
         )
 
     user.is_active = False
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.DEACTIVATE_USER,
+        target_user_id=user.id,
+        details={"email": user.email},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+
     await db.commit()
     return {"message": f"User {user.email} deactivated successfully"}
 
@@ -573,6 +626,7 @@ async def deactivate_user(
 @router.post("/{user_id}/lock", response_model=UserResponse)
 async def lock_user(
     user_id: int,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -591,6 +645,18 @@ async def lock_user(
 
     # Lock the account indefinitely (far future date)
     user.locked_until = datetime.now(timezone.utc) + timedelta(days=36500)
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.LOCK_USER,
+        target_user_id=user.id,
+        details={"email": user.email},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+
     await db.commit()
     await db.refresh(user)
     return user
@@ -599,6 +665,7 @@ async def lock_user(
 @router.post("/{user_id}/unlock", response_model=UserResponse)
 async def unlock_user(
     user_id: int,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -611,6 +678,18 @@ async def unlock_user(
     # Clear the lock
     user.locked_until = None
     user.failed_login_attempts = 0
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.UNLOCK_USER,
+        target_user_id=user.id,
+        details={"email": user.email},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+
     await db.commit()
     await db.refresh(user)
     return user
@@ -619,6 +698,7 @@ async def unlock_user(
 @router.post("/{user_id}/reset-password", response_model=PasswordResetResponse)
 async def admin_reset_password(
     user_id: int,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -659,6 +739,18 @@ async def admin_reset_password(
     user.reset_token = hash_reset_token(reset_token)
     # 24 hours expiry for admin-initiated resets
     user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=24)
+
+    # Create audit log entry
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.RESET_PASSWORD,
+        target_user_id=user.id,
+        details={"email": user.email},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+
     await db.commit()
 
     # In production, this would send an email to the user
@@ -680,6 +772,7 @@ async def admin_reset_password(
 @router.post("/bulk-lock", response_model=BulkActionResponse)
 async def bulk_lock_users(
     data: BulkUserIds,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -703,9 +796,23 @@ async def bulk_lock_users(
     # Lock all found users
     lock_until = datetime.now(timezone.utc) + timedelta(days=36500)
     processed = 0
+    processed_ids = []
     for user in users:
         user.locked_until = lock_until
         processed += 1
+        processed_ids.append(user.id)
+
+    # Create audit log entry
+    if processed > 0:
+        await create_audit_log(
+            db=db,
+            admin_id=admin_user.id,
+            action=AuditAction.BULK_LOCK,
+            target_user_id=None,
+            details={"user_ids": processed_ids, "count": processed},
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
 
     await db.commit()
 
@@ -720,6 +827,7 @@ async def bulk_lock_users(
 @router.post("/bulk-unlock", response_model=BulkActionResponse)
 async def bulk_unlock_users(
     data: BulkUserIds,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -732,10 +840,24 @@ async def bulk_unlock_users(
 
     # Unlock all found users
     processed = 0
+    processed_ids = []
     for user in users:
         user.locked_until = None
         user.failed_login_attempts = 0
         processed += 1
+        processed_ids.append(user.id)
+
+    # Create audit log entry
+    if processed > 0:
+        await create_audit_log(
+            db=db,
+            admin_id=admin_user.id,
+            action=AuditAction.BULK_UNLOCK,
+            target_user_id=None,
+            details={"user_ids": processed_ids, "count": processed},
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
 
     await db.commit()
 
@@ -750,6 +872,7 @@ async def bulk_unlock_users(
 @router.post("/bulk-activate", response_model=BulkActionResponse)
 async def bulk_activate_users(
     data: BulkUserIds,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -762,9 +885,23 @@ async def bulk_activate_users(
 
     # Activate all found users
     processed = 0
+    processed_ids = []
     for user in users:
         user.is_active = True
         processed += 1
+        processed_ids.append(user.id)
+
+    # Create audit log entry
+    if processed > 0:
+        await create_audit_log(
+            db=db,
+            admin_id=admin_user.id,
+            action=AuditAction.BULK_ACTIVATE,
+            target_user_id=None,
+            details={"user_ids": processed_ids, "count": processed},
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
 
     await db.commit()
 
@@ -779,6 +916,7 @@ async def bulk_activate_users(
 @router.post("/bulk-deactivate", response_model=BulkActionResponse)
 async def bulk_deactivate_users(
     data: BulkUserIds,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -801,9 +939,23 @@ async def bulk_deactivate_users(
 
     # Deactivate all found users
     processed = 0
+    processed_ids = []
     for user in users:
         user.is_active = False
         processed += 1
+        processed_ids.append(user.id)
+
+    # Create audit log entry
+    if processed > 0:
+        await create_audit_log(
+            db=db,
+            admin_id=admin_user.id,
+            action=AuditAction.BULK_DEACTIVATE,
+            target_user_id=None,
+            details={"user_ids": processed_ids, "count": processed},
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
 
     await db.commit()
 
@@ -818,6 +970,7 @@ async def bulk_deactivate_users(
 @router.post("/bulk-delete", response_model=BulkActionResponse)
 async def bulk_delete_users(
     data: BulkUserIds,
+    request: Request,
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -840,9 +993,23 @@ async def bulk_delete_users(
 
     # Soft delete all found users (deactivate)
     processed = 0
+    processed_ids = []
     for user in users:
         user.is_active = False
         processed += 1
+        processed_ids.append(user.id)
+
+    # Create audit log entry
+    if processed > 0:
+        await create_audit_log(
+            db=db,
+            admin_id=admin_user.id,
+            action=AuditAction.BULK_DELETE,
+            target_user_id=None,
+            details={"user_ids": processed_ids, "count": processed},
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
 
     await db.commit()
 
