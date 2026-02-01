@@ -47,6 +47,12 @@ import {
   Area,
 } from "recharts"
 import {
+  AccessibleChartWrapper,
+  formatCurrency as formatCurrencyAccessible,
+  formatPercent,
+  formatDateValue,
+} from "../components/charts/AccessibleChartWrapper"
+import {
   getAnalyticsCirculationTrends,
   getAnalyticsPopularItems,
   getAnalyticsFinesSummary,
@@ -255,43 +261,56 @@ function CirculationTab({
           <Activity className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
           Circulation Trends
         </h3>
-        <ResponsiveContainer width="100%" height={350}>
-          <AreaChart data={data.trends}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis
-              dataKey="date"
-              tickFormatter={formatDate}
-              stroke="#6b7280"
-              fontSize={12}
-            />
-            <YAxis stroke="#6b7280" fontSize={12} />
-            <Tooltip
-              labelFormatter={(value) => formatShortDate(value as string)}
-              contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e5e7eb",
-                borderRadius: "8px",
-              }}
-            />
-            <Legend />
-            <Area
-              type="monotone"
-              dataKey="checkouts"
-              name="Checkouts"
-              stroke={CHART_COLORS[0]}
-              fill={CHART_COLORS[0]}
-              fillOpacity={0.3}
-            />
-            <Area
-              type="monotone"
-              dataKey="returns"
-              name="Returns"
-              stroke={CHART_COLORS[1]}
-              fill={CHART_COLORS[1]}
-              fillOpacity={0.3}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+        <AccessibleChartWrapper
+          title="Circulation Trends"
+          description="Daily checkouts and returns over the selected period"
+          data={data.trends}
+          columns={[
+            { key: "date", label: "Date", format: formatDateValue },
+            { key: "checkouts", label: "Checkouts" },
+            { key: "returns", label: "Returns" },
+          ]}
+          summary={`Circulation trends showing ${data.trends.length} days. Total checkouts: ${formatNumber(data.totalCheckouts)}. Total returns: ${formatNumber(data.totalReturns)}.`}
+          emptyMessage="No circulation trend data available"
+        >
+          <ResponsiveContainer width="100%" height={350}>
+            <AreaChart data={data.trends}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis
+                dataKey="date"
+                tickFormatter={formatDate}
+                stroke="#6b7280"
+                fontSize={12}
+              />
+              <YAxis stroke="#6b7280" fontSize={12} />
+              <Tooltip
+                labelFormatter={(value) => formatShortDate(value as string)}
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                }}
+              />
+              <Legend />
+              <Area
+                type="monotone"
+                dataKey="checkouts"
+                name="Checkouts"
+                stroke={CHART_COLORS[0]}
+                fill={CHART_COLORS[0]}
+                fillOpacity={0.3}
+              />
+              <Area
+                type="monotone"
+                dataKey="returns"
+                name="Returns"
+                stroke={CHART_COLORS[1]}
+                fill={CHART_COLORS[1]}
+                fillOpacity={0.3}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </AccessibleChartWrapper>
       </div>
 
       {/* Day of Week Analysis */}
@@ -300,22 +319,35 @@ function CirculationTab({
           <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
           Activity by Day of Week
         </h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={data.byDayOfWeek}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="day" stroke="#6b7280" fontSize={12} />
-            <YAxis stroke="#6b7280" fontSize={12} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e5e7eb",
-                borderRadius: "8px",
-              }}
-            />
-            <Bar dataKey="checkouts" name="Checkouts" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
-            <Bar dataKey="returns" name="Returns" fill={CHART_COLORS[1]} radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <AccessibleChartWrapper
+          title="Activity by Day of Week"
+          description="Average checkouts and returns grouped by day of week"
+          data={data.byDayOfWeek}
+          columns={[
+            { key: "day", label: "Day" },
+            { key: "checkouts", label: "Checkouts" },
+            { key: "returns", label: "Returns" },
+          ]}
+          emptyMessage="No day of week data available"
+        >
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={data.byDayOfWeek}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis dataKey="day" stroke="#6b7280" fontSize={12} />
+              <YAxis stroke="#6b7280" fontSize={12} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                }}
+              />
+              <Legend />
+              <Bar dataKey="checkouts" name="Checkouts" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="returns" name="Returns" fill={CHART_COLORS[1]} radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </AccessibleChartWrapper>
       </div>
     </div>
   )
@@ -426,31 +458,43 @@ function PopularItemsTab({
             <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             By Category
           </h3>
-          <ResponsiveContainer width="100%" height={280}>
-            <RechartsPieChart>
-              <Pie
-                data={data.byCategory}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                dataKey="count"
-                nameKey="category"
-                label={(entry) => entry.category}
-              >
-                {data.byCategory.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
-            </RechartsPieChart>
-          </ResponsiveContainer>
+          <AccessibleChartWrapper
+            title="Items by Category"
+            description="Distribution of popular items across categories"
+            data={data.byCategory}
+            columns={[
+              { key: "category", label: "Category" },
+              { key: "count", label: "Count" },
+            ]}
+            emptyMessage="No category data available"
+          >
+            <ResponsiveContainer width="100%" height={280}>
+              <RechartsPieChart>
+                <Pie
+                  data={data.byCategory}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  dataKey="count"
+                  nameKey="category"
+                  label={(entry) => entry.category}
+                >
+                  {data.byCategory.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#fff",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "8px",
+                  }}
+                />
+                <Legend />
+              </RechartsPieChart>
+            </ResponsiveContainer>
+          </AccessibleChartWrapper>
         </div>
       </div>
 

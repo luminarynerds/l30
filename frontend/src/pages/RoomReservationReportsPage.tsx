@@ -32,6 +32,11 @@ import {
   Cell,
 } from "recharts"
 import {
+  AccessibleChartWrapper,
+  formatPercent,
+  formatDateValue,
+} from "../components/charts/AccessibleChartWrapper"
+import {
   fetchAllRoomReports,
   type RoomUtilizationResponse,
   type PopularTimesResponse,
@@ -320,31 +325,45 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   Export
                 </button>
               </div>
-              <div className="h-[400px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={utilization.by_room}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-                    <XAxis
-                      dataKey="room_name"
-                      stroke="#8B7B6A"
-                      fontSize={12}
-                      angle={-45}
-                      textAnchor="end"
-                      height={100}
-                    />
-                    <YAxis stroke="#8B7B6A" fontSize={12} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#F9F7F4",
-                        border: "1px solid #E5E1DB",
-                        borderRadius: "8px",
-                      }}
-                    />
-                    <Legend />
-                    <Bar dataKey="utilization_rate" name="Utilization Rate (%)" fill={COLORS.primary} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <AccessibleChartWrapper
+                title="Room Utilization"
+                description="Utilization rate by room showing percentage of available time booked"
+                data={utilization.by_room}
+                columns={[
+                  { key: "room_name", label: "Room" },
+                  { key: "room_type", label: "Type" },
+                  { key: "total_reservations", label: "Total Reservations" },
+                  { key: "utilization_rate", label: "Utilization Rate", format: (v) => `${Number(v).toFixed(1)}%` },
+                ]}
+                emptyMessage="No room utilization data available"
+                emptyHeight={400}
+              >
+                <div className="h-[400px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={utilization.by_room}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                      <XAxis
+                        dataKey="room_name"
+                        stroke="#8B7B6A"
+                        fontSize={12}
+                        angle={-45}
+                        textAnchor="end"
+                        height={100}
+                      />
+                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#F9F7F4",
+                          border: "1px solid #E5E1DB",
+                          borderRadius: "8px",
+                        }}
+                      />
+                      <Legend />
+                      <Bar dataKey="utilization_rate" name="Utilization Rate (%)" fill={COLORS.primary} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </AccessibleChartWrapper>
             </div>
           )}
 

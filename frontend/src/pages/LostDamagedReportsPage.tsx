@@ -22,6 +22,11 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   LineChart, Line
 } from "recharts"
+import {
+  AccessibleChartWrapper,
+  formatCurrency as formatCurrencyAccessible,
+  formatDateValue,
+} from "../components/charts/AccessibleChartWrapper"
 
 const COLORS = ['#E07A2B', '#8B4513', '#D2691E', '#CD853F', '#DEB887', '#F4A460']
 
@@ -300,12 +305,23 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 <button
                   onClick={() => chargesByType && exportToCSV([chargesByType], "charges-by-type.csv")}
                   className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  aria-label="Export charges by type to CSV"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
                 </button>
               </div>
-              {chargesTypeData.length > 0 ? (
+              <AccessibleChartWrapper
+                title="Charges by Type"
+                description="Distribution of charges across lost items, damaged items, and processing fees"
+                data={chargesTypeData}
+                columns={[
+                  { key: "name", label: "Charge Type" },
+                  { key: "value", label: "Amount", format: (v) => formatMoney(Number(v)) },
+                ]}
+                emptyMessage="No charge data available"
+                emptyHeight={300}
+              >
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
                     <Pie
@@ -326,11 +342,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No charge data available
-                </div>
-              )}
+              </AccessibleChartWrapper>
             </div>
 
             {/* Inventory Summary */}
@@ -380,19 +392,31 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(lostByCategory, "lost-by-category.csv")}
                 className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                aria-label="Export lost items by category to CSV"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
               </button>
             </div>
-            {lostByCategory.length > 0 ? (
+            <AccessibleChartWrapper
+              title="Lost Items by Category"
+              description="Count and total value of lost items grouped by item type"
+              data={lostByCategory}
+              columns={[
+                { key: "item_type", label: "Category" },
+                { key: "count", label: "Count" },
+                { key: "total_value", label: "Total Value", format: (v) => formatMoney(Number(v)) },
+              ]}
+              emptyMessage="No category data available"
+              emptyHeight={300}
+            >
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={lostByCategory}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="item_type" />
                   <YAxis />
                   <Tooltip formatter={(value: number, name: string) => {
-                    if (name === "total_value") return formatMoney(value)
+                    if (name === "Total Value") return formatMoney(value)
                     return value
                   }} />
                   <Legend />
@@ -400,11 +424,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                   <Bar dataKey="total_value" fill={COLORS[1]} name="Total Value" />
                 </BarChart>
               </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                No category data available
-              </div>
-            )}
+            </AccessibleChartWrapper>
           </div>
 
           {/* Lost by Location - Bar Chart (only if multi-branch) */}
@@ -450,35 +470,45 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(monthlyTrend, "monthly-trend.csv")}
                 className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                aria-label="Export monthly trends to CSV"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
               </button>
             </div>
-            {monthlyTrend.length > 0 ? (
+            <AccessibleChartWrapper
+              title="Monthly Trends"
+              description="Monthly trends showing lost items, damaged items, charges, and net revenue over time"
+              data={monthlyTrend}
+              columns={[
+                { key: "period", label: "Period" },
+                { key: "lost_count", label: "Lost Items" },
+                { key: "damaged_count", label: "Damaged Items" },
+                { key: "charges", label: "Charges", format: (v) => formatMoney(Number(v)) },
+                { key: "net", label: "Net Revenue", format: (v) => formatMoney(Number(v)) },
+              ]}
+              emptyMessage="No trend data available"
+              emptyHeight={300}
+            >
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={monthlyTrend}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="period" />
                   <YAxis />
                   <Tooltip formatter={(value: number, name: string) => {
-                    if (name.includes("charges") || name.includes("credits") || name.includes("net")) {
+                    if (name === "Charges" || name === "Net Revenue") {
                       return formatMoney(value)
                     }
                     return value
                   }} />
                   <Legend />
-                  <Line type="monotone" dataKey="lost_count" stroke={COLORS[0]} name="Lost Items" />
-                  <Line type="monotone" dataKey="damaged_count" stroke={COLORS[1]} name="Damaged Items" />
-                  <Line type="monotone" dataKey="charges" stroke={COLORS[2]} name="Charges" />
-                  <Line type="monotone" dataKey="net" stroke={COLORS[4]} name="Net Revenue" />
+                  <Line type="monotone" dataKey="lost_count" stroke={COLORS[0]} name="Lost Items" strokeWidth={2} dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="damaged_count" stroke={COLORS[1]} name="Damaged Items" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="charges" stroke={COLORS[2]} name="Charges" strokeWidth={2} dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="net" stroke={COLORS[4]} name="Net Revenue" strokeWidth={2} strokeDasharray="3 3" dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                No trend data available
-              </div>
-            )}
+            </AccessibleChartWrapper>
           </div>
 
           {/* Patron Risk Report - Table */}
@@ -498,17 +528,20 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             </div>
             {patronRisk.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full" aria-label="High-risk patrons report">
+                  <caption className="sr-only">
+                    High-risk patrons table showing patron name, email, lost items count, damaged items count, claims returned count, total charges, outstanding balance, and risk score
+                  </caption>
                   <thead>
                     <tr className="border-b border-lsc-border dark:border-earth-700">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Patron</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Email</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Lost</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Damaged</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Claims</th>
-                      <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Total Charges</th>
-                      <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Outstanding</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Risk Score</th>
+                      <th scope="col" className="text-left py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Patron</th>
+                      <th scope="col" className="text-left py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Email</th>
+                      <th scope="col" className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Lost</th>
+                      <th scope="col" className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Damaged</th>
+                      <th scope="col" className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Claims</th>
+                      <th scope="col" className="text-right py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Total Charges</th>
+                      <th scope="col" className="text-right py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Outstanding</th>
+                      <th scope="col" className="text-center py-3 px-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">Risk Score</th>
                     </tr>
                   </thead>
                   <tbody>
