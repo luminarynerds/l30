@@ -110,6 +110,7 @@ class Vendor(Base):
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
+    edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
 
 
 class SelectionListItem(Base):

@@ -238,11 +238,11 @@ class MakerspaceResource(Base):
         back_populates="resources",
         foreign_keys=[certification_type_id]
     )
-    reservations = relationship("MakerspaceReservation", back_populates="resource")
-    jobs = relationship("MakerspaceJob", back_populates="resource")
-    maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource")
-    incidents = relationship("SafetyIncident", back_populates="resource")
-    consumable_usage = relationship("ConsumableUsage", back_populates="resource")
+    reservations = relationship("MakerspaceReservation", back_populates="resource", foreign_keys="MakerspaceReservation.resource_id")
+    jobs = relationship("MakerspaceJob", back_populates="resource", foreign_keys="MakerspaceJob.resource_id")
+    maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource", foreign_keys="MakerspaceEquipmentMaintenance.resource_id")
+    incidents = relationship("SafetyIncident", back_populates="resource", foreign_keys="SafetyIncident.resource_id")
+    consumable_usage = relationship("ConsumableUsage", back_populates="resource", foreign_keys="ConsumableUsage.resource_id")
     created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
