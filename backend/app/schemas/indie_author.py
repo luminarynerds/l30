@@ -116,6 +116,207 @@ def validate_isbn(isbn: Optional[str]) -> Optional[str]:
 
 
 # ============================================================================
+# ISSN Validation Utilities
+# ============================================================================
+
+def normalize_issn(issn: str) -> str:
+    """
+    Remove hyphens and spaces from ISSN, convert to uppercase.
+    Returns the normalized ISSN string (7 digits + check character).
+    """
+    return re.sub(r'[\s\-]', '', issn).upper()
+
+
+def validate_issn_check_digit(issn: str) -> bool:
+    """
+    Validate ISSN check digit using Mod 11 algorithm.
+
+    ISSN format: XXXX-XXXC where C is check digit (0-9 or X)
+
+    The check digit is calculated by:
+    1. Multiply each of the first 7 digits by weights 8,7,6,5,4,3,2
+    2. Sum the products
+    3. Calculate 11 - (sum mod 11)
+    4. If result is 10, check digit is 'X'; if 11, check digit is '0'
+
+    Args:
+        issn: Normalized 8-character ISSN string
+
+    Returns:
+        True if check digit is valid, False otherwise
+    """
+    if len(issn) != 8:
+        return False
+
+    # First 7 characters must be digits
+    if not issn[:7].isdigit():
+        return False
+
+    # Check digit can be 0-9 or X
+    check_char = issn[7]
+    if check_char not in '0123456789X':
+        return False
+
+    # Calculate check digit
+    weights = [8, 7, 6, 5, 4, 3, 2]
+    total = sum(int(issn[i]) * weights[i] for i in range(7))
+    remainder = total % 11
+    expected_check = 11 - remainder
+
+    if expected_check == 10:
+        expected_char = 'X'
+    elif expected_check == 11:
+        expected_char = '0'
+    else:
+        expected_char = str(expected_check)
+
+    return check_char == expected_char
+
+
+def calculate_issn_check_digit(issn_without_check: str) -> str:
+    """
+    Calculate the ISSN check digit for a 7-digit ISSN.
+
+    Args:
+        issn_without_check: First 7 digits of ISSN
+
+    Returns:
+        Check digit character (0-9 or X)
+
+    Example:
+        >>> calculate_issn_check_digit("0317847")
+        '8'  # Complete ISSN: 0317-8478
+    """
+    if len(issn_without_check) != 7 or not issn_without_check.isdigit():
+        raise ValueError("ISSN must be exactly 7 digits")
+
+    weights = [8, 7, 6, 5, 4, 3, 2]
+    total = sum(int(issn_without_check[i]) * weights[i] for i in range(7))
+    remainder = total % 11
+    check_value = 11 - remainder
+
+    if check_value == 10:
+        return 'X'
+    elif check_value == 11:
+        return '0'
+    else:
+        return str(check_value)
+
+
+def validate_issn(issn: Optional[str]) -> Optional[str]:
+    """
+    Validate and normalize an ISSN.
+
+    ISSN (International Standard Serial Number) identifies serial publications
+    like journals, magazines, and newspapers.
+
+    Format: XXXX-XXXX (8 characters, with optional hyphen after 4th digit)
+
+    Args:
+        issn: ISSN string to validate (with or without hyphen)
+
+    Returns:
+        Normalized ISSN in format XXXX-XXXX if valid, None if input is empty
+
+    Raises:
+        ValueError: If ISSN format or check digit is invalid
+
+    Examples:
+        >>> validate_issn("0317-8471")
+        '0317-8471'
+        >>> validate_issn("03178471")
+        '0317-8471'
+        >>> validate_issn("0317-847X")
+        '0317-847X'
+    """
+    if issn is None or issn.strip() == '':
+        return None
+
+    normalized = normalize_issn(issn)
+
+    # ISSN must be exactly 8 characters after normalization
+    if len(normalized) != 8:
+        raise ValueError(
+            f'Invalid ISSN length ({len(normalized)} characters). '
+            'ISSN must be 8 characters (excluding hyphen).'
+        )
+
+    # First 7 characters must be digits
+    if not normalized[:7].isdigit():
+        raise ValueError(
+            'Invalid ISSN format. First 7 characters must be digits.'
+        )
+
+    # Check digit must be 0-9 or X
+    if normalized[7] not in '0123456789X':
+        raise ValueError(
+            'Invalid ISSN check digit. Must be 0-9 or X.'
+        )
+
+    # Validate check digit
+    if not validate_issn_check_digit(normalized):
+        raise ValueError(
+            'Invalid ISSN check digit. Please verify the ISSN is correct.'
+        )
+
+    # Return in standard format with hyphen
+    return f"{normalized[:4]}-{normalized[4:]}"
+
+
+def format_issn(issn: str) -> str:
+    """
+    Format an ISSN with hyphen in standard display format.
+
+    Args:
+        issn: Normalized 8-character ISSN
+
+    Returns:
+        ISSN in XXXX-XXXX format
+    """
+    normalized = normalize_issn(issn)
+    if len(normalized) == 8:
+        return f"{normalized[:4]}-{normalized[4:]}"
+    return issn
+
+
+def issn_to_ean(issn: str, year_code: str = "00") -> str:
+    """
+    Convert ISSN to EAN-13 barcode number.
+
+    EAN-13 for serials uses prefix 977, followed by 7-digit ISSN (without check),
+    2-digit year/issue code, and EAN check digit.
+
+    Format: 977 + ISSN[0:7] + year_code + EAN_check
+
+    Args:
+        issn: 8-character ISSN
+        year_code: 2-digit year or issue variant code (default "00")
+
+    Returns:
+        13-digit EAN barcode number
+
+    Example:
+        >>> issn_to_ean("0317-8471", "00")
+        '9770317847003'
+    """
+    normalized = normalize_issn(issn)
+    if len(normalized) != 8:
+        raise ValueError("Invalid ISSN length")
+
+    # Build EAN without check digit
+    ean_base = "977" + normalized[:7] + year_code
+
+    # Calculate EAN-13 check digit (same as ISBN-13)
+    total = sum(
+        int(ean_base[i]) * (1 if i % 2 == 0 else 3)
+        for i in range(12)
+    )
+    check_digit = (10 - (total % 10)) % 10
+
+    return ean_base + str(check_digit)
+
+
+# ============================================================================
 # Indie Author Schemas
 # ============================================================================
 
