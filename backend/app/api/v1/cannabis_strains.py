@@ -82,6 +82,7 @@ from ...schemas.cannabis_strain import (
     UsageReportResponse,
 )
 from ...services.cannabis_strain_service import CannabisStrainService
+from ...services.privacy_audit import PrivacyAuditLogger
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/cannabis", tags=["cannabis-strains"])
@@ -959,6 +960,61 @@ async def get_strain_list(
     )
     if not strain_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+
+    return StrainListResponse.model_validate(strain_list)
+
+
+@router.patch("/lists/{list_id}", response_model=StrainListResponse)
+async def update_strain_list(
+    list_id: int,
+    data: StrainListCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a strain list (name, description, privacy settings).
+
+    Privacy changes are logged in the audit trail for compliance.
+    """
+    from sqlalchemy import select
+    from ...models.cannabis_strain import PatronStrainList
+
+    await require_age_verified(db, current_user)
+
+    # Get the list
+    result = await db.execute(
+        select(PatronStrainList).where(
+            PatronStrainList.id == list_id,
+            PatronStrainList.user_id == current_user.id,
+        )
+    )
+    strain_list = result.scalar_one_or_none()
+
+    if not strain_list:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+
+    # Track old privacy value for audit logging
+    old_is_public = strain_list.is_public
+
+    # Update fields
+    strain_list.name = data.name
+    strain_list.description = data.description
+    strain_list.is_public = data.is_public
+
+    # Log privacy changes to audit trail
+    if data.is_public != old_is_public:
+        await PrivacyAuditLogger.log_strain_list_privacy_change(
+            db=db,
+            user_id=current_user.id,
+            list_id=list_id,
+            old_is_public=old_is_public,
+            new_is_public=data.is_public,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent", "")[:500],
+        )
+
+    await db.commit()
+    await db.refresh(strain_list)
 
     return StrainListResponse.model_validate(strain_list)
 

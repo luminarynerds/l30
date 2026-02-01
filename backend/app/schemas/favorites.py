@@ -37,11 +37,13 @@ class FavoriteResponse(BaseModel):
 class ReadingListCreate(BaseModel):
     name: str
     description: Optional[str] = None
+    is_public: bool = False  # Privacy setting - defaults to private
 
 
 class ReadingListUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
+    is_public: Optional[bool] = None  # Optional privacy setting update
 
 
 class ListItemCreate(BaseModel):
@@ -62,6 +64,7 @@ class ReadingListResponse(BaseModel):
     id: int
     name: str
     description: Optional[str] = None
+    is_public: bool = False  # Privacy setting
     created_at: datetime
     item_count: int = 0
 
