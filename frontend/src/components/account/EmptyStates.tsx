@@ -1,0 +1,254 @@
+/**
+ * Empty States for Account Page
+ *
+ * Friendly, encouraging empty state messages that:
+ * - Don't make users feel bad about empty sections
+ * - Provide clear next steps
+ * - Use gentle, positive language
+ * - Include optional illustrations
+ */
+import React from 'react'
+import {
+  Book,
+  Clock,
+  Heart,
+  List,
+  History,
+  Bell,
+  Sparkles,
+  Search,
+  ArrowRight,
+} from 'lucide-react'
+
+interface EmptyStateProps {
+  icon: React.ReactNode
+  title: string
+  description: string
+  actionLabel?: string
+  actionHref?: string
+  onAction?: () => void
+  variant?: 'default' | 'calm' | 'encouraging'
+}
+
+const EmptyState: React.FC<EmptyStateProps> = ({
+  icon,
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  onAction,
+  variant = 'default',
+}) => {
+  const variantStyles = {
+    default: 'bg-cream dark:bg-earth-800',
+    calm: 'bg-sage/10 dark:bg-sage/5',
+    encouraging: 'bg-gradient-to-br from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10',
+  }
+
+  return (
+    <div
+      className={`
+        flex flex-col items-center justify-center text-center
+        py-12 px-6 rounded-2xl
+        ${variantStyles[variant]}
+      `}
+      role="status"
+    >
+      {/* Icon */}
+      <div className="w-16 h-16 rounded-2xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
+        <span className="text-lsc-dark/40 dark:text-lsc-cream/40">{icon}</span>
+      </div>
+
+      {/* Title */}
+      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        {title}
+      </h3>
+
+      {/* Description */}
+      <p className="text-lsc-dark/60 dark:text-lsc-cream/70 max-w-sm leading-relaxed mb-6">
+        {description}
+      </p>
+
+      {/* Action */}
+      {(actionLabel && actionHref) && (
+        <a
+          href={actionHref}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+        >
+          {actionLabel}
+          <ArrowRight className="w-4 h-4" />
+        </a>
+      )}
+      {(actionLabel && onAction) && (
+        <button
+          onClick={onAction}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+        >
+          {actionLabel}
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Empty checkouts state
+ */
+export const EmptyCheckouts: React.FC = () => (
+  <EmptyState
+    icon={<Book className="w-8 h-8" />}
+    title="No items checked out"
+    description="You don't have any items checked out right now. Browse the catalog to find something to read, watch, or listen to."
+    actionLabel="Browse Catalog"
+    actionHref="/catalog"
+    variant="encouraging"
+  />
+)
+
+/**
+ * Empty holds state
+ */
+export const EmptyHolds: React.FC = () => (
+  <EmptyState
+    icon={<Clock className="w-8 h-8" />}
+    title="No holds placed"
+    description="You haven't placed any holds. If something you want is checked out, you can place a hold and we'll let you know when it's ready."
+    actionLabel="Search Catalog"
+    actionHref="/catalog"
+    variant="calm"
+  />
+)
+
+/**
+ * Empty favorites state
+ */
+export const EmptyFavorites: React.FC = () => (
+  <EmptyState
+    icon={<Heart className="w-8 h-8" />}
+    title="No favorites yet"
+    description="Save items you love by clicking the heart icon. Your favorites are a great way to remember books you want to read later."
+    actionLabel="Explore Catalog"
+    actionHref="/catalog"
+    variant="encouraging"
+  />
+)
+
+/**
+ * Empty reading lists state
+ */
+export const EmptyLists: React.FC<{ onCreate?: () => void }> = ({ onCreate }) => (
+  <EmptyState
+    icon={<List className="w-8 h-8" />}
+    title="No reading lists"
+    description="Create lists to organize items by topic, genre, or however you like. Lists are a great way to plan your reading and share recommendations."
+    actionLabel="Create a List"
+    onAction={onCreate}
+    variant="encouraging"
+  />
+)
+
+/**
+ * Empty history state
+ */
+export const EmptyHistory: React.FC = () => (
+  <EmptyState
+    icon={<History className="w-8 h-8" />}
+    title="No checkout history"
+    description="Your reading history will appear here once you start checking out items. You can turn history tracking on or off in your settings."
+    variant="calm"
+  />
+)
+
+/**
+ * Empty notifications state
+ */
+export const EmptyNotifications: React.FC = () => (
+  <EmptyState
+    icon={<Bell className="w-8 h-8" />}
+    title="All caught up!"
+    description="You don't have any notifications right now. We'll let you know when something needs your attention."
+    variant="default"
+  />
+)
+
+/**
+ * Empty search results state
+ */
+export const EmptySearchResults: React.FC<{ query?: string }> = ({ query }) => (
+  <EmptyState
+    icon={<Search className="w-8 h-8" />}
+    title="No results found"
+    description={
+      query
+        ? `We couldn't find anything matching "${query}". Try different keywords or browse by category.`
+        : "Try searching for a title, author, or subject."
+    }
+    actionLabel="Clear Search"
+    variant="calm"
+  />
+)
+
+/**
+ * Success state after completing an action
+ */
+export const SuccessState: React.FC<{ title: string; description: string }> = ({
+  title,
+  description,
+}) => (
+  <div
+    className="flex flex-col items-center justify-center text-center py-8 px-6"
+    role="status"
+    aria-live="polite"
+  >
+    <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
+      <Sparkles className="w-8 h-8 text-green-600 dark:text-green-400" />
+    </div>
+    <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+      {title}
+    </h3>
+    <p className="text-green-700 dark:text-green-300 max-w-sm">
+      {description}
+    </p>
+  </div>
+)
+
+/**
+ * Error state with retry option
+ */
+export const ErrorState: React.FC<{
+  title?: string
+  description?: string
+  onRetry?: () => void
+}> = ({
+  title = "Something went wrong",
+  description = "We couldn't load this section. This might be a temporary issue.",
+  onRetry,
+}) => (
+  <div
+    className="flex flex-col items-center justify-center text-center py-8 px-6 bg-red-50 dark:bg-red-900/10 rounded-2xl"
+    role="alert"
+  >
+    <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">
+      <span className="text-3xl" role="img" aria-label="Error">
+        <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </span>
+    </div>
+    <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
+      {title}
+    </h3>
+    <p className="text-red-700 dark:text-red-300 max-w-sm mb-4">
+      {description}
+    </p>
+    {onRetry && (
+      <button
+        onClick={onRetry}
+        className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+      >
+        Try Again
+      </button>
+    )}
+  </div>
+)

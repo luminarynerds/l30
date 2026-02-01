@@ -1,6 +1,8 @@
 /**
  * Account page components - barrel export
  */
+
+// Main section components
 export { OverviewSection } from './OverviewSection'
 export { CheckoutsSection } from './CheckoutsSection'
 export { HoldsSection } from './HoldsSection'
@@ -10,3 +12,38 @@ export { HistorySection } from './HistorySection'
 export { NotificationsSection } from './NotificationsSection'
 export { SecuritySection } from './SecuritySection'
 export { SettingsSection } from './SettingsSection'
+
+// Accessibility components
+export { AccessibilitySettingsSection } from './AccessibilitySettingsSection'
+
+// UI components
+export { QuickActionsCard } from './QuickActionsCard'
+export {
+  StatusBadge,
+  DueDate,
+  ProgressBar,
+  ItemStatus,
+  StatCard,
+} from './StatusIndicators'
+export {
+  Skeleton,
+  ItemCardSkeleton,
+  StatsCardSkeleton,
+  OverviewSkeleton,
+  ListSkeleton,
+  GridSkeleton,
+  NotificationsSkeleton,
+  SecuritySkeleton,
+  LoadingMessage,
+} from './SkeletonLoaders'
+export {
+  EmptyCheckouts,
+  EmptyHolds,
+  EmptyFavorites,
+  EmptyLists,
+  EmptyHistory,
+  EmptyNotifications,
+  EmptySearchResults,
+  SuccessState,
+  ErrorState,
+} from './EmptyStates'
