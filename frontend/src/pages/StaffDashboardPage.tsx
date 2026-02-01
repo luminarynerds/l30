@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen } from "lucide-react"
 import toast from "react-hot-toast"
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged" | "staff-picks" | "rooms"
 
 interface SidebarCategory {
   id: string
@@ -31,6 +31,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
           { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
           { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
+          { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
         ]
       },
       {
@@ -54,6 +55,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
           { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
+          { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
         ]
       },
       {
@@ -62,6 +64,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
         items: [
           { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
+          { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
         ]
       },
     ]
@@ -78,6 +81,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
         { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
         { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
+        { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
       ]
     },
     {
@@ -101,6 +105,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
         { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
+        { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
       ]
     },
     {
@@ -109,6 +114,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
       items: [
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
+        { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
       ]
     },
   ]

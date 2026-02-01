@@ -183,7 +183,7 @@ export async function registerAsAuthor(data: {
   try {
     return await fetchApi<IndieAuthor>('/indie/authors/register', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -197,7 +197,7 @@ export async function registerAsAuthor(data: {
 export async function getMyAuthorProfile(): Promise<IndieAuthor> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor>('/indie/authors/me', { token: token || undefined })
+    return await fetchApi<IndieAuthor>('/indie/authors/me', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch author profile')
@@ -218,7 +218,7 @@ export async function updateMyAuthorProfile(data: {
   try {
     return await fetchApi<IndieAuthor>('/indie/authors/me', {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -232,7 +232,7 @@ export async function updateMyAuthorProfile(data: {
 export async function getAuthorDashboard(): Promise<AuthorDashboardStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<AuthorDashboardStats>('/indie/authors/me/dashboard', { token: token || undefined })
+    return await fetchApi<AuthorDashboardStats>('/indie/authors/me/dashboard', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch dashboard')
@@ -269,7 +269,7 @@ export async function createEbook(data: {
   try {
     return await fetchApi<IndieEbook>('/indie/ebooks', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -284,7 +284,7 @@ export async function getMyEbooks(status?: EbookSubmissionStatus): Promise<Indie
   const token = getAccessToken()
   const params = status ? `?status=${status}` : ''
   try {
-    return await fetchApi<IndieEbook[]>(`/indie/ebooks/mine${params}`, { token: token || undefined })
+    return await fetchApi<IndieEbook[]>(`/indie/ebooks/mine${params}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch ebooks')
@@ -296,7 +296,7 @@ export async function getMyEbooks(status?: EbookSubmissionStatus): Promise<Indie
 export async function getMyEbook(ebookId: number): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}`, { token: token || undefined })
+    return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch ebook')
@@ -321,7 +321,7 @@ export async function updateMyEbook(ebookId: number, data: {
   try {
     return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -354,7 +354,7 @@ export async function submitEbookForReview(ebookId: number): Promise<IndieEbook>
   try {
     return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}/submit`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -373,7 +373,7 @@ export async function updateEbookLending(ebookId: number, data: {
   try {
     return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}/lending`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -389,7 +389,7 @@ export async function unpublishEbook(ebookId: number): Promise<IndieEbook> {
   try {
     return await fetchApi<IndieEbook>(`/indie/ebooks/mine/${ebookId}/unpublish`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -445,7 +445,7 @@ export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
   try {
     return await fetchApi<BorrowResponse>('/indie/borrow', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { ebook_id: ebookId },
     })
   } catch (error) {
@@ -459,7 +459,7 @@ export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
 export async function getActiveBorrows(): Promise<EbookBorrow[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<EbookBorrow[]>('/indie/borrows/active', { token: token || undefined })
+    return await fetchApi<EbookBorrow[]>('/indie/borrows/active', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch borrows')
@@ -473,7 +473,7 @@ export async function returnEbook(borrowId: number, rating?: number): Promise<Eb
   try {
     return await fetchApi<EbookBorrow>(`/indie/borrows/${borrowId}/return`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { rating },
     })
   } catch (error) {
@@ -489,7 +489,7 @@ export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
   try {
     return await fetchApi<WaitlistResponse>(`/indie/waitlist/${ebookId}`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -518,7 +518,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
       total: number
       page: number
       per_page: number
-    }>(`/indie/staff/review-queue?page=${page}&per_page=${perPage}`, { token: token || undefined })
+    }>(`/indie/staff/review-queue?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch review queue')
@@ -530,7 +530,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
 export async function getEbookForReview(ebookId: number): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}`, { token: token || undefined })
+    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch ebook for review')
@@ -548,7 +548,7 @@ export async function submitStaffReview(ebookId: number, data: {
   try {
     return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}/review`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -562,7 +562,7 @@ export async function submitStaffReview(ebookId: number, data: {
 export async function getPendingAuthorVerifications(): Promise<IndieAuthor[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor[]>('/indie/staff/authors/pending', { token: token || undefined })
+    return await fetchApi<IndieAuthor[]>('/indie/staff/authors/pending', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending verifications')
@@ -579,7 +579,7 @@ export async function verifyAuthor(authorId: number, data: {
   try {
     return await fetchApi<IndieAuthor>(`/indie/staff/authors/${authorId}/verify`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -628,7 +628,7 @@ export interface PendingCatalogingItem {
 export async function getEbookMARCData(ebookId: number): Promise<MARCDataResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, { token: token || undefined })
+    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch MARC data')
@@ -647,7 +647,7 @@ export async function updateEbookMARCData(ebookId: number, data: {
   try {
     return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -694,7 +694,7 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
       page: number
       per_page: number
       pages: number
-    }>(`/indie/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { token: token || undefined })
+    }>(`/indie/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending cataloging')

@@ -73,7 +73,7 @@ export interface ReadingLogCreateData {
 export async function getReadingBalance(): Promise<ReadingBalance> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ReadingBalance>('/reading/balance', { token: token || undefined })
+    return await fetchApi<ReadingBalance>('/reading/balance', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -87,7 +87,7 @@ export async function logReading(data: ReadingLogCreateData): Promise<ReadingLog
   try {
     return await fetchApi<ReadingLog>('/reading/log', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -110,7 +110,7 @@ export async function getReadingLogs(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: ReadingLog[]; total: number }>(`/reading/logs${query}`, { token: token || undefined })
+    return await fetchApi<{ items: ReadingLog[]; total: number }>(`/reading/logs${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -123,7 +123,7 @@ export async function getReadingLogs(params?: {
 export async function getMyReadingStats(): Promise<ReadingStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ReadingStats>('/reading/my-stats', { token: token || undefined })
+    return await fetchApi<ReadingStats>('/reading/my-stats', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -135,7 +135,7 @@ export async function getMyReadingStats(): Promise<ReadingStats> {
 export async function getReadingAchievements(): Promise<ReadingAchievement[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ReadingAchievement[]>('/reading/achievements', { token: token || undefined })
+    return await fetchApi<ReadingAchievement[]>('/reading/achievements', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -148,7 +148,7 @@ export async function getReadingAchievements(): Promise<ReadingAchievement[]> {
 export async function getCommunityReadingData(): Promise<CommunityReadingData> {
   const token = getAccessToken()
   try {
-    return await fetchApi<CommunityReadingData>('/reading/community', { token: token || undefined })
+    return await fetchApi<CommunityReadingData>('/reading/community', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -167,7 +167,7 @@ export async function getReadingLeaderboard(params?: {
   if (params?.limit) searchParams.set('limit', params.limit.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<LeaderboardEntry[]>(`/reading/leaderboard${query}`, { token: token || undefined })
+    return await fetchApi<LeaderboardEntry[]>(`/reading/leaderboard${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -199,7 +199,7 @@ export async function exportReadingReport(params: {
 export async function verifyReadingCode(code: string): Promise<{ valid: boolean; minutes?: number; message: string }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<{ valid: boolean; minutes?: number; message: string }>(`/reading/verify/${encodeURIComponent(code)}`, { token: token || undefined })
+    return await fetchApi<{ valid: boolean; minutes?: number; message: string }>(`/reading/verify/${encodeURIComponent(code)}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -219,7 +219,7 @@ export async function getPendingReadingLogs(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: (ReadingLog & { user_name: string })[]; total: number }>(`/reading/pending${query}`, { token: token || undefined })
+    return await fetchApi<{ items: (ReadingLog & { user_name: string })[]; total: number }>(`/reading/pending${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -233,7 +233,7 @@ export async function reviewReadingLog(logId: number, data: { status: 'approved'
   try {
     return await fetchApi<ReadingLog>(`/reading/${logId}/review`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -261,7 +261,7 @@ export async function getReadingStatistics(): Promise<{
       rejected_logs: number
       total_minutes_logged: number
       avg_minutes_per_log: number
-    }>('/reading/stats', { token: token || undefined })
+    }>('/reading/stats', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
