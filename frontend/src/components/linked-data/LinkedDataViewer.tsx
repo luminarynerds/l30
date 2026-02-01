@@ -5,7 +5,7 @@
  * and format switching capability.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Code, Copy, Check, ChevronDown, ExternalLink } from 'lucide-react'
 
 interface LinkedDataViewerProps {
@@ -40,20 +40,17 @@ export default function LinkedDataViewer({
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
-    loadData()
-  }, [format])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
 
     try {
-      if (format === 'jsonld' && !jsonLdData) {
+      if (format === 'jsonld') {
         const data = await fetchJsonLd()
         setJsonLdData(data)
-      } else if (format === 'turtle' && !turtleData) {
+      } else if (format === 'turtle') {
         const data = await fetchTurtle()
         setTurtleData(data)
       }
@@ -62,7 +59,23 @@ export default function LinkedDataViewer({
     } finally {
       setLoading(false)
     }
-  }
+  }, [format, fetchJsonLd, fetchTurtle])
+
+  useEffect(() => {
+    // Only load if we don't already have the data for this format
+    if ((format === 'jsonld' && !jsonLdData) || (format === 'turtle' && !turtleData)) {
+      loadData()
+    }
+  }, [format, jsonLdData, turtleData, loadData])
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const getCurrentContent = (): string => {
     if (format === 'jsonld' && jsonLdData) {
@@ -74,10 +87,15 @@ export default function LinkedDataViewer({
   }
 
   const handleCopy = async () => {
+    // Clear any existing timeout
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current)
+    }
+
     try {
       await navigator.clipboard.writeText(getCurrentContent())
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000)
     } catch {
       // Fallback for older browsers
       const textarea = document.createElement('textarea')
@@ -87,7 +105,7 @@ export default function LinkedDataViewer({
       document.execCommand('copy')
       document.body.removeChild(textarea)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000)
     }
   }
 
