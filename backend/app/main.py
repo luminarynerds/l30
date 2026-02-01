@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
-                     staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
+                     staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -268,6 +268,9 @@ app.include_router(audit_logs.router, prefix="/api/v1")
 
 # Law enforcement request handling (Director/Legal only)
 app.include_router(law_enforcement.router, prefix="/api/v1")
+
+# State-specific compliance configuration
+app.include_router(state_compliance.router, prefix="/api/v1")
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
