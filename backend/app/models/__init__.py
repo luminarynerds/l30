@@ -34,6 +34,10 @@ from .learning import (AccessLevel, Certificate, Course, Enrollment, FocusMode,
 from .learning_path import (EnrollmentStatus, LearningPath, PathCourse,
                            PathEnrollment, PathStatus)
 from .lifecycle import ItemLifecycleEvent, LifecycleEventType
+from .link_health import (
+    LinkHealthCheck, LinkHealthSummary, LinkHealthConfig, LinkHealthAlert,
+    LinkStatus, LinkSource
+)
 from .permission import Permission, RolePermission, RoleSettings
 from .reading import (ReadingAchievement, ReadingExport, ReadingLog,
                      ReadingLogEntry, ReadingLogStatus, ReadingProgram,
