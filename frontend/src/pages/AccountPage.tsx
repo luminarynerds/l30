@@ -12,7 +12,7 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
-  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key,
+  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw, DollarSign,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -471,17 +471,17 @@ export default function AccountPage(): React.ReactElement {
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length}
+                        {checkouts.checkouts?.filter(c => c.status === 'active' || c.status === 'overdue').length ?? 0}
                       </p>
                     </div>
-                    
+
                     <div className="bg-amber/10 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Clock className="w-6 h-6 text-amber" />
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {holds.filter(h => h.status === 'pending' || h.status === 'ready').length}
+                        {holds.holds?.filter(h => h.status === 'pending' || h.status === 'ready').length ?? 0}
                       </p>
                     </div>
                     
