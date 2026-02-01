@@ -203,6 +203,9 @@ class EDITransaction(Base):
     # Relationships
     vendor_edi_profile = relationship("VendorEDIProfile", back_populates="transactions")
     purchase_order = relationship("PurchaseOrder", back_populates="edi_transactions")
+    invoices = relationship("EDIInvoice", back_populates="edi_transaction", cascade="all, delete-orphan")
+    shipment_notices = relationship("EDIShipmentNotice", back_populates="edi_transaction", cascade="all, delete-orphan")
+    order_responses = relationship("EDIOrderResponse", back_populates="edi_transaction", cascade="all, delete-orphan")
 
 
 class EDIInvoice(Base):
