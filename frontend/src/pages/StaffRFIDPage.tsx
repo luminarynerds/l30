@@ -5,9 +5,11 @@ import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Search, Plus,
   AlertTriangle, CheckCircle, XCircle, Wifi, WifiOff, Settings, Play,
-  Square, BookOpen, MapPin, Package, RefreshCw, X, Check, Zap
+  Square, BookOpen, MapPin, Package, RefreshCw, X, Check, Zap, PlugZap,
+  Unplug, RefreshCcw
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState } from "../hooks/useReconnectingWebSocket"
 
 const API_BASE = "/api/v1/rfid"
 
@@ -93,6 +95,67 @@ interface BatchResult {
   next_hold_patron?: string
 }
 
+// WebSocket event types
+interface RFIDScanEvent {
+  event_type: "scan"
+  session_id: number
+  tag_id: string
+  item_barcode: string | null
+  item_title: string | null
+  is_registered: boolean
+  is_misplaced: boolean
+  expected_location: string | null
+  found_at_location: string | null
+  signal_strength: number | null
+  timestamp: string
+}
+
+interface SecurityAlertEvent {
+  event_type: "security_alert"
+  alert_id: number
+  reader_id: number
+  reader_name: string | null
+  reader_location: string | null
+  alert_type: string
+  tag_id: string | null
+  item_barcode: string | null
+  item_title: string | null
+  timestamp: string
+}
+
+interface SessionStatusEvent {
+  event_type: "session_status"
+  session_id: number
+  status: string
+  tags_scanned: number
+  tags_processed: number
+  tags_failed: number
+  timestamp: string
+}
+
+interface ReaderStatusEvent {
+  event_type: "reader_status"
+  reader_id: number
+  reader_name: string
+  status: string
+  last_error: string | null
+  timestamp: string
+}
+
+interface BatchProgressEvent {
+  event_type: "batch_progress"
+  session_id: number
+  operation: string
+  total_items: number
+  processed: number
+  successful: number
+  failed: number
+  current_item: Record<string, unknown> | null
+  timestamp: string
+}
+
+type RFIDWebSocketEvent = RFIDScanEvent | SecurityAlertEvent | SessionStatusEvent | ReaderStatusEvent | BatchProgressEvent
+
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: Radio },
   { id: "checkout", label: "Batch Checkout", icon: ShoppingCart },
@@ -116,6 +179,19 @@ const STATUS_COLORS: Record<string, string> = {
   offline: "bg-gray-100 text-gray-700",
   error: "bg-red-100 text-red-700",
   maintenance: "bg-yellow-100 text-yellow-700",
+}
+
+const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor: string; icon: typeof Wifi; label: string }> = {
+  connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100", icon: PlugZap, label: "Connecting..." },
+  connected: { color: "text-green-600", bgColor: "bg-green-100", icon: Wifi, label: "Connected" },
+  disconnected: { color: "text-gray-500", bgColor: "bg-gray-100", icon: WifiOff, label: "Disconnected" },
+  reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100", icon: RefreshCcw, label: "Reconnecting" },
+}
+
+function getWebSocketUrl(): string {
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+  const host = window.location.host
+  return `${protocol}//${host}/api/v1/rfid/ws`
 }
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -223,6 +299,87 @@ export default function StaffRFIDPage(): React.ReactElement {
       setIsLoading(false)
     }
   }, [token])
+
+  // WebSocket message handler - defined after load functions to access them
+  const handleWebSocketMessage = useCallback((message: WebSocketMessage) => {
+    const event = message as unknown as RFIDWebSocketEvent
+
+    switch (event.event_type) {
+      case "scan":
+        // A tag was scanned - could update dashboard stats or show notification
+        if (activeTab === "dashboard") {
+          loadDashboard()
+        }
+        toast.success(`Tag scanned: ${event.item_title || event.tag_id}`, { duration: 2000 })
+        break
+
+      case "security_alert":
+        // Security alert triggered - update alerts and show toast
+        toast.error(`Security Alert: ${event.alert_type.replace(/_/g, " ")} at ${event.reader_location || "Unknown"}`, { duration: 5000 })
+        if (activeTab === "security") {
+          loadAlerts()
+        }
+        if (activeTab === "dashboard") {
+          loadDashboard()
+        }
+        break
+
+      case "session_status":
+        // Session status changed - update dashboard
+        if (activeTab === "dashboard") {
+          loadDashboard()
+        }
+        break
+
+      case "reader_status":
+        // Reader came online/offline - update readers list and dashboard
+        if (event.status === "offline") {
+          toast.error(`Reader offline: ${event.reader_name}`, { duration: 3000 })
+        } else if (event.status === "online") {
+          toast.success(`Reader online: ${event.reader_name}`, { duration: 3000 })
+        }
+        if (activeTab === "readers") {
+          loadReaders()
+        }
+        if (activeTab === "dashboard") {
+          loadDashboard()
+        }
+        break
+
+      case "batch_progress":
+        // Batch operation progress - could update a progress bar
+        console.log(`Batch ${event.operation} progress: ${event.processed}/${event.total_items}`)
+        break
+
+      default:
+        console.log("Unknown WebSocket event:", event)
+    }
+  }, [activeTab, loadDashboard, loadAlerts, loadReaders])
+
+  // WebSocket connection - subscribes to all events for dashboard monitoring
+  const {
+    connectionState,
+    reconnectAttempts,
+    reconnect,
+    isConnected,
+    lastError: wsError,
+  } = useReconnectingWebSocket({
+    url: getWebSocketUrl(),
+    enabled: isAuthenticated && user?.role !== "PATRON",
+    subscriptions: ["all"],
+    onMessage: handleWebSocketMessage,
+    onStateChange: (state) => {
+      if (state === "connected") {
+        console.log("[RFID] WebSocket connected for real-time updates")
+      } else if (state === "disconnected") {
+        console.log("[RFID] WebSocket disconnected")
+      }
+    },
+    initialReconnectDelay: 1000,
+    maxReconnectDelay: 30000,
+    pingInterval: 30000,
+    pongTimeout: 5000,
+  })
 
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "PATRON") {
@@ -359,12 +516,54 @@ export default function StaffRFIDPage(): React.ReactElement {
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="rfid" />
         <section className="flex-1 min-w-0 space-y-6">
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Radio className="w-7 h-7 text-lsc-orange" />
-              RFID Operations
-            </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage RFID readers, tags, and batch circulation</p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+                <Radio className="w-7 h-7 text-lsc-orange" />
+                RFID Operations
+              </h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage RFID readers, tags, and batch circulation</p>
+            </div>
+
+            {/* WebSocket Connection Status Indicator */}
+            <div className="flex items-center gap-3">
+              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${CONNECTION_STATUS_CONFIG[connectionState].bgColor}`}>
+                {(() => {
+                  const StatusIcon = CONNECTION_STATUS_CONFIG[connectionState].icon
+                  return (
+                    <StatusIcon
+                      className={`w-4 h-4 ${CONNECTION_STATUS_CONFIG[connectionState].color} ${connectionState === "reconnecting" || connectionState === "connecting" ? "motion-safe:animate-spin" : ""}`}
+                    />
+                  )
+                })()}
+                <span className={`text-sm font-medium ${CONNECTION_STATUS_CONFIG[connectionState].color}`}>
+                  {CONNECTION_STATUS_CONFIG[connectionState].label}
+                  {connectionState === "reconnecting" && reconnectAttempts > 0 && (
+                    <span className="ml-1">({reconnectAttempts})</span>
+                  )}
+                </span>
+              </div>
+
+              {/* Manual Reconnect Button - shown when disconnected or reconnecting */}
+              {(connectionState === "disconnected" || connectionState === "reconnecting") && (
+                <button
+                  onClick={reconnect}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-full text-sm font-medium transition-colors"
+                  title="Reconnect to real-time updates"
+                >
+                  <RefreshCcw className="w-4 h-4" />
+                  Reconnect
+                </button>
+              )}
+
+              {/* Connection error indicator */}
+              {wsError && connectionState === "disconnected" && (
+                <div className="flex items-center gap-1 text-xs text-red-600" title={wsError}>
+                  <AlertTriangle className="w-3 h-3" />
+                  <span className="hidden sm:inline max-w-32 truncate">{wsError}</span>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">

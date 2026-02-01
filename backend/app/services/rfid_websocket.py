@@ -3,19 +3,120 @@ WebSocket Manager for Real-time RFID Scanning.
 
 Provides real-time updates to connected clients when tags are scanned,
 security alerts trigger, or session status changes.
+
+Includes message queuing for brief disconnections to ensure message delivery
+during poor network conditions.
 """
 
 import asyncio
 import json
 import logging
+import secrets
+import time
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Optional
-from collections import defaultdict
+from collections import defaultdict, deque
 
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
+
+
+# Queue configuration constants
+MAX_QUEUE_SIZE_PER_CLIENT = 100  # Maximum messages to queue per client
+MESSAGE_TTL_SECONDS = 300  # 5 minutes TTL for queued messages
+SESSION_TTL_SECONDS = 600  # 10 minutes before session is considered stale
+CLEANUP_INTERVAL_SECONDS = 60  # Run cleanup every minute
+
+
+@dataclass
+class QueuedMessage:
+    """A message queued for later delivery."""
+    message: dict
+    timestamp: float
+    channels: list[str]
+
+    def is_expired(self, ttl_seconds: float = MESSAGE_TTL_SECONDS) -> bool:
+        """Check if this message has exceeded its TTL."""
+        return (time.time() - self.timestamp) > ttl_seconds
+
+
+@dataclass
+class ClientSession:
+    """Tracks a client session for reconnection support."""
+    session_id: str
+    subscriptions: set[str] = field(default_factory=set)
+    message_queue: deque = field(default_factory=lambda: deque(maxlen=MAX_QUEUE_SIZE_PER_CLIENT))
+    created_at: float = field(default_factory=time.time)
+    last_connected_at: float = field(default_factory=time.time)
+    last_disconnected_at: Optional[float] = None
+    is_connected: bool = False
+    websocket: Optional[WebSocket] = None
+
+    def queue_message(self, message: dict, channels: list[str]) -> bool:
+        """
+        Queue a message for later delivery.
+
+        Returns True if message was queued, False if queue is full and message was dropped.
+        """
+        # Check if this message is relevant to this session's subscriptions
+        relevant_channels = set(channels) & self.subscriptions
+        if not relevant_channels and "all" not in self.subscriptions:
+            return False
+
+        queued = QueuedMessage(
+            message=message,
+            timestamp=time.time(),
+            channels=channels
+        )
+
+        # deque with maxlen automatically drops oldest when full
+        # Check if we're at capacity to log graceful degradation
+        was_full = len(self.message_queue) >= MAX_QUEUE_SIZE_PER_CLIENT
+        self.message_queue.append(queued)
+
+        if was_full:
+            logger.warning(
+                f"Session {self.session_id}: Queue full, oldest message dropped "
+                f"(graceful degradation)"
+            )
+
+        return True
+
+    def get_pending_messages(self) -> list[dict]:
+        """
+        Get all non-expired pending messages and clear the queue.
+
+        Returns messages in chronological order.
+        """
+        messages = []
+        expired_count = 0
+
+        while self.message_queue:
+            queued = self.message_queue.popleft()
+            if not queued.is_expired():
+                messages.append(queued.message)
+            else:
+                expired_count += 1
+
+        if expired_count > 0:
+            logger.debug(
+                f"Session {self.session_id}: Dropped {expired_count} expired messages"
+            )
+
+        return messages
+
+    def is_stale(self, stale_seconds: float = SESSION_TTL_SECONDS) -> bool:
+        """Check if this session should be cleaned up."""
+        if self.is_connected:
+            return False
+
+        if self.last_disconnected_at is None:
+            return False
+
+        return (time.time() - self.last_disconnected_at) > stale_seconds
 
 
 class RFIDScanEvent(BaseModel):
@@ -90,6 +191,12 @@ class RFIDWebSocketManager:
     - reader:{reader_id} - Updates from a specific reader
     - security - All security alerts
     - all - All events (for monitoring dashboards)
+
+    Features:
+    - Session-based reconnection support with unique session IDs
+    - Message queuing for disconnected clients (max 100 messages, 5 min TTL)
+    - Automatic cleanup of stale sessions
+    - Graceful degradation when queue limits are reached
     """
 
     def __init__(self):
@@ -97,16 +204,104 @@ class RFIDWebSocketManager:
         self._subscriptions: dict[str, set[WebSocket]] = defaultdict(set)
         # Map of websocket -> set of subscriptions
         self._websocket_subscriptions: dict[WebSocket, set[str]] = defaultdict(set)
+        # Map of session_id -> ClientSession for reconnection support
+        self._sessions: dict[str, ClientSession] = {}
+        # Map of websocket -> session_id for reverse lookup
+        self._websocket_sessions: dict[WebSocket, str] = {}
         # Lock for thread-safe operations
         self._lock = asyncio.Lock()
+        # Cleanup task reference
+        self._cleanup_task: Optional[asyncio.Task] = None
+        # Flag to control cleanup loop
+        self._running = False
 
-    async def connect(self, websocket: WebSocket, subscriptions: list[str] | None = None):
+    def generate_session_id(self) -> str:
+        """Generate a unique session ID for a new client."""
+        return secrets.token_urlsafe(32)
+
+    async def start_cleanup_task(self):
+        """Start the periodic cleanup task for stale sessions."""
+        if self._cleanup_task is None or self._cleanup_task.done():
+            self._running = True
+            self._cleanup_task = asyncio.create_task(self._cleanup_loop())
+            logger.info("Started WebSocket session cleanup task")
+
+    async def stop_cleanup_task(self):
+        """Stop the periodic cleanup task."""
+        self._running = False
+        if self._cleanup_task and not self._cleanup_task.done():
+            self._cleanup_task.cancel()
+            try:
+                await self._cleanup_task
+            except asyncio.CancelledError:
+                pass
+            logger.info("Stopped WebSocket session cleanup task")
+
+    async def _cleanup_loop(self):
+        """Periodically clean up stale sessions and expired messages."""
+        while self._running:
+            try:
+                await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
+                await self._cleanup_stale_sessions()
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                logger.error(f"Error in cleanup loop: {e}")
+
+    async def _cleanup_stale_sessions(self):
+        """Remove sessions that have been disconnected for too long."""
+        async with self._lock:
+            stale_sessions = [
+                session_id
+                for session_id, session in self._sessions.items()
+                if session.is_stale()
+            ]
+
+            for session_id in stale_sessions:
+                session = self._sessions.pop(session_id)
+                queue_size = len(session.message_queue)
+                logger.info(
+                    f"Cleaned up stale session {session_id} "
+                    f"(had {queue_size} queued messages)"
+                )
+
+            if stale_sessions:
+                logger.info(f"Cleaned up {len(stale_sessions)} stale sessions")
+
+            # Also clean up expired messages in active disconnected sessions
+            for session in self._sessions.values():
+                if not session.is_connected and session.message_queue:
+                    original_size = len(session.message_queue)
+                    # Filter out expired messages
+                    valid_messages = deque(maxlen=MAX_QUEUE_SIZE_PER_CLIENT)
+                    for msg in session.message_queue:
+                        if not msg.is_expired():
+                            valid_messages.append(msg)
+                    session.message_queue = valid_messages
+                    removed = original_size - len(valid_messages)
+                    if removed > 0:
+                        logger.debug(
+                            f"Session {session.session_id}: Removed {removed} "
+                            f"expired messages during cleanup"
+                        )
+
+    async def connect(
+        self,
+        websocket: WebSocket,
+        subscriptions: list[str] | None = None,
+        session_id: str | None = None
+    ) -> str:
         """
         Accept a WebSocket connection and subscribe to channels.
 
         Args:
             websocket: The WebSocket connection
             subscriptions: List of channels to subscribe to (e.g., ["session:1", "security"])
+            session_id: Optional session ID for reconnection. If provided and valid,
+                       queued messages will be delivered.
+
+        Returns:
+            The session ID (new or existing) for the connection.
         """
         await websocket.accept()
 
@@ -115,15 +310,100 @@ class RFIDWebSocketManager:
             if not subscriptions:
                 subscriptions = ["all"]
 
-            for sub in subscriptions:
+            is_reconnection = False
+            queued_messages = []
+
+            # Check if this is a reconnection with a valid session
+            if session_id and session_id in self._sessions:
+                session = self._sessions[session_id]
+                is_reconnection = True
+
+                # Get queued messages before updating state
+                queued_messages = session.get_pending_messages()
+
+                # Update session state
+                session.websocket = websocket
+                session.is_connected = True
+                session.last_connected_at = time.time()
+
+                # Merge new subscriptions with existing ones
+                for sub in subscriptions:
+                    session.subscriptions.add(sub)
+
+                logger.info(
+                    f"Client reconnected with session {session_id}, "
+                    f"delivering {len(queued_messages)} queued messages"
+                )
+            else:
+                # New connection - create new session
+                session_id = self.generate_session_id()
+                session = ClientSession(
+                    session_id=session_id,
+                    subscriptions=set(subscriptions),
+                    is_connected=True,
+                    websocket=websocket
+                )
+                self._sessions[session_id] = session
+                logger.info(f"New WebSocket session created: {session_id[:16]}...")
+
+            # Update subscription mappings
+            for sub in session.subscriptions:
                 self._subscriptions[sub].add(websocket)
                 self._websocket_subscriptions[websocket].add(sub)
 
-        logger.info(f"WebSocket connected with subscriptions: {subscriptions}")
+            self._websocket_sessions[websocket] = session_id
+
+        # Send session info to client (outside of lock)
+        await websocket.send_json({
+            "event_type": "session_init",
+            "session_id": session_id,
+            "subscriptions": list(session.subscriptions),
+            "is_reconnection": is_reconnection,
+            "queued_message_count": len(queued_messages),
+            "timestamp": utc_now_iso()
+        })
+
+        # Deliver queued messages (outside of lock)
+        for message in queued_messages:
+            try:
+                await websocket.send_json(message)
+            except Exception as e:
+                logger.warning(f"Failed to deliver queued message: {e}")
+                break
+
+        if queued_messages:
+            # Send delivery confirmation
+            await websocket.send_json({
+                "event_type": "queue_delivered",
+                "messages_delivered": len(queued_messages),
+                "timestamp": utc_now_iso()
+            })
+
+        return session_id
 
     async def disconnect(self, websocket: WebSocket):
-        """Remove a WebSocket connection and clean up subscriptions."""
+        """
+        Handle WebSocket disconnection.
+
+        The session is preserved for potential reconnection. Messages will be
+        queued for the session until it either reconnects or becomes stale.
+        """
         async with self._lock:
+            session_id = self._websocket_sessions.get(websocket)
+
+            if session_id and session_id in self._sessions:
+                session = self._sessions[session_id]
+                session.websocket = None
+                session.is_connected = False
+                session.last_disconnected_at = time.time()
+                logger.info(
+                    f"WebSocket disconnected, session {session_id[:16]}... "
+                    f"preserved for reconnection"
+                )
+            else:
+                logger.info("WebSocket disconnected (no session)")
+
+            # Clean up subscription mappings for this websocket
             subs = self._websocket_subscriptions.get(websocket, set())
             for sub in subs:
                 self._subscriptions[sub].discard(websocket)
@@ -134,13 +414,37 @@ class RFIDWebSocketManager:
             if websocket in self._websocket_subscriptions:
                 del self._websocket_subscriptions[websocket]
 
-        logger.info("WebSocket disconnected")
+            if websocket in self._websocket_sessions:
+                del self._websocket_sessions[websocket]
+
+    async def terminate_session(self, session_id: str):
+        """
+        Permanently terminate a session, removing it from reconnection tracking.
+
+        Use this when a client explicitly logs out or session should not be preserved.
+        """
+        async with self._lock:
+            if session_id in self._sessions:
+                session = self._sessions.pop(session_id)
+                if session.websocket:
+                    # Also clean up websocket mappings
+                    if session.websocket in self._websocket_sessions:
+                        del self._websocket_sessions[session.websocket]
+                    if session.websocket in self._websocket_subscriptions:
+                        del self._websocket_subscriptions[session.websocket]
+                logger.info(f"Session {session_id[:16]}... terminated")
 
     async def subscribe(self, websocket: WebSocket, channel: str):
         """Subscribe a connection to a channel."""
         async with self._lock:
             self._subscriptions[channel].add(websocket)
             self._websocket_subscriptions[websocket].add(channel)
+
+            # Also update session subscriptions
+            session_id = self._websocket_sessions.get(websocket)
+            if session_id and session_id in self._sessions:
+                self._sessions[session_id].subscriptions.add(channel)
+
         logger.debug(f"WebSocket subscribed to: {channel}")
 
     async def unsubscribe(self, websocket: WebSocket, channel: str):
@@ -150,17 +454,37 @@ class RFIDWebSocketManager:
             self._websocket_subscriptions[websocket].discard(channel)
             if not self._subscriptions[channel]:
                 del self._subscriptions[channel]
+
+            # Also update session subscriptions
+            session_id = self._websocket_sessions.get(websocket)
+            if session_id and session_id in self._sessions:
+                self._sessions[session_id].subscriptions.discard(channel)
+
         logger.debug(f"WebSocket unsubscribed from: {channel}")
 
     async def _broadcast_to_channels(self, channels: list[str], message: dict):
-        """Broadcast a message to multiple channels."""
+        """
+        Broadcast a message to multiple channels.
+
+        Connected clients receive the message immediately.
+        Disconnected clients with active sessions have the message queued.
+        """
         websockets_to_notify = set()
+        sessions_to_queue: list[ClientSession] = []
 
         async with self._lock:
+            # Collect connected websockets
             for channel in channels:
                 websockets_to_notify.update(self._subscriptions.get(channel, set()))
 
-        # Send to all relevant websockets
+            # Collect disconnected sessions that should receive this message
+            for session in self._sessions.values():
+                if not session.is_connected:
+                    # Check if session is subscribed to any of the channels
+                    if session.subscriptions & set(channels) or "all" in session.subscriptions:
+                        sessions_to_queue.append(session)
+
+        # Send to all connected websockets
         disconnected = []
         for websocket in websockets_to_notify:
             try:
@@ -172,6 +496,18 @@ class RFIDWebSocketManager:
         # Clean up disconnected websockets
         for ws in disconnected:
             await self.disconnect(ws)
+
+        # Queue message for disconnected sessions
+        async with self._lock:
+            queued_count = 0
+            for session in sessions_to_queue:
+                if session.queue_message(message, channels):
+                    queued_count += 1
+
+            if queued_count > 0:
+                logger.debug(
+                    f"Queued message for {queued_count} disconnected session(s)"
+                )
 
     async def broadcast_scan(self, event: RFIDScanEvent):
         """Broadcast a scan event to relevant subscribers."""
@@ -219,14 +555,68 @@ class RFIDWebSocketManager:
         """Return the number of active WebSocket connections."""
         return len(self._websocket_subscriptions)
 
+    @property
+    def total_sessions(self) -> int:
+        """Return the total number of tracked sessions (connected and disconnected)."""
+        return len(self._sessions)
+
+    @property
+    def disconnected_sessions(self) -> int:
+        """Return the number of disconnected sessions awaiting reconnection."""
+        return sum(1 for s in self._sessions.values() if not s.is_connected)
+
+    @property
+    def total_queued_messages(self) -> int:
+        """Return the total number of queued messages across all sessions."""
+        return sum(len(s.message_queue) for s in self._sessions.values())
+
     def get_subscription_stats(self) -> dict:
-        """Get statistics about current subscriptions."""
+        """Get statistics about current subscriptions and sessions."""
+        session_stats = []
+        for session_id, session in self._sessions.items():
+            session_stats.append({
+                "session_id": session_id[:16] + "...",  # Truncate for display
+                "is_connected": session.is_connected,
+                "subscriptions": list(session.subscriptions),
+                "queued_messages": len(session.message_queue),
+                "created_at": session.created_at,
+                "last_connected_at": session.last_connected_at,
+                "last_disconnected_at": session.last_disconnected_at,
+            })
+
         return {
             "total_connections": self.active_connections,
+            "total_sessions": self.total_sessions,
+            "disconnected_sessions": self.disconnected_sessions,
+            "total_queued_messages": self.total_queued_messages,
             "subscriptions": {
                 channel: len(sockets)
                 for channel, sockets in self._subscriptions.items()
+            },
+            "sessions": session_stats,
+            "queue_config": {
+                "max_queue_size_per_client": MAX_QUEUE_SIZE_PER_CLIENT,
+                "message_ttl_seconds": MESSAGE_TTL_SECONDS,
+                "session_ttl_seconds": SESSION_TTL_SECONDS,
+                "cleanup_interval_seconds": CLEANUP_INTERVAL_SECONDS,
             }
+        }
+
+    def get_session_info(self, session_id: str) -> dict | None:
+        """Get detailed information about a specific session."""
+        session = self._sessions.get(session_id)
+        if not session:
+            return None
+
+        return {
+            "session_id": session_id,
+            "is_connected": session.is_connected,
+            "subscriptions": list(session.subscriptions),
+            "queued_messages": len(session.message_queue),
+            "created_at": session.created_at,
+            "last_connected_at": session.last_connected_at,
+            "last_disconnected_at": session.last_disconnected_at,
+            "is_stale": session.is_stale(),
         }
 
 

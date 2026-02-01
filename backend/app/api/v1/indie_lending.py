@@ -6,11 +6,11 @@ Provides endpoints for:
 - Active borrow management
 - Returns and ratings
 - Waitlist management
-- File downloads
+- File downloads (with HTTP 206 Partial Content support)
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,6 +27,7 @@ from ...schemas.indie_author import (
     ReturnRequest, WaitlistResponse
 )
 from ...services.indie_ebook_service import get_file_service, get_lending_service
+from ...utils.range_response import create_range_response
 from ..v1.auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -208,9 +209,23 @@ async def join_waitlist(
 @router.get("/download/{access_token}")
 async def download_ebook(
     access_token: str,
+    request: Request,
     db: AsyncSession = Depends(get_db)
 ):
-    """Download borrowed ebook file."""
+    """
+    Download borrowed ebook file.
+
+    Supports HTTP 206 Partial Content for resumable downloads:
+    - Use Range header to request specific byte ranges
+    - Example: Range: bytes=0-1023 (first 1KB)
+    - Example: Range: bytes=1024- (from 1KB to end)
+
+    Returns:
+    - 200 OK: Full file content (no Range header)
+    - 206 Partial Content: Requested byte range(s)
+    - 304 Not Modified: If ETag matches (cache hit)
+    - 416 Range Not Satisfiable: Invalid range requested
+    """
     result = await db.execute(
         select(IndieEbookBorrow)
         .options(selectinload(IndieEbookBorrow.ebook))
@@ -237,9 +252,11 @@ async def download_ebook(
     if not file_path:
         raise HTTPException(status_code=404, detail="File not found on server")
 
-    # Increment download count
-    borrow.download_count += 1
-    await db.commit()
+    # Only increment download count on initial request (not range requests)
+    range_header = request.headers.get("range")
+    if not range_header:
+        borrow.download_count += 1
+        await db.commit()
 
     # Determine content type
     content_types = {
@@ -253,8 +270,11 @@ async def download_ebook(
     # Safe filename
     safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
 
-    return FileResponse(
-        path=str(file_path),
+    # Return range-aware response with streaming support
+    return await create_range_response(
+        request=request,
+        file_path=str(file_path),
+        media_type=content_type,
         filename=safe_filename,
-        media_type=content_type
+        include_etag=True
     )
