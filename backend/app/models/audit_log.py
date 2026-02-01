@@ -39,6 +39,11 @@ class AuditAction(str, Enum):
     CHILD_TO_ADULT_TRANSITION = "CHILD_TO_ADULT_TRANSITION"  # Automatic transition from CHILD to PATRON role
     # Patron account merge actions
     PATRON_MERGE = "PATRON_MERGE"  # Two patron accounts were merged
+    # Privacy setting changes
+    PRIVACY_CHANGE_READING_LIST = "PRIVACY_CHANGE_READING_LIST"  # Reading list privacy setting changed
+    PRIVACY_CHANGE_STRAIN_LIST = "PRIVACY_CHANGE_STRAIN_LIST"  # Cannabis strain list privacy changed
+    PRIVACY_CHANGE_FAVORITES = "PRIVACY_CHANGE_FAVORITES"  # Favorites visibility setting changed
+    PRIVACY_CHANGE_GENERIC = "PRIVACY_CHANGE_GENERIC"  # Generic privacy setting change
 
 
 class AuditLog(Base):
