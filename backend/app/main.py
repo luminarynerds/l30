@@ -19,7 +19,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
-                     reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
+                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
@@ -319,6 +319,9 @@ app.include_router(meta_tags.router, prefix="/api/v1")
 
 # Admin monitoring and alerting for privacy and moderation
 app.include_router(monitoring.router, prefix="/api/v1")
+
+# Review responses (author/staff replies to reviews)
+app.include_router(review_responses.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
