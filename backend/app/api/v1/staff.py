@@ -48,6 +48,27 @@ class PatronBlock(BaseModel):
     reason: str | None = None
 
 
+class PatronSuspend(BaseModel):
+    """Schema for suspending a patron account."""
+    reason: str
+    suspended_until: datetime | None = None  # None = indefinite until conditions met
+
+
+class PatronStatusUpdate(BaseModel):
+    """
+    Schema for updating patron status (block/unblock/suspend/unsuspend).
+
+    Actions:
+    - block: Administrative block (requires staff to unblock)
+    - unblock: Remove block or suspension, restore to active
+    - suspend: Temporary suspension (can auto-lift)
+    - unsuspend: Remove suspension, restore to active
+    """
+    action: Literal["block", "unblock", "suspend", "unsuspend"]
+    reason: str | None = None
+    suspended_until: datetime | None = None  # Only used for suspend action
+
+
 class PatronDetailResponse(UserResponse):
     checkouts: list[CheckoutResponse] = []
     holds: list[HoldResponse] = []
@@ -754,18 +775,125 @@ async def block_unblock_patron(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Block or unblock a patron account."""
+    """
+    Block or unblock a patron account (legacy endpoint).
+
+    For more granular control including suspension, use POST /patrons/{patron_id}/status instead.
+    """
+    from ...services.suspension_service import block_patron, unblock_patron
+
     result = await db.execute(select(User).where(User.id == patron_id))
     patron = result.scalar_one_or_none()
 
     if not patron:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
-    patron.is_active = not block_data.blocked
+    try:
+        if block_data.blocked:
+            await block_patron(
+                patron=patron,
+                db=db,
+                reason=block_data.reason or "Blocked by staff",
+                blocked_by_id=staff_user.id,
+            )
+        else:
+            await unblock_patron(
+                patron=patron,
+                db=db,
+                unblocked_by_id=staff_user.id,
+            )
 
-    await db.commit()
-    await db.refresh(patron)
-    return patron
+        await db.commit()
+        await db.refresh(patron)
+        return patron
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.post("/patrons/{patron_id}/status", response_model=UserResponse)
+@limiter.limit("10/minute")
+async def update_patron_status(
+    request: Request,
+    patron_id: int,
+    status_data: PatronStatusUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Update patron account status (block/unblock/suspend/unsuspend).
+
+    Actions:
+    - **block**: Administrative block. Requires staff to manually unblock. Use for policy violations.
+    - **unblock**: Remove any block or suspension. Restores account to active status.
+    - **suspend**: Temporary suspension. Can include a suspended_until date for auto-lift.
+                   Use for overdue items, unpaid fines, or other temporary issues.
+    - **unsuspend**: Remove a suspension. Restores account to active status.
+
+    Note: Deceased patrons cannot be blocked, suspended, or have their status changed.
+    """
+    from ...services.suspension_service import (
+        block_patron,
+        unblock_patron,
+        suspend_patron,
+        lift_suspension,
+    )
+
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+
+    try:
+        if status_data.action == "block":
+            if not status_data.reason:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Reason is required for blocking a patron"
+                )
+            await block_patron(
+                patron=patron,
+                db=db,
+                reason=status_data.reason,
+                blocked_by_id=staff_user.id,
+            )
+
+        elif status_data.action == "unblock":
+            await unblock_patron(
+                patron=patron,
+                db=db,
+                unblocked_by_id=staff_user.id,
+            )
+
+        elif status_data.action == "suspend":
+            if not status_data.reason:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Reason is required for suspending a patron"
+                )
+            await suspend_patron(
+                patron=patron,
+                db=db,
+                reason=status_data.reason,
+                suspended_by_id=staff_user.id,
+                suspended_until=status_data.suspended_until,
+            )
+
+        elif status_data.action == "unsuspend":
+            await lift_suspension(
+                patron=patron,
+                db=db,
+                lifted_by_id=staff_user.id,
+            )
+
+        await db.commit()
+        await db.refresh(patron)
+        return patron
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================

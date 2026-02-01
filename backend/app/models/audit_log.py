@@ -35,6 +35,10 @@ class AuditAction(str, Enum):
     GDPR_DELETION_COMPLETED = "GDPR_DELETION_COMPLETED"  # Account was permanently deleted
     GDPR_DATA_EXPORTED = "GDPR_DATA_EXPORTED"  # User exported their data
     STAFF_INITIATED_DELETION = "STAFF_INITIATED_DELETION"  # Staff processed deletion request
+    # Age-based automatic transitions
+    CHILD_TO_ADULT_TRANSITION = "CHILD_TO_ADULT_TRANSITION"  # Automatic transition from CHILD to PATRON role
+    # Patron account merge actions
+    PATRON_MERGE = "PATRON_MERGE"  # Two patron accounts were merged
 
 
 class AuditLog(Base):
