@@ -3,7 +3,6 @@
  * Handles API calls for staff picks management
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { CatalogItem } from './catalog-api'
 
 // ==================== Types ====================
 
@@ -178,5 +177,46 @@ export async function getPublicStaffPicksList(listId: number): Promise<StaffPick
     return await fetchApi<StaffPicksListWithItems>(`/staff-picks/public/${listId}`)
   } catch {
     return null
+  }
+}
+
+// ==================== Additional Staff Endpoints ====================
+
+export async function updateStaffPicksItem(
+  token: string,
+  listId: number,
+  itemId: number,
+  updates: { staff_notes?: string; display_order?: number }
+): Promise<StaffPicksItem> {
+  try {
+    return await fetchApi<StaffPicksItem>(`/staff-picks/lists/${listId}/items/${itemId}`, {
+      method: 'PATCH',
+      token,
+      body: updates,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update item')
+    }
+    throw error
+  }
+}
+
+export async function reorderStaffPicksItems(
+  token: string,
+  listId: number,
+  itemIds: number[]
+): Promise<StaffPicksItem[]> {
+  try {
+    return await fetchApi<StaffPicksItem[]>(`/staff-picks/lists/${listId}/reorder`, {
+      method: 'POST',
+      token,
+      body: { item_ids: itemIds },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to reorder items')
+    }
+    throw error
   }
 }

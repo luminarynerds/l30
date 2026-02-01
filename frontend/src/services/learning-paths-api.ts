@@ -122,7 +122,7 @@ export async function getLearningPaths(params?: {
   if (params?.limit) searchParams.set('limit', params.limit.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<LearningPath[]>(`/learning-paths${query}`, { token: token || undefined })
+    return await fetchApi<LearningPath[]>(`/learning-paths${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -134,7 +134,7 @@ export async function getLearningPaths(params?: {
 export async function getLearningPath(id: number): Promise<LearningPathDetail> {
   const token = getAccessToken()
   try {
-    return await fetchApi<LearningPathDetail>(`/learning-paths/${id}`, { token: token || undefined })
+    return await fetchApi<LearningPathDetail>(`/learning-paths/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -148,7 +148,7 @@ export async function enrollInLearningPath(pathId: number): Promise<LearningPath
   try {
     return await fetchApi<LearningPathEnrollment>(`/learning-paths/${pathId}/enroll`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -161,7 +161,7 @@ export async function enrollInLearningPath(pathId: number): Promise<LearningPath
 export async function getMyLearningPathEnrollments(): Promise<LearningPathEnrollmentDetail[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<LearningPathEnrollmentDetail[]>('/learning-paths/enrollments/my', { token: token || undefined })
+    return await fetchApi<LearningPathEnrollmentDetail[]>('/learning-paths/enrollments/my', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -175,7 +175,7 @@ export async function updateLearningPathProgress(pathId: number, data: { course_
   try {
     return await fetchApi<LearningPathEnrollment>(`/learning-paths/${pathId}/progress`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -192,7 +192,7 @@ export async function createLearningPath(data: LearningPathCreateData): Promise<
   try {
     return await fetchApi<LearningPath>('/learning-paths', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -208,7 +208,7 @@ export async function updateLearningPath(id: number, data: LearningPathUpdateDat
   try {
     return await fetchApi<LearningPath>(`/learning-paths/${id}`, {
       method: 'PUT',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -224,7 +224,7 @@ export async function deleteLearningPath(id: number): Promise<void> {
   try {
     await fetchApi<void>(`/learning-paths/${id}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -240,7 +240,7 @@ export async function addCourseToPath(pathId: number, data: PathCourseCreateData
   try {
     return await fetchApi<LearningPathCourse>(`/learning-paths/${pathId}/courses`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -256,7 +256,7 @@ export async function updatePathCourse(pathCourseId: number, data: PathCourseUpd
   try {
     return await fetchApi<LearningPathCourse>(`/learning-paths/courses/${pathCourseId}`, {
       method: 'PUT',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -272,7 +272,7 @@ export async function removePathCourse(pathCourseId: number): Promise<void> {
   try {
     await fetchApi<void>(`/learning-paths/courses/${pathCourseId}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {

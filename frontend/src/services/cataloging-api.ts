@@ -82,7 +82,7 @@ export async function searchZ3950(params: Z3950SearchParams): Promise<Z3950Searc
   try {
     return await fetchApi<Z3950SearchResponse>(`/cataloging/z3950/search${query}`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -106,7 +106,7 @@ export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
 
   try {
     return await fetchApi<Z3950SourcesResponse>('/cataloging/z3950/sources', {
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -133,7 +133,7 @@ export async function getZ3950Record(
   try {
     return await fetchApi<Z3950RecordResponse>(
       `/cataloging/z3950/record/${encodeURIComponent(controlNumber)}?${searchParams}`,
-      { token: token || undefined }
+      { ...(token ? { token } : {}) }
     )
   } catch (error) {
     if (isApiError(error)) {
