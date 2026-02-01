@@ -7,18 +7,28 @@ Provides intelligent route optimization with support for:
 - Configurable mapping API integration (Google Maps, OpenStreetMap, etc.)
 - Time window constraints
 - Vehicle capacity constraints
+
+Supported Mapping Providers:
+- Google Maps Directions API
+- OSRM (Open Source Routing Machine)
+- Mapbox Directions API
 """
+import logging
 import math
 from dataclasses import dataclass
 from datetime import date, time
 from enum import Enum
 from typing import Optional
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..core.config import get_settings
 from ..models.homebound import Delivery, DeliveryRoute, DeliveryVolunteer
+
+logger = logging.getLogger(__name__)
 
 
 class MappingProvider(str, Enum):
@@ -322,18 +332,88 @@ class RouteOptimizationService:
 
         Requires GOOGLE_MAPS_API_KEY to be configured.
         """
-        # Placeholder for Google Maps integration
-        # In production, this would:
-        # 1. Build waypoints from stops
-        # 2. Call Directions API with optimize:true
-        # 3. Parse response for optimized order
-        # 4. Extract route geometry
+        settings = get_settings()
+        api_key = settings.google_maps_api_key
 
-        warnings = [
-            "Google Maps integration not configured. "
-            "Using basic optimization algorithm."
-        ]
-        return self._optimize_with_basic_algorithm(stops, start_location)
+        if not api_key:
+            logger.warning("Google Maps API key not configured")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+
+        stops_with_coords = [s for s in stops if s.coordinates]
+        if len(stops_with_coords) < 2:
+            logger.warning("Not enough geocoded stops for Google Maps optimization")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+
+        try:
+            # Build waypoints (intermediate stops)
+            origin = f"{stops_with_coords[0].coordinates.latitude},{stops_with_coords[0].coordinates.longitude}"
+            destination = origin if self.config.return_to_start else f"{stops_with_coords[-1].coordinates.latitude},{stops_with_coords[-1].coordinates.longitude}"
+
+            waypoints = "|".join(
+                f"{s.coordinates.latitude},{s.coordinates.longitude}"
+                for s in stops_with_coords[1:-1] if s.coordinates
+            )
+
+            # Call Google Maps Directions API
+            url = "https://maps.googleapis.com/maps/api/directions/json"
+            params = {
+                "origin": origin,
+                "destination": destination,
+                "waypoints": f"optimize:true|{waypoints}" if waypoints else None,
+                "key": api_key,
+                "mode": "driving"
+            }
+            params = {k: v for k, v in params.items() if v is not None}
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.get(url, params=params)
+                response.raise_for_status()
+                data = response.json()
+
+            if data.get("status") != "OK":
+                logger.error(f"Google Maps error: {data.get('status')}")
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            routes = data.get("routes", [])
+            if not routes:
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            route = routes[0]
+            waypoint_order = route.get("waypoint_order", [])
+
+            # Reorder stops based on optimized waypoint order
+            optimized_stops = [stops_with_coords[0]]  # Start with origin
+            for idx in waypoint_order:
+                # waypoint_order indices refer to intermediate waypoints (1 to n-2)
+                if idx + 1 < len(stops_with_coords) - 1:
+                    optimized_stops.append(stops_with_coords[idx + 1])
+            if not self.config.return_to_start:
+                optimized_stops.append(stops_with_coords[-1])  # Add destination
+
+            # Add stops without coordinates at the end
+            for s in stops:
+                if s not in optimized_stops:
+                    optimized_stops.append(s)
+
+            # Calculate totals from legs
+            legs = route.get("legs", [])
+            total_distance_meters = sum(leg.get("distance", {}).get("value", 0) for leg in legs)
+            total_duration_seconds = sum(leg.get("duration", {}).get("value", 0) for leg in legs)
+
+            return OptimizedRoute(
+                stops=optimized_stops,
+                total_distance_miles=round(total_distance_meters / 1609.34, 1),
+                total_duration_minutes=int(total_duration_seconds / 60) + (len(stops) * self.config.service_time_per_stop_minutes),
+                route_geometry=route.get("overview_polyline", {}).get("points"),
+                warnings=[]
+            )
+
+        except httpx.HTTPError as e:
+            logger.error(f"Google Maps HTTP error: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+        except Exception as e:
+            logger.error(f"Google Maps optimization failed: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
 
     async def _optimize_with_osrm(
         self,
@@ -345,18 +425,79 @@ class RouteOptimizationService:
 
         Can use public OSRM server or self-hosted instance.
         """
-        # Placeholder for OSRM integration
-        # In production, this would:
-        # 1. Build coordinates string
-        # 2. Call OSRM trip endpoint
-        # 3. Parse response for optimized waypoint order
-        # 4. Extract route geometry
+        settings = get_settings()
+        osrm_url = settings.osrm_server_url
 
-        warnings = [
-            "OSRM integration not configured. "
-            "Using basic optimization algorithm."
-        ]
-        return self._optimize_with_basic_algorithm(stops, start_location)
+        # Filter stops with coordinates
+        stops_with_coords = [s for s in stops if s.coordinates]
+        if len(stops_with_coords) < 2:
+            logger.warning("Not enough geocoded stops for OSRM optimization")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+
+        try:
+            # Build coordinates string for OSRM
+            coords = ";".join(
+                f"{s.coordinates.longitude},{s.coordinates.latitude}"
+                for s in stops_with_coords
+            )
+
+            # Call OSRM trip endpoint for TSP optimization
+            url = f"{osrm_url}/trip/v1/driving/{coords}"
+            params = {
+                "roundtrip": "true" if self.config.return_to_start else "false",
+                "source": "first",
+                "geometries": "geojson",
+                "overview": "full",
+                "annotations": "duration,distance"
+            }
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.get(url, params=params)
+                response.raise_for_status()
+                data = response.json()
+
+            if data.get("code") != "Ok":
+                logger.error(f"OSRM error: {data.get('message', 'Unknown error')}")
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            # Parse optimized order from waypoints
+            trips = data.get("trips", [])
+            if not trips:
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            trip = trips[0]
+            waypoints = data.get("waypoints", [])
+
+            # Reorder stops based on OSRM optimization
+            optimized_stops = []
+            for wp in sorted(waypoints, key=lambda w: w.get("waypoint_index", 0)):
+                original_idx = wp.get("waypoint_index", 0)
+                if original_idx < len(stops_with_coords):
+                    optimized_stops.append(stops_with_coords[original_idx])
+
+            # Add stops without coordinates at the end
+            for s in stops:
+                if s not in optimized_stops:
+                    optimized_stops.append(s)
+
+            # Extract distance and duration
+            total_distance_meters = trip.get("distance", 0)
+            total_duration_seconds = trip.get("duration", 0)
+
+            return OptimizedRoute(
+                stops=optimized_stops,
+                total_distance_miles=round(total_distance_meters / 1609.34, 1),
+                total_duration_minutes=int(total_duration_seconds / 60) + (len(stops) * self.config.service_time_per_stop_minutes),
+                route_geometry=trip.get("geometry"),
+                warnings=[]
+            )
+
+        except httpx.HTTPError as e:
+            logger.error(f"OSRM HTTP error: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+        except Exception as e:
+            logger.error(f"OSRM optimization failed: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
 
     async def _optimize_with_mapbox(
         self,
@@ -368,18 +509,79 @@ class RouteOptimizationService:
 
         Requires MAPBOX_API_KEY to be configured.
         """
-        # Placeholder for Mapbox integration
-        # In production, this would:
-        # 1. Build request with coordinates
-        # 2. Call Optimization API
-        # 3. Parse response for optimized order
-        # 4. Extract route geometry
+        settings = get_settings()
+        api_key = settings.mapbox_api_key
 
-        warnings = [
-            "Mapbox integration not configured. "
-            "Using basic optimization algorithm."
-        ]
-        return self._optimize_with_basic_algorithm(stops, start_location)
+        if not api_key:
+            logger.warning("Mapbox API key not configured")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+
+        stops_with_coords = [s for s in stops if s.coordinates]
+        if len(stops_with_coords) < 2:
+            logger.warning("Not enough geocoded stops for Mapbox optimization")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+
+        try:
+            # Build coordinates string
+            coords = ";".join(
+                f"{s.coordinates.longitude},{s.coordinates.latitude}"
+                for s in stops_with_coords
+            )
+
+            # Call Mapbox Optimization API
+            url = f"https://api.mapbox.com/optimized-trips/v1/mapbox/driving/{coords}"
+            params = {
+                "access_token": api_key,
+                "roundtrip": "true" if self.config.return_to_start else "false",
+                "source": "first",
+                "geometries": "geojson",
+                "overview": "full"
+            }
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.get(url, params=params)
+                response.raise_for_status()
+                data = response.json()
+
+            if data.get("code") != "Ok":
+                logger.error(f"Mapbox error: {data.get('message', 'Unknown error')}")
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            trips = data.get("trips", [])
+            if not trips:
+                return self._optimize_with_basic_algorithm(stops, start_location)
+
+            trip = trips[0]
+            waypoints = data.get("waypoints", [])
+
+            # Reorder stops
+            optimized_stops = []
+            for wp in sorted(waypoints, key=lambda w: w.get("waypoint_index", 0)):
+                original_idx = wp.get("waypoint_index", 0)
+                if original_idx < len(stops_with_coords):
+                    optimized_stops.append(stops_with_coords[original_idx])
+
+            for s in stops:
+                if s not in optimized_stops:
+                    optimized_stops.append(s)
+
+            total_distance_meters = trip.get("distance", 0)
+            total_duration_seconds = trip.get("duration", 0)
+
+            return OptimizedRoute(
+                stops=optimized_stops,
+                total_distance_miles=round(total_distance_meters / 1609.34, 1),
+                total_duration_minutes=int(total_duration_seconds / 60) + (len(stops) * self.config.service_time_per_stop_minutes),
+                route_geometry=trip.get("geometry"),
+                warnings=[]
+            )
+
+        except httpx.HTTPError as e:
+            logger.error(f"Mapbox HTTP error: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
+        except Exception as e:
+            logger.error(f"Mapbox optimization failed: {e}")
+            return self._optimize_with_basic_algorithm(stops, start_location)
 
     async def get_distance_matrix(
         self,
