@@ -10,6 +10,47 @@ from pydantic import BaseModel, Field
 from ..models.acquisition import (FundStatus, PurchaseOrderStatus,
                                   SelectionPriority, SelectionSource)
 
+# ============ Paginated List Response Schemas ============
+
+
+class FundListResponse(BaseModel):
+    """Paginated response for fund list"""
+    items: list["FundResponse"]
+    total: int
+    page: int
+    per_page: int
+
+
+class FundRolloverResponse(BaseModel):
+    """Response for fund rollover operation"""
+    message: str
+    funds_created: int
+
+
+class VendorListResponse(BaseModel):
+    """Paginated response for vendor list"""
+    items: list["VendorResponse"]
+    total: int
+    page: int
+    per_page: int
+
+
+class SelectionItemListResponse(BaseModel):
+    """Paginated response for selection item list"""
+    items: list["SelectionItemResponse"]
+    total: int
+    page: int
+    per_page: int
+
+
+class PurchaseOrderListResponse(BaseModel):
+    """Paginated response for purchase order list"""
+    items: list["PurchaseOrderResponse"]
+    total: int
+    page: int
+    per_page: int
+
+
 # ============ Fund Schemas ============
 
 

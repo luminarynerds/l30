@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 from xml.etree import ElementTree as ET
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select, func, or_, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -176,7 +176,7 @@ def parse_slug_id(slug: str) -> int:
     try:
         return int(slug.split('-')[-1])
     except (ValueError, IndexError):
-        raise HTTPException(status_code=404, detail="Invalid slug format")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid slug format")
 
 
 async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
@@ -192,7 +192,7 @@ async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     return ebook
 
 
@@ -206,7 +206,7 @@ async def get_verified_author(db: AsyncSession, author_id: int) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
     return author
 
 
@@ -705,7 +705,7 @@ async def get_collection(
     }
 
     if slug not in collection_filters:
-        raise HTTPException(status_code=404, detail="Collection not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found")
 
     collection_filter = collection_filters[slug]
     meta = collection_meta[slug]

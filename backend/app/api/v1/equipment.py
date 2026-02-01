@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -131,7 +131,7 @@ async def get_equipment(
     """Get equipment details by ID."""
     equipment = await equipment_service.get_equipment(db, equipment_id)
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
     return EquipmentResponse.model_validate(equipment)
 
 
@@ -144,11 +144,11 @@ async def get_equipment_by_barcode(
     """Get equipment by barcode (for scanning)."""
     equipment = await equipment_service.get_equipment_by_barcode(db, barcode)
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
     return EquipmentResponse.model_validate(equipment)
 
 
-@router.post("", response_model=EquipmentResponse, status_code=201)
+@router.post("", response_model=EquipmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_equipment(
     equipment_in: EquipmentCreate,
     db: AsyncSession = Depends(get_db),
@@ -177,7 +177,7 @@ async def update_equipment(
         data=equipment_in.model_dump(exclude_unset=True),
     )
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
     return EquipmentResponse.model_validate(equipment)
 
 
@@ -195,7 +195,7 @@ async def retire_equipment(
         notes=notes,
     )
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
     return EquipmentResponse.model_validate(equipment)
 
 
@@ -208,7 +208,7 @@ async def check_equipment_availability(
     """Check equipment availability and reservation queue."""
     equipment = await equipment_service.get_equipment(db, equipment_id)
     if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     reservations = await equipment_service.get_equipment_reservations(db, equipment_id)
 
@@ -243,7 +243,7 @@ async def check_equipment_availability(
 # ============================================================================
 
 
-@router.post("/checkout", response_model=EquipmentCheckoutResponse, status_code=201)
+@router.post("/checkout", response_model=EquipmentCheckoutResponse, status_code=status.HTTP_201_CREATED)
 async def checkout_equipment(
     checkout_in: EquipmentCheckoutCreate,
     db: AsyncSession = Depends(get_db),
@@ -259,7 +259,7 @@ async def checkout_equipment(
         staff_id = current_user.id
     elif checkout_in.patron_id and checkout_in.patron_id != current_user.id:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Cannot checkout equipment for another patron"
         )
 
@@ -544,7 +544,7 @@ async def get_my_agreement_status(
     )
 
 
-@router.post("/agreements", response_model=AgreementResponse, status_code=201)
+@router.post("/agreements", response_model=AgreementResponse, status_code=status.HTTP_201_CREATED)
 async def create_agreement(
     agreement_in: AgreementCreate,
     db: AsyncSession = Depends(get_db),
@@ -692,7 +692,7 @@ async def get_patron_agreement_status(
 # ============================================================================
 
 
-@router.post("/reservations", response_model=ReservationResponse, status_code=201)
+@router.post("/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 async def create_reservation(
     reservation_in: ReservationCreate,
     db: AsyncSession = Depends(get_db),
@@ -734,7 +734,7 @@ async def create_reservation(
     )
 
 
-@router.delete("/reservations/{reservation_id}", response_model=ReservationResponse)
+@router.delete("/reservations/{reservation_id}", response_model=ReservationResponse, status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_reservation(
     reservation_id: int,
     reason: Optional[str] = Query(None),
@@ -875,7 +875,7 @@ async def get_equipment_reservations(
 # ============================================================================
 
 
-@router.post("/maintenance", response_model=MaintenanceResponse, status_code=201)
+@router.post("/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED)
 async def schedule_maintenance(
     maintenance_in: MaintenanceCreate,
     db: AsyncSession = Depends(get_db),
@@ -1350,7 +1350,7 @@ async def get_patron_equipment_report(
     """Get patron equipment history. Staff only."""
     data = await reports.get_patron_equipment_history(db, patron_id)
     if not data:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
     return PatronEquipmentHistory(**data)
 
 

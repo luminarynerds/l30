@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -111,7 +111,7 @@ async def update_patron_notice_preference(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     patron.notice_preference = preference_data.notice_preference
 
@@ -131,7 +131,7 @@ async def update_patron_notice_preference(
     if preference_data.notice_preference == NoticePreference.PRINT:
         if not all([patron.address_line1, patron.city, patron.state, patron.zip_code]):
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Complete mailing address required for print notices"
             )
 
@@ -146,7 +146,7 @@ async def update_patron_notice_preference(
 
         if not validation.is_valid:
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid address: {', '.join(validation.errors)}"
             )
 
@@ -174,7 +174,7 @@ async def update_patron_address_status(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     patron.address_status = status_data.address_status
 
@@ -193,7 +193,7 @@ async def update_patron_address_status(
 # Print Notice Queue Endpoints
 # =============================================================================
 
-@router.post("/notices/overdue", response_model=PrintNoticeResponse)
+@router.post("/notices/overdue", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_overdue_notice(
     request: Request,
@@ -212,10 +212,10 @@ async def create_overdue_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.post("/notices/fine", response_model=PrintNoticeResponse)
+@router.post("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_fine_notice(
     request: Request,
@@ -234,10 +234,10 @@ async def create_fine_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.post("/notices/hold-ready", response_model=PrintNoticeResponse)
+@router.post("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_hold_ready_notice(
     request: Request,
@@ -256,10 +256,10 @@ async def create_hold_ready_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.post("/notices/account-expiring", response_model=PrintNoticeResponse)
+@router.post("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_account_expiring_notice(
     request: Request,
@@ -278,7 +278,7 @@ async def create_account_expiring_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/notices", response_model=PrintNoticeListResponse)
@@ -337,7 +337,7 @@ async def get_notice(
     notice = await service.get_notice(notice_id)
 
     if not notice:
-        raise HTTPException(status_code=404, detail="Notice not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notice not found")
 
     return PrintNoticeResponse.model_validate(notice)
 
@@ -353,10 +353,10 @@ async def get_notice_pdf(
     notice = await service.get_notice(notice_id)
 
     if not notice:
-        raise HTTPException(status_code=404, detail="Notice not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notice not found")
 
     if not notice.pdf_file_path:
-        raise HTTPException(status_code=404, detail="PDF not yet generated")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF not yet generated")
 
     return FileResponse(
         notice.pdf_file_path,
@@ -369,7 +369,7 @@ async def get_notice_pdf(
 # Batch Management Endpoints
 # =============================================================================
 
-@router.post("/batches", response_model=PrintNoticeBatchResponse)
+@router.post("/batches", response_model=PrintNoticeBatchResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_batch(
     request: Request,
@@ -434,7 +434,7 @@ async def get_batch(
     batch = await service.get_batch(batch_id)
 
     if not batch:
-        raise HTTPException(status_code=404, detail="Batch not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
 
     return PrintNoticeBatchDetailResponse(
         **PrintNoticeBatchResponse.model_validate(batch).model_dump(),
@@ -458,7 +458,7 @@ async def add_notices_to_batch(
         batch = await service.add_notices_to_batch(batch_id, add_data.notice_ids)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/batches/{batch_id}/add-pending")
@@ -493,7 +493,7 @@ async def add_all_pending_to_batch(
             "batch": PrintNoticeBatchResponse.model_validate(batch),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/batches/{batch_id}/merge", response_model=BatchMergeResult)
@@ -518,7 +518,7 @@ async def merge_batch_notices(
             total_savings=result["total_savings"],
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/batches/{batch_id}/close", response_model=PrintNoticeBatchResponse)
@@ -536,7 +536,7 @@ async def close_batch(
         batch = await service.close_batch(batch_id, closed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/batches/{batch_id}/generate-pdfs", response_model=BatchPDFGenerationResult)
@@ -562,7 +562,7 @@ async def generate_batch_pdfs(
             manifest_path=result["manifest_path"],
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/batches/{batch_id}/manifest")
@@ -576,10 +576,10 @@ async def get_batch_manifest(
     batch = await service.get_batch(batch_id)
 
     if not batch:
-        raise HTTPException(status_code=404, detail="Batch not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
 
     if not batch.manifest_pdf_path:
-        raise HTTPException(status_code=404, detail="Manifest not yet generated")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Manifest not yet generated")
 
     return FileResponse(
         batch.manifest_pdf_path,
@@ -603,7 +603,7 @@ async def mark_batch_printed(
         batch = await service.mark_batch_printed(batch_id, printed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/batches/{batch_id}/mark-mailed", response_model=PrintNoticeBatchResponse)
@@ -625,7 +625,7 @@ async def mark_batch_mailed(
         batch = await service.mark_batch_mailed(batch_id, mailed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # =============================================================================
@@ -656,7 +656,7 @@ async def mark_notice_returned(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/notices/bulk-returned")
@@ -720,7 +720,7 @@ async def get_cost_config(
     )
 
 
-@router.post("/cost-config", response_model=CostConfigResponse)
+@router.post("/cost-config", response_model=CostConfigResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/minute")
 async def update_cost_config(
     request: Request,

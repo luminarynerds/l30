@@ -12,7 +12,7 @@ All strain information requires age verification (21+).
 from datetime import date
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -95,13 +95,13 @@ router = APIRouter(prefix="/cannabis", tags=["cannabis-strains"])
 def require_staff(user: User):
     """Require staff access."""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_admin(user: User):
     """Require admin access."""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 async def require_age_verified(db: AsyncSession, user: User):
@@ -109,7 +109,7 @@ async def require_age_verified(db: AsyncSession, user: User):
     verification = await CannabisStrainService.check_age_verification(db, user.id)
     if not verification:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Age verification required. You must confirm you are 21+ to access cannabis strain information."
         )
     return verification
@@ -229,7 +229,7 @@ async def verify_age(
     )
 
 
-@router.delete("/age-verification")
+@router.delete("/age-verification", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_age_verification(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -241,8 +241,8 @@ async def revoke_age_verification(
     """
     success = await CannabisStrainService.revoke_age_verification(db, current_user.id)
     if not success:
-        raise HTTPException(status_code=404, detail="No age verification found")
-    return {"message": "Age verification revoked successfully"}
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No age verification found")
+    return None
 
 
 # ============================================================================
@@ -325,7 +325,7 @@ async def get_strain(
 
     strain = await CannabisStrainService.get_strain(db, strain_id)
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     if not strain.is_published:
         require_staff(current_user)
@@ -377,7 +377,7 @@ async def get_strain_by_slug(
 
     strain = await CannabisStrainService.get_strain_by_slug(db, slug)
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     if not strain.is_published:
         require_staff(current_user)
@@ -435,7 +435,7 @@ async def get_strain_lineage(
 
     lineage = await CannabisStrainService.get_strain_lineage(db, strain_id, depth)
     if not lineage:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     return lineage
 
@@ -465,7 +465,7 @@ async def get_strain_dispensary_links(
 # ============================================================================
 
 
-@router.post("/strains", response_model=CannabisStrainResponse, status_code=201)
+@router.post("/strains", response_model=CannabisStrainResponse, status_code=status.HTTP_201_CREATED)
 async def create_strain(
     strain_data: CannabisStrainCreate,
     db: AsyncSession = Depends(get_db),
@@ -498,7 +498,7 @@ async def update_strain(
         data=strain_data.model_dump(exclude_unset=True),
     )
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     return CannabisStrainResponse.model_validate(strain)
 
@@ -518,12 +518,12 @@ async def verify_strain(
         verified_by=current_user,
     )
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     return CannabisStrainResponse.model_validate(strain)
 
 
-@router.delete("/strains/{strain_id}")
+@router.delete("/strains/{strain_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_strain(
     strain_id: int,
     db: AsyncSession = Depends(get_db),
@@ -534,12 +534,12 @@ async def delete_strain(
 
     success = await CannabisStrainService.delete_strain(db, strain_id)
     if not success:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
-    return {"message": "Strain deleted successfully"}
+    return None
 
 
-@router.post("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse)
+@router.post("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse, status_code=status.HTTP_201_CREATED)
 async def add_terpene_to_strain(
     strain_id: int,
     terpene_data: TerpeneProfileCreate,
@@ -552,7 +552,7 @@ async def add_terpene_to_strain(
     # Verify strain exists
     strain = await CannabisStrainService.get_strain(db, strain_id, load_relationships=False)
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     terpene = await CannabisStrainService.add_terpene_profile(
         db=db,
@@ -624,7 +624,7 @@ async def get_strains_by_terpene(
 # ============================================================================
 
 
-@router.post("/strains/{strain_id}/reviews", response_model=StrainReviewResponse, status_code=201)
+@router.post("/strains/{strain_id}/reviews", response_model=StrainReviewResponse, status_code=status.HTTP_201_CREATED)
 async def create_review(
     strain_id: int,
     review_data: StrainReviewCreate,
@@ -642,7 +642,7 @@ async def create_review(
     # Ensure strain exists
     strain = await CannabisStrainService.get_strain(db, strain_id, load_relationships=False)
     if not strain:
-        raise HTTPException(status_code=404, detail="Strain not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     review_data_dict = review_data.model_dump()
     review_data_dict["strain_id"] = strain_id
@@ -723,7 +723,7 @@ async def update_review(
         data=review_data.model_dump(exclude_unset=True),
     )
     if not review:
-        raise HTTPException(status_code=404, detail="Review not found or not yours")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found or not yours")
 
     return StrainReviewResponse.model_validate(review)
 
@@ -743,7 +743,7 @@ async def vote_review_helpful(
         user_id=current_user.id,
     )
     if not success:
-        raise HTTPException(status_code=400, detail="Already voted or review not found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already voted or review not found")
 
     return {"message": "Vote recorded"}
 
@@ -753,7 +753,7 @@ async def vote_review_helpful(
 # ============================================================================
 
 
-@router.post("/journal", response_model=JournalEntryResponse, status_code=201)
+@router.post("/journal", response_model=JournalEntryResponse, status_code=status.HTTP_201_CREATED)
 async def create_journal_entry(
     entry_data: JournalEntryCreate,
     db: AsyncSession = Depends(get_db),
@@ -823,12 +823,12 @@ async def update_journal_entry(
         data=entry_data.model_dump(exclude_unset=True),
     )
     if not entry:
-        raise HTTPException(status_code=404, detail="Journal entry not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Journal entry not found")
 
     return JournalEntryResponse.model_validate(entry)
 
 
-@router.delete("/journal/{entry_id}")
+@router.delete("/journal/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_journal_entry(
     entry_id: int,
     db: AsyncSession = Depends(get_db),
@@ -843,9 +843,9 @@ async def delete_journal_entry(
         user_id=current_user.id,
     )
     if not success:
-        raise HTTPException(status_code=404, detail="Journal entry not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Journal entry not found")
 
-    return {"message": "Journal entry deleted"}
+    return None
 
 
 # ============================================================================
@@ -853,7 +853,7 @@ async def delete_journal_entry(
 # ============================================================================
 
 
-@router.post("/consumption-log", response_model=ConsumptionLogResponse, status_code=201)
+@router.post("/consumption-log", response_model=ConsumptionLogResponse, status_code=status.HTTP_201_CREATED)
 async def log_consumption(
     log_data: ConsumptionLogCreate,
     db: AsyncSession = Depends(get_db),
@@ -894,7 +894,7 @@ async def get_consumption_logs(
     return [ConsumptionLogResponse.model_validate(log) for log in logs]
 
 
-@router.delete("/consumption-log/all")
+@router.delete("/consumption-log/all", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_all_consumption_logs(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -902,11 +902,11 @@ async def delete_all_consumption_logs(
     """Delete all consumption logs (privacy feature)."""
     await require_age_verified(db, current_user)
 
-    count = await CannabisStrainService.delete_all_consumption_logs(
+    await CannabisStrainService.delete_all_consumption_logs(
         db=db,
         user_id=current_user.id,
     )
-    return {"message": f"Deleted {count} consumption logs"}
+    return None
 
 
 # ============================================================================
@@ -914,7 +914,7 @@ async def delete_all_consumption_logs(
 # ============================================================================
 
 
-@router.post("/lists", response_model=StrainListResponse, status_code=201)
+@router.post("/lists", response_model=StrainListResponse, status_code=status.HTTP_201_CREATED)
 async def create_strain_list(
     list_data: StrainListCreate,
     db: AsyncSession = Depends(get_db),
@@ -958,12 +958,12 @@ async def get_strain_list(
         user_id=current_user.id,
     )
     if not strain_list:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     return StrainListResponse.model_validate(strain_list)
 
 
-@router.post("/lists/{list_id}/strains")
+@router.post("/lists/{list_id}/strains", status_code=status.HTTP_201_CREATED)
 async def add_strain_to_list(
     list_id: int,
     item_data: StrainListItemAdd,
@@ -981,12 +981,12 @@ async def add_strain_to_list(
         notes=item_data.notes,
     )
     if not item:
-        raise HTTPException(status_code=400, detail="Could not add strain to list")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not add strain to list")
 
     return {"message": "Strain added to list"}
 
 
-@router.delete("/lists/{list_id}/strains/{strain_id}")
+@router.delete("/lists/{list_id}/strains/{strain_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_strain_from_list(
     list_id: int,
     strain_id: int,
@@ -1003,9 +1003,9 @@ async def remove_strain_from_list(
         strain_id=strain_id,
     )
     if not success:
-        raise HTTPException(status_code=404, detail="Strain not found in list")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found in list")
 
-    return {"message": "Strain removed from list"}
+    return None
 
 
 # ============================================================================
@@ -1121,14 +1121,14 @@ async def get_education_resource(
     """Get a specific educational resource."""
     resource = await CannabisStrainService.get_education_resource(db, resource_id=resource_id)
     if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     # Check age verification if required
     if resource.age_verification_required and current_user:
         await require_age_verified(db, current_user)
     elif resource.age_verification_required:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Age verification required to access this content"
         )
 
@@ -1138,7 +1138,7 @@ async def get_education_resource(
     return EducationResourceResponse.model_validate(resource)
 
 
-@router.post("/education", response_model=EducationResourceResponse, status_code=201)
+@router.post("/education", response_model=EducationResourceResponse, status_code=status.HTTP_201_CREATED)
 async def create_education_resource(
     resource_data: EducationResourceCreate,
     db: AsyncSession = Depends(get_db),
@@ -1190,7 +1190,7 @@ async def get_medical_condition(
 
     condition = await CannabisStrainService.get_medical_condition(db, condition_id)
     if not condition:
-        raise HTTPException(status_code=404, detail="Condition not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Condition not found")
 
     # Record anonymized search
     await CannabisStrainService.record_search(db, "condition", condition.condition_name)
@@ -1262,7 +1262,7 @@ async def list_discussions(
     )
 
 
-@router.post("/discussions", response_model=DiscussionThreadResponse, status_code=201)
+@router.post("/discussions", response_model=DiscussionThreadResponse, status_code=status.HTTP_201_CREATED)
 async def create_discussion(
     thread_data: DiscussionThreadCreate,
     db: AsyncSession = Depends(get_db),
@@ -1295,12 +1295,12 @@ async def get_discussion(
 
     thread = await CannabisStrainService.get_discussion_thread(db, thread_id)
     if not thread:
-        raise HTTPException(status_code=404, detail="Thread not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Thread not found")
 
     return DiscussionThreadResponse.model_validate(thread)
 
 
-@router.post("/discussions/{thread_id}/replies", response_model=DiscussionReplyResponse, status_code=201)
+@router.post("/discussions/{thread_id}/replies", response_model=DiscussionReplyResponse, status_code=status.HTTP_201_CREATED)
 async def create_reply(
     thread_id: int,
     reply_data: DiscussionReplyCreate,
@@ -1324,7 +1324,7 @@ async def create_reply(
 # ============================================================================
 
 
-@router.post("/questions", response_model=StaffQAResponse, status_code=201)
+@router.post("/questions", response_model=StaffQAResponse, status_code=status.HTTP_201_CREATED)
 async def submit_question(
     question_data: StaffQAQuestionCreate,
     db: AsyncSession = Depends(get_db),
@@ -1381,7 +1381,7 @@ async def answer_question(
         is_published=answer_data.is_published,
     )
     if not question:
-        raise HTTPException(status_code=404, detail="Question not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question not found")
 
     return StaffQAResponse.model_validate(question)
 
@@ -1427,12 +1427,12 @@ async def register_for_event(
         user_id=current_user.id,
     )
     if not registration:
-        raise HTTPException(status_code=400, detail="Could not register for event")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not register for event")
 
     return {"message": "Successfully registered for event"}
 
 
-@router.post("/events", response_model=CannabisEventResponse, status_code=201)
+@router.post("/events", response_model=CannabisEventResponse, status_code=status.HTTP_201_CREATED)
 async def create_event(
     event_data: CannabisEventCreate,
     db: AsyncSession = Depends(get_db),
@@ -1518,7 +1518,7 @@ async def moderate_review(
         moderation_notes=action_data.moderation_notes,
     )
     if not review:
-        raise HTTPException(status_code=404, detail="Review not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
 
     return {"message": f"Review {action_data.action.value}"}
 

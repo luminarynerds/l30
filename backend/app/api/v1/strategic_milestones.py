@@ -8,7 +8,7 @@ Supports featuring milestones and sharing achievement stories.
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -72,7 +72,7 @@ class PaginatedMilestoneResponse(BaseModel):
     items: List[MilestoneResponse]
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -100,14 +100,14 @@ class PublicMilestone(BaseModel):
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     return current_user
 
 
 def require_admin(current_user: User):
     """Ensure user is an admin."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 
 
@@ -119,7 +119,7 @@ def require_admin(current_user: User):
 async def list_milestones(
     plan_id: int,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100),
     include_private: bool = False,
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
@@ -142,10 +142,10 @@ async def list_milestones(
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
+    offset = (page - 1) * per_page
     query = query.order_by(
         StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc()
-    ).offset(offset).limit(page_size)
+    ).offset(offset).limit(per_page)
     result = await db.execute(query)
     milestones = result.scalars().all()
 
@@ -153,8 +153,8 @@ async def list_milestones(
         items=[MilestoneResponse.model_validate(m) for m in milestones],
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -171,7 +171,7 @@ async def create_milestone(
     # Verify plan exists
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     milestone = StrategicMilestone(
         plan_id=plan_id, created_by_id=current_user.id, **milestone_data.model_dump()
@@ -197,7 +197,7 @@ async def update_milestone(
     )
     milestone = result.scalar_one_or_none()
     if not milestone:
-        raise HTTPException(status_code=404, detail="Milestone not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
 
     update_data = milestone_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -223,7 +223,7 @@ async def delete_milestone(
     )
     milestone = result.scalar_one_or_none()
     if not milestone:
-        raise HTTPException(status_code=404, detail="Milestone not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
 
     await db.delete(milestone)
     await db.commit()

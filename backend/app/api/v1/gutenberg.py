@@ -231,7 +231,7 @@ async def get_popular_books(
 # =============================================================================
 
 
-@router.post("/downloads", response_model=GutenbergDownloadResponse)
+@router.post("/downloads", response_model=GutenbergDownloadResponse, status_code=status.HTTP_201_CREATED)
 async def record_download(
     download: GutenbergDownloadCreate,
     current_user: User = Depends(get_current_user),
@@ -302,7 +302,7 @@ async def get_user_downloads(
 # =============================================================================
 
 
-@router.post("/favorites", response_model=GutenbergFavoriteResponse)
+@router.post("/favorites", response_model=GutenbergFavoriteResponse, status_code=status.HTTP_201_CREATED)
 async def add_favorite(
     favorite: GutenbergFavoriteCreate,
     current_user: User = Depends(get_current_user),
@@ -330,7 +330,7 @@ async def add_favorite(
         await service.close()
 
 
-@router.delete("/favorites/{book_id}")
+@router.delete("/favorites/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_favorite(
     book_id: int,
     current_user: User = Depends(get_current_user),
@@ -349,7 +349,7 @@ async def remove_favorite(
                 detail="Favorite not found",
             )
 
-        return {"ok": True, "message": "Favorite removed"}
+        return None
 
     finally:
         await service.close()

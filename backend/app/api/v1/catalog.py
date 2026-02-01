@@ -18,8 +18,18 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem, ItemStatus, ItemType
 from ...models.user import User, UserRole
-from ...schemas.catalog import (CatalogItemCreate, CatalogItemResponse,
-                                CatalogItemUpdate)
+from ...schemas.catalog import (
+    CatalogAdvancedSearchResponse,
+    CatalogItemCreate,
+    CatalogItemResponse,
+    CatalogItemUpdate,
+    CatalogNewArrivalsResponse,
+    CatalogPaginatedResponse,
+    CatalogSimpleSearchResponse,
+    CoverPopulateResponse,
+    CoverPopulateResultItem,
+    CoverStatsResponse,
+)
 from ...services.catalog_marc_service import catalog_marc_service
 from .auth import get_current_user
 
@@ -35,7 +45,7 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
     return current_user
 
 
-@router.get("/items", response_model=dict)
+@router.get("/items", response_model=CatalogPaginatedResponse)
 @limiter.limit("60/minute")
 async def list_catalog_items(
     request: Request,
@@ -149,7 +159,7 @@ async def list_catalog_items(
     return response_data
 
 
-@router.get("", response_model=dict)
+@router.get("", response_model=CatalogPaginatedResponse)
 @limiter.limit("60/minute")
 async def search_catalog(
     request: Request,
@@ -301,7 +311,7 @@ async def get_catalog_item(request: Request, item_id: int, db: AsyncSession = De
     return response_data
 
 
-@router.post("", response_model=CatalogItemResponse)
+@router.post("", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
 async def create_catalog_item(
     item_in: CatalogItemCreate,
     db: AsyncSession = Depends(get_db),
@@ -318,7 +328,7 @@ async def create_catalog_item(
         await invalidate_catalog_cache()
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to create catalog item")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create catalog item")
 
     return item
 
@@ -334,7 +344,7 @@ async def update_catalog_item(
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -349,7 +359,7 @@ async def update_catalog_item(
     return item
 
 
-@router.delete("/{item_id}")
+@router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_catalog_item(
     item_id: int,
     db: AsyncSession = Depends(get_db),
@@ -359,7 +369,7 @@ async def delete_catalog_item(
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     await db.delete(item)
     await db.commit()
@@ -367,10 +377,8 @@ async def delete_catalog_item(
     # Invalidate catalog search cache since item was removed
     await invalidate_catalog_cache()
 
-    return {"ok": True}
 
-
-@router.post("/advanced-search", response_model=dict)
+@router.post("/advanced-search", response_model=CatalogAdvancedSearchResponse)
 @limiter.limit("60/minute")
 async def advanced_catalog_search(
     request: Request,
@@ -546,7 +554,7 @@ async def advanced_catalog_search(
     return response_data
 
 
-@router.post("/search/advanced", response_model=dict)
+@router.post("/search/advanced", response_model=CatalogSimpleSearchResponse)
 @limiter.limit("60/minute")
 async def simple_advanced_search(
     request: Request,
@@ -643,7 +651,7 @@ async def simple_advanced_search(
     }
 
 
-@router.get("/special/new-arrivals", response_model=dict)
+@router.get("/special/new-arrivals", response_model=CatalogNewArrivalsResponse)
 @limiter.limit("60/minute")
 async def get_new_arrivals(
     request: Request,
@@ -865,7 +873,7 @@ async def fetch_cover_for_item(
     return item
 
 
-@router.post("/covers/populate", response_model=dict)
+@router.post("/covers/populate", response_model=CoverPopulateResponse)
 @limiter.limit("5/minute")
 async def populate_covers_batch(
     request: Request,
@@ -949,7 +957,7 @@ async def populate_covers_batch(
     }
 
 
-@router.get("/covers/stats", response_model=dict)
+@router.get("/covers/stats", response_model=CoverStatsResponse)
 @limiter.limit("30/minute")
 async def get_cover_stats(
     request: Request,

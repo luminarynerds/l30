@@ -3,7 +3,7 @@ Notification API endpoints for patron notification preferences
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -89,7 +89,7 @@ async def update_notification_preferences(
     invalid_fields = set(preferences.keys()) - allowed_fields
     if invalid_fields:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid fields: {', '.join(invalid_fields)}",
         )
 
@@ -104,14 +104,14 @@ async def update_notification_preferences(
         if field in preferences:
             if not isinstance(preferences[field], int) or preferences[field] < 0:
                 raise HTTPException(
-                    status_code=400,
+                    status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"{field} must be a non-negative integer",
                 )
 
     if "overdue_notice_intervals" in preferences:
         if not isinstance(preferences["overdue_notice_intervals"], list):
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="overdue_notice_intervals must be a list of integers",
             )
 

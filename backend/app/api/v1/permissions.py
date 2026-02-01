@@ -5,7 +5,7 @@ Provides read access to system permissions.
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -67,5 +67,5 @@ async def get_permission(
     )
     permission = result.scalar_one_or_none()
     if not permission:
-        raise HTTPException(status_code=404, detail="Permission not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Permission not found")
     return permission

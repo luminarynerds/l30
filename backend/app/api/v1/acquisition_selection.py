@@ -8,7 +8,7 @@ Provides endpoints for:
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -21,7 +21,7 @@ from ...models.acquisition import (
 from ...models.user import User, UserRole
 from ...schemas.acquisition import (
     ConvertToPoRequest, PurchaseOrderResponse,
-    SelectionItemCreate, SelectionItemResponse
+    SelectionItemCreate, SelectionItemListResponse, SelectionItemResponse
 )
 from .auth import get_current_user
 
@@ -31,10 +31,10 @@ router = APIRouter(prefix="/acquisition", tags=["acquisition-selection"])
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
-@router.get("/selection-list", response_model=dict)
+@router.get("/selection-list", response_model=SelectionItemListResponse)
 async def list_selection_items(
     priority: SelectionPriority | None = Query(None),
     page: int = Query(1, ge=1),
@@ -69,21 +69,21 @@ async def list_selection_items(
 
     response_items = []
     for item in items:
-        item_dict = SelectionItemResponse.model_validate(item).model_dump()
-        item_dict["requested_by_name"] = (
+        item_response = SelectionItemResponse.model_validate(item)
+        item_response.requested_by_name = (
             item.requested_by.full_name if item.requested_by else None
         )
-        response_items.append(item_dict)
+        response_items.append(item_response)
 
-    return {
-        "items": response_items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-    }
+    return SelectionItemListResponse(
+        items=response_items,
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
 
 
-@router.post("/selection-list", response_model=SelectionItemResponse)
+@router.post("/selection-list", response_model=SelectionItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_selection_item(
     item_in: SelectionItemCreate,
     db: AsyncSession = Depends(get_db),
@@ -102,7 +102,7 @@ async def add_selection_item(
     return item
 
 
-@router.delete("/selection-list/{item_id}")
+@router.delete("/selection-list/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_selection_item(
     item_id: int,
     db: AsyncSession = Depends(get_db),
@@ -116,14 +116,14 @@ async def remove_selection_item(
     )
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Selection item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Selection item not found")
 
     await db.delete(item)
     await db.commit()
-    return {"message": "Item removed from selection list"}
+    return None
 
 
-@router.post("/selection-list/convert-to-po", response_model=PurchaseOrderResponse)
+@router.post("/selection-list/convert-to-po", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 async def convert_to_purchase_order(
     request: ConvertToPoRequest,
     db: AsyncSession = Depends(get_db),
@@ -137,11 +137,11 @@ async def convert_to_purchase_order(
         select(Vendor).where(Vendor.id == request.vendor_id)
     )
     if not vendor_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Vendor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
 
     fund_result = await db.execute(select(Fund).where(Fund.id == request.fund_id))
     if not fund_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Fund not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
 
     # Get selection items
     result = await db.execute(
@@ -152,7 +152,7 @@ async def convert_to_purchase_order(
     selection_items = result.scalars().all()
 
     if not selection_items:
-        raise HTTPException(status_code=400, detail="No valid selection items found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No valid selection items found")
 
     try:
         # Generate PO number
@@ -195,5 +195,5 @@ async def convert_to_purchase_order(
     except Exception as e:
         await db.rollback()
         raise HTTPException(
-            status_code=500, detail=f"Failed to convert to purchase order: {str(e)}"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to convert to purchase order: {str(e)}"
         )

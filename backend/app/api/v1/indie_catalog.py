@@ -9,7 +9,7 @@ Provides endpoints for:
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -143,7 +143,7 @@ async def get_catalog_ebook(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ebook not found")
 
     return IndieEbookPublicResponse(
         id=ebook.id,
@@ -181,7 +181,7 @@ async def get_author_public_profile(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
 
     return author
 

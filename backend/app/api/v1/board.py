@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -49,13 +49,16 @@ router = APIRouter(prefix="/board", tags=["board"])
 @router.get("/members", response_model=List[BoardMemberResponse])
 async def get_board_members(
     current_only: bool = Query(True, description="Only return current board members"),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
     db: AsyncSession = Depends(get_db),
 ):
     """Get public board member directory."""
+    offset = (page - 1) * per_page
     query = select(BoardMember)
     if current_only:
         query = query.where(BoardMember.is_current == True)
-    query = query.order_by(BoardMember.position, BoardMember.full_name)
+    query = query.order_by(BoardMember.position, BoardMember.full_name).offset(offset).limit(per_page)
 
     result = await db.execute(query)
     return result.scalars().all()
@@ -67,14 +70,14 @@ async def get_board_member(member_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     member = result.scalar_one_or_none()
     if not member:
-        raise HTTPException(status_code=404, detail="Board member not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Board member not found")
     return member
 
 
 @router.get("/meetings", response_model=List[BoardMeetingResponse])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
-    limit: int = Query(20, le=100),
+    limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """Get public meeting schedule."""
@@ -93,7 +96,7 @@ async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     meeting = result.scalar_one_or_none()
     if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
     return meeting
 
 
@@ -112,7 +115,7 @@ async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)
 @router.get("/documents", response_model=List[BoardDocumentResponse])
 async def get_public_documents(
     document_type: Optional[str] = None,
-    limit: int = Query(50, le=100),
+    limit: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """Get public board documents."""
@@ -129,7 +132,7 @@ async def get_public_documents(
 
 @router.get("/minutes", response_model=List[BoardMinutesResponse])
 async def get_approved_minutes(
-    limit: int = Query(20, le=100), db: AsyncSession = Depends(get_db)
+    limit: int = Query(20, ge=1, le=100), db: AsyncSession = Depends(get_db)
 ):
     """Get approved meeting minutes."""
     query = (
@@ -145,7 +148,7 @@ async def get_approved_minutes(
 # ============ Authenticated Endpoints (Board Members/Staff) ============
 
 
-@router.post("/members", response_model=BoardMemberResponse)
+@router.post("/members", response_model=BoardMemberResponse, status_code=status.HTTP_201_CREATED)
 async def create_board_member_endpoint(
     member: BoardMemberCreate,
     current_user: User = Depends(get_current_user),
@@ -153,7 +156,7 @@ async def create_board_member_endpoint(
 ):
     """Create a new board member (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     # Delegate to service layer
     db_member = await create_board_member(member.model_dump(), db)
@@ -169,14 +172,14 @@ async def update_board_member_endpoint(
 ):
     """Update a board member (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     # Delegate to service layer
     db_member = await update_board_member(member_id, member.model_dump(exclude_unset=True), db)
     return db_member
 
 
-@router.delete("/members/{member_id}")
+@router.delete("/members/{member_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_board_member_endpoint(
     member_id: int,
     current_user: User = Depends(get_current_user),
@@ -184,12 +187,12 @@ async def delete_board_member_endpoint(
 ):
     """Delete a board member (admin only)."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     db_member = result.scalar_one_or_none()
     if not db_member:
-        raise HTTPException(status_code=404, detail="Board member not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Board member not found")
 
     await db.delete(db_member)
     await db.commit()

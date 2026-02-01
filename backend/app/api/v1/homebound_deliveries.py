@@ -12,7 +12,7 @@ Provides endpoints for:
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
@@ -47,7 +47,7 @@ router = APIRouter(prefix="/homebound", tags=["homebound-deliveries"])
 # Delivery Management (Staff)
 # ============================================================================
 
-@router.post("/staff/deliveries", response_model=DeliveryResponse)
+@router.post("/staff/deliveries", response_model=DeliveryResponse, status_code=status.HTTP_201_CREATED)
 async def create_delivery(
     data: DeliveryCreate,
     staff_user: User = Depends(require_staff),
@@ -78,7 +78,7 @@ async def create_delivery(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/staff/deliveries", response_model=DeliveryListResponse)
@@ -194,7 +194,7 @@ async def get_delivery(
     delivery = result.scalar_one_or_none()
 
     if not delivery:
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     return _build_delivery_detail_response(delivery)
 
@@ -213,7 +213,7 @@ async def update_delivery(
     delivery = result.scalar_one_or_none()
 
     if not delivery:
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -273,14 +273,14 @@ async def update_delivery_status(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================
 # Item Selection for Deliveries
 # ============================================================================
 
-@router.post("/staff/deliveries/{delivery_id}/items", response_model=DeliveryItemResponse)
+@router.post("/staff/deliveries/{delivery_id}/items", response_model=DeliveryItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_item_to_delivery(
     delivery_id: int,
     data: DeliveryItemAdd,
@@ -301,7 +301,7 @@ async def add_item_to_delivery(
 
         return DeliveryItemResponse.model_validate(item)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/staff/deliveries/{delivery_id}/items", response_model=list[DeliveryItemResponse])
@@ -340,7 +340,7 @@ async def update_delivery_item(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Delivery item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery item not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -355,7 +355,7 @@ async def update_delivery_item(
     return DeliveryItemResponse.model_validate(item)
 
 
-@router.delete("/staff/deliveries/{delivery_id}/items/{item_id}")
+@router.delete("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_item_from_delivery(
     delivery_id: int,
     item_id: int,
@@ -373,10 +373,10 @@ async def remove_item_from_delivery(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Delivery item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery item not found")
 
     if item.status not in [DeliveryItemStatus.pending, DeliveryItemStatus.selected]:
-        raise HTTPException(status_code=400, detail="Cannot remove item in current status")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot remove item in current status")
 
     # Update delivery count
     delivery_result = await db.execute(
@@ -388,14 +388,14 @@ async def remove_item_from_delivery(
     await db.delete(item)
     await db.commit()
 
-    return {"message": "Item removed from delivery"}
+    return None
 
 
 # ============================================================================
 # Route Management
 # ============================================================================
 
-@router.post("/staff/routes", response_model=DeliveryRouteResponse)
+@router.post("/staff/routes", response_model=DeliveryRouteResponse, status_code=status.HTTP_201_CREATED)
 async def create_route(
     data: DeliveryRouteCreate,
     staff_user: User = Depends(require_staff),
@@ -483,7 +483,7 @@ async def get_route(
     route = result.scalar_one_or_none()
 
     if not route:
-        raise HTTPException(status_code=404, detail="Route not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
 
     return _build_route_detail_response(route)
 
@@ -502,7 +502,7 @@ async def update_route(
     route = result.scalar_one_or_none()
 
     if not route:
-        raise HTTPException(status_code=404, detail="Route not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -546,7 +546,7 @@ async def assign_deliveries_to_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
@@ -574,7 +574,7 @@ async def optimize_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.post("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
@@ -608,7 +608,7 @@ async def update_route_status(
             )
             route = result.scalar_one_or_none()
             if not route:
-                raise HTTPException(status_code=404, detail="Route not found")
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
 
             route.status = data.status
             if data.actual_start_time:
@@ -628,7 +628,7 @@ async def update_route_status(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================
@@ -727,7 +727,7 @@ async def get_my_delivery(
     enrollment = enrollment_result.scalar_one_or_none()
 
     if not enrollment:
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     result = await db.execute(
         select(Delivery)
@@ -743,7 +743,7 @@ async def get_my_delivery(
     delivery = result.scalar_one_or_none()
 
     if not delivery:
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     # Build response (hide some staff-only fields)
     return DeliveryDetailResponse(
@@ -782,7 +782,7 @@ async def get_my_delivery(
 # Patron Feedback
 # ============================================================================
 
-@router.post("/deliveries/{delivery_id}/feedback", response_model=DeliveryFeedbackResponse)
+@router.post("/deliveries/{delivery_id}/feedback", response_model=DeliveryFeedbackResponse, status_code=status.HTTP_201_CREATED)
 async def submit_feedback(
     delivery_id: int,
     data: DeliveryFeedbackCreate,
@@ -798,7 +798,7 @@ async def submit_feedback(
     enrollment = enrollment_result.scalar_one_or_none()
 
     if not enrollment:
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     delivery_result = await db.execute(
         select(Delivery)
@@ -808,7 +808,7 @@ async def submit_feedback(
         )
     )
     if not delivery_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Delivery not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     try:
         feedback = await HomeboundFeedbackService.submit_feedback(
@@ -819,7 +819,7 @@ async def submit_feedback(
 
         return DeliveryFeedbackResponse.model_validate(feedback)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/staff/feedback/requiring-followup", response_model=list[DeliveryFeedbackResponse])
@@ -869,7 +869,7 @@ async def complete_feedback_followup(
             follow_up_by_name=staff_user.full_name
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================

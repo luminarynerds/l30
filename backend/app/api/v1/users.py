@@ -8,7 +8,7 @@ import io
 from datetime import datetime, timedelta, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import and_, extract, func, or_, select
@@ -461,7 +461,7 @@ async def list_users(
     return UserListResponse(users=users, total=total, page=page, limit=limit)
 
 
-@router.post("", response_model=UserResponse)
+@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user_data: UserCreateAdmin,
     admin_user: User = Depends(require_admin),
@@ -472,13 +472,13 @@ async def create_user(
     if user_data.role == UserRole.SUPER_ADMIN:
         if admin_user.role != UserRole.SUPER_ADMIN:
             raise HTTPException(
-                status_code=403,
+                status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only SUPER_ADMIN can create SUPER_ADMIN users"
             )
 
     existing = await db.execute(select(User).where(User.email == user_data.email))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 
     library_card = (
         generate_library_card() if user_data.role == UserRole.PATRON else None
@@ -513,7 +513,7 @@ async def get_user(
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
 
 
@@ -528,7 +528,7 @@ async def update_user(
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     update_data = user_update.model_dump(exclude_unset=True)
 
@@ -536,7 +536,7 @@ async def update_user(
     if "role" in update_data and update_data["role"] == UserRole.SUPER_ADMIN:
         if admin_user.role != UserRole.SUPER_ADMIN:
             raise HTTPException(
-                status_code=403,
+                status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only SUPER_ADMIN can promote users to SUPER_ADMIN role"
             )
 
@@ -558,11 +558,11 @@ async def deactivate_user(
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     if user.id == admin_user.id:
         raise HTTPException(
-            status_code=400, detail="Cannot deactivate your own account"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot deactivate your own account"
         )
 
     user.is_active = False
@@ -582,11 +582,11 @@ async def lock_user(
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     if user.id == admin_user.id:
         raise HTTPException(
-            status_code=400, detail="Cannot lock your own account"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot lock your own account"
         )
 
     # Lock the account indefinitely (far future date)
