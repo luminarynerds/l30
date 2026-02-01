@@ -129,6 +129,8 @@ const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 const RubricsPage = lazy(() => import('../pages/RubricsPage'))
 const RubricDetailPage = lazy(() => import('../pages/RubricDetailPage'))
 const RubricAssessPage = lazy(() => import('../pages/RubricAssessPage'))
+// Branch finder page
+const BranchesPage = lazy(() => import('../pages/BranchesPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -180,6 +182,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="about" element={<AboutUsPage />} />
               <Route path="tech" element={<TechSupportPage />} />
               <Route path="makerspace" element={<MakerspacePage />} />
+              <Route path="branches" element={<BranchesPage />} />
+              <Route path="locations" element={<BranchesPage />} />
               <Route path="about/our-story" element={<OurStoryPage />} />
               <Route path="about/library" element={<AboutPage />} />
               <Route path="contact" element={<ContactPage />} />

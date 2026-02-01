@@ -75,6 +75,9 @@ export * from './library-agents-api'
 // Streaming Services domain (Hoopla, Kanopy)
 export * from './streaming-api'
 
+// Branch/Location domain (branch finder, bookmobiles)
+export * from './branch-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
