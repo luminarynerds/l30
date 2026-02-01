@@ -2,7 +2,7 @@
 
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -13,6 +13,7 @@ from ...schemas.favorites import (FavoriteCreate, FavoriteResponse,
                                   ListItemCreate, ListItemResponse,
                                   ReadingListCreate, ReadingListResponse,
                                   ReadingListUpdate, ReadingListWithItems)
+from ...services.privacy_audit import PrivacyAuditLogger
 from .auth import get_current_user
 
 router = APIRouter(tags=["favorites"])
@@ -163,10 +164,15 @@ async def get_list(
 async def update_list(
     list_id: int,
     data: ReadingListUpdate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update a reading list."""
+    """Update a reading list.
+
+    Allows updating name, description, and privacy status (is_public).
+    Privacy changes are logged in the audit trail for compliance.
+    """
     result = await db.execute(
         select(ReadingList).where(
             ReadingList.id == list_id, ReadingList.user_id == current_user.id
@@ -176,10 +182,27 @@ async def update_list(
     if not reading_list:
         raise HTTPException(status_code=404, detail="List not found")
 
+    # Track old privacy value for audit logging
+    old_is_public = reading_list.is_public
+
     if data.name is not None:
         reading_list.name = data.name
     if data.description is not None:
         reading_list.description = data.description
+    if data.is_public is not None:
+        reading_list.is_public = data.is_public
+
+    # Log privacy changes to audit trail
+    if data.is_public is not None and data.is_public != old_is_public:
+        await PrivacyAuditLogger.log_reading_list_privacy_change(
+            db=db,
+            user_id=current_user.id,
+            list_id=list_id,
+            old_is_public=old_is_public,
+            new_is_public=data.is_public,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent", "")[:500],
+        )
 
     await db.commit()
     await db.refresh(reading_list)

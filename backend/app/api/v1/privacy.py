@@ -82,6 +82,16 @@ class ParentalConsentRequest(BaseModel):
     consent_given: bool = True
 
 
+class PrivacyChangeHistory(BaseModel):
+    """Record of a privacy setting change."""
+    id: int
+    resource_type: str
+    resource_id: int
+    old_privacy: str
+    new_privacy: str
+    changed_at: str
+
+
 class DataExportResponse(BaseModel):
     """Comprehensive data export for GDPR Article 20."""
     profile: dict
@@ -92,6 +102,7 @@ class DataExportResponse(BaseModel):
     favorites: list
     reading_lists: list
     event_registrations: list
+    privacy_change_history: list  # New: privacy setting changes
     exported_at: str
 
 
@@ -643,6 +654,31 @@ async def export_my_data(
         for e in events_result.scalars().all()
     ]
 
+    # Privacy change history (audit logs related to privacy changes)
+    privacy_change_actions = [
+        AuditAction.PRIVACY_CHANGE_READING_LIST,
+        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
+        AuditAction.PRIVACY_CHANGE_FAVORITES,
+        AuditAction.PRIVACY_CHANGE_GENERIC,
+    ]
+    privacy_audit_result = await db.execute(
+        select(AuditLog).where(
+            AuditLog.target_user_id == current_user.id,
+            AuditLog.action.in_(privacy_change_actions),
+        ).order_by(AuditLog.created_at.desc())
+    )
+    privacy_change_history = []
+    for audit in privacy_audit_result.scalars().all():
+        details = audit.details or {}
+        privacy_change_history.append({
+            "id": audit.id,
+            "resource_type": details.get("resource_type", "unknown"),
+            "resource_id": details.get("resource_id"),
+            "old_privacy": details.get("old_privacy", "unknown"),
+            "new_privacy": details.get("new_privacy", "unknown"),
+            "changed_at": details.get("changed_at", audit.created_at.isoformat() if audit.created_at else None),
+        })
+
     # Create audit log for data export
     await create_audit_log(
         db=db,
@@ -656,6 +692,7 @@ async def export_my_data(
             "favorites": len(favorites),
             "reading_lists": len(reading_lists),
             "event_registrations": len(event_registrations),
+            "privacy_change_history": len(privacy_change_history),
         }},
         ip_address=request.client.host if request.client else None,
         user_agent=request.headers.get("User-Agent", "")[:500],
@@ -671,6 +708,7 @@ async def export_my_data(
         favorites=favorites,
         reading_lists=reading_lists,
         event_registrations=event_registrations,
+        privacy_change_history=privacy_change_history,
         exported_at=datetime.now(timezone.utc).isoformat(),
     )
 
