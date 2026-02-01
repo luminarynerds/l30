@@ -1,0 +1,723 @@
+/**
+ * BulkItemOperations Component
+ *
+ * Provides bulk operations specific to item management (lost/damaged):
+ * - Bulk mark items as lost
+ * - Bulk write-off lost items
+ * - Bulk assign items to mending queue
+ * - Bulk update mending priority
+ * - Bulk update item status
+ */
+
+import { useState, useCallback, useMemo } from 'react'
+import {
+  AlertTriangle,
+  Trash2,
+  Wrench,
+  ArrowUpDown,
+  Package,
+  FileWarning,
+  CheckCircle,
+  Users,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import BulkOperationsPanel, {
+  type BulkAction,
+  type BulkOperationResult,
+  useBulkSelection,
+} from './BulkOperationsPanel'
+import {
+  bulkMarkLost,
+  bulkWriteOffLostItems,
+  bulkAssignMending,
+  bulkUpdateMendingPriority,
+  type BulkMarkLostRequest,
+  type BulkMarkLostResponse,
+  type BulkWriteOffRequest,
+  type BulkWriteOffResponse,
+  type BulkMendingAssignRequest,
+  type BulkMendingAssignResponse,
+} from '@/services/staff-api'
+
+// ==================== Types ====================
+
+export interface LostItem {
+  id: number
+  checkout_id?: number
+  item_copy_id?: number
+  catalog_item_id?: number
+  patron_id?: number
+  status: string
+  lost_type?: string
+  replacement_cost?: number
+  item_title?: string
+  patron_name?: string
+}
+
+export interface DamagedItem {
+  id: number
+  item_copy_id?: number
+  catalog_item_id?: number
+  patron_id?: number
+  status: string
+  severity?: string
+  damage_types?: string[]
+  estimated_repair_cost?: number
+  item_title?: string
+  patron_name?: string
+}
+
+export interface MendingQueueItem {
+  id: number
+  damaged_item_record_id?: number
+  item_copy_id?: number
+  priority: number
+  repair_type?: string
+  is_in_progress?: boolean
+  is_completed?: boolean
+  item_title?: string
+  assigned_to_name?: string
+}
+
+interface BulkItemOperationsProps {
+  /** Type of items being managed */
+  itemType: 'lost' | 'damaged' | 'mending'
+  /** List of items currently displayed */
+  items: (LostItem | DamagedItem | MendingQueueItem)[]
+  /** All item IDs in the current filtered list */
+  allItemIds: number[]
+  /** Auth token */
+  token: string
+  /** Callback when operations complete (to refresh data) */
+  onOperationComplete?: () => void
+  /** Optional: Available staff members for assignment */
+  staffMembers?: Array<{ id: number; name: string }>
+  /** Optional: Custom class name */
+  className?: string
+  /** Optional: Compact mode */
+  compact?: boolean
+}
+
+type LostType = 'lost_by_patron' | 'lost_in_transit' | 'missing' | 'long_overdue'
+
+// ==================== Component ====================
+
+export default function BulkItemOperations({
+  itemType,
+  items,
+  allItemIds,
+  token,
+  onOperationComplete,
+  staffMembers = [],
+  className = '',
+  compact = false,
+}: BulkItemOperationsProps): React.ReactElement {
+  // Selection state
+  const {
+    selectedIds,
+    setSelectedIds,
+    selectedCount,
+  } = useBulkSelection()
+
+  // Modal states
+  const [showMarkLostModal, setShowMarkLostModal] = useState(false)
+  const [showAssignMendingModal, setShowAssignMendingModal] = useState(false)
+  const [showPriorityModal, setShowPriorityModal] = useState(false)
+
+  // Form states
+  const [lostType, setLostType] = useState<LostType>('lost_by_patron')
+  const [lostNotes, setLostNotes] = useState('')
+  const [sendNotifications, setSendNotifications] = useState(true)
+  const [writeOffNotes, setWriteOffNotes] = useState('')
+  const [assignToStaffId, setAssignToStaffId] = useState<number | ''>('')
+  const [mendingPriority, setMendingPriority] = useState<number>(3)
+  const [newPriority, setNewPriority] = useState<number>(3)
+
+  const [lastResult, setLastResult] = useState<BulkOperationResult | null>(null)
+
+  // Get page item IDs
+  const pageItemIds = useMemo(() => items.map(item => item.id), [items])
+
+  // Bulk mark items as lost
+  const handleBulkMarkLost = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkMarkLostResponse>> => {
+    try {
+      const result = await bulkMarkLost(token, {
+        checkout_ids: ids,
+        lost_type: lostType,
+        notes: lostNotes || undefined,
+        send_notifications: sendNotifications,
+      })
+
+      const opResult: BulkOperationResult<BulkMarkLostResponse> = {
+        success: result.success_count > 0,
+        successCount: result.success_count,
+        failureCount: result.failure_count,
+        message: `Marked ${result.success_count} items as lost. Total charges: $${result.total_charges.toFixed(2)}`,
+        details: result,
+        errors: result.results
+          .filter(r => !r.success)
+          .map(r => ({ id: r.checkout_id, error: r.message })),
+      }
+
+      if (result.success_count > 0) {
+        toast.success(`Marked ${result.success_count} items as lost`)
+        onOperationComplete?.()
+      }
+
+      setShowMarkLostModal(false)
+      setLostNotes('')
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to mark items as lost'
+      toast.error(message)
+      throw error
+    }
+  }, [token, lostType, lostNotes, sendNotifications, onOperationComplete])
+
+  // Bulk write-off lost items
+  const handleBulkWriteOff = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkWriteOffResponse>> => {
+    try {
+      const result = await bulkWriteOffLostItems(token, {
+        lost_record_ids: ids,
+        notes: writeOffNotes || undefined,
+      })
+
+      const opResult: BulkOperationResult<BulkWriteOffResponse> = {
+        success: result.success_count > 0,
+        successCount: result.success_count,
+        failureCount: result.failure_count,
+        message: `Wrote off ${result.success_count} lost items`,
+        details: result,
+        errors: result.results
+          .filter(r => !r.success)
+          .map(r => ({ id: r.record_id, error: r.message })),
+      }
+
+      if (result.success_count > 0) {
+        toast.success(`Wrote off ${result.success_count} items`)
+        onOperationComplete?.()
+      }
+
+      setWriteOffNotes('')
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to write off items'
+      toast.error(message)
+      throw error
+    }
+  }, [token, writeOffNotes, onOperationComplete])
+
+  // Bulk assign to mending
+  const handleBulkAssignMending = useCallback(async (ids: number[]): Promise<BulkOperationResult<BulkMendingAssignResponse>> => {
+    if (!assignToStaffId) {
+      throw new Error('Please select a staff member')
+    }
+
+    try {
+      const result = await bulkAssignMending(token, {
+        mending_entry_ids: ids,
+        assigned_to_id: Number(assignToStaffId),
+        priority: mendingPriority,
+      })
+
+      const opResult: BulkOperationResult<BulkMendingAssignResponse> = {
+        success: result.success_count > 0,
+        successCount: result.success_count,
+        failureCount: result.failure_count,
+        message: `Assigned ${result.success_count} items to mending queue`,
+        details: result,
+        errors: result.results
+          .filter(r => !r.success)
+          .map(r => ({ id: r.entry_id, error: r.message })),
+      }
+
+      if (result.success_count > 0) {
+        toast.success(`Assigned ${result.success_count} items`)
+        onOperationComplete?.()
+      }
+
+      setShowAssignMendingModal(false)
+      setAssignToStaffId('')
+      setMendingPriority(3)
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to assign items'
+      toast.error(message)
+      throw error
+    }
+  }, [token, assignToStaffId, mendingPriority, onOperationComplete])
+
+  // Bulk update mending priority
+  const handleBulkUpdatePriority = useCallback(async (ids: number[]): Promise<BulkOperationResult> => {
+    try {
+      const result = await bulkUpdateMendingPriority(token, ids, newPriority)
+
+      const opResult: BulkOperationResult = {
+        success: result.updated_count > 0,
+        successCount: result.updated_count,
+        failureCount: result.requested_count - result.updated_count,
+        message: `Updated priority for ${result.updated_count} items to ${newPriority}`,
+      }
+
+      if (result.updated_count > 0) {
+        toast.success(`Updated ${result.updated_count} items`)
+        onOperationComplete?.()
+      }
+
+      setShowPriorityModal(false)
+      setNewPriority(3)
+      setLastResult(opResult)
+      return opResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to update priority'
+      toast.error(message)
+      throw error
+    }
+  }, [token, newPriority, onOperationComplete])
+
+  // Define bulk actions based on item type
+  const bulkActions: BulkAction[] = useMemo(() => {
+    const actions: BulkAction[] = []
+
+    if (itemType === 'lost') {
+      actions.push(
+        {
+          id: 'write-off',
+          label: 'Write Off Items',
+          icon: <Trash2 className="w-4 h-4" />,
+          description: 'Write off items that will not be recovered',
+          variant: 'danger',
+          confirmMessage: (count) => `Are you sure you want to write off ${count} lost items? This action cannot be undone.`,
+          onExecute: handleBulkWriteOff,
+        }
+      )
+    }
+
+    if (itemType === 'damaged') {
+      actions.push(
+        {
+          id: 'assign-mending',
+          label: 'Assign to Mending',
+          icon: <Wrench className="w-4 h-4" />,
+          description: 'Add items to the mending queue',
+          onExecute: async (ids) => {
+            setShowAssignMendingModal(true)
+            return new Promise((resolve) => {
+              const checkModal = setInterval(() => {
+                if (!showAssignMendingModal) {
+                  clearInterval(checkModal)
+                  resolve({
+                    success: true,
+                    successCount: 0,
+                    failureCount: 0,
+                    message: 'Modal closed',
+                  })
+                }
+              }, 100)
+            })
+          },
+          requiresInput: true,
+        }
+      )
+    }
+
+    if (itemType === 'mending') {
+      actions.push(
+        {
+          id: 'reassign',
+          label: 'Reassign Staff',
+          icon: <Users className="w-4 h-4" />,
+          description: 'Reassign items to a different staff member',
+          onExecute: async (ids) => {
+            setShowAssignMendingModal(true)
+            return new Promise((resolve) => {
+              const checkModal = setInterval(() => {
+                if (!showAssignMendingModal) {
+                  clearInterval(checkModal)
+                  resolve({
+                    success: true,
+                    successCount: 0,
+                    failureCount: 0,
+                    message: 'Modal closed',
+                  })
+                }
+              }, 100)
+            })
+          },
+          requiresInput: true,
+        },
+        {
+          id: 'update-priority',
+          label: 'Update Priority',
+          icon: <ArrowUpDown className="w-4 h-4" />,
+          description: 'Change the priority level for selected items',
+          onExecute: async (ids) => {
+            setShowPriorityModal(true)
+            return new Promise((resolve) => {
+              const checkModal = setInterval(() => {
+                if (!showPriorityModal) {
+                  clearInterval(checkModal)
+                  resolve({
+                    success: true,
+                    successCount: 0,
+                    failureCount: 0,
+                    message: 'Modal closed',
+                  })
+                }
+              }, 100)
+            })
+          },
+          requiresInput: true,
+        }
+      )
+    }
+
+    return actions
+  }, [itemType, handleBulkWriteOff, showAssignMendingModal, showPriorityModal])
+
+  // Get label for item type
+  const itemLabel = useMemo(() => {
+    switch (itemType) {
+      case 'lost':
+        return 'lost items'
+      case 'damaged':
+        return 'damaged items'
+      case 'mending':
+        return 'mending queue items'
+      default:
+        return 'items'
+    }
+  }, [itemType])
+
+  // Get item type icon
+  const TypeIcon = itemType === 'lost' ? AlertTriangle : itemType === 'damaged' ? FileWarning : Wrench
+
+  return (
+    <div className={className}>
+      <BulkOperationsPanel
+        selectedIds={selectedIds}
+        totalItems={allItemIds.length}
+        actions={bulkActions}
+        onSelectionChange={setSelectedIds}
+        allItemIds={allItemIds}
+        pageItemIds={pageItemIds}
+        itemLabel={itemLabel}
+        lastResult={lastResult}
+        onResultDismiss={() => setLastResult(null)}
+        compact={compact}
+      />
+
+      {/* Selection Summary */}
+      {selectedCount > 0 && !compact && (
+        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <TypeIcon className="w-4 h-4" aria-hidden="true" />
+          <span>{selectedCount} {itemLabel} selected</span>
+        </div>
+      )}
+
+      {/* Mark Lost Modal */}
+      {showMarkLostModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowMarkLostModal(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mark-lost-title"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
+                <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" aria-hidden="true" />
+              </div>
+              <div>
+                <h3
+                  id="mark-lost-title"
+                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  Mark Items as Lost
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {selectedCount} items selected
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Lost Type */}
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Lost Type
+                </label>
+                <select
+                  value={lostType}
+                  onChange={(e) => setLostType(e.target.value as LostType)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                >
+                  <option value="lost_by_patron">Lost by Patron</option>
+                  <option value="lost_in_transit">Lost in Transit</option>
+                  <option value="missing">Missing (Inventory)</option>
+                  <option value="long_overdue">Long Overdue</option>
+                </select>
+              </div>
+
+              {/* Notes */}
+              <div>
+                <label
+                  htmlFor="lost-notes"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Notes (optional)
+                </label>
+                <textarea
+                  id="lost-notes"
+                  value={lostNotes}
+                  onChange={(e) => setLostNotes(e.target.value)}
+                  placeholder="Additional notes..."
+                  rows={3}
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                />
+              </div>
+
+              {/* Send Notifications */}
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sendNotifications}
+                  onChange={(e) => setSendNotifications(e.target.checked)}
+                  className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Send notifications to patrons
+                </span>
+              </label>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowMarkLostModal(false)
+                    setLostNotes('')
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleBulkMarkLost(selectedIds)}
+                  className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors"
+                >
+                  Mark as Lost
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Assign Mending Modal */}
+      {showAssignMendingModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowAssignMendingModal(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assign-mending-title"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                <Wrench className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              </div>
+              <div>
+                <h3
+                  id="assign-mending-title"
+                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  {itemType === 'mending' ? 'Reassign Items' : 'Assign to Mending'}
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {selectedCount} items selected
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Staff Assignment */}
+              <div>
+                <label
+                  htmlFor="assign-staff"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Assign to Staff Member
+                </label>
+                <select
+                  id="assign-staff"
+                  value={assignToStaffId}
+                  onChange={(e) => setAssignToStaffId(e.target.value ? Number(e.target.value) : '')}
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                >
+                  <option value="">Select a staff member...</option>
+                  {staffMembers.map((staff) => (
+                    <option key={staff.id} value={staff.id}>
+                      {staff.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Priority */}
+              <div>
+                <label
+                  htmlFor="mending-priority"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  Priority (1 = Highest, 5 = Lowest)
+                </label>
+                <input
+                  id="mending-priority"
+                  type="range"
+                  min="1"
+                  max="5"
+                  value={mendingPriority}
+                  onChange={(e) => setMendingPriority(Number(e.target.value))}
+                  className="w-full"
+                />
+                <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <span>1 - Urgent</span>
+                  <span className="font-medium text-lsc-orange">{mendingPriority}</span>
+                  <span>5 - Low</span>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowAssignMendingModal(false)
+                    setAssignToStaffId('')
+                    setMendingPriority(3)
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleBulkAssignMending(selectedIds)}
+                  disabled={!assignToStaffId}
+                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                >
+                  Assign
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Priority Update Modal */}
+      {showPriorityModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowPriorityModal(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="priority-title"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
+                <ArrowUpDown className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              </div>
+              <div>
+                <h3
+                  id="priority-title"
+                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  Update Priority
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {selectedCount} items selected
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Priority Selector */}
+              <div>
+                <label
+                  htmlFor="new-priority"
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                >
+                  New Priority (1 = Highest, 5 = Lowest)
+                </label>
+                <div className="grid grid-cols-5 gap-2">
+                  {[1, 2, 3, 4, 5].map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setNewPriority(p)}
+                      className={`py-3 rounded-xl font-medium text-lg transition-colors ${
+                        newPriority === p
+                          ? p === 1
+                            ? 'bg-red-500 text-white'
+                            : p === 2
+                            ? 'bg-orange-500 text-white'
+                            : p === 3
+                            ? 'bg-amber-500 text-white'
+                            : p === 4
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-gray-500 text-white'
+                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                  <span>Urgent</span>
+                  <span>Low</span>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowPriorityModal(false)
+                    setNewPriority(3)
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleBulkUpdatePriority(selectedIds)}
+                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                >
+                  Update Priority
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ==================== Export Selection Handler ====================
+
+export { useBulkSelection }
