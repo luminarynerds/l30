@@ -416,6 +416,54 @@ groups:
           summary: "Backup job failed"
           description: "The latest backup job failed. Immediate investigation required to ensure data protection."
 
+  # SSL/TLS Certificate Alerts
+  - name: ssl_alerts
+    interval: 1h
+    rules:
+      # SSL Certificate Expiring Soon (7 days)
+      - alert: SSLCertificateExpiringSoon
+        expr: ssl_certificate_expiry_seconds < 604800
+        for: 1h
+        labels:
+          severity: warning
+          component: ssl
+        annotations:
+          summary: "SSL certificate expiring soon on {{ $labels.instance }}"
+          description: "SSL certificate for {{ $labels.domain }} expires in {{ $value | humanizeDuration }}. Renew immediately."
+
+      # SSL Certificate Expiring Critical (3 days)
+      - alert: SSLCertificateExpiringCritical
+        expr: ssl_certificate_expiry_seconds < 259200
+        for: 30m
+        labels:
+          severity: critical
+          component: ssl
+        annotations:
+          summary: "CRITICAL: SSL certificate expiring in less than 3 days"
+          description: "SSL certificate for {{ $labels.domain }} expires in {{ $value | humanizeDuration }}. Immediate renewal required."
+
+      # SSL Certificate Expired
+      - alert: SSLCertificateExpired
+        expr: ssl_certificate_expiry_seconds <= 0
+        for: 5m
+        labels:
+          severity: critical
+          component: ssl
+        annotations:
+          summary: "SSL certificate has expired on {{ $labels.instance }}"
+          description: "SSL certificate for {{ $labels.domain }} has expired. HTTPS connections will fail."
+
+      # SSL Certificate Renewal Failed
+      - alert: SSLCertificateRenewalFailed
+        expr: ssl_certificate_renewal_status == 0
+        for: 1h
+        labels:
+          severity: warning
+          component: ssl
+        annotations:
+          summary: "SSL certificate renewal failed"
+          description: "Certbot renewal failed for {{ $labels.domain }}. Check certbot logs."
+
   # General Health Alerts
   - name: health_alerts
     interval: 15s
