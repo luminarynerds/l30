@@ -113,6 +113,10 @@ class SystemSettingsBase(BaseModel):
     require_address_verification: bool | None = True
     allow_self_registration: bool | None = True
     card_expiry_years: int | None = 3
+    # Age-based account transition settings
+    age_transition_threshold: int | None = 18  # Age at which CHILD accounts auto-transition to PATRON
+    auto_transition_enabled: bool | None = True  # Enable/disable automatic child-to-adult transitions
+    forgive_reading_minutes_on_transition: bool | None = True  # Forgive outstanding reading minutes on transition
     overdue_notice_days: list[int] | None = None
     courtesy_notice_days: int | None = 3
     enable_floating_collections: bool | None = False

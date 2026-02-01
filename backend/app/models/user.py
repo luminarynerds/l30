@@ -41,6 +41,23 @@ class AddressStatus(str, Enum):
     INVALID = "invalid"
 
 
+class PatronStatus(str, Enum):
+    """
+    Patron account status for lifecycle management.
+
+    - active: Normal patron in good standing
+    - suspended: Temporary restriction, usually automatic (e.g., overdue items, fines).
+                 Can be auto-lifted when conditions are met (items returned, fines paid,
+                 suspended_until date passes).
+    - blocked: Administrative action by staff. Requires staff intervention to unblock.
+    - deceased: Patron has passed away - all circulation blocked
+    """
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    BLOCKED = "blocked"
+    DECEASED = "deceased"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -53,6 +70,38 @@ class User(Base):
 
     role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+
+    # Patron status for lifecycle management (keeps is_active for backwards compatibility)
+    patron_status = Column(
+        SQLEnum(PatronStatus, name="patronstatus", create_type=False),
+        default=PatronStatus.ACTIVE,
+        nullable=False
+    )
+
+    # Suspension tracking (for temporary automatic suspensions)
+    suspension_reason = Column(String(500), nullable=True)  # Why the patron was suspended
+    suspended_until = Column(DateTime(timezone=True), nullable=True)  # Auto-lift date
+    suspended_at = Column(DateTime(timezone=True), nullable=True)  # When suspension started
+    suspended_by_id = Column(Integer, nullable=True)  # Staff ID who suspended (null for auto)
+
+    # Block tracking (for administrative blocks)
+    block_reason = Column(String(500), nullable=True)  # Why the patron was blocked
+    blocked_at = Column(DateTime(timezone=True), nullable=True)  # When block was applied
+    blocked_by_id = Column(Integer, nullable=True)  # Staff ID who blocked
+
+    # Deceased patron handling
+    date_of_death = Column(Date, nullable=True)
+    deceased_marked_at = Column(DateTime(timezone=True), nullable=True)
+    deceased_marked_by_id = Column(Integer, nullable=True)  # Staff ID who marked deceased
+
+    # Estate contact information for deceased patrons
+    estate_contact_name = Column(String(200), nullable=True)
+    estate_contact_email = Column(String(255), nullable=True)
+    estate_contact_phone = Column(String(20), nullable=True)
+
+    # Flag for estate follow-up on outstanding items/fines
+    estate_followup_required = Column(Boolean, default=False, nullable=False)
+    estate_followup_notes = Column(Text, nullable=True)
 
     # Library card for patrons
     library_card = Column(String(50), unique=True, index=True, nullable=True)
@@ -134,6 +183,9 @@ class User(Base):
     # Login tracking
     last_login = Column(DateTime(timezone=True), nullable=True)
 
+    # Library card expiration
+    card_expires_at = Column(DateTime(timezone=True), nullable=True)
+
     # Multi-branch support
     home_branch_id = Column(
         Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
@@ -210,14 +262,92 @@ class User(Base):
         """Check if user requires parental consent (minor without consent)."""
         return self.is_minor and not self.parental_consent_given
 
+    def is_card_expired(self, grace_period_days: int = 0) -> bool:
+        """
+        Check if patron's library card has expired.
+
+        Args:
+            grace_period_days: Number of days after expiration during which
+                               the card is still considered valid.
+
+        Returns:
+            True if the card is expired (past expiration + grace period),
+            False if still valid or no expiration date set.
+        """
+        if self.card_expires_at is None:
+            return False
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone.utc)
+        grace_period = timedelta(days=grace_period_days)
+        return now > (self.card_expires_at + grace_period)
+
+    def days_until_card_expires(self) -> int | None:
+        """
+        Calculate days until card expires.
+
+        Returns:
+            Number of days until expiration (negative if already expired),
+            or None if no expiration date set.
+        """
+        if self.card_expires_at is None:
+            return None
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        delta = self.card_expires_at - now
+        return delta.days
+
+    @property
+    def is_deceased(self) -> bool:
+        """Check if patron is marked as deceased."""
+        return self.patron_status == PatronStatus.DECEASED
+
+    @property
+    def is_suspended(self) -> bool:
+        """Check if patron is currently suspended."""
+        return self.patron_status == PatronStatus.SUSPENDED
+
+    @property
+    def is_blocked(self) -> bool:
+        """Check if patron is administratively blocked."""
+        return self.patron_status == PatronStatus.BLOCKED
+
+    def should_lift_suspension(self) -> bool:
+        """
+        Check if suspension should be automatically lifted based on suspended_until date.
+
+        Returns:
+            True if suspended_until date has passed, False otherwise.
+            Always returns False if patron is not suspended or no date is set.
+        """
+        if self.patron_status != PatronStatus.SUSPENDED:
+            return False
+        if self.suspended_until is None:
+            return False
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        return now >= self.suspended_until
+
     @property
     def can_access_account(self) -> bool:
-        """Check if user can access their account (active, not locked, consent if required)."""
+        """Check if user can access their account (active, not locked, not deceased, consent if required)."""
         if not self.is_active:
+            return False
+        if self.is_deceased:
             return False
         if self.is_locked():
             return False
         if self.requires_parental_consent:
+            return False
+        return True
+
+    @property
+    def can_circulate(self) -> bool:
+        """Check if patron can perform circulation operations (checkout, hold, renew)."""
+        if not self.is_active:
+            return False
+        if self.is_deceased:
+            return False
+        if self.patron_status in [PatronStatus.BLOCKED, PatronStatus.SUSPENDED]:
             return False
         return True
 

@@ -47,6 +47,7 @@ class ErrorCode(str, Enum):
     RESOURCE_FORBIDDEN = "RESOURCE_FORBIDDEN"
     OPERATION_FORBIDDEN = "OPERATION_FORBIDDEN"
     PATRON_BLOCKED = "PATRON_BLOCKED"
+    PATRON_DECEASED = "PATRON_DECEASED"
     STAFF_ONLY = "STAFF_ONLY"
     ADMIN_ONLY = "ADMIN_ONLY"
 
@@ -104,6 +105,7 @@ class ErrorCode(str, Enum):
     ITEM_ON_HOLD = "ITEM_ON_HOLD"
     PATRON_HAS_OUTSTANDING_FINE = "PATRON_HAS_OUTSTANDING_FINE"
     PATRON_ACCOUNT_SUSPENDED = "PATRON_ACCOUNT_SUSPENDED"
+    PATRON_CARD_EXPIRED = "PATRON_CARD_EXPIRED"
 
     # =========================================================================
     # BUSINESS LOGIC ERRORS (422 - Unprocessable entity)
@@ -150,6 +152,7 @@ ERROR_MESSAGES: Dict[ErrorCode, str] = {
     ErrorCode.RESOURCE_FORBIDDEN: "You do not have access to this resource",
     ErrorCode.OPERATION_FORBIDDEN: "This operation is not allowed",
     ErrorCode.PATRON_BLOCKED: "Patron account is blocked",
+    ErrorCode.PATRON_DECEASED: "Patron account is marked as deceased. All circulation operations are blocked. Please contact staff for estate-related matters.",
     ErrorCode.STAFF_ONLY: "This operation is restricted to staff members",
     ErrorCode.ADMIN_ONLY: "This operation is restricted to administrators",
 
@@ -198,6 +201,7 @@ ERROR_MESSAGES: Dict[ErrorCode, str] = {
     ErrorCode.ITEM_ON_HOLD: "Item is on hold for another patron",
     ErrorCode.PATRON_HAS_OUTSTANDING_FINE: "Patron has outstanding fines",
     ErrorCode.PATRON_ACCOUNT_SUSPENDED: "Patron account is suspended",
+    ErrorCode.PATRON_CARD_EXPIRED: "Patron library card has expired",
 
     # Business Logic
     ErrorCode.BUSINESS_LOGIC_ERROR: "Business logic error occurred",
@@ -267,6 +271,7 @@ ERROR_CODE_TO_STATUS: Dict[ErrorCode, int] = {
     ErrorCode.RESOURCE_FORBIDDEN: 403,
     ErrorCode.OPERATION_FORBIDDEN: 403,
     ErrorCode.PATRON_BLOCKED: 403,
+    ErrorCode.PATRON_DECEASED: 403,
     ErrorCode.STAFF_ONLY: 403,
     ErrorCode.ADMIN_ONLY: 403,
 
@@ -297,7 +302,8 @@ ERROR_CODE_TO_STATUS: Dict[ErrorCode, int] = {
     ErrorCode.ITEM_CHECKED_OUT: 409,
     ErrorCode.ITEM_ON_HOLD: 409,
     ErrorCode.PATRON_HAS_OUTSTANDING_FINE: 409,
-    ErrorCode.PATRON_ACCOUNT_SUSPENDED: 409,
+    ErrorCode.PATRON_ACCOUNT_SUSPENDED: 403,  # Forbidden - patron not allowed to perform operation
+    ErrorCode.PATRON_CARD_EXPIRED: 403,
 
     # 422 Unprocessable Entity
     ErrorCode.BUSINESS_LOGIC_ERROR: 422,

@@ -413,7 +413,9 @@ async def check_overdue_block(user_id: int, db: AsyncSession) -> tuple[bool, int
     Check if user has items overdue beyond the threshold that should pause checkouts.
 
     This is the fine-free accountability mechanism: instead of charging money,
-    we temporarily pause checkout privileges until long-overdue items are returned.
+    we temporarily suspend checkout privileges until long-overdue items are returned.
+
+    This function also auto-suspends patrons when they cross the threshold.
 
     Args:
         user_id: User to check
@@ -421,36 +423,13 @@ async def check_overdue_block(user_id: int, db: AsyncSession) -> tuple[bool, int
 
     Returns:
         (can_checkout, overdue_count) tuple
-        - can_checkout: True if user can checkout, False if blocked
+        - can_checkout: True if user can checkout, False if suspended
         - overdue_count: Number of items overdue beyond threshold
     """
-    from datetime import timedelta
+    from .suspension_service import check_and_auto_suspend_for_overdue
 
-    threshold_date = utc_now() - timedelta(days=OVERDUE_CHECKOUT_PAUSE_DAYS)
-
-    # Count items overdue for more than OVERDUE_CHECKOUT_PAUSE_DAYS
-    stmt = select(func.count(Checkout.id)).where(
-        and_(
-            Checkout.user_id == user_id,
-            Checkout.status == CheckoutStatus.overdue,
-            Checkout.due_date < threshold_date,
-            Checkout.returned_at.is_(None),
-        )
-    )
-
-    result = await db.execute(stmt)
-    overdue_count = result.scalar() or 0
-
-    # Block if any items are past the threshold
-    can_checkout = overdue_count == 0
-
-    if not can_checkout:
-        logger.info(
-            f"Checkout paused for user {user_id}: {overdue_count} item(s) "
-            f"overdue for more than {OVERDUE_CHECKOUT_PAUSE_DAYS} days"
-        )
-
-    return can_checkout, overdue_count
+    # Delegate to suspension service which handles auto-suspension
+    return await check_and_auto_suspend_for_overdue(user_id, db)
 
 
 async def get_long_overdue_items(user_id: int, db: AsyncSession) -> list[Checkout]:
