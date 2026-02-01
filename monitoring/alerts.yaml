@@ -158,6 +158,83 @@ groups:
           summary: "PostgreSQL approaching transaction ID wraparound"
           description: "Database {{ $labels.datname }} is approaching transaction ID wraparound. Manual intervention required."
 
+      # Dead Tuple Accumulation - indicates VACUUM may not be keeping up
+      - alert: HighDeadTupleCount
+        expr: pg_stat_user_tables_n_dead_tup > 100000
+        for: 1h
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "High dead tuple count in table {{ $labels.relname }}"
+          description: "Table {{ $labels.relname }} has {{ $value | humanize }} dead tuples. Autovacuum may not be keeping up. Consider manual VACUUM ANALYZE."
+
+      # Critical dead tuple accumulation
+      - alert: CriticalDeadTupleCount
+        expr: pg_stat_user_tables_n_dead_tup > 1000000
+        for: 30m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "Critical dead tuple accumulation in {{ $labels.relname }}"
+          description: "Table {{ $labels.relname }} has {{ $value | humanize }} dead tuples. Immediate VACUUM required to prevent bloat."
+
+      # Table Bloat Ratio - dead tuples vs live tuples
+      - alert: HighTableBloatRatio
+        expr: (pg_stat_user_tables_n_dead_tup / (pg_stat_user_tables_n_live_tup + 1)) > 0.2
+        for: 2h
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "High table bloat ratio detected in {{ $labels.relname }}"
+          description: "Table {{ $labels.relname }} has {{ $value | humanizePercentage }} dead tuple ratio. Consider VACUUM FULL during maintenance window."
+
+      # Large table size monitoring
+      - alert: LargeTableSize
+        expr: pg_stat_user_tables_size_bytes > 1073741824
+        for: 30m
+        labels:
+          severity: info
+          component: database
+        annotations:
+          summary: "Large table detected: {{ $labels.relname }}"
+          description: "Table {{ $labels.relname }} is {{ $value | humanize1024 }} bytes. Monitor growth rate."
+
+      # Index bloat detection - index larger than expected relative to table
+      - alert: PotentialIndexBloat
+        expr: (pg_stat_user_indexes_idx_size / (pg_stat_user_tables_size_bytes + 1)) > 2.0
+        for: 1h
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Potential index bloat detected for {{ $labels.relname }}"
+          description: "Index {{ $labels.indexrelname }} is {{ $value }}x larger than the table data. Consider REINDEX."
+
+      # Autovacuum not running - tables not vacuumed recently
+      - alert: AutovacuumNotRunning
+        expr: (time() - pg_stat_user_tables_last_autovacuum) > 86400
+        for: 2h
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Table {{ $labels.relname }} not vacuumed in 24+ hours"
+          description: "Table {{ $labels.relname }} last autovacuum was {{ $value | humanizeDuration }} ago. Check autovacuum settings."
+
+      # Analyze not running - statistics may be stale
+      - alert: AnalyzeNotRunning
+        expr: (time() - pg_stat_user_tables_last_autoanalyze) > 172800
+        for: 2h
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Table {{ $labels.relname }} not analyzed in 48+ hours"
+          description: "Table {{ $labels.relname }} last autoanalyze was {{ $value | humanizeDuration }} ago. Query plans may be suboptimal."
+
   # Redis Alerts
   - name: redis_alerts
     interval: 15s
