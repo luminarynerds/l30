@@ -6,7 +6,7 @@ Provides endpoints for:
 - Computer usage, reference questions, visits tracking
 - Trend analysis (month-over-month, year-over-year)
 - Peer comparison data management
-- Report export (CSV, Excel, PDF)
+- Report export (CSV, Excel, PDF) with HTTP 206 Partial Content support
 - IMLS Survey data generation
 """
 
@@ -18,6 +18,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...utils.range_response import create_range_response
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
@@ -798,10 +800,24 @@ async def get_report(
 @router.get("/reports/{report_id}/download")
 async def download_report(
     report_id: int,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Download a generated report file."""
+    """
+    Download a generated report file.
+
+    Supports HTTP 206 Partial Content for resumable downloads:
+    - Use Range header to request specific byte ranges
+    - Example: Range: bytes=0-1023 (first 1KB)
+    - Example: Range: bytes=1024- (from 1KB to end)
+
+    Returns:
+    - 200 OK: Full file content (no Range header)
+    - 206 Partial Content: Requested byte range(s)
+    - 304 Not Modified: If ETag matches (cache hit)
+    - 416 Range Not Satisfiable: Invalid range requested
+    """
     result = await db.execute(
         select(StatisticalReport).where(StatisticalReport.id == report_id)
     )
@@ -816,10 +832,12 @@ async def download_report(
     if not report.file_path:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Report file not available")
 
-    # Update download count
-    report.download_count += 1
-    report.last_downloaded_at = datetime.now(timezone.utc)
-    await db.commit()
+    # Only update download count on initial request (not range requests)
+    range_header = request.headers.get("range")
+    if not range_header:
+        report.download_count += 1
+        report.last_downloaded_at = datetime.now(timezone.utc)
+        await db.commit()
 
     # Determine media type
     media_types = {
@@ -829,10 +847,13 @@ async def download_report(
     }
     media_type = media_types.get(report.file_format, "application/octet-stream")
 
-    return FileResponse(
-        report.file_path,
+    # Return range-aware response with streaming support
+    return await create_range_response(
+        request=request,
+        file_path=report.file_path,
         media_type=media_type,
         filename=f"{report.report_name}.{report.file_format}",
+        include_etag=True
     )
 
 
