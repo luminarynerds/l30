@@ -1,0 +1,567 @@
+"""
+Integration tests for database subscription API endpoints.
+
+Tests cover:
+- Proxy configuration CRUD
+- Vendor management
+- Database subscription CRUD
+- Public A-Z list
+- Access logging
+"""
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+from fastapi import status
+
+
+@pytest.fixture
+def proxy_config_data():
+    """Sample proxy configuration data."""
+    return {
+        "name": "Test EZproxy",
+        "proxy_type": "ezproxy",
+        "ezproxy_base_url": "https://proxy.testlibrary.org",
+        "ezproxy_login_path": "/login",
+        "ezproxy_url_param": "url",
+        "onsite_ip_ranges": ["192.168.1.0/24"],
+        "requires_library_card": True,
+        "allows_guest_access": False,
+        "is_active": True,
+        "is_default": True,
+    }
+
+
+@pytest.fixture
+def vendor_data():
+    """Sample vendor data."""
+    return {
+        "name": "Test Vendor Inc.",
+        "short_name": "TestVendor",
+        "website": "https://www.testvendor.com",
+        "support_email": "support@testvendor.com",
+        "support_phone": "1-800-555-0100",
+        "account_rep_name": "John Smith",
+        "account_rep_email": "jsmith@testvendor.com",
+    }
+
+
+@pytest.fixture
+def subscription_data():
+    """Sample subscription data."""
+    today = date.today()
+    return {
+        "name": "Test Database",
+        "short_name": "TestDB",
+        "description": "A test database for unit testing",
+        "category": "general_reference",
+        "subjects": ["Testing", "QA"],
+        "access_url": "https://testdb.example.com",
+        "subscription_start": today.isoformat(),
+        "subscription_end": (today + timedelta(days=365)).isoformat(),
+        "annual_cost": "1500.00",
+        "requires_proxy": True,
+        "is_active": True,
+        "is_featured": False,
+    }
+
+
+@pytest.mark.integration
+class TestProxyConfigurationEndpoints:
+    """Tests for proxy configuration management."""
+
+    def test_create_proxy_config_as_admin(
+        self, client, admin_auth_header, proxy_config_data
+    ):
+        """Admin should be able to create proxy configuration."""
+        response = client.post(
+            "/api/v1/databases/proxy-configs",
+            json=proxy_config_data,
+            headers=admin_auth_header,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        data = response.json()
+        assert data["name"] == proxy_config_data["name"]
+        assert data["proxy_type"] == "ezproxy"
+        assert data["is_default"] is True
+
+    def test_create_proxy_config_as_staff_forbidden(
+        self, client, staff_auth_header, proxy_config_data
+    ):
+        """Staff should not be able to create proxy configuration."""
+        response = client.post(
+            "/api/v1/databases/proxy-configs",
+            json=proxy_config_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_list_proxy_configs(self, client, staff_auth_header):
+        """Staff should be able to list proxy configurations."""
+        response = client.get(
+            "/api/v1/databases/proxy-configs",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert isinstance(response.json(), list)
+
+    def test_list_proxy_configs_unauthenticated(self, client):
+        """Unauthenticated users should not access proxy configs."""
+        response = client.get("/api/v1/databases/proxy-configs")
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+@pytest.mark.integration
+class TestVendorEndpoints:
+    """Tests for vendor management."""
+
+    def test_create_vendor_as_staff(
+        self, client, staff_auth_header, vendor_data
+    ):
+        """Staff should be able to create vendors."""
+        response = client.post(
+            "/api/v1/databases/vendors",
+            json=vendor_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        data = response.json()
+        assert data["name"] == vendor_data["name"]
+        assert data["short_name"] == vendor_data["short_name"]
+
+    def test_create_duplicate_vendor(
+        self, client, staff_auth_header, vendor_data
+    ):
+        """Creating a duplicate vendor should fail."""
+        # Create first vendor
+        client.post(
+            "/api/v1/databases/vendors",
+            json=vendor_data,
+            headers=staff_auth_header,
+        )
+        # Try to create duplicate
+        response = client.post(
+            "/api/v1/databases/vendors",
+            json=vendor_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_list_vendors(self, client, staff_auth_header):
+        """Staff should be able to list vendors."""
+        response = client.get(
+            "/api/v1/databases/vendors",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert isinstance(response.json(), list)
+
+    def test_update_vendor(self, client, staff_auth_header, vendor_data):
+        """Staff should be able to update vendors."""
+        # Create vendor
+        create_response = client.post(
+            "/api/v1/databases/vendors",
+            json=vendor_data,
+            headers=staff_auth_header,
+        )
+        vendor_id = create_response.json()["id"]
+
+        # Update vendor
+        update_data = {"support_phone": "1-800-555-0200"}
+        response = client.put(
+            f"/api/v1/databases/vendors/{vendor_id}",
+            json=update_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["support_phone"] == "1-800-555-0200"
+
+    def test_delete_vendor_as_admin(
+        self, client, admin_auth_header, staff_auth_header, vendor_data
+    ):
+        """Only admin should be able to delete vendors."""
+        # Create vendor as staff
+        create_response = client.post(
+            "/api/v1/databases/vendors",
+            json=vendor_data,
+            headers=staff_auth_header,
+        )
+        vendor_id = create_response.json()["id"]
+
+        # Delete as admin
+        response = client.delete(
+            f"/api/v1/databases/vendors/{vendor_id}",
+            headers=admin_auth_header,
+        )
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+
+
+@pytest.mark.integration
+class TestSubscriptionEndpoints:
+    """Tests for database subscription management."""
+
+    def test_create_subscription(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to create subscriptions."""
+        response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        data = response.json()
+        assert data["name"] == subscription_data["name"]
+        assert data["status"] == "active"
+
+    def test_list_subscriptions(self, client, staff_auth_header):
+        """Staff should be able to list subscriptions."""
+        response = client.get(
+            "/api/v1/databases/subscriptions",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert isinstance(response.json(), list)
+
+    def test_list_subscriptions_with_filters(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to filter subscriptions."""
+        # Create subscription
+        client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+
+        # Filter by category
+        response = client.get(
+            "/api/v1/databases/subscriptions?category=general_reference",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_get_subscription(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to get subscription details."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Get subscription
+        response = client.get(
+            f"/api/v1/databases/subscriptions/{subscription_id}",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["name"] == subscription_data["name"]
+
+    def test_update_subscription(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to update subscriptions."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Update subscription
+        update_data = {"is_featured": True, "display_order": 5}
+        response = client.put(
+            f"/api/v1/databases/subscriptions/{subscription_id}",
+            json=update_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["is_featured"] is True
+        assert response.json()["display_order"] == 5
+
+    def test_delete_subscription_as_admin(
+        self, client, admin_auth_header, staff_auth_header, subscription_data
+    ):
+        """Only admin should be able to delete subscriptions."""
+        # Create as staff
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Delete as admin
+        response = client.delete(
+            f"/api/v1/databases/subscriptions/{subscription_id}",
+            headers=admin_auth_header,
+        )
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    def test_delete_subscription_as_staff_forbidden(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should not be able to delete subscriptions."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Try to delete as staff
+        response = client.delete(
+            f"/api/v1/databases/subscriptions/{subscription_id}",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.integration
+class TestPublicDatabaseList:
+    """Tests for public A-Z database list."""
+
+    def test_public_list_unauthenticated(self, client):
+        """Public list should be accessible without authentication."""
+        response = client.get("/api/v1/databases/public/list")
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert "databases" in data
+        assert "total" in data
+        assert "categories" in data
+
+    def test_public_list_filters_inactive(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Public list should only show active subscriptions."""
+        # Create inactive subscription
+        subscription_data["is_active"] = False
+        subscription_data["name"] = "Inactive Database"
+        client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+
+        # Get public list
+        response = client.get("/api/v1/databases/public/list")
+        data = response.json()
+
+        # Inactive subscription should not appear
+        names = [db["name"] for db in data["databases"]]
+        assert "Inactive Database" not in names
+
+    def test_public_list_filter_by_category(self, client):
+        """Public list should filter by category."""
+        response = client.get(
+            "/api/v1/databases/public/list?category=academic"
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_public_list_featured_only(self, client):
+        """Public list should filter featured databases."""
+        response = client.get(
+            "/api/v1/databases/public/list?featured_only=true"
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_public_list_search(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Public list should support search."""
+        # Create subscription with specific name
+        subscription_data["name"] = "Unique Searchable Database"
+        client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+
+        # Search for it
+        response = client.get(
+            "/api/v1/databases/public/list?search=Unique"
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_get_public_database(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Should be able to get individual database public info."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Get public info
+        response = client.get(f"/api/v1/databases/public/{subscription_id}")
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert "proxy_url" in data
+        assert "name" in data
+        # Should not include internal fields
+        assert "annual_cost" not in data
+        assert "internal_notes" not in data
+
+
+@pytest.mark.integration
+class TestAccessLogging:
+    """Tests for database access logging."""
+
+    def test_log_access_authenticated(
+        self, client, patron_auth_header, staff_auth_header, subscription_data
+    ):
+        """Authenticated users can log access and get proxy URL."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Log access
+        response = client.post(
+            f"/api/v1/databases/access/{subscription_id}",
+            headers=patron_auth_header,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        data = response.json()
+        assert "url" in data
+        assert "proxied" in data
+
+    def test_log_access_unauthenticated(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Unauthenticated users can also log access."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Log access without auth
+        response = client.post(
+            f"/api/v1/databases/access/{subscription_id}"
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+
+    def test_log_access_expired_subscription(
+        self, client, staff_auth_header
+    ):
+        """Access to expired subscription should be denied."""
+        today = date.today()
+        expired_data = {
+            "name": "Expired Database",
+            "access_url": "https://expired.example.com",
+            "subscription_start": (today - timedelta(days=400)).isoformat(),
+            "subscription_end": (today - timedelta(days=30)).isoformat(),
+            "is_active": True,
+        }
+
+        # Create expired subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=expired_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Try to access
+        response = client.post(
+            f"/api/v1/databases/access/{subscription_id}"
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.integration
+class TestUsageStatistics:
+    """Tests for usage statistics."""
+
+    def test_add_usage_stats(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to add usage statistics."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Add usage stats
+        stats_data = {
+            "stat_year": 2026,
+            "stat_month": 1,
+            "total_item_requests": 150,
+            "unique_item_requests": 75,
+            "total_sessions": 50,
+            "unique_users": 30,
+            "data_source": "manual",
+        }
+
+        response = client.post(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            json=stats_data,
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+
+    def test_get_usage_stats(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Staff should be able to retrieve usage statistics."""
+        # Create subscription
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        # Get usage stats
+        response = client.get(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert isinstance(response.json(), list)
+
+
+@pytest.mark.integration
+class TestDashboard:
+    """Tests for subscription management dashboard."""
+
+    def test_get_dashboard_as_staff(self, client, staff_auth_header):
+        """Staff should be able to access the dashboard."""
+        response = client.get(
+            "/api/v1/databases/dashboard",
+            headers=staff_auth_header,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert "total_active" in data
+        assert "total_expired" in data
+        assert "total_expiring_soon" in data
+        assert "total_annual_cost" in data
+        assert "expiring_alerts" in data
+
+    def test_get_dashboard_as_patron_forbidden(self, client, patron_auth_header):
+        """Patrons should not access the dashboard."""
+        response = client.get(
+            "/api/v1/databases/dashboard",
+            headers=patron_auth_header,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
