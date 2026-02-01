@@ -321,3 +321,418 @@ DEFAULT_STATE_CONFIGS = [
         "additional_accessibility_statute": "Illinois Human Rights Act",
     },
 ]
+
+
+class LocalComplianceConfig(Base):
+    """
+    County/Municipal-level compliance configuration.
+
+    Some jurisdictions (cities, counties, special library districts) have
+    additional requirements beyond state law. This model allows for
+    local-level overrides and additions.
+
+    Examples:
+    - NYC has specific library card requirements
+    - Los Angeles County has additional accessibility mandates
+    - Cook County (Chicago) has specific data retention rules
+    """
+    __tablename__ = "local_compliance_configs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Location identification
+    state_code = Column(String(2), nullable=False, index=True)
+    jurisdiction_type = Column(String(20), nullable=False)  # county, city, district, township
+    jurisdiction_name = Column(String(200), nullable=False)  # e.g., "New York City", "Los Angeles County"
+    jurisdiction_code = Column(String(50), nullable=True, index=True)  # FIPS code or custom ID
+
+    # =========================================================================
+    # Local Ordinances and Requirements
+    # =========================================================================
+
+    # Local privacy ordinances
+    local_privacy_ordinance = Column(String(255), nullable=True)
+    local_privacy_ordinance_url = Column(String(500), nullable=True)
+    privacy_stricter_than_state = Column(Boolean, default=False, nullable=False)
+
+    # Local data retention overrides (only if stricter than state)
+    local_retention_override = Column(Boolean, default=False, nullable=False)
+    checkout_record_retention_years = Column(Integer, nullable=True)
+    financial_record_retention_years = Column(Integer, nullable=True)
+
+    # Local ID requirements
+    require_local_residency = Column(Boolean, default=False, nullable=False)
+    local_residency_proof_types = Column(JSON, nullable=True)  # Additional accepted proofs
+    non_resident_fee = Column(String(20), nullable=True)  # e.g., "$50/year"
+    non_resident_allowed = Column(Boolean, default=True, nullable=False)
+
+    # Local accessibility requirements
+    local_accessibility_ordinance = Column(String(255), nullable=True)
+    accessibility_contact_required = Column(Boolean, default=False, nullable=False)
+    accessibility_contact_email = Column(String(255), nullable=True)
+    accessibility_contact_phone = Column(String(20), nullable=True)
+
+    # =========================================================================
+    # Local Reporting Requirements
+    # =========================================================================
+
+    # Local library system/district info
+    local_library_system = Column(String(255), nullable=True)  # e.g., "Brooklyn Public Library"
+    local_system_id = Column(String(50), nullable=True)
+
+    # Local reports (in addition to state)
+    local_reports_required = Column(Boolean, default=False, nullable=False)
+    local_report_types = Column(JSON, nullable=True)  # e.g., ["quarterly_usage", "annual_budget"]
+    local_report_due_dates = Column(JSON, nullable=True)  # e.g., {"quarterly_usage": "15th of following month"}
+
+    # =========================================================================
+    # Special Programs and Requirements
+    # =========================================================================
+
+    # Local programs that may have compliance implications
+    sanctuary_city_policies = Column(Boolean, default=False, nullable=False)  # Affects LE request handling
+    local_children_programs = Column(JSON, nullable=True)  # Special programs for minors
+    local_senior_programs = Column(JSON, nullable=True)  # Special programs for seniors
+    local_ada_accommodations = Column(JSON, nullable=True)  # Local-specific accommodations
+
+    # =========================================================================
+    # Metadata
+    # =========================================================================
+
+    is_active = Column(Boolean, default=True, nullable=False)
+    notes = Column(Text, nullable=True)
+    effective_date = Column(Date, nullable=True)
+
+    last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    last_reviewed_by_id = Column(Integer, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class RegulationMonitoringSource(str, Enum):
+    """Sources for regulation monitoring."""
+    STATE_LIBRARY = "state_library"
+    STATE_LEGISLATURE = "state_legislature"
+    FEDERAL = "federal"
+    ALA = "ala"  # American Library Association
+    LOCAL_GOVERNMENT = "local_government"
+    COURT_DECISION = "court_decision"
+    MANUAL = "manual"
+
+
+class RegulationChangeStatus(str, Enum):
+    """Status of a regulation change."""
+    PROPOSED = "proposed"
+    PENDING = "pending"
+    ENACTED = "enacted"
+    EFFECTIVE = "effective"
+    REPEALED = "repealed"
+    UNDER_REVIEW = "under_review"
+
+
+class RegulationMonitor(Base):
+    """
+    Tracks changes to library regulations at federal, state, and local levels.
+
+    This model enables automated monitoring of regulation changes that
+    may affect library compliance requirements.
+    """
+    __tablename__ = "regulation_monitors"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Regulation identification
+    regulation_name = Column(String(500), nullable=False)
+    regulation_number = Column(String(100), nullable=True)  # e.g., "HB 1234", "SB 567"
+    jurisdiction_type = Column(String(20), nullable=False)  # federal, state, local
+    jurisdiction_code = Column(String(50), nullable=True)  # State code or local FIPS
+
+    # Source and tracking
+    source = Column(
+        SQLEnum(RegulationMonitoringSource, name="regulationmonitoringsource", create_type=False),
+        nullable=False
+    )
+    source_url = Column(String(500), nullable=True)
+    source_feed_url = Column(String(500), nullable=True)  # RSS/Atom feed URL
+
+    # Status tracking
+    status = Column(
+        SQLEnum(RegulationChangeStatus, name="regulationchangestatus", create_type=False),
+        nullable=False,
+        default=RegulationChangeStatus.PROPOSED
+    )
+    proposed_date = Column(Date, nullable=True)
+    enacted_date = Column(Date, nullable=True)
+    effective_date = Column(Date, nullable=True)
+
+    # Content
+    summary = Column(Text, nullable=True)
+    full_text_url = Column(String(500), nullable=True)
+    impact_assessment = Column(Text, nullable=True)
+
+    # Categorization
+    affects_patron_privacy = Column(Boolean, default=False, nullable=False)
+    affects_data_retention = Column(Boolean, default=False, nullable=False)
+    affects_law_enforcement = Column(Boolean, default=False, nullable=False)
+    affects_accessibility = Column(Boolean, default=False, nullable=False)
+    affects_reporting = Column(Boolean, default=False, nullable=False)
+    affects_registration = Column(Boolean, default=False, nullable=False)
+
+    # Alert settings
+    priority = Column(String(20), default="medium", nullable=False)  # low, medium, high, critical
+    requires_action = Column(Boolean, default=False, nullable=False)
+    action_deadline = Column(Date, nullable=True)
+    action_notes = Column(Text, nullable=True)
+
+    # Review tracking
+    reviewed = Column(Boolean, default=False, nullable=False)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by_id = Column(Integer, nullable=True)
+    review_notes = Column(Text, nullable=True)
+
+    # System configuration impact
+    config_changes_required = Column(JSON, nullable=True)
+    # e.g., {"state_compliance_configs": {"CA": {"field": "value"}}}
+
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class RegulationAlert(Base):
+    """
+    Alerts generated from regulation monitoring.
+
+    When a regulation change is detected that requires attention,
+    an alert is created and can be assigned to staff.
+    """
+    __tablename__ = "regulation_alerts"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    regulation_monitor_id = Column(Integer, nullable=False, index=True)
+
+    # Alert details
+    alert_type = Column(String(50), nullable=False)  # new_regulation, status_change, deadline_approaching
+    title = Column(String(500), nullable=False)
+    description = Column(Text, nullable=True)
+    priority = Column(String(20), default="medium", nullable=False)
+
+    # Assignment
+    assigned_to_id = Column(Integer, nullable=True)
+    assigned_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Resolution
+    is_resolved = Column(Boolean, default=False, nullable=False)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+    resolved_by_id = Column(Integer, nullable=True)
+    resolution_notes = Column(Text, nullable=True)
+
+    # Notification tracking
+    notification_sent = Column(Boolean, default=False, nullable=False)
+    notification_sent_at = Column(DateTime(timezone=True), nullable=True)
+    notification_recipients = Column(JSON, nullable=True)  # List of user IDs
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class VPATConformanceLevel(str, Enum):
+    """VPAT conformance levels per WCAG."""
+    SUPPORTS = "supports"
+    PARTIALLY_SUPPORTS = "partially_supports"
+    DOES_NOT_SUPPORT = "does_not_support"
+    NOT_APPLICABLE = "not_applicable"
+    NOT_EVALUATED = "not_evaluated"
+
+
+class VPATReport(Base):
+    """
+    Voluntary Product Accessibility Template (VPAT) Report.
+
+    VPATs document accessibility conformance for procurement purposes.
+    This model stores VPAT reports and their evaluations.
+    """
+    __tablename__ = "vpat_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Report identification
+    report_name = Column(String(255), nullable=False)
+    report_version = Column(String(20), nullable=False)  # e.g., "2.4"
+    vpat_version = Column(String(20), default="2.4", nullable=False)  # VPAT template version
+
+    # Product information
+    product_name = Column(String(255), nullable=False, default="LSC Library System")
+    product_version = Column(String(50), nullable=True)
+    product_description = Column(Text, nullable=True)
+
+    # Evaluation details
+    evaluation_date = Column(Date, nullable=False)
+    evaluator_name = Column(String(200), nullable=True)
+    evaluator_organization = Column(String(200), nullable=True)
+    evaluation_methods = Column(JSON, nullable=True)  # List of testing methods used
+
+    # Contact information
+    vendor_contact_name = Column(String(200), nullable=True)
+    vendor_contact_email = Column(String(255), nullable=True)
+    vendor_contact_phone = Column(String(20), nullable=True)
+
+    # Applicable standards
+    wcag_version = Column(String(10), default="2.1", nullable=False)
+    wcag_level = Column(String(5), default="AA", nullable=False)  # A, AA, AAA
+    section_508_applicable = Column(Boolean, default=True, nullable=False)
+    en_301_549_applicable = Column(Boolean, default=False, nullable=False)  # EU standard
+
+    # Overall conformance
+    overall_conformance = Column(
+        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False),
+        nullable=False,
+        default=VPATConformanceLevel.PARTIALLY_SUPPORTS
+    )
+
+    # Notes
+    general_notes = Column(Text, nullable=True)
+    legal_disclaimer = Column(Text, nullable=True)
+
+    # Status
+    is_current = Column(Boolean, default=True, nullable=False)
+    superseded_by_id = Column(Integer, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, nullable=True)
+
+
+class VPATCriterion(Base):
+    """
+    Individual VPAT criterion evaluation.
+
+    Each row represents the evaluation of one WCAG/Section 508 criterion.
+    """
+    __tablename__ = "vpat_criteria"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    vpat_report_id = Column(Integer, nullable=False, index=True)
+
+    # Criterion identification
+    standard = Column(String(50), nullable=False)  # "WCAG", "Section508", "EN301549"
+    criterion_id = Column(String(20), nullable=False)  # e.g., "1.1.1", "1.2.1"
+    criterion_name = Column(String(500), nullable=False)  # e.g., "Non-text Content"
+    level = Column(String(5), nullable=True)  # A, AA, AAA (for WCAG)
+
+    # Evaluation
+    conformance_level = Column(
+        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False),
+        nullable=False
+    )
+    remarks = Column(Text, nullable=True)  # Explanation of conformance level
+
+    # Evidence
+    test_results = Column(JSON, nullable=True)  # Detailed test results
+    screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class ComplianceDashboardWidget(str, Enum):
+    """Types of widgets for compliance dashboard."""
+    UPCOMING_DEADLINES = "upcoming_deadlines"
+    REGULATION_ALERTS = "regulation_alerts"
+    COMPLIANCE_SCORE = "compliance_score"
+    LE_REQUESTS_PENDING = "le_requests_pending"
+    RETENTION_STATUS = "retention_status"
+    ACCESSIBILITY_STATUS = "accessibility_status"
+    STATE_CONFIG_STATUS = "state_config_status"
+    LOCAL_CONFIG_STATUS = "local_config_status"
+    RECENT_CHANGES = "recent_changes"
+
+
+class ComplianceDashboardConfig(Base):
+    """
+    User-specific compliance dashboard configuration.
+
+    Allows users to customize their compliance dashboard view.
+    """
+    __tablename__ = "compliance_dashboard_configs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, nullable=False, unique=True, index=True)
+
+    # Widget configuration (JSON array of enabled widgets and their order)
+    enabled_widgets = Column(JSON, nullable=False)
+    # e.g., ["upcoming_deadlines", "regulation_alerts", "compliance_score"]
+
+    # Alert preferences
+    email_alerts_enabled = Column(Boolean, default=True, nullable=False)
+    alert_frequency = Column(String(20), default="daily", nullable=False)  # immediate, daily, weekly
+    alert_priorities = Column(JSON, nullable=True)  # Which priorities to alert on
+
+    # View preferences
+    default_state_filter = Column(String(2), nullable=True)  # Default state to show
+    default_date_range_days = Column(Integer, default=90, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+# Default VPAT criteria for WCAG 2.1 AA
+DEFAULT_WCAG_21_AA_CRITERIA = [
+    # Perceivable
+    {"criterion_id": "1.1.1", "criterion_name": "Non-text Content", "level": "A"},
+    {"criterion_id": "1.2.1", "criterion_name": "Audio-only and Video-only (Prerecorded)", "level": "A"},
+    {"criterion_id": "1.2.2", "criterion_name": "Captions (Prerecorded)", "level": "A"},
+    {"criterion_id": "1.2.3", "criterion_name": "Audio Description or Media Alternative (Prerecorded)", "level": "A"},
+    {"criterion_id": "1.2.4", "criterion_name": "Captions (Live)", "level": "AA"},
+    {"criterion_id": "1.2.5", "criterion_name": "Audio Description (Prerecorded)", "level": "AA"},
+    {"criterion_id": "1.3.1", "criterion_name": "Info and Relationships", "level": "A"},
+    {"criterion_id": "1.3.2", "criterion_name": "Meaningful Sequence", "level": "A"},
+    {"criterion_id": "1.3.3", "criterion_name": "Sensory Characteristics", "level": "A"},
+    {"criterion_id": "1.3.4", "criterion_name": "Orientation", "level": "AA"},
+    {"criterion_id": "1.3.5", "criterion_name": "Identify Input Purpose", "level": "AA"},
+    {"criterion_id": "1.4.1", "criterion_name": "Use of Color", "level": "A"},
+    {"criterion_id": "1.4.2", "criterion_name": "Audio Control", "level": "A"},
+    {"criterion_id": "1.4.3", "criterion_name": "Contrast (Minimum)", "level": "AA"},
+    {"criterion_id": "1.4.4", "criterion_name": "Resize Text", "level": "AA"},
+    {"criterion_id": "1.4.5", "criterion_name": "Images of Text", "level": "AA"},
+    {"criterion_id": "1.4.10", "criterion_name": "Reflow", "level": "AA"},
+    {"criterion_id": "1.4.11", "criterion_name": "Non-text Contrast", "level": "AA"},
+    {"criterion_id": "1.4.12", "criterion_name": "Text Spacing", "level": "AA"},
+    {"criterion_id": "1.4.13", "criterion_name": "Content on Hover or Focus", "level": "AA"},
+    # Operable
+    {"criterion_id": "2.1.1", "criterion_name": "Keyboard", "level": "A"},
+    {"criterion_id": "2.1.2", "criterion_name": "No Keyboard Trap", "level": "A"},
+    {"criterion_id": "2.1.4", "criterion_name": "Character Key Shortcuts", "level": "A"},
+    {"criterion_id": "2.2.1", "criterion_name": "Timing Adjustable", "level": "A"},
+    {"criterion_id": "2.2.2", "criterion_name": "Pause, Stop, Hide", "level": "A"},
+    {"criterion_id": "2.3.1", "criterion_name": "Three Flashes or Below Threshold", "level": "A"},
+    {"criterion_id": "2.4.1", "criterion_name": "Bypass Blocks", "level": "A"},
+    {"criterion_id": "2.4.2", "criterion_name": "Page Titled", "level": "A"},
+    {"criterion_id": "2.4.3", "criterion_name": "Focus Order", "level": "A"},
+    {"criterion_id": "2.4.4", "criterion_name": "Link Purpose (In Context)", "level": "A"},
+    {"criterion_id": "2.4.5", "criterion_name": "Multiple Ways", "level": "AA"},
+    {"criterion_id": "2.4.6", "criterion_name": "Headings and Labels", "level": "AA"},
+    {"criterion_id": "2.4.7", "criterion_name": "Focus Visible", "level": "AA"},
+    {"criterion_id": "2.5.1", "criterion_name": "Pointer Gestures", "level": "A"},
+    {"criterion_id": "2.5.2", "criterion_name": "Pointer Cancellation", "level": "A"},
+    {"criterion_id": "2.5.3", "criterion_name": "Label in Name", "level": "A"},
+    {"criterion_id": "2.5.4", "criterion_name": "Motion Actuation", "level": "A"},
+    # Understandable
+    {"criterion_id": "3.1.1", "criterion_name": "Language of Page", "level": "A"},
+    {"criterion_id": "3.1.2", "criterion_name": "Language of Parts", "level": "AA"},
+    {"criterion_id": "3.2.1", "criterion_name": "On Focus", "level": "A"},
+    {"criterion_id": "3.2.2", "criterion_name": "On Input", "level": "A"},
+    {"criterion_id": "3.2.3", "criterion_name": "Consistent Navigation", "level": "AA"},
+    {"criterion_id": "3.2.4", "criterion_name": "Consistent Identification", "level": "AA"},
+    {"criterion_id": "3.3.1", "criterion_name": "Error Identification", "level": "A"},
+    {"criterion_id": "3.3.2", "criterion_name": "Labels or Instructions", "level": "A"},
+    {"criterion_id": "3.3.3", "criterion_name": "Error Suggestion", "level": "AA"},
+    {"criterion_id": "3.3.4", "criterion_name": "Error Prevention (Legal, Financial, Data)", "level": "AA"},
+    # Robust
+    {"criterion_id": "4.1.1", "criterion_name": "Parsing", "level": "A"},
+    {"criterion_id": "4.1.2", "criterion_name": "Name, Role, Value", "level": "A"},
+    {"criterion_id": "4.1.3", "criterion_name": "Status Messages", "level": "AA"},
+]
