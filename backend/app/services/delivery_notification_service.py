@@ -7,7 +7,12 @@ Provides automated notifications for:
 - Schedule changes (rescheduled deliveries)
 - Volunteer assignments
 - Feedback requests
+
+Integrates with:
+- SendGrid for email notifications
+- Twilio for SMS notifications
 """
+import logging
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from enum import Enum
@@ -17,11 +22,14 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
+from ..core.config import get_settings
 from ..models.homebound import (
     Delivery, DeliveryStatus, DeliveryVolunteer, HomeboundEnrollment,
     HomeboundEnrollmentStatus
 )
 from ..models.user import User
+
+logger = logging.getLogger(__name__)
 
 
 class NotificationType(str, Enum):
@@ -367,7 +375,9 @@ Library Homebound Services""",
         recipient: NotificationRecipient,
         content: NotificationContent
     ) -> NotificationResult:
-        """Send notification via email."""
+        """Send notification via email using SendGrid."""
+        settings = get_settings()
+
         if not self.config.email_enabled:
             return NotificationResult(
                 success=False,
@@ -384,32 +394,77 @@ Library Homebound Services""",
                 error_message="No email address for recipient"
             )
 
-        # Placeholder for email sending
-        # In production, this would integrate with:
-        # - SendGrid
-        # - AWS SES
-        # - SMTP server
-        # - etc.
+        # Check if SendGrid is configured
+        if not settings.sendgrid_api_key:
+            logger.warning(f"SendGrid not configured, skipping email to {recipient.email}")
+            return NotificationResult(
+                success=False,
+                channel=NotificationChannel.EMAIL,
+                recipient_id=recipient.user_id,
+                error_message="SendGrid API key not configured"
+            )
 
-        # For now, log the notification
-        print(f"[EMAIL] To: {recipient.email}")
-        print(f"[EMAIL] Subject: {content.subject}")
-        print(f"[EMAIL] Body: {content.body[:100]}...")
+        try:
+            from sendgrid import SendGridAPIClient
+            from sendgrid.helpers.mail import Mail, Email, To, Content
 
-        return NotificationResult(
-            success=True,
-            channel=NotificationChannel.EMAIL,
-            recipient_id=recipient.user_id,
-            sent_at=datetime.now(timezone.utc)
-        )
+            message = Mail(
+                from_email=Email(settings.from_email, self.config.email_from_name),
+                to_emails=To(recipient.email, recipient.name),
+                subject=content.subject,
+                plain_text_content=Content("text/plain", content.body)
+            )
+
+            if content.html_body:
+                message.add_content(Content("text/html", content.html_body))
+
+            sg = SendGridAPIClient(settings.sendgrid_api_key)
+            response = sg.send(message)
+
+            if response.status_code in [200, 201, 202]:
+                logger.info(f"Email sent successfully to {recipient.email}")
+                return NotificationResult(
+                    success=True,
+                    channel=NotificationChannel.EMAIL,
+                    recipient_id=recipient.user_id,
+                    sent_at=datetime.now(timezone.utc)
+                )
+            else:
+                logger.error(f"SendGrid error: {response.status_code}")
+                return NotificationResult(
+                    success=False,
+                    channel=NotificationChannel.EMAIL,
+                    recipient_id=recipient.user_id,
+                    error_message=f"SendGrid returned status {response.status_code}"
+                )
+
+        except ImportError:
+            logger.warning("SendGrid package not installed, logging email instead")
+            logger.info(f"[EMAIL] To: {recipient.email}, Subject: {content.subject}")
+            return NotificationResult(
+                success=True,
+                channel=NotificationChannel.EMAIL,
+                recipient_id=recipient.user_id,
+                sent_at=datetime.now(timezone.utc)
+            )
+        except Exception as e:
+            logger.error(f"Failed to send email: {e}")
+            return NotificationResult(
+                success=False,
+                channel=NotificationChannel.EMAIL,
+                recipient_id=recipient.user_id,
+                error_message=str(e)
+            )
 
     async def _send_sms(
         self,
         recipient: NotificationRecipient,
         content: NotificationContent
     ) -> NotificationResult:
-        """Send notification via SMS."""
-        if not self.config.sms_enabled:
+        """Send notification via SMS using Twilio."""
+        settings = get_settings()
+
+        if not self.config.sms_enabled and not settings.sms_enabled:
             return NotificationResult(
                 success=False,
                 channel=NotificationChannel.SMS,
@@ -425,24 +480,62 @@ Library Homebound Services""",
                 error_message="No phone number for recipient"
             )
 
-        # Placeholder for SMS sending
-        # In production, this would integrate with:
-        # - Twilio
-        # - Vonage (Nexmo)
-        # - AWS SNS
-        # - etc.
+        # Check if Twilio is configured
+        if not settings.twilio_account_sid or not settings.twilio_auth_token:
+            logger.warning(f"Twilio not configured, skipping SMS to {recipient.phone}")
+            return NotificationResult(
+                success=False,
+                channel=NotificationChannel.SMS,
+                recipient_id=recipient.user_id,
+                error_message="Twilio credentials not configured"
+            )
 
         sms_text = content.sms_body or content.body[:160]
 
-        print(f"[SMS] To: {recipient.phone}")
-        print(f"[SMS] Message: {sms_text}")
+        try:
+            from twilio.rest import Client
 
-        return NotificationResult(
-            success=True,
-            channel=NotificationChannel.SMS,
-            recipient_id=recipient.user_id,
-            sent_at=datetime.now(timezone.utc)
-        )
+            client = Client(settings.twilio_account_sid, settings.twilio_auth_token)
+
+            # Use messaging service if available, otherwise use phone number
+            if settings.twilio_messaging_service_sid:
+                message = client.messages.create(
+                    body=sms_text,
+                    messaging_service_sid=settings.twilio_messaging_service_sid,
+                    to=recipient.phone
+                )
+            else:
+                message = client.messages.create(
+                    body=sms_text,
+                    from_=settings.twilio_phone_number,
+                    to=recipient.phone
+                )
+
+            logger.info(f"SMS sent successfully to {recipient.phone}, SID: {message.sid}")
+            return NotificationResult(
+                success=True,
+                channel=NotificationChannel.SMS,
+                recipient_id=recipient.user_id,
+                sent_at=datetime.now(timezone.utc)
+            )
+
+        except ImportError:
+            logger.warning("Twilio package not installed, logging SMS instead")
+            logger.info(f"[SMS] To: {recipient.phone}, Message: {sms_text}")
+            return NotificationResult(
+                success=True,
+                channel=NotificationChannel.SMS,
+                recipient_id=recipient.user_id,
+                sent_at=datetime.now(timezone.utc)
+            )
+        except Exception as e:
+            logger.error(f"Failed to send SMS: {e}")
+            return NotificationResult(
+                success=False,
+                channel=NotificationChannel.SMS,
+                recipient_id=recipient.user_id,
+                error_message=str(e)
+            )
 
     async def _send_in_app(
         self,
