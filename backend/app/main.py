@@ -9,7 +9,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, auth, board, catalog, circulation,
+                     ai_tools, announcements, api_status, audit_logs, auth, board, catalog,
+                     cipa_compliance, circulation,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
@@ -260,8 +261,9 @@ app.include_router(users.router, prefix="/api/v1")
 app.include_router(roles.router, prefix="/api/v1")
 app.include_router(permissions.router, prefix="/api/v1")
 
-# Privacy and compliance (COPPA, GDPR)
+# Privacy and compliance (COPPA, GDPR, CIPA)
 app.include_router(privacy.router, prefix="/api/v1")
+app.include_router(cipa_compliance.router, prefix="/api/v1")
 app.include_router(marketing.router, prefix="/api/v1")
 
 # Audit logs (staff access only)
