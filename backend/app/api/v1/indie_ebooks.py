@@ -696,7 +696,7 @@ async def revert_ebook_to_version(
 # Ebook Deletion Endpoint
 # ============================================================================
 
-@router.delete("/ebooks/mine/{ebook_id}", response_model=IndieEbookDeleteResponse, status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/ebooks/mine/{ebook_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_ebook(
     ebook_id: int,
     delete_request: IndieEbookDeleteRequest,

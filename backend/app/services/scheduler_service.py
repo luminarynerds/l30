@@ -1245,7 +1245,6 @@ async def _send_parent_transition_notification(
         return False
 
 
->>>>>>> bc904943 (Fix patron account edge cases for improved account lifecycle handling)
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler."""
     global scheduler
