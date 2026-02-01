@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -65,3 +65,41 @@ class EventResponse(EventBase):
 
     class Config:
         from_attributes = True
+
+
+class EventWithStats(EventResponse):
+    """Event response with runtime statistics like registration count and ratings."""
+
+    registration_count: int = Field(default=0, description="Number of confirmed registrations")
+    spots_remaining: Optional[int] = Field(
+        default=None, description="Remaining spots (None if no max capacity)"
+    )
+    average_rating: Optional[float] = Field(
+        default=None, description="Average rating from reviews (None if no reviews)"
+    )
+    review_count: int = Field(default=0, description="Number of reviews")
+
+    class Config:
+        from_attributes = True
+
+
+class RelatedEventsResponse(BaseModel):
+    """Response for related events endpoint."""
+
+    items: List[EventWithStats] = Field(..., description="List of related events")
+    source_event_id: int = Field(..., description="ID of the source event")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "items": [
+                    {
+                        "id": 2,
+                        "title": "Related Event",
+                        "registration_count": 5,
+                        "spots_remaining": 15,
+                    }
+                ],
+                "source_event_id": 1,
+            }
+        }

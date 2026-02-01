@@ -82,7 +82,7 @@ async def get_reading_minutes_status(
     )
 
 
-@router.post("/log", response_model=LogReadingResponse)
+@router.post("/log", response_model=LogReadingResponse, status_code=status.HTTP_201_CREATED)
 async def log_reading_time(
     request: LogReadingRequest,
     current_user: User = Depends(get_current_user),

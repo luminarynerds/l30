@@ -12,6 +12,7 @@ from ..models.makerspace import (
     CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
     ConsumableUnit, PaymentStatus
 )
+from .common import PaginatedResponse
 
 
 def ensure_timezone_aware(dt: datetime) -> datetime:
@@ -838,3 +839,151 @@ class CostCalculationRequest(BaseModel):
     resource_id: int
     duration_hours: Decimal = Field(..., gt=0)
     consumables: list[ConsumableUsageCreate] | None = None
+
+
+# =============================================================================
+# Paginated Response Types
+# =============================================================================
+
+# Type aliases for paginated responses
+PaginatedMakerspaceResourceSummaryResponse = PaginatedResponse[MakerspaceResourceSummary]
+PaginatedReservationWithDetailsResponse = PaginatedResponse[ReservationWithDetails]
+PaginatedJobWithDetailsResponse = PaginatedResponse[JobWithDetails]
+
+
+# =============================================================================
+# Staff Endpoint List Response Schemas
+# =============================================================================
+
+class StaffResourceListResponse(BaseModel):
+    """Paginated list response for makerspace resources."""
+    items: list[MakerspaceResourceResponse]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffCertificationListItem(CertificationResponse):
+    """Certification item with additional details for staff listing."""
+    certification_type_name: str | None = None
+    user_name: str | None = None
+
+
+class StaffCertificationListResponse(BaseModel):
+    """Paginated list response for certifications."""
+    items: list[StaffCertificationListItem]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffReservationListResponse(BaseModel):
+    """Paginated list response for reservations."""
+    items: list[ReservationWithDetails]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffJobListResponse(BaseModel):
+    """Paginated list response for jobs."""
+    items: list[JobWithDetails]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffConsumableListResponse(BaseModel):
+    """Paginated list response for consumables."""
+    items: list[ConsumableResponse]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffIncidentListItem(SafetyIncidentResponse):
+    """Incident item with additional details for staff listing."""
+    resource_name: str | None = None
+
+
+class StaffIncidentListResponse(BaseModel):
+    """Paginated list response for safety incidents."""
+    items: list[StaffIncidentListItem]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+class StaffMaintenanceListItem(MaintenanceResponse):
+    """Maintenance item with additional details for staff listing."""
+    resource_name: str | None = None
+
+
+class StaffMaintenanceListResponse(BaseModel):
+    """Paginated list response for maintenance records."""
+    items: list[StaffMaintenanceListItem]
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+
+
+# =============================================================================
+# Staff Report Response Schemas
+# =============================================================================
+
+class ResourceRevenueItem(BaseModel):
+    """Revenue breakdown by individual resource."""
+    resource_id: int
+    resource_name: str
+    resource_type: str
+    revenue: Decimal
+
+
+class StaffRevenueReportResponse(BaseModel):
+    """Revenue report response for staff endpoints."""
+    period_start: date
+    period_end: date
+    total_revenue: Decimal
+    machine_time_revenue: Decimal
+    consumables_revenue: Decimal
+    setup_fees_revenue: Decimal
+    certification_fees_revenue: Decimal
+    by_resource_type: dict[str, Decimal]
+    by_resource: list[ResourceRevenueItem]
+
+
+class ResourceIncidentItem(BaseModel):
+    """Incident count breakdown by resource."""
+    resource_id: int
+    resource_name: str
+    incident_count: int
+
+
+class StaffIncidentSummaryReportResponse(BaseModel):
+    """Incident summary report response for staff endpoints."""
+    period_start: date
+    period_end: date
+    total_incidents: int
+    by_severity: dict[str, int]
+    by_resource: list[ResourceIncidentItem]
+    unresolved_count: int
+
+
+# =============================================================================
+# Queue Status Schemas
+# =============================================================================
+
+class QueueJobItem(BaseModel):
+    """Individual job item in the queue status response."""
+    position: int = Field(..., ge=1, description="Position in the queue (1-indexed)")
+    job_number: str = Field(..., description="Unique job identifier")
+    status: str = Field(..., description="Current job status")
+    estimated_time_minutes: int | None = Field(None, description="Estimated print/processing time")
+    resource_name: str | None = Field(None, description="Name of the assigned resource")
+    submitted_at: str | None = Field(None, description="ISO timestamp when job was submitted")
+
+
+class QueueStatusResponse(BaseModel):
+    """Response for the public job queue status endpoint."""
+    queue: list[QueueJobItem] = Field(..., description="List of jobs in the queue")
+    total_jobs: int = Field(..., ge=0, description="Total number of jobs in the queue")

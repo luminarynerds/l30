@@ -178,7 +178,7 @@ def generate_library_card() -> str:
     return f"LSC-{uuid.uuid4().hex[:8].upper()}"
 
 
-@router.post("/register", response_model=UserResponse)
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def register(
     request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)
@@ -187,7 +187,7 @@ async def register(
     # Check if email exists
     result = await db.execute(select(User).where(User.email == user_in.email))
     if result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 
     # Check if email is blocked from re-registration (90-day fraud prevention)
     from .privacy import check_email_blocked
@@ -195,7 +195,7 @@ async def register(
     if is_blocked:
         # Don't reveal exact reason for security
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This email cannot be used for registration at this time"
         )
 
@@ -203,7 +203,7 @@ async def register(
     try:
         validate_password(user_in.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Generate verification token
     verification_token = create_verification_token()
@@ -309,7 +309,7 @@ async def login(
             ip_address=ip_address,
             severity="WARNING",
         )
-        raise HTTPException(status_code=400, detail="Account is inactive")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account is inactive")
 
     # COPPA compliance: Check if minor requires parental consent
     if user.requires_parental_consent:
@@ -573,7 +573,7 @@ async def reset_password(
             severity="WARNING",
             details={"reason": "token_not_found"},
         )
-        raise HTTPException(status_code=400, detail="Invalid reset token")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid reset token")
 
     if (
         user.reset_token_expires
@@ -585,7 +585,7 @@ async def reset_password(
             email=user.email,
             severity="WARNING",
         )
-        raise HTTPException(status_code=400, detail="Reset token has expired")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reset token has expired")
 
     # Validate new password
     try:
@@ -598,7 +598,7 @@ async def reset_password(
             severity="WARNING",
             details={"reason": str(e)},
         )
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Check against current password
     if verify_password(reset_request.new_password, user.password_hash):
@@ -610,7 +610,7 @@ async def reset_password(
             details={"reason": "password_reused"},
         )
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
         )
 
@@ -633,7 +633,7 @@ async def reset_password(
                 details={"reason": "password_in_history"},
             )
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
             )
 
@@ -681,13 +681,13 @@ async def verify_email(
     user = result.scalar_one_or_none()
 
     if not user:
-        raise HTTPException(status_code=400, detail="Invalid verification token")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid verification token")
 
     if (
         user.verification_token_expires
         and datetime.now(timezone.utc) > user.verification_token_expires
     ):
-        raise HTTPException(status_code=400, detail="Verification token has expired")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Verification token has expired")
 
     user.email_verified = True
     user.verification_token = None
@@ -765,7 +765,7 @@ async def list_sessions(
     return SessionList(sessions=sessions)
 
 
-@router.delete("/sessions/{session_id}", response_model=MessageResponse)
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_session(
     session_id: int,
     current_user: User = Depends(get_current_user),
@@ -780,12 +780,10 @@ async def revoke_session(
     token = result.scalar_one_or_none()
 
     if not token:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     token.revoked_at = datetime.now(timezone.utc)
     await db.commit()
-
-    return MessageResponse(message="Session revoked successfully")
 
 
 @router.post("/change-password", response_model=MessageResponse)
@@ -796,18 +794,18 @@ async def change_password(
 ):
     """Change password for authenticated user."""
     if not verify_password(change_request.current_password, current_user.password_hash):
-        raise HTTPException(status_code=400, detail="Current password is incorrect")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
 
     # Validate new password
     try:
         validate_password(change_request.new_password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Check against current password
     if verify_password(change_request.new_password, current_user.password_hash):
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
         )
 
@@ -823,7 +821,7 @@ async def change_password(
     for history_entry in password_history:
         if verify_password(change_request.new_password, history_entry.password_hash):
             raise HTTPException(
-                status_code=400,
+                status_code=status.HTTP_400_BAD_REQUEST,
                 detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
             )
 

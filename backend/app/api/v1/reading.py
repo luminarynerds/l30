@@ -9,7 +9,7 @@ import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, distinct, func, select
 from sqlalchemy.exc import IntegrityError
@@ -116,7 +116,7 @@ READING_BADGES = [
 def require_staff(user: User):
     """Require staff or admin role."""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 async def ensure_badges_exist(db: AsyncSession):
@@ -288,7 +288,7 @@ async def get_reading_balance(
     )
 
 
-@router.post("/log")
+@router.post("/log", status_code=status.HTTP_201_CREATED)
 async def submit_reading_log(
     log: ReadingLogCreate,
     db: AsyncSession = Depends(get_db),
@@ -302,12 +302,12 @@ async def submit_reading_log(
     now_utc = datetime.now(timezone.utc)
     if reading_dt > now_utc:
         raise HTTPException(
-            status_code=400, detail="Reading date cannot be in the future"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Reading date cannot be in the future"
         )
 
     if current_user.reading_minutes_owed <= 0:
         raise HTTPException(
-            status_code=400, detail="You don't have any reading minutes owed"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You don't have any reading minutes owed"
         )
 
     reading_log = ReadingLog(
@@ -513,7 +513,7 @@ class ExportRequest(BaseModel):
     school_name: Optional[str] = Field(None, max_length=200)
 
 
-@router.post("/export")
+@router.post("/export", status_code=status.HTTP_201_CREATED)
 async def create_reading_export(
     request: ExportRequest,
     db: AsyncSession = Depends(get_db),
@@ -607,10 +607,10 @@ async def verify_reading_report(
     export = result.scalar_one_or_none()
 
     if not export:
-        raise HTTPException(status_code=404, detail="Verification code not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Verification code not found")
 
     if export.expires_at and export.expires_at < datetime.now(timezone.utc):
-        raise HTTPException(status_code=410, detail="This report has expired")
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="This report has expired")
 
     # Get patron name
     user_result = await db.execute(select(User).where(User.id == export.user_id))
@@ -669,10 +669,10 @@ async def review_reading_log(
     log = result.scalar_one_or_none()
 
     if not log:
-        raise HTTPException(status_code=404, detail="Reading log not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading log not found")
 
     if log.status != ReadingLogStatus.pending:
-        raise HTTPException(status_code=400, detail="Log has already been reviewed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Log has already been reviewed")
 
     log.reviewed_by_id = current_user.id
     log.reviewed_at = datetime.now(timezone.utc)

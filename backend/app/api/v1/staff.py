@@ -619,7 +619,7 @@ async def get_patron_detail(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -734,7 +734,7 @@ async def update_patron(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     update_data = patron_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -759,7 +759,7 @@ async def block_unblock_patron(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     patron.is_active = not block_data.blocked
 
@@ -829,7 +829,7 @@ async def get_staff_member(
     staff = result.scalar_one_or_none()
 
     if not staff:
-        raise HTTPException(status_code=404, detail="Staff member not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Staff member not found")
 
     return staff
 
@@ -920,10 +920,10 @@ async def bulk_block_patrons(
     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
     """
     if not block_data.patron_ids:
-        raise HTTPException(status_code=400, detail="No patron IDs provided")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No patron IDs provided")
 
     if len(block_data.patron_ids) > 100:
-        raise HTTPException(status_code=400, detail="Maximum 100 patrons per bulk operation")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Maximum 100 patrons per bulk operation")
 
     result = await db.execute(
         select(User).where(
@@ -972,10 +972,10 @@ async def bulk_waive_fines(
     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
     """
     if not waive_data.patron_ids:
-        raise HTTPException(status_code=400, detail="No patron IDs provided")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No patron IDs provided")
 
     if len(waive_data.patron_ids) > 100:
-        raise HTTPException(status_code=400, detail="Maximum 100 patrons per bulk operation")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Maximum 100 patrons per bulk operation")
 
     # Get all unpaid fines for the specified patrons
     result = await db.execute(
@@ -1030,13 +1030,13 @@ async def bulk_send_notification(
     SECURITY: Rate limited to 5 requests/minute to prevent spam.
     """
     if not notify_data.patron_ids:
-        raise HTTPException(status_code=400, detail="No patron IDs provided")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No patron IDs provided")
 
     if len(notify_data.patron_ids) > 100:
-        raise HTTPException(status_code=400, detail="Maximum 100 patrons per bulk notification")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Maximum 100 patrons per bulk notification")
 
     if not notify_data.subject or not notify_data.message:
-        raise HTTPException(status_code=400, detail="Subject and message are required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subject and message are required")
 
     # Get patrons with valid emails
     result = await db.execute(
@@ -1104,7 +1104,7 @@ async def export_patrons(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid patron IDs format")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format")
 
     # Filter by status
     if status_filter == "active":
@@ -1270,7 +1270,7 @@ async def get_patron_activity(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Build activity from existing data (checkouts, holds, fines)
     activities: list[PatronActivityResponse] = []
@@ -1474,7 +1474,7 @@ async def upload_patron_photo(
     result = await db.execute(select(User).where(User.id == patron_id))
     patron = result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Validate photo data
     try:
@@ -1488,11 +1488,11 @@ async def upload_patron_photo(
 
         # Check size (5MB limit)
         if len(decoded) > 5 * 1024 * 1024:
-            raise HTTPException(status_code=400, detail="Photo size exceeds 5MB limit")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Photo size exceeds 5MB limit")
 
         # Validate content type
         if photo_data.content_type not in ["image/jpeg", "image/png", "image/gif", "image/webp"]:
-            raise HTTPException(status_code=400, detail="Invalid image format. Supported: JPEG, PNG, GIF, WebP")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid image format. Supported: JPEG, PNG, GIF, WebP")
 
         # Store as data URL
         photo_url = f"data:{photo_data.content_type};base64,{photo_str}"
@@ -1500,7 +1500,7 @@ async def upload_patron_photo(
     except HTTPException:
         raise
     except Exception:
-        raise HTTPException(status_code=400, detail="Invalid photo data")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data")
 
     # Update patron photo
     patron.photo_url = photo_url
@@ -1513,7 +1513,7 @@ async def upload_patron_photo(
     )
 
 
-@router.delete("/patrons/{patron_id}/photo")
+@router.delete("/patrons/{patron_id}/photo", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def delete_patron_photo(
     request: Request,
@@ -1525,12 +1525,10 @@ async def delete_patron_photo(
     result = await db.execute(select(User).where(User.id == patron_id))
     patron = result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     patron.photo_url = None
     await db.commit()
-
-    return {"message": "Photo deleted successfully"}
 
 
 # =============================================================================
@@ -1576,7 +1574,7 @@ class PlaceHoldForPatronResponse(BaseModel):
     message: str
 
 
-@router.post("/patrons/{patron_id}/quick-checkout", response_model=QuickCheckoutResponse)
+@router.post("/patrons/{patron_id}/quick-checkout", response_model=QuickCheckoutResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("60/minute")
 async def quick_checkout_for_patron(
     request: Request,
@@ -1594,9 +1592,9 @@ async def quick_checkout_for_patron(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
     if not patron.is_active:
-        raise HTTPException(status_code=400, detail="Patron account is blocked")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
 
     # Find item by barcode
     item_result = await db.execute(
@@ -1604,12 +1602,12 @@ async def quick_checkout_for_patron(
     )
     item = item_result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
 
     # Check if item is available
     from ...models.catalog import ItemStatus
     if item.status != ItemStatus.available:
-        raise HTTPException(status_code=400, detail=f"Item is not available (status: {item.status})")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Item is not available (status: {item.status})")
 
     # Check if already checked out
     existing_checkout = await db.execute(
@@ -1619,7 +1617,7 @@ async def quick_checkout_for_patron(
         )
     )
     if existing_checkout.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Item is already checked out")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Item is already checked out")
 
     # Create checkout
     due_date = datetime.now(timezone.utc) + timedelta(days=14)  # 2 week checkout period
@@ -1674,7 +1672,7 @@ async def renew_all_eligible_for_patron(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get all active checkouts
     checkouts_result = await db.execute(
@@ -1762,7 +1760,7 @@ async def return_all_for_patron(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get all active checkouts
     checkouts_result = await db.execute(
@@ -1807,7 +1805,7 @@ async def return_all_for_patron(
     )
 
 
-@router.post("/patrons/{patron_id}/place-hold", response_model=PlaceHoldForPatronResponse)
+@router.post("/patrons/{patron_id}/place-hold", response_model=PlaceHoldForPatronResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def place_hold_for_patron(
     request: Request,
@@ -1825,15 +1823,15 @@ async def place_hold_for_patron(
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
     if not patron.is_active:
-        raise HTTPException(status_code=400, detail="Patron account is blocked")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
 
     # Verify item exists
     item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == hold_data.item_id))
     item = item_result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     # Check if patron already has a hold on this item
     existing_hold = await db.execute(
@@ -1844,7 +1842,7 @@ async def place_hold_for_patron(
         )
     )
     if existing_hold.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Patron already has a hold on this item")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron already has a hold on this item")
 
     # Get current position in queue
     position_result = await db.execute(

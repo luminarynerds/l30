@@ -15,7 +15,7 @@ import re
 from decimal import Decimal
 
 import httpx
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -182,7 +182,7 @@ def isbn_13_to_10(isbn_13: str) -> str | None:
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 @router.get("/external-search", response_model=ExternalSearchResponse)

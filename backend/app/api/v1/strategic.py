@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -151,7 +151,7 @@ class PaginatedPlanSummary(BaseModel):
     items: List[PlanSummary]
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -160,7 +160,7 @@ class PaginatedGoalResponse(BaseModel):
     items: List[GoalResponse]
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -169,7 +169,7 @@ class PaginatedMilestoneResponse(BaseModel):
     items: List
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -354,14 +354,14 @@ class BoardReportResponse(BaseModel):
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     return current_user
 
 
 def require_admin(current_user: User):
     """Ensure user is an admin."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 
 
@@ -384,9 +384,9 @@ async def get_active_plan(db: AsyncSession = Depends(get_db)):
 
 @router.get("/plans", response_model=PaginatedPlanSummary)
 async def list_plans(
-    status: Optional[str] = None,
+    plan_status: Optional[str] = None,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
@@ -398,17 +398,17 @@ async def list_plans(
     if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
         count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
-    elif status:
-        query = query.where(StrategicPlan.status == status)
-        count_query = count_query.where(StrategicPlan.status == status)
+    elif plan_status:
+        query = query.where(StrategicPlan.status == plan_status)
+        count_query = count_query.where(StrategicPlan.status == plan_status)
 
     # Get total count
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(page_size)
+    offset = (page - 1) * per_page
+    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(per_page)
     result = await db.execute(query)
     plans = result.scalars().all()
 
@@ -431,8 +431,8 @@ async def list_plans(
         items=items,
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -446,7 +446,7 @@ async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     )
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
     return plan
 
 
@@ -517,7 +517,7 @@ async def activate_plan(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     plan.status = PlanStatus.ACTIVE
     plan.updated_at = datetime.now(timezone.utc)
@@ -538,11 +538,11 @@ async def delete_plan(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     if plan.status == PlanStatus.ACTIVE:
         raise HTTPException(
-            status_code=400, detail="Cannot delete active plan. Archive it first."
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot delete active plan. Archive it first."
         )
 
     await db.delete(plan)
@@ -565,7 +565,7 @@ async def create_goal(
 
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     goal = StrategicGoal(plan_id=plan_id, **goal_data.model_dump())
     db.add(goal)
@@ -578,8 +578,8 @@ async def create_goal(
 async def list_goals(
     plan_id: int,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    status: Optional[str] = None,
+    per_page: int = Query(20, ge=1, le=100),
+    goal_status: Optional[str] = None,
     category: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
 ):
@@ -587,15 +587,15 @@ async def list_goals(
     # Verify plan exists
     plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     query = select(StrategicGoal).where(StrategicGoal.plan_id == plan_id)
     count_query = select(func.count(StrategicGoal.id)).where(StrategicGoal.plan_id == plan_id)
 
     # Apply filters
-    if status:
-        query = query.where(StrategicGoal.status == status)
-        count_query = count_query.where(StrategicGoal.status == status)
+    if goal_status:
+        query = query.where(StrategicGoal.status == goal_status)
+        count_query = count_query.where(StrategicGoal.status == goal_status)
     if category:
         query = query.where(StrategicGoal.category == category)
         count_query = count_query.where(StrategicGoal.category == category)
@@ -605,8 +605,8 @@ async def list_goals(
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(page_size)
+    offset = (page - 1) * per_page
+    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(per_page)
     result = await db.execute(query)
     goals = result.scalars().all()
 
@@ -614,8 +614,8 @@ async def list_goals(
         items=[GoalResponse.model_validate(g) for g in goals],
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -632,7 +632,7 @@ async def update_goal(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     update_data = goal_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -663,7 +663,7 @@ async def update_goal_progress(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     # Update progress
     goal.progress = progress_data.progress
@@ -707,7 +707,7 @@ async def delete_goal(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     await db.delete(goal)
     await db.commit()
@@ -732,7 +732,7 @@ async def reorder_goals(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     # Update display_order for each goal
     for index, goal_id in enumerate(reorder_data.goal_ids):
@@ -924,7 +924,7 @@ class OurStoryResponse(BaseModel):
 async def list_milestones(
     plan_id: int,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100),
     include_private: bool = False,
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
@@ -947,10 +947,10 @@ async def list_milestones(
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
+    offset = (page - 1) * per_page
     query = query.order_by(
         StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc()
-    ).offset(offset).limit(page_size)
+    ).offset(offset).limit(per_page)
     result = await db.execute(query)
     milestones = result.scalars().all()
 
@@ -958,8 +958,8 @@ async def list_milestones(
         items=[MilestoneResponse.model_validate(m) for m in milestones],
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -976,7 +976,7 @@ async def create_milestone(
     # Verify plan exists
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     milestone = StrategicMilestone(
         plan_id=plan_id, created_by_id=current_user.id, **milestone_data.model_dump()
@@ -1002,7 +1002,7 @@ async def update_milestone(
     )
     milestone = result.scalar_one_or_none()
     if not milestone:
-        raise HTTPException(status_code=404, detail="Milestone not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
 
     update_data = milestone_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1028,7 +1028,7 @@ async def delete_milestone(
     )
     milestone = result.scalar_one_or_none()
     if not milestone:
-        raise HTTPException(status_code=404, detail="Milestone not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
 
     await db.delete(milestone)
     await db.commit()
@@ -1132,7 +1132,7 @@ async def export_plan(
     )
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     return {
         "title": plan.title,
@@ -1291,7 +1291,7 @@ async def get_staff_goals(
 ):
     """Get goals relevant to the current staff member's department."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
     # Get active plan
     result = await db.execute(
@@ -1396,7 +1396,7 @@ async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
     )
     template = result.scalar_one_or_none()
     if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
     return template
 
 
@@ -1431,7 +1431,7 @@ async def update_template(
     )
     template = result.scalar_one_or_none()
     if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
 
     update_data = template_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1456,7 +1456,7 @@ async def delete_template(
     )
     template = result.scalar_one_or_none()
     if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
 
     await db.delete(template)
     await db.commit()
@@ -1572,7 +1572,7 @@ async def create_comment(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     # If parent_id is provided, verify parent comment exists and belongs to the same goal
     if comment_data.parent_id:
@@ -1583,7 +1583,7 @@ async def create_comment(
             )
         )
         if not parent_result.scalar_one_or_none():
-            raise HTTPException(status_code=404, detail="Parent comment not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent comment not found")
 
     comment = StrategicComment(
         goal_id=goal_id,
@@ -1617,7 +1617,7 @@ async def list_comments(
     # Verify goal exists
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     # Get all comments for the goal with user info
     result = await db.execute(
@@ -1669,11 +1669,11 @@ async def update_comment(
     )
     comment = result.scalar_one_or_none()
     if not comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comment not found")
 
     # Only owner can update
     if comment.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Only the comment owner can update this comment")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the comment owner can update this comment")
 
     comment.content = comment_data.content
     comment.updated_at = datetime.utcnow()
@@ -1705,11 +1705,11 @@ async def delete_comment(
     )
     comment = result.scalar_one_or_none()
     if not comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comment not found")
 
     # Only owner or admin can delete
     if comment.user_id != current_user.id and current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Only the comment owner or admin can delete this comment")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the comment owner or admin can delete this comment")
 
     await db.delete(comment)
     await db.commit()
@@ -1722,7 +1722,7 @@ async def delete_comment(
 @router.get("/notifications", response_model=List[NotificationResponse])
 async def list_notifications(
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100),
     unread_only: bool = False,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -1734,8 +1734,8 @@ async def list_notifications(
         query = query.where(StrategicNotification.is_read == False)
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.order_by(StrategicNotification.created_at.desc()).offset(offset).limit(page_size)
+    offset = (page - 1) * per_page
+    query = query.order_by(StrategicNotification.created_at.desc()).offset(offset).limit(per_page)
 
     result = await db.execute(query)
     notifications = result.scalars().all()
@@ -1758,7 +1758,7 @@ async def mark_notification_read(
     )
     notification = result.scalar_one_or_none()
     if not notification:
-        raise HTTPException(status_code=404, detail="Notification not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found")
 
     notification.is_read = True
     await db.commit()
@@ -1823,12 +1823,12 @@ async def upload_attachment(
     # Verify goal exists
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     # Validate file size (max 10MB)
     content = await file.read()
     if len(content) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="File too large. Maximum size is 10MB.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File too large. Maximum size is 10MB.")
 
     # Create upload directory if it doesn't exist
     os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -1867,7 +1867,7 @@ async def list_attachments(
     # Verify goal exists
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     result = await db.execute(
         select(StrategicAttachment)
@@ -1893,7 +1893,7 @@ async def delete_attachment(
     )
     attachment = result.scalar_one_or_none()
     if not attachment:
-        raise HTTPException(status_code=404, detail="Attachment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
 
     # Try to delete the file from disk
     try:
@@ -2105,7 +2105,7 @@ async def get_board_report(
     )
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     goals = plan.goals
     total_goals = len(goals)

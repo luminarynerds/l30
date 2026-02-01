@@ -3,7 +3,7 @@ Staff Picks API Endpoints
 Allows staff to create and manage curated reading lists for patrons
 """
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -94,7 +94,7 @@ async def get_all_staff_picks_lists(
     return responses
 
 
-@router.post("/lists", response_model=StaffPicksListResponse, status_code=201)
+@router.post("/lists", response_model=StaffPicksListResponse, status_code=status.HTTP_201_CREATED)
 async def create_staff_picks_list(
     list_data: StaffPicksListCreate,
     staff_user: User = Depends(require_staff),
@@ -142,7 +142,7 @@ async def get_staff_picks_list(
     lst = result.scalar_one_or_none()
 
     if not lst:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     return StaffPicksListWithItems(
         id=lst.id,
@@ -174,7 +174,7 @@ async def update_staff_picks_list(
     lst = result.scalar_one_or_none()
 
     if not lst:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     update_dict = update_data.model_dump(exclude_unset=True)
     for key, value in update_dict.items():
@@ -191,7 +191,7 @@ async def update_staff_picks_list(
     return _build_list_response(lst, item_count)
 
 
-@router.delete("/lists/{list_id}", status_code=204)
+@router.delete("/lists/{list_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_staff_picks_list(
     list_id: int,
     staff_user: User = Depends(require_staff),
@@ -204,7 +204,7 @@ async def delete_staff_picks_list(
     lst = result.scalar_one_or_none()
 
     if not lst:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     await db.delete(lst)
     await db.commit()
@@ -212,7 +212,7 @@ async def delete_staff_picks_list(
 
 # ==================== Item Management ====================
 
-@router.post("/lists/{list_id}/items", response_model=StaffPicksItemResponse, status_code=201)
+@router.post("/lists/{list_id}/items", response_model=StaffPicksItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_item_to_staff_picks(
     list_id: int,
     item_data: StaffPicksItemCreate,
@@ -226,7 +226,7 @@ async def add_item_to_staff_picks(
     )
     lst = list_result.scalar_one_or_none()
     if not lst:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     # Verify catalog item exists
     item_result = await db.execute(
@@ -234,7 +234,7 @@ async def add_item_to_staff_picks(
     )
     catalog_item = item_result.scalar_one_or_none()
     if not catalog_item:
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
 
     # Check if already in list
     existing = await db.execute(
@@ -244,7 +244,7 @@ async def add_item_to_staff_picks(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Item already in list")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Item already in list")
 
     new_item = StaffPicksItem(
         list_id=list_id,
@@ -294,7 +294,7 @@ async def update_staff_picks_item(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     update_dict = update_data.model_dump(exclude_unset=True)
     for key, value in update_dict.items():
@@ -306,7 +306,7 @@ async def update_staff_picks_item(
     return _build_item_response(item)
 
 
-@router.delete("/lists/{list_id}/items/{item_id}", status_code=204)
+@router.delete("/lists/{list_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_item_from_staff_picks(
     list_id: int,
     item_id: int,
@@ -323,7 +323,7 @@ async def remove_item_from_staff_picks(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
     await db.delete(item)
     await db.commit()
@@ -342,7 +342,7 @@ async def reorder_staff_picks_items(
         select(StaffPicksList).where(StaffPicksList.id == list_id)
     )
     if not list_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     # Update display_order for each item
     for order, item_id in enumerate(reorder_data.item_ids):
@@ -426,7 +426,7 @@ async def get_public_staff_picks_list(
     lst = result.scalar_one_or_none()
 
     if not lst:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     return StaffPicksListWithItems(
         id=lst.id,

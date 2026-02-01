@@ -103,7 +103,7 @@ async def get_service_configs(
     ]
 
 
-@router.post("/config", response_model=StreamingServiceConfigResponse)
+@router.post("/config", response_model=StreamingServiceConfigResponse, status_code=status.HTTP_201_CREATED)
 async def create_service_config(
     config_in: StreamingServiceConfigCreate,
     current_user: User = Depends(get_current_user),
@@ -220,7 +220,7 @@ async def get_budgets(
     return budgets
 
 
-@router.post("/budgets", response_model=StreamingBudgetResponse)
+@router.post("/budgets", response_model=StreamingBudgetResponse, status_code=status.HTTP_201_CREATED)
 async def create_budget(
     budget_in: StreamingBudgetCreate,
     current_user: User = Depends(get_current_user),
@@ -306,7 +306,7 @@ async def get_default_limits(
     ]
 
 
-@router.post("/limits/defaults", response_model=DefaultPatronStreamingLimitResponse)
+@router.post("/limits/defaults", response_model=DefaultPatronStreamingLimitResponse, status_code=status.HTTP_201_CREATED)
 async def set_default_limit(
     limit_in: DefaultPatronStreamingLimitCreate,
     current_user: User = Depends(get_current_user),
@@ -341,14 +341,14 @@ async def set_default_limit(
         )
 
 
-@router.get("/limits/patron/{user_id}", response_model=List[PatronStreamingLimitResponse])
+@router.get("/limits/patron/{patron_id}", response_model=List[PatronStreamingLimitResponse])
 async def get_patron_limits(
-    user_id: int,
+    patron_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a patron's streaming limits. Staff can view any patron, patrons can view their own."""
-    if current_user.id != user_id:
+    if current_user.id != patron_id:
         require_staff(current_user)
 
     from sqlalchemy import select
@@ -358,7 +358,7 @@ async def get_patron_limits(
     result = await db.execute(
         select(PatronStreamingLimit)
         .options(selectinload(PatronStreamingLimit.service_config))
-        .where(PatronStreamingLimit.user_id == user_id)
+        .where(PatronStreamingLimit.user_id == patron_id)
     )
     limits = result.scalars().all()
 
@@ -447,7 +447,7 @@ async def unified_search(
             services=search_query.services,
             include_unavailable=search_query.include_unavailable,
             page=search_query.page,
-            page_size=search_query.page_size,
+            per_page=search_query.per_page,
         )
         return result
     except StreamingServiceError as e:
@@ -465,7 +465,7 @@ async def search_streaming(
     content_type: StreamingContentType | None = Query(None, description="Filter by content type"),
     service: StreamingService | None = Query(None, description="Filter by service"),
     page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    per_page: int = Query(20, ge=1, le=100, description="Results per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -481,7 +481,7 @@ async def search_streaming(
             content_types=content_types,
             services=services,
             page=page,
-            page_size=page_size,
+            per_page=per_page,
         )
         return result
     except StreamingServiceError as e:
@@ -498,7 +498,7 @@ async def search_streaming(
 # =============================================================================
 
 
-@router.post("/checkout", response_model=StreamingCheckoutResponse)
+@router.post("/checkouts", response_model=StreamingCheckoutResponse, status_code=status.HTTP_201_CREATED)
 async def checkout_streaming_content(
     checkout_in: StreamingCheckoutCreate,
     current_user: User = Depends(get_current_user),
@@ -578,20 +578,20 @@ async def get_my_checkouts(
     return checkouts
 
 
-@router.get("/checkouts/user/{user_id}", response_model=List[StreamingCheckoutResponse])
+@router.get("/checkouts/patron/{patron_id}", response_model=List[StreamingCheckoutResponse])
 async def get_user_checkouts(
-    user_id: int,
+    patron_id: int,
     status_filter: StreamingCheckoutStatus | None = Query(None, alias="status"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a patron's streaming checkouts. Staff and above."""
-    if current_user.id != user_id:
+    if current_user.id != patron_id:
         require_staff(current_user)
 
     manager = StreamingServiceManager(db)
     checkouts = await manager.get_patron_checkouts(
-        user_id=user_id,
+        user_id=patron_id,
         status=status_filter,
     )
     return checkouts
@@ -649,7 +649,7 @@ async def get_bulk_streaming_availability(
     return availability
 
 
-@router.post("/link/{streaming_item_id}/catalog/{catalog_item_id}")
+@router.post("/link/{streaming_item_id}/catalog/{catalog_item_id}", status_code=status.HTTP_201_CREATED)
 async def link_streaming_to_catalog(
     streaming_item_id: int,
     catalog_item_id: int,

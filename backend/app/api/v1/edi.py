@@ -15,7 +15,7 @@ import logging
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -37,13 +37,17 @@ from ...schemas.edi import (
     BatchReconciliationRequest,
     BatchReconciliationResponse,
     EDIInvoiceDetail,
+    EDIInvoiceListResponse,
     EDIInvoiceResponse,
     EDIOrderResponseDetail,
+    EDIOrderResponseListResponse,
     EDIOrderResponseResponse,
     EDIShipmentNoticeDetail,
+    EDIShipmentNoticeListResponse,
     EDIShipmentNoticeResponse,
     EDIStatistics,
     EDITransactionDetail,
+    EDITransactionListResponse,
     EDITransactionResponse,
     InvoiceApprovalRequest,
     InvoiceDisputeRequest,
@@ -71,13 +75,13 @@ router = APIRouter(prefix="/edi", tags=["edi"])
 def require_staff(user: User) -> None:
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_admin(user: User) -> None:
     """Require user to be admin for EDI configuration"""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ Vendor EDI Profile Management ============
@@ -127,7 +131,7 @@ async def get_edi_profile(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=404, detail="EDI profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="EDI profile not found")
 
     return _profile_to_response(profile)
 
@@ -154,7 +158,7 @@ async def get_vendor_edi_profile(
     return _profile_to_response(profile)
 
 
-@router.post("/profiles", response_model=VendorEDIProfileResponse)
+@router.post("/profiles", response_model=VendorEDIProfileResponse, status_code=status.HTTP_201_CREATED)
 async def create_edi_profile(
     profile_in: VendorEDIProfileCreate,
     db: AsyncSession = Depends(get_db),
@@ -169,7 +173,7 @@ async def create_edi_profile(
     )
     vendor = vendor_result.scalar_one_or_none()
     if not vendor:
-        raise HTTPException(status_code=404, detail="Vendor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
 
     # Check if profile already exists
     existing = await db.execute(
@@ -178,7 +182,7 @@ async def create_edi_profile(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="EDI profile already exists for this vendor"
         )
 
@@ -223,7 +227,7 @@ async def update_edi_profile(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=404, detail="EDI profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="EDI profile not found")
 
     update_data = profile_in.model_dump(exclude_unset=True)
 
@@ -240,7 +244,7 @@ async def update_edi_profile(
     return _profile_to_response(profile)
 
 
-@router.delete("/profiles/{profile_id}")
+@router.delete("/profiles/{profile_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_edi_profile(
     profile_id: int,
     db: AsyncSession = Depends(get_db),
@@ -255,12 +259,12 @@ async def delete_edi_profile(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=404, detail="EDI profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="EDI profile not found")
 
     await db.delete(profile)
     await db.commit()
 
-    return {"message": "EDI profile deleted"}
+    return None
 
 
 def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
@@ -328,7 +332,7 @@ async def test_connection(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=404, detail="EDI profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="EDI profile not found")
 
     transport = EDITransport(profile)
     test_result = await transport.test_connection()
@@ -374,7 +378,7 @@ async def send_edi_order(
 # ============ Transaction Management ============
 
 
-@router.get("/transactions", response_model=dict)
+@router.get("/transactions", response_model=EDITransactionListResponse)
 async def list_transactions(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
@@ -452,13 +456,13 @@ async def list_transactions(
             po_number=t.purchase_order.po_number if t.purchase_order else None
         ))
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page
-    }
+    return EDITransactionListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page
+    )
 
 
 @router.get("/transactions/{transaction_id}", response_model=EDITransactionDetail)
@@ -481,7 +485,7 @@ async def get_transaction(
     t = result.scalar_one_or_none()
 
     if not t:
-        raise HTTPException(status_code=404, detail="Transaction not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transaction not found")
 
     parsed_data = None
     if t.parsed_data:
@@ -571,7 +575,7 @@ async def process_inbound_messages(
 # ============ Invoice Management ============
 
 
-@router.get("/invoices", response_model=dict)
+@router.get("/invoices", response_model=EDIInvoiceListResponse)
 async def list_invoices(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
@@ -617,13 +621,13 @@ async def list_invoices(
 
     items = [_invoice_to_response(inv) for inv in invoices]
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page
-    }
+    return EDIInvoiceListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page
+    )
 
 
 @router.get("/invoices/{invoice_id}", response_model=EDIInvoiceDetail)
@@ -647,7 +651,7 @@ async def get_invoice(
     inv = result.scalar_one_or_none()
 
     if not inv:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invoice not found")
 
     return _invoice_to_detail(inv)
 
@@ -734,7 +738,7 @@ async def approve_invoice(
     )
 
     if not success:
-        raise HTTPException(status_code=400, detail=message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
 
     return {"message": message}
 
@@ -753,7 +757,7 @@ async def dispute_invoice(
     success, message = await reconciliation.dispute_invoice(invoice_id, request.reason)
 
     if not success:
-        raise HTTPException(status_code=400, detail=message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
 
     return {"message": message}
 
@@ -865,7 +869,7 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
 # ============ Order Responses ============
 
 
-@router.get("/order-responses", response_model=dict)
+@router.get("/order-responses", response_model=EDIOrderResponseListResponse)
 async def list_order_responses(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
@@ -929,19 +933,19 @@ async def list_order_responses(
         for r in responses
     ]
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page
-    }
+    return EDIOrderResponseListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page
+    )
 
 
 # ============ Shipment Notices ============
 
 
-@router.get("/shipment-notices", response_model=dict)
+@router.get("/shipment-notices", response_model=EDIShipmentNoticeListResponse)
 async def list_shipment_notices(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
@@ -1005,13 +1009,13 @@ async def list_shipment_notices(
         for n in notices
     ]
 
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page
-    }
+    return EDIShipmentNoticeListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=(total + per_page - 1) // per_page
+    )
 
 
 # ============ Statistics ============

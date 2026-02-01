@@ -327,19 +327,19 @@ async def update_reciprocal_settings(
 @router.get("/members/{member_id}/can-borrow")
 async def check_can_borrow(
     member_id: int,
-    patron_user_id: int,
+    patron_id: int,
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Check if a patron can borrow at a consortium member."""
     can_borrow, reason = await service.can_patron_borrow_at_member(
-        patron_user_id, member_id
+        patron_id, member_id
     )
     limits = await service.get_patron_checkout_limits_at_member(
-        patron_user_id, member_id
+        patron_id, member_id
     )
 
     return {
-        "patron_user_id": patron_user_id,
+        "patron_id": patron_id,
         "member_id": member_id,
         "can_borrow": can_borrow,
         "reason": reason,
@@ -372,12 +372,12 @@ async def create_patron_link(
 
 @router.get("/patron-links", response_model=list[ConsortiumPatronLinkResponse])
 async def list_patron_links(
-    user_id: int,
+    patron_id: int,
     active_only: bool = Query(True),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get all consortium links for a patron."""
-    return await service.get_patron_links(user_id, active_only=active_only)
+    return await service.get_patron_links(patron_id, active_only=active_only)
 
 
 @router.get("/patron-links/{link_id}", response_model=ConsortiumPatronLinkResponse)

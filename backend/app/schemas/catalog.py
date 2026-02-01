@@ -114,3 +114,173 @@ class CatalogSearchParams(BaseModel):
     status: ItemStatus | None = None
     page: int = 1
     per_page: int = 20
+
+
+# ============================================================================
+# Paginated Response Schemas for Catalog Endpoints
+# ============================================================================
+
+
+class CatalogPaginatedResponse(BaseModel):
+    """
+    Paginated response for catalog item list endpoints.
+
+    Uses flat structure for API consistency with existing clients.
+    """
+    items: list[CatalogItemResponse] = Field(..., description="List of catalog items")
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+    pages: int = Field(..., ge=0, description="Total number of pages")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "items": [{"id": 1, "title": "Example Book", "status": "available"}],
+                "total": 100,
+                "page": 1,
+                "per_page": 20,
+                "pages": 5,
+            }
+        }
+    }
+
+
+class CatalogAdvancedSearchResponse(CatalogPaginatedResponse):
+    """
+    Response for advanced catalog search endpoint.
+
+    Extends paginated response with the search parameters used.
+    """
+    search_params: dict = Field(..., description="Search parameters used for the query")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "items": [{"id": 1, "title": "Python Programming", "status": "available"}],
+                "total": 50,
+                "page": 1,
+                "per_page": 20,
+                "pages": 3,
+                "search_params": {
+                    "queries": [{"field": "title", "value": "python", "operator": "AND"}],
+                    "filters": {"item_type": "book"},
+                },
+            }
+        }
+    }
+
+
+class CatalogSimpleSearchResponse(BaseModel):
+    """
+    Response for simple advanced search endpoint.
+
+    Uses 'results' key instead of 'items' for search results.
+    """
+    results: list[CatalogItemResponse] = Field(..., description="Search results")
+    total: int = Field(..., ge=0, description="Total number of results")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+    pages: int = Field(..., ge=0, description="Total number of pages")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "results": [{"id": 1, "title": "Python Guide", "status": "available"}],
+                "total": 25,
+                "page": 1,
+                "per_page": 20,
+                "pages": 2,
+            }
+        }
+    }
+
+
+class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
+    """
+    Response for new arrivals endpoint.
+
+    Extends paginated response with the days parameter used.
+    """
+    days: int = Field(..., ge=1, description="Days back to look for new arrivals")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "items": [{"id": 1, "title": "New Book", "status": "available"}],
+                "total": 15,
+                "page": 1,
+                "per_page": 20,
+                "pages": 1,
+                "days": 30,
+            }
+        }
+    }
+
+
+# ============================================================================
+# Cover Management Response Schemas
+# ============================================================================
+
+
+class CoverPopulateResultItem(BaseModel):
+    """Individual result item from cover populate job."""
+    id: int = Field(..., description="Catalog item ID")
+    title: str = Field(..., description="Catalog item title")
+    status: str = Field(..., description="Result status (updated, no_cover_found, error)")
+    cover_url: str | None = Field(None, description="Cover URL if found")
+    error: str | None = Field(None, description="Error message if failed")
+
+
+class CoverPopulateResponse(BaseModel):
+    """
+    Response for cover populate batch job.
+
+    Returns summary counts and detailed results for each processed item.
+    """
+    processed: int = Field(..., ge=0, description="Total items processed")
+    updated: int = Field(..., ge=0, description="Items with covers updated")
+    skipped: int = Field(..., ge=0, description="Items skipped (no cover found)")
+    failed: int = Field(..., ge=0, description="Items that failed")
+    results: list[CoverPopulateResultItem] = Field(..., description="Detailed results per item")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "processed": 50,
+                "updated": 35,
+                "skipped": 12,
+                "failed": 3,
+                "results": [
+                    {"id": 1, "title": "Book A", "status": "updated", "cover_url": "https://..."},
+                    {"id": 2, "title": "Book B", "status": "no_cover_found"},
+                    {"id": 3, "title": "Book C", "status": "error", "error": "API timeout"},
+                ],
+            }
+        }
+    }
+
+
+class CoverStatsResponse(BaseModel):
+    """
+    Response for cover statistics endpoint.
+
+    Provides statistics about catalog cover image coverage.
+    """
+    total_items: int = Field(..., ge=0, description="Total catalog items")
+    with_covers: int = Field(..., ge=0, description="Items with cover images")
+    without_covers: int = Field(..., ge=0, description="Items without cover images")
+    with_isbn_no_cover: int = Field(..., ge=0, description="Items with ISBN but no cover")
+    coverage_percent: float = Field(..., ge=0, le=100, description="Percentage of items with covers")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "total_items": 1000,
+                "with_covers": 750,
+                "without_covers": 250,
+                "with_isbn_no_cover": 180,
+                "coverage_percent": 75.0,
+            }
+        }
+    }

@@ -14,7 +14,7 @@ import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -117,7 +117,7 @@ async def get_circulation_summary(
     )
 
 
-@router.post("/circulation", response_model=CirculationStatisticsResponse)
+@router.post("/circulation", response_model=CirculationStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_circulation_statistics(
     data: CirculationStatisticsCreate,
     db: AsyncSession = Depends(get_db),
@@ -172,7 +172,7 @@ async def get_collection_summary(
     return await service.get_collection_summary(snapshot_date, branch_location)
 
 
-@router.post("/collection", response_model=CollectionStatisticsResponse)
+@router.post("/collection", response_model=CollectionStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_collection_statistics(
     data: CollectionStatisticsCreate,
     db: AsyncSession = Depends(get_db),
@@ -208,7 +208,7 @@ async def get_patron_summary(
     )
 
 
-@router.post("/patron", response_model=PatronStatisticsResponse)
+@router.post("/patron", response_model=PatronStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_patron_statistics(
     data: PatronStatisticsCreate,
     db: AsyncSession = Depends(get_db),
@@ -246,7 +246,7 @@ async def get_program_summary(
     )
 
 
-@router.post("/program", response_model=ProgramStatisticsResponse)
+@router.post("/program", response_model=ProgramStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_program_statistics(
     data: ProgramStatisticsCreate,
     db: AsyncSession = Depends(get_db),
@@ -284,7 +284,7 @@ async def get_computer_usage_summary(
     )
 
 
-@router.post("/computer", response_model=ComputerUsageStatisticsResponse)
+@router.post("/computer", response_model=ComputerUsageStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_computer_usage_statistics(
     data: ComputerUsageStatisticsCreate,
     db: AsyncSession = Depends(get_db),
@@ -335,7 +335,7 @@ async def get_reference_summary(
     )
 
 
-@router.post("/reference/questions", response_model=ReferenceQuestionResponse)
+@router.post("/reference/questions", response_model=ReferenceQuestionResponse, status_code=status.HTTP_201_CREATED)
 async def log_reference_question(
     data: ReferenceQuestionCreate,
     db: AsyncSession = Depends(get_db),
@@ -412,7 +412,7 @@ async def get_visit_summary(
     )
 
 
-@router.post("/visits/count", response_model=VisitCountResponse)
+@router.post("/visits/count", response_model=VisitCountResponse, status_code=status.HTTP_201_CREATED)
 async def record_visit_count(
     data: VisitCountCreate,
     db: AsyncSession = Depends(get_db),
@@ -430,7 +430,7 @@ async def record_visit_count(
 
     if existing:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Visit count already exists for {data.count_date}. Use PATCH to update.",
         )
 
@@ -475,7 +475,7 @@ async def update_visit_count(
     visit_count = result.scalar_one_or_none()
 
     if not visit_count:
-        raise HTTPException(status_code=404, detail="Visit count not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Visit count not found")
 
     # Update fields
     update_data = data.model_dump(exclude_unset=True)
@@ -535,7 +535,7 @@ async def get_month_over_month_trends(
     valid_metrics = ["checkouts", "visits", "registrations", "programs", "attendance", "reference"]
     if metric not in valid_metrics:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid metric. Must be one of: {', '.join(valid_metrics)}",
         )
 
@@ -559,7 +559,7 @@ async def get_year_over_year_trends(
     valid_metrics = ["checkouts", "visits", "registrations", "programs", "attendance", "reference"]
     if metric not in valid_metrics:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid metric. Must be one of: {', '.join(valid_metrics)}",
         )
 
@@ -588,7 +588,7 @@ async def list_peer_libraries(
     return result.scalars().all()
 
 
-@router.post("/peers", response_model=PeerLibraryResponse)
+@router.post("/peers", response_model=PeerLibraryResponse, status_code=status.HTTP_201_CREATED)
 async def create_peer_library(
     data: PeerLibraryCreate,
     db: AsyncSession = Depends(get_db),
@@ -629,7 +629,7 @@ async def update_peer_library(
     library = result.scalar_one_or_none()
 
     if not library:
-        raise HTTPException(status_code=404, detail="Peer library not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -640,7 +640,7 @@ async def update_peer_library(
     return library
 
 
-@router.delete("/peers/{peer_id}")
+@router.delete("/peers/{peer_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_peer_library(
     peer_id: int,
     db: AsyncSession = Depends(get_db),
@@ -653,15 +653,13 @@ async def delete_peer_library(
     library = result.scalar_one_or_none()
 
     if not library:
-        raise HTTPException(status_code=404, detail="Peer library not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
 
     library.is_active = False
     await db.commit()
 
-    return {"message": "Peer library deactivated"}
 
-
-@router.post("/peers/{peer_id}/data", response_model=PeerComparisonDataResponse)
+@router.post("/peers/{peer_id}/data", response_model=PeerComparisonDataResponse, status_code=status.HTTP_201_CREATED)
 async def add_peer_comparison_data(
     peer_id: int,
     data: PeerComparisonDataCreate,
@@ -675,7 +673,7 @@ async def add_peer_comparison_data(
     )
     library = lib_result.scalar_one_or_none()
     if not library:
-        raise HTTPException(status_code=404, detail="Peer library not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
 
     # Check for existing data for this year
     existing_result = await db.execute(
@@ -686,7 +684,7 @@ async def add_peer_comparison_data(
     )
     if existing_result.scalar_one_or_none():
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Data already exists for {data.data_year}. Use PATCH to update.",
         )
 
@@ -792,7 +790,7 @@ async def get_report(
     report = result.scalar_one_or_none()
 
     if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
 
     return report
 
@@ -810,13 +808,13 @@ async def download_report(
     report = result.scalar_one_or_none()
 
     if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
 
     if report.status != ReportStatus.COMPLETED:
-        raise HTTPException(status_code=400, detail=f"Report status is {report.status}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Report status is {report.status}")
 
     if not report.file_path:
-        raise HTTPException(status_code=400, detail="Report file not available")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Report file not available")
 
     # Update download count
     report.download_count += 1
@@ -890,7 +888,7 @@ async def list_settings(
     return result.scalars().all()
 
 
-@router.post("/settings", response_model=UsageStatisticsSettingsResponse)
+@router.post("/settings", response_model=UsageStatisticsSettingsResponse, status_code=status.HTTP_201_CREATED)
 async def create_settings(
     data: UsageStatisticsSettingsCreate,
     db: AsyncSession = Depends(get_db),
@@ -935,7 +933,7 @@ async def update_settings(
     settings = result.scalar_one_or_none()
 
     if not settings:
-        raise HTTPException(status_code=404, detail="Settings not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Settings not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():

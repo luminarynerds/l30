@@ -6,7 +6,7 @@ Manage reading challenges, summer reading, and reading log entries.
 from datetime import date, datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -17,7 +17,8 @@ from ...models.reading import (ReadingAchievement, ReadingLogEntry,
                                ReadingProgram, ReadingProgramType,
                                ReadingRegistration)
 from ...models.user import User, UserRole
-from ...schemas.reading import (ProgramProgressResponse,
+from ...schemas.reading import (LogEntryWithAchievementsResponse,
+                                ProgramProgressResponse,
                                 ReadingAchievementResponse,
                                 ReadingLogEntryCreate, ReadingLogEntryResponse,
                                 ReadingProgramCreate, ReadingProgramResponse,
@@ -41,7 +42,7 @@ class PaginatedProgramsResponse(BaseModel):
 def require_staff(user: User):
     """Require staff access."""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 # ============================================================================
@@ -49,7 +50,7 @@ def require_staff(user: User):
 # ============================================================================
 
 
-@router.post("/programs", response_model=ReadingProgramResponse, status_code=201)
+@router.post("/programs", response_model=ReadingProgramResponse, status_code=status.HTTP_201_CREATED)
 async def create_reading_program(
     program: ReadingProgramCreate,
     db: AsyncSession = Depends(get_db),
@@ -60,7 +61,7 @@ async def create_reading_program(
 
     # Validate dates
     if program.end_date <= program.start_date:
-        raise HTTPException(status_code=400, detail="End date must be after start date")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
 
     db_program = ReadingProgram(**program.model_dump(), created_by_id=current_user.id)
 
@@ -185,7 +186,7 @@ async def get_reading_program(
     program = result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     # Get stats
     reg_result = await db.execute(
@@ -231,11 +232,11 @@ async def update_reading_program(
     program = result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     # Validate dates
     if program_update.end_date <= program_update.start_date:
-        raise HTTPException(status_code=400, detail="End date must be after start date")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
 
     # Update fields
     for field, value in program_update.model_dump().items():
@@ -272,7 +273,7 @@ async def update_reading_program(
     return response
 
 
-@router.delete("/programs/{program_id}")
+@router.delete("/programs/{program_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_reading_program(
     program_id: int,
     db: AsyncSession = Depends(get_db),
@@ -287,7 +288,7 @@ async def delete_reading_program(
     program = result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     # Check if program has registrations
     reg_count_result = await db.execute(
@@ -299,14 +300,14 @@ async def delete_reading_program(
 
     if reg_count > 0:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot delete program with {reg_count} active registration(s). Mark as inactive instead.",
         )
 
     await db.delete(program)
     await db.commit()
 
-    return {"message": "Program deleted successfully"}
+    return None
 
 
 # ============================================================================
@@ -315,7 +316,7 @@ async def delete_reading_program(
 
 
 @router.post(
-    "/registrations", response_model=ReadingRegistrationResponse, status_code=201
+    "/registrations", response_model=ReadingRegistrationResponse, status_code=status.HTTP_201_CREATED
 )
 async def register_for_program(
     registration: ReadingRegistrationCreate,
@@ -331,21 +332,21 @@ async def register_for_program(
     program = program_result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     if not program.is_active:
-        raise HTTPException(status_code=400, detail="Program is not active")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Program is not active")
 
     # Check if registration is within program dates
     today = date.today()
     if today < program.start_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Registration opens on {program.start_date.isoformat()}",
         )
     if today > program.end_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This program has ended and is no longer accepting registrations",
         )
 
@@ -362,7 +363,7 @@ async def register_for_program(
 
     if existing:
         raise HTTPException(
-            status_code=400, detail="Already registered for this program"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this program"
         )
 
     db_registration = ReadingRegistration(
@@ -461,7 +462,7 @@ async def get_my_registrations(
 # ============================================================================
 
 
-@router.post("/log-entries", response_model=ReadingLogEntryResponse, status_code=201)
+@router.post("/log-entries", response_model=ReadingLogEntryResponse, status_code=status.HTTP_201_CREATED)
 async def create_log_entry(
     entry: ReadingLogEntryCreate,
     db: AsyncSession = Depends(get_db),
@@ -478,7 +479,7 @@ async def create_log_entry(
     registration = reg_result.scalar_one_or_none()
 
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Staff can log for anyone, patrons can only log for themselves
     is_staff = current_user.role in [
@@ -488,7 +489,7 @@ async def create_log_entry(
     ]
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(
-            status_code=403, detail="Can only log for your own registrations"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
         )
 
     # Get the program and validate it's still accepting entries
@@ -498,22 +499,22 @@ async def create_log_entry(
     program = program_result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     if not program.is_active:
         raise HTTPException(
-            status_code=400, detail="This program is no longer active"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="This program is no longer active"
         )
 
     today = date.today()
     if today < program.start_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
         )
     if today > program.end_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This program has ended and is no longer accepting reading logs",
         )
 
@@ -552,7 +553,7 @@ async def get_my_log_entries(
 
     if registration_id:
         if registration_id not in user_registration_ids:
-            raise HTTPException(status_code=403, detail="Not your registration")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your registration")
         query = query.where(ReadingLogEntry.registration_id == registration_id)
 
     query = query.order_by(ReadingLogEntry.logged_at.desc()).limit(limit)
@@ -578,7 +579,7 @@ async def get_program_progress(
     registration = reg_result.scalar_one_or_none()
 
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Check access
     is_staff = current_user.role in [
@@ -587,7 +588,7 @@ async def get_program_progress(
         UserRole.SUPER_ADMIN,
     ]
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Cannot view other users' progress")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' progress")
 
     # Get program
     program_result = await db.execute(
@@ -696,12 +697,12 @@ async def get_program_leaderboard(
     program = program_result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     # Validate sort_by
     valid_sort = ["minutes", "books", "pages", "achievements"]
     if sort_by not in valid_sort:
-        raise HTTPException(status_code=400, detail=f"sort_by must be one of: {valid_sort}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"sort_by must be one of: {valid_sort}")
 
     # Get all registrations with user info
     registrations_result = await db.execute(
@@ -864,12 +865,12 @@ async def get_registration_streak(
     registration = reg_result.scalar_one_or_none()
 
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Check access
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Cannot view other users' streaks")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' streaks")
 
     # Get all log entry dates
     entries_result = await db.execute(
@@ -972,12 +973,12 @@ async def get_badge_progress(
     registration = reg_result.scalar_one_or_none()
 
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Check access
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Cannot view other users' badges")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' badges")
 
     # Use achievement service to get progress
     service = ReadingAchievementService(db)
@@ -988,7 +989,7 @@ async def get_badge_progress(
     return [BadgeProgressResponse(**p) for p in progress]
 
 
-@router.post("/log-entries-with-achievements", response_model=dict, status_code=201)
+@router.post("/log-entries-with-achievements", response_model=LogEntryWithAchievementsResponse, status_code=status.HTTP_201_CREATED)
 async def create_log_entry_with_achievements(
     entry: ReadingLogEntryCreate,
     db: AsyncSession = Depends(get_db),
@@ -1009,7 +1010,7 @@ async def create_log_entry_with_achievements(
     registration = reg_result.scalar_one_or_none()
 
     if not registration:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Staff can log for anyone, patrons can only log for themselves
     is_staff = current_user.role in [
@@ -1019,7 +1020,7 @@ async def create_log_entry_with_achievements(
     ]
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(
-            status_code=403, detail="Can only log for your own registrations"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
         )
 
     # Get the program and validate it's still accepting entries
@@ -1029,22 +1030,22 @@ async def create_log_entry_with_achievements(
     program = program_result.scalar_one_or_none()
 
     if not program:
-        raise HTTPException(status_code=404, detail="Program not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
 
     if not program.is_active:
         raise HTTPException(
-            status_code=400, detail="This program is no longer active"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="This program is no longer active"
         )
 
     today = date.today()
     if today < program.start_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
         )
     if today > program.end_date:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="This program has ended and is no longer accepting reading logs",
         )
 
@@ -1060,10 +1061,10 @@ async def create_log_entry_with_achievements(
         registration.user_id, registration.program_id, registration.id
     )
 
-    return {
-        "log_entry": ReadingLogEntryResponse.model_validate(db_entry),
-        "new_achievements": [
+    return LogEntryWithAchievementsResponse(
+        log_entry=ReadingLogEntryResponse.model_validate(db_entry),
+        new_achievements=[
             ReadingAchievementResponse.model_validate(a) for a in new_achievements
         ],
-        "achievements_earned": len(new_achievements),
-    }
+        achievements_earned=len(new_achievements),
+    )

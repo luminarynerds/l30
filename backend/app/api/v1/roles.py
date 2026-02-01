@@ -5,7 +5,7 @@ Provides CRUD operations for roles and role-permission mappings.
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -132,7 +132,7 @@ async def get_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
     permissions = await get_role_permissions(db, role)
     return RoleResponse(
@@ -143,7 +143,7 @@ async def get_role(
     )
 
 
-@router.post("", response_model=RoleResponse)
+@router.post("", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_role(
     request: Request,
@@ -158,7 +158,7 @@ async def create_role(
     roles are not supported.
     """
     raise HTTPException(
-        status_code=400,
+        status_code=status.HTTP_400_BAD_REQUEST,
         detail="Custom roles are not supported. Roles are predefined in the system.",
     )
 
@@ -180,7 +180,7 @@ async def update_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
     permissions = await get_role_permissions(db, role)
     return RoleResponse(
@@ -191,7 +191,7 @@ async def update_role(
     )
 
 
-@router.delete("/{role_id}")
+@router.delete("/{role_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def delete_role(
     request: Request,
@@ -206,10 +206,10 @@ async def delete_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
     raise HTTPException(
-        status_code=400,
+        status_code=status.HTTP_400_BAD_REQUEST,
         detail="System roles cannot be deleted.",
     )
 
@@ -219,7 +219,7 @@ async def delete_role(
 # =============================================================================
 
 
-@router.post("/{role_id}/permissions/{permission_id}", response_model=RoleResponse)
+@router.post("/{role_id}/permissions/{permission_id}", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("20/minute")
 async def add_permission_to_role(
     request: Request,
@@ -233,13 +233,13 @@ async def add_permission_to_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
     # Validate permission
     result = await db.execute(select(Permission).where(Permission.id == permission_id))
     permission = result.scalar_one_or_none()
     if not permission:
-        raise HTTPException(status_code=404, detail="Permission not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Permission not found")
 
     # Check if mapping already exists
     existing = await db.execute(
@@ -250,7 +250,7 @@ async def add_permission_to_role(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=400, detail="Permission already assigned to this role"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Permission already assigned to this role"
         )
 
     # Create the mapping

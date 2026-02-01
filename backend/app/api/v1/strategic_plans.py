@@ -8,7 +8,7 @@ Includes plan creation, listing, retrieval, updates, and status management.
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -95,7 +95,7 @@ class PaginatedPlanSummary(BaseModel):
     items: List[PlanSummary]
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -106,7 +106,7 @@ class PaginatedPlanSummary(BaseModel):
 def require_admin(current_user: User):
     """Ensure user is an admin."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 
 
@@ -130,9 +130,9 @@ async def get_active_plan(db: AsyncSession = Depends(get_db)):
 
 @router.get("/plans", response_model=PaginatedPlanSummary)
 async def list_plans(
-    status: Optional[str] = None,
+    plan_status: Optional[str] = None,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
@@ -144,17 +144,17 @@ async def list_plans(
     if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
         count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
-    elif status:
-        query = query.where(StrategicPlan.status == status)
-        count_query = count_query.where(StrategicPlan.status == status)
+    elif plan_status:
+        query = query.where(StrategicPlan.status == plan_status)
+        count_query = count_query.where(StrategicPlan.status == plan_status)
 
     # Get total count
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(page_size)
+    offset = (page - 1) * per_page
+    query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(per_page)
     result = await db.execute(query)
     plans = result.scalars().all()
 
@@ -177,8 +177,8 @@ async def list_plans(
         items=items,
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -192,7 +192,7 @@ async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     )
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
     return plan
 
 
@@ -264,7 +264,7 @@ async def activate_plan(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     plan.status = PlanStatus.ACTIVE
     plan.updated_at = datetime.now(timezone.utc)
@@ -285,11 +285,11 @@ async def delete_plan(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     if plan.status == PlanStatus.ACTIVE:
         raise HTTPException(
-            status_code=400, detail="Cannot delete active plan. Archive it first."
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot delete active plan. Archive it first."
         )
 
     await db.delete(plan)

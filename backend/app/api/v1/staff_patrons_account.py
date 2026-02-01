@@ -222,10 +222,10 @@ async def reset_patron_password(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     if patron.role != UserRole.PATRON:
-        raise HTTPException(status_code=400, detail="Can only reset passwords for patron accounts")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only reset passwords for patron accounts")
 
     email_sent = False
     temp_code = None
@@ -322,7 +322,7 @@ async def get_patron_password_info(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get password change history count and last change
     history_result = await db.execute(
@@ -365,7 +365,7 @@ async def find_duplicate_patrons(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     duplicates = []
     search_criteria = {
@@ -500,10 +500,10 @@ async def preview_patron_merge(
     secondary = secondary_result.scalar_one_or_none()
 
     if not primary or not secondary:
-        raise HTTPException(status_code=404, detail="One or both patrons not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found")
 
     if primary.id == secondary.id:
-        raise HTTPException(status_code=400, detail="Cannot merge a patron with itself")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself")
 
     # Count items to transfer
     checkout_count = await db.execute(
@@ -564,13 +564,13 @@ async def merge_patron_records(
     secondary = secondary_result.scalar_one_or_none()
 
     if not primary or not secondary:
-        raise HTTPException(status_code=404, detail="One or both patrons not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found")
 
     if primary.id == secondary.id:
-        raise HTTPException(status_code=400, detail="Cannot merge a patron with itself")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself")
 
     if primary.role != UserRole.PATRON or secondary.role != UserRole.PATRON:
-        raise HTTPException(status_code=400, detail="Can only merge patron accounts")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only merge patron accounts")
 
     # Store secondary patron info for audit log
     secondary_email = secondary.email
@@ -654,7 +654,7 @@ async def get_library_card_data(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Generate library card number if not exists
     library_card = patron.library_card
@@ -680,7 +680,7 @@ async def get_library_card_data(
     )
 
 
-@router.post("/{patron_id}/card-printed", response_model=CardPrintedResponse)
+@router.post("/{patron_id}/card-printed", response_model=CardPrintedResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def log_card_printed(
     request: Request,
@@ -697,7 +697,7 @@ async def log_card_printed(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # For now, we'll return a simple response
     # In a full implementation, you would create a CardPrintLog model
@@ -745,7 +745,7 @@ async def get_patron_account_settings(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get notification preferences
     prefs_result = await db.execute(
@@ -786,7 +786,7 @@ async def update_patron_account_settings(
     patron = result.scalar_one_or_none()
 
     if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
 
     # Get or create notification preferences
     prefs_result = await db.execute(

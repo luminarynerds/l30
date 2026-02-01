@@ -424,3 +424,25 @@ class PatronDataExportResponse(BaseModel):
     holds: Optional[list[dict]] = None
     fines: Optional[list[dict]] = None
     reading_history: Optional[list[dict]] = None
+
+
+# =============================================================================
+# List and Statistics Schemas
+# =============================================================================
+
+
+class LawEnforcementRequestListResponse(BaseModel):
+    """Schema for paginated list of law enforcement requests."""
+    items: list[LawEnforcementRequestListItem]
+    total: int
+    skip: int
+    limit: int
+
+
+class LawEnforcementStatsResponse(BaseModel):
+    """Schema for law enforcement request statistics."""
+    total_requests: int
+    pending_review: int
+    in_progress: int
+    completed: int
+    this_year: int

@@ -635,16 +635,16 @@ async def link_overdrive_to_local_catalog(
 # Patron Lookup (Staff)
 # =============================================================================
 
-@router.get("/patron/{user_id}/checkouts")
+@router.get("/patrons/{patron_id}/checkouts")
 async def get_patron_checkouts(
-    user_id: int,
+    patron_id: int,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a patron's OverDrive checkouts (staff view)."""
     result = await db.execute(
         select(OverDriveCheckout).where(
-            OverDriveCheckout.user_id == user_id,
+            OverDriveCheckout.user_id == patron_id,
         ).order_by(OverDriveCheckout.checked_out_at.desc())
     )
     checkouts = result.scalars().all()
@@ -664,16 +664,16 @@ async def get_patron_checkouts(
     ]
 
 
-@router.get("/patron/{user_id}/holds")
+@router.get("/patrons/{patron_id}/holds")
 async def get_patron_holds(
-    user_id: int,
+    patron_id: int,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a patron's OverDrive holds (staff view)."""
     result = await db.execute(
         select(OverDriveHold).where(
-            OverDriveHold.user_id == user_id,
+            OverDriveHold.user_id == patron_id,
         ).order_by(OverDriveHold.created_at.desc())
     )
     holds = result.scalars().all()

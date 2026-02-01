@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -65,7 +65,7 @@ router = APIRouter(prefix="/staff/lost-damaged", tags=["staff-lost-damaged"])
 # Lost Item Endpoints
 # ============================================================================
 
-@router.post("/lost-items/mark", response_model=LostItemWorkflowResponse)
+@router.post("/lost-items/mark", response_model=LostItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def mark_item_lost(
     request: MarkItemLostRequest,
     staff_user: User = Depends(require_staff),
@@ -80,7 +80,7 @@ async def mark_item_lost(
     try:
         lost_type = LostItemType(request.lost_type)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid lost type: {request.lost_type}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid lost type: {request.lost_type}")
 
     service = LostItemWorkflowService(db)
     result = await service.mark_item_lost(
@@ -93,7 +93,7 @@ async def mark_item_lost(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.lost_item_record:
@@ -133,7 +133,7 @@ async def process_found_item(
     try:
         condition = ItemCondition(request.found_condition)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid condition: {request.found_condition}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid condition: {request.found_condition}")
 
     service = LostItemWorkflowService(db)
     result = await service.process_found_item(
@@ -145,7 +145,7 @@ async def process_found_item(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.lost_item_record:
@@ -177,7 +177,7 @@ async def write_off_lost_item(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.lost_item_record:
@@ -208,14 +208,14 @@ async def list_lost_items(
         try:
             status_enum = LostItemStatus(status)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {status}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid status: {status}")
 
     lost_type_enum = None
     if lost_type:
         try:
             lost_type_enum = LostItemType(lost_type)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid lost type: {lost_type}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid lost type: {lost_type}")
 
     service = LostItemWorkflowService(db)
     items, total = await service.get_lost_items(
@@ -278,7 +278,7 @@ async def auto_convert_overdue_to_lost(
 # Damaged Item Endpoints
 # ============================================================================
 
-@router.post("/damaged-items/report", response_model=DamagedItemWorkflowResponse)
+@router.post("/damaged-items/report", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def report_damage(
     request: ReportDamageRequest,
     staff_user: User = Depends(require_staff),
@@ -293,14 +293,14 @@ async def report_damage(
     try:
         severity = DamageSeverity(request.severity)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid severity: {request.severity}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid severity: {request.severity}")
 
     damage_types = []
     for dt in request.damage_types:
         try:
             damage_types.append(DamageType(dt))
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid damage type: {dt}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid damage type: {dt}")
 
     service = DamagedItemWorkflowService(db)
     result = await service.report_damage(
@@ -317,7 +317,7 @@ async def report_damage(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.damaged_item_record:
@@ -367,7 +367,7 @@ async def complete_assessment(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.damaged_item_record:
@@ -382,7 +382,7 @@ async def complete_assessment(
     )
 
 
-@router.post("/damaged-items/mending", response_model=DamagedItemWorkflowResponse)
+@router.post("/damaged-items/mending", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def send_to_mending(
     request: SendToMendingRequest,
     staff_user: User = Depends(require_staff),
@@ -403,7 +403,7 @@ async def send_to_mending(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.damaged_item_record:
@@ -427,7 +427,7 @@ async def complete_repair(
     try:
         condition = ItemCondition(request.new_condition)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid condition: {request.new_condition}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid condition: {request.new_condition}")
 
     service = DamagedItemWorkflowService(db)
     result = await service.complete_repair(
@@ -439,7 +439,7 @@ async def complete_repair(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.damaged_item_record:
@@ -472,7 +472,7 @@ async def withdraw_damaged_item(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     record_response = None
     if result.damaged_item_record:
@@ -505,14 +505,14 @@ async def list_damaged_items(
         try:
             status_enum = DamagedItemStatus(status)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {status}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid status: {status}")
 
     severity_enum = None
     if severity:
         try:
             severity_enum = DamageSeverity(severity)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid severity: {severity}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid severity: {severity}")
 
     service = DamagedItemWorkflowService(db)
     items, total = await service.get_damaged_items(
@@ -565,7 +565,7 @@ async def list_mending_queue(
 # Claims Returned Endpoints
 # ============================================================================
 
-@router.post("/claims-returned/file", response_model=ClaimsReturnedWorkflowResponse)
+@router.post("/claims-returned/file", response_model=ClaimsReturnedWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def file_claim(
     request: FileClaimRequest,
     staff_user: User = Depends(require_staff),
@@ -587,7 +587,7 @@ async def file_claim(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     dispute_response = None
     if result.dispute:
@@ -616,7 +616,7 @@ async def start_review(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     dispute_response = None
     if result.dispute:
@@ -644,7 +644,7 @@ async def start_search(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     dispute_response = None
     if result.dispute:
@@ -680,7 +680,7 @@ async def resolve_claim(
     )
 
     if not result.success:
-        raise HTTPException(status_code=400, detail=result.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result.message)
 
     dispute_response = None
     if result.dispute:
@@ -713,7 +713,7 @@ async def list_claims(
         try:
             status_enum = ClaimDisputeStatus(status)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {status}")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid status: {status}")
 
     service = ClaimsReturnedService(db)
     items, total = await service.get_disputes(
@@ -1141,7 +1141,7 @@ async def bulk_mark_items_lost(
     try:
         lost_type = LostItemType(request.lost_type)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid lost type: {request.lost_type}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid lost type: {request.lost_type}")
 
     service = LostItemWorkflowService(db)
     results = []

@@ -481,7 +481,7 @@ async def list_transit_requests(
     status: TransitStatus | None = Query(None),
     priority: TransitPriority | None = Query(None),
     reason: TransitReason | None = Query(None),
-    limit: int = Query(100, le=500),
+    limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     service: TransitService = Depends(get_transit_service),
 ):
@@ -590,7 +590,7 @@ async def list_shipments(
     received: bool | None = Query(None),
     from_date: date | None = Query(None),
     to_date: date | None = Query(None),
-    limit: int = Query(100, le=500),
+    limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     service: TransitService = Depends(get_transit_service),
 ):

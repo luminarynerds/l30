@@ -8,7 +8,7 @@ reordering, and goal-specific analytics.
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -86,7 +86,7 @@ class PaginatedGoalResponse(BaseModel):
     items: List[GoalResponse]
     total: int
     page: int
-    page_size: int
+    per_page: int
     total_pages: int
 
 
@@ -107,14 +107,14 @@ class ReorderGoalsRequest(BaseModel):
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     return current_user
 
 
 def require_admin(current_user: User):
     """Ensure user is an admin."""
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 
 
@@ -134,7 +134,7 @@ async def create_goal(
 
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     goal = StrategicGoal(plan_id=plan_id, **goal_data.model_dump())
     db.add(goal)
@@ -147,8 +147,8 @@ async def create_goal(
 async def list_goals(
     plan_id: int,
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    status: Optional[str] = None,
+    per_page: int = Query(20, ge=1, le=100),
+    goal_status: Optional[str] = None,
     category: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
 ):
@@ -156,15 +156,15 @@ async def list_goals(
     # Verify plan exists
     plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     query = select(StrategicGoal).where(StrategicGoal.plan_id == plan_id)
     count_query = select(func.count(StrategicGoal.id)).where(StrategicGoal.plan_id == plan_id)
 
     # Apply filters
-    if status:
-        query = query.where(StrategicGoal.status == status)
-        count_query = count_query.where(StrategicGoal.status == status)
+    if goal_status:
+        query = query.where(StrategicGoal.status == goal_status)
+        count_query = count_query.where(StrategicGoal.status == goal_status)
     if category:
         query = query.where(StrategicGoal.category == category)
         count_query = count_query.where(StrategicGoal.category == category)
@@ -174,8 +174,8 @@ async def list_goals(
     total = total_result.scalar() or 0
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(page_size)
+    offset = (page - 1) * per_page
+    query = query.order_by(StrategicGoal.display_order, StrategicGoal.created_at).offset(offset).limit(per_page)
     result = await db.execute(query)
     goals = result.scalars().all()
 
@@ -183,8 +183,8 @@ async def list_goals(
         items=[GoalResponse.model_validate(g) for g in goals],
         total=total,
         page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        per_page=per_page,
+        total_pages=(total + per_page - 1) // per_page if total > 0 else 0,
     )
 
 
@@ -201,7 +201,7 @@ async def update_goal(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     update_data = goal_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -232,7 +232,7 @@ async def update_goal_progress_endpoint(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     # Update progress
     goal.progress = progress_data.progress
@@ -276,7 +276,7 @@ async def delete_goal(
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
     await db.delete(goal)
     await db.commit()
@@ -297,7 +297,7 @@ async def reorder_goals(
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
 
     # Update display_order for each goal
     for index, goal_id in enumerate(reorder_data.goal_ids):
