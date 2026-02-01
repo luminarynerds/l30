@@ -21,7 +21,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
-                     staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -306,6 +306,7 @@ app.include_router(gutenberg.router, prefix="/api/v1")
 
 # Outreach program tracking (schools, organizations, bulk checkouts)
 app.include_router(outreach.router, prefix="/api/v1")
+app.include_router(staff_outreach.router, prefix="/api/v1")
 
 # Link health monitoring
 app.include_router(link_health.router, prefix="/api/v1")
