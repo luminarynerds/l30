@@ -16,6 +16,21 @@ class Settings(BaseSettings):
     database_url: str = Field(alias="DATABASE_URL")
     database_require_ssl: bool = Field(default=True, alias="DATABASE_REQUIRE_SSL")
 
+    # Database Connection Pool (tune for horizontal scaling)
+    # Total connections per instance = pool_size + max_overflow
+    # Example: 3 instances with pool_size=10, max_overflow=15 = 75 total connections
+    db_pool_size: int = Field(default=20, alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=30, alias="DB_MAX_OVERFLOW")
+    db_pool_timeout: int = Field(default=30, alias="DB_POOL_TIMEOUT")
+    db_pool_recycle: int = Field(default=3600, alias="DB_POOL_RECYCLE")
+
+    # Storage Configuration (for horizontal scaling)
+    storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")  # "local" or "s3"
+    storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
+    s3_bucket: str = Field(default="", alias="S3_BUCKET")
+    s3_region: str = Field(default="us-east-1", alias="S3_REGION")
+    s3_endpoint_url: str = Field(default="", alias="S3_ENDPOINT_URL")
+
     # Field-level encryption for sensitive PII (REQUIRED in production)
     # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
     pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
