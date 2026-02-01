@@ -96,7 +96,7 @@ export async function getInventoryCopies(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: ItemCopy[]; total: number; page: number; per_page: number }>(`/inventory/copies${query}`, { token: token || undefined })
+    return await fetchApi<{ items: ItemCopy[]; total: number; page: number; per_page: number }>(`/inventory/copies${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -108,7 +108,7 @@ export async function getInventoryCopies(params?: {
 export async function getInventoryCopy(copyId: number): Promise<ItemCopy> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}`, { token: token || undefined })
+    return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -122,7 +122,7 @@ export async function createInventoryCopy(data: CopyCreateData): Promise<ItemCop
   try {
     return await fetchApi<ItemCopy>('/inventory/copies', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -138,7 +138,7 @@ export async function updateInventoryCopy(copyId: number, data: CopyUpdateData):
   try {
     return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -154,7 +154,7 @@ export async function withdrawCopy(copyId: number, reason?: string): Promise<Ite
   try {
     return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}/withdraw`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { reason },
     })
   } catch (error) {
@@ -168,7 +168,7 @@ export async function withdrawCopy(copyId: number, reason?: string): Promise<Ite
 export async function getCopyConditionHistory(copyId: number): Promise<ConditionHistory[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ConditionHistory[]>(`/inventory/copies/${copyId}/condition-history`, { token: token || undefined })
+    return await fetchApi<ConditionHistory[]>(`/inventory/copies/${copyId}/condition-history`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -182,7 +182,7 @@ export async function logConditionChange(copyId: number, data: { new_condition: 
   try {
     return await fetchApi<ConditionHistory>(`/inventory/copies/${copyId}/condition`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -196,7 +196,7 @@ export async function logConditionChange(copyId: number, data: { new_condition: 
 export async function lookupByBarcode(barcode: string): Promise<ItemCopy> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ItemCopy>(`/inventory/lookup/${encodeURIComponent(barcode)}`, { token: token || undefined })
+    return await fetchApi<ItemCopy>(`/inventory/lookup/${encodeURIComponent(barcode)}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -218,7 +218,7 @@ export async function getInventoryAudits(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: InventoryAudit[]; total: number }>(`/inventory/audits${query}`, { token: token || undefined })
+    return await fetchApi<{ items: InventoryAudit[]; total: number }>(`/inventory/audits${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -230,7 +230,7 @@ export async function getInventoryAudits(params?: {
 export async function getInventoryAudit(auditId: number): Promise<InventoryAudit & { scanned_items: ItemCopy[]; missing_items: ItemCopy[] }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<InventoryAudit & { scanned_items: ItemCopy[]; missing_items: ItemCopy[] }>(`/inventory/audits/${auditId}`, { token: token || undefined })
+    return await fetchApi<InventoryAudit & { scanned_items: ItemCopy[]; missing_items: ItemCopy[] }>(`/inventory/audits/${auditId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -244,7 +244,7 @@ export async function startInventoryAudit(data: { name: string; location?: strin
   try {
     return await fetchApi<InventoryAudit>('/inventory/audits', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -260,7 +260,7 @@ export async function scanAuditItem(auditId: number, barcode: string): Promise<A
   try {
     return await fetchApi<AuditScanResult>(`/inventory/audits/${auditId}/scan`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { barcode },
     })
   } catch (error) {
@@ -276,7 +276,7 @@ export async function completeInventoryAudit(auditId: number): Promise<Inventory
   try {
     return await fetchApi<InventoryAudit>(`/inventory/audits/${auditId}/complete`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {

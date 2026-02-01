@@ -132,7 +132,7 @@ export async function getFunds(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Fund[]; total: number }>(`/acquisition/funds${query}`, { token: token || undefined })
+    return await fetchApi<{ items: Fund[]; total: number }>(`/acquisition/funds${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -144,7 +144,7 @@ export async function getFunds(params?: {
 export async function getFund(id: number): Promise<Fund> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Fund>(`/acquisition/funds/${id}`, { token: token || undefined })
+    return await fetchApi<Fund>(`/acquisition/funds/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -158,7 +158,7 @@ export async function createFund(data: FundCreateData): Promise<Fund> {
   try {
     return await fetchApi<Fund>('/acquisition/funds', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -174,7 +174,7 @@ export async function updateFund(id: number, data: FundUpdateData): Promise<Fund
   try {
     return await fetchApi<Fund>(`/acquisition/funds/${id}`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -190,7 +190,7 @@ export async function rolloverFunds(data: { source_fiscal_year: number; target_f
   try {
     return await fetchApi<{ message: string; funds_created: number }>('/acquisition/funds/rollover', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -216,7 +216,7 @@ export async function getVendors(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Vendor[]; total: number }>(`/acquisition/vendors${query}`, { token: token || undefined })
+    return await fetchApi<{ items: Vendor[]; total: number }>(`/acquisition/vendors${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -228,7 +228,7 @@ export async function getVendors(params?: {
 export async function getVendor(id: number): Promise<Vendor> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, { token: token || undefined })
+    return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -242,7 +242,7 @@ export async function createVendor(data: VendorCreateData): Promise<Vendor> {
   try {
     return await fetchApi<Vendor>('/acquisition/vendors', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -258,7 +258,7 @@ export async function updateVendor(id: number, data: VendorUpdateData): Promise<
   try {
     return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, {
       method: 'PATCH',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -284,7 +284,7 @@ export async function getSelectionList(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: SelectionListItem[]; total: number }>(`/acquisition/selection-list${query}`, { token: token || undefined })
+    return await fetchApi<{ items: SelectionListItem[]; total: number }>(`/acquisition/selection-list${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -298,7 +298,7 @@ export async function addToSelectionList(data: SelectionListCreateData): Promise
   try {
     return await fetchApi<SelectionListItem>('/acquisition/selection-list', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -314,7 +314,7 @@ export async function removeFromSelectionList(id: number): Promise<void> {
   try {
     await fetchApi<void>(`/acquisition/selection-list/${id}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -330,7 +330,7 @@ export async function convertSelectionToPO(data: { item_ids: number[]; vendor_id
   try {
     return await fetchApi<{ purchase_order_id: number; message: string }>('/acquisition/selection-list/convert-to-po', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -353,7 +353,7 @@ export async function searchExternalCatalogs(params: {
   if (params?.source) searchParams.set('source', params.source)
   if (params?.isbn) searchParams.set('isbn', params.isbn)
   try {
-    return await fetchApi<{ results: ExternalSearchResult[]; sources_searched: string[] }>(`/acquisition/external-search?${searchParams}`, { token: token || undefined })
+    return await fetchApi<{ results: ExternalSearchResult[]; sources_searched: string[] }>(`/acquisition/external-search?${searchParams}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -427,7 +427,7 @@ export interface CatalogCheckResult {
 export async function lookupISBN(isbn: string): Promise<ISBNLookupResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ISBNLookupResponse>(`/acquisition/isbn-lookup/${encodeURIComponent(isbn)}`, { token: token || undefined })
+    return await fetchApi<ISBNLookupResponse>(`/acquisition/isbn-lookup/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'ISBN lookup failed')
@@ -441,7 +441,7 @@ export async function bulkLookupISBNs(isbns: string[]): Promise<BulkISBNResponse
   try {
     return await fetchApi<BulkISBNResponse>('/acquisition/isbn-lookup/bulk', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: { isbns },
     })
   } catch (error) {
@@ -455,7 +455,7 @@ export async function bulkLookupISBNs(isbns: string[]): Promise<BulkISBNResponse
 export async function validateISBN(isbn: string): Promise<ISBNValidationResult> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ISBNValidationResult>(`/acquisition/isbn-validate/${encodeURIComponent(isbn)}`, { token: token || undefined })
+    return await fetchApi<ISBNValidationResult>(`/acquisition/isbn-validate/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'ISBN validation failed')
@@ -467,7 +467,7 @@ export async function validateISBN(isbn: string): Promise<ISBNValidationResult> 
 export async function checkISBNInCatalog(isbn: string): Promise<CatalogCheckResult> {
   const token = getAccessToken()
   try {
-    return await fetchApi<CatalogCheckResult>(`/acquisition/check-catalog/${encodeURIComponent(isbn)}`, { token: token || undefined })
+    return await fetchApi<CatalogCheckResult>(`/acquisition/check-catalog/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Catalog check failed')
