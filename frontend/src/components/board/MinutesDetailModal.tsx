@@ -17,26 +17,24 @@ export default function MinutesDetailModal({
   }
 
   const handleDownload = () => {
+    const title = minutes.meeting_title || `Meeting #${minutes.meeting_id}`
+    const attendees = minutes.members_present?.join(', ') || 'N/A'
     const content = `
-${minutes.title}
+${title}
 Meeting Date: ${minutes.meeting_date ? new Date(minutes.meeting_date).toLocaleDateString() : 'N/A'}
 Status: ${minutes.status}
-Attendees: ${minutes.attendees || 'N/A'}
+Attendees: ${attendees}
 
 MEETING MINUTES
 ===============
-${minutes.content}
-
-ACTION ITEMS
-============
-${minutes.action_items || 'No action items'}
+${minutes.notes || 'No notes recorded'}
 
 Generated on: ${new Date().toLocaleDateString()}
     `.trim()
 
     const element = document.createElement('a')
     element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content))
-    element.setAttribute('download', `${minutes.title.replace(/\s+/g, '_')}.txt`)
+    element.setAttribute('download', `${title.replace(/\s+/g, '_')}.txt`)
     element.style.display = 'none'
     document.body.appendChild(element)
     element.click()
@@ -50,7 +48,7 @@ Generated on: ${new Date().toLocaleDateString()}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-              {minutes.title}
+              {minutes.meeting_title || `Meeting #${minutes.meeting_id} Minutes`}
             </h2>
             <span
               className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
@@ -92,13 +90,13 @@ Generated on: ${new Date().toLocaleDateString()}
                 </p>
               </div>
             )}
-            {minutes.attendees && (
+            {minutes.members_present && minutes.members_present.length > 0 && (
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Attendees
                 </p>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                  {minutes.attendees}
+                  {minutes.members_present.join(', ')}
                 </p>
               </div>
             )}
@@ -107,32 +105,39 @@ Generated on: ${new Date().toLocaleDateString()}
           {/* Minutes Content */}
           <div>
             <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-              Meeting Minutes
+              Meeting Notes
             </h3>
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
               <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap font-mono text-sm leading-relaxed">
-                {minutes.content}
+                {minutes.notes || 'No notes recorded'}
               </p>
             </div>
           </div>
 
-          {/* Action Items */}
-          {minutes.action_items && (
+          {/* Sections */}
+          {minutes.sections && minutes.sections.length > 0 && (
             <div>
               <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                Action Items
+                Meeting Sections
               </h3>
-              <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap font-mono text-sm leading-relaxed">
-                  {minutes.action_items}
-                </p>
+              <div className="space-y-3">
+                {minutes.sections.map((section: any, index: number) => (
+                  <div key={index} className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      {section.title || `Section ${index + 1}`}
+                    </p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+                      {section.content || section.notes || 'No content'}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
           {/* Document Info */}
           <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 pt-4 border-t border-lsc-200 dark:border-earth-700">
-            <p>Created: {new Date(minutes.created_date).toLocaleDateString()}</p>
+            <p>Created: {new Date(minutes.created_at).toLocaleDateString()}</p>
           </div>
 
           {/* Actions */}

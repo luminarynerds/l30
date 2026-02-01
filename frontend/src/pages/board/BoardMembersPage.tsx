@@ -40,7 +40,7 @@ export default function BoardMembersPage() {
     const fetchMembers = async () => {
       try {
         const response = await api.get("/api/v1/board/members");
-        const sortedMembers = response.data.sort(
+        const sortedMembers = response.sort(
           (a: BoardMember, b: BoardMember) =>
             (positionOrder[a.position] || 99) - (positionOrder[b.position] || 99)
         );

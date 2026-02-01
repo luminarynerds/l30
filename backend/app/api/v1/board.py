@@ -687,6 +687,29 @@ async def publish_document(
     return {"message": "Document published"}
 
 
+@router.post("/documents/{document_id}/archive")
+async def archive_document(
+    document_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Archive a document (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    result = await db.execute(
+        select(BoardDocument).where(BoardDocument.id == document_id)
+    )
+    db_doc = result.scalar_one_or_none()
+    if not db_doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    db_doc.status = "archived"
+    db_doc.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+    return {"message": "Document archived"}
+
+
 @router.delete("/documents/{document_id}")
 async def delete_document(
     document_id: int,
