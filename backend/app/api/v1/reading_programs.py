@@ -740,7 +740,6 @@ class LeaderboardEntry(BaseModel):
     """Single leaderboard entry."""
 
     rank: int
-    user_id: int
     display_name: str
     total_books: int
     total_minutes: int
@@ -891,7 +890,6 @@ async def get_program_leaderboard(
     for i, entry in enumerate(entries_data[:limit], 1):
         entries.append(LeaderboardEntry(
             rank=i,
-            user_id=entry["user_id"],
             display_name=entry["display_name"],
             total_books=entry["total_books"],
             total_minutes=entry["total_minutes"],
