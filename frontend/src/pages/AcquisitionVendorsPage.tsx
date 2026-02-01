@@ -324,7 +324,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    placeholder="https://"
+                    placeholder="https://www.vendorsite.com"
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
