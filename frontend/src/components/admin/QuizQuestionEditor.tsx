@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Trash2, Check, GripVertical, AlertCircle, HelpCircle } from 'lucide-react';
-import { AccessibleFormField, inputClasses, textareaClasses } from './AccessibleFormField';
+import AccessibleFormField, { inputClasses, textareaClasses } from './AccessibleFormField';
 
 export interface QuizOption {
   text: string;
@@ -37,15 +37,17 @@ interface QuizQuestionEditorProps {
 export default function QuizQuestionEditor({
   questions,
   onChange,
-  lessonId,
+  lessonId: _lessonId,
   passingThreshold = 70,
 }: QuizQuestionEditorProps) {
+  // lessonId reserved for future server-side quiz persistence
+  void _lessonId;
   const [expandedQuestion, setExpandedQuestion] = useState<number | null>(
     questions.length > 0 ? 0 : null
   );
   const [errors, setErrors] = useState<{ [key: number]: string[] }>({});
 
-  const validateQuestion = (question: QuizQuestion, index: number): string[] => {
+  const validateQuestion = (question: QuizQuestion, _index: number): string[] => {
     const questionErrors: string[] = [];
 
     if (!question.question_text.trim()) {
@@ -113,6 +115,7 @@ export default function QuizQuestionEditor({
 
   const addOption = (questionIndex: number) => {
     const question = questions[questionIndex];
+    if (!question) return;
     const newOptions = [
       ...question.options,
       { text: '', is_correct: false },
@@ -122,7 +125,7 @@ export default function QuizQuestionEditor({
 
   const removeOption = (questionIndex: number, optionIndex: number) => {
     const question = questions[questionIndex];
-    if (question.options.length <= 2) {
+    if (!question || question.options.length <= 2) {
       return; // Minimum 2 options
     }
     const newOptions = question.options.filter((_, i) => i !== optionIndex);
@@ -135,6 +138,7 @@ export default function QuizQuestionEditor({
     updates: Partial<QuizOption>
   ) => {
     const question = questions[questionIndex];
+    if (!question) return;
     const newOptions = question.options.map((opt, i) =>
       i === optionIndex ? { ...opt, ...updates } : opt
     );
@@ -143,6 +147,7 @@ export default function QuizQuestionEditor({
 
   const setCorrectAnswer = (questionIndex: number, optionIndex: number) => {
     const question = questions[questionIndex];
+    if (!question) return;
     const newOptions = question.options.map((opt, i) => ({
       ...opt,
       is_correct: i === optionIndex,
@@ -160,7 +165,12 @@ export default function QuizQuestionEditor({
 
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     const updated = [...questions];
-    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
+    const currentItem = updated[index];
+    const swapItem = updated[newIndex];
+    if (currentItem && swapItem) {
+      updated[index] = swapItem;
+      updated[newIndex] = currentItem;
+    }
 
     // Update sort_order
     const reindexed = updated.map((q, i) => ({ ...q, sort_order: i }));
@@ -306,7 +316,7 @@ export default function QuizQuestionEditor({
                     {/* Question text */}
                     <AccessibleFormField
                       label="Question Text"
-                      htmlFor={`question-${qIndex}-text`}
+                      id={`question-${qIndex}-text`}
                       required
                       error={
                         !question.question_text.trim()
@@ -329,7 +339,7 @@ export default function QuizQuestionEditor({
                     {/* Question type */}
                     <AccessibleFormField
                       label="Question Type"
-                      htmlFor={`question-${qIndex}-type`}
+                      id={`question-${qIndex}-type`}
                     >
                       <select
                         id={`question-${qIndex}-type`}
@@ -441,7 +451,7 @@ export default function QuizQuestionEditor({
                     {/* Explanation */}
                     <AccessibleFormField
                       label="Explanation"
-                      htmlFor={`question-${qIndex}-explanation`}
+                      id={`question-${qIndex}-explanation`}
                       helpText="Shown to learners after they answer (optional but recommended)"
                     >
                       <textarea
