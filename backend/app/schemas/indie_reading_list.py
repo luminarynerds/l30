@@ -16,7 +16,7 @@ class ReadingListCreate(BaseModel):
     """Schema for creating a new reading list."""
     title: str = Field(..., min_length=1, max_length=200, description="Title of the reading list")
     description: Optional[str] = Field(None, description="Optional description of the list")
-    is_public: bool = Field(True, description="Whether the list is publicly visible")
+    is_public: bool = Field(False, description="Whether the list is publicly visible (defaults to private)")
 
 
 class ReadingListUpdate(BaseModel):
@@ -42,6 +42,10 @@ class ReadingListBase(BaseModel):
 class ReadingListResponse(ReadingListBase):
     """Response schema for reading list without items."""
     item_count: int = Field(0, description="Number of books in the list")
+    privacy_status: str = Field(
+        "private",
+        description="Privacy status of the list: 'private' (only owner) or 'public' (anyone can view)"
+    )
 
 
 # ============================================================================

@@ -16,6 +16,8 @@ export interface ReadingList {
   description: string | null
   created_at: string
   item_count: number
+  is_public?: boolean
+  privacy_status?: string
 }
 
 export interface ListItem {
@@ -145,6 +147,26 @@ export async function removeFromList(token: string, listId: number, catalogItemI
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove from list')
+    }
+    throw error
+  }
+}
+
+// Reading List Privacy Management
+export async function updateListPrivacy(
+  token: string,
+  listId: number,
+  isPublic: boolean
+): Promise<ReadingList> {
+  try {
+    return await fetchApi<ReadingList>(`/lists/${listId}`, {
+      method: 'PATCH',
+      token,
+      body: { is_public: isPublic },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update list privacy')
     }
     throw error
   }

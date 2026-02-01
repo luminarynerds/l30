@@ -14,6 +14,8 @@ import {
   X,
   ArrowLeft,
   ExternalLink,
+  Lock,
+  Globe,
 } from 'lucide-react'
 import { ReadingList, ReadingListWithItems, ListItem } from '../../services/api'
 
@@ -27,6 +29,7 @@ interface ListsSectionProps {
   onDelete: (listId: number) => void
   onGetList: (listId: number) => Promise<ReadingListWithItems | null>
   onRemoveItem: (listId: number, catalogItemId: number) => Promise<boolean>
+  onUpdatePrivacy?: (listId: number, isPublic: boolean) => Promise<ReadingList | null>
 }
 
 /**
@@ -50,6 +53,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   onDelete,
   onGetList,
   onRemoveItem,
+  onUpdatePrivacy,
 }) => {
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newListName, setNewListName] = useState('')
@@ -59,6 +63,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   const [viewingList, setViewingList] = useState<ReadingListWithItems | null>(null)
   const [loadingList, setLoadingList] = useState(false)
   const [removingItemId, setRemovingItemId] = useState<number | null>(null)
+  const [togglingPrivacy, setTogglingPrivacy] = useState<number | null>(null)
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -104,6 +109,16 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       })
     }
     setRemovingItemId(null)
+  }
+
+  const handleTogglePrivacy = async (listId: number, currentIsPublic: boolean) => {
+    if (!onUpdatePrivacy) return
+    setTogglingPrivacy(listId)
+    try {
+      await onUpdatePrivacy(listId, !currentIsPublic)
+    } finally {
+      setTogglingPrivacy(null)
+    }
   }
 
   // View single list mode
@@ -336,9 +351,22 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
-                    {list.name}
-                  </h3>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                      {list.name}
+                    </h3>
+                    {list.is_public ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs font-medium">
+                        <Globe className="w-3 h-3" />
+                        Public
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-lsc-dark dark:text-lsc-cream text-xs font-medium">
+                        <Lock className="w-3 h-3" />
+                        Private
+                      </span>
+                    )}
+                  </div>
                   {list.description && (
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{list.description}</p>
                   )}
@@ -355,23 +383,50 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                     </div>
                   </div>
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onDelete(list.id)
-                  }}
-                  disabled={deletingId === list.id}
-                  className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-                >
-                  {deletingId === list.id ? (
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                  ) : (
-                    <>
-                      <Trash2 className="w-4 h-4" />
-                      Delete
-                    </>
+                <div className="ml-4 flex items-center gap-2">
+                  {onUpdatePrivacy && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleTogglePrivacy(list.id, list.is_public || false)
+                      }}
+                      disabled={togglingPrivacy === list.id}
+                      title={list.is_public ? 'Make private' : 'Make public'}
+                      className="px-3 py-2 bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30 dark:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 rounded-2xl transition-colors disabled:opacity-50 flex items-center gap-1"
+                    >
+                      {togglingPrivacy === list.id ? (
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      ) : list.is_public ? (
+                        <>
+                          <Globe className="w-4 h-4" />
+                          <span className="text-sm">Public</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-4 h-4" />
+                          <span className="text-sm">Private</span>
+                        </>
+                      )}
+                    </button>
                   )}
-                </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onDelete(list.id)
+                    }}
+                    disabled={deletingId === list.id}
+                    className="px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {deletingId === list.id ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <>
+                        <Trash2 className="w-4 h-4" />
+                        Delete
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           ))}
