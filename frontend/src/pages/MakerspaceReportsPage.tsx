@@ -19,6 +19,12 @@ import {
   BarChart, Bar, PieChart as RePieChart, Pie, Cell, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts"
+import {
+  AccessibleChartWrapper,
+  formatCurrency,
+  formatPercent,
+  formatDateValue,
+} from "../components/charts/AccessibleChartWrapper"
 
 // Resource types for filtering
 const RESOURCE_TYPES = [
@@ -360,7 +366,17 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   Revenue by Source
                 </h2>
               </div>
-              {revenueBreakdownData.length > 0 ? (
+              <AccessibleChartWrapper
+                title="Revenue by Source"
+                description="Breakdown of makerspace revenue by reservations, jobs, and consumables"
+                data={revenueBreakdownData}
+                columns={[
+                  { key: "name", label: "Source" },
+                  { key: "value", label: "Amount", format: (v) => formatMoney(Number(v)) },
+                ]}
+                emptyMessage="No revenue data available"
+                emptyHeight={300}
+              >
                 <ResponsiveContainer width="100%" height={300}>
                   <RePieChart>
                     <Pie
@@ -378,13 +394,10 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                       ))}
                     </Pie>
                     <Tooltip formatter={(value) => formatMoney(Number(value))} />
+                    <Legend />
                   </RePieChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No revenue data available
-                </div>
-              )}
+              </AccessibleChartWrapper>
             </div>
 
             {/* Incident Severity Breakdown */}
@@ -395,21 +408,28 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   Incidents by Severity
                 </h2>
               </div>
-              {incidentSeverityData.length > 0 ? (
+              <AccessibleChartWrapper
+                title="Incidents by Severity"
+                description="Distribution of makerspace incidents by severity level"
+                data={incidentSeverityData}
+                columns={[
+                  { key: "severity", label: "Severity" },
+                  { key: "count", label: "Count" },
+                ]}
+                emptyMessage="No incident data available"
+                emptyHeight={300}
+              >
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={incidentSeverityData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
                     <XAxis dataKey="severity" stroke="#8B7B6A" fontSize={12} />
                     <YAxis stroke="#8B7B6A" fontSize={12} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#4A6B5D" />
+                    <Legend />
+                    <Bar dataKey="count" name="Incidents" fill="#4A6B5D" />
                   </BarChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No incident data available
-                </div>
-              )}
+              </AccessibleChartWrapper>
             </div>
           </div>
 
@@ -423,12 +443,24 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(utilizationData, "resource-utilization.csv")}
                 className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                aria-label="Export utilization data to CSV"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
               </button>
             </div>
-            {utilizationData.length > 0 ? (
+            <AccessibleChartWrapper
+              title="Resource Utilization"
+              description="Utilization rate and total hours for each makerspace resource"
+              data={utilizationData}
+              columns={[
+                { key: "resource_name", label: "Resource" },
+                { key: "utilization_rate", label: "Utilization %", format: (v) => `${Number(v).toFixed(1)}%` },
+                { key: "total_hours", label: "Total Hours", format: (v) => Number(v).toFixed(1) },
+              ]}
+              emptyMessage="No utilization data available"
+              emptyHeight={300}
+            >
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={utilizationData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
@@ -447,11 +479,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   <Bar dataKey="total_hours" name="Total Hours" fill="#D97706" />
                 </BarChart>
               </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                No utilization data available
-              </div>
-            )}
+            </AccessibleChartWrapper>
           </div>
 
           {/* Popular Equipment & Incident Trends */}
