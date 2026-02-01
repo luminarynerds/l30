@@ -129,6 +129,9 @@ const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 const RubricsPage = lazy(() => import('../pages/RubricsPage'))
 const RubricDetailPage = lazy(() => import('../pages/RubricDetailPage'))
 const RubricAssessPage = lazy(() => import('../pages/RubricAssessPage'))
+// Database pages
+const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
+const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -170,6 +173,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="releases" element={<ReleaseRadarPage />} />
               <Route path="digital" element={<DigitalResourcesPage />} />
               <Route path="streaming" element={<StreamingPage />} />
+              <Route path="databases" element={<DatabasesPage />} />
               <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
@@ -249,6 +253,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/staff" element={<StaffManagementPage />} />
               <Route path="admin/financial" element={<FinancialReportsPage />} />
               <Route path="admin/acquisition" element={<AcquisitionManagementPage />} />
+              <Route path="admin/databases" element={<AdminDatabasesPage />} />
               {/* Indie Author routes */}
               <Route path="indie" element={<IndieCatalogPage />} />
               <Route path="indie/discover" element={<IndieDiscoverPage />} />
