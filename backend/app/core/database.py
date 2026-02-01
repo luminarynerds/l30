@@ -14,10 +14,13 @@ engine_kwargs = {
 # Only add PostgreSQL-specific parameters if using PostgreSQL
 if "postgresql" in settings.database_url.lower():
     engine_kwargs["pool_pre_ping"] = True
-    engine_kwargs["pool_size"] = 20  # PERFORMANCE FIX: Increased from 10 for better concurrency under load
-    engine_kwargs["max_overflow"] = 30  # PERFORMANCE FIX: Increased from 20 to handle traffic spikes
-    engine_kwargs["pool_timeout"] = 30  # Wait max 30s for connection
-    engine_kwargs["pool_recycle"] = 3600  # Recycle connections after 1 hour
+    # Connection pool settings - configurable for horizontal scaling
+    # Total connections per instance = pool_size + max_overflow
+    # When scaling to N instances, ensure N * (pool_size + max_overflow) < PostgreSQL max_connections
+    engine_kwargs["pool_size"] = settings.db_pool_size
+    engine_kwargs["max_overflow"] = settings.db_max_overflow
+    engine_kwargs["pool_timeout"] = settings.db_pool_timeout
+    engine_kwargs["pool_recycle"] = settings.db_pool_recycle
     # Connection-level timeouts and SSL security
     connect_args = {
         "timeout": 10,  # Connection establishment timeout (asyncpg uses 'timeout' not 'connect_timeout')

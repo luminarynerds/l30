@@ -128,6 +128,21 @@ services:
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - WORKERS=4
+      # Storage configuration for horizontal scaling
+      - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
+      - STORAGE_LOCAL_PATH=/app/uploads
+      - S3_BUCKET=${S3_BUCKET:-}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      # Database pool settings for horizontal scaling
+      - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
+      - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
+    volumes:
+      # Persistent upload storage - REQUIRED for horizontal scaling with local backend
+      # For multi-instance deployments, use S3 or mount a shared NFS volume
+      - lsc_uploads:/app/uploads
     depends_on:
       database:
         condition: service_healthy
@@ -252,6 +267,14 @@ volumes:
     driver: local
   lsc_nginx_cache:
     driver: local
+  lsc_uploads:
+    driver: local
+    # For multi-instance horizontal scaling, replace with NFS or EFS driver:
+    # driver: local
+    # driver_opts:
+    #   type: nfs
+    #   o: addr=nfs-server.example.com,rw
+    #   device: ":/exports/lsc_uploads"
 
 networks:
   lsc_network:
