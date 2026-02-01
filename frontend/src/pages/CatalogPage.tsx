@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -26,12 +26,28 @@ import {
   Zap,
   BookText,
   Keyboard,
+  ArrowUpDown,
 } from 'lucide-react'
-import { type CatalogItem, searchCatalog } from '@/services/api'
+import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
+import { useDebounce } from '@/hooks/useDebounce'
+
+// Debounce delay for filter inputs (in milliseconds)
+const FILTER_DEBOUNCE_DELAY = 400
+
+// Sort options for catalog results
+const SORT_OPTIONS: { value: string; label: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
+  { value: 'relevance', label: 'Relevance', sortBy: 'relevance', sortDirection: 'desc' },
+  { value: 'title-asc', label: 'Title (A-Z)', sortBy: 'title', sortDirection: 'asc' },
+  { value: 'title-desc', label: 'Title (Z-A)', sortBy: 'title', sortDirection: 'desc' },
+  { value: 'author-asc', label: 'Author (A-Z)', sortBy: 'author', sortDirection: 'asc' },
+  { value: 'author-desc', label: 'Author (Z-A)', sortBy: 'author', sortDirection: 'desc' },
+  { value: 'year-desc', label: 'Year (Newest)', sortBy: 'year', sortDirection: 'desc' },
+  { value: 'year-asc', label: 'Year (Oldest)', sortBy: 'year', sortDirection: 'asc' },
+]
 
 // Storage key for search preferences
 const SEARCH_PREFS_KEY = 'lsc-catalog-search-prefs'
@@ -193,10 +209,8 @@ function ItemCard({
   onStopSpeak,
 }: ItemCardProps): React.ReactElement {
   const [imageError, setImageError] = useState(false)
-  const currentYear = new Date().getFullYear()
   const isNew = item.created_at ?
-    (currentYear - new Date(item.created_at).getFullYear()) === 0 &&
-    (new Date().getMonth() - new Date(item.created_at).getMonth()) <= 1
+    (Date.now() - new Date(item.created_at).getTime()) <= 30 * 24 * 60 * 60 * 1000
     : false
 
   const formatIcon = FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other
@@ -383,6 +397,8 @@ export default function CatalogPage(): React.ReactElement {
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
+  const [sortBy, setSortBy] = useState<CatalogSortBy>('relevance')
+  const [sortDirection, setSortDirection] = useState<CatalogSortDirection>('desc')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
 
@@ -394,6 +410,20 @@ export default function CatalogPage(): React.ReactElement {
     year_max: '',
     location: '',
   })
+
+  // Debounced filter values for API calls - immediate UI feedback, reduced API calls
+  const debouncedYearMin = useDebounce(filters.year_min, FILTER_DEBOUNCE_DELAY)
+  const debouncedYearMax = useDebounce(filters.year_max, FILTER_DEBOUNCE_DELAY)
+  const debouncedLocation = useDebounce(filters.location, FILTER_DEBOUNCE_DELAY)
+
+  // Create a debounced filters object for the API query
+  const debouncedFilters = useMemo(() => ({
+    item_type: filters.item_type,
+    status: filters.status,
+    year_min: debouncedYearMin,
+    year_max: debouncedYearMax,
+    location: debouncedLocation,
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation])
 
   // Year filter handlers with validation
   const handleYearMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -450,6 +480,14 @@ export default function CatalogPage(): React.ReactElement {
         if (typeof prefs.simplifiedView === 'boolean') {
           setSimplifiedView(prefs.simplifiedView)
         }
+
+        // Validate and restore sort preferences
+        if (typeof prefs.sortBy === 'string' && ['relevance', 'title', 'author', 'year'].includes(prefs.sortBy)) {
+          setSortBy(prefs.sortBy as CatalogSortBy)
+        }
+        if (typeof prefs.sortDirection === 'string' && ['asc', 'desc'].includes(prefs.sortDirection)) {
+          setSortDirection(prefs.sortDirection as CatalogSortDirection)
+        }
       }
     } catch (err) {
       console.error('Error loading search preferences:', err)
@@ -463,11 +501,13 @@ export default function CatalogPage(): React.ReactElement {
       localStorage.setItem(SEARCH_PREFS_KEY, JSON.stringify({
         filters,
         simplifiedView,
+        sortBy,
+        sortDirection,
       }))
     } catch {
       // Ignore errors saving preferences
     }
-  }, [filters, simplifiedView])
+  }, [filters, simplifiedView, sortBy, sortDirection])
 
   // Keyboard shortcuts - use refs to avoid re-subscribing
   const showFiltersRef = useRef(showFilters)
@@ -534,17 +574,20 @@ export default function CatalogPage(): React.ReactElement {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['catalog', submittedQuery, filters, showNewArrivals, currentPage, preferPagination],
+    // Use debouncedFilters in query key to prevent excessive API calls
+    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: () => searchCatalog({
       query: submittedQuery || undefined,
-      item_type: filters.item_type || undefined,
-      status: filters.status || undefined,
-      year_min: filters.year_min || undefined,
-      year_max: filters.year_max || undefined,
-      location: filters.location || undefined,
+      item_type: debouncedFilters.item_type || undefined,
+      status: debouncedFilters.status || undefined,
+      year_min: debouncedFilters.year_min || undefined,
+      year_max: debouncedFilters.year_max || undefined,
+      location: debouncedFilters.location || undefined,
       is_new: showNewArrivals || undefined,
       page: preferPagination ? currentPage : undefined,
       per_page: preferPagination ? 20 : undefined,
+      sort_by: sortBy,
+      sort_direction: sortDirection,
     }),
     enabled: true,
   })
@@ -588,6 +631,21 @@ export default function CatalogPage(): React.ReactElement {
     announceToScreenReader('Search cleared')
   }
 
+  const handleBrowseFormat = (formatType: string) => {
+    setSearchQuery('')
+    setSubmittedQuery('')
+    setFilters({
+      item_type: formatType,
+      status: '',
+      year_min: '',
+      year_max: '',
+      location: '',
+    })
+    setShowNewArrivals(false)
+    setCurrentPage(1)
+    announceToScreenReader(`Browsing ${FORMAT_LABELS[formatType] || formatType} collection`)
+  }
+
   const handleSpeak = (text: string, itemId: number) => {
     setSpeakingItemId(itemId)
     speakText(text, () => setSpeakingItemId(null))
@@ -597,6 +655,21 @@ export default function CatalogPage(): React.ReactElement {
     stopSpeaking()
     setSpeakingItemId(null)
   }
+
+  const handleSortChange = (value: string) => {
+    const option = SORT_OPTIONS.find(opt => opt.value === value)
+    if (option) {
+      setSortBy(option.sortBy)
+      setSortDirection(option.sortDirection)
+      setCurrentPage(1)
+      announceToScreenReader(`Sorted by ${option.label}`)
+    }
+  }
+
+  // Get the current sort value for the select
+  const currentSortValue = SORT_OPTIONS.find(
+    opt => opt.sortBy === sortBy && opt.sortDirection === sortDirection
+  )?.value || 'relevance'
 
   // Determine effective settings
   const effectiveQuietMode = quietMode || noFOMO
@@ -702,8 +775,33 @@ export default function CatalogPage(): React.ReactElement {
         </div>
       </form>
 
-      {/* View Toggle */}
-      <div className="max-w-2xl mx-auto flex justify-end gap-2">
+      {/* Sort and View Controls */}
+      <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
+        {/* Sort Dropdown */}
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="sort-select"
+            className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80"
+          >
+            <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Sort by</span>
+          </label>
+          <select
+            id="sort-select"
+            value={currentSortValue}
+            onChange={(e) => handleSortChange(e.target.value)}
+            aria-label="Sort results by"
+            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 cursor-pointer"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* View Toggle */}
         <button
           onClick={() => setSimplifiedView(!effectiveSimplifiedView)}
           className={clsx(
@@ -890,6 +988,14 @@ export default function CatalogPage(): React.ReactElement {
                 />
               </div>
 
+              {/* Year range validation warning */}
+              {filters.year_min && filters.year_max && parseInt(filters.year_min) > parseInt(filters.year_max) && (
+                <div className="sm:col-span-2 flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <span>Year From is greater than Year To. Results may be empty.</span>
+                </div>
+              )}
+
               {/* Location Filter */}
               <div className="sm:col-span-2">
                 <label htmlFor="filter-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
@@ -1023,6 +1129,33 @@ export default function CatalogPage(): React.ReactElement {
                 {t('catalog.clearYourFilters')}
               </button>
             </p>
+
+            {submittedQuery && (
+              <p className="text-sm mt-3">
+                Double-check your spelling, or try fewer or different keywords.
+              </p>
+            )}
+
+            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-sm mb-3">Or browse by format:</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {[
+                  { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'dvd', icon: <Film className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'audiobook', icon: <Headphones className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'ebook', icon: <Smartphone className="w-4 h-4" aria-hidden="true" /> },
+                ].map(({ type, icon }) => (
+                  <button
+                    key={type}
+                    onClick={() => handleBrowseFormat(type)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors"
+                  >
+                    {icon}
+                    <span>{FORMAT_LABELS[type]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>
