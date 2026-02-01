@@ -856,6 +856,17 @@ class StrainReview(Base):
     helpful_count = Column(Integer, default=0)
     report_count = Column(Integer, default=0)
 
+    # Edit tracking
+    edited_at = Column(DateTime(timezone=True), nullable=True)  # When review was last edited
+    edited_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # User who made the edit
+    edit_count = Column(Integer, default=0)  # Total number of edits
+
+    # Deletion tracking (soft delete)
+    is_deleted = Column(Boolean, default=False, index=True)
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+    deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    deletion_reason = Column(String(500), nullable=True)
+
     # Metadata
     is_anonymous = Column(Boolean, default=False)  # Hide username
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -865,8 +876,15 @@ class StrainReview(Base):
     strain = relationship("CannabisStrain", back_populates="reviews")
     user = relationship("User", foreign_keys=[user_id], backref="strain_reviews")
     moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    edited_by = relationship("User", foreign_keys=[edited_by_id])
+    deleted_by = relationship("User", foreign_keys=[deleted_by_id])
     helpful_votes = relationship(
         "ReviewHelpfulVote",
+        back_populates="review",
+        cascade="all, delete-orphan"
+    )
+    edit_history = relationship(
+        "StrainReviewEditHistory",
         back_populates="review",
         cascade="all, delete-orphan"
     )
@@ -875,6 +893,54 @@ class StrainReview(Base):
         CheckConstraint("rating >= 1 AND rating <= 5", name="check_review_rating_range"),
         UniqueConstraint("strain_id", "user_id", name="uq_strain_user_review"),
     )
+
+
+class StrainReviewEditHistory(Base):
+    """
+    Track edit history for cannabis strain reviews.
+
+    Maintains a complete audit trail of changes to review content without
+    overwriting the original content, allowing staff to see what changed and when.
+    """
+
+    __tablename__ = "strain_review_edit_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    review_id = Column(
+        Integer,
+        ForeignKey("strain_reviews.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    # Original content before edit
+    title_before = Column(String(200), nullable=True)
+    review_text_before = Column(Text, nullable=True)
+    rating_before = Column(Integer, nullable=True)
+    effects_experienced_before = Column(JSONB, default=[])
+    medical_benefits_before = Column(JSONB, default=[])
+    pros_before = Column(JSONB, default=[])
+    cons_before = Column(JSONB, default=[])
+
+    # New content after edit
+    title_after = Column(String(200), nullable=True)
+    review_text_after = Column(Text, nullable=True)
+    rating_after = Column(Integer, nullable=True)
+    effects_experienced_after = Column(JSONB, default=[])
+    medical_benefits_after = Column(JSONB, default=[])
+    pros_after = Column(JSONB, default=[])
+    cons_after = Column(JSONB, default=[])
+
+    # Edit details
+    edited_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
+    edit_reason = Column(String(500), nullable=True)  # Why was it edited?
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    review = relationship("StrainReview", back_populates="edit_history")
+    edited_by = relationship("User", foreign_keys=[edited_by_id])
 
 
 class ReviewHelpfulVote(Base):
