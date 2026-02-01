@@ -101,6 +101,9 @@ const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
+const StaffAnalyticsPage = lazy(() => import('../pages/StaffAnalyticsPage'))
+const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
+const StaffRoomsPage = lazy(() => import('../pages/StaffRoomsPage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -218,6 +221,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/acquisition" element={<StaffAcquisitionPage />} />
               <Route path="staff/inventory" element={<StaffInventoryPage />} />
               <Route path="staff/reports" element={<CirculationReportsPage />} />
+              <Route path="staff/analytics" element={<StaffAnalyticsPage />} />
               <Route path="read-to-reduce" element={<ReadToReducePage />} />
               <Route path="staff/reading-review" element={<ReadingLogsReviewPage />} />
               <Route path="admin/reading-programs" element={<AdminReadingProgramsPage />} />
@@ -272,6 +276,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
               <Route path="staff/makerspace" element={<StaffMakerspacePage />} />
               <Route path="staff/lost-damaged" element={<StaffLostDamagedPage />} />
+              <Route path="staff/picks" element={<StaffPicksPage />} />
+              <Route path="staff/rooms" element={<StaffRoomsPage />} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
               <Route path="staff/inventory-management" element={<InventoryManagementPage />} />

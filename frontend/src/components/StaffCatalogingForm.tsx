@@ -1,8 +1,5 @@
-import { useState } from 'react'
 import { Loader2, Check, X, AlertCircle } from 'lucide-react'
 import ProgressiveDisclosure from './ProgressiveDisclosure'
-import AutoSaveIndicator from './AutoSaveIndicator'
-import { useAutoSave } from '../hooks/useAutoSave'
 
 interface FormData {
   title: string
@@ -25,7 +22,6 @@ interface StaffCatalogingFormProps {
   onSubmit: (e: React.FormEvent) => void
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
   onClose: () => void
-  onAutoSave?: (data: FormData) => Promise<void>
 }
 
 const ITEM_TYPES = [
@@ -61,16 +57,7 @@ export default function StaffCatalogingForm({
   onSubmit,
   onChange,
   onClose,
-  onAutoSave
 }: StaffCatalogingFormProps): React.ReactElement {
-  // Auto-save hook (if provided)
-  const autoSave = onAutoSave ? useAutoSave({
-    data: formData,
-    onSave: onAutoSave,
-    delay: 2000,
-    enabled: isEditing // Only auto-save when editing existing items
-  }) : null
-
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -80,14 +67,6 @@ export default function StaffCatalogingForm({
             <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {isEditing ? "Edit Item" : "Add New Item"}
             </h2>
-            {autoSave && (
-              <AutoSaveIndicator
-                status={autoSave.status}
-                lastSaved={autoSave.lastSaved}
-                error={autoSave.error}
-                className="mt-1"
-              />
-            )}
           </div>
           <button
             onClick={onClose}

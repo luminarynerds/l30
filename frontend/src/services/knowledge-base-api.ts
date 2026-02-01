@@ -81,7 +81,7 @@ export async function getKnowledgeBaseEntries(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number; page: number }>(`/knowledge-base${query}`, { token: token || undefined })
+    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number; page: number }>(`/knowledge-base${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -93,7 +93,7 @@ export async function getKnowledgeBaseEntries(params?: {
 export async function getKnowledgeBaseEntry(id: number): Promise<KnowledgeBaseEntry> {
   const token = getAccessToken()
   try {
-    return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/${id}`, { token: token || undefined })
+    return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/${id}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -107,7 +107,7 @@ export async function markEntryHelpful(id: number): Promise<{ helpful_count: num
   try {
     return await fetchApi<{ helpful_count: number }>(`/knowledge-base/${id}/helpful`, {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -129,7 +129,7 @@ export async function getReadAlikes(params?: {
   if (params?.page) searchParams.set('page', params.page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: ReadAlike[]; total: number }>(`/knowledge-base/read-alikes${query}`, { token: token || undefined })
+    return await fetchApi<{ items: ReadAlike[]; total: number }>(`/knowledge-base/read-alikes${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -148,7 +148,7 @@ export async function getFAQs(params?: {
   if (params?.page) searchParams.set('page', params.page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number }>(`/knowledge-base/faqs${query}`, { token: token || undefined })
+    return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number }>(`/knowledge-base/faqs${query}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
@@ -163,7 +163,7 @@ export async function createKnowledgeBaseEntry(data: KnowledgeBaseCreateData): P
   try {
     return await fetchApi<KnowledgeBaseEntry>('/knowledge-base', {
       method: 'POST',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -179,7 +179,7 @@ export async function updateKnowledgeBaseEntry(id: number, data: KnowledgeBaseUp
   try {
     return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/admin/entries/${id}`, {
       method: 'PUT',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
@@ -195,7 +195,7 @@ export async function deleteKnowledgeBaseEntry(id: number): Promise<void> {
   try {
     await fetchApi<void>(`/knowledge-base/admin/entries/${id}`, {
       method: 'DELETE',
-      token: token || undefined,
+      ...(token ? { token } : {}),
       skipJsonParse: true,
     })
   } catch (error) {
@@ -209,7 +209,7 @@ export async function deleteKnowledgeBaseEntry(id: number): Promise<void> {
 export async function getKnowledgeBaseStats(): Promise<KnowledgeBaseStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<KnowledgeBaseStats>('/knowledge-base/admin/entries/stats/summary', { token: token || undefined })
+    return await fetchApi<KnowledgeBaseStats>('/knowledge-base/admin/entries/stats/summary', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
