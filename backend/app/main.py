@@ -2,14 +2,14 @@ import sentry_sdk
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, auth, board, catalog, circulation,
+                     ai_tools, announcements, api_status, auth, board, catalog, circulation,
                      cohorts, community, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
@@ -215,6 +215,7 @@ app.include_router(lifecycle.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
 app.include_router(knowledge_base.router, prefix="/api/v1")
 app.include_router(announcements.router, prefix="/api/v1")
+app.include_router(api_status.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
 app.include_router(learning_paths.router, prefix="/api/v1")
@@ -337,6 +338,12 @@ async def shutdown_event():
 async def health_check():
     """Basic health check endpoint (no logging)."""
     return {"status": "healthy", "service": "lsc-library"}
+
+
+@app.get("/status")
+async def status_redirect():
+    """Redirect to the API status dashboard."""
+    return RedirectResponse(url="/api/v1/api-status/dashboard")
 
 
 @app.get("/api/v1/health")
