@@ -1354,6 +1354,26 @@ def init_scheduler() -> None:
         misfire_grace_time=1800,  # 30 minute grace period
     )
 
+    # Database subscription status update at 1 AM
+    scheduler.add_job(
+        update_database_subscription_statuses,
+        CronTrigger(hour=1, minute=0),
+        id="database_subscription_status_update",
+        name="Database Subscription Status Update",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    # Database subscription renewal notifications at 8 AM
+    scheduler.add_job(
+        send_database_renewal_notifications,
+        CronTrigger(hour=8, minute=0),
+        id="database_renewal_notifications",
+        name="Database Subscription Renewal Notifications",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -1370,6 +1390,8 @@ def init_scheduler() -> None:
                 "room_reservation_completion (every 15 minutes)",
                 "room_reservation_reminders (7:00 AM)",
                 "annual_closure_renewal (January 1st, 1:00 AM)",
+                "database_subscription_status_update (1:00 AM)",
+                "database_renewal_notifications (8:00 AM)",
             ],
         },
     )
@@ -1388,3 +1410,325 @@ def shutdown_scheduler() -> None:
 def get_scheduler() -> Optional[AsyncIOScheduler]:
     """Get the current scheduler instance (for testing/monitoring)."""
     return scheduler
+
+
+async def send_database_renewal_notifications() -> None:
+    """Send renewal reminder notifications for expiring database subscriptions.
+
+    This job runs daily at 8 AM and:
+    1. Finds subscriptions expiring within their renewal_reminder_days window
+    2. Checks if a reminder was already sent recently
+    3. Sends reminder email to renewal contact or vendor contact
+    4. Records the notification for audit purposes
+
+    Reminder schedule:
+    - 60 days before expiration (or custom renewal_reminder_days)
+    - 30 days before expiration
+    - 7 days before expiration
+    - On expiration day
+    """
+    logger.info("Starting database subscription renewal notification job")
+    notifications_sent = 0
+    subscriptions_checked = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from ..models.database_subscription import (
+                DatabaseRenewalNotification,
+                DatabaseSubscription,
+                SubscriptionStatus,
+            )
+
+            today = date.today()
+
+            # Find all active subscriptions that might need notifications
+            stmt = (
+                select(DatabaseSubscription)
+                .options(
+                    joinedload(DatabaseSubscription.vendor),
+                )
+                .where(
+                    and_(
+                        DatabaseSubscription.is_active == True,
+                        DatabaseSubscription.subscription_end >= today,
+                    )
+                )
+            )
+
+            result = await db.execute(stmt)
+            subscriptions = result.unique().scalars().all()
+
+            logger.info(f"Found {len(subscriptions)} active subscriptions to check")
+
+            for subscription in subscriptions:
+                subscriptions_checked += 1
+                try:
+                    days_until_expiry = (subscription.subscription_end - today).days
+
+                    # Determine notification type based on days remaining
+                    notification_type = None
+                    if days_until_expiry == 0:
+                        notification_type = "expired"
+                    elif days_until_expiry <= 7:
+                        notification_type = "7_day"
+                    elif days_until_expiry <= 30:
+                        notification_type = "30_day"
+                    elif days_until_expiry <= subscription.renewal_reminder_days:
+                        notification_type = f"{subscription.renewal_reminder_days}_day"
+
+                    if not notification_type:
+                        continue
+
+                    # Check if this notification was already sent
+                    existing_notification = await db.execute(
+                        select(DatabaseRenewalNotification)
+                        .where(
+                            and_(
+                                DatabaseRenewalNotification.subscription_id == subscription.id,
+                                DatabaseRenewalNotification.notification_type == notification_type,
+                            )
+                        )
+                    )
+                    if existing_notification.scalar_one_or_none():
+                        continue
+
+                    # Determine recipient email
+                    recipient_email = (
+                        subscription.renewal_contact_email
+                        or (subscription.vendor.support_email if subscription.vendor else None)
+                        or (subscription.vendor.account_rep_email if subscription.vendor else None)
+                    )
+
+                    if not recipient_email:
+                        logger.warning(
+                            f"No email configured for subscription {subscription.id}: {subscription.name}"
+                        )
+                        continue
+
+                    # Send the renewal reminder email
+                    email_sent = await _send_database_renewal_email(
+                        subscription=subscription,
+                        recipient_email=recipient_email,
+                        notification_type=notification_type,
+                        days_until_expiry=days_until_expiry,
+                    )
+
+                    # Record the notification
+                    notification = DatabaseRenewalNotification(
+                        subscription_id=subscription.id,
+                        notification_type=notification_type,
+                        sent_to=recipient_email,
+                        delivered=email_sent,
+                    )
+                    db.add(notification)
+
+                    if email_sent:
+                        subscription.last_renewal_reminder = datetime.now(timezone.utc)
+                        notifications_sent += 1
+                        logger.info(
+                            f"Sent {notification_type} renewal reminder for: {subscription.name}",
+                            extra={"subscription_id": subscription.id, "days_until_expiry": days_until_expiry},
+                        )
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing subscription {subscription.id}: {e}",
+                        exc_info=True,
+                    )
+                    errors += 1
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Database subscription renewal notification job completed",
+            extra={
+                "subscriptions_checked": subscriptions_checked,
+                "notifications_sent": notifications_sent,
+                "errors": errors,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Fatal error in renewal notification job: {e}", exc_info=True)
+        raise
+
+
+async def _send_database_renewal_email(
+    subscription,
+    recipient_email: str,
+    notification_type: str,
+    days_until_expiry: int,
+) -> bool:
+    """Send database subscription renewal reminder email.
+
+    Args:
+        subscription: DatabaseSubscription instance
+        recipient_email: Email address to send to
+        notification_type: Type of notification (60_day, 30_day, 7_day, expired)
+        days_until_expiry: Days until subscription expires
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    if notification_type == "expired":
+        subject = f"[ACTION REQUIRED] Database Subscription Expired: {subscription.name}"
+        urgency_color = "#D32F2F"  # Red
+        urgency_message = "This subscription has expired today."
+    elif notification_type == "7_day":
+        subject = f"[URGENT] Database Subscription Expiring in {days_until_expiry} Days: {subscription.name}"
+        urgency_color = "#FF9800"  # Orange
+        urgency_message = f"This subscription will expire in {days_until_expiry} days."
+    else:
+        subject = f"Database Subscription Renewal Reminder: {subscription.name}"
+        urgency_color = "#1976D2"  # Blue
+        urgency_message = f"This subscription will expire in {days_until_expiry} days."
+
+    cost_info = ""
+    if subscription.annual_cost:
+        cost_info = f"""
+        <tr>
+            <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">Annual Cost</td>
+            <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">${subscription.annual_cost:,.2f}</td>
+        </tr>
+        """
+
+    vendor_info = ""
+    if subscription.vendor:
+        vendor_info = f"""
+        <h3 style="color: {COLORS['heading']};">Vendor Contact</h3>
+        <p>
+            <strong>{subscription.vendor.name}</strong><br>
+            {f'Account Rep: {subscription.vendor.account_rep_name}<br>' if subscription.vendor.account_rep_name else ''}
+            {f'Email: {subscription.vendor.account_rep_email}<br>' if subscription.vendor.account_rep_email else ''}
+            {f'Phone: {subscription.vendor.account_rep_phone}<br>' if subscription.vendor.account_rep_phone else ''}
+        </p>
+        """
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background-color: {urgency_color}; color: white; padding: 15px; text-align: center;">
+            <h2 style="margin: 0;">Database Subscription Renewal Reminder</h2>
+        </div>
+
+        <div style="padding: 20px;">
+            <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <p style="margin: 0; font-size: 16px; color: {urgency_color};">
+                    <strong>{urgency_message}</strong>
+                </p>
+            </div>
+
+            <h3 style="color: {COLORS['heading']};">Subscription Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']}; width: 40%;">Database Name</td>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};"><strong>{subscription.name}</strong></td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">Category</td>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">{subscription.category.replace('_', ' ').title()}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">Expiration Date</td>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">{subscription.subscription_end.strftime('%B %d, %Y')}</td>
+                </tr>
+                {cost_info}
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">Contract Number</td>
+                    <td style="padding: 8px; border-bottom: 1px solid {COLORS['divider']};">{subscription.contract_number or 'N/A'}</td>
+                </tr>
+            </table>
+
+            {vendor_info}
+
+            <div style="margin-top: 20px; padding: 15px; background-color: #E3F2FD; border-radius: 8px;">
+                <h4 style="margin-top: 0; color: {COLORS['heading']};">Next Steps</h4>
+                <ol style="color: {COLORS['body']}; padding-left: 20px;">
+                    <li>Review usage statistics to determine renewal value</li>
+                    <li>Contact vendor to negotiate renewal terms</li>
+                    <li>Update subscription dates in the library system</li>
+                    <li>Process purchase order and payment</li>
+                </ol>
+            </div>
+
+            {f'<p style="margin-top: 20px;"><strong>Notes:</strong> {subscription.renewal_notes}</p>' if subscription.renewal_notes else ''}
+        </div>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 20px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px; text-align: center;">
+            {settings.app_name} - Database Subscription Management<br>
+            This is an automated reminder. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(recipient_email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send renewal reminder email",
+            extra={
+                "subscription_id": subscription.id,
+                "recipient": recipient_email,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        return False
+
+
+async def update_database_subscription_statuses() -> None:
+    """Update status of all database subscriptions based on dates.
+
+    This job runs daily at 1 AM and:
+    1. Marks expired subscriptions as EXPIRED
+    2. Marks soon-to-expire subscriptions as EXPIRING_SOON
+    3. Marks trial subscriptions appropriately
+    """
+    logger.info("Starting database subscription status update job")
+    updated = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from ..models.database_subscription import (
+                DatabaseSubscription,
+                SubscriptionStatus,
+            )
+
+            today = date.today()
+
+            # Get all subscriptions
+            result = await db.execute(select(DatabaseSubscription))
+            subscriptions = result.scalars().all()
+
+            for sub in subscriptions:
+                old_status = sub.status
+                new_status = old_status
+
+                if sub.subscription_end < today:
+                    new_status = SubscriptionStatus.EXPIRED.value
+                elif sub.trial_end and sub.trial_end >= today:
+                    new_status = SubscriptionStatus.TRIAL.value
+                elif sub.subscription_start > today:
+                    new_status = SubscriptionStatus.PENDING.value
+                elif sub.is_expiring_soon:
+                    new_status = SubscriptionStatus.EXPIRING_SOON.value
+                else:
+                    new_status = SubscriptionStatus.ACTIVE.value
+
+                if old_status != new_status:
+                    sub.status = new_status
+                    updated += 1
+                    logger.debug(
+                        f"Updated subscription {sub.id} status: {old_status} -> {new_status}"
+                    )
+
+            await db.commit()
+
+        logger.info(
+            "Database subscription status update completed",
+            extra={"subscriptions_updated": updated},
+        )
+    except Exception as e:
+        logger.error(f"Error updating subscription statuses: {e}", exc_info=True)
+        raise
