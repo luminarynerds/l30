@@ -455,6 +455,43 @@ class ReviewModerationAction(BaseModel):
     moderation_notes: Optional[str] = Field(None, max_length=1000)
 
 
+class ReviewDeleteRequest(BaseModel):
+    """Schema for deleting a review."""
+
+    reason: Optional[str] = Field(None, max_length=500, description="Optional reason for deletion")
+
+
+class ReviewEditHistoryItem(BaseModel):
+    """Schema for a single edit in review edit history."""
+
+    id: int
+    edited_by_id: int
+    edit_reason: Optional[str]
+    created_at: datetime
+    # Show what changed
+    title_before: Optional[str]
+    title_after: Optional[str]
+    review_text_before: Optional[str]
+    review_text_after: Optional[str]
+    rating_before: Optional[int]
+    rating_after: Optional[int]
+
+    class Config:
+        from_attributes = True
+
+
+class StrainReviewResponseWithEdits(StrainReviewResponse):
+    """Extended review response with edit tracking information."""
+
+    edited_at: Optional[datetime] = None
+    edit_count: int = 0
+    edited_by_id: Optional[int] = None
+    is_deleted: bool = False
+    deleted_at: Optional[datetime] = None
+    deletion_reason: Optional[str] = None
+    edit_history: List[ReviewEditHistoryItem] = Field(default_factory=list)
+
+
 # ============================================================================
 # JOURNAL AND PERSONAL TRACKING SCHEMAS
 # ============================================================================

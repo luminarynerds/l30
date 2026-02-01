@@ -729,6 +729,44 @@ async def update_review(
     return StrainReviewResponse.model_validate(review)
 
 
+@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_review(
+    review_id: int,
+    delete_data: ReviewDeleteRequest = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a review (author or staff only)."""
+    from sqlalchemy import select
+    from ...models.cannabis_strain import StrainReview
+    from datetime import datetime, timezone
+
+    await require_age_verified(db, current_user)
+
+    # Fetch the review
+    result = await db.execute(select(StrainReview).filter(StrainReview.id == review_id))
+    review = result.scalar_one_or_none()
+
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+
+    # Check authorization
+    is_author = review.user_id == current_user.id
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+
+    if not (is_author or is_staff):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this review")
+
+    # Soft delete the review
+    review.is_deleted = True
+    review.deleted_at = datetime.now(timezone.utc)
+    review.deleted_by_id = current_user.id
+    review.deletion_reason = delete_data.reason if delete_data else None
+
+    await db.commit()
+    return None
+
+
 @router.post("/reviews/{review_id}/helpful")
 async def vote_review_helpful(
     review_id: int,

@@ -16,15 +16,17 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from datetime import datetime, timedelta, timezone as tz
+
 from ...core.database import get_db
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...models.indie_author import (
     IndieEbook, IndieEbookBorrow, IndieEbookWaitlist,
     EbookSubmissionStatus, EbookFormat, BorrowStatus
 )
 from ...schemas.indie_author import (
     BorrowRequest, BorrowResponse, ActiveBorrowResponse,
-    ReturnRequest, WaitlistResponse
+    ReturnRequest, WaitlistResponse, ReviewDeleteRequest, ReviewRestoreRequest
 )
 from ...services.indie_ebook_service import get_file_service, get_lending_service
 from ...utils.range_response import create_range_response
@@ -278,3 +280,92 @@ async def download_ebook(
         filename=safe_filename,
         include_etag=True
     )
+
+
+# ============================================================================
+# Review Management Endpoints
+# ============================================================================
+
+
+@router.delete("/borrows/{borrow_id}/review", status_code=204)
+async def delete_review(
+    borrow_id: int,
+    delete_data: ReviewDeleteRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Delete a review from a borrow (author within 24h or staff always)."""
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(IndieEbookBorrow.id == borrow_id)
+    )
+    borrow = result.scalar_one_or_none()
+
+    if not borrow:
+        raise HTTPException(status_code=404, detail="Borrow not found")
+
+    # Check if review exists
+    if not borrow.rating and not borrow.review_text:
+        raise HTTPException(status_code=404, detail="No review found for this borrow")
+
+    # Check authorization
+    is_author = borrow.user_id == current_user.id
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+
+    if is_author and borrow.review_created_at:
+        # Author can only delete within 24 hours
+        time_elapsed = datetime.now(tz.utc) - borrow.review_created_at
+        if time_elapsed > timedelta(hours=24):
+            raise HTTPException(
+                status_code=403,
+                detail="Reviews can only be deleted within 24 hours of posting"
+            )
+    elif not is_staff:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this review")
+
+    # Soft delete the review
+    borrow.is_review_deleted = True
+    borrow.review_deleted_at = datetime.now(tz.utc)
+    borrow.review_deleted_by_id = current_user.id
+    borrow.deletion_reason = delete_data.reason if delete_data else None
+
+    await db.commit()
+    return None
+
+
+@router.post("/borrows/{borrow_id}/review/restore", status_code=200)
+async def restore_review(
+    borrow_id: int,
+    restore_data: ReviewRestoreRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Restore a deleted review (staff only)."""
+    # Check staff permission
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(IndieEbookBorrow.id == borrow_id)
+    )
+    borrow = result.scalar_one_or_none()
+
+    if not borrow:
+        raise HTTPException(status_code=404, detail="Borrow not found")
+
+    if not borrow.is_review_deleted:
+        raise HTTPException(status_code=400, detail="Review is not deleted")
+
+    # Restore the review
+    borrow.is_review_deleted = False
+    borrow.review_deleted_at = None
+    borrow.review_deleted_by_id = None
+    borrow.deletion_reason = None
+
+    await db.commit()
+
+    return {
+        "message": "Review restored successfully",
+        "borrow_id": borrow.id
+    }
