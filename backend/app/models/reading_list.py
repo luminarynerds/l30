@@ -1,6 +1,6 @@
 """Reading list models for users to create and manage lists."""
 
-from sqlalchemy import (Column, DateTime, ForeignKey, Integer, String, Text,
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String, Text,
                         UniqueConstraint)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -19,6 +19,7 @@ class ReadingList(Base):
     )
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
+    is_public = Column(Boolean, default=False, index=True)  # Privacy setting for reading list
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
