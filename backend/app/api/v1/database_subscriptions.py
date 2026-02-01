@@ -1,0 +1,833 @@
+"""
+Database Subscription Management API Endpoints.
+
+Provides endpoints for:
+- Database subscription CRUD (admin)
+- Proxy configuration management
+- Vendor management
+- Public A-Z database list (patrons)
+- Usage statistics
+- Access logging
+"""
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from hashlib import sha256
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...models.database_subscription import (
+    DatabaseAccessLog,
+    DatabaseRenewalNotification,
+    DatabaseSubscription,
+    DatabaseUsageStats,
+    DatabaseVendor,
+    ProxyConfiguration,
+    SubscriptionStatus,
+)
+from ...models.user import User, UserRole
+from ...schemas.database_subscription import (
+    DatabaseAccessLogCreate,
+    DatabaseAccessLogResponse,
+    DatabaseAZListResponse,
+    DatabaseSubscriptionCreate,
+    DatabaseSubscriptionPublic,
+    DatabaseSubscriptionResponse,
+    DatabaseSubscriptionUpdate,
+    DatabaseSubscriptionWithVendor,
+    DatabaseUsageStatsCreate,
+    DatabaseUsageStatsResponse,
+    DatabaseUsageSummary,
+    DatabaseVendorCreate,
+    DatabaseVendorResponse,
+    DatabaseVendorUpdate,
+    ProxyConfigurationCreate,
+    ProxyConfigurationResponse,
+    ProxyConfigurationUpdate,
+    ProxyUrlRequest,
+    ProxyUrlResponse,
+    RenewalNotificationResponse,
+    SubscriptionDashboard,
+    SubscriptionExpirationAlert,
+)
+from .auth import get_current_user, get_current_user_optional
+
+router = APIRouter(prefix="/databases", tags=["databases"])
+
+
+def is_admin_or_staff(user: User) -> bool:
+    """Check if user is admin or staff."""
+    return user.role in [UserRole.ADMIN, UserRole.STAFF, UserRole.DIRECTOR]
+
+
+def require_admin_or_staff(user: User) -> None:
+    """Require admin or staff role."""
+    if not is_admin_or_staff(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only staff and administrators can access this resource"
+        )
+
+
+def update_subscription_status(subscription: DatabaseSubscription) -> None:
+    """Update subscription status based on dates."""
+    today = date.today()
+
+    if subscription.subscription_end < today:
+        subscription.status = SubscriptionStatus.EXPIRED.value
+    elif subscription.is_expiring_soon:
+        subscription.status = SubscriptionStatus.EXPIRING_SOON.value
+    elif subscription.trial_end and subscription.trial_end >= today:
+        subscription.status = SubscriptionStatus.TRIAL.value
+    elif subscription.subscription_start > today:
+        subscription.status = SubscriptionStatus.PENDING.value
+    else:
+        subscription.status = SubscriptionStatus.ACTIVE.value
+
+
+# ============ PROXY CONFIGURATION ============
+
+
+@router.get("/proxy-configs", response_model=List[ProxyConfigurationResponse])
+async def list_proxy_configs(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all proxy configurations (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(
+        select(ProxyConfiguration).order_by(ProxyConfiguration.name)
+    )
+    return result.scalars().all()
+
+
+@router.post("/proxy-configs", response_model=ProxyConfigurationResponse, status_code=status.HTTP_201_CREATED)
+async def create_proxy_config(
+    config_in: ProxyConfigurationCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new proxy configuration (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create proxy configs")
+
+    # If setting as default, unset other defaults
+    if config_in.is_default:
+        await db.execute(
+            select(ProxyConfiguration).where(ProxyConfiguration.is_default == True)
+        )
+        existing_defaults = (await db.execute(
+            select(ProxyConfiguration).where(ProxyConfiguration.is_default == True)
+        )).scalars().all()
+        for existing in existing_defaults:
+            existing.is_default = False
+
+    config = ProxyConfiguration(**config_in.model_dump(), created_by_id=current_user.id)
+    db.add(config)
+    await db.commit()
+    await db.refresh(config)
+    return config
+
+
+@router.put("/proxy-configs/{config_id}", response_model=ProxyConfigurationResponse)
+async def update_proxy_config(
+    config_id: int,
+    config_update: ProxyConfigurationUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a proxy configuration (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update proxy configs")
+
+    result = await db.execute(select(ProxyConfiguration).where(ProxyConfiguration.id == config_id))
+    config = result.scalar_one_or_none()
+
+    if not config:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proxy configuration not found")
+
+    update_data = config_update.model_dump(exclude_unset=True)
+
+    # Handle default flag
+    if update_data.get("is_default"):
+        existing_defaults = (await db.execute(
+            select(ProxyConfiguration).where(
+                ProxyConfiguration.is_default == True,
+                ProxyConfiguration.id != config_id
+            )
+        )).scalars().all()
+        for existing in existing_defaults:
+            existing.is_default = False
+
+    for field, value in update_data.items():
+        setattr(config, field, value)
+
+    await db.commit()
+    await db.refresh(config)
+    return config
+
+
+@router.delete("/proxy-configs/{config_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_proxy_config(
+    config_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a proxy configuration (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete proxy configs")
+
+    result = await db.execute(select(ProxyConfiguration).where(ProxyConfiguration.id == config_id))
+    config = result.scalar_one_or_none()
+
+    if not config:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proxy configuration not found")
+
+    # Check if any subscriptions use this config
+    subs_using = await db.execute(
+        select(func.count(DatabaseSubscription.id)).where(
+            DatabaseSubscription.proxy_config_id == config_id
+        )
+    )
+    if subs_using.scalar() > 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot delete proxy configuration that is in use by subscriptions"
+        )
+
+    await db.delete(config)
+    await db.commit()
+
+
+# ============ DATABASE VENDORS ============
+
+
+@router.get("/vendors", response_model=List[DatabaseVendorResponse])
+async def list_vendors(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all database vendors (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(
+        select(DatabaseVendor).order_by(DatabaseVendor.name)
+    )
+    return result.scalars().all()
+
+
+@router.post("/vendors", response_model=DatabaseVendorResponse, status_code=status.HTTP_201_CREATED)
+async def create_vendor(
+    vendor_in: DatabaseVendorCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new database vendor (staff only)."""
+    require_admin_or_staff(current_user)
+
+    # Check for duplicate name
+    existing = await db.execute(
+        select(DatabaseVendor).where(DatabaseVendor.name == vendor_in.name)
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Vendor with this name already exists"
+        )
+
+    vendor = DatabaseVendor(**vendor_in.model_dump())
+    db.add(vendor)
+    await db.commit()
+    await db.refresh(vendor)
+    return vendor
+
+
+@router.put("/vendors/{vendor_id}", response_model=DatabaseVendorResponse)
+async def update_vendor(
+    vendor_id: int,
+    vendor_update: DatabaseVendorUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a database vendor (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(select(DatabaseVendor).where(DatabaseVendor.id == vendor_id))
+    vendor = result.scalar_one_or_none()
+
+    if not vendor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+
+    update_data = vendor_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(vendor, field, value)
+
+    await db.commit()
+    await db.refresh(vendor)
+    return vendor
+
+
+@router.delete("/vendors/{vendor_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_vendor(
+    vendor_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a database vendor (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete vendors")
+
+    result = await db.execute(select(DatabaseVendor).where(DatabaseVendor.id == vendor_id))
+    vendor = result.scalar_one_or_none()
+
+    if not vendor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+
+    await db.delete(vendor)
+    await db.commit()
+
+
+# ============ DATABASE SUBSCRIPTIONS ============
+
+
+@router.get("/subscriptions", response_model=List[DatabaseSubscriptionWithVendor])
+async def list_subscriptions(
+    status_filter: Optional[str] = None,
+    category: Optional[str] = None,
+    vendor_id: Optional[int] = None,
+    include_inactive: bool = False,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all database subscriptions (staff only)."""
+    require_admin_or_staff(current_user)
+
+    query = select(DatabaseSubscription).options(selectinload(DatabaseSubscription.vendor))
+
+    if not include_inactive:
+        query = query.where(DatabaseSubscription.is_active == True)
+
+    if status_filter:
+        query = query.where(DatabaseSubscription.status == status_filter)
+
+    if category:
+        query = query.where(DatabaseSubscription.category == category)
+
+    if vendor_id:
+        query = query.where(DatabaseSubscription.vendor_id == vendor_id)
+
+    query = query.order_by(DatabaseSubscription.name)
+    result = await db.execute(query)
+    subscriptions = result.scalars().all()
+
+    # Update statuses before returning
+    for sub in subscriptions:
+        update_subscription_status(sub)
+
+    await db.commit()
+    return subscriptions
+
+
+@router.get("/subscriptions/{subscription_id}", response_model=DatabaseSubscriptionWithVendor)
+async def get_subscription(
+    subscription_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get a specific database subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.vendor))
+        .where(DatabaseSubscription.id == subscription_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+
+    update_subscription_status(subscription)
+    await db.commit()
+    return subscription
+
+
+@router.post("/subscriptions", response_model=DatabaseSubscriptionResponse, status_code=status.HTTP_201_CREATED)
+async def create_subscription(
+    subscription_in: DatabaseSubscriptionCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new database subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    # Validate vendor exists
+    if subscription_in.vendor_id:
+        vendor_result = await db.execute(
+            select(DatabaseVendor).where(DatabaseVendor.id == subscription_in.vendor_id)
+        )
+        if not vendor_result.scalar_one_or_none():
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Vendor not found")
+
+    # Validate proxy config exists
+    if subscription_in.proxy_config_id:
+        config_result = await db.execute(
+            select(ProxyConfiguration).where(ProxyConfiguration.id == subscription_in.proxy_config_id)
+        )
+        if not config_result.scalar_one_or_none():
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Proxy configuration not found")
+
+    subscription = DatabaseSubscription(
+        **subscription_in.model_dump(),
+        created_by_id=current_user.id
+    )
+    update_subscription_status(subscription)
+
+    db.add(subscription)
+    await db.commit()
+    await db.refresh(subscription)
+    return subscription
+
+
+@router.put("/subscriptions/{subscription_id}", response_model=DatabaseSubscriptionResponse)
+async def update_subscription(
+    subscription_id: int,
+    subscription_update: DatabaseSubscriptionUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a database subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(
+        select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+
+    update_data = subscription_update.model_dump(exclude_unset=True)
+
+    # Validate vendor if changing
+    if "vendor_id" in update_data and update_data["vendor_id"]:
+        vendor_result = await db.execute(
+            select(DatabaseVendor).where(DatabaseVendor.id == update_data["vendor_id"])
+        )
+        if not vendor_result.scalar_one_or_none():
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Vendor not found")
+
+    for field, value in update_data.items():
+        setattr(subscription, field, value)
+
+    update_subscription_status(subscription)
+    await db.commit()
+    await db.refresh(subscription)
+    return subscription
+
+
+@router.delete("/subscriptions/{subscription_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_subscription(
+    subscription_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a database subscription (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete subscriptions")
+
+    result = await db.execute(
+        select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+
+    await db.delete(subscription)
+    await db.commit()
+
+
+# ============ PUBLIC A-Z DATABASE LIST ============
+
+
+@router.get("/public/list", response_model=DatabaseAZListResponse)
+async def get_public_database_list(
+    category: Optional[str] = None,
+    search: Optional[str] = None,
+    featured_only: bool = False,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Get the public A-Z database list for patrons.
+
+    Returns active, non-expired databases with pre-generated proxy URLs.
+    Filters by patron type restrictions if user is logged in.
+    """
+    query = select(DatabaseSubscription).options(
+        selectinload(DatabaseSubscription.proxy_config)
+    ).where(
+        DatabaseSubscription.is_active == True,
+        DatabaseSubscription.subscription_end >= date.today()
+    )
+
+    if category:
+        query = query.where(DatabaseSubscription.category == category)
+
+    if featured_only:
+        query = query.where(DatabaseSubscription.is_featured == True)
+
+    if search:
+        search_term = f"%{search}%"
+        query = query.where(
+            or_(
+                DatabaseSubscription.name.ilike(search_term),
+                DatabaseSubscription.description.ilike(search_term),
+            )
+        )
+
+    query = query.order_by(DatabaseSubscription.display_order, DatabaseSubscription.name)
+    result = await db.execute(query)
+    subscriptions = result.scalars().all()
+
+    # Build public response with proxy URLs
+    public_databases = []
+    for sub in subscriptions:
+        # Check patron type restrictions
+        if sub.patron_types_allowed and current_user:
+            patron_type = getattr(current_user, 'patron_type', None)
+            if patron_type and patron_type not in sub.patron_types_allowed:
+                continue
+
+        public_databases.append(DatabaseSubscriptionPublic(
+            id=sub.id,
+            name=sub.name,
+            short_name=sub.short_name,
+            description=sub.description,
+            category=sub.category,
+            subjects=sub.subjects or [],
+            proxy_url=sub.get_proxy_url(),
+            mobile_url=sub.mobile_url,
+            help_url=sub.help_url,
+            is_featured=sub.is_featured,
+            logo_url=sub.logo_url,
+            patron_types_allowed=sub.patron_types_allowed or [],
+            simultaneous_users=sub.simultaneous_users,
+        ))
+
+    # Get unique categories
+    categories_result = await db.execute(
+        select(DatabaseSubscription.category).distinct().where(
+            DatabaseSubscription.is_active == True,
+            DatabaseSubscription.subscription_end >= date.today()
+        )
+    )
+    categories = [row[0] for row in categories_result.all() if row[0]]
+
+    return DatabaseAZListResponse(
+        databases=public_databases,
+        total=len(public_databases),
+        categories=sorted(categories)
+    )
+
+
+@router.get("/public/{database_id}", response_model=DatabaseSubscriptionPublic)
+async def get_public_database(
+    database_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """Get a specific database's public information with proxy URL."""
+    result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.proxy_config))
+        .where(
+            DatabaseSubscription.id == database_id,
+            DatabaseSubscription.is_active == True,
+            DatabaseSubscription.subscription_end >= date.today()
+        )
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Database not found")
+
+    return DatabaseSubscriptionPublic(
+        id=subscription.id,
+        name=subscription.name,
+        short_name=subscription.short_name,
+        description=subscription.description,
+        category=subscription.category,
+        subjects=subscription.subjects or [],
+        proxy_url=subscription.get_proxy_url(),
+        mobile_url=subscription.mobile_url,
+        help_url=subscription.help_url,
+        is_featured=subscription.is_featured,
+        logo_url=subscription.logo_url,
+        patron_types_allowed=subscription.patron_types_allowed or [],
+        simultaneous_users=subscription.simultaneous_users,
+    )
+
+
+# ============ ACCESS LOGGING ============
+
+
+@router.post("/access/{database_id}", status_code=status.HTTP_201_CREATED)
+async def log_database_access(
+    database_id: int,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Log database access and return the proxy URL.
+
+    Called when a patron clicks on a database link.
+    Returns the appropriate access URL.
+    """
+    result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.proxy_config))
+        .where(DatabaseSubscription.id == database_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Database not found")
+
+    if not subscription.is_active or subscription.subscription_end < date.today():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This database subscription is not currently available"
+        )
+
+    # Determine if on-site (check against proxy config IP ranges)
+    is_onsite = False
+    client_ip = request.client.host if request.client else None
+
+    if client_ip and subscription.proxy_config and subscription.proxy_config.onsite_ip_ranges:
+        # Simple check - in production, use proper CIDR matching
+        for ip_range in subscription.proxy_config.onsite_ip_ranges:
+            if client_ip.startswith(ip_range.split('/')[0].rsplit('.', 1)[0]):
+                is_onsite = True
+                break
+
+    # Hash IP for privacy
+    ip_hash = sha256(client_ip.encode()).hexdigest()[:16] if client_ip else None
+
+    # Create access log
+    access_log = DatabaseAccessLog(
+        subscription_id=database_id,
+        user_id=current_user.id if current_user else None,
+        patron_type=getattr(current_user, 'patron_type', None) if current_user else None,
+        user_role=current_user.role.value if current_user else None,
+        is_onsite=is_onsite,
+        ip_hash=ip_hash,
+        access_method="web",
+        referrer_type="a-z_list",
+        success=True,
+    )
+    db.add(access_log)
+    await db.commit()
+
+    # Return appropriate URL
+    if is_onsite and not subscription.requires_proxy:
+        return {"url": subscription.access_url, "proxied": False}
+
+    return {"url": subscription.get_proxy_url(), "proxied": subscription.requires_proxy}
+
+
+# ============ USAGE STATISTICS ============
+
+
+@router.get("/subscriptions/{subscription_id}/usage", response_model=List[DatabaseUsageStatsResponse])
+async def get_subscription_usage(
+    subscription_id: int,
+    year: Optional[int] = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get usage statistics for a subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    query = select(DatabaseUsageStats).where(
+        DatabaseUsageStats.subscription_id == subscription_id
+    )
+
+    if year:
+        query = query.where(DatabaseUsageStats.stat_year == year)
+
+    query = query.order_by(DatabaseUsageStats.stat_year.desc(), DatabaseUsageStats.stat_month.desc())
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.post("/subscriptions/{subscription_id}/usage", response_model=DatabaseUsageStatsResponse, status_code=status.HTTP_201_CREATED)
+async def add_usage_stats(
+    subscription_id: int,
+    stats_in: DatabaseUsageStatsCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Add usage statistics for a subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    # Verify subscription exists
+    sub_result = await db.execute(
+        select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
+    )
+    if not sub_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+
+    # Check for existing stats for this period
+    existing = await db.execute(
+        select(DatabaseUsageStats).where(
+            DatabaseUsageStats.subscription_id == subscription_id,
+            DatabaseUsageStats.stat_year == stats_in.stat_year,
+            DatabaseUsageStats.stat_month == stats_in.stat_month,
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Usage stats already exist for this period"
+        )
+
+    stats = DatabaseUsageStats(
+        subscription_id=subscription_id,
+        **stats_in.model_dump(exclude={"subscription_id"})
+    )
+    db.add(stats)
+    await db.commit()
+    await db.refresh(stats)
+    return stats
+
+
+# ============ DASHBOARD ============
+
+
+@router.get("/dashboard", response_model=SubscriptionDashboard)
+async def get_subscription_dashboard(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get subscription management dashboard (staff only)."""
+    require_admin_or_staff(current_user)
+
+    today = date.today()
+
+    # Count by status
+    active_count = (await db.execute(
+        select(func.count(DatabaseSubscription.id)).where(
+            DatabaseSubscription.is_active == True,
+            DatabaseSubscription.subscription_end >= today
+        )
+    )).scalar() or 0
+
+    expired_count = (await db.execute(
+        select(func.count(DatabaseSubscription.id)).where(
+            DatabaseSubscription.subscription_end < today
+        )
+    )).scalar() or 0
+
+    # Get subscriptions expiring within 60 days
+    expiring_result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.vendor))
+        .where(
+            DatabaseSubscription.is_active == True,
+            DatabaseSubscription.subscription_end >= today,
+            DatabaseSubscription.subscription_end <= today.replace(day=today.day) if today.month < 3 else today,
+        )
+        .order_by(DatabaseSubscription.subscription_end)
+        .limit(10)
+    )
+    expiring_subs = expiring_result.scalars().all()
+
+    # Build expiration alerts
+    expiring_alerts = []
+    for sub in expiring_subs:
+        if sub.is_expiring_soon:
+            expiring_alerts.append(SubscriptionExpirationAlert(
+                id=sub.id,
+                name=sub.name,
+                vendor_name=sub.vendor.name if sub.vendor else None,
+                subscription_end=sub.subscription_end,
+                days_until_expiry=sub.days_until_expiry,
+                status=sub.status,
+                annual_cost=sub.annual_cost,
+                renewal_contact_email=sub.renewal_contact_email,
+            ))
+
+    # Calculate total annual cost
+    total_cost = (await db.execute(
+        select(func.sum(DatabaseSubscription.annual_cost)).where(
+            DatabaseSubscription.is_active == True,
+            DatabaseSubscription.subscription_end >= today
+        )
+    )).scalar() or Decimal("0")
+
+    return SubscriptionDashboard(
+        total_active=active_count,
+        total_expired=expired_count,
+        total_expiring_soon=len(expiring_alerts),
+        total_annual_cost=total_cost,
+        expiring_alerts=expiring_alerts,
+        recently_renewed=[],  # Would need renewal tracking
+        top_used=[],  # Would need usage aggregation
+    )
+
+
+# ============ RENEWAL NOTIFICATIONS ============
+
+
+@router.get("/subscriptions/{subscription_id}/notifications", response_model=List[RenewalNotificationResponse])
+async def get_renewal_notifications(
+    subscription_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get renewal notification history for a subscription (staff only)."""
+    require_admin_or_staff(current_user)
+
+    result = await db.execute(
+        select(DatabaseRenewalNotification)
+        .where(DatabaseRenewalNotification.subscription_id == subscription_id)
+        .order_by(DatabaseRenewalNotification.sent_at.desc())
+    )
+    return result.scalars().all()
+
+
+# ============ PROXY URL GENERATION ============
+
+
+@router.post("/generate-proxy-url", response_model=ProxyUrlResponse)
+async def generate_proxy_url(
+    request: ProxyUrlRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Generate a proxy URL for a database (any authenticated user)."""
+    result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.proxy_config))
+        .where(DatabaseSubscription.id == request.database_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Database not found")
+
+    return ProxyUrlResponse(
+        database_id=subscription.id,
+        database_name=subscription.name,
+        original_url=subscription.access_url,
+        proxy_url=subscription.get_proxy_url(),
+        requires_authentication=subscription.requires_proxy and subscription.proxy_config.requires_library_card if subscription.proxy_config else False,
+    )
