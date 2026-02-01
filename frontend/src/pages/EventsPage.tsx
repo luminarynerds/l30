@@ -1099,6 +1099,7 @@ function SeriesEventGroup({
 }
 
 export default function EventsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { seriesSlug } = useParams<{ seriesSlug?: string }>()
   const queryClient = useQueryClient()
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
