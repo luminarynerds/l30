@@ -20,6 +20,7 @@ class ReadingList(Base):
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     is_public = Column(Boolean, default=False, index=True)  # Privacy setting for reading list
+    share_token = Column(String(32), unique=True, nullable=True, index=True)  # Unique token for public sharing
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
