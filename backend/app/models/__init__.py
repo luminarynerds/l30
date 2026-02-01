@@ -239,3 +239,10 @@ from .multi_branch import (
 )
 from .staff_picks import StaffPicksList, StaffPicksItem
 from .rubric import Rubric, RubricCriterion, RubricAssessment
+from .outreach import (
+    OutreachPartner, OutreachPartnerContact, OutreachDeposit, DepositApplication,
+    OutreachVisit, InstitutionalCard, InstitutionalCheckout,
+    BulkCheckout, BulkCheckoutItem, OutreachStatistics,
+    PartnerType, PartnerStatus, SchoolLevel, DepositStatus, DepositType,
+    VisitStatus, VisitType, InstitutionalCardStatus, BulkCheckoutStatus
+)
