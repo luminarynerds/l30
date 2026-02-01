@@ -52,6 +52,9 @@ async def calculate_daily_overdue_fines() -> None:
     - Progressive fines (increasing per day)
     - Tiered fines (different rates for different day ranges)
     - Maximum caps (ceiling on total fines)
+
+    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
+    multiple scheduler instances run concurrently.
     """
     logger.info("Starting daily overdue fine calculation")
     fines_created = 0
@@ -66,6 +69,8 @@ async def calculate_daily_overdue_fines() -> None:
             now = datetime.now(timezone.utc)
 
             # Find all checkouts that are past due and not returned/lost
+            # Use FOR UPDATE SKIP LOCKED to prevent duplicate processing
+            # by concurrent scheduler instances
             stmt = (
                 select(Checkout)
                 .options(
@@ -80,10 +85,11 @@ async def calculate_daily_overdue_fines() -> None:
                         Checkout.returned_at.is_(None),
                     )
                 )
+                .with_for_update(skip_locked=True)
             )
 
             result = await db.execute(stmt)
-            overdue_checkouts = result.scalars().unique().all()
+            overdue_checkouts = result.unique().scalars().all()
 
             logger.info(
                 f"Found {len(overdue_checkouts)} overdue checkouts to process"
@@ -165,11 +171,8 @@ async def expire_old_holds() -> None:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
 
-            # Find expired holds (both ready and pending that have an expires_at time)
-            # This handles:
-            # - Ready holds that weren't picked up within the grace period
-            # - Pending holds that were placed but never transitioned to ready
-            #   (edge case for stuck holds)
+            # Find expired holds with FOR UPDATE SKIP LOCKED to prevent
+            # duplicate processing by concurrent scheduler instances
             stmt = (
                 select(Hold)
                 .options(
@@ -184,14 +187,14 @@ async def expire_old_holds() -> None:
                     )
                 )
                 .order_by(Hold.item_id, Hold.position)
+                .with_for_update(skip_locked=True)
             )
             result = await db.execute(stmt)
-            expired_holds = result.scalars().all()
+            expired_holds = result.unique().scalars().all()
 
             for hold in expired_holds:
                 try:
-                    # Skip if this hold was already processed (race condition check)
-                    await db.refresh(hold)
+                    # Double-check status after acquiring lock
                     if hold.status == HoldStatus.expired:
                         continue
 
@@ -216,7 +219,7 @@ async def expire_old_holds() -> None:
                                 },
                             )
 
-                    # Try to advance the next hold in queue
+                    # Try to advance the next hold in queue with lock
                     next_hold_stmt = (
                         select(Hold)
                         .where(
@@ -227,6 +230,7 @@ async def expire_old_holds() -> None:
                         )
                         .order_by(Hold.position)
                         .limit(1)
+                        .with_for_update()
                     )
                     next_hold_result = await db.execute(next_hold_stmt)
                     next_hold = next_hold_result.scalar_one_or_none()
