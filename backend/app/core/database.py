@@ -34,10 +34,14 @@ elif "sqlite" in settings.database_url.lower():
     # SQLite-specific settings
     engine_kwargs["connect_args"] = {"check_same_thread": False}
 
-engine = create_async_engine(
-    settings.database_url,
-    **engine_kwargs,
-)
+# Skip engine creation during migrations
+if os.getenv('ALEMBIC_MIGRATION', 'false') == 'true':
+    engine = None
+else:
+    engine = create_async_engine(
+        settings.database_url,
+        **engine_kwargs,
+    )
 
 AsyncSessionLocal = async_sessionmaker(
     engine,
