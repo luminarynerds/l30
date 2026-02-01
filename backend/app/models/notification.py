@@ -50,6 +50,9 @@ class NotificationType(str, Enum):
     BOARD_MEETING_SCHEDULED = "board_meeting_scheduled"
     BOARD_AGENDA_PUBLISHED = "board_agenda_published"
 
+    # Review response notifications
+    REVIEW_RESPONSE = "review_response"  # When author/staff responds to a review
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""
@@ -120,6 +123,9 @@ class NotificationPreferences(Base):
     # SMS timing preferences
     sms_due_date_reminder_days = Column(Integer, default=1, nullable=False)  # Days before due
     sms_event_reminder_hours = Column(Integer, default=24, nullable=False)   # Hours before event
+
+    # Review response notification preferences
+    email_review_response = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

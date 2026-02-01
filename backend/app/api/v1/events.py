@@ -663,6 +663,16 @@ async def submit_event_review(
     """
     Submit a review for a past event.
     Only allows reviews from people who registered (confirmed) for the event.
+
+    Reviews are automatically analyzed for:
+    - Spam/advertising
+    - Hate speech
+    - Excessive caps/punctuation
+    - Suspicious patterns
+    - Off-topic content
+    - Duplicates
+
+    Flagged reviews (score > 70) are queued for staff review.
     """
     # Check event exists
     result = await db.execute(select(Event).where(Event.id == event_id))
@@ -717,6 +727,36 @@ async def submit_event_review(
     db.add(new_review)
     await db.commit()
     await db.refresh(new_review)
+
+    # Run content flagging analysis if comment exists
+    if review.comment:
+        try:
+            from ...services.content_flagging_service import ContentFlaggingService
+
+            analysis_result = await ContentFlaggingService.analyze_review(
+                db=db,
+                text=review.comment,
+                user_email=normalized_email,
+                review_id=new_review.id,
+                review_type="event_review"
+            )
+
+            # Save flags to database
+            if analysis_result.should_flag:
+                await ContentFlaggingService.save_flags(
+                    db=db,
+                    review_id=new_review.id,
+                    review_type="event_review",
+                    analysis_result=analysis_result
+                )
+
+                logger.info(
+                    f"Event review flagged for moderation: event={event_id}, "
+                    f"score={analysis_result.overall_score}, review_id={new_review.id}"
+                )
+        except Exception as e:
+            # Log error but don't fail the review submission
+            logger.error(f"Error running content flagging for review {new_review.id}: {e}")
 
     logger.info(f"Event review submitted: event={event_id}, rating={review.rating}")
 

@@ -31,6 +31,7 @@ export default function Layout(): React.ReactElement {
   const browseItems = useMemo(
     () => [
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
+      { to: '/public-reading-lists', label: 'Public Reading Lists', icon: Heart },
       { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },

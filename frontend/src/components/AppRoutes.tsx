@@ -113,6 +113,7 @@ const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
 const IndieFeedPage = lazy(() => import('../pages/IndieFeedPage'))
 // New pages for missing UI components
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
+const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
 const InventoryManagementPage = lazy(() => import('../pages/InventoryManagementPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
 const KnowledgeBasePage = lazy(() => import('../pages/KnowledgeBasePage'))
@@ -136,6 +137,8 @@ const RubricDetailPage = lazy(() => import('../pages/RubricDetailPage'))
 const RubricAssessPage = lazy(() => import('../pages/RubricAssessPage'))
 // Branch finder page
 const BranchesPage = lazy(() => import('../pages/BranchesPage'))
+// Public reading lists discovery
+const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -280,6 +283,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/rooms" element={<StaffRoomsPage />} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
+              <Route path="admin/analytics/sharing" element={<AdminSharingAnalyticsPage />} />
               <Route path="staff/inventory-management" element={<InventoryManagementPage />} />
               <Route path="announcements" element={<AnnouncementsPage />} />
               <Route path="help" element={<KnowledgeBasePage />} />
@@ -292,6 +296,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
+              <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
