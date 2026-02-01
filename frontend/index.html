@@ -11,6 +11,33 @@
     <link rel="canonical" href="https://littleschitt.com/" />
     <title>Little Schitt Creek Library</title>
 
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Theme Color - matches library brand (lsc-brown) -->
+    <meta name="theme-color" content="#3E362E" />
+    <meta name="theme-color" content="#2C241B" media="(prefers-color-scheme: dark)" />
+
+    <!-- iOS PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LSC" />
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-touch-icon-167x167.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="120x120" href="/icons/apple-touch-icon-120x120.png" />
+
+    <!-- Windows/Microsoft Tiles -->
+    <meta name="msapplication-TileColor" content="#3E362E" />
+    <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+
+    <!-- Mobile Web App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="LSC" />
+    <meta name="format-detection" content="telephone=no" />
+
     <!-- Google Fonts - preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,5 +59,45 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Service Worker Registration for Offline Capability -->
+    <script>
+      // Register service worker for offline capability
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then(function(registration) {
+              console.log('[App] Service Worker registered with scope:', registration.scope);
+
+              // Check for updates on page load
+              registration.update();
+
+              // Listen for updates
+              registration.addEventListener('updatefound', function() {
+                var newWorker = registration.installing;
+                if (newWorker) {
+                  newWorker.addEventListener('statechange', function() {
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                      // New content is available, notify the user
+                      console.log('[App] New content available, please refresh');
+                    }
+                  });
+                }
+              });
+            })
+            .catch(function(error) {
+              console.error('[App] Service Worker registration failed:', error);
+            });
+
+          // Handle controller change (new SW activated)
+          var refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (refreshing) return;
+            // Optionally auto-refresh, but we let the React hook handle this
+            console.log('[App] Service Worker controller changed');
+          });
+        });
+      }
+    </script>
   </body>
 </html>
