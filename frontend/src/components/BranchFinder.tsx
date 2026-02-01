@@ -1,0 +1,375 @@
+import { useEffect, useState, useCallback } from 'react'
+import {
+  listBranches,
+  getCurrentPosition,
+  sortBranchesByDistance,
+  formatBranchAddress,
+  getBranchTypeLabel,
+  Branch,
+  BranchWithDistance,
+  BranchType,
+} from '@/services/branch-api'
+
+interface BranchFinderProps {
+  /** Filter to specific branch types */
+  branchTypes?: BranchType[]
+  /** Show only active/open branches */
+  activeOnly?: boolean
+  /** Callback when a branch is selected */
+  onSelectBranch?: (branch: Branch) => void
+  /** Show bookmobile-specific features */
+  showBookmobileFeatures?: boolean
+}
+
+export function BranchFinder({
+  branchTypes,
+  activeOnly = true,
+  onSelectBranch,
+  showBookmobileFeatures = false,
+}: BranchFinderProps) {
+  const [branches, setBranches] = useState<BranchWithDistance[]>([])
+  const [filteredBranches, setFilteredBranches] = useState<BranchWithDistance[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null)
+  const [locationError, setLocationError] = useState<string | null>(null)
+  const [locationLoading, setLocationLoading] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedType, setSelectedType] = useState<BranchType | 'all'>('all')
+  const [showMap, setShowMap] = useState(false)
+
+  // Load branches
+  useEffect(() => {
+    async function loadBranches() {
+      try {
+        setLoading(true)
+        const data = await listBranches({ active_only: activeOnly })
+
+        // Filter by branch type if specified
+        let filtered = data
+        if (branchTypes && branchTypes.length > 0) {
+          filtered = data.filter((b) => branchTypes.includes(b.branch_type))
+        }
+
+        // Add distance property (null for now)
+        const withDistance = filtered.map((b) => ({ ...b, distance_miles: null }))
+        setBranches(withDistance)
+        setFilteredBranches(withDistance)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load branches')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadBranches()
+  }, [branchTypes, activeOnly])
+
+  // Get user location
+  const findNearby = useCallback(async () => {
+    setLocationLoading(true)
+    setLocationError(null)
+
+    try {
+      const position = await getCurrentPosition()
+      const { latitude, longitude } = position.coords
+      setUserLocation({ lat: latitude, lon: longitude })
+
+      // Sort branches by distance
+      const sorted = sortBranchesByDistance(branches, latitude, longitude)
+      setBranches(sorted)
+      applyFilters(sorted, searchQuery, selectedType)
+    } catch (err) {
+      if (err instanceof GeolocationPositionError) {
+        switch (err.code) {
+          case err.PERMISSION_DENIED:
+            setLocationError('Location permission denied. Please enable location access in your browser settings.')
+            break
+          case err.POSITION_UNAVAILABLE:
+            setLocationError('Location information unavailable.')
+            break
+          case err.TIMEOUT:
+            setLocationError('Location request timed out. Please try again.')
+            break
+        }
+      } else {
+        setLocationError(err instanceof Error ? err.message : 'Failed to get location')
+      }
+    } finally {
+      setLocationLoading(false)
+    }
+  }, [branches, searchQuery, selectedType])
+
+  // Apply filters
+  const applyFilters = useCallback(
+    (branchList: BranchWithDistance[], query: string, type: BranchType | 'all') => {
+      let result = branchList
+
+      // Filter by search query
+      if (query.trim()) {
+        const lowerQuery = query.toLowerCase()
+        result = result.filter(
+          (b) =>
+            b.name.toLowerCase().includes(lowerQuery) ||
+            b.city?.toLowerCase().includes(lowerQuery) ||
+            b.zip_code?.includes(query) ||
+            b.address_line1?.toLowerCase().includes(lowerQuery)
+        )
+      }
+
+      // Filter by type
+      if (type !== 'all') {
+        result = result.filter((b) => b.branch_type === type)
+      }
+
+      setFilteredBranches(result)
+    },
+    []
+  )
+
+  // Handle search
+  const handleSearch = useCallback(
+    (query: string) => {
+      setSearchQuery(query)
+      applyFilters(branches, query, selectedType)
+    },
+    [branches, selectedType, applyFilters]
+  )
+
+  // Handle type filter
+  const handleTypeFilter = useCallback(
+    (type: BranchType | 'all') => {
+      setSelectedType(type)
+      applyFilters(branches, searchQuery, type)
+    },
+    [branches, searchQuery, applyFilters]
+  )
+
+  // Format distance
+  const formatDistance = (miles: number | null) => {
+    if (miles === null) return null
+    if (miles < 0.1) return 'Less than 0.1 mi'
+    if (miles < 10) return `${miles.toFixed(1)} mi`
+    return `${Math.round(miles)} mi`
+  }
+
+  // Get directions URL
+  const getDirectionsUrl = (branch: Branch) => {
+    if (branch.latitude && branch.longitude) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${branch.latitude},${branch.longitude}`
+    }
+    const address = formatBranchAddress(branch)
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <span className="ml-3 text-gray-600">Loading locations...</span>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+        <p className="text-red-700">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-2 text-red-600 underline hover:text-red-800"
+        >
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Search and filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex-1">
+          <input
+            type="text"
+            placeholder="Search by name, city, or ZIP code..."
+            value={searchQuery}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+
+        <div className="flex gap-2">
+          <select
+            value={selectedType}
+            onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
+            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="all">All Types</option>
+            <option value="main">Main Library</option>
+            <option value="branch">Branches</option>
+            <option value="bookmobile">Bookmobiles</option>
+            <option value="kiosk">Kiosks</option>
+          </select>
+
+          <button
+            onClick={findNearby}
+            disabled={locationLoading}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed min-w-[44px] min-h-[44px]"
+          >
+            {locationLoading ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+            ) : (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+            )}
+            <span className="hidden sm:inline">Find Nearby</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Location status/error */}
+      {locationError && (
+        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+          {locationError}
+        </div>
+      )}
+
+      {userLocation && !locationError && (
+        <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm flex items-center gap-2">
+          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fillRule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clipRule="evenodd"
+            />
+          </svg>
+          Showing locations sorted by distance from your location
+        </div>
+      )}
+
+      {/* Results count */}
+      <div className="text-sm text-gray-600">
+        {filteredBranches.length} location{filteredBranches.length !== 1 ? 's' : ''} found
+      </div>
+
+      {/* Branch list */}
+      <div className="space-y-3">
+        {filteredBranches.length === 0 ? (
+          <div className="p-6 text-center text-gray-500 bg-gray-50 rounded-lg">
+            No locations found matching your criteria.
+          </div>
+        ) : (
+          filteredBranches.map((branch) => (
+            <div
+              key={branch.id}
+              className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-semibold text-lg text-gray-900">{branch.name}</h3>
+                    <span
+                      className={`px-2 py-0.5 text-xs rounded-full ${
+                        branch.branch_type === 'bookmobile'
+                          ? 'bg-purple-100 text-purple-800'
+                          : branch.branch_type === 'main'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {getBranchTypeLabel(branch.branch_type)}
+                    </span>
+                    {branch.distance_miles !== null && (
+                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded-full">
+                        {formatDistance(branch.distance_miles)}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-gray-600 mt-1">{formatBranchAddress(branch)}</p>
+
+                  {branch.phone && (
+                    <p className="text-gray-600 text-sm mt-1">
+                      <a href={`tel:${branch.phone}`} className="text-blue-600 hover:underline">
+                        {branch.phone}
+                      </a>
+                    </p>
+                  )}
+
+                  {/* Features */}
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {branch.is_ada_accessible && (
+                      <span className="text-xs text-gray-500">Accessible</span>
+                    )}
+                    {branch.has_meeting_rooms && (
+                      <span className="text-xs text-gray-500">Meeting Rooms</span>
+                    )}
+                    {branch.has_makerspace && (
+                      <span className="text-xs text-gray-500">Makerspace</span>
+                    )}
+                    {branch.has_drive_through && (
+                      <span className="text-xs text-gray-500">Drive-Through</span>
+                    )}
+                    {branch.has_self_checkout && (
+                      <span className="text-xs text-gray-500">Self-Checkout</span>
+                    )}
+                  </div>
+
+                  {/* Bookmobile-specific info */}
+                  {showBookmobileFeatures && branch.branch_type === 'bookmobile' && (
+                    <div className="mt-2 p-2 bg-purple-50 rounded text-sm text-purple-800">
+                      View schedule for stops and times
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex sm:flex-col gap-2">
+                  <a
+                    href={getDirectionsUrl(branch)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-w-[44px] min-h-[44px]"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                      />
+                    </svg>
+                    <span>Directions</span>
+                  </a>
+
+                  {onSelectBranch && (
+                    <button
+                      onClick={() => onSelectBranch(branch)}
+                      className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 min-w-[44px] min-h-[44px]"
+                    >
+                      Select
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default BranchFinder
