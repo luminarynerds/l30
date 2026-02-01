@@ -2,6 +2,7 @@ from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -15,6 +16,13 @@ class MeetingType(str, Enum):
     COMMITTEE = "committee"
     WORKSHOP = "workshop"
     PUBLIC_HEARING = "public_hearing"
+
+
+class NoticeStatus(str, Enum):
+    NOT_POSTED = "not_posted"
+    DRAFT = "draft"
+    POSTED = "posted"
+    PUBLISHED = "published"
 
 
 class BoardMeeting(Base):
@@ -43,6 +51,24 @@ class BoardMeeting(Base):
 
     agenda_published_at = Column(DateTime(timezone=True))
     agenda_published_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Public meeting notice compliance fields
+    notice_status = Column(String(30), nullable=False, default="not_posted", index=True)
+    notice_posted_at = Column(DateTime(timezone=True))
+    notice_posted_by_id = Column(Integer, ForeignKey("users.id"))
+    notice_lead_days_required = Column(Integer, default=2)  # Default 48 hours
+    notice_posting_locations = Column(JSONB, default=list)  # [{"location": "website", "url": "...", "posted_at": "..."}]
+    notice_content = Column(Text)  # Generated notice text
+    notice_document_id = Column(Integer, ForeignKey("board_documents.id"))  # Link to formal notice document
+
+    # Public participation
+    public_comment_enabled = Column(Boolean, default=True)
+    public_comment_instructions = Column(Text)
+    accessibility_info = Column(Text)  # ADA accommodations, interpreter availability, etc.
+
+    # Executive session tracking (for open meeting law compliance)
+    has_executive_session = Column(Boolean, default=False)
+    executive_session_reason = Column(Text)  # Legal reason for closed session
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -73,3 +99,5 @@ class BoardMeeting(Base):
     created_by = relationship("User", foreign_keys=[created_by_id])
     minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])
     agenda_published_by = relationship("User", foreign_keys=[agenda_published_by_id])
+    notice_posted_by = relationship("User", foreign_keys=[notice_posted_by_id])
+    notice_document = relationship("BoardDocument", foreign_keys=[notice_document_id])

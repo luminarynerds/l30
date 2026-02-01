@@ -55,6 +55,14 @@ class BoardMemberResponse(BoardMemberBase):
 # ============ Board Meeting Schemas ============
 
 
+class NoticePostingLocation(BaseModel):
+    """Schema for notice posting location tracking."""
+    location: str = Field(..., max_length=100)  # e.g., "website", "bulletin_board", "newspaper"
+    url: Optional[str] = Field(None, max_length=1000)
+    posted_at: Optional[datetime] = None
+    notes: Optional[str] = None
+
+
 class BoardMeetingBase(BaseModel):
     meeting_type: str = Field("regular", max_length=30)
     title: str = Field(..., max_length=500)
@@ -65,6 +73,15 @@ class BoardMeetingBase(BaseModel):
     location: Optional[str] = Field(None, max_length=500)
     is_virtual: bool = False
     virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
+    # Public participation
+    public_comment_enabled: bool = True
+    public_comment_instructions: Optional[str] = None
+    accessibility_info: Optional[str] = None
+    # Executive session
+    has_executive_session: bool = False
+    executive_session_reason: Optional[str] = None
+    # Notice settings
+    notice_lead_days_required: int = 2
 
 
 class BoardMeetingCreate(BoardMeetingBase):
@@ -81,6 +98,15 @@ class BoardMeetingUpdate(BaseModel):
     location: Optional[str] = Field(None, max_length=500)
     is_virtual: Optional[bool] = None
     virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
+    # Public participation
+    public_comment_enabled: Optional[bool] = None
+    public_comment_instructions: Optional[str] = None
+    accessibility_info: Optional[str] = None
+    # Executive session
+    has_executive_session: Optional[bool] = None
+    executive_session_reason: Optional[str] = None
+    # Notice settings
+    notice_lead_days_required: Optional[int] = None
 
 
 class BoardMeetingResponse(BoardMeetingBase):
@@ -91,12 +117,61 @@ class BoardMeetingResponse(BoardMeetingBase):
     minutes_approved: bool = False
     agenda_published_at: Optional[datetime] = None
     agenda_published_by_id: Optional[int] = None
+    # Notice compliance fields
+    notice_status: str = "not_posted"
+    notice_posted_at: Optional[datetime] = None
+    notice_posted_by_id: Optional[int] = None
+    notice_posting_locations: Optional[List[NoticePostingLocation]] = []
+    notice_document_id: Optional[int] = None
     created_at: datetime
     created_by_id: int
     updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+
+# ============ Public Meeting Notice Schemas ============
+
+
+class NoticeGenerateRequest(BaseModel):
+    """Request to generate a public meeting notice."""
+    include_agenda: bool = True
+    include_accessibility_info: bool = True
+    custom_header: Optional[str] = None
+    custom_footer: Optional[str] = None
+
+
+class NoticePostRequest(BaseModel):
+    """Request to post a notice to a location."""
+    location: str = Field(..., max_length=100)  # e.g., "website", "bulletin_board", "newspaper"
+    url: Optional[str] = Field(None, max_length=1000)
+    notes: Optional[str] = None
+
+
+class NoticeComplianceStatus(BaseModel):
+    """Status of public meeting notice compliance."""
+    meeting_id: int
+    meeting_title: str
+    scheduled_date: datetime
+    notice_status: str
+    notice_posted_at: Optional[datetime] = None
+    notice_lead_days_required: int
+    actual_lead_days: Optional[float] = None
+    is_compliant: bool
+    compliance_issues: List[str] = []
+    posting_locations: List[NoticePostingLocation] = []
+    agenda_published: bool = False
+    has_accessibility_info: bool = False
+
+
+class NoticeResponse(BaseModel):
+    """Response containing generated notice content."""
+    meeting_id: int
+    notice_content: str
+    generated_at: datetime
+    includes_agenda: bool
+    includes_accessibility_info: bool
 
 
 # ============ Agenda Item Schemas ============
