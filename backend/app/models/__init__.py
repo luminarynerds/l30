@@ -72,6 +72,7 @@ from .patron_communication import (
     PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
 )
 from .audit_log import AuditAction, AuditLog
+from .patron_merge_audit import PatronMergeAudit
 from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,

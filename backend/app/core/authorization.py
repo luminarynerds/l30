@@ -344,3 +344,168 @@ async def get_max_renewals(user: User, db: AsyncSession) -> int:
     """Get maximum renewals allowed for a user."""
     settings = await get_user_role_settings(user, db)
     return settings.max_renewals if settings else 2
+
+
+# =============================================================================
+# Card Expiration Checking
+# =============================================================================
+
+# Default grace period in days (allows checkout even after card expiration)
+DEFAULT_CARD_EXPIRATION_GRACE_PERIOD_DAYS = 7
+
+
+async def get_card_expiry_years(user: User, db: AsyncSession) -> int:
+    """
+    Get the card expiry years setting for a user's library system.
+
+    Args:
+        user: The user to check
+        db: Database session
+
+    Returns:
+        Number of years until card expires (default: 3)
+    """
+    if user.home_library_system_id:
+        from ..models.multi_branch import SystemSettings
+        result = await db.execute(
+            select(SystemSettings).where(
+                SystemSettings.library_system_id == user.home_library_system_id
+            )
+        )
+        system_settings = result.scalar_one_or_none()
+        if system_settings and system_settings.card_expiry_years:
+            return system_settings.card_expiry_years
+    return 3  # Default from multi_branch.py
+
+
+async def get_card_grace_period_days(user: User, db: AsyncSession) -> int:
+    """
+    Get the grace period for card expiration from library system settings.
+
+    Args:
+        user: The user to check
+        db: Database session
+
+    Returns:
+        Number of grace period days (default: 7)
+    """
+    if user.home_library_system_id:
+        from ..models.multi_branch import SystemSettings
+        result = await db.execute(
+            select(SystemSettings).where(
+                SystemSettings.library_system_id == user.home_library_system_id
+            )
+        )
+        system_settings = result.scalar_one_or_none()
+        if system_settings and system_settings.grace_period_days:
+            return system_settings.grace_period_days
+    return DEFAULT_CARD_EXPIRATION_GRACE_PERIOD_DAYS
+
+
+async def check_card_expiration(
+    user: User,
+    db: AsyncSession,
+    allow_grace_period: bool = True,
+) -> tuple[bool, int | None]:
+    """
+    Check if a patron's library card has expired.
+
+    Handles edge cases:
+    - No expiration date set: returns (True, None) - can proceed
+    - Within grace period: returns (True, days_remaining) - can proceed with warning
+    - Past grace period: returns (False, days_expired) - blocked
+    - Consortium patrons: checked via ConsortiumPatronLink.expires_at
+
+    Args:
+        user: The user to check
+        db: Database session
+        allow_grace_period: Whether to allow grace period (default True)
+
+    Returns:
+        Tuple of (can_proceed, days_remaining_or_expired)
+        - can_proceed: True if patron can check out, False if blocked
+        - days_remaining_or_expired: Days until expiration (positive) or
+                                     days past expiration (negative), or None if no expiration
+    """
+    # Check if user has a card expiration date
+    if user.card_expires_at is None:
+        return True, None
+
+    grace_period_days = 0
+    if allow_grace_period:
+        grace_period_days = await get_card_grace_period_days(user, db)
+
+    is_expired = user.is_card_expired(grace_period_days=grace_period_days)
+    days_until_expires = user.days_until_card_expires()
+
+    if is_expired:
+        # Card is expired past grace period
+        return False, days_until_expires
+
+    # Card is valid (or within grace period)
+    return True, days_until_expires
+
+
+async def check_consortium_patron_expiration(
+    user: User,
+    linked_member_id: int,
+    db: AsyncSession,
+) -> tuple[bool, int | None]:
+    """
+    Check if a consortium patron's registration at a linked library has expired.
+
+    Args:
+        user: The home user
+        linked_member_id: The consortium member they're trying to borrow from
+        db: Database session
+
+    Returns:
+        Tuple of (can_proceed, days_remaining_or_expired)
+    """
+    from ..models.multi_branch import ConsortiumPatronLink
+
+    result = await db.execute(
+        select(ConsortiumPatronLink).where(
+            ConsortiumPatronLink.home_user_id == user.id,
+            ConsortiumPatronLink.linked_member_id == linked_member_id,
+            ConsortiumPatronLink.is_active == True,
+        )
+    )
+    link = result.scalar_one_or_none()
+
+    if not link:
+        return False, None
+
+    if link.blocked:
+        return False, None
+
+    if link.expires_at is None:
+        return True, None
+
+    now = datetime.now(timezone.utc)
+    days_remaining = (link.expires_at - now).days
+
+    if link.expires_at < now:
+        return False, days_remaining
+
+    return True, days_remaining
+
+
+def calculate_card_expiration_date(
+    from_date: datetime | None = None,
+    expiry_years: int = 3,
+) -> datetime:
+    """
+    Calculate the card expiration date.
+
+    Args:
+        from_date: Starting date (default: now)
+        expiry_years: Number of years until expiration (default: 3)
+
+    Returns:
+        The expiration datetime
+    """
+    if from_date is None:
+        from_date = datetime.now(timezone.utc)
+
+    return from_date + timedelta(days=expiry_years * 365)
