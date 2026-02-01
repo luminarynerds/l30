@@ -11,7 +11,7 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
-  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock,
+  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
