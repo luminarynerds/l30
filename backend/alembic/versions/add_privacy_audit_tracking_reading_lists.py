@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = "add_privacy_audit_tracking_reading_lists"
-down_revision = None  # Set this to the latest revision before this one
+down_revision = "add_outreach_tracking"
 branch_labels = None
 depends_on = None
 

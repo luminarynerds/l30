@@ -77,6 +77,7 @@ from . import (
     rubrics,
     sip2,
     sms,
+    social_sharing,
     sparql,
     staff,
     staff_catalog,

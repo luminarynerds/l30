@@ -4,6 +4,7 @@ import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Share2, Link2, Mail, Star, Check, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/services/api'
 import EventReviewForm from './EventReviewForm'
+import ShareButton from './ShareButton'
 
 // Helper to check if event is new (created within last 7 days)
 function isNewThisWeek(createdAt: string): boolean {
@@ -248,145 +249,27 @@ const avatarColors = [
 
 // Share button component
 function ShareButtons({ event }: { event: Event }) {
-  const [copied, setCopied] = useState(false)
-  const [showShareMenu, setShowShareMenu] = useState(false)
-
   const eventUrl = `${window.location.origin}/events?event=${event.id}`
-  const shareText = `Check out "${event.title}" at Little Schitt Creek Library!`
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(eventUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Fallback for older browsers
-      const textArea = document.createElement('textarea')
-      textArea.value = eventUrl
-      document.body.appendChild(textArea)
-      textArea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textArea)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
-  const handleNativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: event.title,
-          text: shareText,
-          url: eventUrl,
-        })
-      } catch {
-        // User cancelled or share failed - open menu instead
-        setShowShareMenu(true)
-      }
-    } else {
-      setShowShareMenu(true)
-    }
-  }
-
-  const shareToFacebook = () => {
-    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(eventUrl)}`
-    window.open(url, '_blank', 'width=600,height=400')
-  }
-
-  const shareToTwitter = () => {
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(eventUrl)}`
-    window.open(url, '_blank', 'width=600,height=400')
-  }
-
-  const shareViaEmail = () => {
-    const subject = encodeURIComponent(`Event: ${event.title}`)
-    const body = encodeURIComponent(`${shareText}\n\n${eventUrl}`)
-    window.location.href = `mailto:?subject=${subject}&body=${body}`
-  }
+  const startDate = new Date(event.start_time)
+  const formattedDate = startDate.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 
   return (
-    <div className="relative">
-      <button
-        onClick={handleNativeShare}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
-        aria-label="Share event"
-        aria-expanded={showShareMenu}
-        aria-haspopup="menu"
-      >
-        <Share2 className="w-4 h-4" aria-hidden="true" />
-        Share
-      </button>
-
-      {showShareMenu && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => setShowShareMenu(false)}
-            aria-hidden="true"
-          />
-          {/* Share menu */}
-          <div
-            role="menu"
-            className="absolute right-0 mt-2 w-56 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-2 z-20"
-          >
-            <button
-              role="menuitem"
-              onClick={() => {
-                handleCopyLink()
-                setShowShareMenu(false)
-              }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-            >
-              {copied ? (
-                <Check className="w-4 h-4 text-green-600" aria-hidden="true" />
-              ) : (
-                <Link2 className="w-4 h-4" aria-hidden="true" />
-              )}
-              {copied ? 'Link copied!' : 'Copy link'}
-            </button>
-            <button
-              role="menuitem"
-              onClick={() => {
-                shareToFacebook()
-                setShowShareMenu(false)
-              }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-            >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
-              </svg>
-              Share on Facebook
-            </button>
-            <button
-              role="menuitem"
-              onClick={() => {
-                shareToTwitter()
-                setShowShareMenu(false)
-              }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-            >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-              Share on X
-            </button>
-            <button
-              role="menuitem"
-              onClick={() => {
-                shareViaEmail()
-                setShowShareMenu(false)
-              }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-            >
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              Share via Email
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+    <ShareButton
+      resourceType="event"
+      resourceId={event.id}
+      title={event.title}
+      description={event.description || undefined}
+      date={formattedDate}
+      imageUrl={event.image_url || undefined}
+      customUrl={eventUrl}
+      variant="default"
+      showCount={true}
+      platforms={['copy_link', 'facebook', 'twitter', 'email']}
+    />
   )
 }
 
