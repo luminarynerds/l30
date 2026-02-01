@@ -1,16 +1,35 @@
 /**
  * Account Overview Tab
- * Displays account summary, recent checkouts, and active holds
+ *
+ * Displays account summary with accessibility-first design:
+ * - Clear visual hierarchy
+ * - Status indicators with color + icon + text
+ * - Progress bars for limits
+ * - Quick action cards for common tasks
+ * - Skeleton loading states
+ * - Friendly empty states
  */
 import React from 'react'
 import {
   Book,
   Clock,
-  DollarSign,
+  CreditCard,
   AlertCircle,
-  Loader2,
+  CheckCircle,
+  ChevronRight,
+  Calendar,
+  Sparkles,
 } from 'lucide-react'
 import { Checkout, Hold, FinesSummary } from '../../services/api'
+import {
+  StatCard,
+  DueDate,
+  StatusBadge,
+  ProgressBar,
+} from './StatusIndicators'
+import { OverviewSkeleton } from './SkeletonLoaders'
+import { EmptyCheckouts, EmptyHolds } from './EmptyStates'
+import { QuickActionsCard } from './QuickActionsCard'
 
 interface OverviewSectionProps {
   checkouts: Checkout[]
@@ -18,17 +37,10 @@ interface OverviewSectionProps {
   holds: Hold[]
   holdsLoading: boolean
   finesSummary: FinesSummary
-}
-
-/**
- * Formats date to localized string
- */
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  onRenewAll?: () => Promise<void>
+  onTabChange?: (tab: string) => void
+  checkoutLimit?: number
+  holdLimit?: number
 }
 
 /**
@@ -38,127 +50,428 @@ function isOverdue(dueDate: string): boolean {
   return new Date(dueDate) < new Date()
 }
 
+/**
+ * Gets days until due (negative if overdue)
+ */
+function getDaysUntilDue(dueDate: string): number {
+  const due = new Date(dueDate)
+  const now = new Date()
+  return Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+}
+
 export const OverviewSection: React.FC<OverviewSectionProps> = ({
   checkouts,
   checkoutsLoading,
   holds,
   holdsLoading,
   finesSummary,
+  onRenewAll,
+  onTabChange,
+  checkoutLimit = 25,
+  holdLimit = 10,
 }) => {
+  // Show skeleton while loading
+  if (checkoutsLoading && holdsLoading) {
+    return <OverviewSkeleton />
+  }
+
+  const activeCheckouts = checkouts.filter(
+    (c) => c.status === 'active' || c.status === 'overdue'
+  )
+  const overdueCheckouts = checkouts.filter((c) => isOverdue(c.due_date))
+  const activeHolds = holds.filter(
+    (h) => h.status === 'pending' || h.status === 'ready'
+  )
+  const readyHolds = holds.filter((h) => h.status === 'ready')
+  const outstandingFines = Number(finesSummary?.total_outstanding ?? 0)
+
+  // Determine status types for stat cards
+  const checkoutStatus =
+    overdueCheckouts.length > 0
+      ? 'error'
+      : activeCheckouts.length >= checkoutLimit * 0.8
+      ? 'warning'
+      : 'success'
+
+  const holdStatus =
+    readyHolds.length > 0
+      ? 'success'
+      : activeHolds.length >= holdLimit * 0.8
+      ? 'warning'
+      : 'neutral'
+
+  const fineStatus =
+    outstandingFines > 10
+      ? 'error'
+      : outstandingFines > 0
+      ? 'warning'
+      : 'success'
+
+  // Sort checkouts by due date (soonest first)
+  const sortedCheckouts = [...activeCheckouts].sort(
+    (a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
+  )
+
+  // Sort holds: ready first, then by position
+  const sortedHolds = [...activeHolds].sort((a, b) => {
+    if (a.status === 'ready' && b.status !== 'ready') return -1
+    if (b.status === 'ready' && a.status !== 'ready') return 1
+    return (a.position ?? 0) - (b.position ?? 0)
+  })
+
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
-        Account Overview
-      </h2>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-sage/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
-          </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {checkouts.filter((c) => c.status === 'active' || c.status === 'overdue').length}
-          </p>
-        </div>
-
-        <div className="bg-amber/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Clock className="w-6 h-6 text-amber" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
-          </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {holds.filter((h) => h.status === 'pending' || h.status === 'ready').length}
-          </p>
-        </div>
-
-        <div className="bg-red-50 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <DollarSign className="w-6 h-6 text-red-600" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
-          </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            ${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}
-          </p>
-        </div>
+    <div className="space-y-8">
+      {/* Welcome message */}
+      <div>
+        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Account Overview
+        </h2>
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+          Here's a summary of your library account. Everything in one place.
+        </p>
       </div>
 
-      <div className="space-y-6">
-        {/* Recent Checkouts */}
-        <div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-            Recent Checkouts
+      {/* Alert Banner for urgent items */}
+      {(overdueCheckouts.length > 0 || readyHolds.length > 0) && (
+        <div
+          role="alert"
+          className={`
+            p-4 rounded-2xl flex items-start gap-4
+            ${
+              overdueCheckouts.length > 0
+                ? 'bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800'
+                : 'bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800'
+            }
+          `}
+        >
+          <div
+            className={`
+            flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
+            ${
+              overdueCheckouts.length > 0
+                ? 'bg-red-100 dark:bg-red-900/30'
+                : 'bg-green-100 dark:bg-green-900/30'
+            }
+          `}
+          >
+            {overdueCheckouts.length > 0 ? (
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+            ) : (
+              <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400" />
+            )}
+          </div>
+          <div className="flex-1">
+            {overdueCheckouts.length > 0 ? (
+              <>
+                <h3 className="font-semibold text-red-800 dark:text-red-200 mb-1">
+                  You have {overdueCheckouts.length} overdue{' '}
+                  {overdueCheckouts.length === 1 ? 'item' : 'items'}
+                </h3>
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  Please return or renew these items to avoid additional fines.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="font-semibold text-green-800 dark:text-green-200 mb-1">
+                  {readyHolds.length} {readyHolds.length === 1 ? 'hold is' : 'holds are'} ready for pickup!
+                </h3>
+                <p className="text-sm text-green-700 dark:text-green-300">
+                  Visit the library to pick up your items before they expire.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Summary Cards with clear status */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatCard
+          icon={<Book className="w-6 h-6" />}
+          label="Checked Out"
+          value={activeCheckouts.length}
+          subtext={
+            overdueCheckouts.length > 0
+              ? `${overdueCheckouts.length} overdue`
+              : checkoutLimit
+              ? `of ${checkoutLimit} limit`
+              : undefined
+          }
+          status={checkoutStatus}
+          onClick={onTabChange ? () => onTabChange('checkouts') : undefined}
+        />
+
+        <StatCard
+          icon={<Clock className="w-6 h-6" />}
+          label="Holds"
+          value={activeHolds.length}
+          subtext={
+            readyHolds.length > 0
+              ? `${readyHolds.length} ready for pickup`
+              : holdLimit
+              ? `of ${holdLimit} limit`
+              : undefined
+          }
+          status={holdStatus}
+          onClick={onTabChange ? () => onTabChange('holds') : undefined}
+        />
+
+        <StatCard
+          icon={<CreditCard className="w-6 h-6" />}
+          label="Fines"
+          value={outstandingFines > 0 ? `$${outstandingFines.toFixed(2)}` : '$0.00'}
+          subtext={outstandingFines > 0 ? 'Outstanding balance' : 'All clear!'}
+          status={fineStatus}
+        />
+      </div>
+
+      {/* Usage Progress Bars */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+        <ProgressBar
+          current={activeCheckouts.length}
+          max={checkoutLimit}
+          label="Checkout Limit"
+        />
+        <ProgressBar
+          current={activeHolds.length}
+          max={holdLimit}
+          label="Hold Limit"
+        />
+      </div>
+
+      {/* Quick Actions */}
+      {onRenewAll && (
+        <QuickActionsCard
+          activeCheckouts={activeCheckouts.length}
+          overdueCount={overdueCheckouts.length}
+          readyHoldsCount={readyHolds.length}
+          outstandingFines={outstandingFines}
+          onRenewAll={onRenewAll}
+        />
+      )}
+
+      {/* Items Due Soon */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Items Due Soon
           </h3>
-          {checkoutsLoading ? (
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-          ) : checkouts.length === 0 ? (
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
-          ) : (
-            <div className="space-y-2">
-              {checkouts.slice(0, 3).map((checkout) => (
+          {activeCheckouts.length > 3 && onTabChange && (
+            <button
+              onClick={() => onTabChange('checkouts')}
+              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+            >
+              View all
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {checkoutsLoading ? (
+          <div className="animate-pulse space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-2xl"
+              />
+            ))}
+          </div>
+        ) : sortedCheckouts.length === 0 ? (
+          <EmptyCheckouts />
+        ) : (
+          <div className="space-y-3">
+            {sortedCheckouts.slice(0, 5).map((checkout) => {
+              const daysUntil = getDaysUntilDue(checkout.due_date)
+              const overdue = daysUntil < 0
+
+              return (
                 <div
                   key={checkout.id}
-                  className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl"
+                  className={`
+                    p-4 rounded-2xl border-2 transition-colors
+                    ${
+                      overdue
+                        ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
+                        : daysUntil <= 3
+                        ? 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10'
+                        : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800'
+                    }
+                  `}
                 >
-                  <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                      {checkout.item_title}
-                    </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Due {formatDate(checkout.due_date)}
-                    </p>
+                  <div className="flex items-start gap-4">
+                    {/* Book icon placeholder */}
+                    <div className="flex-shrink-0 w-12 h-16 rounded-lg bg-cream dark:bg-lsc-dark flex items-center justify-center">
+                      <Book className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        {checkout.item_title}
+                      </h4>
+                      {checkout.item_author && (
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                          by {checkout.item_author}
+                        </p>
+                      )}
+                      <div className="mt-2">
+                        <DueDate dueDate={checkout.due_date} />
+                      </div>
+                    </div>
+
+                    <div className="flex-shrink-0">
+                      {overdue ? (
+                        <StatusBadge status="error" label="Overdue" />
+                      ) : daysUntil === 0 ? (
+                        <StatusBadge status="warning" label="Due Today" />
+                      ) : daysUntil === 1 ? (
+                        <StatusBadge status="warning" label="Due Tomorrow" />
+                      ) : daysUntil <= 3 ? (
+                        <StatusBadge status="warning" label={`${daysUntil} days`} />
+                      ) : (
+                        <StatusBadge status="success" label="On Time" />
+                      )}
+                    </div>
                   </div>
-                  {isOverdue(checkout.due_date) && (
-                    <AlertCircle className="w-5 h-5 text-red-600" />
-                  )}
                 </div>
-              ))}
-            </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Active Holds */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Your Holds
+          </h3>
+          {activeHolds.length > 3 && onTabChange && (
+            <button
+              onClick={() => onTabChange('holds')}
+              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+            >
+              View all
+              <ChevronRight className="w-4 h-4" />
+            </button>
           )}
         </div>
 
-        {/* Active Holds */}
-        <div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-            Active Holds
-          </h3>
-          {holdsLoading ? (
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-          ) : holds.length === 0 ? (
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-          ) : (
-            <div className="space-y-2">
-              {holds.slice(0, 3).map((hold) => (
-                <div
-                  key={hold.id}
-                  className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl"
-                >
-                  <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                      {hold.item_title}
-                    </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {hold.status === 'ready'
-                        ? 'Ready for pickup'
-                        : `Position: ${hold.position}`}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2 py-1 text-xs rounded-full ${
+        {holdsLoading ? (
+          <div className="animate-pulse space-y-3">
+            {[1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-2xl"
+              />
+            ))}
+          </div>
+        ) : sortedHolds.length === 0 ? (
+          <EmptyHolds />
+        ) : (
+          <div className="space-y-3">
+            {sortedHolds.slice(0, 5).map((hold) => (
+              <div
+                key={hold.id}
+                className={`
+                  p-4 rounded-2xl border-2 transition-colors
+                  ${
+                    hold.status === 'ready'
+                      ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10'
+                      : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800'
+                  }
+                `}
+              >
+                <div className="flex items-start gap-4">
+                  {/* Book icon placeholder */}
+                  <div
+                    className={`
+                    flex-shrink-0 w-12 h-16 rounded-lg flex items-center justify-center
+                    ${
                       hold.status === 'ready'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-amber/20 text-amber'
-                    }`}
+                        ? 'bg-green-100 dark:bg-green-900/30'
+                        : 'bg-cream dark:bg-lsc-dark'
+                    }
+                  `}
                   >
-                    {hold.status}
-                  </span>
+                    {hold.status === 'ready' ? (
+                      <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                    ) : (
+                      <Clock className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      {hold.item_title}
+                    </h4>
+                    {hold.item_author && (
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                        by {hold.item_author}
+                      </p>
+                    )}
+                    <div className="mt-2 flex items-center gap-2 text-sm">
+                      {hold.status === 'ready' ? (
+                        <span className="text-green-700 dark:text-green-300 flex items-center gap-1">
+                          <CheckCircle className="w-4 h-4" />
+                          Ready for pickup
+                          {hold.expires_at && (
+                            <span className="text-green-600 dark:text-green-400">
+                              {' '}
+                              - pick up by{' '}
+                              {new Date(hold.expires_at).toLocaleDateString()}
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          Position {hold.position} in queue
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex-shrink-0">
+                    <StatusBadge
+                      status={hold.status === 'ready' ? 'success' : 'info'}
+                      label={hold.status === 'ready' ? 'Ready' : 'Waiting'}
+                    />
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Helpful tip for new users */}
+      {activeCheckouts.length === 0 && activeHolds.length === 0 && (
+        <div className="p-6 bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-2xl">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-lsc-orange" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                Ready to explore?
+              </h3>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                Browse our catalog to find books, movies, music, and more. You can
+                check out items or place holds on items that are currently
+                unavailable.
+              </p>
+              <a
+                href="/catalog"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+              >
+                Browse Catalog
+                <ChevronRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
