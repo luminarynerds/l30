@@ -1,7 +1,7 @@
 """Add database subscription management tables
 
 Revision ID: add_database_subscriptions
-Revises: add_deleted_emails_table
+Revises: lh001
 Create Date: 2026-02-01 00:00:00.000000
 
 """
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'add_database_subscriptions'
-down_revision = 'add_deleted_emails_table'
+down_revision = 'lh001'
 branch_labels = None
 depends_on = None
 
