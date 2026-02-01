@@ -26,6 +26,9 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
     Handles expired ready holds by transitioning them to expired status
     and advancing the hold queue.
 
+    Uses SELECT FOR UPDATE to prevent race conditions when called from
+    multiple concurrent requests.
+
     Args:
         hold: Hold object to check
         db: Database session
@@ -46,13 +49,15 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
     # Process this expired hold
     hold.status = HoldStatus.expired
 
-    # Get the item
+    # Get the item with lock to prevent concurrent status changes
     item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == hold.item_id)
+        select(CatalogItem)
+        .where(CatalogItem.id == hold.item_id)
+        .with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
-    # Update positions for remaining holds
+    # Update positions for remaining holds with lock to prevent race conditions
     remaining_holds = await db.execute(
         select(Hold)
         .where(
@@ -61,15 +66,17 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
             Hold.position > hold.position,
         )
         .order_by(Hold.position)
+        .with_for_update()
     )
     for remaining_hold in remaining_holds.scalars().all():
         remaining_hold.position -= 1
 
-    # Advance next hold in queue
+    # Advance next hold in queue with lock to prevent duplicate promotions
     next_hold_result = await db.execute(
         select(Hold)
         .where(Hold.item_id == hold.item_id, Hold.status == HoldStatus.pending)
         .order_by(Hold.position)
+        .with_for_update()
     )
     next_hold = next_hold_result.scalar_one_or_none()
 
