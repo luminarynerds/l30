@@ -9,6 +9,7 @@ import {
   Clock,
   Calendar,
   AlertCircle,
+  Users,
 } from 'lucide-react'
 import { Hold } from '../../services/api'
 
@@ -91,16 +92,24 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                   {hold.item_author && (
                     <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
                   )}
+                  {/* Queue Position - Prominent display for pending holds */}
+                  {hold.status === 'pending' && hold.position && (
+                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber/10 border-2 border-amber/30">
+                      <Users className="w-5 h-5 text-amber" />
+                      <span className="text-lg font-bold text-amber">
+                        #{hold.position}
+                      </span>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        in queue
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
                       <span>Placed: {formatDate(hold.created_at)}</span>
                     </div>
-                    {hold.status === 'pending' && (
-                      <div className="flex items-center gap-1">
-                        <span>Position in queue: {hold.position}</span>
-                      </div>
-                    )}
                     {hold.status === 'ready' && hold.expires_at && (
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />
