@@ -492,9 +492,7 @@ async def get_reading_leaderboard(
     return [
         {
             "rank": i + 1,
-            "user_id": u.id,
-            "user_name": f"{u.first_name} {u.last_name[0]}." if u.last_name else u.first_name,
-            "avatar_url": None,
+            "display_name": f"{u.first_name[:1]}***" if u.first_name else f"Reader #{u.id % 10000:04d}",
             "minutes_read": u.reading_minutes_logged,
             "books_completed": 0,
             "achievements_count": 0,

@@ -276,48 +276,48 @@ class MaintenanceType(str, enum.Enum):
 
 ---
 
-## Summary of Gaps
+## Summary of Gaps (Updated: 2026-02-01)
 
-| Area | Status | Priority | Effort |
-|------|--------|----------|--------|
-| Deposit collection mechanism | ❌ Not Implemented | HIGH | Medium |
-| Return instructions field | ❌ Not Implemented | MEDIUM | Low |
-| Frontend equipment components | ❌ Not Implemented | MEDIUM | Medium |
-| Patron equipment checkout view | ❌ Not Implemented | MEDIUM | Medium |
+| Area | Status | Priority | Notes |
+|------|--------|----------|-------|
+| Deposit collection mechanism | ✅ IMPLEMENTED | HIGH | Added deposit_required, deposit_amount, deposit tracking on checkouts |
+| Return instructions field | ✅ IMPLEMENTED | MEDIUM | Added return_instructions to Equipment model and API responses |
+| Frontend equipment components | ✅ IMPLEMENTED | MEDIUM | Created EquipmentCheckoutsSection component |
+| Patron equipment checkout view | ✅ IMPLEMENTED | MEDIUM | Added Equipment tab to AccountPage with return instructions display |
 
 ---
 
 ## Recommendations
 
-### Immediate (High Priority)
+### Immediate (High Priority) - ✅ COMPLETED
 
-1. **Add Deposit Support to Equipment Model:**
-   - Add `deposit_required`, `deposit_amount`, `deposit_refundable` fields
-   - Modify checkout service to collect deposit
-   - Add return logic to refund/deduct deposit
+1. **Add Deposit Support to Equipment Model:** ✅
+   - Added `deposit_required`, `deposit_amount`, `deposit_refundable` fields
+   - Modified checkout service to collect deposit and block checkout if required
+   - Added return logic to refund/deduct deposit with reason tracking
 
-2. **Add Return Instructions Field:**
-   - Add `return_instructions` field to Equipment model
-   - Include in checkout response schema
-   - Display prominently at checkout and in patron account
+2. **Add Return Instructions Field:** ✅
+   - Added `return_instructions` field to Equipment model
+   - Included in checkout response schema
+   - Displays prominently in patron account
 
-### Short-term (Medium Priority)
+### Short-term (Medium Priority) - ✅ COMPLETED
 
-3. **Create Patron Equipment Frontend:**
-   - `EquipmentCheckoutsSection.tsx` - Display active equipment checkouts
-   - Show return instructions prominently
-   - Display included accessories checklist
-   - Show equipment condition at checkout
-   - Renewal functionality
+3. **Create Patron Equipment Frontend:** ✅
+   - Created `EquipmentCheckoutsSection.tsx` - Display active equipment checkouts
+   - Shows return instructions prominently with expandable panel
+   - Displays included accessories as checklist
+   - Shows deposit information
+   - Renewal functionality included
 
-4. **Add Equipment API to Frontend Service:**
-   - Create `equipment-api.ts` with patron-facing functions
+4. **Add Equipment API to Frontend Service:** ✅
+   - Created `equipment-api.ts` with patron-facing functions
    - Get my equipment checkouts
    - Get my equipment reservations
-   - Create reservation
-   - Cancel reservation
+   - Create/cancel reservation
+   - Agreement status and signing
 
-### Long-term Enhancements
+### Long-term Enhancements (Future Work)
 
 5. **Mobile-Friendly Return Checklist:**
    - QR code on equipment linking to return instructions

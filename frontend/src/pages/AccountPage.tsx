@@ -11,7 +11,7 @@ import {
 import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
-  Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor,
+  Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
   CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw, DollarSign,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -27,6 +27,7 @@ import {
   SettingsSection,
   AccessibilitySettingsSection,
 } from '../components/account'
+import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
 import {
   useCheckouts,
   useHolds,
@@ -43,7 +44,7 @@ import {
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 
 type AuthMode = 'login' | 'register'
-type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
+type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
 
 export default function AccountPage(): React.ReactElement {
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
@@ -299,6 +300,7 @@ export default function AccountPage(): React.ReactElement {
     { id: 'overview' as const, label: 'Overview', icon: User, badge: undefined, urgent: false },
     ...(selfCheckoutEnabled ? [{ id: 'self-checkout' as const, label: 'Self-Checkout', icon: ScanBarcode, badge: undefined, urgent: false }] : []),
     { id: 'checkouts' as const, label: 'Checkouts', icon: Book, badge: activeCheckoutsCount > 0 ? activeCheckoutsCount : undefined, urgent: overdueCount > 0 },
+    { id: 'equipment' as const, label: 'Equipment', icon: Laptop, badge: undefined, urgent: false },
     { id: 'holds' as const, label: 'Holds', icon: Clock, badge: activeHoldsCount > 0 ? activeHoldsCount : undefined, urgent: readyHoldsCount > 0 },
     { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
     { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
@@ -850,6 +852,10 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                   )}
                 </div>
+              )}
+
+              {activeTab === 'equipment' && token && (
+                <EquipmentCheckoutsSection token={token} />
               )}
 
               {activeTab === 'holds' && (

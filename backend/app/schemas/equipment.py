@@ -39,6 +39,10 @@ class EquipmentBase(BaseModel):
     max_checkout_days: int = Field(7, ge=1, le=365)
     fine_per_day: Decimal = Field(Decimal("5.00"), ge=0)
     max_renewals: int = Field(1, ge=0)
+    deposit_required: bool = False
+    deposit_amount: Optional[Decimal] = Field(None, ge=0)
+    deposit_refundable: bool = True
+    return_instructions: Optional[str] = None
     replacement_cost: Optional[Decimal] = Field(None, ge=0)
     purchase_price: Optional[Decimal] = Field(None, ge=0)
     purchase_date: Optional[date] = None
@@ -74,6 +78,10 @@ class EquipmentUpdate(BaseModel):
     max_checkout_days: Optional[int] = Field(None, ge=1, le=365)
     fine_per_day: Optional[Decimal] = Field(None, ge=0)
     max_renewals: Optional[int] = Field(None, ge=0)
+    deposit_required: Optional[bool] = None
+    deposit_amount: Optional[Decimal] = Field(None, ge=0)
+    deposit_refundable: Optional[bool] = None
+    return_instructions: Optional[str] = None
     replacement_cost: Optional[Decimal] = Field(None, ge=0)
     purchase_price: Optional[Decimal] = Field(None, ge=0)
     purchase_date: Optional[date] = None
@@ -139,12 +147,16 @@ class EquipmentCheckoutCreate(BaseModel):
     equipment_id: int
     patron_id: Optional[int] = None  # For staff checking out for a patron
     checkout_notes: Optional[str] = None
+    deposit_collected: bool = False  # Staff confirms deposit was collected
 
 
 class EquipmentCheckoutReturn(BaseModel):
     """Schema for returning equipment."""
     condition_at_return: EquipmentCondition
     return_notes: Optional[str] = None
+    refund_deposit: bool = True  # Whether to refund the deposit
+    deposit_deduction_amount: Optional[Decimal] = Field(None, ge=0)  # Amount to deduct from deposit
+    deposit_deduction_reason: Optional[str] = None  # Reason for deduction (damage, missing accessory, etc.)
 
 
 class EquipmentCheckoutRenew(BaseModel):
@@ -169,10 +181,19 @@ class EquipmentCheckoutResponse(BaseModel):
     fine_amount: Decimal
     fine_paid: bool
 
+    # Deposit tracking
+    deposit_amount: Decimal = Decimal("0.00")
+    deposit_collected: bool = False
+    deposit_refunded: bool = False
+    deposit_refund_amount: Optional[Decimal] = None
+    deposit_deduction_reason: Optional[str] = None
+
     # Equipment details
     equipment_name: Optional[str] = None
     equipment_type: Optional[EquipmentType] = None
     equipment_barcode: Optional[str] = None
+    return_instructions: Optional[str] = None
+    included_accessories: Optional[str] = None
 
     # Patron details
     patron_name: Optional[str] = None
