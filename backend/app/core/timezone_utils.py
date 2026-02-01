@@ -5,7 +5,6 @@ Converts UTC timestamps to local timezone for display and scheduling
 
 import logging
 from datetime import UTC, datetime
-from uuid import UUID
 from zoneinfo import ZoneInfo, available_timezones
 
 from sqlalchemy import select
@@ -123,24 +122,26 @@ def get_timezone_offset(timezone_str: str) -> str:
         return "+00:00"
 
 
-async def get_branch_timezone(db: AsyncSession, branch_id: str) -> str | None:
+async def get_branch_timezone(db: AsyncSession, branch_id: int) -> str | None:
     """
     Get timezone for a library branch
 
     Args:
         db: Async database session
-        branch_id: Branch UUID
+        branch_id: Branch ID
 
     Returns:
         IANA timezone string or None
     """
-    from app.models import LibraryBranch
+    from sqlalchemy.orm import joinedload
+
+    from app.models.multi_branch import Branch
 
     result = await db.execute(
-        select(LibraryBranch).filter(LibraryBranch.id == UUID(branch_id))
+        select(Branch).options(joinedload(Branch.library_system)).filter(Branch.id == branch_id)
     )
     branch = result.scalar_one_or_none()
-    return branch.timezone if branch else None
+    return branch.library_system.timezone if branch and branch.library_system else None
 
 
 # Common US timezones for quick reference
