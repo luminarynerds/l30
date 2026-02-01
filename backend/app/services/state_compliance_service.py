@@ -28,11 +28,21 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.state_compliance import (
+    ComplianceDashboardConfig,
     ConfidentialityStrength,
     DEFAULT_STATE_CONFIGS,
+    DEFAULT_WCAG_21_AA_CRITERIA,
+    LocalComplianceConfig,
+    RegulationAlert,
+    RegulationChangeStatus,
+    RegulationMonitor,
+    RegulationMonitoringSource,
     StateComplianceConfig,
     StateConfidentialityException,
     StateReportTemplate,
+    VPATConformanceLevel,
+    VPATCriterion,
+    VPATReport,
 )
 
 logger = logging.getLogger(__name__)
@@ -658,4 +668,721 @@ class StateComplianceService:
             "reporting": await self.get_reporting_requirements(state_code),
             "id_verification": await self.get_id_verification_requirements(state_code),
             "accessibility": await self.get_accessibility_requirements(state_code),
+        }
+
+    # =========================================================================
+    # Local (County/Municipal) Compliance
+    # =========================================================================
+
+    async def get_local_config(
+        self, state_code: str, jurisdiction_name: str
+    ) -> Optional[LocalComplianceConfig]:
+        """
+        Get local compliance configuration for a specific jurisdiction.
+
+        Args:
+            state_code: Two-letter state code
+            jurisdiction_name: Name of the local jurisdiction
+
+        Returns:
+            LocalComplianceConfig or None
+        """
+        result = await self.db.execute(
+            select(LocalComplianceConfig).where(
+                and_(
+                    LocalComplianceConfig.state_code == state_code.upper(),
+                    LocalComplianceConfig.jurisdiction_name == jurisdiction_name,
+                    LocalComplianceConfig.is_active == True,
+                )
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def get_local_configs_for_state(
+        self, state_code: str
+    ) -> list[LocalComplianceConfig]:
+        """Get all local compliance configs for a state."""
+        result = await self.db.execute(
+            select(LocalComplianceConfig)
+            .where(
+                and_(
+                    LocalComplianceConfig.state_code == state_code.upper(),
+                    LocalComplianceConfig.is_active == True,
+                )
+            )
+            .order_by(LocalComplianceConfig.jurisdiction_name)
+        )
+        return list(result.scalars().all())
+
+    async def create_local_config(
+        self,
+        state_code: str,
+        jurisdiction_type: str,
+        jurisdiction_name: str,
+        **kwargs,
+    ) -> LocalComplianceConfig:
+        """Create a new local compliance configuration."""
+        config = LocalComplianceConfig(
+            state_code=state_code.upper(),
+            jurisdiction_type=jurisdiction_type,
+            jurisdiction_name=jurisdiction_name,
+            **kwargs,
+        )
+        self.db.add(config)
+        await self.db.commit()
+        await self.db.refresh(config)
+        return config
+
+    async def get_effective_compliance(
+        self, state_code: str, jurisdiction_name: Optional[str] = None
+    ) -> dict[str, Any]:
+        """
+        Get the effective compliance requirements combining state and local.
+
+        Local requirements override state requirements where applicable.
+        The stricter requirement always takes precedence.
+        """
+        state_config = await self.get_state_config(state_code)
+        local_config = None
+
+        if jurisdiction_name:
+            local_config = await self.get_local_config(state_code, jurisdiction_name)
+
+        # Start with state-level requirements
+        effective = await self.get_full_compliance_summary(state_code)
+
+        # Apply local overrides if they exist and are stricter
+        if local_config:
+            effective["local_jurisdiction"] = {
+                "name": local_config.jurisdiction_name,
+                "type": local_config.jurisdiction_type,
+            }
+
+            # Privacy - use stricter
+            if local_config.privacy_stricter_than_state:
+                effective["local_privacy_ordinance"] = local_config.local_privacy_ordinance
+
+            # Retention - use shorter (stricter)
+            if local_config.local_retention_override:
+                if local_config.checkout_record_retention_years:
+                    current = effective.get("retention", {}).get("checkout_record_retention_years", 7)
+                    effective["retention"]["checkout_record_retention_years"] = min(
+                        current, local_config.checkout_record_retention_years
+                    )
+                if local_config.financial_record_retention_years:
+                    current = effective.get("retention", {}).get("financial_record_retention_years", 7)
+                    effective["retention"]["financial_record_retention_years"] = min(
+                        current, local_config.financial_record_retention_years
+                    )
+
+            # Local ID requirements
+            if local_config.require_local_residency:
+                effective["local_residency_required"] = True
+                effective["local_residency_proof_types"] = local_config.local_residency_proof_types
+
+            # Sanctuary city policies affect LE handling
+            if local_config.sanctuary_city_policies:
+                effective["sanctuary_city"] = True
+                effective["le_notes"] = "Sanctuary city policies may limit cooperation with certain federal requests"
+
+            # Local accessibility
+            if local_config.local_accessibility_ordinance:
+                effective["local_accessibility"] = {
+                    "ordinance": local_config.local_accessibility_ordinance,
+                    "contact_email": local_config.accessibility_contact_email,
+                    "contact_phone": local_config.accessibility_contact_phone,
+                }
+
+            # Local reporting
+            if local_config.local_reports_required:
+                effective["local_reports"] = {
+                    "types": local_config.local_report_types,
+                    "due_dates": local_config.local_report_due_dates,
+                }
+
+        return effective
+
+    # =========================================================================
+    # Regulation Monitoring
+    # =========================================================================
+
+    async def create_regulation_monitor(
+        self,
+        regulation_name: str,
+        jurisdiction_type: str,
+        source: RegulationMonitoringSource,
+        **kwargs,
+    ) -> RegulationMonitor:
+        """Create a new regulation monitoring entry."""
+        monitor = RegulationMonitor(
+            regulation_name=regulation_name,
+            jurisdiction_type=jurisdiction_type,
+            source=source,
+            **kwargs,
+        )
+        self.db.add(monitor)
+        await self.db.commit()
+        await self.db.refresh(monitor)
+        return monitor
+
+    async def get_active_regulations(
+        self,
+        jurisdiction_type: Optional[str] = None,
+        jurisdiction_code: Optional[str] = None,
+        status: Optional[RegulationChangeStatus] = None,
+    ) -> list[RegulationMonitor]:
+        """Get active regulation monitors with optional filters."""
+        conditions = [RegulationMonitor.is_active == True]
+
+        if jurisdiction_type:
+            conditions.append(RegulationMonitor.jurisdiction_type == jurisdiction_type)
+        if jurisdiction_code:
+            conditions.append(RegulationMonitor.jurisdiction_code == jurisdiction_code.upper())
+        if status:
+            conditions.append(RegulationMonitor.status == status)
+
+        result = await self.db.execute(
+            select(RegulationMonitor)
+            .where(and_(*conditions))
+            .order_by(RegulationMonitor.effective_date.desc().nullsfirst())
+        )
+        return list(result.scalars().all())
+
+    async def get_regulations_requiring_action(self) -> list[RegulationMonitor]:
+        """Get regulations that require action."""
+        result = await self.db.execute(
+            select(RegulationMonitor).where(
+                and_(
+                    RegulationMonitor.is_active == True,
+                    RegulationMonitor.requires_action == True,
+                    RegulationMonitor.reviewed == False,
+                )
+            ).order_by(RegulationMonitor.action_deadline.asc().nullslast())
+        )
+        return list(result.scalars().all())
+
+    async def create_regulation_alert(
+        self,
+        regulation_monitor_id: int,
+        alert_type: str,
+        title: str,
+        description: Optional[str] = None,
+        priority: str = "medium",
+    ) -> RegulationAlert:
+        """Create an alert for a regulation change."""
+        alert = RegulationAlert(
+            regulation_monitor_id=regulation_monitor_id,
+            alert_type=alert_type,
+            title=title,
+            description=description,
+            priority=priority,
+        )
+        self.db.add(alert)
+        await self.db.commit()
+        await self.db.refresh(alert)
+        return alert
+
+    async def get_unresolved_alerts(
+        self, priority: Optional[str] = None, assigned_to_id: Optional[int] = None
+    ) -> list[RegulationAlert]:
+        """Get unresolved regulation alerts."""
+        conditions = [RegulationAlert.is_resolved == False]
+
+        if priority:
+            conditions.append(RegulationAlert.priority == priority)
+        if assigned_to_id:
+            conditions.append(RegulationAlert.assigned_to_id == assigned_to_id)
+
+        result = await self.db.execute(
+            select(RegulationAlert)
+            .where(and_(*conditions))
+            .order_by(
+                # Order by priority (critical first) then by creation date
+                RegulationAlert.created_at.desc()
+            )
+        )
+        return list(result.scalars().all())
+
+    async def resolve_alert(
+        self,
+        alert_id: int,
+        resolved_by_id: int,
+        resolution_notes: Optional[str] = None,
+    ) -> RegulationAlert:
+        """Mark an alert as resolved."""
+        result = await self.db.execute(
+            select(RegulationAlert).where(RegulationAlert.id == alert_id)
+        )
+        alert = result.scalar_one_or_none()
+
+        if not alert:
+            raise ValueError(f"Alert {alert_id} not found")
+
+        alert.is_resolved = True
+        alert.resolved_at = datetime.now(timezone.utc)
+        alert.resolved_by_id = resolved_by_id
+        alert.resolution_notes = resolution_notes
+
+        await self.db.commit()
+        await self.db.refresh(alert)
+        return alert
+
+    async def check_regulation_deadlines(self, days_ahead: int = 30) -> list[dict]:
+        """Check for upcoming regulation action deadlines."""
+        today = date.today()
+        cutoff = today + timedelta(days=days_ahead)
+
+        result = await self.db.execute(
+            select(RegulationMonitor).where(
+                and_(
+                    RegulationMonitor.is_active == True,
+                    RegulationMonitor.requires_action == True,
+                    RegulationMonitor.action_deadline != None,
+                    RegulationMonitor.action_deadline <= cutoff,
+                )
+            ).order_by(RegulationMonitor.action_deadline.asc())
+        )
+        regulations = result.scalars().all()
+
+        deadlines = []
+        for reg in regulations:
+            days_until = (reg.action_deadline - today).days
+            deadlines.append({
+                "id": reg.id,
+                "regulation_name": reg.regulation_name,
+                "regulation_number": reg.regulation_number,
+                "jurisdiction_type": reg.jurisdiction_type,
+                "jurisdiction_code": reg.jurisdiction_code,
+                "action_deadline": reg.action_deadline.isoformat(),
+                "days_until_deadline": days_until,
+                "action_notes": reg.action_notes,
+                "priority": reg.priority,
+                "is_overdue": days_until < 0,
+            })
+
+        return deadlines
+
+    # =========================================================================
+    # Compliance Dashboard
+    # =========================================================================
+
+    async def get_dashboard_config(self, user_id: int) -> Optional[ComplianceDashboardConfig]:
+        """Get dashboard configuration for a user."""
+        result = await self.db.execute(
+            select(ComplianceDashboardConfig).where(
+                ComplianceDashboardConfig.user_id == user_id
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def create_or_update_dashboard_config(
+        self, user_id: int, **kwargs
+    ) -> ComplianceDashboardConfig:
+        """Create or update dashboard configuration for a user."""
+        config = await self.get_dashboard_config(user_id)
+
+        if config:
+            for key, value in kwargs.items():
+                if hasattr(config, key):
+                    setattr(config, key, value)
+        else:
+            # Set defaults if not provided
+            if "enabled_widgets" not in kwargs:
+                kwargs["enabled_widgets"] = [
+                    "upcoming_deadlines",
+                    "regulation_alerts",
+                    "compliance_score",
+                    "le_requests_pending",
+                ]
+            config = ComplianceDashboardConfig(user_id=user_id, **kwargs)
+            self.db.add(config)
+
+        await self.db.commit()
+        await self.db.refresh(config)
+        return config
+
+    async def get_compliance_dashboard_data(
+        self,
+        user_id: int,
+        state_code: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """
+        Get all data needed for the compliance dashboard.
+
+        This is the main method for populating the compliance dashboard UI.
+        """
+        config = await self.get_dashboard_config(user_id)
+        enabled_widgets = config.enabled_widgets if config else [
+            "upcoming_deadlines",
+            "regulation_alerts",
+            "compliance_score",
+        ]
+        date_range = config.default_date_range_days if config else 90
+
+        dashboard_data = {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "widgets": {},
+        }
+
+        # Upcoming Deadlines widget
+        if "upcoming_deadlines" in enabled_widgets:
+            dashboard_data["widgets"]["upcoming_deadlines"] = {
+                "state_report_deadlines": await self.get_upcoming_report_deadlines(date_range),
+                "regulation_deadlines": await self.check_regulation_deadlines(date_range),
+            }
+
+        # Regulation Alerts widget
+        if "regulation_alerts" in enabled_widgets:
+            alerts = await self.get_unresolved_alerts()
+            dashboard_data["widgets"]["regulation_alerts"] = {
+                "total_unresolved": len(alerts),
+                "by_priority": {
+                    "critical": len([a for a in alerts if a.priority == "critical"]),
+                    "high": len([a for a in alerts if a.priority == "high"]),
+                    "medium": len([a for a in alerts if a.priority == "medium"]),
+                    "low": len([a for a in alerts if a.priority == "low"]),
+                },
+                "recent_alerts": [
+                    {
+                        "id": a.id,
+                        "title": a.title,
+                        "priority": a.priority,
+                        "alert_type": a.alert_type,
+                        "created_at": a.created_at.isoformat() if a.created_at else None,
+                    }
+                    for a in alerts[:5]
+                ],
+            }
+
+        # Compliance Score widget
+        if "compliance_score" in enabled_widgets:
+            dashboard_data["widgets"]["compliance_score"] = await self._calculate_compliance_score(state_code)
+
+        # State Config Status widget
+        if "state_config_status" in enabled_widgets:
+            configs = await self.get_all_state_configs()
+            dashboard_data["widgets"]["state_config_status"] = {
+                "total_configured": len(configs),
+                "states": [
+                    {
+                        "state_code": c.state_code,
+                        "state_name": c.state_name,
+                        "last_reviewed": c.last_reviewed_at.isoformat() if c.last_reviewed_at else None,
+                        "needs_review": c.last_reviewed_at is None or (
+                            datetime.now(timezone.utc) - c.last_reviewed_at
+                        ).days > 365,
+                    }
+                    for c in configs
+                ],
+            }
+
+        # Accessibility Status widget
+        if "accessibility_status" in enabled_widgets:
+            vpat = await self.get_current_vpat()
+            dashboard_data["widgets"]["accessibility_status"] = {
+                "has_vpat": vpat is not None,
+                "vpat_version": vpat.report_version if vpat else None,
+                "overall_conformance": vpat.overall_conformance.value if vpat else None,
+                "evaluation_date": vpat.evaluation_date.isoformat() if vpat else None,
+                "wcag_level": vpat.wcag_level if vpat else "AA",
+            }
+
+        return dashboard_data
+
+    async def _calculate_compliance_score(
+        self, state_code: Optional[str] = None
+    ) -> dict[str, Any]:
+        """Calculate an overall compliance score."""
+        scores = {
+            "overall": 0,
+            "categories": {},
+        }
+
+        total_points = 0
+        earned_points = 0
+
+        # State configurations (20 points)
+        configs = await self.get_all_state_configs()
+        if configs:
+            earned_points += 20
+        total_points += 20
+        scores["categories"]["state_configs"] = {
+            "score": 20 if configs else 0,
+            "max": 20,
+            "status": "configured" if configs else "needs_attention",
+        }
+
+        # VPAT report (20 points)
+        vpat = await self.get_current_vpat()
+        vpat_score = 0
+        if vpat:
+            if vpat.overall_conformance == VPATConformanceLevel.SUPPORTS:
+                vpat_score = 20
+            elif vpat.overall_conformance == VPATConformanceLevel.PARTIALLY_SUPPORTS:
+                vpat_score = 15
+            else:
+                vpat_score = 5
+        earned_points += vpat_score
+        total_points += 20
+        scores["categories"]["accessibility"] = {
+            "score": vpat_score,
+            "max": 20,
+            "status": "excellent" if vpat_score >= 15 else "needs_attention" if vpat_score > 0 else "missing",
+        }
+
+        # Regulation monitoring (20 points)
+        alerts = await self.get_unresolved_alerts()
+        critical_alerts = len([a for a in alerts if a.priority == "critical"])
+        reg_score = 20 - min(critical_alerts * 5, 20)
+        earned_points += reg_score
+        total_points += 20
+        scores["categories"]["regulation_monitoring"] = {
+            "score": reg_score,
+            "max": 20,
+            "status": "good" if reg_score >= 15 else "needs_attention",
+            "critical_alerts": critical_alerts,
+        }
+
+        # Config review status (20 points)
+        reviewed_recently = 0
+        for config in configs:
+            if config.last_reviewed_at and (
+                datetime.now(timezone.utc) - config.last_reviewed_at
+            ).days <= 365:
+                reviewed_recently += 1
+        review_score = int((reviewed_recently / max(len(configs), 1)) * 20)
+        earned_points += review_score
+        total_points += 20
+        scores["categories"]["config_reviews"] = {
+            "score": review_score,
+            "max": 20,
+            "status": "good" if review_score >= 15 else "needs_attention",
+        }
+
+        # Deadlines (20 points)
+        deadlines = await self.check_regulation_deadlines(30)
+        overdue = len([d for d in deadlines if d.get("is_overdue")])
+        deadline_score = 20 - min(overdue * 5, 20)
+        earned_points += deadline_score
+        total_points += 20
+        scores["categories"]["deadlines"] = {
+            "score": deadline_score,
+            "max": 20,
+            "status": "good" if deadline_score >= 15 else "needs_attention",
+            "overdue_count": overdue,
+        }
+
+        scores["overall"] = int((earned_points / total_points) * 100)
+        scores["earned_points"] = earned_points
+        scores["total_points"] = total_points
+
+        return scores
+
+    # =========================================================================
+    # VPAT Generation
+    # =========================================================================
+
+    async def get_current_vpat(self) -> Optional[VPATReport]:
+        """Get the current (most recent) VPAT report."""
+        result = await self.db.execute(
+            select(VPATReport)
+            .where(VPATReport.is_current == True)
+            .order_by(VPATReport.evaluation_date.desc())
+        )
+        return result.scalar_one_or_none()
+
+    async def get_vpat_by_id(self, vpat_id: int) -> Optional[VPATReport]:
+        """Get a specific VPAT report by ID."""
+        result = await self.db.execute(
+            select(VPATReport).where(VPATReport.id == vpat_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def create_vpat_report(
+        self,
+        report_name: str,
+        report_version: str,
+        evaluation_date: date,
+        created_by_id: int,
+        **kwargs,
+    ) -> VPATReport:
+        """
+        Create a new VPAT report.
+
+        This also marks any previous current VPAT as superseded.
+        """
+        # Mark previous VPAT as not current
+        current_vpat = await self.get_current_vpat()
+        if current_vpat:
+            current_vpat.is_current = False
+
+        vpat = VPATReport(
+            report_name=report_name,
+            report_version=report_version,
+            evaluation_date=evaluation_date,
+            created_by_id=created_by_id,
+            is_current=True,
+            **kwargs,
+        )
+
+        if current_vpat:
+            vpat.superseded_by_id = None  # This is the new one
+            current_vpat.superseded_by_id = None  # Will be updated after commit
+
+        self.db.add(vpat)
+        await self.db.commit()
+        await self.db.refresh(vpat)
+
+        # Update superseded reference
+        if current_vpat:
+            current_vpat.superseded_by_id = vpat.id
+            await self.db.commit()
+
+        return vpat
+
+    async def add_vpat_criterion(
+        self,
+        vpat_report_id: int,
+        standard: str,
+        criterion_id: str,
+        criterion_name: str,
+        conformance_level: VPATConformanceLevel,
+        level: Optional[str] = None,
+        remarks: Optional[str] = None,
+        test_results: Optional[dict] = None,
+    ) -> VPATCriterion:
+        """Add a criterion evaluation to a VPAT report."""
+        criterion = VPATCriterion(
+            vpat_report_id=vpat_report_id,
+            standard=standard,
+            criterion_id=criterion_id,
+            criterion_name=criterion_name,
+            conformance_level=conformance_level,
+            level=level,
+            remarks=remarks,
+            test_results=test_results,
+        )
+        self.db.add(criterion)
+        await self.db.commit()
+        await self.db.refresh(criterion)
+        return criterion
+
+    async def get_vpat_criteria(self, vpat_report_id: int) -> list[VPATCriterion]:
+        """Get all criteria for a VPAT report."""
+        result = await self.db.execute(
+            select(VPATCriterion)
+            .where(VPATCriterion.vpat_report_id == vpat_report_id)
+            .order_by(VPATCriterion.criterion_id)
+        )
+        return list(result.scalars().all())
+
+    async def initialize_vpat_with_default_criteria(
+        self,
+        vpat_report_id: int,
+        default_conformance: VPATConformanceLevel = VPATConformanceLevel.NOT_EVALUATED,
+    ) -> int:
+        """
+        Initialize a VPAT report with all WCAG 2.1 AA criteria.
+
+        Returns the number of criteria added.
+        """
+        count = 0
+        for criterion_data in DEFAULT_WCAG_21_AA_CRITERIA:
+            await self.add_vpat_criterion(
+                vpat_report_id=vpat_report_id,
+                standard="WCAG",
+                criterion_id=criterion_data["criterion_id"],
+                criterion_name=criterion_data["criterion_name"],
+                level=criterion_data["level"],
+                conformance_level=default_conformance,
+            )
+            count += 1
+
+        return count
+
+    async def generate_vpat_document(self, vpat_report_id: int) -> dict[str, Any]:
+        """
+        Generate a complete VPAT document structure.
+
+        This returns a dictionary that can be rendered to HTML, PDF, or other formats.
+        """
+        vpat = await self.get_vpat_by_id(vpat_report_id)
+        if not vpat:
+            raise ValueError(f"VPAT report {vpat_report_id} not found")
+
+        criteria = await self.get_vpat_criteria(vpat_report_id)
+
+        # Group criteria by WCAG principle
+        principles = {
+            "1": {"name": "Perceivable", "criteria": []},
+            "2": {"name": "Operable", "criteria": []},
+            "3": {"name": "Understandable", "criteria": []},
+            "4": {"name": "Robust", "criteria": []},
+        }
+
+        for criterion in criteria:
+            principle_num = criterion.criterion_id.split(".")[0]
+            if principle_num in principles:
+                principles[principle_num]["criteria"].append({
+                    "id": criterion.criterion_id,
+                    "name": criterion.criterion_name,
+                    "level": criterion.level,
+                    "conformance": criterion.conformance_level.value,
+                    "remarks": criterion.remarks,
+                })
+
+        # Calculate summary statistics
+        total = len(criteria)
+        supports = len([c for c in criteria if c.conformance_level == VPATConformanceLevel.SUPPORTS])
+        partial = len([c for c in criteria if c.conformance_level == VPATConformanceLevel.PARTIALLY_SUPPORTS])
+        does_not = len([c for c in criteria if c.conformance_level == VPATConformanceLevel.DOES_NOT_SUPPORT])
+        na = len([c for c in criteria if c.conformance_level == VPATConformanceLevel.NOT_APPLICABLE])
+        not_eval = len([c for c in criteria if c.conformance_level == VPATConformanceLevel.NOT_EVALUATED])
+
+        return {
+            "metadata": {
+                "report_name": vpat.report_name,
+                "report_version": vpat.report_version,
+                "vpat_version": vpat.vpat_version,
+                "evaluation_date": vpat.evaluation_date.isoformat(),
+                "product_name": vpat.product_name,
+                "product_version": vpat.product_version,
+                "product_description": vpat.product_description,
+            },
+            "contact": {
+                "name": vpat.vendor_contact_name,
+                "email": vpat.vendor_contact_email,
+                "phone": vpat.vendor_contact_phone,
+            },
+            "evaluator": {
+                "name": vpat.evaluator_name,
+                "organization": vpat.evaluator_organization,
+                "methods": vpat.evaluation_methods,
+            },
+            "standards": {
+                "wcag_version": vpat.wcag_version,
+                "wcag_level": vpat.wcag_level,
+                "section_508": vpat.section_508_applicable,
+                "en_301_549": vpat.en_301_549_applicable,
+            },
+            "summary": {
+                "overall_conformance": vpat.overall_conformance.value,
+                "total_criteria": total,
+                "supports": supports,
+                "partially_supports": partial,
+                "does_not_support": does_not,
+                "not_applicable": na,
+                "not_evaluated": not_eval,
+                "conformance_percentage": round((supports + partial * 0.5) / max(total - na - not_eval, 1) * 100, 1),
+            },
+            "principles": principles,
+            "notes": vpat.general_notes,
+            "legal_disclaimer": vpat.legal_disclaimer or (
+                "This VPAT is provided for informational purposes only and does not "
+                "constitute a warranty or guarantee of accessibility conformance. "
+                "The evaluation was conducted based on the product version and date "
+                "specified above. Accessibility features may vary in different "
+                "environments or with subsequent product updates."
+            ),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
         }
