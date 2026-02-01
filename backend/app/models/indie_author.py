@@ -292,6 +292,7 @@ class IndieEbookBorrow(Base):
     """
     Track individual borrows of indie ebooks.
     Implements the limited copies lending model.
+    Includes reader ratings/reviews with soft delete capability.
     """
     __tablename__ = "indie_ebook_borrows"
 
@@ -319,6 +320,14 @@ class IndieEbookBorrow(Base):
 
     # Rating (optional, after return)
     rating = Column(Integer, nullable=True)  # 1-5 stars
+    review_text = Column(Text, nullable=True)  # Optional review comments
+    review_created_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Deletion tracking (soft delete for reviews)
+    is_review_deleted = Column(Boolean, default=False, index=True)
+    review_deleted_at = Column(DateTime(timezone=True), nullable=True)
+    review_deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    deletion_reason = Column(String(500), nullable=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -326,6 +335,7 @@ class IndieEbookBorrow(Base):
     # Relationships
     ebook = relationship("IndieEbook", back_populates="borrows")
     user = relationship("User", backref="indie_ebook_borrows")
+    review_deleted_by = relationship("User", foreign_keys=[review_deleted_by_id])
 
     def is_active(self) -> bool:
         """Check if borrow is currently active"""
@@ -335,6 +345,18 @@ class IndieEbookBorrow(Base):
         if self.returned_at:
             return False
         return datetime.now(timezone.utc) < self.due_at
+
+    def can_delete_review(self, user_id: int, user_role: str) -> bool:
+        """Check if a user can delete this review"""
+        from datetime import datetime, timedelta, timezone
+        # Staff can always delete
+        if user_role in ["staff", "admin", "super_admin", "director"]:
+            return True
+        # Author can only delete within 24 hours of posting
+        if self.user_id == user_id and self.review_created_at:
+            time_elapsed = datetime.now(timezone.utc) - self.review_created_at
+            return time_elapsed <= timedelta(hours=24)
+        return False
 
 
 class IndieEbookWaitlist(Base):

@@ -381,3 +381,222 @@ async def get_all_cache_metrics(
         "recommendations": recommendation_service.get_cache_metrics(),
         "trending": trending_service.get_cache_metrics()
     }
+
+
+# ============================================================================
+# Review Moderation Dashboard Endpoints
+# ============================================================================
+
+
+class DeletedReviewItem(BaseModel):
+    """Item in the deleted reviews list"""
+    review_id: int
+    strain_id: Optional[int] = None
+    ebook_id: Optional[int] = None
+    review_type: str  # "cannabis" or "indie"
+    original_author_id: int
+    original_author_name: str
+    deleted_by_id: int
+    deleted_by_name: str
+    deleted_at: datetime
+    deletion_reason: Optional[str] = None
+    content_preview: Optional[str] = None
+
+
+class ReviewDeletionHistoryResponse(BaseModel):
+    """Response with list of deleted reviews"""
+    total: int
+    deleted_reviews: list[DeletedReviewItem]
+
+
+@router.get("/moderation/deleted-reviews", response_model=ReviewDeletionHistoryResponse)
+async def get_deleted_reviews(
+    review_type: Optional[str] = Query(None, description="Filter by 'cannabis' or 'indie'"),
+    days: int = Query(30, description="Show deletions from last N days"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(50, ge=1, le=100),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get list of deleted reviews for moderation tracking.
+    
+    Supports filtering by review type and date range.
+    Staff only endpoint.
+    """
+    from ...models.cannabis_strain import StrainReview
+    from ...models.indie_author import IndieEbookBorrow
+    
+    deleted_items = []
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+    
+    # Get deleted cannabis reviews
+    if not review_type or review_type == "cannabis":
+        cannabis_result = await db.execute(
+            select(StrainReview)
+            .where(
+                StrainReview.is_deleted == True,
+                StrainReview.deleted_at >= cutoff_date
+            )
+            .order_by(StrainReview.deleted_at.desc())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+        )
+        cannabis_reviews = cannabis_result.scalars().all()
+        
+        for review in cannabis_reviews:
+            deleted_items.append(
+                DeletedReviewItem(
+                    review_id=review.id,
+                    strain_id=review.strain_id,
+                    review_type="cannabis",
+                    original_author_id=review.user_id,
+                    original_author_name=review.user.display_name if review.user else "Unknown",
+                    deleted_by_id=review.deleted_by_id,
+                    deleted_by_name=review.deleted_by.display_name if review.deleted_by else "Unknown",
+                    deleted_at=review.deleted_at,
+                    deletion_reason=review.deletion_reason,
+                    content_preview=review.review_text[:100] if review.review_text else None
+                )
+            )
+    
+    # Get deleted indie reviews
+    if not review_type or review_type == "indie":
+        indie_result = await db.execute(
+            select(IndieEbookBorrow)
+            .where(
+                IndieEbookBorrow.is_review_deleted == True,
+                IndieEbookBorrow.review_deleted_at >= cutoff_date
+            )
+            .order_by(IndieEbookBorrow.review_deleted_at.desc())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+        )
+        indie_reviews = indie_result.scalars().all()
+        
+        for borrow in indie_reviews:
+            deleted_items.append(
+                DeletedReviewItem(
+                    review_id=borrow.id,
+                    ebook_id=borrow.ebook_id,
+                    review_type="indie",
+                    original_author_id=borrow.user_id,
+                    original_author_name=borrow.user.display_name if borrow.user else "Unknown",
+                    deleted_by_id=borrow.review_deleted_by_id,
+                    deleted_by_name=borrow.review_deleted_by.display_name if borrow.review_deleted_by else "Unknown",
+                    deleted_at=borrow.review_deleted_at,
+                    deletion_reason=borrow.deletion_reason,
+                    content_preview=borrow.review_text[:100] if borrow.review_text else None
+                )
+            )
+    
+    # Sort by deleted_at descending
+    deleted_items.sort(key=lambda x: x.deleted_at, reverse=True)
+    
+    return ReviewDeletionHistoryResponse(
+        total=len(deleted_items),
+        deleted_reviews=deleted_items
+    )
+
+
+class ReviewDeletionStats(BaseModel):
+    """Statistics about review deletions"""
+    total_cannabis_deleted: int
+    total_indie_deleted: int
+    cannabis_deleted_7d: int
+    indie_deleted_7d: int
+    cannabis_deleted_30d: int
+    indie_deleted_30d: int
+    top_deletion_reasons: list[tuple[str, int]]
+
+
+@router.get("/moderation/deletion-stats", response_model=ReviewDeletionStats)
+async def get_deletion_stats(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get statistics about review deletions.
+    
+    Staff only endpoint.
+    """
+    from ...models.cannabis_strain import StrainReview
+    from ...models.indie_author import IndieEbookBorrow
+    
+    now = datetime.now(timezone.utc)
+    week_ago = now - timedelta(days=7)
+    month_ago = now - timedelta(days=30)
+    
+    # Cannabis review stats
+    cannabis_total = await db.scalar(
+        select(func.count(StrainReview.id)).where(StrainReview.is_deleted == True)
+    )
+    cannabis_7d = await db.scalar(
+        select(func.count(StrainReview.id)).where(
+            StrainReview.is_deleted == True,
+            StrainReview.deleted_at >= week_ago
+        )
+    )
+    cannabis_30d = await db.scalar(
+        select(func.count(StrainReview.id)).where(
+            StrainReview.is_deleted == True,
+            StrainReview.deleted_at >= month_ago
+        )
+    )
+    
+    # Indie review stats
+    indie_total = await db.scalar(
+        select(func.count(IndieEbookBorrow.id)).where(IndieEbookBorrow.is_review_deleted == True)
+    )
+    indie_7d = await db.scalar(
+        select(func.count(IndieEbookBorrow.id)).where(
+            IndieEbookBorrow.is_review_deleted == True,
+            IndieEbookBorrow.review_deleted_at >= week_ago
+        )
+    )
+    indie_30d = await db.scalar(
+        select(func.count(IndieEbookBorrow.id)).where(
+            IndieEbookBorrow.is_review_deleted == True,
+            IndieEbookBorrow.review_deleted_at >= month_ago
+        )
+    )
+    
+    # Top deletion reasons for cannabis
+    cannabis_reasons_result = await db.execute(
+        select(StrainReview.deletion_reason, func.count(StrainReview.id))
+        .where(
+            StrainReview.is_deleted == True,
+            StrainReview.deletion_reason != None
+        )
+        .group_by(StrainReview.deletion_reason)
+        .order_by(func.count(StrainReview.id).desc())
+        .limit(5)
+    )
+    cannabis_reasons = cannabis_reasons_result.all()
+    
+    # Top deletion reasons for indie
+    indie_reasons_result = await db.execute(
+        select(IndieEbookBorrow.deletion_reason, func.count(IndieEbookBorrow.id))
+        .where(
+            IndieEbookBorrow.is_review_deleted == True,
+            IndieEbookBorrow.deletion_reason != None
+        )
+        .group_by(IndieEbookBorrow.deletion_reason)
+        .order_by(func.count(IndieEbookBorrow.id).desc())
+        .limit(5)
+    )
+    indie_reasons = indie_reasons_result.all()
+    
+    # Combine and limit to top 10 reasons
+    all_reasons = cannabis_reasons + indie_reasons
+    all_reasons = sorted(all_reasons, key=lambda x: x[1], reverse=True)[:10]
+    
+    return ReviewDeletionStats(
+        total_cannabis_deleted=cannabis_total or 0,
+        total_indie_deleted=indie_total or 0,
+        cannabis_deleted_7d=cannabis_7d or 0,
+        indie_deleted_7d=indie_7d or 0,
+        cannabis_deleted_30d=cannabis_30d or 0,
+        indie_deleted_30d=indie_30d or 0,
+        top_deletion_reasons=all_reasons
+    )

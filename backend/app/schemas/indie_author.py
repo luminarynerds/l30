@@ -420,6 +420,37 @@ class ActiveBorrowResponse(BaseModel):
 class ReturnRequest(BaseModel):
     """Request to return an ebook"""
     rating: Optional[int] = Field(None, ge=1, le=5, description="Optional 1-5 star rating")
+    review_text: Optional[str] = Field(None, max_length=5000, description="Optional review comments")
+
+
+class ReviewDeleteRequest(BaseModel):
+    """Request to delete a review"""
+    reason: Optional[str] = Field(None, max_length=500, description="Reason for deletion")
+
+
+class ReviewRestoreRequest(BaseModel):
+    """Request to restore a deleted review (staff only)"""
+    restore_reason: Optional[str] = Field(None, max_length=500, description="Reason for restoration")
+
+
+class BorrowReviewResponse(BaseModel):
+    """Borrow with review information"""
+    id: int
+    ebook_id: int
+    ebook_title: str
+    user_id: int
+    borrowed_at: datetime
+    due_at: datetime
+    returned_at: Optional[datetime] = None
+    rating: Optional[int] = None
+    review_text: Optional[str] = None
+    review_created_at: Optional[datetime] = None
+    is_review_deleted: bool = False
+    deletion_reason: Optional[str] = None
+    status: BorrowStatus
+
+    class Config:
+        from_attributes = True
 
 
 class WaitlistResponse(BaseModel):
