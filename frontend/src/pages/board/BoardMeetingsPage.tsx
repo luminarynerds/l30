@@ -34,12 +34,13 @@ export default function BoardMeetingsPage() {
   useEffect(() => {
     const fetchMeetings = async () => {
       try {
-        const response = await api.get("/api/v1/board/meetings?limit=50");
+        const data = await api.get("/api/v1/board/meetings?limit=50");
+        const meetings = Array.isArray(data) ? data : (data.meetings || []);
         const now = new Date();
-        const upcoming = response.filter(
+        const upcoming = meetings.filter(
           (m: BoardMeeting) => new Date(m.scheduled_date) >= now && !m.is_cancelled
         );
-        const past = response.filter(
+        const past = meetings.filter(
           (m: BoardMeeting) => new Date(m.scheduled_date) < now || m.is_cancelled
         );
         setUpcomingMeetings(upcoming);

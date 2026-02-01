@@ -68,7 +68,8 @@ export default function MeetingDetailPage() {
         }
 
         // Fetch meeting details
-        const meetings = await api.get("/api/v1/board/meetings?limit=100");
+        const data = await api.get("/api/v1/board/meetings?limit=100");
+        const meetings = Array.isArray(data) ? data : (data.meetings || []);
         const found = meetings.find((m: BoardMeeting) => m.id === parseInt(meetingId || "0"));
         if (!found) {
           setError("Meeting not found");
