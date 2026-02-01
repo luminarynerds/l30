@@ -147,15 +147,11 @@ async def list_catalog_root(
 
     total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
     return CatalogPaginatedResponse(
-        data=items,
-        pagination={
-            "page": page,
-            "per_page": per_page,
-            "total": total,
-            "total_pages": total_pages,
-            "has_next": page < total_pages,
-            "has_previous": page > 1,
-        },
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=total_pages,
     )
 
 
