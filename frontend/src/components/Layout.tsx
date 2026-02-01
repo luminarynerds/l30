@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart, MessageCircle, Library } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart, MessageCircle, Library, Database } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -33,6 +33,7 @@ export default function Layout(): React.ReactElement {
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
+      { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
       { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
