@@ -8,17 +8,17 @@ from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
-                     acquisition_selection, acquisition_vendors, admin, ai_settings,
+                     acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, auth, board, catalog,
-                     cipa_compliance, circulation,
+                     cipa_compliance, circulation, content_flags,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, meta_tags,
+                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
-                     patron_segmentation, permissions, privacy, public_records, reading, reading_minutes,
+                     patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
@@ -191,6 +191,7 @@ app.add_middleware(
 
 # Routers
 app.include_router(admin.router, prefix="/api/v1")
+app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
@@ -209,6 +210,7 @@ app.include_router(ai_settings.router, prefix="/api/v1")
 app.include_router(strategic.router, prefix="/api/v1")
 app.include_router(library_agents.router, prefix="/api/v1")
 app.include_router(reading.router, prefix="/api/v1")
+app.include_router(reading_lists_public.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
@@ -269,16 +271,17 @@ app.include_router(marketing.router, prefix="/api/v1")
 # Audit logs (staff access only)
 app.include_router(audit_logs.router, prefix="/api/v1")
 
+# Content flagging (AI moderation - staff access)
+app.include_router(content_flags.router, prefix="/api/v1")
+
 # Law enforcement request handling (Director/Legal only)
 app.include_router(law_enforcement.router, prefix="/api/v1")
 
-<<<<<<< HEAD
 # State-specific compliance configuration
 app.include_router(state_compliance.router, prefix="/api/v1")
-=======
+
 # Public records (FOIA) request handling (Staff/Admin)
 app.include_router(public_records.router, prefix="/api/v1")
->>>>>>> origin/claude/review-records-management-azsfd
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
@@ -312,6 +315,9 @@ app.include_router(unified_search.router, prefix="/api/v1")
 
 # Social sharing meta tags (Open Graph, Twitter Cards)
 app.include_router(meta_tags.router, prefix="/api/v1")
+
+# Admin monitoring and alerting for privacy and moderation
+app.include_router(monitoring.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
