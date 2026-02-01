@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2 } from "lucide-react"
 import toast from "react-hot-toast"
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged" | "staff-picks" | "rooms"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged" | "staff-picks" | "rooms"
 
 interface SidebarCategory {
   id: string
@@ -65,6 +65,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         items: [
           { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
           { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
+          { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
         ]
       },
     ]
@@ -115,6 +116,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
         { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
+        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
       ]
     },
   ]
