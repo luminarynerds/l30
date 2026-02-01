@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.authorization import get_checkout_duration, get_user_role_settings
+from ..core.authorization import check_card_expiration, get_checkout_duration, get_user_role_settings
 from ..core.cache import invalidate_catalog_cache
 from ..core.error_codes import ErrorCode
 from ..core.exceptions import (
@@ -68,7 +68,7 @@ class CheckoutFacadeService:
         patron_id: int,
         barcode: str,
         staff_user: User,
-    ) -> CheckoutResponse:
+    ) -> dict:
         """
         Staff checkout an item FOR a patron.
 
@@ -78,12 +78,14 @@ class CheckoutFacadeService:
             staff_user: Staff user performing checkout
 
         Returns:
-            CheckoutResponse
+            Dictionary with checkout response and optional warnings
 
         Raises:
             ResourceNotFoundError: If patron or item not found
             ForbiddenError: If patron account is blocked
         """
+        warnings = []
+
         # Fetch patron
         patron_result = await self.db.execute(
             select(User).where(User.id == patron_id)
@@ -94,6 +96,24 @@ class CheckoutFacadeService:
             raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
         if not patron.is_active:
             raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
+
+        # Check card expiration - staff can override but should be warned
+        card_valid, days_remaining = await check_card_expiration(patron, self.db)
+        if not card_valid:
+            days_expired = abs(days_remaining) if days_remaining is not None else 0
+            warnings.append(
+                f"WARNING: Patron's library card expired {days_expired} days ago. "
+                f"Consider renewing their card."
+            )
+            logger.warning(
+                f"Staff {staff_user.id} checking out to patron {patron_id} with expired card "
+                f"(expired {days_expired} days ago)"
+            )
+        elif days_remaining is not None and days_remaining <= 30:
+            # Warn about cards expiring soon
+            warnings.append(
+                f"NOTE: Patron's library card expires in {days_remaining} days."
+            )
 
         # Fetch item by barcode
         item_result = await self.db.execute(
@@ -112,7 +132,10 @@ class CheckoutFacadeService:
             is_staff_operation=True,
         )
 
-        return checkout_response
+        return {
+            "checkout": checkout_response,
+            "warnings": warnings if warnings else None,
+        }
 
     async def staff_checkin(
         self,

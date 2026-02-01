@@ -247,6 +247,11 @@ class SystemSettings(Base):
     allow_self_registration = Column(Boolean, default=True)
     card_expiry_years = Column(Integer, default=3)
 
+    # Age-based account transition settings
+    age_transition_threshold = Column(Integer, default=18)  # Age at which CHILD accounts auto-transition to PATRON
+    auto_transition_enabled = Column(Boolean, default=True)  # Enable/disable automatic child-to-adult transitions
+    forgive_reading_minutes_on_transition = Column(Boolean, default=True)  # Forgive outstanding reading minutes on transition
+
     # Notifications
     overdue_notice_days = Column(JSON)  # [1, 7, 14, 21] - days after due date
     courtesy_notice_days = Column(Integer, default=3)  # days before due

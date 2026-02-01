@@ -28,6 +28,9 @@ class NotificationType(str, Enum):
     FINE_NOTICE = "fine_notice"
     ACCOUNT_LOCKED = "account_locked"
 
+    # Account lifecycle notifications
+    ACCOUNT_TRANSITIONED = "account_transitioned"  # Child to adult account transition
+
     # Event notifications
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"

@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.authorization import (
+    check_card_expiration,
     check_fine_block,
     get_checkout_duration,
     get_checkout_limit,
@@ -100,6 +101,34 @@ async def checkout_item(
     Raises:
         Domain exceptions on validation failures
     """
+
+    # CRITICAL: Check patron status (deceased, blocked, suspended)
+    # These checks apply even for staff operations (no override for deceased/blocked)
+    from ..services.suspension_service import check_patron_suspension_status
+
+    can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
+    if not can_circulate:
+        # Staff can override suspended status but NOT deceased or blocked
+        if is_staff_operation and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
+            logger.info(f"Staff override for suspended patron {patron.id} checkout")
+        else:
+            raise ForbiddenError(
+                code=error_code or ErrorCode.PATRON_BLOCKED,
+                message=reason or "Patron account cannot perform circulation operations."
+            )
+
+    # ROLE-BASED: Check card expiration (staff can override expired cards)
+    if not is_staff_operation:
+        card_valid, days_remaining = await check_card_expiration(patron, db)
+        if not card_valid:
+            days_expired = abs(days_remaining) if days_remaining is not None else 0
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_CARD_EXPIRED,
+                message=(
+                    f"Your library card has expired ({days_expired} days ago). "
+                    f"Please visit the circulation desk to renew your card."
+                ),
+            )
 
     # ROLE-BASED: Patron accountability check (staff can override)
     if not is_staff_operation:
@@ -259,11 +288,14 @@ async def checkin_item(
     )
     item = item_result.scalar_one_or_none()
 
+    # Save original status before changing
+    original_status = checkout.status
+
     checkout.status = CheckoutStatus.returned
     checkout.returned_at = utc_now()
 
     # Common: Create fine if overdue (staff does this in barcode checkin too)
-    if checkout.status in [CheckoutStatus.active, CheckoutStatus.overdue]:
+    if original_status in [CheckoutStatus.active, CheckoutStatus.overdue]:
         await check_and_create_overdue_fine(checkout, db)
 
     # Common: Process hold queue
@@ -272,6 +304,10 @@ async def checkin_item(
     # ROLE-BASED: Send notification only for staff checkins
     if send_notifications and next_hold:
         await _send_hold_notification(next_hold, item, db)
+
+    # Common: Check if returning items should lift a suspension
+    from ..services.suspension_service import check_and_lift_on_return
+    await check_and_lift_on_return(patron_id, db)
 
     await db.commit()
     await db.refresh(checkout)
@@ -319,6 +355,9 @@ async def checkin_by_barcode(
     # Create fine before marking returned
     await check_and_create_overdue_fine(checkout, db)
 
+    # Save user_id before changing status
+    patron_id = checkout.user_id
+
     checkout.status = CheckoutStatus.returned
     checkout.returned_at = utc_now()
 
@@ -326,6 +365,10 @@ async def checkin_by_barcode(
     next_hold = await _process_hold_queue(item, db)
     if send_notifications and next_hold:
         await _send_hold_notification(next_hold, item, db)
+
+    # Check if returning items should lift a suspension
+    from ..services.suspension_service import check_and_lift_on_return
+    await check_and_lift_on_return(patron_id, db)
 
     await db.commit()
     await db.refresh(checkout)
@@ -371,11 +414,40 @@ async def renew_checkout(
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise ConflictError(code=ErrorCode.INVALID_STATE, message="Not active")
 
+    # Get patron for checks
+    patron = await db.get(User, patron_id)
+
+    # CRITICAL: Check patron status (deceased, blocked, suspended)
+    if patron:
+        from ..services.suspension_service import check_patron_suspension_status
+
+        can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
+        if not can_circulate:
+            # Staff can override suspended status but NOT deceased or blocked
+            if allow_override and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
+                logger.info(f"Staff override for suspended patron {patron.id} renewal")
+            else:
+                raise ForbiddenError(
+                    code=error_code or ErrorCode.PATRON_BLOCKED,
+                    message=reason or "Patron account cannot perform renewal operations."
+                )
+
     # ROLE-BASED: Check accountability (skip for staff override)
     if not allow_override:
         from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
 
-        patron = await db.get(User, patron_id)
+        # Check card expiration for renewal
+        card_valid, days_remaining = await check_card_expiration(patron, db)
+        if not card_valid:
+            days_expired = abs(days_remaining) if days_remaining is not None else 0
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_CARD_EXPIRED,
+                message=(
+                    f"Your library card has expired ({days_expired} days ago). "
+                    f"Please visit the circulation desk to renew your card before renewing items."
+                ),
+            )
+
         can_proceed, balance_or_count = await check_fine_block(patron, db)
         if not can_proceed:
             if FINE_FREE_MODE and balance_or_count > 0:
@@ -393,8 +465,7 @@ async def renew_checkout(
                     message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items blocks renewal.",
                 )
 
-    # Common: Get patron and extend due date
-    patron = await db.get(User, patron_id)
+    # Common: Extend due date using patron already fetched above
     loan_period = await get_checkout_duration(patron, db) if patron else 21
 
     item = await db.get(CatalogItem, checkout.item_id)
@@ -498,6 +569,16 @@ async def place_hold(
     """
     from ..schemas.circulation import HoldResponse
 
+    # CRITICAL: Check patron status (deceased, blocked, suspended)
+    from ..services.suspension_service import check_patron_suspension_status
+
+    can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
+    if not can_circulate:
+        raise ForbiddenError(
+            code=error_code or ErrorCode.PATRON_BLOCKED,
+            message=reason or "Patron account cannot place holds."
+        )
+
     # Check hold limit
     settings = await get_user_role_settings(patron, db)
     max_holds = settings.max_holds if settings else 5
@@ -516,6 +597,18 @@ async def place_hold(
         raise BusinessLogicError(
             code=ErrorCode.QUOTA_EXCEEDED,
             message=f"Hold limit reached ({len(active_holds)}/{max_holds}). Cancel existing holds first.",
+        )
+
+    # Check card expiration for placing holds
+    card_valid, days_remaining = await check_card_expiration(patron, db)
+    if not card_valid:
+        days_expired = abs(days_remaining) if days_remaining is not None else 0
+        raise ForbiddenError(
+            code=ErrorCode.PATRON_CARD_EXPIRED,
+            message=(
+                f"Your library card has expired ({days_expired} days ago). "
+                f"Please visit the circulation desk to renew your card before placing holds."
+            ),
         )
 
     # Check for accountability block
