@@ -16,7 +16,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, library_agents, lifecycle, linked_data,
-                     notifications, organization_features, patron_communication,
+                     notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
@@ -282,6 +282,9 @@ app.include_router(streaming.router, prefix="/api/v1")
 
 # Project Gutenberg free ebooks
 app.include_router(gutenberg.router, prefix="/api/v1")
+
+# Outreach program tracking (schools, organizations, bulk checkouts)
+app.include_router(outreach.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
