@@ -98,6 +98,9 @@ export interface CatalogSearchResult {
   pages: number
 }
 
+export type CatalogSortBy = 'relevance' | 'title' | 'author' | 'year' | 'rating'
+export type CatalogSortDirection = 'asc' | 'desc'
+
 export interface CatalogSearchParams {
   query?: string
   item_type?: string
@@ -108,6 +111,8 @@ export interface CatalogSearchParams {
   is_new?: boolean
   page?: number
   per_page?: number
+  sort_by?: CatalogSortBy
+  sort_direction?: CatalogSortDirection
 }
 
 // ==================== Catalog Functions ====================
@@ -126,6 +131,8 @@ export async function searchCatalog(
   if (params.is_new) urlParams.set('is_new', 'true')
   if (params.page) urlParams.set('page', params.page.toString())
   if (params.per_page) urlParams.set('per_page', params.per_page.toString())
+  if (params.sort_by) urlParams.set('sort_by', params.sort_by)
+  if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
 
   try {
     const queryString = urlParams.toString()
