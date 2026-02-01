@@ -135,6 +135,7 @@ class VendorEDIProfile(Base):
 
     # Relationships
     vendor = relationship("Vendor", back_populates="edi_profile", uselist=False)
+    transactions = relationship("EDITransaction", back_populates="vendor_edi_profile", cascade="all, delete-orphan")
 
 
 class EDITransaction(Base):
