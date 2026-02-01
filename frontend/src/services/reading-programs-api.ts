@@ -25,6 +25,8 @@ export interface ReadingProgram {
 export interface ReadingProgramsResult {
   items: ReadingProgram[]
   total: number
+  limit: number
+  offset: number
 }
 
 export interface ReadingProgramFilters {
@@ -94,7 +96,8 @@ export async function getReadingPrograms(filters: ReadingProgramFilters = {}): P
     if (filters.active_only) params.set('active_only', 'true')
     if (filters.program_type) params.set('program_type', filters.program_type)
 
-    return await fetchApi<ReadingProgram[]>(`/reading-programs/programs?${params}`)
+    const response = await fetchApi<ReadingProgramsResult>(`/reading-programs/programs?${params}`)
+    return response.items
   } catch {
     throw new Error('Failed to fetch reading programs')
   }
