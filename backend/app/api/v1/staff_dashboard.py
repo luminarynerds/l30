@@ -67,6 +67,11 @@ class DashboardStats(BaseModel):
     items_in_mending: int = 0
     claims_returned_pending: int = 0
     lost_item_charges_outstanding: Decimal = Decimal("0.00")
+    # Outreach stats
+    active_outreach_partners: int = 0
+    upcoming_visits: int = 0
+    overdue_bulk_checkouts: int = 0
+    deposits_held_total: Decimal = Decimal("0.00")
 
 
 @router.get("/dashboard/activity", response_model=DashboardActivityResponse)
@@ -339,6 +344,53 @@ async def get_dashboard_stats(
     )
     lost_item_charges_outstanding = Decimal(str(lost_charges_result.scalar() or 0))
 
+    # Query 9: Outreach stats
+    from ...models.outreach import (
+        OutreachPartner, PartnerStatus, OutreachVisit, VisitStatus,
+        BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus
+    )
+
+    # Active partners
+    active_partners_result = await db.execute(
+        select(func.count(OutreachPartner.id)).where(
+            OutreachPartner.status == PartnerStatus.ACTIVE.value
+        )
+    )
+    active_outreach_partners = active_partners_result.scalar() or 0
+
+    # Upcoming visits (next 30 days)
+    thirty_days_future = date.today() + timedelta(days=30)
+    upcoming_visits_result = await db.execute(
+        select(func.count(OutreachVisit.id)).where(
+            OutreachVisit.status.in_([VisitStatus.SCHEDULED.value, VisitStatus.CONFIRMED.value]),
+            OutreachVisit.scheduled_date >= date.today(),
+            OutreachVisit.scheduled_date <= thirty_days_future
+        )
+    )
+    upcoming_visits = upcoming_visits_result.scalar() or 0
+
+    # Overdue bulk checkouts
+    overdue_bulk_result = await db.execute(
+        select(func.count(BulkCheckout.id)).where(
+            BulkCheckout.status.in_([BulkCheckoutStatus.ACTIVE.value, BulkCheckoutStatus.OVERDUE.value]),
+            BulkCheckout.due_date < date.today()
+        )
+    )
+    overdue_bulk_checkouts = overdue_bulk_result.scalar() or 0
+
+    # Held deposits total
+    deposits_held_result = await db.execute(
+        select(
+            func.coalesce(
+                func.sum(OutreachDeposit.amount - OutreachDeposit.amount_applied - OutreachDeposit.amount_refunded),
+                0
+            )
+        ).where(
+            OutreachDeposit.status == DepositStatus.HELD.value
+        )
+    )
+    deposits_held_total = Decimal(str(deposits_held_result.scalar() or 0))
+
     return DashboardStats(
         active_checkouts=active_checkouts,
         overdue_count=overdue_count,
@@ -356,6 +408,10 @@ async def get_dashboard_stats(
         items_in_mending=items_in_mending,
         claims_returned_pending=claims_returned_pending,
         lost_item_charges_outstanding=lost_item_charges_outstanding,
+        active_outreach_partners=active_outreach_partners,
+        upcoming_visits=upcoming_visits,
+        overdue_bulk_checkouts=overdue_bulk_checkouts,
+        deposits_held_total=deposits_held_total,
     )
 
 
@@ -381,3 +437,192 @@ async def get_all_cache_metrics(
         "recommendations": recommendation_service.get_cache_metrics(),
         "trending": trending_service.get_cache_metrics()
     }
+
+
+class OutreachDashboardStats(BaseModel):
+    """Detailed outreach dashboard statistics"""
+    # Partner stats
+    total_partners: int = 0
+    active_partners: int = 0
+    new_partners_this_month: int = 0
+    partners_by_type: dict = {}
+
+    # Visit stats
+    visits_scheduled: int = 0
+    visits_this_month: int = 0
+    visits_completed_this_month: int = 0
+    attendees_this_month: int = 0
+    cards_issued_this_month: int = 0
+    upcoming_visits_this_week: list = []
+
+    # Bulk checkout stats
+    active_bulk_checkouts: int = 0
+    overdue_bulk_checkouts: int = 0
+    items_currently_out: int = 0
+    bulk_checkouts_this_month: int = 0
+
+    # Deposit stats
+    total_deposits_held: int = 0
+    deposits_held_amount: Decimal = Decimal("0.00")
+    deposits_expiring_soon: int = 0
+
+    # Institutional cards
+    active_institutional_cards: int = 0
+    cards_expiring_soon: int = 0
+
+
+@router.get("/dashboard/outreach", response_model=OutreachDashboardStats)
+async def get_outreach_dashboard(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get detailed outreach dashboard statistics"""
+    from ...models.outreach import (
+        OutreachPartner, PartnerStatus, PartnerType, OutreachVisit, VisitStatus,
+        BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus,
+        InstitutionalCard, InstitutionalCardStatus
+    )
+    from sqlalchemy.orm import selectinload
+
+    today = date.today()
+    month_start = today.replace(day=1)
+    week_end = today + timedelta(days=7)
+    thirty_days = today + timedelta(days=30)
+
+    # Partner stats
+    partners_result = await db.execute(select(OutreachPartner))
+    partners = partners_result.scalars().all()
+
+    total_partners = len(partners)
+    active_partners = len([p for p in partners if p.status == PartnerStatus.ACTIVE.value])
+    new_partners_this_month = len([
+        p for p in partners
+        if p.created_at and p.created_at.date() >= month_start
+    ])
+
+    partners_by_type = {}
+    for partner in partners:
+        ptype = partner.partner_type or "other"
+        partners_by_type[ptype] = partners_by_type.get(ptype, 0) + 1
+
+    # Visit stats
+    visits_result = await db.execute(
+        select(OutreachVisit).options(
+            selectinload(OutreachVisit.partner),
+            selectinload(OutreachVisit.lead_staff)
+        )
+    )
+    visits = visits_result.scalars().all()
+
+    visits_scheduled = len([
+        v for v in visits
+        if v.status in [VisitStatus.SCHEDULED.value, VisitStatus.CONFIRMED.value]
+    ])
+    visits_this_month = len([
+        v for v in visits
+        if v.scheduled_date and v.scheduled_date >= month_start
+    ])
+    completed_this_month = [
+        v for v in visits
+        if v.status == VisitStatus.COMPLETED.value
+        and v.scheduled_date and v.scheduled_date >= month_start
+    ]
+    visits_completed_this_month = len(completed_this_month)
+    attendees_this_month = sum(v.actual_attendees or 0 for v in completed_this_month)
+    cards_issued_this_month = sum(v.new_cards_issued or 0 for v in completed_this_month)
+
+    # Upcoming visits this week
+    upcoming_this_week = [
+        v for v in visits
+        if v.status in [VisitStatus.SCHEDULED.value, VisitStatus.CONFIRMED.value]
+        and v.scheduled_date and today <= v.scheduled_date <= week_end
+    ]
+    upcoming_this_week.sort(key=lambda x: x.scheduled_date)
+    upcoming_visits_list = [
+        {
+            "id": v.id,
+            "partner_name": v.partner.name if v.partner else "Unknown",
+            "visit_type": v.visit_type,
+            "scheduled_date": v.scheduled_date.isoformat() if v.scheduled_date else None,
+            "scheduled_time": v.scheduled_time,
+            "status": v.status,
+            "staff_name": v.lead_staff.display_name if v.lead_staff else None
+        }
+        for v in upcoming_this_week[:10]  # Limit to 10
+    ]
+
+    # Bulk checkout stats
+    bulk_result = await db.execute(select(BulkCheckout))
+    bulk_checkouts = bulk_result.scalars().all()
+
+    active_bulk = [
+        b for b in bulk_checkouts
+        if b.status in [BulkCheckoutStatus.ACTIVE.value, BulkCheckoutStatus.OVERDUE.value]
+    ]
+    active_bulk_checkouts = len(active_bulk)
+    overdue_bulk_checkouts = len([
+        b for b in active_bulk
+        if b.due_date and b.due_date < today
+    ])
+    items_currently_out = sum(
+        (b.total_items - b.items_returned - b.items_lost)
+        for b in active_bulk
+    )
+    bulk_checkouts_this_month = len([
+        b for b in bulk_checkouts
+        if b.checkout_date and b.checkout_date >= month_start
+    ])
+
+    # Deposit stats
+    deposits_result = await db.execute(
+        select(OutreachDeposit).where(
+            OutreachDeposit.status == DepositStatus.HELD.value
+        )
+    )
+    deposits = deposits_result.scalars().all()
+
+    total_deposits_held = len(deposits)
+    deposits_held_amount = sum(
+        Decimal(str(d.amount - d.amount_applied - d.amount_refunded))
+        for d in deposits
+    )
+    deposits_expiring_soon = len([
+        d for d in deposits
+        if d.expiry_date and d.expiry_date <= thirty_days
+    ])
+
+    # Institutional card stats
+    cards_result = await db.execute(select(InstitutionalCard))
+    inst_cards = cards_result.scalars().all()
+
+    active_institutional_cards = len([
+        c for c in inst_cards
+        if c.status == InstitutionalCardStatus.ACTIVE.value
+    ])
+    cards_expiring_soon = len([
+        c for c in inst_cards
+        if c.status == InstitutionalCardStatus.ACTIVE.value
+        and c.expiry_date and c.expiry_date <= thirty_days
+    ])
+
+    return OutreachDashboardStats(
+        total_partners=total_partners,
+        active_partners=active_partners,
+        new_partners_this_month=new_partners_this_month,
+        partners_by_type=partners_by_type,
+        visits_scheduled=visits_scheduled,
+        visits_this_month=visits_this_month,
+        visits_completed_this_month=visits_completed_this_month,
+        attendees_this_month=attendees_this_month,
+        cards_issued_this_month=cards_issued_this_month,
+        upcoming_visits_this_week=upcoming_visits_list,
+        active_bulk_checkouts=active_bulk_checkouts,
+        overdue_bulk_checkouts=overdue_bulk_checkouts,
+        items_currently_out=items_currently_out,
+        bulk_checkouts_this_month=bulk_checkouts_this_month,
+        total_deposits_held=total_deposits_held,
+        deposits_held_amount=deposits_held_amount,
+        deposits_expiring_soon=deposits_expiring_soon,
+        active_institutional_cards=active_institutional_cards,
+        cards_expiring_soon=cards_expiring_soon,
+    )

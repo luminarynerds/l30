@@ -872,3 +872,156 @@ class OutreachReportResponse(BaseModel):
     partner_details: Optional[list[OutreachPartnerResponse]] = None
     visit_details: Optional[list[OutreachVisitResponse]] = None
     bulk_checkout_details: Optional[list[BulkCheckoutResponse]] = None
+
+
+# =============================================================================
+# Notification Template Schemas
+# =============================================================================
+
+class OutreachNotificationTemplateCreate(BaseModel):
+    """Schema for creating a notification template."""
+    name: str = Field(..., min_length=1, max_length=200)
+    notification_type: str = Field(..., max_length=50)
+    channel: str = Field(..., max_length=20)
+
+    subject: Optional[str] = Field(None, max_length=500)
+    body: str = Field(..., min_length=1)
+    html_body: Optional[str] = None
+
+    available_variables: list[str] = []
+
+    days_before_event: Optional[int] = Field(None, ge=0)
+    send_time: Optional[str] = Field(None, max_length=10)
+
+    is_active: bool = True
+    is_default: bool = False
+
+
+class OutreachNotificationTemplateUpdate(BaseModel):
+    """Schema for updating a notification template."""
+    name: Optional[str] = Field(None, min_length=1, max_length=200)
+    subject: Optional[str] = Field(None, max_length=500)
+    body: Optional[str] = Field(None, min_length=1)
+    html_body: Optional[str] = None
+
+    available_variables: Optional[list[str]] = None
+
+    days_before_event: Optional[int] = Field(None, ge=0)
+    send_time: Optional[str] = Field(None, max_length=10)
+
+    is_active: Optional[bool] = None
+    is_default: Optional[bool] = None
+
+
+class OutreachNotificationTemplateResponse(BaseModel):
+    """Response schema for notification template."""
+    id: int
+    name: str
+    notification_type: str
+    channel: str
+
+    subject: Optional[str] = None
+    body: str
+    html_body: Optional[str] = None
+
+    available_variables: list[str]
+
+    days_before_event: Optional[int] = None
+    send_time: Optional[str] = None
+
+    is_active: bool
+    is_default: bool
+
+    created_by_id: Optional[int] = None
+    updated_by_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class OutreachNotificationTemplateListResponse(BaseModel):
+    """Paginated list of notification templates."""
+    templates: list[OutreachNotificationTemplateResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class OutreachNotificationLogResponse(BaseModel):
+    """Response schema for notification log entry."""
+    id: int
+    template_id: Optional[int] = None
+    notification_type: str
+    channel: str
+
+    recipient_type: Optional[str] = None
+    recipient_id: Optional[int] = None
+    recipient_email: Optional[str] = None
+    recipient_phone: Optional[str] = None
+    recipient_name: Optional[str] = None
+
+    partner_id: Optional[int] = None
+    visit_id: Optional[int] = None
+    bulk_checkout_id: Optional[int] = None
+    deposit_id: Optional[int] = None
+    institutional_card_id: Optional[int] = None
+
+    subject: Optional[str] = None
+    body: Optional[str] = None
+
+    status: str
+    sent_at: Optional[datetime] = None
+    delivered_at: Optional[datetime] = None
+    failed_at: Optional[datetime] = None
+    failure_reason: Optional[str] = None
+
+    external_message_id: Optional[str] = None
+
+    triggered_by: Optional[str] = None
+    triggered_by_user_id: Optional[int] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class OutreachNotificationLogListResponse(BaseModel):
+    """Paginated list of notification logs."""
+    logs: list[OutreachNotificationLogResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class OutreachNotificationSendRequest(BaseModel):
+    """Request schema for manually sending a notification."""
+    template_id: int
+    recipient_emails: Optional[list[str]] = None
+    recipient_phones: Optional[list[str]] = None
+    partner_id: Optional[int] = None
+    visit_id: Optional[int] = None
+    bulk_checkout_id: Optional[int] = None
+    deposit_id: Optional[int] = None
+    institutional_card_id: Optional[int] = None
+    custom_variables: Optional[dict] = None
+
+
+class OutreachNotificationPreviewRequest(BaseModel):
+    """Request schema for previewing a notification."""
+    template_id: int
+    partner_id: Optional[int] = None
+    visit_id: Optional[int] = None
+    bulk_checkout_id: Optional[int] = None
+    deposit_id: Optional[int] = None
+    institutional_card_id: Optional[int] = None
+    custom_variables: Optional[dict] = None
+
+
+class OutreachNotificationPreviewResponse(BaseModel):
+    """Response schema for notification preview."""
+    subject: Optional[str] = None
+    body: str
+    html_body: Optional[str] = None
+    variables_used: dict

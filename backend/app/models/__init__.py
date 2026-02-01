@@ -243,6 +243,8 @@ from .outreach import (
     OutreachPartner, OutreachPartnerContact, OutreachDeposit, DepositApplication,
     OutreachVisit, InstitutionalCard, InstitutionalCheckout,
     BulkCheckout, BulkCheckoutItem, OutreachStatistics,
+    OutreachNotificationTemplate, OutreachNotificationLog,
     PartnerType, PartnerStatus, SchoolLevel, DepositStatus, DepositType,
-    VisitStatus, VisitType, InstitutionalCardStatus, BulkCheckoutStatus
+    VisitStatus, VisitType, InstitutionalCardStatus, BulkCheckoutStatus,
+    OutreachNotificationType, OutreachNotificationChannel
 )

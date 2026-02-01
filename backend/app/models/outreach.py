@@ -786,3 +786,159 @@ class OutreachStatistics(Base):
 
     def __repr__(self):
         return f"<OutreachStatistics {self.period_start} to {self.period_end}>"
+
+
+# =============================================================================
+# Notification Template Models
+# =============================================================================
+
+class OutreachNotificationType(str, Enum):
+    """Types of outreach notifications."""
+    VISIT_SCHEDULED = "visit_scheduled"
+    VISIT_REMINDER = "visit_reminder"
+    VISIT_CONFIRMED = "visit_confirmed"
+    VISIT_CANCELLED = "visit_cancelled"
+    BULK_CHECKOUT_CREATED = "bulk_checkout_created"
+    BULK_CHECKOUT_DUE_SOON = "bulk_checkout_due_soon"
+    BULK_CHECKOUT_OVERDUE = "bulk_checkout_overdue"
+    BULK_CHECKOUT_RETURNED = "bulk_checkout_returned"
+    DEPOSIT_COLLECTED = "deposit_collected"
+    DEPOSIT_EXPIRING = "deposit_expiring"
+    DEPOSIT_REFUNDED = "deposit_refunded"
+    DEPOSIT_APPLIED = "deposit_applied"
+    CARD_ISSUED = "card_issued"
+    CARD_EXPIRING = "card_expiring"
+    CARD_RENEWED = "card_renewed"
+    CARD_SUSPENDED = "card_suspended"
+    PARTNER_WELCOME = "partner_welcome"
+    PARTNER_ANNIVERSARY = "partner_anniversary"
+    PARTNER_INACTIVE_WARNING = "partner_inactive_warning"
+
+
+class OutreachNotificationChannel(str, Enum):
+    """Channels for outreach notifications."""
+    EMAIL = "email"
+    SMS = "sms"
+    IN_APP = "in_app"
+    PRINT = "print"
+
+
+class OutreachNotificationTemplate(Base):
+    """
+    Configurable notification templates for outreach communications.
+    Supports multiple channels and variable substitution.
+    """
+    __tablename__ = "outreach_notification_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Template identification
+    name = Column(String(200), nullable=False)
+    notification_type = Column(String(50), nullable=False)  # OutreachNotificationType
+    channel = Column(String(20), nullable=False)  # OutreachNotificationChannel
+
+    # Template content
+    subject = Column(String(500))  # For email
+    body = Column(Text, nullable=False)
+    html_body = Column(Text)  # Optional HTML version for email
+
+    # Variable placeholders available (for documentation)
+    available_variables = Column(JSONB, default=list)
+    # e.g., ["partner_name", "visit_date", "staff_name", "due_date", "item_count"]
+
+    # Scheduling
+    days_before_event = Column(Integer)  # For reminders (e.g., send 3 days before)
+    send_time = Column(String(10))  # Preferred send time, e.g., "09:00"
+
+    # Status
+    is_active = Column(Boolean, default=True)
+    is_default = Column(Boolean, default=False)  # Default template for this type
+
+    # Audit
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
+
+    __table_args__ = (
+        Index("ix_notification_templates_type_channel", "notification_type", "channel"),
+        UniqueConstraint(
+            "notification_type", "channel", "is_default",
+            name="uq_default_template_per_type_channel",
+            sqlite_where=Column("is_default") == True  # Partial unique constraint
+        ),
+    )
+
+    def __repr__(self):
+        return f"<OutreachNotificationTemplate {self.name}>"
+
+
+class OutreachNotificationLog(Base):
+    """
+    Log of all outreach notifications sent.
+    Tracks delivery status and enables audit trail.
+    """
+    __tablename__ = "outreach_notification_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Template used
+    template_id = Column(
+        Integer, ForeignKey("outreach_notification_templates.id", ondelete="SET NULL")
+    )
+    notification_type = Column(String(50), nullable=False)
+    channel = Column(String(20), nullable=False)
+
+    # Recipient
+    recipient_type = Column(String(50))  # partner_contact, institutional_card_holder, etc.
+    recipient_id = Column(Integer)  # ID of the recipient entity
+    recipient_email = Column(String(255))
+    recipient_phone = Column(String(30))
+    recipient_name = Column(String(200))
+
+    # Related entities
+    partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"))
+    visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
+    bulk_checkout_id = Column(Integer, ForeignKey("bulk_checkouts.id", ondelete="SET NULL"))
+    deposit_id = Column(Integer, ForeignKey("outreach_deposits.id", ondelete="SET NULL"))
+    institutional_card_id = Column(
+        Integer, ForeignKey("institutional_cards.id", ondelete="SET NULL")
+    )
+
+    # Content sent (rendered)
+    subject = Column(String(500))
+    body = Column(Text)
+
+    # Delivery status
+    status = Column(String(50), default="pending")  # pending, sent, delivered, failed, bounced
+    sent_at = Column(DateTime(timezone=True))
+    delivered_at = Column(DateTime(timezone=True))
+    failed_at = Column(DateTime(timezone=True))
+    failure_reason = Column(Text)
+
+    # External tracking
+    external_message_id = Column(String(255))  # ID from email/SMS provider
+
+    # Audit
+    triggered_by = Column(String(50))  # scheduler, manual, api
+    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    template = relationship("OutreachNotificationTemplate")
+    partner = relationship("OutreachPartner")
+    visit = relationship("OutreachVisit")
+    bulk_checkout = relationship("BulkCheckout")
+    deposit = relationship("OutreachDeposit")
+    institutional_card = relationship("InstitutionalCard")
+    triggered_by_user = relationship("User", foreign_keys=[triggered_by_user_id])
+
+    __table_args__ = (
+        Index("ix_notification_logs_partner", "partner_id"),
+        Index("ix_notification_logs_type_status", "notification_type", "status"),
+        Index("ix_notification_logs_created", "created_at"),
+    )
