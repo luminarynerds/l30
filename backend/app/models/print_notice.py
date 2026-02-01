@@ -26,6 +26,12 @@ class PrintNoticeType(str, Enum):
     ACCOUNT_BLOCKED = "account_blocked"
     WELCOME = "welcome"
     CUSTOM = "custom"
+    # CIPA compliance notice types
+    INTERNET_SAFETY_POLICY = "internet_safety_policy"
+    COMPUTER_USE_RULES = "computer_use_rules"
+    MINOR_SUPERVISION_NOTICE = "minor_supervision_notice"
+    FILTERING_DISCLOSURE = "filtering_disclosure"
+    AUP_VIOLATION = "aup_violation"
 
 
 class PrintNoticeStatus(str, Enum):
