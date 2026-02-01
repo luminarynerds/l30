@@ -63,61 +63,72 @@ async def list_reading_programs_root(
     db: AsyncSession = Depends(get_db),
 ):
     """List all reading programs with pagination. Root endpoint."""
-    query = select(ReadingProgram)
-
-    # Filter by active status
+    # Build filter conditions
+    conditions = []
     if active_only:
-        query = query.where(ReadingProgram.is_active == True)
-
-    # Filter by program type
+        conditions.append(ReadingProgram.is_active == True)
     if program_type:
-        query = query.where(ReadingProgram.program_type == program_type)
+        conditions.append(ReadingProgram.program_type == program_type)
 
     # Get total count
-    count_result = await db.execute(select(func.count(ReadingProgram.id)).where(
-        (ReadingProgram.is_active == True) if active_only else True,
-        (ReadingProgram.program_type == program_type) if program_type else True,
-    ))
-    total = count_result.scalar() or 0
+    count_query = select(func.count(ReadingProgram.id))
+    if conditions:
+        count_query = count_query.where(*conditions)
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
 
-    # Apply pagination
-    query = query.offset(offset).limit(limit).order_by(ReadingProgram.created_at.desc())
+    # Get paginated programs
+    query = select(ReadingProgram)
+    if conditions:
+        query = query.where(*conditions)
+    query = query.order_by(ReadingProgram.created_at.desc()).offset(offset).limit(limit)
 
     result = await db.execute(query)
     programs = result.scalars().all()
 
-    # Calculate stats for each program
-    items = []
+    if not programs:
+        return PaginatedProgramsResponse(items=[], total=total, limit=limit, offset=offset)
+
+    # Get program IDs for batch stats queries
+    program_ids = [p.id for p in programs]
+
+    # Batch query for registration counts (eliminates N+1)
+    reg_counts_result = await db.execute(
+        select(
+            ReadingRegistration.program_id,
+            func.count(ReadingRegistration.id).label("count"),
+        )
+        .where(ReadingRegistration.program_id.in_(program_ids))
+        .group_by(ReadingRegistration.program_id)
+    )
+    reg_counts = {row[0]: row[1] for row in reg_counts_result.all()}
+
+    # Batch query for reading stats (eliminates N+1)
+    stats_result = await db.execute(
+        select(
+            ReadingRegistration.program_id,
+            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
+            func.sum(ReadingLogEntry.books_read).label("total_books"),
+        )
+        .select_from(ReadingLogEntry)
+        .join(ReadingRegistration)
+        .where(ReadingRegistration.program_id.in_(program_ids))
+        .group_by(ReadingRegistration.program_id)
+    )
+    reading_stats = {row[0]: (row[1], row[2]) for row in stats_result.all()}
+
+    # Build responses using batched data
+    responses = []
     for program in programs:
-        # Get registration count
-        reg_count_result = await db.execute(
-            select(func.count(ReadingRegistration.id)).where(
-                ReadingRegistration.program_id == program.id
-            )
-        )
-        registration_count = reg_count_result.scalar() or 0
-
-        # Get total minutes and books
-        stats_result = await db.execute(
-            select(
-                func.sum(ReadingLogEntry.minutes_read),
-                func.count(ReadingLogEntry.id),
-            ).where(ReadingLogEntry.registration_id.in_(
-                select(ReadingRegistration.id).where(
-                    ReadingRegistration.program_id == program.id
-                )
-            ))
-        )
-        minutes, books = stats_result.first() or (0, 0)
-
         response = ReadingProgramResponse.model_validate(program)
-        response.registration_count = registration_count
-        response.total_minutes_read = minutes or 0
-        response.total_books_read = books or 0
-        items.append(response)
+        response.registration_count = reg_counts.get(program.id, 0)
+        stats = reading_stats.get(program.id, (0, 0))
+        response.total_minutes_read = int(stats[0]) if stats[0] else 0
+        response.total_books_read = int(stats[1]) if stats[1] else 0
+        responses.append(response)
 
     return PaginatedProgramsResponse(
-        items=items,
+        items=responses,
         total=total,
         limit=limit,
         offset=offset,
