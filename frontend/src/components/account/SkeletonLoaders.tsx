@@ -104,7 +104,7 @@ export const ListSkeleton: React.FC<{ count?: number }> = ({ count = 3 }) => (
 
     {/* Items */}
     {Array.from({ length: count }).map((_, i) => (
-      <ItemCardSkeleton key={i} />
+      <ItemCardSkeleton key={`list-skeleton-${i}`} />
     ))}
   </div>
 )
@@ -123,7 +123,7 @@ export const GridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => (
     {/* Grid */}
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-2xl border-2 border-sage/20 dark:border-earth-700 p-4">
+        <div key={`grid-skeleton-${i}`} className="rounded-2xl border-2 border-sage/20 dark:border-earth-700 p-4">
           <Skeleton className="w-full aspect-[3/4] rounded-lg mb-3" />
           <Skeleton className="h-4 w-3/4 mb-2" />
           <Skeleton className="h-3 w-1/2" />
@@ -146,7 +146,7 @@ export const NotificationsSkeleton: React.FC = () => (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl space-y-4">
       <Skeleton className="h-6 w-40 mb-4" />
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4">
+        <div key={`notification-skeleton-${i}`} className="flex items-center gap-4">
           <Skeleton className="w-12 h-7 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-40" />
@@ -176,7 +176,7 @@ export const SecuritySkeleton: React.FC = () => (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl space-y-4">
       <Skeleton className="h-6 w-32 mb-4" />
       {Array.from({ length: 2 }).map((_, i) => (
-        <div key={i} className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-700">
+        <div key={`session-skeleton-${i}`} className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-700">
           <div className="flex items-center gap-4">
             <Skeleton className="w-10 h-10 rounded-lg" />
             <div className="flex-1 space-y-2">
