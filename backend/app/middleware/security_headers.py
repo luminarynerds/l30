@@ -42,8 +42,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
         # Restrict browser features
+        # Note: geolocation=(self) is enabled for bookmobile tracking and branch finder features
         response.headers["Permissions-Policy"] = (
-            "geolocation=(), microphone=(), camera=(), payment=()"
+            "geolocation=(self), microphone=(), camera=(), payment=()"
         )
 
         # Content Security Policy - enforcing mode

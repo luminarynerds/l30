@@ -15,7 +15,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, linked_data,
+                     learning_quizzes, library_agents, lifecycle, linked_data, marketing,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, reading, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
@@ -258,6 +258,7 @@ app.include_router(permissions.router, prefix="/api/v1")
 
 # Privacy and compliance (COPPA, GDPR)
 app.include_router(privacy.router, prefix="/api/v1")
+app.include_router(marketing.router, prefix="/api/v1")
 
 # Law enforcement request handling (Director/Legal only)
 app.include_router(law_enforcement.router, prefix="/api/v1")

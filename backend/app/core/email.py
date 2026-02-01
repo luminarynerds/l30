@@ -20,6 +20,91 @@ COLORS = {
     "text_light": "#8B7B6A",
 }
 
+# CAN-SPAM Required Physical Address
+PHYSICAL_ADDRESS = {
+    "name": "Little Schitt Creek Public Library",
+    "street": "123 Main Street",
+    "city": "Schitt's Creek",
+    "state": "ON",
+    "zip": "K0H 1R0",
+    "country": "Canada",
+}
+
+
+def get_can_spam_footer(
+    unsubscribe_url: Optional[str] = None,
+    preferences_url: Optional[str] = None,
+    is_transactional: bool = False,
+) -> str:
+    """
+    Generate CAN-SPAM compliant email footer.
+
+    Args:
+        unsubscribe_url: Direct unsubscribe link (one-click)
+        preferences_url: Link to manage all email preferences
+        is_transactional: If True, mark as transactional (no unsubscribe required)
+
+    Returns:
+        HTML string for email footer
+    """
+    address_line = (
+        f"{PHYSICAL_ADDRESS['name']}<br>"
+        f"{PHYSICAL_ADDRESS['street']}<br>"
+        f"{PHYSICAL_ADDRESS['city']}, {PHYSICAL_ADDRESS['state']} {PHYSICAL_ADDRESS['zip']}<br>"
+        f"{PHYSICAL_ADDRESS['country']}"
+    )
+
+    unsubscribe_section = ""
+    if not is_transactional and unsubscribe_url:
+        unsubscribe_section = f"""
+        <p style="margin: 10px 0;">
+            <a href="{unsubscribe_url}" style="color: {COLORS['text_light']}; text-decoration: underline;">
+                Unsubscribe from these emails
+            </a>
+        </p>
+        """
+
+    preferences_section = ""
+    if preferences_url:
+        preferences_section = f"""
+        <p style="margin: 10px 0;">
+            <a href="{preferences_url}" style="color: {COLORS['text_light']}; text-decoration: underline;">
+                Manage your email preferences
+            </a>
+        </p>
+        """
+
+    transactional_note = ""
+    if is_transactional:
+        transactional_note = """
+        <p style="margin: 10px 0; font-style: italic;">
+            This is a transactional email related to your library account.
+        </p>
+        """
+
+    return f"""
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid {COLORS['divider']};">
+        <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 12px; color: {COLORS['text_light']}; text-align: center;">
+            <tr>
+                <td>
+                    <p style="margin: 0 0 10px 0;">
+                        <strong>{settings.app_name}</strong>
+                    </p>
+                    <p style="margin: 0; line-height: 1.6;">
+                        {address_line}
+                    </p>
+                    {transactional_note}
+                    {unsubscribe_section}
+                    {preferences_section}
+                    <p style="margin: 15px 0 0 0; font-size: 11px;">
+                        &copy; {settings.app_name}. All rights reserved.
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+    """
+
 
 async def send_email(
     to_email: str,
@@ -27,8 +112,11 @@ async def send_email(
     html_content: str,
     attachment_data: Optional[bytes] = None,
     attachment_filename: Optional[str] = None,
+    unsubscribe_url: Optional[str] = None,
+    list_unsubscribe_header: Optional[str] = None,
+    categories: Optional[list[str]] = None,
 ) -> bool:
-    """Send email via SendGrid API with optional PDF attachment.
+    """Send email via SendGrid API with optional PDF attachment and CAN-SPAM headers.
 
     Args:
         to_email: Recipient email address
@@ -36,6 +124,9 @@ async def send_email(
         html_content: HTML body content
         attachment_data: Optional PDF bytes to attach
         attachment_filename: Optional filename for attachment
+        unsubscribe_url: Optional one-click unsubscribe URL for List-Unsubscribe header
+        list_unsubscribe_header: Optional full List-Unsubscribe header value
+        categories: Optional SendGrid categories for analytics
 
     Returns True if email was sent successfully, False otherwise.
     """
@@ -54,6 +145,22 @@ async def send_email(
             "subject": subject,
             "content": [{"type": "text/html", "value": html_content}],
         }
+
+        # Add List-Unsubscribe headers for CAN-SPAM compliance
+        headers = {}
+        if list_unsubscribe_header:
+            headers["List-Unsubscribe"] = list_unsubscribe_header
+            headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+        elif unsubscribe_url:
+            headers["List-Unsubscribe"] = f"<{unsubscribe_url}>"
+            headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+
+        if headers:
+            payload["headers"] = headers
+
+        # Add categories for SendGrid analytics
+        if categories:
+            payload["categories"] = categories
 
         # Add attachment if provided
         if attachment_data and attachment_filename:
@@ -545,3 +652,298 @@ async def send_indie_author_verification_notification(
     """
 
     return await send_email(to_email, f"Author verification status: {status_label}", html)
+
+
+# =============================================================================
+# Marketing Email Functions (Newsletter, Alerts, Double Opt-In)
+# =============================================================================
+
+
+async def send_newsletter_double_optin_email(
+    to_email: str,
+    first_name: str,
+    confirmation_token: str,
+) -> bool:
+    """Send double opt-in confirmation email for newsletter subscription.
+
+    Args:
+        to_email: Subscriber email address
+        first_name: Subscriber's first name (or "there" if unknown)
+        confirmation_token: Token for confirming subscription
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    confirm_url = f"{settings.frontend_url}/newsletter/confirm?token={confirmation_token}"
+    name = first_name if first_name else "there"
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Confirm Your Newsletter Subscription</h2>
+        <p>Hi {name},</p>
+        <p>Thank you for signing up for the {settings.app_name} newsletter!</p>
+        <p>Please confirm your subscription by clicking the button below:</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{confirm_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Confirm Subscription
+            </a>
+        </p>
+        <p style="color: {COLORS['text_light']}; font-size: 14px;">
+            If you didn't sign up for our newsletter, you can safely ignore this email.
+            This link will expire in 7 days.
+        </p>
+        {get_can_spam_footer(is_transactional=True)}
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        "Confirm Your Newsletter Subscription",
+        html,
+        categories=["newsletter", "double-optin"],
+    )
+
+
+async def send_newsletter_welcome_email(
+    to_email: str,
+    first_name: str,
+    unsubscribe_url: str,
+    preferences_url: str,
+) -> bool:
+    """Send welcome email after newsletter subscription is confirmed.
+
+    Args:
+        to_email: Subscriber email address
+        first_name: Subscriber's first name
+        unsubscribe_url: One-click unsubscribe URL
+        preferences_url: URL to manage preferences
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    name = first_name if first_name else "there"
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Welcome to Our Newsletter!</h2>
+        <p>Hi {name},</p>
+        <p>Thank you for confirming your subscription to the {settings.app_name} newsletter!</p>
+
+        <div style="background-color: #D4EDDA; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #28A745;">
+            <p style="color: #155724; margin: 0;">
+                <strong>You're all set!</strong> You'll now receive our updates about:
+            </p>
+            <ul style="color: #155724; margin: 10px 0 0 0; padding-left: 20px;">
+                <li>New book arrivals and featured collections</li>
+                <li>Library events and programs</li>
+                <li>Reading recommendations</li>
+                <li>Community news and updates</li>
+            </ul>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            You can <a href="{preferences_url}" style="color: {COLORS['button']};">manage your interests</a>
+            to receive more personalized content.
+        </p>
+
+        {get_can_spam_footer(unsubscribe_url=unsubscribe_url, preferences_url=preferences_url)}
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        f"Welcome to the {settings.app_name} Newsletter!",
+        html,
+        unsubscribe_url=unsubscribe_url,
+        categories=["newsletter", "welcome"],
+    )
+
+
+async def send_new_arrival_alert_email(
+    to_email: str,
+    first_name: str,
+    category_name: str,
+    items: list[dict],
+    unsubscribe_url: str,
+    preferences_url: str,
+) -> bool:
+    """Send new arrival alert email for a specific category.
+
+    Args:
+        to_email: Subscriber email address
+        first_name: Subscriber's first name
+        category_name: Name of the category/interest
+        items: List of new items with title, author, cover_url, catalog_url
+        unsubscribe_url: One-click unsubscribe URL for this alert
+        preferences_url: URL to manage alert preferences
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    name = first_name if first_name else "there"
+
+    # Build items HTML
+    items_html = ""
+    for item in items[:10]:  # Limit to 10 items
+        cover_html = ""
+        if item.get("cover_url"):
+            cover_html = f'''
+            <td style="width: 80px; vertical-align: top; padding-right: 15px;">
+                <img src="{item['cover_url']}" alt="" style="width: 70px; border-radius: 4px;">
+            </td>
+            '''
+
+        items_html += f"""
+        <tr>
+            <td style="padding: 15px 0; border-bottom: 1px solid {COLORS['divider']};">
+                <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                        {cover_html}
+                        <td style="vertical-align: top;">
+                            <a href="{item.get('catalog_url', '#')}"
+                               style="color: {COLORS['heading']}; font-weight: bold; text-decoration: none; font-size: 16px;">
+                                {item.get('title', 'Unknown Title')}
+                            </a>
+                            <p style="color: {COLORS['text_light']}; margin: 5px 0 0 0; font-size: 14px;">
+                                by {item.get('author', 'Unknown Author')}
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        """
+
+    catalog_url = f"{settings.frontend_url}/catalog?category={category_name.lower().replace(' ', '-')}"
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">New Arrivals in {category_name}</h2>
+        <p>Hi {name},</p>
+        <p>We've just added new items to our <strong>{category_name}</strong> collection that you might enjoy!</p>
+
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin: 20px 0;">
+            {items_html}
+        </table>
+
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{catalog_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View All New {category_name}
+            </a>
+        </p>
+
+        {get_can_spam_footer(unsubscribe_url=unsubscribe_url, preferences_url=preferences_url)}
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        f"New Arrivals: {category_name}",
+        html,
+        unsubscribe_url=unsubscribe_url,
+        categories=["new-arrivals", category_name.lower().replace(" ", "-")],
+    )
+
+
+async def send_newsletter_email(
+    to_email: str,
+    first_name: str,
+    subject: str,
+    preview_text: str,
+    html_content: str,
+    unsubscribe_url: str,
+    preferences_url: str,
+    campaign_name: Optional[str] = None,
+) -> bool:
+    """Send a newsletter/marketing campaign email.
+
+    Args:
+        to_email: Subscriber email address
+        first_name: Subscriber's first name
+        subject: Email subject
+        preview_text: Preview text for email clients
+        html_content: Main HTML content of the newsletter
+        unsubscribe_url: One-click unsubscribe URL
+        preferences_url: URL to manage preferences
+        campaign_name: Optional campaign name for analytics
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    name = first_name if first_name else "Valued Patron"
+
+    # Add preview text and personal greeting
+    full_html = f"""
+    <div style="display: none; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #ffffff;">
+        {preview_text}
+    </div>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <p style="color: {COLORS['body']};">Hi {name},</p>
+        {html_content}
+        {get_can_spam_footer(unsubscribe_url=unsubscribe_url, preferences_url=preferences_url)}
+    </div>
+    """
+
+    categories = ["newsletter"]
+    if campaign_name:
+        categories.append(campaign_name)
+
+    return await send_email(
+        to_email,
+        subject,
+        full_html,
+        unsubscribe_url=unsubscribe_url,
+        categories=categories,
+    )
+
+
+async def send_interest_confirmation_email(
+    to_email: str,
+    first_name: str,
+    interests: list[str],
+    unsubscribe_url: str,
+    preferences_url: str,
+) -> bool:
+    """Send confirmation when user updates their interest preferences.
+
+    Args:
+        to_email: Subscriber email address
+        first_name: Subscriber's first name
+        interests: List of interest category names they're subscribed to
+        unsubscribe_url: One-click unsubscribe URL
+        preferences_url: URL to manage preferences
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    name = first_name if first_name else "there"
+
+    interests_html = "".join(f"<li>{interest}</li>" for interest in interests)
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Your Interests Have Been Updated</h2>
+        <p>Hi {name},</p>
+        <p>We've updated your newsletter preferences. You'll now receive updates about:</p>
+
+        <div style="background-color: {COLORS['border']}; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <ul style="color: {COLORS['body']}; margin: 0; padding-left: 20px; line-height: 1.8;">
+                {interests_html}
+            </ul>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            Want to add more interests or change your preferences?
+            <a href="{preferences_url}" style="color: {COLORS['button']};">Update your settings</a>
+        </p>
+
+        {get_can_spam_footer(unsubscribe_url=unsubscribe_url, preferences_url=preferences_url)}
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        "Your Newsletter Preferences Have Been Updated",
+        html,
+        unsubscribe_url=unsubscribe_url,
+        categories=["newsletter", "preferences-updated"],
+    )

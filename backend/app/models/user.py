@@ -228,6 +228,13 @@ class User(Base):
     # Circulation relationships
     checkouts = relationship("Checkout", back_populates="user")
     holds = relationship("Hold", back_populates="user")
+    # Marketing/Newsletter relationship
+    newsletter_subscription = relationship(
+        "NewsletterSubscription",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
     @property
     def full_name(self) -> str:

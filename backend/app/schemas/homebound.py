@@ -708,6 +708,133 @@ class HomeboundReportResponse(BaseModel):
     generated_at: datetime
 
 
+# ============================================================================
+# Patron Self-Service Schemas
+# ============================================================================
+
+class PatronDeliveryRescheduleRequest(BaseModel):
+    """Schema for patron requesting delivery reschedule."""
+    new_date: date
+    reason: Optional[str] = Field(None, max_length=500)
+
+
+class PatronEnrollmentPauseRequest(BaseModel):
+    """Schema for patron requesting enrollment pause."""
+    pause_until: Optional[date] = None
+    reason: Optional[str] = Field(None, max_length=500)
+
+
+class PatronDeliveryTrackingResponse(BaseModel):
+    """Mobile-friendly delivery tracking response."""
+    delivery_id: int
+    status: DeliveryStatus
+    status_display: str
+    scheduled_date: date
+    time_window: Optional[str] = None
+    delivery_address: str
+    items_count: int
+    estimated_arrival: Optional[str] = None
+    volunteer_name: Optional[str] = None
+    is_out_for_delivery: bool = False
+    can_reschedule: bool = True
+    timeline: list[dict] = []
+
+
+class DeliveryTimelineEvent(BaseModel):
+    """Event in delivery timeline."""
+    event: str
+    timestamp: Optional[datetime] = None
+    description: str
+    completed: bool = False
+
+
+# ============================================================================
+# Enhanced Report Schemas
+# ============================================================================
+
+class DeliveryAnalytics(BaseModel):
+    """Analytics data for deliveries."""
+    period_start: date
+    period_end: date
+    total_deliveries: int
+    successful_deliveries: int
+    failed_deliveries: int
+    success_rate: float
+    average_items_per_delivery: float
+    average_rating: Optional[float] = None
+    total_items_delivered: int
+    total_items_picked_up: int
+    unique_patrons_served: int
+    deliveries_by_day: dict[str, int] = {}
+    deliveries_by_status: dict[str, int] = {}
+    ratings_distribution: dict[int, int] = {}
+
+
+class VolunteerAnalytics(BaseModel):
+    """Analytics data for volunteers."""
+    period_start: date
+    period_end: date
+    total_active_volunteers: int
+    total_hours_logged: float
+    average_hours_per_volunteer: float
+    total_deliveries_made: int
+    average_deliveries_per_volunteer: float
+    top_volunteers: list[dict] = []
+    volunteers_by_status: dict[str, int] = {}
+    hours_by_activity_type: dict[str, float] = {}
+
+
+class ServiceAnalytics(BaseModel):
+    """Overall service analytics."""
+    period_start: date
+    period_end: date
+    delivery_analytics: DeliveryAnalytics
+    volunteer_analytics: VolunteerAnalytics
+    patron_metrics: dict
+    trends: dict
+
+
+class ExportRequest(BaseModel):
+    """Request for data export."""
+    report_type: str  # "deliveries", "volunteers", "patrons", "summary"
+    format: str = "csv"  # "csv", "json", "xlsx"
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    filters: Optional[dict] = None
+
+
+class ExportResponse(BaseModel):
+    """Response for data export."""
+    export_id: str
+    status: str  # "pending", "processing", "completed", "failed"
+    download_url: Optional[str] = None
+    file_name: Optional[str] = None
+    record_count: Optional[int] = None
+    created_at: datetime
+    expires_at: Optional[datetime] = None
+
+
+# ============================================================================
+# Route Suggestion Schemas
+# ============================================================================
+
+class RouteSuggestion(BaseModel):
+    """Suggested route for a date."""
+    suggested_name: str
+    delivery_ids: list[int]
+    delivery_count: int
+    addresses: list[str]
+    estimated_distance_miles: Optional[float] = None
+    estimated_duration_minutes: Optional[int] = None
+
+
+class RouteSuggestionsResponse(BaseModel):
+    """Response containing route suggestions."""
+    date: date
+    suggestions: list[RouteSuggestion]
+    unassigned_delivery_count: int
+
+
 # Forward reference resolution
 DeliveryRouteDetailResponse.model_rebuild()
 DeliveryDetailResponse.model_rebuild()

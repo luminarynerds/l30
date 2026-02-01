@@ -28,6 +28,7 @@ from ..models.homebound import (
 )
 from ..models.inventory import ItemCopy
 from ..models.user import User
+from .geocoding_service import GeocodingService
 
 
 class HomeboundApplicationService:
@@ -717,7 +718,7 @@ class DeliveryRouteService:
         route_id: int,
         start_location: Optional[str] = None
     ) -> DeliveryRoute:
-        """Optimize delivery order for a route using simple nearest-neighbor algorithm."""
+        """Optimize delivery order for a route using nearest-neighbor algorithm with real distances."""
         result = await db.execute(
             select(DeliveryRoute)
             .options(selectinload(DeliveryRoute.deliveries))
@@ -731,24 +732,54 @@ class DeliveryRouteService:
         if len(deliveries) < 2:
             return route
 
-        # Simple optimization: sort by address similarity or use a basic algorithm
-        # In production, this would integrate with a mapping API
-        # For now, we'll use a simple alphabetical sort as a placeholder
-        sorted_deliveries = sorted(deliveries, key=lambda d: d.delivery_address or "")
+        # Prepare stops for optimization
+        stops = [
+            {
+                "id": d.id,
+                "address": d.delivery_address,
+            }
+            for d in deliveries
+        ]
 
-        # Update route order
+        # Get starting coordinates if provided
+        start_coords = None
+        if start_location:
+            start_coords = await GeocodingService.geocode_address(start_location)
+
+        # Optimize using real distance calculations
+        optimized_stops, total_distance, estimated_duration = (
+            await GeocodingService.optimize_route_by_distance(stops, start_coords)
+        )
+
+        # Create a mapping from delivery ID to optimized order
+        id_to_order = {stop["id"]: i + 1 for i, stop in enumerate(optimized_stops)}
+
+        # Update route order for each delivery
         optimized_order = []
-        for i, delivery in enumerate(sorted_deliveries):
-            delivery.route_order = i + 1
+        route_geometry = []
+        for delivery in deliveries:
+            new_order = id_to_order.get(delivery.id, len(deliveries))
+            delivery.route_order = new_order
+
+        # Sort by new order and build optimized_order list
+        sorted_deliveries = sorted(deliveries, key=lambda d: d.route_order)
+        for delivery in sorted_deliveries:
             optimized_order.append(delivery.id)
+            # Find matching stop to get coordinates for geometry
+            for stop in optimized_stops:
+                if stop["id"] == delivery.id and stop.get("lat") and stop.get("lon"):
+                    route_geometry.append({
+                        "delivery_id": delivery.id,
+                        "lat": stop["lat"],
+                        "lon": stop["lon"],
+                        "address": delivery.delivery_address
+                    })
+                    break
 
         route.optimized_order = optimized_order
-
-        # Estimate duration (placeholder: 15 mins per stop + 10 mins travel between)
-        route.estimated_duration_minutes = len(deliveries) * 25
-
-        # Estimate distance (placeholder)
-        route.estimated_distance_miles = len(deliveries) * 3.0
+        route.route_geometry = route_geometry if route_geometry else None
+        route.estimated_distance_miles = round(total_distance, 2)
+        route.estimated_duration_minutes = int(estimated_duration)
 
         await db.commit()
         await db.refresh(route)
