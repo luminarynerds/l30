@@ -65,6 +65,9 @@ class Settings(BaseSettings):
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+    redis_ssl: bool = Field(default=False, alias="REDIS_SSL")
+    redis_ssl_cert_reqs: str = Field(default="required", alias="REDIS_SSL_CERT_REQS")
+    redis_ssl_ca_certs: str = Field(default="", alias="REDIS_SSL_CA_CERTS")
 
     # Auth (REQUIRED - no default for security)
     secret_key: str = Field(alias="SECRET_KEY")
@@ -199,7 +202,7 @@ class Settings(BaseSettings):
     sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
     sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
     sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
-    sip2_use_tls: bool = Field(default=False, alias="SIP2_USE_TLS")
+    sip2_use_tls: bool = Field(default=True, alias="SIP2_USE_TLS")
     sip2_tls_cert: str = Field(default="", alias="SIP2_TLS_CERT")
     sip2_tls_key: str = Field(default="", alias="SIP2_TLS_KEY")
     sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
