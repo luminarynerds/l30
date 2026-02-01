@@ -102,6 +102,14 @@ class Settings(BaseSettings):
     sms_dnd_end_hour: int = Field(default=8, alias="SMS_DND_END_HOUR")       # 8 AM
     sms_dnd_timezone: str = Field(default="America/New_York", alias="SMS_DND_TIMEZONE")
 
+    # Mailchimp Integration
+    mailchimp_api_key: str = Field(default="", alias="MAILCHIMP_API_KEY")
+    mailchimp_server_prefix: str = Field(default="", alias="MAILCHIMP_SERVER_PREFIX")
+    mailchimp_list_id: str = Field(default="", alias="MAILCHIMP_LIST_ID")
+
+    # Email Marketing
+    email_domain: str = Field(default="littleschitt.com", alias="EMAIL_DOMAIN")
+
     # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
     sentry_environment: str = Field(default="development", alias="SENTRY_ENVIRONMENT")
