@@ -69,7 +69,7 @@ export function ResultCard({
   return (
     <article
       className={clsx(
-        'p-4 rounded-lg border border-gray-200 dark:border-gray-700 transition-all',
+        'p-5 rounded-2xl border border-gray-200 dark:border-gray-700 transition-all',
         'bg-white dark:bg-gray-800 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600',
         'focus-within:ring-2 focus-within:ring-blue-500',
         onClick && 'cursor-pointer',

@@ -43,10 +43,21 @@ export default function EventCard({
     onToggleBookmark?.(event.id)
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick()
+    }
+  }
+
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow cursor-pointer relative group"
+      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer relative group focus-within:ring-2 focus-within:ring-lsc-orange"
       onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${event.title}`}
     >
       {/* Bookmark button */}
       {showBookmark && onToggleBookmark && (
@@ -55,7 +66,7 @@ export default function EventCard({
           className={`absolute top-3 right-3 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
             isBookmarked
               ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 opacity-0 group-hover:opacity-100 focus:opacity-100'
+              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700'
           }`}
           aria-label={isBookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
           aria-pressed={isBookmarked}
@@ -81,7 +92,7 @@ export default function EventCard({
             </div>
           </div>
           <div className="flex-1 min-w-0 pr-8">
-            <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
               {event.title}
             </h3>
             <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/60 dark:text-lsc-cream/80">

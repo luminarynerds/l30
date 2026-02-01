@@ -24,14 +24,14 @@ export const RubricCard: React.FC<Props> = ({
       return (
         <Link
           to={linkTo}
-          className="block bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200"
+          className="block bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200"
         >
           {children}
         </Link>
       );
     }
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
         {children}
       </div>
     );
@@ -47,7 +47,7 @@ export const RubricCard: React.FC<Props> = ({
               <Scale className="h-6 w-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+              <h3 className="font-semibold text-gray-900 dark:text-white text-lg line-clamp-2">
                 {rubric.title}
               </h3>
               {rubric.category && (
