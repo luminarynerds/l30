@@ -100,6 +100,7 @@ const IndieAuthorDashboardPage = lazy(() => import('../pages/IndieAuthorDashboar
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
+const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -119,6 +120,7 @@ const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
 const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
+const StaffHomeboundPage = lazy(() => import('../pages/StaffHomeboundPage'))
 // Streaming pages
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
@@ -269,6 +271,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/book/edit/:id" element={<IndieBookFormPage />} />
               <Route path="staff/indie-review" element={<StaffIndieReviewPage />} />
               <Route path="staff/makerspace" element={<StaffMakerspacePage />} />
+              <Route path="staff/lost-damaged" element={<StaffLostDamagedPage />} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<AnalyticsDashboardPage />} />
               <Route path="staff/inventory-management" element={<InventoryManagementPage />} />
@@ -279,7 +282,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/vendors" element={<AcquisitionVendorsPage />} />
               <Route path="staff/selection-list" element={<SelectionListPage />} />
               <Route path="staff/cohorts" element={<TrainingCohortsPage />} />
-              <Route path="staff/homebound" element={<HomeboundManagementPage />} />
+              <Route path="staff/homebound" element={<StaffHomeboundPage />} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />

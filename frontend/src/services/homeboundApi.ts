@@ -536,6 +536,31 @@ export async function removeItemFromDelivery(deliveryId: number, itemId: number)
   await api.delete(`/homebound/staff/deliveries/${deliveryId}/items/${itemId}`);
 }
 
+export async function updateDelivery(id: number, data: {
+  scheduled_date?: string;
+  scheduled_time_start?: string;
+  scheduled_time_end?: string;
+  route_id?: number | null;
+  staff_notes?: string;
+  patron_notes?: string;
+}): Promise<Delivery> {
+  const response = await api.patch(`/homebound/staff/deliveries/${id}`, data);
+  return response.data;
+}
+
+export async function getDeliveryItems(deliveryId: number): Promise<DeliveryItem[]> {
+  const response = await api.get(`/homebound/staff/deliveries/${deliveryId}/items`);
+  return response.data;
+}
+
+export async function updateDeliveryItem(deliveryId: number, itemId: number, data: {
+  status?: string;
+  return_condition?: string;
+}): Promise<DeliveryItem> {
+  const response = await api.patch(`/homebound/staff/deliveries/${deliveryId}/items/${itemId}`, data);
+  return response.data;
+}
+
 export async function getMyDeliveries(params?: {
   status?: DeliveryStatus;
   limit?: number;
@@ -608,6 +633,44 @@ export async function updateRouteStatus(routeId: number, data: {
   actual_end_time?: string;
 }): Promise<DeliveryRoute> {
   const response = await api.post(`/homebound/staff/routes/${routeId}/status`, data);
+  return response.data;
+}
+
+export async function updateRoute(routeId: number, data: {
+  name?: string;
+  volunteer_id?: number | null;
+  planned_start_time?: string;
+  planned_end_time?: string;
+  notes?: string;
+}): Promise<DeliveryRoute> {
+  const response = await api.patch(`/homebound/staff/routes/${routeId}`, data);
+  return response.data;
+}
+
+export async function getReadingPreferences(enrollmentId: number): Promise<ReadingPreferenceProfile> {
+  const response = await api.get(`/homebound/staff/enrollments/${enrollmentId}/preferences`);
+  return response.data;
+}
+
+export interface HomeboundItemRequest {
+  id: number;
+  enrollment_id: number;
+  item_id?: number;
+  item_title?: string;
+  request_type: 'specific_title' | 'author' | 'subject' | 'genre' | 'surprise_me';
+  request_details?: string;
+  priority: 'low' | 'medium' | 'high';
+  fulfilled: boolean;
+  fulfilled_by_delivery_id?: number;
+  notes?: string;
+  created_at: string;
+}
+
+export async function getEnrollmentItemRequests(
+  enrollmentId: number,
+  params?: { fulfilled?: boolean; limit?: number; offset?: number }
+): Promise<{ requests: HomeboundItemRequest[]; total: number }> {
+  const response = await api.get(`/homebound/staff/enrollments/${enrollmentId}/item-requests`, { params });
   return response.data;
 }
 

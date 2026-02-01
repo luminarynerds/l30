@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX } from "lucide-react"
 import toast from "react-hot-toast"
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic" | "homebound"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged"
 
 interface SidebarCategory {
   id: string
@@ -41,6 +41,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
           { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
           { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
+          { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
           { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
         ]
       },
@@ -87,6 +88,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
         { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
+        { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
         { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
       ]
     },
