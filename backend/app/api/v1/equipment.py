@@ -734,7 +734,7 @@ async def create_reservation(
     )
 
 
-@router.delete("/reservations/{reservation_id}", response_model=ReservationResponse, status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_reservation(
     reservation_id: int,
     reason: Optional[str] = Query(None),

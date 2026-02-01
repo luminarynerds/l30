@@ -1,0 +1,620 @@
+import React from 'react'
+import { useState, useEffect, useCallback } from "react"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Loader2,
+  RefreshCw,
+  Download,
+  Calendar,
+  TrendingUp,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Users,
+  BarChart3,
+  XCircle,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts"
+import {
+  fetchAllRoomReports,
+  type RoomUtilizationResponse,
+  type PopularTimesResponse,
+  type NoShowTrackingResponse,
+} from "../services/reports-api"
+
+const COLORS = {
+  primary: "#D97706",
+  secondary: "#4A6B5D",
+  danger: "#DC2626",
+  success: "#059669",
+  info: "#3B82F6",
+  warning: "#F59E0B",
+  purple: "#7C3AED",
+  pink: "#EC4899",
+}
+
+export default function RoomReservationReportsPage(): React.ReactElement {
+  const { token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const [isLoading, setIsLoading] = useState(true)
+  const [utilization, setUtilization] = useState<RoomUtilizationResponse | null>(null)
+  const [popularTimes, setPopularTimes] = useState<PopularTimesResponse | null>(null)
+  const [noShows, setNoShows] = useState<NoShowTrackingResponse | null>(null)
+
+  // Filter state
+  const [startDate, setStartDate] = useState("")
+  const [endDate, setEndDate] = useState("")
+  const [appliedStartDate, setAppliedStartDate] = useState("")
+  const [appliedEndDate, setAppliedEndDate] = useState("")
+
+  const fetchData = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const params = {
+        start_date: appliedStartDate || undefined,
+        end_date: appliedEndDate || undefined,
+      }
+      const reports = await fetchAllRoomReports(params)
+      setUtilization(reports.utilization)
+      setPopularTimes(reports.popularTimes)
+      setNoShows(reports.noShows)
+    } catch (err) {
+      console.error(err)
+      toast.error("Failed to load room reports")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token, appliedStartDate, appliedEndDate])
+
+  useEffect(() => {
+    // Set default date range to last 30 days
+    const end = new Date()
+    const start = new Date()
+    start.setDate(start.getDate() - 30)
+
+    const formatDate = (date: Date) => date.toISOString().split("T")[0]
+    setStartDate(formatDate(start))
+    setEndDate(formatDate(end))
+    setAppliedStartDate(formatDate(start))
+    setAppliedEndDate(formatDate(end))
+  }, [])
+
+  useEffect(() => {
+    if (isAuthenticated && token && appliedStartDate && appliedEndDate) {
+      fetchData()
+    }
+  }, [isAuthenticated, token, fetchData, appliedStartDate, appliedEndDate])
+
+  const handleApplyFilters = () => {
+    if (!startDate || !endDate) {
+      toast.error("Please select both start and end dates")
+      return
+    }
+    if (new Date(startDate) > new Date(endDate)) {
+      toast.error("Start date must be before end date")
+      return
+    }
+    setAppliedStartDate(startDate)
+    setAppliedEndDate(endDate)
+    toast.success("Filters applied")
+  }
+
+  const exportToCSV = (data: unknown[], filename: string) => {
+    if (data.length === 0) {
+      toast.error("No data to export")
+      return
+    }
+    const headers = Object.keys(data[0] as object).join(",")
+    const rows = data.map((row) => Object.values(row as object).join(",")).join("\n")
+    const csv = `${headers}\n${rows}`
+    const blob = new Blob([csv], { type: "text/csv" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success("Report exported")
+  }
+
+  const exportUtilizationReport = () => {
+    if (!utilization) return
+    const data = utilization.by_room.map((room) => ({
+      room_name: room.room_name,
+      room_type: room.room_type,
+      total_reservations: room.total_reservations,
+      confirmed_reservations: room.confirmed_reservations,
+      hours_booked: room.hours_booked,
+      utilization_rate: room.utilization_rate,
+    }))
+    exportToCSV(data, `room-utilization-${appliedStartDate}-to-${appliedEndDate}.csv`)
+  }
+
+  const exportPopularTimesReport = () => {
+    if (!popularTimes) return
+    const hourlyData = popularTimes.by_hour.map((item) => ({
+      hour: item.hour_label,
+      bookings: item.bookings,
+    }))
+    exportToCSV(hourlyData, `popular-booking-times-${appliedStartDate}-to-${appliedEndDate}.csv`)
+  }
+
+  const exportNoShowReport = () => {
+    if (!noShows) return
+    const data = noShows.top_no_show_patrons.map((patron) => ({
+      patron_name: patron.patron_name || "Unknown",
+      patron_email: patron.patron_email || "Unknown",
+      no_show_count: patron.no_show_count,
+    }))
+    exportToCSV(data, `no-show-report-${appliedStartDate}-to-${appliedEndDate}.csv`)
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) return <></>
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="reports" />
+        <section className="flex-1 min-w-0 space-y-6">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Room Reservation Reports
+              </h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                Analytics and statistics for room reservations
+              </p>
+            </div>
+            <button
+              onClick={fetchData}
+              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"
+              aria-label="Refresh reports"
+            >
+              <RefreshCw aria-hidden="true" className="w-4 h-4" />
+              Refresh
+            </button>
+          </div>
+
+          {/* Date Range Filters */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Date Range Filter</h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="start-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Start Date
+                </label>
+                <input
+                  id="start-date"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label htmlFor="end-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  End Date
+                </label>
+                <input
+                  id="end-date"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  onClick={handleApplyFilters}
+                  className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                >
+                  Apply Filters
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Summary Stats Cards */}
+          {utilization && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
+                    <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Reservations</p>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      {utilization.summary.total_reservations}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center">
+                    <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Confirmed</p>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                      {utilization.summary.confirmed_reservations}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center">
+                    <XCircle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Shows</p>
+                    <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                      {utilization.summary.no_show_reservations}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center">
+                    <Clock aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hours Booked</p>
+                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                      {utilization.summary.total_hours_booked.toFixed(1)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Utilization by Room */}
+          {utilization && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  Room Utilization
+                </h2>
+                <button
+                  onClick={exportUtilizationReport}
+                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  aria-label="Export utilization report"
+                >
+                  <Download aria-hidden="true" className="w-4 h-4" />
+                  Export
+                </button>
+              </div>
+              <div className="h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={utilization.by_room}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                    <XAxis
+                      dataKey="room_name"
+                      stroke="#8B7B6A"
+                      fontSize={12}
+                      angle={-45}
+                      textAnchor="end"
+                      height={100}
+                    />
+                    <YAxis stroke="#8B7B6A" fontSize={12} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#F9F7F4",
+                        border: "1px solid #E5E1DB",
+                        borderRadius: "8px",
+                      }}
+                    />
+                    <Legend />
+                    <Bar dataKey="utilization_rate" name="Utilization Rate (%)" fill={COLORS.primary} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {/* Popular Booking Times */}
+          {popularTimes && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* By Hour */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                    Popular Hours
+                  </h2>
+                  <button
+                    onClick={exportPopularTimesReport}
+                    className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                    aria-label="Export popular times report"
+                  >
+                    <Download aria-hidden="true" className="w-4 h-4" />
+                    Export
+                  </button>
+                </div>
+                <div className="h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={popularTimes.by_hour}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                      <XAxis dataKey="hour_label" stroke="#8B7B6A" fontSize={10} />
+                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#F9F7F4",
+                          border: "1px solid #E5E1DB",
+                          borderRadius: "8px",
+                        }}
+                      />
+                      <Bar dataKey="bookings" name="Bookings" fill={COLORS.secondary} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* By Day of Week */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                  <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  Popular Days
+                </h2>
+                <div className="h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={popularTimes.by_day}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                      <XAxis dataKey="day_name" stroke="#8B7B6A" fontSize={12} />
+                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#F9F7F4",
+                          border: "1px solid #E5E1DB",
+                          borderRadius: "8px",
+                        }}
+                      />
+                      <Bar dataKey="bookings" name="Bookings" fill={COLORS.info} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* No-Show Analytics */}
+          {noShows && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* No-Show Summary */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                  <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
+                  No-Show Statistics
+                </h2>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">No-Show Rate</span>
+                    <span className="text-2xl font-bold text-red-600 dark:text-red-400">
+                      {noShows.summary.no_show_rate.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total No-Shows</span>
+                    <span className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                      {noShows.summary.no_show_count}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checked In</span>
+                    <span className="text-xl font-semibold text-green-600 dark:text-green-400">
+                      {noShows.summary.checked_in_count}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Top No-Show Patrons */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                    Top No-Show Patrons
+                  </h2>
+                  <button
+                    onClick={exportNoShowReport}
+                    className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                    aria-label="Export no-show report"
+                  >
+                    <Download aria-hidden="true" className="w-4 h-4" />
+                    Export
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {noShows.top_no_show_patrons.slice(0, 5).map((patron, idx) => (
+                    <div
+                      key={patron.patron_id}
+                      className="flex items-center gap-3 p-3 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg"
+                    >
+                      <span className="w-6 h-6 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center text-xs font-medium">
+                        {idx + 1}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          {patron.patron_name || "Unknown"}
+                        </p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">
+                          {patron.patron_email || "No email"}
+                        </p>
+                      </div>
+                      <span className="text-sm font-semibold text-red-600 dark:text-red-400">
+                        {patron.no_show_count} no-shows
+                      </span>
+                    </div>
+                  ))}
+                  {noShows.top_no_show_patrons.length === 0 && (
+                    <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+                      No no-show data available
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* No-Show Weekly Trend */}
+          {noShows && noShows.weekly_trend.length > 0 && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                No-Show Trend by Week
+              </h2>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={noShows.weekly_trend}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                    <XAxis
+                      dataKey="week_start"
+                      stroke="#8B7B6A"
+                      fontSize={12}
+                      tickFormatter={(value) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    />
+                    <YAxis stroke="#8B7B6A" fontSize={12} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#F9F7F4",
+                        border: "1px solid #E5E1DB",
+                        borderRadius: "8px",
+                      }}
+                      labelFormatter={(value) =>
+                        `Week of ${new Date(value).toLocaleDateString()}`
+                      }
+                    />
+                    <Legend />
+                    <Line
+                      type="monotone"
+                      dataKey="no_show_rate"
+                      name="No-Show Rate (%)"
+                      stroke={COLORS.danger}
+                      strokeWidth={2}
+                      dot={{ fill: COLORS.danger, strokeWidth: 2, r: 4 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="total_reservations"
+                      name="Total Reservations"
+                      stroke={COLORS.info}
+                      strokeWidth={2}
+                      dot={{ fill: COLORS.info, strokeWidth: 2, r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {/* Room Performance Table */}
+          {utilization && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Detailed Room Performance
+                </h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Room Name
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Type
+                      </th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Total Reservations
+                      </th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Confirmed
+                      </th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Hours Booked
+                      </th>
+                      <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                        Utilization
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                    {utilization.by_room.map((room) => (
+                      <tr key={room.room_id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                        <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          {room.room_name}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          {room.room_type}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right text-lsc-dark dark:text-lsc-cream">
+                          {room.total_reservations}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right text-lsc-dark dark:text-lsc-cream">
+                          {room.confirmed_reservations}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right text-lsc-dark dark:text-lsc-cream">
+                          {room.hours_booked.toFixed(1)}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right">
+                          <span
+                            className={`font-semibold ${
+                              room.utilization_rate >= 75
+                                ? "text-green-600 dark:text-green-400"
+                                : room.utilization_rate >= 50
+                                ? "text-lsc-orange"
+                                : "text-red-600 dark:text-red-400"
+                            }`}
+                          >
+                            {room.utilization_rate.toFixed(1)}%
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
