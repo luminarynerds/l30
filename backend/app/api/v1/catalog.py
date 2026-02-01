@@ -45,6 +45,120 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
     return current_user
 
 
+@router.get("", response_model=CatalogPaginatedResponse)
+@limiter.limit("60/minute")
+async def list_catalog_root(
+    request: Request,
+    q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
+    title: str | None = Query(None, description="Filter by title (partial match)"),
+    author: str | None = Query(None, description="Filter by author (partial match)"),
+    subject: str | None = Query(None, description="Filter by subject (partial match)"),
+    publication_year: int | None = Query(None, description="Filter by exact publication year"),
+    item_type: ItemType | None = Query(None),
+    status: ItemStatus | None = Query(None),
+    year_min: int | None = Query(None, description="Minimum publication year"),
+    year_max: int | None = Query(None, description="Maximum publication year"),
+    location: str | None = Query(None, description="Filter by location"),
+    is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all catalog items with optional filtering. Root endpoint - delegates to /items."""
+    query = select(CatalogItem)
+    count_query = select(func.count(CatalogItem.id))
+
+    # Search filter
+    if q:
+        # SECURITY: Escape SQL ILIKE special characters to prevent injection
+        # Replace % and _ with escaped versions to treat them as literals
+        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search = f"%{q_escaped}%"
+        search_filter = or_(
+            CatalogItem.title.ilike(search),
+            CatalogItem.author.ilike(search),
+            CatalogItem.description.ilike(search),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    # Title filter
+    if title:
+        title_escaped = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
+        count_query = count_query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
+
+    # Author filter
+    if author:
+        author_escaped = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
+        count_query = count_query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
+
+    # Subject filter
+    if subject:
+        subject_escaped = subject.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
+        count_query = count_query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
+
+    # Year filters
+    if publication_year:
+        query = query.where(CatalogItem.publication_year == publication_year)
+        count_query = count_query.where(CatalogItem.publication_year == publication_year)
+
+    if year_min:
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+
+    if year_max:
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    # Type filter
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+        count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    # Status filter
+    if status:
+        query = query.where(CatalogItem.status == status)
+        count_query = count_query.where(CatalogItem.status == status)
+
+    # Location filter
+    if location:
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # New arrivals filter
+    if is_new:
+        from datetime import datetime, timedelta
+        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.id.desc())
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    return CatalogPaginatedResponse(
+        data=items,
+        pagination={
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "total_pages": total_pages,
+            "has_next": page < total_pages,
+            "has_previous": page > 1,
+        },
+    )
+
+
 @router.get("/items", response_model=CatalogPaginatedResponse)
 @limiter.limit("60/minute")
 async def list_catalog_items(
