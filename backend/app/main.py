@@ -17,7 +17,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, meta_tags,
                      notifications, organization_features, outreach, patron_communication,
-                     patron_segmentation, permissions, privacy, reading, reading_minutes,
+                     patron_segmentation, permissions, privacy, public_records, reading, reading_minutes,
                      reading_programs, releases, reports, rfid, roles, rubrics, sip2, sparql, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
                      staff_patrons_account, staff_picks, staff_reports, strategic, streaming, training,
@@ -268,6 +268,9 @@ app.include_router(audit_logs.router, prefix="/api/v1")
 
 # Law enforcement request handling (Director/Legal only)
 app.include_router(law_enforcement.router, prefix="/api/v1")
+
+# Public records (FOIA) request handling (Staff/Admin)
+app.include_router(public_records.router, prefix="/api/v1")
 
 # Additional features
 app.include_router(notifications.router, prefix="/api/v1")
