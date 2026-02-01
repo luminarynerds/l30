@@ -353,6 +353,7 @@ async def checkout_equipment(
     patron_id: int,
     staff_id: Optional[int] = None,
     notes: Optional[str] = None,
+    deposit_collected: bool = False,
 ) -> EquipmentCheckout:
     """Check out equipment to a patron."""
     # Lock equipment
@@ -429,7 +430,14 @@ async def checkout_equipment(
             detail=f"Equipment checkout limit reached ({active_count}/{max_equipment_checkouts})"
         )
 
-    # Create checkout
+    # Check if deposit is required but not collected
+    if equipment.deposit_required and not deposit_collected:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Deposit of ${equipment.deposit_amount} is required for this equipment. Please collect deposit before checkout."
+        )
+
+    # Create checkout with deposit tracking
     due_date = utc_now() + timedelta(days=equipment.max_checkout_days)
     checkout = EquipmentCheckout(
         equipment_id=equipment_id,
@@ -440,6 +448,10 @@ async def checkout_equipment(
         checkout_notes=notes,
         checked_out_by_id=staff_id,
         agreement_id=agreement.id if agreement else None,
+        # Deposit tracking
+        deposit_amount=equipment.deposit_amount if equipment.deposit_required else Decimal("0.00"),
+        deposit_collected=deposit_collected and equipment.deposit_required,
+        deposit_collected_at=utc_now() if (deposit_collected and equipment.deposit_required) else None,
     )
     db.add(checkout)
 
@@ -463,6 +475,9 @@ async def return_equipment(
     condition_at_return: EquipmentCondition,
     staff_id: int,
     notes: Optional[str] = None,
+    refund_deposit: bool = True,
+    deposit_deduction_amount: Optional[Decimal] = None,
+    deposit_deduction_reason: Optional[str] = None,
 ) -> EquipmentCheckout:
     """Return checked out equipment."""
     # Lock checkout
@@ -531,6 +546,25 @@ async def return_equipment(
     checkout.return_notes = notes
     checkout.returned_to_id = staff_id
 
+    # Process deposit refund if deposit was collected
+    if checkout.deposit_collected and checkout.deposit_amount > Decimal("0"):
+        if refund_deposit:
+            # Calculate refund amount (full or partial)
+            if deposit_deduction_amount and deposit_deduction_amount > Decimal("0"):
+                refund_amount = max(Decimal("0"), checkout.deposit_amount - deposit_deduction_amount)
+                checkout.deposit_deduction_reason = deposit_deduction_reason or "Deduction applied"
+            else:
+                refund_amount = checkout.deposit_amount
+
+            checkout.deposit_refunded = True
+            checkout.deposit_refunded_at = now
+            checkout.deposit_refund_amount = refund_amount
+        else:
+            # No refund - full deposit kept (e.g., severe damage)
+            checkout.deposit_refunded = False
+            checkout.deposit_refund_amount = Decimal("0")
+            checkout.deposit_deduction_reason = deposit_deduction_reason or "Deposit forfeited"
+
     # Process next reservation
     next_reservation = await _get_next_reservation(db, equipment.id)
     if next_reservation:
@@ -568,6 +602,9 @@ async def return_equipment_by_barcode(
     condition_at_return: EquipmentCondition,
     staff_id: int,
     notes: Optional[str] = None,
+    refund_deposit: bool = True,
+    deposit_deduction_amount: Optional[Decimal] = None,
+    deposit_deduction_reason: Optional[str] = None,
 ) -> EquipmentCheckout:
     """Return equipment by scanning barcode."""
     equipment = await get_equipment_by_barcode(db, barcode)
@@ -593,7 +630,8 @@ async def return_equipment_by_barcode(
         )
 
     return await return_equipment(
-        db, checkout.id, condition_at_return, staff_id, notes
+        db, checkout.id, condition_at_return, staff_id, notes,
+        refund_deposit, deposit_deduction_amount, deposit_deduction_reason
     )
 
 
