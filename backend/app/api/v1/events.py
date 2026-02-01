@@ -11,7 +11,7 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
-from ...models.event_review import EventReview
+from ...models.event_review import EventReview, ReviewModerationStatus
 from ...models.user import User, UserRole
 from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...schemas.event import (
@@ -25,7 +25,8 @@ from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse)
 from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
-                                     EventReviewSummary)
+                                     EventReviewSummary, EventReviewDetailResponse,
+                                     ReviewModerationAction, ReviewModerationQueue)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -130,7 +131,7 @@ async def list_events(
         )
         reg_counts = dict(count_result.all())
 
-    # Get average ratings for past events
+    # Get average ratings for past events (only approved, non-removed reviews)
     now = datetime.now(timezone.utc)
     past_event_ids = [e.id for e in events if e.start_time < now]
     avg_ratings = {}
@@ -143,6 +144,8 @@ async def list_events(
                 func.count(EventReview.id)
             )
             .where(EventReview.event_id.in_(past_event_ids))
+            .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
+            .where(EventReview.is_removed == 0)
             .group_by(EventReview.event_id)
         )
         for row in rating_result.all():
@@ -203,7 +206,7 @@ async def get_event(
     if event.max_attendees:
         spots_remaining = max(0, event.max_attendees - reg_count)
 
-    # Include average rating for past events
+    # Include average rating for past events (only approved, non-removed reviews)
     average_rating = None
     review_count = 0
     now = datetime.now(timezone.utc)
@@ -214,6 +217,8 @@ async def get_event(
                 func.count(EventReview.id)
             )
             .where(EventReview.event_id == event_id)
+            .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
+            .where(EventReview.is_removed == 0)
         )
         rating_row = rating_result.one()
         average_rating = round(float(rating_row[0]), 1) if rating_row[0] else None
@@ -727,18 +732,20 @@ async def get_event_reviews(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get all reviews for an event."""
+    """Get all approved reviews for an event. Only shows approved reviews to patrons."""
     # Check event exists
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
-    # Get reviews
+    # Get only approved and non-removed reviews
     offset = (page - 1) * per_page
     reviews_result = await db.execute(
         select(EventReview)
         .where(EventReview.event_id == event_id)
+        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
+        .where(EventReview.is_removed == 0)
         .order_by(EventReview.created_at.desc())
         .offset(offset)
         .limit(per_page)
@@ -755,29 +762,33 @@ async def get_event_review_summary(
     event_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Get review summary (average rating, distribution) for an event."""
+    """Get review summary (average rating, distribution) for an event. Only counts approved reviews."""
     # Check event exists
     result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
-    # Get average rating and total count
+    # Get average rating and total count (only approved, non-removed reviews)
     stats_result = await db.execute(
         select(
             func.avg(EventReview.rating),
             func.count(EventReview.id)
         )
         .where(EventReview.event_id == event_id)
+        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
+        .where(EventReview.is_removed == 0)
     )
     stats_row = stats_result.one()
     average_rating = round(float(stats_row[0]), 1) if stats_row[0] else None
     total_reviews = stats_row[1] or 0
 
-    # Get rating distribution
+    # Get rating distribution (only approved, non-removed reviews)
     distribution_result = await db.execute(
         select(EventReview.rating, func.count(EventReview.id))
         .where(EventReview.event_id == event_id)
+        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
+        .where(EventReview.is_removed == 0)
         .group_by(EventReview.rating)
     )
     rating_distribution = {i: 0 for i in range(1, 6)}
@@ -790,3 +801,174 @@ async def get_event_review_summary(
         total_reviews=total_reviews,
         rating_distribution=rating_distribution,
     )
+
+
+# ============================================================================
+# Event Review Moderation Endpoints
+# ============================================================================
+
+
+@router.get("/moderation/queue", response_model=list[ReviewModerationQueue])
+async def get_moderation_queue(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Get moderation queue for staff to review pending reviews.
+    Requires staff or admin role.
+    """
+    offset = (page - 1) * per_page
+
+    # Build base query
+    query = select(EventReview, Event.title).join(
+        Event, EventReview.event_id == Event.id
+    )
+
+    # Filter by status
+    if status_filter in ["PENDING", "APPROVED", "REJECTED"]:
+        query = query.where(EventReview.moderation_status == status_filter)
+
+    # Order by created_at descending (newest first)
+    query = query.order_by(EventReview.created_at.desc()).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    rows = result.all()
+
+    # Convert rows to ReviewModerationQueue responses
+    items = []
+    for review, event_title in rows:
+        items.append(ReviewModerationQueue(
+            id=review.id,
+            event_id=review.event_id,
+            event_title=event_title,
+            patron_email=review.patron_email,
+            rating=review.rating,
+            comment=review.comment,
+            created_at=review.created_at,
+            moderation_status=review.moderation_status
+        ))
+
+    return items
+
+
+@router.post("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
+async def moderate_review(
+    review_id: int,
+    action: ReviewModerationAction,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Perform moderation action on a review (approve/reject/remove).
+    Requires staff or admin role.
+
+    Actions:
+    - approve: Approve the review for display
+    - reject: Reject the review (don't display, but keep record)
+    - remove: Remove inappropriate content (set is_removed flag)
+    """
+    # Get the review
+    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
+    review = result.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+
+    now = datetime.now(timezone.utc)
+    action_lower = action.action.lower()
+
+    if action_lower == "approve":
+        review.moderation_status = ReviewModerationStatus.APPROVED.value
+        review.moderated_by = current_user.email
+        review.moderated_at = now
+        review.moderation_reason = action.reason
+        logger.info(f"Review {review_id} approved by {current_user.email}")
+
+    elif action_lower == "reject":
+        review.moderation_status = ReviewModerationStatus.REJECTED.value
+        review.moderated_by = current_user.email
+        review.moderated_at = now
+        review.moderation_reason = action.reason
+        logger.info(f"Review {review_id} rejected by {current_user.email}: {action.reason}")
+
+    elif action_lower == "remove":
+        review.is_removed = 1
+        review.removed_by = current_user.email
+        review.removed_at = now
+        review.removal_reason = action.reason
+        logger.warning(f"Review {review_id} removed by {current_user.email}: {action.reason}")
+
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid action. Must be 'approve', 'reject', or 'remove'"
+        )
+
+    await db.commit()
+    await db.refresh(review)
+
+    return EventReviewDetailResponse.model_validate(review)
+
+
+@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_review_by_staff(
+    review_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Permanently delete a review. Requires staff or admin role.
+    Use moderate endpoint with 'remove' action to flag as removed instead.
+    """
+    # Get the review
+    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
+    review = result.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+
+    await db.delete(review)
+    await db.commit()
+
+    logger.warning(f"Review {review_id} permanently deleted by {current_user.email}")
+
+    return {"message": "Review deleted successfully"}
+
+
+@router.get("/reviews/stats", response_model=dict)
+async def get_moderation_stats(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Get moderation statistics for staff dashboard.
+    Requires staff or admin role.
+    """
+    # Count reviews by status
+    stats_result = await db.execute(
+        select(
+            EventReview.moderation_status,
+            func.count(EventReview.id)
+        )
+        .group_by(EventReview.moderation_status)
+    )
+    stats = {}
+    for status, count in stats_result.all():
+        stats[status] = count
+
+    # Count removed reviews
+    removed_result = await db.execute(
+        select(func.count(EventReview.id))
+        .where(EventReview.is_removed == 1)
+    )
+    removed_count = removed_result.scalar() or 0
+
+    return {
+        "by_status": stats,
+        "removed_count": removed_count,
+        "total": sum(stats.values()),
+        "pending": stats.get("PENDING", 0),
+        "approved": stats.get("APPROVED", 0),
+        "rejected": stats.get("REJECTED", 0),
+    }
