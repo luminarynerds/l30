@@ -254,21 +254,21 @@ export async function getEDIProfiles(params?: {
 
   return await fetchApi<VendorEDIProfile[]>(
     `/edi/profiles${queryString ? `?${queryString}` : ''}`,
-    { token: token || undefined }
+    { ...(token ? { token } : {}) }
   )
 }
 
 export async function getEDIProfile(profileId: number): Promise<VendorEDIProfile> {
   const token = getAccessToken()
   return await fetchApi<VendorEDIProfile>(`/edi/profiles/${profileId}`, {
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
 export async function getVendorEDIProfile(vendorId: number): Promise<VendorEDIProfile | null> {
   const token = getAccessToken()
   return await fetchApi<VendorEDIProfile | null>(`/edi/profiles/vendor/${vendorId}`, {
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -276,7 +276,7 @@ export async function createEDIProfile(data: VendorEDIProfileCreate): Promise<Ve
   const token = getAccessToken()
   return await fetchApi<VendorEDIProfile>('/edi/profiles', {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify(data),
   })
 }
@@ -288,7 +288,7 @@ export async function updateEDIProfile(
   const token = getAccessToken()
   return await fetchApi<VendorEDIProfile>(`/edi/profiles/${profileId}`, {
     method: 'PATCH',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify(data),
   })
 }
@@ -297,7 +297,7 @@ export async function deleteEDIProfile(profileId: number): Promise<{ message: st
   const token = getAccessToken()
   return await fetchApi<{ message: string }>(`/edi/profiles/${profileId}`, {
     method: 'DELETE',
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -311,7 +311,7 @@ export async function testEDIConnection(vendorId: number): Promise<{
   const token = getAccessToken()
   return await fetchApi('/edi/test-connection', {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ vendor_id: vendorId }),
   })
 }
@@ -328,7 +328,7 @@ export async function sendEDIOrder(purchaseOrderId: number): Promise<{
   const token = getAccessToken()
   return await fetchApi('/edi/send-order', {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ purchase_order_id: purchaseOrderId }),
   })
 }
@@ -357,14 +357,14 @@ export async function getEDITransactions(params?: {
 
   return await fetchApi<PaginatedResponse<EDITransaction>>(
     `/edi/transactions${queryString ? `?${queryString}` : ''}`,
-    { token: token || undefined }
+    { ...(token ? { token } : {}) }
   )
 }
 
 export async function getEDITransaction(transactionId: number): Promise<EDITransactionDetail> {
   const token = getAccessToken()
   return await fetchApi<EDITransactionDetail>(`/edi/transactions/${transactionId}`, {
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -378,7 +378,7 @@ export async function retryEDITransaction(transactionId: number): Promise<{
   const token = getAccessToken()
   return await fetchApi(`/edi/transactions/${transactionId}/retry`, {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -393,7 +393,7 @@ export async function processInboundMessages(vendorId?: number): Promise<{
   const token = getAccessToken()
   return await fetchApi('/edi/process-inbound', {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ vendor_id: vendorId }),
   })
 }
@@ -418,14 +418,14 @@ export async function getEDIInvoices(params?: {
 
   return await fetchApi<PaginatedResponse<EDIInvoice>>(
     `/edi/invoices${queryString ? `?${queryString}` : ''}`,
-    { token: token || undefined }
+    { ...(token ? { token } : {}) }
   )
 }
 
 export async function getEDIInvoice(invoiceId: number): Promise<EDIInvoiceDetail> {
   const token = getAccessToken()
   return await fetchApi<EDIInvoiceDetail>(`/edi/invoices/${invoiceId}`, {
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -433,7 +433,7 @@ export async function reconcileInvoice(invoiceId: number): Promise<Reconciliatio
   const token = getAccessToken()
   return await fetchApi<ReconciliationResult>(`/edi/invoices/${invoiceId}/reconcile`, {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -448,7 +448,7 @@ export async function batchReconcileInvoices(invoiceIds?: number[]): Promise<{
   const token = getAccessToken()
   return await fetchApi('/edi/invoices/batch-reconcile', {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ invoice_ids: invoiceIds || [] }),
   })
 }
@@ -457,7 +457,7 @@ export async function approveInvoice(invoiceId: number, notes?: string): Promise
   const token = getAccessToken()
   return await fetchApi<{ message: string }>(`/edi/invoices/${invoiceId}/approve`, {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ notes }),
   })
 }
@@ -466,7 +466,7 @@ export async function disputeInvoice(invoiceId: number, reason: string): Promise
   const token = getAccessToken()
   return await fetchApi<{ message: string }>(`/edi/invoices/${invoiceId}/dispute`, {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     body: JSON.stringify({ reason }),
   })
 }
@@ -486,7 +486,7 @@ export async function autoApproveInvoices(vendorId?: number): Promise<{
   const query = vendorId ? `?vendor_id=${vendorId}` : ''
   return await fetchApi(`/edi/invoices/auto-approve${query}`, {
     method: 'POST',
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -508,7 +508,7 @@ export async function getOrderResponses(params?: {
 
   return await fetchApi<PaginatedResponse<EDIOrderResponse>>(
     `/edi/order-responses${queryString ? `?${queryString}` : ''}`,
-    { token: token || undefined }
+    { ...(token ? { token } : {}) }
   )
 }
 
@@ -530,7 +530,7 @@ export async function getShipmentNotices(params?: {
 
   return await fetchApi<PaginatedResponse<EDIShipmentNotice>>(
     `/edi/shipment-notices${queryString ? `?${queryString}` : ''}`,
-    { token: token || undefined }
+    { ...(token ? { token } : {}) }
   )
 }
 
@@ -540,6 +540,6 @@ export async function getEDIStatistics(vendorId?: number): Promise<EDIStatistics
   const token = getAccessToken()
   const query = vendorId ? `?vendor_id=${vendorId}` : ''
   return await fetchApi<EDIStatistics>(`/edi/statistics${query}`, {
-    token: token || undefined,
+    ...(token ? { token } : {}),
   })
 }
