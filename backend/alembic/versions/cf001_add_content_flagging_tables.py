@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'cf001'
-down_revision = 'rv001'
+down_revision = 'add_content_flagging_tables'
 branch_labels = None
 depends_on = None
 
