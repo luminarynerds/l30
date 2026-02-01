@@ -219,10 +219,10 @@ export default function EventReviewForm({ event, onClose, onSuccess }: EventRevi
                       {mutation.isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
-                          Submitting...
+                          Posting...
                         </>
                       ) : (
-                        'Submit Review'
+                        'Post Review'
                       )}
                     </button>
                   </div>
