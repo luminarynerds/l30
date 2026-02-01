@@ -4,15 +4,16 @@ This module provides scheduled background tasks for:
 - Daily fine calculation for overdue checkouts
 - Hourly hold expiration for unclaimed holds
 - Daily overdue notifications to patrons
+- Yearly renewal of annual branch closures (holidays)
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from sqlalchemy import and_, select, update
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -23,6 +24,7 @@ from ..core.logging import get_logger
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.fine import Fine, FineStatus, FineType
+from ..models.multi_branch import BranchClosure
 from ..models.room import Room, RoomReservation, ReservationStatus
 from ..models.user import User
 
@@ -153,6 +155,7 @@ async def expire_old_holds() -> None:
 
     This job runs hourly and:
     1. Finds all holds (ready or pending) that have an expires_at timestamp and are past expiry
+       OR have NULL expires_at but notified_at + hold_expiry_days has passed (legacy data)
     2. Updates their status to 'expired'
     3. Notifies patrons that their holds have expired
     4. Advances the hold queue by promoting the next pending hold to ready
@@ -170,9 +173,15 @@ async def expire_old_holds() -> None:
     try:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
+            # Threshold for notified_at fallback (for legacy NULL expires_at)
+            notified_at_expiry_threshold = now - timedelta(days=settings.hold_expiry_days)
 
             # Find expired holds with FOR UPDATE SKIP LOCKED to prevent
             # duplicate processing by concurrent scheduler instances
+            # Include holds where:
+            #   1. expires_at is set and has passed, OR
+            #   2. expires_at is NULL but notified_at + hold_expiry_days has passed
+            #      (handles legacy data with missing expires_at)
             stmt = (
                 select(Hold)
                 .options(
@@ -182,8 +191,19 @@ async def expire_old_holds() -> None:
                 .where(
                     and_(
                         Hold.status.in_([HoldStatus.ready, HoldStatus.pending]),
-                        Hold.expires_at.isnot(None),
-                        Hold.expires_at < now,
+                        or_(
+                            # Case 1: Normal expiration (expires_at is set)
+                            and_(
+                                Hold.expires_at.isnot(None),
+                                Hold.expires_at < now,
+                            ),
+                            # Case 2: Legacy holds with NULL expires_at but valid notified_at
+                            and_(
+                                Hold.expires_at.is_(None),
+                                Hold.notified_at.isnot(None),
+                                Hold.notified_at < notified_at_expiry_threshold,
+                            ),
+                        ),
                     )
                 )
                 .order_by(Hold.item_id, Hold.position)
@@ -704,6 +724,136 @@ async def send_room_reservation_reminders() -> None:
         raise
 
 
+async def renew_annual_closures() -> None:
+    """Renew annual closures by creating next year's instances.
+
+    This job runs yearly on January 1st at 1 AM and:
+    1. Finds all closures where is_annual=True
+    2. For closures that occurred in the previous year (or earlier)
+    3. Creates a new closure with dates incremented by one year
+    4. Skips if a closure with the same reason already exists for the target dates
+
+    Annual closures like holidays (Christmas, Thanksgiving, etc.) are automatically
+    renewed to avoid manual re-entry each year.
+    """
+    logger.info("Starting annual closure renewal job")
+    closures_renewed = 0
+    closures_skipped = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            today = date.today()
+            current_year = today.year
+
+            # Find all annual closures where the end_date is before the current year
+            # This means closures from last year or earlier that haven't been renewed yet
+            stmt = (
+                select(BranchClosure)
+                .where(
+                    and_(
+                        BranchClosure.is_annual == True,
+                        BranchClosure.end_date < date(current_year, 1, 1),
+                    )
+                )
+            )
+            result = await db.execute(stmt)
+            annual_closures = result.scalars().all()
+
+            logger.info(
+                f"Found {len(annual_closures)} annual closures to potentially renew"
+            )
+
+            for closure in annual_closures:
+                try:
+                    # Calculate next year's dates
+                    # Handle leap year edge case: Feb 29 -> Feb 28
+                    try:
+                        new_start_date = closure.start_date.replace(
+                            year=closure.start_date.year + 1
+                        )
+                    except ValueError:
+                        # Feb 29 on a leap year -> Feb 28
+                        new_start_date = closure.start_date.replace(
+                            year=closure.start_date.year + 1, day=28
+                        )
+
+                    try:
+                        new_end_date = closure.end_date.replace(
+                            year=closure.end_date.year + 1
+                        )
+                    except ValueError:
+                        new_end_date = closure.end_date.replace(
+                            year=closure.end_date.year + 1, day=28
+                        )
+
+                    # Check if a closure with same branch, reason, and dates already exists
+                    existing_stmt = (
+                        select(BranchClosure)
+                        .where(
+                            and_(
+                                BranchClosure.branch_id == closure.branch_id,
+                                BranchClosure.start_date == new_start_date,
+                                BranchClosure.end_date == new_end_date,
+                                BranchClosure.reason == closure.reason,
+                            )
+                        )
+                    )
+                    existing_result = await db.execute(existing_stmt)
+                    existing_closure = existing_result.scalar_one_or_none()
+
+                    if existing_closure:
+                        logger.debug(
+                            f"Skipping duplicate closure for branch {closure.branch_id}: "
+                            f"{closure.reason} on {new_start_date}"
+                        )
+                        closures_skipped += 1
+                        continue
+
+                    # Create the new closure for next year
+                    new_closure = BranchClosure(
+                        branch_id=closure.branch_id,
+                        start_date=new_start_date,
+                        end_date=new_end_date,
+                        start_time=closure.start_time,
+                        end_time=closure.end_time,
+                        reason=closure.reason,
+                        description=closure.description,
+                        is_system_wide=closure.is_system_wide,
+                        is_annual=True,  # Carry forward the annual flag
+                        created_by_id=closure.created_by_id,
+                    )
+                    db.add(new_closure)
+                    closures_renewed += 1
+
+                    logger.debug(
+                        f"Created renewal closure for branch {closure.branch_id}: "
+                        f"{closure.reason} from {new_start_date} to {new_end_date}"
+                    )
+
+                except Exception as e:
+                    logger.error(
+                        f"Error renewing closure {closure.id}: {e}",
+                        exc_info=True,
+                    )
+                    errors += 1
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Annual closure renewal job completed",
+            extra={
+                "closures_renewed": closures_renewed,
+                "closures_skipped": closures_skipped,
+                "errors": errors,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Fatal error in annual closure renewal: {e}", exc_info=True)
+        raise
+
+
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler."""
     global scheduler
@@ -784,6 +934,16 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Annual closure renewal on January 1st at 1 AM
+    scheduler.add_job(
+        renew_annual_closures,
+        CronTrigger(month=1, day=1, hour=1, minute=0),
+        id="annual_closure_renewal",
+        name="Annual Closure Renewal",
+        replace_existing=True,
+        misfire_grace_time=86400,  # 24 hour grace period (yearly job)
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -797,6 +957,7 @@ def init_scheduler() -> None:
                 "room_no_show_processing (every 5 minutes)",
                 "room_reservation_completion (every 15 minutes)",
                 "room_reservation_reminders (7:00 AM)",
+                "annual_closure_renewal (January 1st, 1:00 AM)",
             ],
         },
     )
