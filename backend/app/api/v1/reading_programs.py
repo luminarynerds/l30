@@ -400,6 +400,111 @@ async def delete_reading_program(
 # ============================================================================
 
 
+class PaginatedRegistrationsResponse(BaseModel):
+    """Paginated list of reading registrations"""
+
+    items: List[ReadingRegistrationResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+@router.get("/registrations", response_model=PaginatedRegistrationsResponse)
+@limiter.limit("60/minute")
+async def list_registrations(
+    request: Request,
+    program_id: Optional[int] = Query(None, description="Filter by program ID"),
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of registrations to return"),
+    offset: int = Query(0, ge=0, description="Number of registrations to skip"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    List all registrations (staff only).
+    Patrons can only see their own registrations via /registrations/my.
+    """
+    require_staff(current_user)
+
+    # Build filter conditions
+    conditions = []
+    if program_id:
+        conditions.append(ReadingRegistration.program_id == program_id)
+
+    # Get total count
+    count_query = select(func.count(ReadingRegistration.id))
+    if conditions:
+        count_query = count_query.where(*conditions)
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Get paginated registrations
+    query = select(ReadingRegistration).options(selectinload(ReadingRegistration.program))
+    if conditions:
+        query = query.where(*conditions)
+    query = query.order_by(ReadingRegistration.registered_at.desc()).offset(offset).limit(limit)
+
+    result = await db.execute(query)
+    registrations = result.scalars().all()
+
+    if not registrations:
+        return PaginatedRegistrationsResponse(items=[], total=total, limit=limit, offset=offset)
+
+    # Get all registration IDs for batch stats query
+    reg_ids = [reg.id for reg in registrations]
+
+    # Batch query for reading stats
+    stats_result = await db.execute(
+        select(
+            ReadingLogEntry.registration_id,
+            func.sum(ReadingLogEntry.minutes_read),
+            func.sum(ReadingLogEntry.books_read),
+            func.sum(ReadingLogEntry.pages_read),
+        )
+        .where(ReadingLogEntry.registration_id.in_(reg_ids))
+        .group_by(ReadingLogEntry.registration_id)
+    )
+    stats_by_reg = {}
+    for row in stats_result.all():
+        reg_id, minutes, books, pages = row
+        stats_by_reg[reg_id] = {
+            "minutes": int(minutes) if minutes else 0,
+            "books": int(books) if books else 0,
+            "pages": int(pages) if pages else 0,
+        }
+
+    # Build responses
+    responses = []
+    for reg in registrations:
+        stats = stats_by_reg.get(reg.id, {"minutes": 0, "books": 0, "pages": 0})
+        total_minutes = stats["minutes"]
+        total_books = stats["books"]
+        total_pages = stats["pages"]
+
+        # Calculate progress percentage
+        progress = 0.0
+        if reg.goal_target and reg.goal_target > 0 and reg.program:
+            if reg.program.reading_goal_type == "minutes":
+                progress = (total_minutes / reg.goal_target) * 100
+            elif reg.program.reading_goal_type == "books":
+                progress = (total_books / reg.goal_target) * 100
+            elif reg.program.reading_goal_type == "pages":
+                progress = (total_pages / reg.goal_target) * 100
+
+        response = ReadingRegistrationResponse.model_validate(reg)
+        response.total_minutes = total_minutes
+        response.total_books = total_books
+        response.total_pages = total_pages
+        response.progress_percentage = min(round(progress, 2), 100.0)
+        responses.append(response)
+
+    return PaginatedRegistrationsResponse(
+        items=responses,
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
 @router.post(
     "/registrations", response_model=ReadingRegistrationResponse, status_code=status.HTTP_201_CREATED
 )
