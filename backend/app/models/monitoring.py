@@ -47,7 +47,7 @@ class PrivacyAlert(Base):
 
     # Reference information
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    user = relationship("User", back_populates="privacy_alerts")
+    user = relationship("User", foreign_keys=[user_id], back_populates="privacy_alerts")
 
     # Alert metadata
     alert_type = Column(SQLEnum(PrivacyChangeType), nullable=False, index=True)
