@@ -14,18 +14,39 @@ import {
 import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
 import SessionTimeoutWarning from '../components/SessionTimeoutWarning'
 
+// Session event types for activity logging
+export type SessionEventType =
+  | 'session_start'
+  | 'session_refresh'
+  | 'session_extend'
+  | 'session_warning_shown'
+  | 'session_warning_dismissed'
+  | 'session_timeout'
+  | 'session_absolute_timeout'
+  | 'session_logout'
+  | 'session_activity_detected'
+
+export interface SessionEvent {
+  type: SessionEventType
+  timestamp: Date
+  userId?: string
+  metadata?: Record<string, unknown>
+}
+
 interface AuthContextType {
   user: User | null
   token: string | null
   isLoading: boolean
   isAuthenticated: boolean
   sessionExpired: boolean
+  sessionStartTime: Date | null
   login: (credential: string, secret: string) => Promise<void>
   register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
   refreshUser: () => Promise<void>
   clearSessionExpired: () => void
+  getSessionDuration: () => number | null
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -36,6 +57,75 @@ const TIMEOUT_WARNING_MS = 2 * 60 * 1000 // Show warning 2 minutes before timeou
 const IDLE_EVENTS = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'] as const
 const ACTIVITY_THROTTLE_MS = 30 * 1000 // Throttle activity detection to every 30 seconds
 
+// Absolute session timeout - forces logout regardless of activity (configurable, default 8 hours)
+// Set to 0 or negative to disable absolute timeout
+const ABSOLUTE_TIMEOUT_MS = parseInt(
+  import.meta.env.VITE_ABSOLUTE_SESSION_TIMEOUT_HOURS || '8',
+  10
+) * 60 * 60 * 1000
+
+// Session activity logging - can be enabled for audit purposes
+const SESSION_LOGGING_ENABLED = import.meta.env.VITE_SESSION_LOGGING_ENABLED === 'true'
+
+// Session event log (in-memory, can be sent to backend periodically)
+const sessionEventLog: SessionEvent[] = []
+const MAX_LOG_SIZE = 100 // Keep last 100 events in memory
+
+/**
+ * Log a session event for audit purposes
+ */
+function logSessionEvent(
+  type: SessionEventType,
+  userId?: string,
+  metadata?: Record<string, unknown>
+): void {
+  if (!SESSION_LOGGING_ENABLED && import.meta.env.PROD) return
+
+  const event: SessionEvent = {
+    type,
+    timestamp: new Date(),
+    userId,
+    metadata,
+  }
+
+  // Add to in-memory log
+  sessionEventLog.push(event)
+
+  // Trim log if it exceeds max size
+  if (sessionEventLog.length > MAX_LOG_SIZE) {
+    sessionEventLog.shift()
+  }
+
+  // Log to console in development
+  if (import.meta.env.DEV) {
+    console.log('[Session Event]', event.type, {
+      timestamp: event.timestamp.toISOString(),
+      userId: event.userId,
+      ...event.metadata,
+    })
+  }
+
+  // In production with logging enabled, could send to backend
+  // This is left as a hook point for future implementation
+  if (SESSION_LOGGING_ENABLED && import.meta.env.PROD) {
+    // Could implement: sendSessionEventToBackend(event)
+  }
+}
+
+/**
+ * Get the session event log (for debugging/audit)
+ */
+export function getSessionEventLog(): readonly SessionEvent[] {
+  return sessionEventLog
+}
+
+/**
+ * Clear the session event log
+ */
+export function clearSessionEventLog(): void {
+  sessionEventLog.length = 0
+}
+
 export function AuthProvider({ children }: { children: ReactNode }): React.ReactElement {
   // Access token stored in memory only (not localStorage) for XSS protection
   // Refresh token is handled via httpOnly cookie by the browser
@@ -45,23 +135,48 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const [showTimeoutWarning, setShowTimeoutWarning] = useState(false)
   const [timeoutSeconds, setTimeoutSeconds] = useState(120) // 2 minutes
   const [sessionExpired, setSessionExpired] = useState(false)
+  const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null)
   const refreshTimerRef = useRef<number | null>(null)
   const timeoutWarningTimerRef = useRef<number | null>(null)
+  const absoluteTimeoutTimerRef = useRef<number | null>(null)
   const lastActivityRef = useRef<number>(Date.now())
   const activityThrottleRef = useRef<number | null>(null)
 
-  const clearAuth = useCallback((wasSessionTimeout = false) => {
+  // Get session duration in milliseconds
+  const getSessionDuration = useCallback((): number | null => {
+    if (!sessionStartTime) return null
+    return Date.now() - sessionStartTime.getTime()
+  }, [sessionStartTime])
+
+  const clearAuth = useCallback((wasSessionTimeout = false, wasAbsoluteTimeout = false) => {
+    const currentUserId = user?.id
+
     setUser(null)
     setToken(null)
+    setSessionStartTime(null)
     clearAccessToken() // Clear token from memory store
     setShowTimeoutWarning(false)
-    if (wasSessionTimeout) {
+
+    if (wasAbsoluteTimeout) {
       setSessionExpired(true)
+      logSessionEvent('session_absolute_timeout', currentUserId, {
+        reason: 'Maximum session duration exceeded',
+      })
+      toast.error('Your session has reached its maximum duration. Please sign in again.', {
+        duration: 5000,
+        id: 'session-absolute-timeout',
+      })
+    } else if (wasSessionTimeout) {
+      setSessionExpired(true)
+      logSessionEvent('session_timeout', currentUserId, {
+        reason: 'Session expired due to inactivity',
+      })
       toast.error('Your session has expired. Please sign in again.', {
         duration: 5000,
-        id: 'session-expired', // Prevent duplicate toasts
+        id: 'session-expired',
       })
     }
+
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
@@ -70,11 +185,15 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearTimeout(timeoutWarningTimerRef.current)
       timeoutWarningTimerRef.current = null
     }
+    if (absoluteTimeoutTimerRef.current) {
+      clearTimeout(absoluteTimeoutTimerRef.current)
+      absoluteTimeoutTimerRef.current = null
+    }
     if (activityThrottleRef.current) {
       clearTimeout(activityThrottleRef.current)
       activityThrottleRef.current = null
     }
-  }, [])
+  }, [user?.id])
 
   const doRefreshToken = useCallback(async (isSessionRefresh = false): Promise<string | null> => {
     // Refresh token is sent automatically via httpOnly cookie
@@ -84,6 +203,13 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       setToken(newToken)
       setAccessToken(newToken) // Update token store for API helpers
       lastActivityRef.current = Date.now() // Reset activity on successful refresh
+
+      if (isSessionRefresh) {
+        logSessionEvent('session_refresh', user?.id, {
+          refreshedAt: new Date().toISOString(),
+        })
+      }
+
       return newToken
     } catch (error) {
       if (import.meta.env.DEV) {
@@ -94,7 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearAuth(isSessionRefresh)
       return null
     }
-  }, [clearAuth])
+  }, [clearAuth, user?.id])
 
   const clearSessionExpired = useCallback(() => {
     setSessionExpired(false)
@@ -107,6 +233,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     }
     if (timeoutWarningTimerRef.current) {
       clearTimeout(timeoutWarningTimerRef.current)
+    }
+    if (absoluteTimeoutTimerRef.current) {
+      clearTimeout(absoluteTimeoutTimerRef.current)
     }
 
     // Reset activity timestamp
@@ -121,10 +250,18 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // Session expires after 15 minutes, so show warning at 13 minutes
     const warningDelay = REFRESH_INTERVAL_MS + (REFRESH_INTERVAL_MS / 2) - TIMEOUT_WARNING_MS
     timeoutWarningTimerRef.current = window.setTimeout(() => {
+      logSessionEvent('session_warning_shown', user?.id)
       setShowTimeoutWarning(true)
       setTimeoutSeconds(120)
     }, warningDelay)
-  }, [doRefreshToken])
+
+    // Set up absolute timeout if enabled (forces logout after max session duration)
+    if (ABSOLUTE_TIMEOUT_MS > 0) {
+      absoluteTimeoutTimerRef.current = window.setTimeout(() => {
+        clearAuth(false, true) // wasSessionTimeout=false, wasAbsoluteTimeout=true
+      }, ABSOLUTE_TIMEOUT_MS)
+    }
+  }, [doRefreshToken, clearAuth, user?.id])
 
   // Reset timeout warning timer when user is active
   const resetWarningTimer = useCallback(() => {
@@ -175,10 +312,13 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [user, resetWarningTimer])
 
   const handleExtendSession = useCallback(async () => {
+    logSessionEvent('session_extend', user?.id, {
+      extendedAt: new Date().toISOString(),
+    })
     setShowTimeoutWarning(false)
     await doRefreshToken()
     startRefreshTimer()
-  }, [doRefreshToken, startRefreshTimer])
+  }, [doRefreshToken, startRefreshTimer, user?.id])
 
   const refreshUser = useCallback(async () => {
     // On page load, try to refresh the token using httpOnly cookie
@@ -188,6 +328,10 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       if (newToken) {
         const userData = await getMe(newToken)
         setUser(userData)
+        // Set session start time if not already set (resuming existing session)
+        if (!sessionStartTime) {
+          setSessionStartTime(new Date())
+        }
         startRefreshTimer()
       }
     } catch {
@@ -196,7 +340,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     } finally {
       setIsLoading(false)
     }
-  }, [clearAuth, doRefreshToken, startRefreshTimer])
+  }, [clearAuth, doRefreshToken, startRefreshTimer, sessionStartTime])
 
   useEffect(() => {
     refreshUser()
@@ -208,6 +352,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       }
       if (timeoutWarningTimerRef.current) {
         clearTimeout(timeoutWarningTimerRef.current)
+      }
+      if (absoluteTimeoutTimerRef.current) {
+        clearTimeout(absoluteTimeoutTimerRef.current)
       }
     }
     // Only run on mount to avoid recreating callback dependencies on every render
@@ -229,6 +376,16 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     const userData = await getMe(response.access_token)
     setUser(userData)
 
+    // Track session start time
+    const startTime = new Date()
+    setSessionStartTime(startTime)
+
+    // Log session start event
+    logSessionEvent('session_start', userData.id, {
+      loginMethod: isCardLogin ? 'card' : 'email',
+      startedAt: startTime.toISOString(),
+    })
+
     // Start refresh timer
     startRefreshTimer()
   }
@@ -240,6 +397,15 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }
 
   const logout = async () => {
+    const currentUserId = user?.id
+    const duration = getSessionDuration()
+
+    // Log logout event before clearing
+    logSessionEvent('session_logout', currentUserId, {
+      sessionDurationMs: duration,
+      loggedOutAt: new Date().toISOString(),
+    })
+
     // Try to logout on server (revoke refresh token via httpOnly cookie)
     if (token) {
       try {
@@ -258,6 +424,11 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     setUser(updatedUser)
   }
 
+  const handleDismissWarning = useCallback(() => {
+    logSessionEvent('session_warning_dismissed', user?.id)
+    setShowTimeoutWarning(false)
+  }, [user?.id])
+
   return (
     <AuthContext.Provider
       value={{
@@ -266,12 +437,14 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         isLoading,
         isAuthenticated: !!user,
         sessionExpired,
+        sessionStartTime,
         login,
         register,
         logout,
         updateProfile,
         refreshUser,
         clearSessionExpired,
+        getSessionDuration,
       }}
     >
       {children}
@@ -279,7 +452,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         show={showTimeoutWarning}
         timeRemaining={timeoutSeconds}
         onExtend={handleExtendSession}
-        onDismiss={() => setShowTimeoutWarning(false)}
+        onDismiss={handleDismissWarning}
       />
     </AuthContext.Provider>
   )
