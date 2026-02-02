@@ -314,7 +314,7 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
 
       {strain.avg_rating && (
         <div className="flex items-center gap-1 mt-3">
-          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+          <Star className="w-4 h-4 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" aria-hidden="true" />
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
           <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
         </div>
