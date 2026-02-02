@@ -19,7 +19,7 @@ from ...schemas.book_challenge import (
 from ...services.book_challenge_service import (
     BookChallengeService, IntellectualFreedomService
 )
-from .auth import get_current_user, get_optional_current_user
+from .auth import get_current_user, get_optional_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/book-challenges", tags=["book-challenges"])
