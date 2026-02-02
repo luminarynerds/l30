@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -81,6 +81,8 @@ export default function Layout(): React.ReactElement {
       { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
       { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
+      { to: '/legal', label: t('navigation.legalHelp'), icon: Scale },
+      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
     ],
     [t]
   )
