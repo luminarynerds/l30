@@ -161,7 +161,7 @@ Errors happen. Our job is to help people recover, not make them feel bad.
 **Example - Form submission error:**
 ```
 Unable to send your message (this is usually a temporary email issue).
-Please try again in a moment, or contact us directly at (613) 555-1234.
+Please try again in a moment, or contact us directly at (555) 123-4567.
 ```
 
 **Example - Page error (ErrorBoundary):**
@@ -302,7 +302,7 @@ Empty states are opportunities to guide users toward their first action. Never m
 | Avoid | Instead |
 |-------|---------|
 | "Various resources available" | "eBooks, audiobooks, streaming films, and more" |
-| "Contact us for more information" | "Call (613) 555-1234 or email howdy@littleschitt.com" |
+| "Contact us for more information" | "Call (555) 123-4567 or email howdy@littleschitt.com" |
 | "Processing may take some time" | "Usually 1-2 weeks" |
 
 **Don't assume knowledge:**
@@ -384,7 +384,7 @@ Form errors:
 
 Submission errors:
 "Unable to send your message (this is usually a temporary email issue).
-Please try again in a moment, or contact us directly at (613) 555-1234."
+Please try again in a moment, or contact us directly at (555) 123-4567."
 
 Network errors:
 "We're having trouble connecting. Please check your internet connection and try again."
@@ -463,7 +463,7 @@ Quick: "Online, by phone, app, or in person. Up to 2 renewals."
 Detailed:
 4 ways to renew:
 1. Online through your account
-2. Call (613) 555-1234
+2. Call (555) 123-4567
 3. Use our mobile app
 4. Visit us in person
 
@@ -583,7 +583,7 @@ Ernie uses cat-themed emojis as part of his personality:
 
 ### Contact Identity
 - Email: howdy@littleschitt.com (reflects our casual, friendly personality)
-- Phone: (613) 555-1234
+- Phone: (555) 123-4567
 
 ### Key Value Propositions
 - "Free. Always has been." (Library card)
