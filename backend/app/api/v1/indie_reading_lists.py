@@ -13,7 +13,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...models.indie_reading_list import IndieReadingList, IndieReadingListItem
-from ...models.indie_ebook import IndieEbook
+from ...models.indie_author import IndieEbook
 from ...models.user import User
 from ...schemas.indie_reading_list import (
     ReadingListCreate,
