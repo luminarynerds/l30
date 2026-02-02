@@ -11,7 +11,7 @@ from ...models import (
     CatalogItem, Event, ReadingList, ShareEvent, ShareableResourceType,
     SharePlatform, ShareStatistics
 )
-from ..dependencies import get_current_user
+from .dependencies import get_current_user
 from ...models.user import User
 
 router = APIRouter(prefix="/v1/sharing", tags=["sharing"])
