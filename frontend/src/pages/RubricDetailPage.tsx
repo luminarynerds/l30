@@ -40,9 +40,8 @@ export default function RubricDetailPage() {
     try {
       const data = await rubricsApi.listAssessments(Number(rubricId));
       setAssessments(data);
-    } catch (err) {
-      // User might not be logged in, which is fine
-      console.log('Could not load assessments:', err);
+    } catch {
+      // User might not be logged in, which is fine - silently skip loading assessments
     }
   };
 
