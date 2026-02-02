@@ -69,15 +69,15 @@ export default function SavedEventsSection({
             >
               Saved Events
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {savedEvents.length} event{savedEvents.length !== 1 ? 's' : ''} saved for later
             </p>
           </div>
         </div>
         {isExpanded ? (
-          <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         ) : (
-          <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         )}
       </button>
 
@@ -108,7 +108,7 @@ export default function SavedEventsSection({
           {pastEvents.length > 0 && (
             <div className="pt-2">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Past Events ({pastEvents.length})
                 </h3>
                 <button
@@ -129,7 +129,7 @@ export default function SavedEventsSection({
                       <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                         {event.title}
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {new Date(event.start_time).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',

@@ -258,7 +258,7 @@ export default function EventAccessibilityControls({
                 </h3>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   aria-label="Close accessibility panel"
                 >
                   <X className="w-4 h-4" />
@@ -283,7 +283,7 @@ export default function EventAccessibilityControls({
                       className={`w-5 h-5 ${
                         settings.highContrast
                           ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                       aria-hidden="true"
                     />
@@ -295,7 +295,7 @@ export default function EventAccessibilityControls({
                       }`}>
                         High Contrast
                       </div>
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         Increase color contrast
                       </div>
                     </div>
@@ -328,7 +328,7 @@ export default function EventAccessibilityControls({
                       className={`w-5 h-5 ${
                         settings.largerText
                           ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                       aria-hidden="true"
                     />
@@ -340,7 +340,7 @@ export default function EventAccessibilityControls({
                       }`}>
                         Larger Text
                       </div>
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         Increase text size
                       </div>
                     </div>
@@ -373,7 +373,7 @@ export default function EventAccessibilityControls({
                       className={`w-5 h-5 ${
                         settings.reducedMotion
                           ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                       aria-hidden="true"
                     />
@@ -385,7 +385,7 @@ export default function EventAccessibilityControls({
                       }`}>
                         Reduced Motion
                       </div>
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         Minimize animations
                       </div>
                     </div>
@@ -416,7 +416,7 @@ export default function EventAccessibilityControls({
               )}
 
               {/* Info text */}
-              <div className="px-4 pb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="px-4 pb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <p>Settings are saved automatically and will be remembered on your next visit.</p>
               </div>
             </div>

@@ -131,7 +131,7 @@ function GenreCard({ genre, expanded, onToggle }: {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {genre.name}
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {genre.description}
           </p>
         </div>
@@ -227,7 +227,7 @@ export default function GutenbergPage(): React.ReactElement {
                 >
                   <Icon className="w-6 h-6 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-2" aria-hidden="true" />
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{stat.label}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
                 </div>
               )
             })}
@@ -244,7 +244,7 @@ export default function GutenbergPage(): React.ReactElement {
             </h2>
             <form onSubmit={handleSearch} className="flex gap-3">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                 <input
                   type="text"
                   placeholder="Search by title, author, or subject..."
@@ -261,7 +261,7 @@ export default function GutenbergPage(): React.ReactElement {
                 Search
               </button>
             </form>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
               Search opens in a new tab on gutenberg.org
             </p>
           </div>
@@ -319,7 +319,7 @@ export default function GutenbergPage(): React.ReactElement {
               Browse by Genre
             </h2>
           </div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
             Explore the classics. Click any genre to see popular titles and browse the collection.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -349,7 +349,7 @@ export default function GutenbergPage(): React.ReactElement {
               <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Top 100</p>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Most downloaded books</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Most downloaded books</p>
               </div>
             </a>
             <a
@@ -361,7 +361,7 @@ export default function GutenbergPage(): React.ReactElement {
               <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">New Arrivals</p>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Recently added books</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Recently added books</p>
               </div>
             </a>
             <a
@@ -373,7 +373,7 @@ export default function GutenbergPage(): React.ReactElement {
               <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Author</p>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Browse A-Z by author</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Browse A-Z by author</p>
               </div>
             </a>
             <a
@@ -385,7 +385,7 @@ export default function GutenbergPage(): React.ReactElement {
               <Globe className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Language</p>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Books in 60+ languages</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books in 60+ languages</p>
               </div>
             </a>
           </div>
@@ -396,7 +396,7 @@ export default function GutenbergPage(): React.ReactElement {
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Staff Picks: Where to Start
           </h2>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
             New to public domain literature? Here are some timeless favorites to get you started.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -512,7 +512,7 @@ export default function GutenbergPage(): React.ReactElement {
             Visit Project Gutenberg
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
           </a>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-4 italic">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 italic">
             "A library, to modify the famous metaphor of Socrates, should be the delivery room for the birth of ideas."
             <br />
             — Norman Cousins

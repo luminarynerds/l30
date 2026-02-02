@@ -118,7 +118,7 @@ export default function SessionTimeoutWarning({
               <Clock className="w-5 h-5" aria-hidden="true" />
               Stay Signed In
             </button>
-            <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               This will extend your session for another 15 minutes
             </p>
           </div>

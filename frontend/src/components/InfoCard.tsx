@@ -25,7 +25,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
     return (
       <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-4 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock className="w-5 h-5" />
             <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
               {t('home.hours.title')}
@@ -66,7 +66,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
   if (type === 'location') {
     return (
       <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
-        <div className="flex items-center gap-2 mb-4 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin className="w-5 h-5" />
           <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
             {t('home.location.title')}

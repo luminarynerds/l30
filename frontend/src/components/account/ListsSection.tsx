@@ -142,7 +142,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
           {viewingList.description && (
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{viewingList.description}</p>
           )}
-          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <span>{viewingList.item_count} {viewingList.item_count === 1 ? 'item' : 'items'}</span>
             <span>Created: {formatDate(viewingList.created_at)}</span>
           </div>
@@ -152,7 +152,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
           <div className="text-center py-12">
             <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">This list is empty</p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Browse the catalog to add items to this list
             </p>
           </div>
@@ -173,7 +173,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                         by {item.catalog_item.author}
                       </p>
                     )}
-                    <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {item.catalog_item.item_type && (
                         <span className="capitalize">{item.catalog_item.item_type}</span>
                       )}
@@ -279,7 +279,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 htmlFor="list-description"
                 className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
               >
-                Description <span className="text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+                Description <span className="text-lsc-dark/70 dark:text-lsc-cream/70">(optional)</span>
               </label>
               <textarea
                 id="list-description"
@@ -337,7 +337,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         <div className="text-center py-12">
           <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Create your first list to start organizing your reading!
           </p>
         </div>

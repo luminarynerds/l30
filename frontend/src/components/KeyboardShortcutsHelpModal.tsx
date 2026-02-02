@@ -61,7 +61,7 @@ export default function KeyboardShortcutsHelpModal({
                         {shortcut.keys.map((key, keyIndex) => (
                           <React.Fragment key={keyIndex}>
                             {keyIndex > 0 && (
-                              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mx-1">
+                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mx-1">
                                 or
                               </span>
                             )}
@@ -79,7 +79,7 @@ export default function KeyboardShortcutsHelpModal({
       </div>
 
       {/* Footer */}
-      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p>Press <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Esc</kbd> to close</p>
       </div>
     </AccessibleModal>

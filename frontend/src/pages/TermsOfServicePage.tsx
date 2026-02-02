@@ -374,7 +374,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <span>(555) 123-4567</span>
           </div>
         </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Little Schitt Creek Regional Library, Somewhere North<br />
           123 Oak Street, Little Schitt Creek, SN 12345
         </p>

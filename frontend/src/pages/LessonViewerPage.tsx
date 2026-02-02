@@ -215,7 +215,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
         <div className="space-y-4">
           {content.prompt_template && (
             <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mb-2">Template:</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">Template:</span>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream font-mono">{content.prompt_template}</p>
             </div>
           )}
@@ -581,7 +581,7 @@ export default function LessonViewerPage() {
             {/* Keyboard shortcuts help */}
             <button
               onClick={() => setShowKeyboardHelp(true)}
-              className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
+              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
               aria-label="Keyboard shortcuts"
               title="Keyboard shortcuts (?)"
             >
@@ -594,7 +594,7 @@ export default function LessonViewerPage() {
               className={`p-2 rounded-lg transition-colors ${
                 isBookmarked
                   ? 'text-lsc-orange'
-                  : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
               aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
               title={`Bookmark (B)`}
@@ -679,7 +679,7 @@ export default function LessonViewerPage() {
           <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             {lesson.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
             {lesson.estimated_minutes && (
               <span className="flex items-center gap-1">
                 <Clock aria-hidden="true" className="w-4 h-4" />
@@ -853,7 +853,7 @@ export default function LessonViewerPage() {
                     <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
                       {quizResult.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
                     </p>
-                    <p className="text-sm mt-1 text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <p className="text-sm mt-1 text-lsc-dark/70 dark:text-lsc-cream/80">
                       Score: {quizResult.score}/{quizResult.total_questions} ({quizResult.percentage}%)
                     </p>
                     {!quizResult.passed && (
@@ -903,7 +903,7 @@ export default function LessonViewerPage() {
                   </button>
                   <button
                     onClick={() => setShowFeedback(true)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
                     title="Report an issue"
                   >
                     <Flag className="w-4 h-4" />
@@ -914,7 +914,7 @@ export default function LessonViewerPage() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Report an issue</span>
-                  <button onClick={() => setShowFeedback(false)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                  <button onClick={() => setShowFeedback(false)} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
                     ×
                   </button>
                 </div>
@@ -945,9 +945,9 @@ export default function LessonViewerPage() {
               to={`/learn/course/${courseId}/lesson/${prevLesson.id}`}
               className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
-              <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 group-hover:text-lsc-orange" />
+              <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Previous</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Previous</span>
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">{prevLesson.title}</p>
               </div>
             </Link>
@@ -956,9 +956,9 @@ export default function LessonViewerPage() {
               to={`/learn/course/${courseId}`}
               className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
-              <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 group-hover:text-lsc-orange" />
+              <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Back to</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Back to</span>
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">Course Overview</p>
               </div>
             </Link>
@@ -992,7 +992,7 @@ export default function LessonViewerPage() {
 
         {/* Lesson Progress Indicator */}
         {allLessons.length > 0 && (
-          <div className="mt-4 text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <div className="mt-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Lesson {currentIndex + 1} of {allLessons.length}
           </div>
         )}

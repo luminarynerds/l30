@@ -227,7 +227,7 @@ export default function LoginPage(): React.ReactElement {
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder={t('auth.libraryCardPlaceholder')}
                   />
-                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                  <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {t('auth.libraryCardHint')}
                   </p>
                 </div>
@@ -306,7 +306,7 @@ export default function LoginPage(): React.ReactElement {
         </div>
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('auth.needHelp')} <a href="/contact" className="hover:underline focus:underline text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</a>
         </p>
       </div>

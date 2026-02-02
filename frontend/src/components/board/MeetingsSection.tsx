@@ -250,7 +250,7 @@ export default function MeetingsSection({
                     </p>
                   )}
 
-                  <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
                       {new Date(meeting.scheduled_date).toLocaleDateString()}

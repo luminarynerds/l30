@@ -171,7 +171,7 @@ export const SkillsList: React.FC<{
       {/* Empty state */}
       {sortedSkills.length === 0 && !loading && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-earth-800 p-12 text-center">
-          <GraduationCap aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 dark:text-lsc-cream/60 mb-4" />
+          <GraduationCap aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No skills found. Create your first skill to get started.
           </p>

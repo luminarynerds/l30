@@ -199,7 +199,7 @@ export default function StaffCirculationPage(): React.ReactElement {
             <h1 className="text-xl md:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Circulation Desk</h1>
             <button
               onClick={() => setShowShortcutsHelp(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
               aria-label="Show keyboard shortcuts"
             >
               <Keyboard className="w-4 h-4" aria-hidden="true" />
@@ -225,11 +225,11 @@ export default function StaffCirculationPage(): React.ReactElement {
                     {searchResults.map((patron, index) => (
                       <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-2xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-orange/20 dark:bg-lsc-orange/10 ring-2 ring-lsc-orange" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
                         <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
-                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate">{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">{patron.email}</p></div>
+                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate">{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{patron.email}</p></div>
                         <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80 hidden sm:block">{patron.library_card}</span>
                       </button>
                     ))}
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center pt-1">Use ↑↓ arrows to navigate, Enter to select</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">Use ↑↓ arrows to navigate, Enter to select</p>
                   </div>
                 )}
               </div>
@@ -238,16 +238,16 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                   <div className="flex items-start justify-between mb-3 md:mb-4">
                     <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
-                    <button aria-label="Clear selected patron (Escape)" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
+                    <button aria-label="Clear selected patron (Escape)" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
                   <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
                     <div className="w-12 h-12 md:w-16 md:h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-6 h-6 md:w-8 md:h-8 text-lsc-orange dark:text-lsc-orange-light" /></div>
                     <div className="min-w-0"><p className="text-lg md:text-xl font-semibold text-lsc-dark dark:text-lsc-cream truncate">{selectedPatron.first_name} {selectedPatron.last_name}</p>{!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}</div>
                   </div>
                   <div className="space-y-1.5 md:space-y-2 text-xs md:text-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 truncate"><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
-                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
-                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 truncate"><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
+                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
+                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
                   </div>
                   <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">C</kbd></h3>
@@ -302,7 +302,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   {loadingCheckouts ? (
                     <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">No items checked out</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">No items checked out</p>
                   ) : (
                     <div className="space-y-2 md:space-y-3">
                       {patronCheckouts.map((checkout) => (
@@ -310,9 +310,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                           <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate">{checkout.item_title || "Unknown Item"}</p>
-                            {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">by {checkout.item_author}</p>}
+                            {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">by {checkout.item_author}</p>}
                             <div className="flex items-center gap-2 mt-1">
-                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
+                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
                             </div>
                           </div>
                         </div>

@@ -127,7 +127,7 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
           'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
             ? 'bg-lsc-orange text-white'
-            : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
+            : 'text-lsc-cream hover:bg-lsc-orange hover:text-white'
         )}
         aria-expanded={isOpen}
         aria-haspopup="menu"

@@ -201,7 +201,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Privacy Audit Logs
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Track privacy setting changes across the system
               </p>
             </div>
@@ -317,7 +317,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
           {/* Results summary */}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Showing {logs.length} of {total} audit log entries
             </p>
           </div>
@@ -334,7 +334,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Audit Logs Found
                 </h3>
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                   No privacy changes found matching your filters.
                 </p>
               </div>
@@ -415,7 +415,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             <Globe className="w-4 h-4" />
                             {log.ip_address || "Unknown"}
                           </div>
@@ -430,21 +430,21 @@ export default function StaffAuditLogPage(): React.ReactElement {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Page {page} of {totalPages}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -465,7 +465,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </h3>
               <button
                 onClick={handleCloseModal}
-                className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -473,11 +473,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Log ID</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Log ID</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{selectedLog.id}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Timestamp</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Timestamp</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {formatDate(selectedLog.created_at)}
                   </p>
@@ -485,20 +485,20 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">User</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">User</p>
                 <div className="flex items-center gap-2 mt-1">
                   <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {selectedLog.user_email || "Unknown"}
                   </span>
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     (ID: {selectedLog.user_id})
                   </span>
                 </div>
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Action</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Action</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
                     {getActionLabel(selectedLog.action)}
@@ -513,11 +513,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Resource</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Resource</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">
                   {getResourceTypeLabel(selectedLog.resource_type)}
                   {selectedLog.resource_id && (
-                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       {" "}(ID: {selectedLog.resource_id})
                     </span>
                   )}
@@ -525,17 +525,17 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Privacy Change</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Privacy Change</p>
                 <div className="flex items-center gap-3 mt-2 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg">
                   <div className="text-center">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Before</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Before</p>
                     <span className="inline-block mt-1 px-3 py-1 text-sm font-medium rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
                       {getPrivacyLabel(selectedLog.old_privacy)}
                     </span>
                   </div>
                   <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   <div className="text-center">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">After</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">After</p>
                     <span className="inline-block mt-1 px-3 py-1 text-sm font-medium rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
                       {getPrivacyLabel(selectedLog.new_privacy)}
                     </span>
@@ -544,7 +544,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">IP Address</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">IP Address</p>
                 <div className="flex items-center gap-2 mt-1">
                   <Globe className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -615,7 +615,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 Are you sure you want to undo this privacy change?
               </p>
               <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg">
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase mb-2">This will change</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">This will change</p>
                 <div className="flex items-center gap-3 text-sm">
                   <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
                     {getPrivacyLabel(selectedLog.new_privacy)}
@@ -626,7 +626,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   </span>
                 </div>
               </div>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 This action will create a new audit log entry recording the revert.
               </p>
             </div>

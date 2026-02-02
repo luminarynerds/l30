@@ -252,7 +252,7 @@ export default function MeetingDetailPage() {
                       </>
                     )}
                   </button>
-                  <p className="text-xs text-lsc-dark/50 mt-2">Requires Ollama to be running locally</p>
+                  <p className="text-xs text-lsc-dark/70 mt-2">Requires Ollama to be running locally</p>
                 </div>
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8">
@@ -311,7 +311,7 @@ export default function MeetingDetailPage() {
                     </div>
                   )}
 
-                  <div className="text-xs text-lsc-dark/50 pt-4 border-t border-lsc-border dark:border-earth-700">
+                  <div className="text-xs text-lsc-dark/70 pt-4 border-t border-lsc-border dark:border-earth-700">
                     Generated with {brief.model_used} in {brief.generation_time_ms}ms
                   </div>
                 </div>
@@ -334,7 +334,7 @@ export default function MeetingDetailPage() {
                     ) : (
                       <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-red-400" : "border-lsc-border")}></div>
                     )}
-                    <span className={"text-sm " + (item.completed ? "text-lsc-dark/50 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/80")}>
+                    <span className={"text-sm " + (item.completed ? "text-lsc-dark/70 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/80")}>
                       {item.item}
                     </span>
                   </li>

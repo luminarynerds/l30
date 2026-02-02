@@ -80,7 +80,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {book.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
@@ -160,7 +160,7 @@ export default function IndieCollectionPage(): React.ReactElement {
   return (
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
           <span className="mx-2">/</span>
           <Link to="/indie/discover" className="hover:text-lsc-orange">Discover</Link>
@@ -183,7 +183,7 @@ export default function IndieCollectionPage(): React.ReactElement {
               {data.description}
             </p>
           )}
-          <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
               <BookOpen className="w-4 h-4" />
               {data.book_count} {data.book_count === 1 ? 'book' : 'books'}
@@ -253,7 +253,7 @@ export default function IndieCollectionPage(): React.ReactElement {
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {collection.title}
                       </h3>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {collection.book_count} books
                       </p>
                     </div>

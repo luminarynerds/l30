@@ -157,7 +157,7 @@ export default function EventReviewForm({ event, onClose, onSuccess }: EventRevi
                     >
                       Email Address <span className="text-red-600" aria-label="required">*</span>
                     </label>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                       Use the same email you registered with
                     </p>
                     <input
@@ -189,7 +189,7 @@ export default function EventReviewForm({ event, onClose, onSuccess }: EventRevi
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                       placeholder="Share your experience..."
                     />
-                    <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-right">
+                    <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-right">
                       {comment.length}/2000
                     </p>
                   </div>

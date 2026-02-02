@@ -145,7 +145,7 @@ export default function BibframeWorkDetail({
               className={`px-6 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab
                   ? 'border-lsc-orange text-lsc-orange'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
               {tab === 'overview' && 'Overview'}
@@ -163,7 +163,7 @@ export default function BibframeWorkDetail({
             {/* Summary */}
             {work.summary && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Summary</h3>
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Summary</h3>
                 <p className="text-lsc-dark dark:text-lsc-cream">{work.summary}</p>
               </div>
             )}
@@ -171,7 +171,7 @@ export default function BibframeWorkDetail({
             {/* Contributors */}
             {work.contributors && work.contributors.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   Contributors
                 </h3>
@@ -182,7 +182,7 @@ export default function BibframeWorkDetail({
                       className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-lg"
                     >
                       <span className="text-lsc-dark dark:text-lsc-cream font-medium">{contributor.name}</span>
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm ml-2">
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm ml-2">
                         ({contributor.contributor_type})
                       </span>
                       {contributor.viaf_id && (
@@ -204,7 +204,7 @@ export default function BibframeWorkDetail({
             {/* Subjects */}
             {work.subjects && work.subjects.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-2">
                   <Tag className="w-4 h-4" />
                   Subjects
                 </h3>
@@ -236,7 +236,7 @@ export default function BibframeWorkDetail({
               <div className="grid grid-cols-2 gap-4">
                 {work.dewey_classification && (
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                    <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Dewey Classification
                     </h3>
                     <span className="font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</span>
@@ -244,7 +244,7 @@ export default function BibframeWorkDetail({
                 )}
                 {work.lc_classification && (
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                    <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       LC Classification
                     </h3>
                     <span className="font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</span>
@@ -256,7 +256,7 @@ export default function BibframeWorkDetail({
             {/* Series */}
             {work.series_title && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Series</h3>
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series</h3>
                 <p className="text-lsc-dark dark:text-lsc-cream">
                   {work.series_title}
                   {work.series_number && <span className="ml-2">#{work.series_number}</span>}
@@ -267,7 +267,7 @@ export default function BibframeWorkDetail({
             {/* Genre/Form */}
             {work.genre_form && work.genre_form.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Genre/Form</h3>
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Genre/Form</h3>
                 <div className="flex flex-wrap gap-2">
                   {work.genre_form.map((genre, idx) => (
                     <span
@@ -304,7 +304,7 @@ export default function BibframeWorkDetail({
         {activeTab === 'instances' && (
           <div className="space-y-4">
             {instances.length === 0 ? (
-              <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/60 py-8">
+              <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
                 No instances found for this work.
               </p>
             ) : (
@@ -336,7 +336,7 @@ export default function BibframeWorkDetail({
                         )}
                       </div>
                       {instance.publisher && (
-                        <p className="mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {instance.publisher}
                           {instance.publication_year && `, ${instance.publication_year}`}
                         </p>

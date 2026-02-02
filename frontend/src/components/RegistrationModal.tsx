@@ -236,7 +236,7 @@ export default function RegistrationModal({ event, onClose, onRegistrationSucces
                       <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       Send me a reminder
                     </span>
-                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       Get an email reminder before this event starts
                     </span>
                   </label>

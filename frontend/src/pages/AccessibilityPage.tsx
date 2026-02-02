@@ -179,19 +179,19 @@ export default function AccessibilityPage(): React.ReactElement {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Screen Readers</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">JAWS, NVDA</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">JAWS, NVDA</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Magnification</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">ZoomText, Built-in</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">ZoomText, Built-in</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Voice Control</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Dragon, Voice Access</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Dragon, Voice Access</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Alternative Input</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Switch access, Eye tracking</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Switch access, Eye tracking</p>
           </div>
         </div>
       </section>
@@ -219,7 +219,7 @@ export default function AccessibilityPage(): React.ReactElement {
             <span>accessibility@littleschitt.com</span>
           </div>
         </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">
           We respond to accessibility feedback within 2 business days (Monday through Friday). If we cannot fix the issue immediately, we will explain what we are doing and when you can expect a solution.
         </p>
       </section>

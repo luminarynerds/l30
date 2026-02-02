@@ -696,7 +696,7 @@ export default function AdminCourseFormPage() {
               <Link2 className="w-5 h-5" aria-hidden="true" />
               Prerequisites
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Select courses that learners must complete before enrolling in this course.
               This helps create structured learning paths.
             </p>
@@ -713,7 +713,7 @@ export default function AdminCourseFormPage() {
               </span>
             </div>
           ) : availableCourses.length === 0 ? (
-            <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
               No other courses available to set as prerequisites.
               {!isEdit && ' Create this course first, then edit it to add prerequisites.'}
             </p>
@@ -777,7 +777,7 @@ export default function AdminCourseFormPage() {
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                             {course.title}
                           </p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                             {course.difficulty} level
                           </p>
                         </div>
@@ -841,7 +841,7 @@ export default function AdminCourseFormPage() {
           </div>
 
           {visibleModules.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
               <p className="mb-4">No modules yet. Add a module to start organizing your content.</p>
             </div>
           ) : (
@@ -898,7 +898,7 @@ export default function AdminCourseFormPage() {
                             onClick={() => moveModule(actualIndex, 'up')}
                             disabled={mIndex === 0}
                             className="
-                              p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60
+                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                               hover:bg-lsc-cream dark:hover:bg-earth-600
                               disabled:opacity-30 disabled:cursor-not-allowed
                               focus:outline-none focus:ring-2 focus:ring-lsc-orange
@@ -915,7 +915,7 @@ export default function AdminCourseFormPage() {
                             onClick={() => moveModule(actualIndex, 'down')}
                             disabled={mIndex === visibleModules.length - 1}
                             className="
-                              p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60
+                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                               hover:bg-lsc-cream dark:hover:bg-earth-600
                               disabled:opacity-30 disabled:cursor-not-allowed
                               focus:outline-none focus:ring-2 focus:ring-lsc-orange
@@ -931,7 +931,7 @@ export default function AdminCourseFormPage() {
                             type="button"
                             onClick={() => toggleModule(actualIndex)}
                             className="
-                              p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60
+                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                               hover:bg-lsc-cream dark:hover:bg-earth-600
                               focus:outline-none focus:ring-2 focus:ring-lsc-orange
                               min-w-[44px] min-h-[44px] flex items-center justify-center
@@ -999,7 +999,7 @@ export default function AdminCourseFormPage() {
                         className="p-4 space-y-3"
                       >
                         {visibleLessons.length === 0 ? (
-                          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
                             No lessons in this module yet.
                           </p>
                         ) : (
@@ -1022,7 +1022,7 @@ export default function AdminCourseFormPage() {
                                       {lesson.title || 'Untitled lesson'}
                                     </span>
                                     {lesson.estimated_minutes && (
-                                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                         {lesson.estimated_minutes} min
                                       </span>
                                     )}
@@ -1075,7 +1075,7 @@ export default function AdminCourseFormPage() {
                             w-full flex items-center justify-center gap-2
                             p-3 rounded-lg border-2 border-dashed
                             border-lsc-border dark:border-earth-600
-                            text-lsc-dark/60 dark:text-lsc-cream/60
+                            text-lsc-dark/70 dark:text-lsc-cream/70
                             hover:border-lsc-orange hover:text-lsc-orange
                             motion-safe:transition-colors
                             focus:outline-none focus:ring-2 focus:ring-lsc-orange

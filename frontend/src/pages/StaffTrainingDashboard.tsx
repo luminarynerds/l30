@@ -328,7 +328,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   const getStatusBadge = (course: CourseProgress) => {
     const status = getTrainingStatus(course);
     const styles = {
-      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-cream/50',
+      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-cream/70',
       in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light',
       not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/80',
       overdue: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
@@ -382,7 +382,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
                 activeTab === 'courses'
                   ? 'text-lsc-orange border-lsc-orange'
-                  : 'text-lsc-dark/60 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
               )}
             >
               <BookOpen aria-hidden="true" className="w-4 h-4" />
@@ -394,7 +394,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
                 activeTab === 'skills'
                   ? 'text-lsc-orange border-lsc-orange'
-                  : 'text-lsc-dark/60 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
               )}
             >
               <Award aria-hidden="true" className="w-4 h-4" />
@@ -475,7 +475,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <p className={clsx('text-3xl font-bold mt-1', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.overdueCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-2xl flex items-center justify-center', kpis.overdueCount > 0 ? 'bg-red-100 dark:bg-red-900/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
-                  <AlertTriangle className={clsx('w-5 h-5', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/60 dark:text-lsc-cream/80')} />
+                  <AlertTriangle className={clsx('w-5 h-5', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/80')} />
                 </div>
               </div>
             </div>
@@ -487,7 +487,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <p className={clsx('text-3xl font-bold mt-1', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.dueSoonCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-2xl flex items-center justify-center', kpis.dueSoonCount > 0 ? 'bg-lsc-cream dark:bg-lsc-dark/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
-                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/60 dark:text-lsc-cream/80')} />
+                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80')} />
                 </div>
               </div>
             </div>
@@ -523,7 +523,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => navigate(`/learn/course/${alert.courseId}`)} className={clsx('px-3 py-1.5 text-sm font-medium rounded-2xl transition-colors', alert.type === 'overdue' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-lsc-orange hover:bg-lsc-orange text-white')}>Resume</button>
-                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
+                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
                     </div>
                   </div>
                 ))}
@@ -624,7 +624,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 {completionTimeline.map((month, index) => (
                   <div key={index} className="flex-1 flex flex-col items-center">
                     <div className="w-full max-w-[40px] bg-lsc-orange dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300" style={{ height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px', minHeight: month.count > 0 ? '20px' : '4px' }} title={`${month.count} completed`} />
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 text-center">{month.label}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 text-center">{month.label}</p>
                     {month.count > 0 && <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">{month.count}</p>}
                   </div>
                 ))}
@@ -648,13 +648,13 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             {allCoursesLoading ? (
               <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
             ) : availableCourses.length === 0 ? (
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">You are enrolled in all available courses!</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">You are enrolled in all available courses!</p>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {availableCourses.map((course: CourseListItem) => (
                   <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4 hover:border-lsc-400 dark:hover:border-lsc-orange transition-colors">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2 mb-3">{course.description || "No description"}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">{course.description || "No description"}</p>
                     <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       <span>{course.lesson_count} lessons</span>
                       <span>{course.estimated_minutes || 0} min</span>

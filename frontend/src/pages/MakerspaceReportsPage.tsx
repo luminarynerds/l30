@@ -504,12 +504,12 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularEquipment.slice(0, 5).map((item, idx) => (
                     <div key={item.resource_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
+                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.resource_name}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
                           {item.reservation_count} reservations • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>

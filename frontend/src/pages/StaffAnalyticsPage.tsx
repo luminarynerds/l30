@@ -111,7 +111,7 @@ function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: 
 
   if (value === 0) {
     return (
-      <span className="flex items-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <span className="flex items-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <Minus className="w-4 h-4 mr-1" aria-hidden="true" />
         No change
       </span>
@@ -125,7 +125,7 @@ function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: 
           ? "text-green-600 dark:text-green-400"
           : isNegative
           ? "text-red-600 dark:text-red-400"
-          : "text-lsc-dark/60 dark:text-lsc-cream/60"
+          : "text-lsc-dark/70 dark:text-lsc-cream/70"
       }`}
     >
       {isPositive ? (
@@ -177,7 +177,7 @@ function CirculationTab({
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         No circulation data available
       </div>
     )
@@ -373,7 +373,7 @@ function PopularItemsTab({
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         No popular items data available
       </div>
     )
@@ -424,7 +424,7 @@ function PopularItemsTab({
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                     {item.title}
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                     {item.author}
                   </p>
                 </div>
@@ -491,7 +491,7 @@ function PopularItemsTab({
               <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate mb-1">
                 {item.title}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate mb-2">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
                 {item.author}
               </p>
               <div className="flex items-center justify-between">
@@ -559,7 +559,7 @@ function FinesTab({
 
   if (!summary) {
     return (
-      <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         No fine data available
       </div>
     )
@@ -807,7 +807,7 @@ function PatronsTab({
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         No patron data available
       </div>
     )
@@ -858,7 +858,7 @@ function PatronsTab({
               </p>
             </div>
           </div>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {((data.activePatrons / data.totalPatrons) * 100).toFixed(1)}% engagement
           </span>
         </div>
@@ -989,7 +989,7 @@ function CollectionTab({
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         No collection data available
       </div>
     )
@@ -1262,7 +1262,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                       onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
                       className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
-                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
                     <input
                       type="date"
                       value={dateRange.endDate}
@@ -1304,7 +1304,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                     className={`flex items-center gap-2 px-4 py-3 font-medium whitespace-nowrap transition-colors border-b-2 ${
                       activeTab === tab.id
                         ? "border-lsc-orange text-lsc-orange"
-                        : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />

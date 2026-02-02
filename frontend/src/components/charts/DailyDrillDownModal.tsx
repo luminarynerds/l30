@@ -173,21 +173,21 @@ export default function DailyDrillDownModal({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                             {checkout.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                             by {checkout.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Patron: {checkout.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                           {formatTime(checkout.checked_out_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-8">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
                     No checkouts on this day
                   </p>
                 )}
@@ -210,21 +210,21 @@ export default function DailyDrillDownModal({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                             {returnItem.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                             by {returnItem.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Patron: {returnItem.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                           {formatTime(returnItem.returned_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-8">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
                     No returns on this day
                   </p>
                 )}

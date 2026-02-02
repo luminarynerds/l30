@@ -309,14 +309,14 @@ export default function CourseDetailPage() {
 
             {loadingPrereqs && (
               <div className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-2xl">
-                <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <div className="w-4 h-4 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
                   <span>Checking prerequisites...</span>
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} modules</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} lessons</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} min</span>}</div>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} modules</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} lessons</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} min</span>}</div>
             {isEnrolled ? (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
@@ -356,7 +356,7 @@ export default function CourseDetailPage() {
                   Sign In to Enroll - Free
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Create a free account to take this course</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Create a free account to take this course</p>
               </div>
             )}
           </div>
@@ -426,7 +426,7 @@ export default function CourseDetailPage() {
                       />
                     ))}
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{ratingSummary.total_reviews} reviews</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{ratingSummary.total_reviews} reviews</p>
                 </div>
                 <div className="flex-1">
                   {[5, 4, 3, 2, 1].map(rating => {
@@ -434,12 +434,12 @@ export default function CourseDetailPage() {
                     const percentage = ratingSummary.total_reviews > 0 ? (count / ratingSummary.total_reviews) * 100 : 0;
                     return (
                       <div key={rating} className="flex items-center gap-2 mb-1">
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 w-3">{rating}</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-3">{rating}</span>
                         <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                           <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${percentage}%` }} />
                         </div>
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 w-8">{count}</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-8">{count}</span>
                       </div>
                     );
                   })}
@@ -513,12 +513,12 @@ export default function CourseDetailPage() {
                     {review.comment && (
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{review.comment}</p>
                     )}
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{review.created_at}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{review.created_at}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No reviews yet. Be the first to review this course!</p>
+              <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">No reviews yet. Be the first to review this course!</p>
             )}
           </div>
         </div>

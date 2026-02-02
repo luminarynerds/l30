@@ -111,7 +111,7 @@ export default function StaffCatalogingForm({
               ref={closeButtonRef}
               onClick={onClose}
               disabled={isSaving}
-              className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
+              className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
               aria-label="Close form"
             >
               <X aria-hidden="true" className="w-5 h-5" />
@@ -327,7 +327,7 @@ export default function StaffCatalogingForm({
                   placeholder="e.g., Fiction, Mystery, Thriller"
                   maxLength={500}
                 />
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Separate multiple subjects with commas
                 </p>
               </div>

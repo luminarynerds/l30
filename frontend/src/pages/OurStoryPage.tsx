@@ -284,7 +284,7 @@ export default function OurStoryPage() {
                           {goal.title}
                         </h3>
                         {goal.description && (
-                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
                             <RichTextDisplay content={goal.description} />
                           </div>
                         )}
@@ -298,11 +298,11 @@ export default function OurStoryPage() {
                             />
                           </div>
                           <div className="flex justify-between mt-1">
-                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                               {goal.status === "completed" ? "Complete!" : `${goal.progress}% progress`}
                             </span>
                             {goal.category && (
-                              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                                 {goal.category}
                               </span>
                             )}
@@ -361,13 +361,13 @@ export default function OurStoryPage() {
                   )}
 
                   {milestone.impact_story && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 italic">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
                       {milestone.impact_story}
                     </p>
                   )}
 
                   {milestone.achieved_date && (
-                    <div className="mt-4 pt-4 border-t border-lsc-200 dark:border-lsc-900/30 flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <div className="mt-4 pt-4 border-t border-lsc-200 dark:border-lsc-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <Clock className="h-4 w-4" />
                       {new Date(milestone.achieved_date).toLocaleDateString("en-US", {
                         month: "long",
@@ -387,14 +387,14 @@ export default function OurStoryPage() {
         <section className="py-20 bg-gradient-to-br from-earth-800 to-lsc-dark">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-lsc-dark/50 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-lsc-dark/70 rounded-full mb-6">
                 <Sparkles className="h-5 w-5" />
                 <span className="font-medium">Our Vision</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
                 Where We're Going
               </h2>
-              <p className="text-xl md:text-2xl text-lsc-dark/50 leading-relaxed font-serif italic">
+              <p className="text-xl md:text-2xl text-lsc-dark/70 leading-relaxed font-serif italic">
                 "{data.vision}"
               </p>
               <div className="mt-10">

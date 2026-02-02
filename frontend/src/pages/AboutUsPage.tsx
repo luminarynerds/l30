@@ -55,7 +55,7 @@ export default function AboutUsPage() {
             {cookie.description && (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cookie.description}</p>
             )}
-            <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+            <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               <span>{t('aboutUs.available')}: {new Date(cookie.next_friday).toLocaleDateString()}</span>
               <span>•</span>
               <span>{t('aboutUs.setBy')}: {cookie.set_by}</span>
@@ -109,7 +109,7 @@ export default function AboutUsPage() {
                   {t('aboutUs.spotted')}: {ernieSighting.location}
                 </h3>
                 <p className="text-lsc-dark dark:text-lsc-border mb-3">{ernieSighting.activity}</p>
-                <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <span>{t('aboutUs.reportedBy')}: {ernieSighting.reported_by}</span>
                   <span>•</span>
                   <span>{new Date(ernieSighting.spotted_at).toLocaleString()}</span>
@@ -148,7 +148,7 @@ export default function AboutUsPage() {
                     />
                   ) : (
                     <div className="w-20 h-20 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                      <Users className="w-10 h-10 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                      <Users className="w-10 h-10 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   )}
                   <div className="flex-1">
@@ -157,7 +157,7 @@ export default function AboutUsPage() {
                     </h3>
                     <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-2">{staff.role}</p>
                     {staff.years_of_service !== null && (
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                         {staff.years_of_service} years of service
                       </p>
                     )}
@@ -166,7 +166,7 @@ export default function AboutUsPage() {
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4 text-sm leading-relaxed">{staff.bio}</p>
                 {staff.fun_fact && (
                   <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 italic flex items-center gap-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 italic flex items-center gap-1">
                       <Lightbulb className="w-3 h-3 text-yellow-500" aria-hidden="true" />
                       Fun fact: {staff.fun_fact}
                     </p>
@@ -174,7 +174,7 @@ export default function AboutUsPage() {
                 )}
                 {staff.favorite_book && (
                   <div className="mt-2">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 flex items-center gap-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
                       <BookOpen className="w-3 h-3 text-lsc-orange" aria-hidden="true" />
                       Favorite book: {staff.favorite_book}
                     </p>

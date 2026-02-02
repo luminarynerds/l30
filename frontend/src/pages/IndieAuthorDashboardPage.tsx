@@ -57,10 +57,10 @@ function StatCard({ icon, label, value, subtext }: {
           {icon}
         </div>
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
           {subtext && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{subtext}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{subtext}</p>
           )}
         </div>
       </div>
@@ -88,7 +88,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
       {/* Info */}
       <div className="flex-1 min-w-0">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</h3>
-        <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className={clsx('px-2 py-0.5 rounded flex items-center gap-1', statusInfo.color)}>
             {statusInfo.icon}
             {statusInfo.label}

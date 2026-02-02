@@ -205,7 +205,7 @@ export default function LocImport({
 
         {/* Import Options */}
         <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{t('linkedData.importOptions')}</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('linkedData.importOptions')}</span>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -272,7 +272,7 @@ export default function LocImport({
                     )}
 
                     {result.publication_info && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {result.publication_info}
                       </p>
                     )}
@@ -338,11 +338,11 @@ export default function LocImport({
             ))}
           </div>
         ) : !loading && query ? (
-          <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
             {t('linkedData.noResults')}
           </div>
         ) : !loading ? (
-          <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>{t('linkedData.searchPrompt')}</p>
             <p className="text-sm mt-2">

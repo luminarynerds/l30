@@ -77,7 +77,7 @@ export default function ProgramRegistrationModal({
                     {program.description}
                   </p>
                 )}
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 space-y-1">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                   {program.target_age_min && program.target_age_max && (
                     <p>Age: {program.target_age_min}–{program.target_age_max} years</p>
                   )}
@@ -96,7 +96,7 @@ export default function ProgramRegistrationModal({
                     className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2"
                   >
                     <div>Personal Goal (optional)</div>
-                    <div className="text-xs font-normal text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Set your own goal or leave blank to use the program default
                     </div>
                   </label>

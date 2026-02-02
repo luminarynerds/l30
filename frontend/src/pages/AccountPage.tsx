@@ -384,7 +384,7 @@ export default function AccountPage(): React.ReactElement {
                         focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
                         ${isActive
                           ? 'bg-lsc-orange text-white'
-                          : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-sage/10'
+                          : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-sage/10'
                         }
                       `}
                     >
@@ -422,7 +422,7 @@ export default function AccountPage(): React.ReactElement {
 
               {/* Keyboard shortcut hint */}
               <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                   Use arrow keys to navigate
                 </p>
               </div>
@@ -657,7 +657,7 @@ export default function AccountPage(): React.ReactElement {
                             </span>
                           </div>
                           {scannedItem.isbn && (
-                            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 mt-2">ISBN: {scannedItem.isbn}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">ISBN: {scannedItem.isbn}</p>
                           )}
                         </div>
                       </div>
@@ -734,7 +734,7 @@ export default function AccountPage(): React.ReactElement {
                             setScannedItem(null)
                             setBarcodeInput('')
                           }}
-                          className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
+                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
                         >
                           Cancel and scan a different item
                         </button>
@@ -1069,7 +1069,7 @@ export default function AccountPage(): React.ReactElement {
                   <div className="space-y-4">
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
                       <div className="space-y-3">
                         <div>
                           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
@@ -1093,7 +1093,7 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
                       <label className="flex items-center space-x-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1110,7 +1110,7 @@ export default function AccountPage(): React.ReactElement {
                         />
                         <div>
                           <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Track My Reading History</div>
-                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">When enabled, your checkout history will be saved and visible in the History tab</div>
+                          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">When enabled, your checkout history will be saved and visible in the History tab</div>
                         </div>
                       </label>
                     </div>
@@ -1119,7 +1119,7 @@ export default function AccountPage(): React.ReactElement {
                   {/* Onboarding & Guidance Settings */}
                   <div className="mt-8">
                     <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Onboarding & Guidance</h3>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage welcome tours, tips, and getting started guidance.</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Manage welcome tours, tips, and getting started guidance.</p>
                     <OnboardingSettings />
                   </div>
                 </div>
@@ -1128,7 +1128,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'notifications' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage how you receive updates from the library.</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Manage how you receive updates from the library.</p>
 
                   {notificationPrefs.loading ? (
                     <div className="flex justify-center py-12">
@@ -1155,7 +1155,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Checkout Receipt</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive an email confirmation when you check out items</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Receive an email confirmation when you check out items</div>
                             </div>
                           </label>
 
@@ -1169,7 +1169,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Due Date Reminder</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Get reminded before your items are due</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Get reminded before your items are due</div>
                             </div>
                           </label>
 
@@ -1183,7 +1183,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Overdue Notice</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive notifications when items become overdue</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Receive notifications when items become overdue</div>
                             </div>
                           </label>
 
@@ -1197,7 +1197,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Ready for Pickup</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Get notified when your holds are ready to pick up</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Get notified when your holds are ready to pick up</div>
                             </div>
                           </label>
 
@@ -1211,7 +1211,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Expiring Soon</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive reminders before your holds expire</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Receive reminders before your holds expire</div>
                             </div>
                           </label>
 
@@ -1225,7 +1225,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Hold Cancelled</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Be notified if your hold is cancelled</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Be notified if your hold is cancelled</div>
                             </div>
                           </label>
 
@@ -1239,7 +1239,7 @@ export default function AccountPage(): React.ReactElement {
                             />
                             <div className="flex-1">
                               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Fine Notice</div>
-                              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">Receive notifications about fines on your account</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Receive notifications about fines on your account</div>
                             </div>
                           </label>
                         </div>
@@ -1262,7 +1262,7 @@ export default function AccountPage(): React.ReactElement {
                               disabled={notificationPrefs.saving}
                               className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                             />
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                               How many days before the due date should we remind you?
                             </p>
                           </div>
@@ -1280,7 +1280,7 @@ export default function AccountPage(): React.ReactElement {
                               disabled={notificationPrefs.saving}
                               className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                             />
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                               How many days before a hold expires should we remind you to pick it up?
                             </p>
                           </div>
@@ -1301,7 +1301,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'security' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Security Settings</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage your password and account security.</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Manage your password and account security.</p>
 
                   <div className="space-y-6">
                     {/* Change Password Section */}
@@ -1353,7 +1353,7 @@ export default function AccountPage(): React.ReactElement {
                               {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                             </button>
                           </div>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                             Password must be at least 8 characters long
                           </p>
                         </div>
@@ -1416,7 +1416,7 @@ export default function AccountPage(): React.ReactElement {
                           Refresh
                         </button>
                       </div>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                         These are the devices currently logged into your account. If you see a session you don't recognize, revoke it immediately and change your password.
                       </p>
 
@@ -1477,7 +1477,7 @@ export default function AccountPage(): React.ReactElement {
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                                     {session.ip_address && <p>IP: {session.ip_address}</p>}
                                     <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
                                     {session.last_active_at && (

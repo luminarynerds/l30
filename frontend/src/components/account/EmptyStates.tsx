@@ -65,7 +65,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       </h3>
 
       {/* Description */}
-      <p className="text-lsc-dark/60 dark:text-lsc-cream/70 max-w-sm leading-relaxed mb-6">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-sm leading-relaxed mb-6">
         {description}
       </p>
 

@@ -127,7 +127,7 @@ export default function AdminProgramForm({
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
             <div>Program Name *</div>
-            <div className="text-xs font-normal text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               What is this reading program called?
             </div>
           </label>
@@ -147,7 +147,7 @@ export default function AdminProgramForm({
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
             <div>Description</div>
-            <div className="text-xs font-normal text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Explain what this program is about (optional)
             </div>
           </label>
@@ -339,7 +339,7 @@ export default function AdminProgramForm({
           />
           <div>
             <div className="font-medium text-lsc-dark dark:text-lsc-cream">Active</div>
-            <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Patrons can register for this program</div>
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons can register for this program</div>
           </div>
         </label>
       </div>

@@ -113,19 +113,19 @@ export default function ReadingProgramsPage(): React.ReactElement {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalPrograms}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Programs</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Programs</div>
                 </div>
                 <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalBooks}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Books Read</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</div>
                 </div>
                 <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalMinutes}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Minutes</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
                 </div>
                 <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.avgProgress}%</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Avg Progress</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Progress</div>
                 </div>
               </div>
             )}
@@ -246,7 +246,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                   </h2>
                 </div>
                 {searchQuery && (
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Searching for "{searchQuery}"
                   </span>
                 )}
@@ -281,7 +281,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
                   <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
                   <p className="mb-2">
                     {searchQuery
@@ -449,15 +449,15 @@ function ProgramDetailModal({
               <div className="grid grid-cols-3 gap-3 pt-2">
                 <div className="text-center">
                   <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_books}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Books</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_minutes}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Minutes</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_pages}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Pages</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages</div>
                 </div>
               </div>
             </div>
@@ -472,7 +472,7 @@ function ProgramDetailModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Program Type</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Program Type</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {program.program_type === 'summer' ? 'Summer Reading'
                   : program.program_type === 'winter' ? 'Winter Reading'
@@ -481,7 +481,7 @@ function ProgramDetailModal({
               </div>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Age Group</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Age Group</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {program.target_age_min && program.target_age_max
                   ? `${program.target_age_min}–${program.target_age_max} years`
@@ -489,14 +489,14 @@ function ProgramDetailModal({
               </div>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Duration</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {new Date(program.start_date).toLocaleDateString()} –{' '}
                 {new Date(program.end_date).toLocaleDateString()}
               </div>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Reading Goal</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Reading Goal</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {program.reading_goal_value && program.reading_goal_type
                   ? `${program.reading_goal_value} ${program.reading_goal_type}`

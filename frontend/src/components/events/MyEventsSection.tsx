@@ -84,7 +84,7 @@ export default function MyEventsSection({
             >
               My Upcoming Events
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {upcomingRegistrations.length} event{upcomingRegistrations.length !== 1 ? 's' : ''} you're registered for
             </p>
           </div>
@@ -135,7 +135,7 @@ export default function MyEventsSection({
                         {registration.eventTitle}
                       </button>
 
-                      <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
                           isToday ? 'bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light' :
                           isTomorrow ? 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80' :
@@ -180,7 +180,7 @@ export default function MyEventsSection({
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <button
                         onClick={() => event && onViewEvent(event)}
-                        className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                         aria-label={`View details for ${registration.eventTitle}`}
                       >
                         <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -191,7 +191,7 @@ export default function MyEventsSection({
                             onCancelRegistration(registration.eventId, registration.registrationId)
                           }
                         }}
-                        className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         aria-label={`Cancel registration for ${registration.eventTitle}`}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />
@@ -206,7 +206,7 @@ export default function MyEventsSection({
       </div>
 
       {upcomingRegistrations.length > 5 && (
-        <p className="text-sm text-center text-lsc-dark/60 dark:text-lsc-cream/60 mt-4">
+        <p className="text-sm text-center text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
           And {upcomingRegistrations.length - 5} more event{upcomingRegistrations.length - 5 !== 1 ? 's' : ''}...
         </p>
       )}

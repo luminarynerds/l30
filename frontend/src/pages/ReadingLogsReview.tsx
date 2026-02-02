@@ -192,7 +192,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                           </p>
                         )}
                         {log.notes && (
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1 italic">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 italic">
                             "{log.notes}"
                           </p>
                         )}
@@ -205,7 +205,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                         <button
                           onClick={() => handleReview(log.id, true)}
                           disabled={reviewingId === log.id}
-                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/50 rounded-2xl transition-colors disabled:opacity-50"
+                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/70 rounded-2xl transition-colors disabled:opacity-50"
                           title="Approve"
                         >
                           {reviewingId === log.id ? (
@@ -245,7 +245,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Reject Reading Log
             </h3>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               Please provide a reason for rejection (optional but helpful):
             </p>
             <textarea

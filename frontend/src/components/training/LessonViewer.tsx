@@ -306,7 +306,7 @@ export function LessonViewer({
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
             <div className="p-6 bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-lsc-dark/50 rounded-xl">
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream/50 mt-0 mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream/70 mt-0 mb-4 flex items-center gap-2">
                 <Headphones aria-hidden="true" className="w-5 h-5" />
                 Audio Narration
               </h3>

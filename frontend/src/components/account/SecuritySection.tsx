@@ -96,7 +96,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
       <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Security Settings
       </h2>
-      <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
         Manage your password and account security.
       </p>
 
@@ -174,13 +174,13 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       {calculatePasswordStrength(passwordData.newPassword).label}
                     </span>
                   </div>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     Use 12+ characters with uppercase, lowercase, numbers, and symbols for best security
                   </p>
                 </div>
               )}
               {!passwordData.newPassword && (
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                   Password must be at least 8 characters long
                 </p>
               )}
@@ -241,7 +241,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             <Shield className="w-5 h-5" />
             Two-Factor Authentication
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
             Add an extra layer of security to your account by requiring a verification code in addition to your password.
           </p>
 
@@ -254,7 +254,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                   Two-factor authentication is not enabled
                 </p>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                   Protect your account with an authenticator app like Google Authenticator or Authy.
                 </p>
               </div>
@@ -268,7 +268,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 <ShieldCheck className="w-5 h-5" />
                 Enable 2FA (Coming Soon)
               </button>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Two-factor authentication will be available in an upcoming update.
               </p>
             </div>
@@ -293,7 +293,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               </button>
             </div>
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
             These are the devices currently logged into your account. If you see a session you
             don't recognize, revoke it immediately and change your password.
           </p>
@@ -357,7 +357,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                         {session.ip_address && <p>IP: {session.ip_address}</p>}
                         <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
                         {session.last_active_at && (

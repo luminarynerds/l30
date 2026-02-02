@@ -19,7 +19,7 @@ export default function EventManagementPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/60 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
         </div>
@@ -136,12 +136,12 @@ export default function EventManagementPage(): React.ReactElement {
     const end = event.end_time ? new Date(event.end_time) : null
 
     if (end && now > end) {
-      return { label: 'Past', color: 'text-lsc-dark/60 dark:text-lsc-cream/80 bg-lsc-cream dark:bg-earth-800' }
+      return { label: 'Past', color: 'text-lsc-dark/70 dark:text-lsc-cream/80 bg-lsc-cream dark:bg-earth-800' }
     }
     if (now > start && (!end || now <= end)) {
       return { label: 'Active', color: 'text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-lsc-dark/30' }
     }
-    return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-cream/50 bg-lsc-cream dark:bg-lsc-brown/30' }
+    return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown/30' }
   }
 
   const events = eventsData?.items || []
@@ -207,7 +207,7 @@ export default function EventManagementPage(): React.ReactElement {
 
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <input
                   type="text"
                   placeholder="Search by title..."
@@ -226,7 +226,7 @@ export default function EventManagementPage(): React.ReactElement {
           </div>
         ) : events.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 text-center">
-            <Calendar className="w-12 h-12 text-lsc-dark/50 dark:text-lsc-cream/70 mx-auto mb-3" />
+            <Calendar className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
               {searchQuery ? 'No events found matching your search' : 'No events found'}
             </p>
@@ -272,8 +272,8 @@ export default function EventManagementPage(): React.ReactElement {
                             </p>
                             {event.registration_required && (
                               <div className="flex items-center gap-2 mt-1">
-                                <Users className="w-3 h-3 text-lsc-dark/60 dark:text-lsc-cream/80" />
-                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                                <Users className="w-3 h-3 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                                   {event.registration_count}{event.max_attendees ? `/${event.max_attendees}` : ''} registered
                                 </span>
                               </div>

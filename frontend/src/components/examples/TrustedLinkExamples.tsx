@@ -442,7 +442,7 @@ export function DynamicResourceList({
   return (
     <div className="space-y-4">
       {filtered.length === 0 ? (
-        <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
           No resources found in this category.
         </div>
       ) : (
@@ -531,7 +531,7 @@ export function SearchableResources() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
           No resources match your search. Try different keywords.
         </div>
       )}

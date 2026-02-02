@@ -131,7 +131,7 @@ export function FormatPicker({
               )}
             >
               {isPreferred && (
-                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-cream/50 px-2 py-0.5 rounded-full">
+                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-cream/70 px-2 py-0.5 rounded-full">
                   your fave
                 </span>
               )}

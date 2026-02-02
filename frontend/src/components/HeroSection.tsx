@@ -52,7 +52,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/60" />
+            <Search className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
           <input
             type="search"
@@ -74,7 +74,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {showSearchChips && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60 py-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70 py-1.5">
             {t('home.hero.tryLabel')}
           </span>
           {quickChips.map((chip) => (

@@ -240,7 +240,7 @@ export default function DocumentsSection({
       {/* Search and Filters */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder="Search documents..."
@@ -345,11 +345,11 @@ export default function DocumentsSection({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {doc.title}
                           </p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {doc.filename}
                           </p>
                           {doc.description && (
-                            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                               {doc.description}
                             </p>
                           )}

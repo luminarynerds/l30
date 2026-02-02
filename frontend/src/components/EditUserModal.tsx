@@ -113,7 +113,7 @@ export default function EditUserModal({
               <div className="px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-lsc-cream/30 dark:bg-earth-700/50 text-lsc-dark dark:text-lsc-cream">
                 {user.email}
               </div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Email cannot be changed
               </p>
             </div>

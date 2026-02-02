@@ -24,7 +24,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/60 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
         </div>
@@ -138,7 +138,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
           </div>
         ) : programs.length === 0 ? (
           <div className="text-center py-12">
-            <BookOpen className="w-16 h-16 text-lsc-dark/50 dark:text-lsc-cream/50 mx-auto mb-4" />
+            <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">No programs found</p>
             <button
               onClick={() => setShowForm(true)}
@@ -293,7 +293,7 @@ function ProgramsTable({
                 <td className="px-6 py-4">
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{program.name}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{program.age_group || 'All ages'}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{program.age_group || 'All ages'}</p>
                   </div>
                 </td>
                 <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -306,7 +306,7 @@ function ProgramsTable({
                       {program.reading_goal_value} {program.reading_goal_type}
                     </>
                   ) : (
-                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">—</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">—</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream font-medium">
@@ -318,7 +318,7 @@ function ProgramsTable({
                       {program.total_minutes_read} min, {program.total_books_read} books
                     </span>
                   ) : (
-                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">—</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">—</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">

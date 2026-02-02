@@ -571,7 +571,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                     Copy Catalog
                   </button>
                 )}
-                <button onClick={closeForm} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:text-lsc-cream/60 dark:hover:text-lsc-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+                <button onClick={closeForm} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
                   <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>
@@ -600,7 +600,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{record.title}</p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{record.author} {record.publication_year && `(${record.publication_year})`}</p>
-                          {record.isbn && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-mono">ISBN: {record.isbn}</p>}
+                          {record.isbn && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">ISBN: {record.isbn}</p>}
                         </div>
                         <button onClick={() => importZ3950Record(record)}
                           className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-1 flex-shrink-0 transition-colors">
@@ -629,7 +629,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                         <div key={dup.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded border border-amber-200 dark:border-amber-700">
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{dup.title}</p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               {dup.author} {dup.isbn && `| ISBN: ${dup.isbn}`} | {Math.round(dup.match_confidence * 100)}% match ({dup.match_type})
                             </p>
                           </div>
@@ -823,7 +823,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete Item</h3>
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">Delete "{deleteConfirm.title}"? This cannot be undone.</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Delete "{deleteConfirm.title}"? This cannot be undone.</p>
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">

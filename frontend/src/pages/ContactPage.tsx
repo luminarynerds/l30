@@ -140,7 +140,7 @@ export default function ContactPage(): React.ReactElement {
         {/* Phone */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
-            <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
           <a
@@ -149,7 +149,7 @@ export default function ContactPage(): React.ReactElement {
           >
             (555) 123-4567
           </a>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             Mon-Thu: 9 AM - 8 PM<br />
             Fri-Sat: 10 AM - 6 PM<br />
             Sun: 1 PM - 5 PM
@@ -159,7 +159,7 @@ export default function ContactPage(): React.ReactElement {
         {/* Email */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-            <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/80" />
+            <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
@@ -168,7 +168,7 @@ export default function ContactPage(): React.ReactElement {
           >
             howdy@littleschitt.com
           </a>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             We respond within 1-2 business days (Monday through Friday)
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Map</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Map</span>
             </div>
           </div>
         </div>
@@ -197,7 +197,7 @@ export default function ContactPage(): React.ReactElement {
       {/* Hours of Operation */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
-          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Hours of Operation
           </h2>
@@ -344,7 +344,7 @@ export default function ContactPage(): React.ReactElement {
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
               Frequently Asked Questions
             </h2>
@@ -373,7 +373,7 @@ export default function ContactPage(): React.ReactElement {
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/80 transition-transform ${
+                  className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 transition-transform ${
                     openFAQ === index ? 'rotate-180' : ''
                   }`}
                 />
@@ -415,7 +415,7 @@ export default function ContactPage(): React.ReactElement {
           {/* Parking Info */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/80" />
+              <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Parking</h3>
             </div>
             <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80">

@@ -57,10 +57,10 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
               {task.completed ? (
                 <CheckCircle2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               ) : (
-                <Circle aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors" />
+                <Circle aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors" />
               )}
             </button>
-            <span className={`flex-1 ${task.completed ? 'text-lsc-orange dark:text-lsc-cream/50 line-through' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+            <span className={`flex-1 ${task.completed ? 'text-lsc-orange dark:text-lsc-cream/70 line-through' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {task.label}
             </span>
           </li>

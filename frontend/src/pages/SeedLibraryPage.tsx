@@ -165,7 +165,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
               Date of Birth
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               <input
                 type="date"
                 id="birthdate"
@@ -216,7 +216,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
         </form>
 
         <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <div className="flex items-start gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <Lock className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <p>
               Your age verification is stored securely and protected under our privacy policy.
@@ -249,7 +249,7 @@ function StrainTypeCard({ strain, expanded, onToggle }: {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {strain.name}
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {strain.description}
           </p>
         </div>
@@ -303,7 +303,7 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
         </p>
       )}
 
-      <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         {strain.thc_max && (
           <span>THC: {strain.thc_min ?? 0}-{strain.thc_max}%</span>
         )}
@@ -316,7 +316,7 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
         <div className="flex items-center gap-1 mt-3">
           <Star className="w-4 h-4 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" aria-hidden="true" />
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
         </div>
       )}
 
@@ -328,7 +328,7 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
             </span>
           ))}
           {strain.effects.length > 3 && (
-            <span className="px-2 py-0.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+            <span className="px-2 py-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               +{strain.effects.length - 3} more
             </span>
           )}
@@ -471,7 +471,7 @@ function SeedLibraryContent(): React.ReactElement {
                 >
                   <Icon className="w-6 h-6 mx-auto text-green-600 dark:text-green-400 mb-2" aria-hidden="true" />
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{stat.label}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
                 </div>
               )
             })}
@@ -489,7 +489,7 @@ function SeedLibraryContent(): React.ReactElement {
             <form onSubmit={handleSearch} className="space-y-4">
               <div className="flex gap-3">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                   <input
                     type="text"
                     placeholder="Search by strain name, effects, or terpenes..."
@@ -513,7 +513,7 @@ function SeedLibraryContent(): React.ReactElement {
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                 <select
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
@@ -555,7 +555,7 @@ function SeedLibraryContent(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Leaf className="w-12 h-12 mx-auto mb-4 opacity-50" aria-hidden="true" />
                 <p>No strains found matching your search.</p>
                 <p className="text-sm mt-2">Try adjusting your search terms or filters.</p>
@@ -589,7 +589,7 @@ function SeedLibraryContent(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                 No popular strains available yet.
               </p>
             )}
@@ -604,7 +604,7 @@ function SeedLibraryContent(): React.ReactElement {
               Understanding Strain Types
             </h2>
           </div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
             Learn about the three main categories of cannabis strains and their typical effects.
           </p>
           <div className="grid gap-4">
@@ -744,7 +744,7 @@ function SeedLibraryContent(): React.ReactElement {
 
         {/* Footer CTA */}
         <section className="text-center py-8">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
             "Knowledge is the seed of liberation."
             <br />
             - Little Schitt Creek Library

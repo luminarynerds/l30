@@ -345,7 +345,7 @@ export default function AdminCourseTemplatesPage() {
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Course Templates</h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Start with a pre-built structure and customize to your needs
         </p>
       </div>
@@ -365,7 +365,7 @@ export default function AdminCourseTemplatesPage() {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     {template.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {template.description}
                   </p>
                 </div>
@@ -384,7 +384,7 @@ export default function AdminCourseTemplatesPage() {
               </div>
 
               <div className="space-y-2 mb-4">
-                <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                   Structure
                 </p>
                 {template.modules.map((module, idx) => (

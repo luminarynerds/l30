@@ -306,9 +306,9 @@ export default function LearnPage() {
                 <Play aria-hidden="true" className="w-5 h-5 text-lsc-orange ml-0.5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Pick up where you left off</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pick up where you left off</p>
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{lastLesson.lessonTitle}</h3>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate">from {lastLesson.courseTitle}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">from {lastLesson.courseTitle}</p>
               </div>
               <div className="flex-shrink-0">
                 <span className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm group-hover:bg-lsc-orange/90">
@@ -365,14 +365,14 @@ export default function LearnPage() {
         {enrolledCourses.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder="Search your courses..."
                 aria-label="Search your enrolled courses"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/50"
               />
             </div>
           </div>
@@ -390,7 +390,7 @@ export default function LearnPage() {
             {recentlyViewed.length > 0 && !searchTerm && (
               <div>
                 <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <History aria-hidden="true" className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <History aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   Recently Viewed
                 </h2>
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -424,14 +424,14 @@ export default function LearnPage() {
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">{course.title}</h3>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2">{course.description}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">{course.description}</p>
                           </div>
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
                             <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
                           </div>
                         </div>
                         <div className="mt-4">
-                          <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                          <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                             <span>{completed_lessons} of {total_lessons} lessons</span>
                             {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
                           </div>
@@ -495,7 +495,7 @@ export default function LearnPage() {
                           <TrendingUp className="w-3 h-3" />
                           {course.reason}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
                           {course.estimated_minutes && (
                             <span className="flex items-center gap-1">
@@ -535,7 +535,7 @@ export default function LearnPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{path.title}</h3>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {path.total_courses} courses
                           {path.is_enrolled && path.progress !== undefined && ` • ${path.progress}% complete`}
                         </p>
@@ -565,7 +565,7 @@ export default function LearnPage() {
                           </div>
                           <div>
                             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{collection.title}</h3>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{collection.description}</p>
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{collection.description}</p>
                           </div>
                         </div>
                         <div className="p-4 flex gap-3 overflow-x-auto">
@@ -576,7 +576,7 @@ export default function LearnPage() {
                               className="flex-shrink-0 w-48 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors group"
                             >
                               <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange">{course.title}</h4>
-                              <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                              <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
                                 {course.estimated_minutes && (
                                   <span className="flex items-center gap-1">
@@ -602,7 +602,7 @@ export default function LearnPage() {
                 {isAuthenticated ? (
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Ready to start learning?</h2>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
                     <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-2xl font-medium">
                       Explore Courses
                       <ChevronRight aria-hidden="true" className="w-5 h-5" />
@@ -611,7 +611,7 @@ export default function LearnPage() {
                 ) : (
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Register to Take Classes</h2>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
                       Browse our courses freely. Create a free account to enroll in classes and track your progress.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -647,7 +647,7 @@ export default function LearnPage() {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Start Learning Today</h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Create a free account to enroll in courses, track your progress, and earn certificates.
                 </p>
                 <Link
@@ -673,7 +673,7 @@ export default function LearnPage() {
                   <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wide mb-1">Tip of the Day</h3>
+                  <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">Tip of the Day</h3>
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip.tip}</p>
                 </div>
               </div>

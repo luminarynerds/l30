@@ -428,7 +428,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
                   {tab.icon}
@@ -444,7 +444,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
               {/* Filters */}
               <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
                 </div>
                 <select
@@ -551,14 +551,14 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <FileX className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No lost items found</p>
                   </div>
                 )}
               </div>
               {lostItemsData && (
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Showing {lostItemsData.items.length} of {lostItemsData.total} items
                 </div>
               )}
@@ -571,7 +571,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
               {/* Filters */}
               <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
                 </div>
                 <select
@@ -658,14 +658,14 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No damaged items found</p>
                   </div>
                 )}
               </div>
               {damagedItemsData && (
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Showing {damagedItemsData.items.length} of {damagedItemsData.total} items
                 </div>
               )}
@@ -678,7 +678,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
               {/* Filters */}
               <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
                 </div>
                 <select
@@ -765,14 +765,14 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <HelpCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No claims returned disputes found</p>
                   </div>
                 )}
               </div>
               {claimsData && (
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Showing {claimsData.items.length} of {claimsData.total} claims
                 </div>
               )}
@@ -785,7 +785,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
               {/* Summary Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     <Clock className="w-4 h-4" />
                     <span className="text-sm">Pending</span>
                   </div>
@@ -794,7 +794,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     <Play className="w-4 h-4" />
                     <span className="text-sm">In Progress</span>
                   </div>
@@ -803,7 +803,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     <AlertCircle className="w-4 h-4" />
                     <span className="text-sm">High Priority</span>
                   </div>
@@ -812,7 +812,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     <CheckCircle className="w-4 h-4" />
                     <span className="text-sm">Total</span>
                   </div>
@@ -904,7 +904,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No items in mending queue</p>
                   </div>
@@ -928,32 +928,32 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 ) : financialSummary ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Charges</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Charges</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_charges)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Collected</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Collected</p>
                       <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(financialSummary.total_collected)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Outstanding</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Outstanding</p>
                       <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(financialSummary.total_outstanding)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Waived</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Waived</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_waived)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Credits</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Credits</p>
                       <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(financialSummary.total_credits)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Collection Rate</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Collection Rate</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{(financialSummary.collection_rate * 100).toFixed(1)}%</p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No financial data available</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No financial data available</p>
                 )}
               </div>
 
@@ -969,24 +969,24 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 ) : inventorySummary ? (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Lost</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Lost</p>
                       <p className="text-xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Damaged</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Damaged</p>
                       <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{inventorySummary.total_damaged}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">In Mending</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Mending</p>
                       <p className="text-xl font-bold text-purple-600 dark:text-purple-400">{inventorySummary.in_mending}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Items Found</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Items Found</p>
                       <p className="text-xl font-bold text-green-600 dark:text-green-400">{inventorySummary.items_found}</p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No inventory data available</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No inventory data available</p>
                 )}
               </div>
 
@@ -998,19 +998,19 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Lost Items</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Lost Items</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.lost_item_charges)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Damaged Items</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Damaged Items</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.damaged_item_charges)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Processing Fees</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Processing Fees</p>
                       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.processing_fees)}</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</p>
                       <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(chargesByType.total)}</p>
                     </div>
                   </div>
@@ -1071,7 +1071,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                     <Archive className="w-5 h-5" /> Bulk Write-Off
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                     Write off multiple lost items that will not be recovered.
                   </p>
                   <button
@@ -1087,7 +1087,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                     <Wrench className="w-5 h-5" /> Bulk Mending Assign
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                     Assign multiple mending queue items to a staff member.
                   </p>
                   <button
@@ -1103,7 +1103,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                     <Clock className="w-5 h-5" /> Auto-Convert Overdue
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                     Automatically mark overdue items as lost after threshold.
                   </p>
                   <button
@@ -1444,7 +1444,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title || `Item #${item.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
                           </div>
                         </label>
                       ))})()}
@@ -1459,12 +1459,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         placeholder="Reason for bulk write-off..."
                       />
                     </div>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                       {selectedLostItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No eligible items to write off.</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No eligible items to write off.</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
@@ -1523,7 +1523,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{entry.item_title || `Item #${entry.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
                           </div>
                         </label>
                       ))})()}
@@ -1555,12 +1555,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         </select>
                       </div>
                     </div>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                       {selectedMendingItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No pending items in mending queue.</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No pending items in mending queue.</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button

@@ -143,7 +143,7 @@ export const DueDate: React.FC<DueDateProps> = ({ dueDate, showRelative = true }
         {showRelative ? (
           <>
             <span className="font-medium">{relativeText}</span>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50"> ({formattedDate})</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> ({formattedDate})</span>
           </>
         ) : (
           formattedDate

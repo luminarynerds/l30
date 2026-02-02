@@ -131,7 +131,7 @@ Generated on: ${new Date().toLocaleDateString()}
           )}
 
           {/* Document Info */}
-          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-200 dark:border-earth-700">
             <p>Created: {new Date(minutes.created_at).toLocaleDateString()}</p>
           </div>
 

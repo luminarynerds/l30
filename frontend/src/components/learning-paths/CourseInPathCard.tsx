@@ -59,7 +59,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
           </div>
         ) : !can_access ? (
           <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-            <Lock className="w-6 h-6 text-lsc-dark/60 dark:text-lsc-cream/60" />
+            <Lock className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
         ) : null}
       </div>
