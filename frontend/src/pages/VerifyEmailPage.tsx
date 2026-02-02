@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { verifyEmail } from '../services/api'
+import { verifyEmail, resendVerification } from '../services/api'
 
 export default function VerifyEmailPage(): React.ReactElement {
   const [searchParams] = useSearchParams()
@@ -9,6 +9,29 @@ export default function VerifyEmailPage(): React.ReactElement {
   const [isVerifying, setIsVerifying] = useState(true)
   const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState('')
+  const [resendEmail, setResendEmail] = useState('')
+  const [isResending, setIsResending] = useState(false)
+  const [resendSuccess, setResendSuccess] = useState(false)
+  const [resendError, setResendError] = useState('')
+
+  const handleResend = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!resendEmail || isResending) return
+
+    setIsResending(true)
+    setResendError('')
+    setResendSuccess(false)
+
+    try {
+      await resendVerification(resendEmail)
+      setResendSuccess(true)
+    } catch {
+      // API always returns success for security, but handle network errors
+      setResendError('Unable to send email. Please try again.')
+    } finally {
+      setIsResending(false)
+    }
+  }
 
   useEffect(() => {
     const doVerify = async () => {
@@ -78,12 +101,53 @@ export default function VerifyEmailPage(): React.ReactElement {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">Verification Failed</h2>
-        <p className="text-stone-600 dark:text-stone-400 mb-6">
+        <p className="text-stone-600 dark:text-stone-400 mb-4">
           {error || "The verification link may have expired or isn't working."}
         </p>
+
+        {/* Resend verification section */}
+        <div className="bg-stone-100 dark:bg-stone-700 rounded-xl p-4 mb-6">
+          <p className="text-sm text-stone-600 dark:text-stone-300 mb-3">
+            Need a new verification link? Enter your email below.
+          </p>
+          {resendSuccess ? (
+            <div className="text-green-600 dark:text-green-400 text-sm">
+              <p className="font-medium">Verification email sent!</p>
+              <p className="text-xs mt-1 text-stone-500 dark:text-stone-400">
+                Check your inbox (and spam folder) for the new link.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleResend} className="space-y-3">
+              <input
+                type="email"
+                value={resendEmail}
+                onChange={(e) => setResendEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="w-full px-4 py-2 text-sm border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                required
+              />
+              {resendError && (
+                <p className="text-red-600 dark:text-red-400 text-xs">{resendError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={isResending || !resendEmail}
+                className="w-full px-4 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-stone-400 text-white rounded-lg transition-colors"
+              >
+                {isResending ? 'Sending...' : 'Resend Verification Email'}
+              </button>
+            </form>
+          )}
+        </div>
+
+        <p className="text-xs text-stone-500 dark:text-stone-400 mb-4">
+          Tip: Check your spam or junk folder if you don't see the email.
+        </p>
+
         <Link
           to="/login"
-          className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+          className="inline-block px-6 py-2 bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-stone-800 dark:text-stone-100 rounded-2xl transition-colors"
         >
           Return to Login
         </Link>
