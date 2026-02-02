@@ -118,7 +118,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
       return {
         label: 'Damaged',
         className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600',
-        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (613) 555-1234.',
+        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
       }
     default:
       return {

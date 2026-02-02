@@ -92,8 +92,8 @@
     "hours": "Hours",
     "explore": "Explore",
     "address": "123 Main Street",
-    "city": "Little Schitt Creek, ON K0A 1A0",
-    "phone": "(613) 555-1234",
+    "city": "Little Schitt Creek, SN 12345",
+    "phone": "(555) 123-4567",
     "email": "howdy@littleschitt.com",
     "hoursMonThu": "Mon–Thu",
     "hoursFriSat": "Fri–Sat",
@@ -735,7 +735,7 @@
     "eventIsFull": "Event is full",
     "spotsOfTotal": "{remaining} of {total} spots left",
     "loadError": "Unable to load events right now.",
-    "loadErrorHelp": "Please refresh the page or try again in a few minutes. If the problem continues, call (613) 555-1234.",
+    "loadErrorHelp": "Please refresh the page or try again in a few minutes. If the problem continues, call (555) 123-4567.",
     "filters": {
       "title": "Filters",
       "clearAll": "Clear All",
@@ -924,8 +924,8 @@
     "email": "Email",
     "address": "Address",
     "addressLine1": "123 Main Street",
-    "addressLine2": "Little Schitt Creek, ON",
-    "addressLine3": "K0A 1A0",
+    "addressLine2": "Little Schitt Creek, SN",
+    "addressLine3": "12345",
     "map": "Map",
     "hoursOfOperation": "Hours of Operation",
     "monThur": "Monday - Thursday",
@@ -949,7 +949,7 @@
     "sending": "Sending...",
     "sendMessageBtn": "Send Message",
     "successMessage": "Thank you for your message! We will get back to you soon.",
-    "errorMessage": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (613) 555-1234.",
+    "errorMessage": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.",
     "subjectOptions": {
       "generalInquiry": "General Inquiry",
       "libraryCard": "Library Card",
@@ -983,7 +983,7 @@
     "withYourQuestion": "with your question.",
     "stillHaveQuestions": "Still Have Questions?",
     "stillHaveQuestionsDesc": "Our friendly staff is here to help! Visit us in person, give us a call, or send us a message. We typically respond within 1-2 business days.",
-    "callUs": "Call (613) 555-1234"
+    "callUs": "Call (555) 123-4567"
   },
   "ourStory": {
     "pageTitle": "Our Story",
@@ -1072,8 +1072,8 @@
     "location": {
       "title": "Where to Find Us",
       "address": "123 Main Street",
-      "cityState": "Little Schitt Creek, ON K6A 1A0",
-      "phone": "(613) 555-1234",
+      "cityState": "Little Schitt Creek, SN 12345",
+      "phone": "(555) 123-4567",
       "email": "howdy@littleschitt.com",
       "parkingNote": "Parking in back. Accessible entrance on Main St."
     },

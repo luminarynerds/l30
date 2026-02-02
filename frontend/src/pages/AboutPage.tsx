@@ -153,29 +153,29 @@ const locations: Location[] = [
   {
     name: 'Main Branch',
     address: '123 Oak Street',
-    city: 'Little Schitt Creek, NOS N0S 1A0',
-    phone: '(613) 555-1234',
+    city: 'Little Schitt Creek, SN 12345',
+    phone: '(555) 123-4567',
     hours: 'Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5',
   },
   {
     name: 'Elmdale Branch',
     address: '456 Maple Avenue',
-    city: 'Elmdale, NOS N0S 2B0',
-    phone: '(613) 555-5678',
+    city: 'Elmdale, SN 12346',
+    phone: '(555) 123-5678',
     hours: 'Mon-Fri 10-6, Sat 10-4',
   },
   {
     name: 'Jeff Chicken Community Annex',
     address: '789 Community Center Drive',
-    city: 'Little Schitt Creek, NOS N0S 1A0',
-    phone: '(613) 555-9012',
+    city: 'Little Schitt Creek, SN 12345',
+    phone: '(555) 123-9012',
     hours: 'Tue-Thu 2-7, Sat 10-2',
   },
   {
     name: 'Bookmobile',
     address: 'Various Stops Throughout the Region',
     city: 'See schedule for locations',
-    phone: '(613) 555-3456',
+    phone: '(555) 123-3456',
     hours: 'Check our website for weekly schedule',
   },
 ];
@@ -517,9 +517,9 @@ export default function AboutPage(): React.ReactElement {
               <Mail className="w-4 h-4" />
               howdy@littleschitt.com
             </a>
-            <a href="tel:6135551234" className="flex items-center gap-2 hover:text-lsc-orange transition-colors">
+            <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange transition-colors">
               <Phone className="w-4 h-4" />
-              (613) 555-1234
+              (555) 123-4567
             </a>
           </div>
         </div>

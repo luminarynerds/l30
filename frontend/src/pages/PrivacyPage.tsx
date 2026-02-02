@@ -189,7 +189,7 @@ export default function PrivacyPage(): React.ReactElement {
             <span>privacy@littleschitt.com</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
-            <span>(613) 555-1234</span>
+            <span>(555) 123-4567</span>
           </div>
         </div>
       </section>
