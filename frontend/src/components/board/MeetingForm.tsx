@@ -186,23 +186,29 @@ export default function MeetingForm({
           {/* Date and Time */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Date *
+              <label htmlFor="meeting-scheduled-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Date <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
                 type="date"
+                id="meeting-scheduled-date"
                 name="scheduled_date"
                 value={formData.scheduled_date}
                 onChange={handleChange}
                 disabled={isLoading}
+                min={!meeting ? new Date().toISOString().split('T')[0] : undefined}
+                aria-required="true"
+                aria-invalid={!!errors.scheduled_date}
+                aria-describedby={errors.scheduled_date ? 'meeting-date-error' : 'meeting-date-hint'}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.scheduled_date
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-lsc-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               />
+              <p id="meeting-date-hint" className="sr-only">Select a date for the meeting</p>
               {errors.scheduled_date && (
-                <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                <p id="meeting-date-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">
                   {errors.scheduled_date}
                 </p>
               )}
