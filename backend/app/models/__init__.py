@@ -265,3 +265,6 @@ from .review_response import (
     EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse,
     ResponseModerationStatus
 )
+from .monitoring import (
+    PrivacyAlert, AlertSeverity, PrivacyChangeType
+)
