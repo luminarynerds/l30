@@ -37,7 +37,10 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
 
   // Close on route change
   useEffect(() => {
-    setIsOpen(false)
+    // Use a microtask to avoid synchronous setState in effect
+    Promise.resolve().then(() => {
+      setIsOpen(false)
+    })
   }, [location.pathname])
 
   // Close on click outside
