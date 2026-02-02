@@ -144,6 +144,8 @@ const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
 const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
+// Careers page
+const CareersPage = lazy(() => import('../pages/CareersPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -201,6 +203,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="about/our-story" element={<OurStoryPage />} />
               <Route path="about/library" element={<AboutPage />} />
               <Route path="contact" element={<ContactPage />} />
+              <Route path="careers" element={<CareersPage />} />
               <Route path="faq" element={<FAQPage />} />
               <Route path="privacy" element={<PrivacyPage />} />
               {/* Learning routes */}
