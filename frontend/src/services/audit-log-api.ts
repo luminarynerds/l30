@@ -20,6 +20,18 @@ export interface PrivacyAuditLog {
   new_privacy: string | null
   ip_address: string | null
   created_at: string
+  reverted_from_log_id?: number | null
+}
+
+export interface CanRevertResponse {
+  can_revert: boolean
+  reason?: string
+}
+
+export interface RevertResponse {
+  success: boolean
+  message: string
+  new_audit_log_id?: number
 }
 
 export interface PrivacyAuditLogsResponse {
@@ -129,6 +141,46 @@ export async function getPrivacyChangesByType(
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch privacy changes by type')
+    }
+    throw error
+  }
+}
+
+/**
+ * Check if an audit log action can be reverted
+ */
+export async function checkCanRevert(
+  token: string,
+  auditLogId: number
+): Promise<CanRevertResponse> {
+  try {
+    return await fetchApi<CanRevertResponse>(
+      `/admin/audit/privacy-changes/${auditLogId}/can-revert`,
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check revert status')
+    }
+    throw error
+  }
+}
+
+/**
+ * Revert an audit log action (undo the privacy change)
+ */
+export async function revertAuditAction(
+  token: string,
+  auditLogId: number
+): Promise<RevertResponse> {
+  try {
+    return await fetchApi<RevertResponse>(
+      `/admin/audit/privacy-changes/${auditLogId}/revert`,
+      { token, method: 'POST' }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to revert action')
     }
     throw error
   }
