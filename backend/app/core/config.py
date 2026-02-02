@@ -152,6 +152,20 @@ class Settings(BaseSettings):
     hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
     overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
 
+    # Scheduler Job Store (persistent job tracking)
+    scheduler_job_store: str = Field(default="sqlalchemy", alias="SCHEDULER_JOB_STORE")  # "memory" or "sqlalchemy"
+    scheduler_retry_enabled: bool = Field(default=True, alias="SCHEDULER_RETRY_ENABLED")
+    scheduler_retry_max_attempts: int = Field(default=3, alias="SCHEDULER_RETRY_MAX_ATTEMPTS")
+    scheduler_retry_initial_delay: float = Field(default=2.0, alias="SCHEDULER_RETRY_INITIAL_DELAY")
+    scheduler_retry_max_delay: float = Field(default=300.0, alias="SCHEDULER_RETRY_MAX_DELAY")
+
+    # Job Alerting
+    job_alert_enabled: bool = Field(default=True, alias="JOB_ALERT_ENABLED")
+    job_alert_email: str = Field(default="", alias="JOB_ALERT_EMAIL")  # Falls back to from_email
+    job_alert_warning_threshold: float = Field(default=5.0, alias="JOB_ALERT_WARNING_THRESHOLD")  # 5%
+    job_alert_critical_threshold: float = Field(default=15.0, alias="JOB_ALERT_CRITICAL_THRESHOLD")  # 15%
+    job_log_retention_days: int = Field(default=90, alias="JOB_LOG_RETENTION_DAYS")
+
     # Endpoint Tracking & Monitoring
     enable_endpoint_tracking: bool = Field(
         default=True, alias="ENABLE_ENDPOINT_TRACKING"
