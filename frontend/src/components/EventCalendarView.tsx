@@ -9,6 +9,8 @@ import {
 import type { Event } from '@/services/api'
 import { clsx } from '@/utils/helpers'
 import { downloadICalFeed } from '@/utils/calendarExport'
+import { useLanguage } from '@/i18n/I18nContext'
+import { getLocale, formatDate, formatTime } from '@/i18n/localization'
 
 // Types
 export type CalendarViewMode = 'month' | 'week'
@@ -29,6 +31,7 @@ interface MiniCalendarProps {
   onDateSelect: (date: Date) => void
   onMonthChange: (date: Date) => void
   eventDates: Set<string>
+  locale: string
 }
 
 // Utility functions
@@ -69,6 +72,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
   onDateSelect,
   onMonthChange,
   eventDates,
+  locale,
 }: MiniCalendarProps) {
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -142,7 +146,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
               ? 'bg-lsc-cream dark:bg-lsc-brown ring-1 ring-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-semibold'
               : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
         )}
-        aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? ', has events' : ''}`}
+        aria-label={`${date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? ', has events' : ''}`}
         aria-pressed={isSelected || undefined}
         tabIndex={isSelected || (day === 1 && !selectedDate) ? 0 : -1}
       >
@@ -157,7 +161,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
     )
   }
 
-  const monthName = currentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+  const monthName = currentDate.toLocaleDateString(locale, { month: 'short', year: 'numeric' })
 
   return (
     <div
@@ -276,10 +280,11 @@ interface EventCardProps {
   event: Event
   onClick: () => void
   compact?: boolean
+  locale: string
 }
 
-const EventCard = React.memo(function EventCard({ event, onClick, compact = false }: EventCardProps) {
-  const time = new Date(event.start_time).toLocaleTimeString('en-US', {
+const EventCard = React.memo(function EventCard({ event, onClick, compact = false, locale }: EventCardProps) {
+  const time = new Date(event.start_time).toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -331,6 +336,7 @@ interface MonthViewProps {
   onEventClick: (event: Event) => void
   selectedDate: Date | null
   onDateSelect: (date: Date) => void
+  locale: string
 }
 
 const MonthView = React.memo(function MonthView({
@@ -339,6 +345,7 @@ const MonthView = React.memo(function MonthView({
   onEventClick,
   selectedDate,
   onDateSelect,
+  locale,
 }: MonthViewProps) {
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -403,8 +410,14 @@ const MonthView = React.memo(function MonthView({
         key={day}
         className={cellClass}
         onClick={() => onDateSelect(new Date(year, month, day))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onDateSelect(new Date(year, month, day))
+          }
+        }}
         role="gridcell"
-        aria-label={`${new Date(year, month, day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? `, ${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}` : ''}`}
+        aria-label={`${new Date(year, month, day).toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? `, ${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}` : ''}`}
         tabIndex={isToday || isSelected ? 0 : -1}
       >
         <div className={dayClass}>{day}</div>
@@ -415,6 +428,7 @@ const MonthView = React.memo(function MonthView({
               event={event}
               onClick={() => onEventClick(event)}
               compact
+              locale={locale}
             />
           ))}
           {dayEvents.length > 3 && (
@@ -462,6 +476,7 @@ interface WeekViewProps {
   events: Event[]
   onEventClick: (event: Event) => void
   selectedDate: Date | null
+  locale: string
 }
 
 const WeekView = React.memo(function WeekView({
@@ -469,6 +484,7 @@ const WeekView = React.memo(function WeekView({
   events,
   onEventClick,
   selectedDate,
+  locale,
 }: WeekViewProps) {
   const weekStart = getStartOfWeek(currentDate)
   const today = new Date()
@@ -539,7 +555,7 @@ const WeekView = React.memo(function WeekView({
                       : 'text-lsc-dark/60 dark:text-lsc-cream/60'
                   )}
                 >
-                  {day.toLocaleDateString('en-US', { weekday: 'short' })}
+                  {day.toLocaleDateString(locale, { weekday: 'short' })}
                 </div>
                 <div
                   className={clsx(
@@ -573,7 +589,7 @@ const WeekView = React.memo(function WeekView({
                 key={key}
                 className="min-h-[200px] bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-2 space-y-2"
                 role="gridcell"
-                aria-label={`${day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
+                aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
                 {dayEvents.length === 0 ? (
                   <div className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 text-center py-4">
@@ -585,6 +601,7 @@ const WeekView = React.memo(function WeekView({
                       key={event.id}
                       event={event}
                       onClick={() => onEventClick(event)}
+                      locale={locale}
                     />
                   ))
                 )}
@@ -607,6 +624,8 @@ const EventCalendarView = React.memo(function EventCalendarView({
   onDateSelect,
   selectedDate: externalSelectedDate,
 }: EventCalendarViewProps) {
+  const { language } = useLanguage()
+  const locale = getLocale(language)
   const [currentDate, setCurrentDate] = useState(new Date())
   const [internalSelectedDate, setInternalSelectedDate] = useState<Date | null>(null)
   const [showExportMenu, setShowExportMenu] = useState(false)
@@ -662,12 +681,12 @@ const EventCalendarView = React.memo(function EventCalendarView({
 
   const getHeaderTitle = () => {
     if (viewMode === 'month') {
-      return currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+      return currentDate.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
     } else {
       const weekStart = getStartOfWeek(currentDate)
       const weekEnd = getEndOfWeek(currentDate)
-      const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' })
-      const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' })
+      const startMonth = weekStart.toLocaleDateString(locale, { month: 'short' })
+      const endMonth = weekEnd.toLocaleDateString(locale, { month: 'short' })
       const year = weekEnd.getFullYear()
 
       if (startMonth === endMonth) {
@@ -688,6 +707,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             onDateSelect={handleDateSelect}
             onMonthChange={setCurrentDate}
             eventDates={eventDates}
+            locale={locale}
           />
         </div>
       )}
@@ -759,6 +779,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             onEventClick={onEventClick}
             selectedDate={selectedDate}
             onDateSelect={handleDateSelect}
+            locale={locale}
           />
         ) : (
           <WeekView
@@ -766,6 +787,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             events={events}
             onEventClick={onEventClick}
             selectedDate={selectedDate}
+            locale={locale}
           />
         )}
 
