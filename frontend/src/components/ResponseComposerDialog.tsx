@@ -196,7 +196,7 @@ export default function ResponseComposerDialog({
               >
                 {createMutation.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     Submitting...
                   </>
                 ) : (

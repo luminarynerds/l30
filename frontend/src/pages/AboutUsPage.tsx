@@ -2,6 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Users, Coffee, Cat, Lightbulb, BookOpen } from 'lucide-react'
 import { getStaffBios, getLatestErnieSighting, getCurrentCookie } from '../services/api'
 import { useTranslation } from '../i18n/I18nContext'
+import {
+  InfoCardSkeleton,
+  ErnieSightingSkeleton,
+  StaffBioSkeletonGrid,
+} from '../components/skeletons'
 
 export default function AboutUsPage() {
   const { t } = useTranslation()
@@ -41,9 +46,7 @@ export default function AboutUsPage() {
           </h2>
         </div>
         {cookieLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.loadingCookie')}</p>
-          </div>
+          <InfoCardSkeleton />
         ) : cookie ? (
           <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-200 dark:border-lsc-700">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -90,9 +93,7 @@ export default function AboutUsPage() {
           </h2>
         </div>
         {ernieLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.loadingErnie')}</p>
-          </div>
+          <ErnieSightingSkeleton />
         ) : ernieSighting ? (
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-lsc-700">
             <div className="flex flex-col md:flex-row gap-6">
@@ -130,9 +131,7 @@ export default function AboutUsPage() {
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">Meet Our Team</h2>
         </div>
         {staffLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading staff bios...</p>
-          </div>
+          <StaffBioSkeletonGrid count={4} />
         ) : staffBios && staffBios.length > 0 ? (
           <div className="grid md:grid-cols-2 gap-6">
             {staffBios.map((staff) => (

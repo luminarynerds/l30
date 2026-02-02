@@ -275,7 +275,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               title={PLATFORM_CONFIG[platform].label}
             >
               {shareInProgress === platform ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
               ) : (
                 PLATFORM_CONFIG[platform].icon
               )}
