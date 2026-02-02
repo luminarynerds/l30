@@ -285,7 +285,7 @@ export default function PrintableCalendar({
                 {monthName} Events
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-gray-600">
-                Little Schitt Creek Regional Library
+                Little Schitt Creek Regional Library, Somewhere North
               </p>
             </div>
 
@@ -371,7 +371,7 @@ export default function PrintableCalendar({
             {/* Footer */}
             <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 print:border-gray-300 print:text-gray-500">
               <p>
-                Little Schitt Creek Regional Library | (613) 555-1234 | library@littleschittcreek.ca
+                Little Schitt Creek Regional Library, Somewhere North | (555) 123-4567 | library@littleschitt.com
               </p>
               <p className="mt-1">
                 Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}

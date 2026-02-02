@@ -29,7 +29,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'How do I renew items?',
-    answer: 'You can renew items online through your account, by calling us at (613) 555-1234, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.',
+    answer: 'You can renew items online through your account, by calling us at (555) 123-4567, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.',
   },
   {
     question: 'Do you offer interlibrary loan?',
@@ -49,7 +49,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (613) 555-1234 or email howdy@littleschitt.com. Please describe what you were trying to do — that helps us fix it faster.',
+    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do — that helps us fix it faster.',
   },
 ]
 
@@ -144,10 +144,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
           <a
-            href="tel:6135551234"
+            href="tel:5551234567"
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            (613) 555-1234
+            (555) 123-4567
           </a>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
             Mon-Thu: 9 AM - 8 PM<br />
@@ -181,8 +181,8 @@ export default function ContactPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             123 Main Street<br />
-            Little Schitt Creek, ON<br />
-            K0A 1A0
+            Little Schitt Creek, SN<br />
+            12345
           </p>
           {/* Map Placeholder */}
           <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
@@ -314,7 +314,7 @@ export default function ContactPage(): React.ReactElement {
           {submitStatus === 'error' && (
             <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
               <p className="text-red-700 dark:text-red-400 font-medium">
-                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (613) 555-1234.
+                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.
               </p>
             </div>
           )}
