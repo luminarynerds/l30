@@ -122,7 +122,9 @@
     "supportLibrary": "Support the Library",
     "contactUs": "Contact Us",
     "privacyPolicy": "Privacy Policy",
+    "privacy": "Privacy Policy",
     "termsOfService": "Terms of Service",
+    "terms": "Terms of Service",
     "followUs": "Follow Us",
     "followOnFacebook": "Follow us on Facebook",
     "followOnInstagram": "Follow us on Instagram",
@@ -1076,8 +1078,8 @@
   },
   "home": {
     "hero": {
-      "title": "What are you looking for?",
-      "subtitle": "Books, movies, wifi, a quiet place to work? We're here for all of it. Everything's free with a library card.",
+      "title": "Welcome to Little Schitt Creek Regional Library",
+      "subtitle": "Books, movies, free wifi, a quiet place to work, help with something—we're here for it all. Everything's free with a library card.",
       "searchPlaceholder": "Try searching for a book title, author, or topic...",
       "searchButton": "Search",
       "searchLabel": "Search catalog",

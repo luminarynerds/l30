@@ -324,7 +324,7 @@ function DatabaseCard({
         {database.logo_url ? (
           <img
             src={database.logo_url}
-            alt=""
+            alt={`${database.name} logo`}
             className="w-12 h-12 object-contain rounded"
           />
         ) : (
@@ -369,7 +369,7 @@ function DatabaseListItem({
         {database.logo_url ? (
           <img
             src={database.logo_url}
-            alt=""
+            alt={`${database.name} logo`}
             className="w-10 h-10 object-contain rounded mr-4"
           />
         ) : (

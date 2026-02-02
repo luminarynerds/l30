@@ -29,6 +29,7 @@ const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
 const ContactPage = lazy(() => import('../pages/ContactPage'))
 const FAQPage = lazy(() => import('../pages/FAQPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
+const TermsOfServicePage = lazy(() => import('../pages/TermsOfServicePage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 // Auth pages
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'))
@@ -151,6 +152,8 @@ const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 // Careers page
 const CareersPage = lazy(() => import('../pages/CareersPage'))
+// System Status page
+const StatusPage = lazy(() => import('../pages/StatusPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -211,6 +214,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="careers" element={<CareersPage />} />
               <Route path="faq" element={<FAQPage />} />
               <Route path="privacy" element={<PrivacyPage />} />
+              <Route path="terms" element={<TermsOfServicePage />} />
+              <Route path="status" element={<StatusPage />} />
               {/* Learning routes */}
               <Route path="learn" element={<LearnPage />} />
               <Route path="learn/catalog" element={<LearnCatalogPage />} />

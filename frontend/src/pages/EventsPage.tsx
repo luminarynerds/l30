@@ -452,7 +452,7 @@ function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boole
         <div className="mb-3 rounded-lg overflow-hidden">
           <img
             src={event.image_url}
-            alt=""
+            alt={`Image for ${event.title}`}
             className="w-full h-32 object-cover"
           />
         </div>
@@ -603,7 +603,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
           {event.image_url && !imageError ? (
             <img
               src={event.image_url}
-              alt=""
+              alt={`Image for ${event.title}`}
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
               loading="lazy"
