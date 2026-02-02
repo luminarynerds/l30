@@ -16,6 +16,7 @@ import {
   Hold,
   PatronStatistics,
   AtRiskPatron,
+  PatronStatus,
 } from "../services/api"
 import {
   BulkOperationsPanel,
@@ -72,6 +73,18 @@ import {
   bulkWaiveFines,
   bulkSendNotification,
   exportPatrons,
+  // Patron activity timeline
+  getPatronActivity,
+  PatronActivity,
+  PatronActivityType,
+  PatronActivityListResponse,
+  // Patron photo functions
+  uploadPatronPhoto,
+  deletePatronPhoto,
+  // Family / Linked accounts
+  getPatronFamily,
+  LinkedAccountInfo,
+  PatronFamilyResponse,
 } from "../services/staff-api"
 import {
   getPatronNotes,
@@ -184,6 +197,10 @@ import {
   CheckSquare,
   Square,
   Download,
+  Camera,
+  RefreshCcw,
+  Undo2,
+  PauseCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -211,6 +228,106 @@ interface ReadingHistoryItem {
   item_author: string | null
   checked_out_at: string
   returned_at: string
+}
+
+// ==================== Patron Status Helpers ====================
+
+/**
+ * Get the effective patron status. Falls back to deriving from is_active if patron_status is not set.
+ */
+function getEffectivePatronStatus(patron: Patron): PatronStatus {
+  if (patron.patron_status) {
+    return patron.patron_status
+  }
+  // Fallback: derive from is_active for backwards compatibility
+  return patron.is_active ? 'active' : 'blocked'
+}
+
+/**
+ * Get status badge styling classes
+ */
+function getStatusBadgeClasses(status: PatronStatus): string {
+  switch (status) {
+    case 'active':
+      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+    case 'suspended':
+      return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
+    case 'blocked':
+      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+    case 'deceased':
+      return 'bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400'
+    default:
+      return 'bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400'
+  }
+}
+
+/**
+ * Get status display label
+ */
+function getStatusLabel(status: PatronStatus): string {
+  switch (status) {
+    case 'active':
+      return 'Active'
+    case 'suspended':
+      return 'Suspended'
+    case 'blocked':
+      return 'Blocked'
+    case 'deceased':
+      return 'Deceased'
+    default:
+      return 'Unknown'
+  }
+}
+
+/**
+ * Get status description for the detail view
+ */
+function getStatusDescription(status: PatronStatus): string {
+  switch (status) {
+    case 'active':
+      return 'Patron can check out items and place holds'
+    case 'suspended':
+      return 'Temporarily restricted - may auto-lift when conditions are met'
+    case 'blocked':
+      return 'Administratively blocked - requires staff action to unblock'
+    case 'deceased':
+      return 'Account restricted - estate follow-up may be required'
+    default:
+      return 'Status unknown'
+  }
+}
+
+/**
+ * Get the icon background color for the patron avatar based on status
+ */
+function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon: string } {
+  switch (status) {
+    case 'active':
+      return {
+        bg: 'bg-lsc-cream dark:bg-lsc-brown/30',
+        icon: 'text-lsc-orange dark:text-lsc-orange-light'
+      }
+    case 'suspended':
+      return {
+        bg: 'bg-amber-100 dark:bg-amber-900/30',
+        icon: 'text-amber-600 dark:text-amber-400'
+      }
+    case 'blocked':
+      return {
+        bg: 'bg-red-100 dark:bg-red-900/30',
+        icon: 'text-red-600 dark:text-red-400'
+      }
+    case 'deceased':
+      return {
+        bg: 'bg-gray-100 dark:bg-gray-700/50',
+        icon: 'text-gray-500 dark:text-gray-400'
+      }
+    default:
+      return {
+        bg: 'bg-lsc-cream dark:bg-lsc-brown/30',
+        icon: 'text-lsc-orange dark:text-lsc-orange-light'
+      }
+  }
 }
 
 export default function StaffPatronsPage(): React.ReactElement {
@@ -364,6 +481,22 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [isInitiatingDeletion, setIsInitiatingDeletion] = useState(false)
   const [isCancellingDeletion, setIsCancellingDeletion] = useState(false)
 
+  // Photo upload state
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
+  const [photoUploadError, setPhotoUploadError] = useState<string | null>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+
+  // Activity history state
+  const [activityData, setActivityData] = useState<PatronActivityListResponse | null>(null)
+  const [isLoadingActivity, setIsLoadingActivity] = useState(false)
+  const [activityPage, setActivityPage] = useState(1)
+  const [activityPerPage] = useState(15)
+  const [activityTypeFilter, setActivityTypeFilter] = useState<PatronActivityType | "">("")
+
+  // Family / Linked Accounts state
+  const [familyData, setFamilyData] = useState<PatronFamilyResponse | null>(null)
+  const [isLoadingFamily, setIsLoadingFamily] = useState(false)
+
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
       toast.error("Staff access required")
@@ -430,12 +563,14 @@ export default function StaffPatronsPage(): React.ReactElement {
     setSelectedPatron(null)
     setActiveTab("profile")
     setIsEditing(false)
+    setFamilyData(null)
 
     try {
-      const [patronData, checkouts, holds] = await Promise.all([
+      const [patronData, checkouts, holds, family] = await Promise.all([
         getPatron(token, patron.id),
         getPatronCheckouts(token, patron.id),
         getPatronHolds(token, patron.id),
+        getPatronFamily(token, patron.id),
       ])
 
       setSelectedPatron({
@@ -445,6 +580,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         fines: [],
         reading_history: [],
       })
+      setFamilyData(family)
       setEditForm({
         first_name: patronData.first_name,
         last_name: patronData.last_name,
@@ -486,6 +622,77 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.error(err instanceof Error ? err.message : "Action failed")
     } finally {
       setIsTogglingBlock(false)
+    }
+  }
+
+  // Photo upload handler
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !token || !selectedPatron) return
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      setPhotoUploadError("Please select an image file")
+      return
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoUploadError("Image must be less than 5MB")
+      return
+    }
+
+    setIsUploadingPhoto(true)
+    setPhotoUploadError(null)
+
+    try {
+      // Convert file to base64
+      const reader = new FileReader()
+      reader.onload = async () => {
+        try {
+          const base64Data = (reader.result as string).split(",")[1]
+          const response = await uploadPatronPhoto(token, selectedPatron.id, base64Data, file.type)
+          setSelectedPatron((prev) => prev ? { ...prev, photo_url: response.photo_url } : null)
+          toast.success("Photo uploaded successfully")
+        } catch (err) {
+          setPhotoUploadError(err instanceof Error ? err.message : "Failed to upload photo")
+          toast.error("Failed to upload photo")
+        } finally {
+          setIsUploadingPhoto(false)
+        }
+      }
+      reader.onerror = () => {
+        setPhotoUploadError("Failed to read file")
+        setIsUploadingPhoto(false)
+      }
+      reader.readAsDataURL(file)
+    } catch {
+      setPhotoUploadError("Failed to process image")
+      setIsUploadingPhoto(false)
+    }
+
+    // Reset the input
+    if (photoInputRef.current) {
+      photoInputRef.current.value = ""
+    }
+  }
+
+  // Photo delete handler
+  const handlePhotoDelete = async () => {
+    if (!token || !selectedPatron) return
+
+    setIsUploadingPhoto(true)
+    setPhotoUploadError(null)
+
+    try {
+      await deletePatronPhoto(token, selectedPatron.id)
+      setSelectedPatron((prev) => prev ? { ...prev, photo_url: undefined } : null)
+      toast.success("Photo deleted successfully")
+    } catch (err) {
+      setPhotoUploadError(err instanceof Error ? err.message : "Failed to delete photo")
+      toast.error("Failed to delete photo")
+    } finally {
+      setIsUploadingPhoto(false)
     }
   }
 
@@ -552,6 +759,36 @@ export default function StaffPatronsPage(): React.ReactElement {
       loadCommunicationData()
     }
   }, [activeTab, selectedPatron, loadCommunicationData])
+
+  // Load activity history data
+  const loadActivityData = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    setIsLoadingActivity(true)
+    try {
+      const data = await getPatronActivity(token, selectedPatron.id, {
+        activityType: activityTypeFilter || undefined,
+        page: activityPage,
+        perPage: activityPerPage,
+      })
+      setActivityData(data)
+    } catch (err) {
+      toast.error("Failed to load activity history")
+    } finally {
+      setIsLoadingActivity(false)
+    }
+  }, [token, selectedPatron, activityTypeFilter, activityPage, activityPerPage])
+
+  // Load activity when tab changes to history
+  useEffect(() => {
+    if (activeTab === "history" && selectedPatron) {
+      loadActivityData()
+    }
+  }, [activeTab, selectedPatron, loadActivityData])
+
+  // Reset activity pagination when filter changes
+  useEffect(() => {
+    setActivityPage(1)
+  }, [activityTypeFilter])
 
   // Handle create/update note
   const handleSaveNote = async () => {
