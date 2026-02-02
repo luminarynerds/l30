@@ -48,7 +48,7 @@ function TestAuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
-  const login = useCallback(async (credential: string, secret: string) => {
+  const login = useCallback(async (credential: string, _secret: string) => {
     setIsLoading(true)
     // Mock login
     const mockUser: User = {
@@ -169,7 +169,6 @@ const PreferencesContext = createContext<PreferencesContextType>({
 })
 
 function TestPreferencesProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth()
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     // Mock localStorage for tests
     if (typeof window !== "undefined") {
@@ -332,7 +331,7 @@ interface AccessibilitySettings {
 
 interface AccessibilityContextType {
   settings: AccessibilitySettings
-  updateSetting: (key: string, value: any) => void
+  updateSetting: (key: string, value: string | number) => void
 }
 
 const AccessibilityContext = createContext<AccessibilityContextType | undefined>(
@@ -346,7 +345,7 @@ function TestAccessibilityProvider({ children }: { children: ReactNode }) {
     fontSize: 16,
   })
 
-  const updateSetting = useCallback((key: string, value: any) => {
+  const updateSetting = useCallback((key: string, value: string | number) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
   }, [])
 
@@ -380,7 +379,7 @@ interface AllProvidersProps {
  * Wrapper component that provides all necessary providers for testing
  * NOTE: MemoryRouter is NOT included here to avoid nested routers
  */
-function AllProviders({ children, routerProps }: AllProvidersProps) {
+function AllProviders({ children, _routerProps }: AllProvidersProps) {
   const queryClient = createTestQueryClient()
 
   return (
