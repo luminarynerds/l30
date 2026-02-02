@@ -2,10 +2,12 @@
  * AI Said What? - Hallucination Spotter Lab
  * Spot which "facts" the AI made up
  */
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle, ArrowRight, RotateCcw, Trophy } from 'lucide-react';
 import clsx from 'clsx';
+
+const ANSWER_OPTIONS = ['real', 'fake', 'unsure'] as const;
 
 interface Claim {
   text: string;
@@ -57,7 +59,53 @@ export default function AISaidWhatLab() {
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [gameComplete, setGameComplete] = useState(false);
 
+  // Refs for keyboard navigation on each claim's button group
+  const buttonGroupRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   const round = ROUNDS[currentRound]!;
+
+  // Keyboard navigation handler for radio group pattern (WCAG 2.2)
+  const handleKeyDown = useCallback((
+    e: React.KeyboardEvent,
+    claimIndex: number,
+    optionIndex: number
+  ) => {
+    if (revealed) return;
+
+    let newIndex: number | null = null;
+
+    switch (e.key) {
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        e.preventDefault();
+        newIndex = optionIndex > 0 ? optionIndex - 1 : ANSWER_OPTIONS.length - 1;
+        break;
+      case 'ArrowRight':
+      case 'ArrowDown':
+        e.preventDefault();
+        newIndex = optionIndex < ANSWER_OPTIONS.length - 1 ? optionIndex + 1 : 0;
+        break;
+      case 'Home':
+        e.preventDefault();
+        newIndex = 0;
+        break;
+      case 'End':
+        e.preventDefault();
+        newIndex = ANSWER_OPTIONS.length - 1;
+        break;
+    }
+
+    if (newIndex !== null) {
+      const option = ANSWER_OPTIONS[newIndex];
+      if (option) {
+        handleAnswer(claimIndex, option);
+        // Focus the new button after state update
+        const buttonGroup = buttonGroupRefs.current[claimIndex];
+        const buttons = buttonGroup?.querySelectorAll('button');
+        buttons?.[newIndex]?.focus();
+      }
+    }
+  }, [revealed]);
 
   const handleAnswer = (index: number, answer: Answer) => {
     if (revealed) return;
@@ -124,15 +172,16 @@ export default function AISaidWhatLab() {
             </div>
             <div className="flex gap-4 justify-center">
               <button
+                type="button"
                 onClick={handleRestart}
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
               >
                 <RotateCcw aria-hidden="true" className="w-5 h-5" />
                 Play Again
               </button>
               <Link
                 to="/learn/labs"
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
               >
                 More Labs
                 <ArrowRight aria-hidden="true" className="w-5 h-5" />
@@ -152,7 +201,7 @@ export default function AISaidWhatLab() {
         {/* Header */}
         <Link
           to="/learn/labs"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Labs
@@ -204,25 +253,39 @@ export default function AISaidWhatLab() {
                   <p className="text-lsc-dark dark:text-lsc-cream mb-3">"{claim.text}"</p>
                   
                   {!revealed ? (
-                    <div className="flex gap-2">
-                      {(['real', 'fake', 'unsure'] as const).map((option) => (
-                        <button
-                          key={option}
-                          onClick={() => handleAnswer(i, option)}
-                          className={clsx(
-                            'flex-1 py-2 px-3 rounded-2xl text-sm font-medium transition-colors',
-                            answers[i] === option
-                              ? option === 'real' ? 'bg-green-500 text-white' :
-                                option === 'fake' ? 'bg-red-500 text-white' :
-                                'bg-lsc-cream0 text-white'
-                              : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-cream0'
-                          )}
-                        >
-                          {option === 'real' && 'Real'}
-                          {option === 'fake' && 'Fake'}
-                          {option === 'unsure' && '? Unsure'}
-                        </button>
-                      ))}
+                    <div
+                      ref={(el) => { buttonGroupRefs.current[i] = el; }}
+                      role="radiogroup"
+                      aria-label={`Rate claim: ${claim.text}`}
+                      className="flex gap-2"
+                    >
+                      {ANSWER_OPTIONS.map((option, optionIndex) => {
+                        const isSelected = answers[i] === option;
+                        const label = option === 'real' ? 'Real' : option === 'fake' ? 'Fake' : '? Unsure';
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={`Mark as ${option}`}
+                            tabIndex={isSelected || (answers[i] === null && optionIndex === 0) ? 0 : -1}
+                            onClick={() => handleAnswer(i, option)}
+                            onKeyDown={(e) => handleKeyDown(e, i, optionIndex)}
+                            className={clsx(
+                              'flex-1 py-2 px-3 rounded-2xl text-sm font-medium transition-colors',
+                              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                              isSelected
+                                ? option === 'real' ? 'bg-green-500 text-white' :
+                                  option === 'fake' ? 'bg-red-500 text-white' :
+                                  'bg-lsc-cream0 text-white'
+                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-cream0'
+                            )}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="flex items-start gap-3">
@@ -252,12 +315,14 @@ export default function AISaidWhatLab() {
             <div className="mt-6 flex justify-center">
               {!revealed ? (
                 <button
+                  type="button"
                   onClick={handleReveal}
                   disabled={!allAnswered}
+                  aria-disabled={!allAnswered}
                   className={clsx(
-                    'px-8 py-3 rounded-2xl font-medium transition-colors',
+                    'px-8 py-3 rounded-2xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
                     allAnswered
-                      ? 'bg-lsc-orange text-white hover:bg-lsc-orange'
+                      ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
@@ -265,8 +330,9 @@ export default function AISaidWhatLab() {
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
                 >
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'}
                   <ArrowRight aria-hidden="true" className="w-5 h-5" />
