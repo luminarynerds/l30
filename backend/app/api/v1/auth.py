@@ -25,7 +25,8 @@ from ...models.user import PasswordHistory, RefreshToken, User, UserRole
 from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
                              MessageResponse, RefreshTokenRequest,
                              RefreshTokenResponse, ResendVerificationRequest,
-                             ResetPasswordRequest, SessionInfo, SessionList,
+                             ResetPasswordRequest, RevokeAllSessionsResponse,
+                             SessionInfo, SessionList,
                              Token, TokenWithCookie, UserCreate, UserResponse,
                              UserUpdate, VerifyEmailRequest)
 
@@ -758,6 +759,7 @@ async def list_sessions(
                 device_info=t.device_info,
                 ip_address=t.ip_address,
                 created_at=t.created_at,
+                last_active_at=t.last_active_at,
                 is_current=is_current,
             )
         )
@@ -784,6 +786,58 @@ async def revoke_session(
 
     token.revoked_at = datetime.now(timezone.utc)
     await db.commit()
+
+
+@router.post("/sessions/revoke-all-others", response_model=RevokeAllSessionsResponse)
+async def revoke_all_other_sessions(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Revoke all sessions except the current one."""
+    current_ip = request.client.host if request.client else None
+    current_ua = request.headers.get("User-Agent", "")
+
+    # Get all active sessions
+    result = await db.execute(
+        select(RefreshToken)
+        .where(
+            RefreshToken.user_id == current_user.id,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.expires_at > datetime.now(timezone.utc),
+        )
+    )
+    tokens = result.scalars().all()
+
+    revoked_count = 0
+    now = datetime.now(timezone.utc)
+
+    for token in tokens:
+        # Skip the current session
+        is_current = (
+            token.ip_address == current_ip
+            and token.device_info
+            and current_ua.startswith(token.device_info[:50])
+        )
+        if not is_current:
+            token.revoked_at = now
+            revoked_count += 1
+
+    await db.commit()
+
+    log_security_event(
+        "SESSIONS_REVOKED_ALL_OTHERS",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=current_ip,
+        severity="INFO",
+        details={"revoked_count": revoked_count},
+    )
+
+    return RevokeAllSessionsResponse(
+        message=f"Successfully signed out of {revoked_count} other session{'s' if revoked_count != 1 else ''}",
+        revoked_count=revoked_count,
+    )
 
 
 @router.post("/change-password", response_model=MessageResponse)

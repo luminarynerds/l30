@@ -25,6 +25,7 @@ import {
   formatPercent,
   formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
+import { useMakerspaceColors, useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
 
 // Resource types for filtering
 const RESOURCE_TYPES = [
@@ -45,12 +46,12 @@ interface Filters {
   resourceType: string
 }
 
-// Color palette for charts
-const CHART_COLORS = ["#4A6B5D", "#D97706", "#DC2626", "#7C3AED", "#059669", "#EA580C"]
-
 export default function MakerspaceReportsPage(): React.ReactElement {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
+  const CHART_COLORS = useMakerspaceColors()
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   // Report data state
   const [utilizationData, setUtilizationData] = useState<ResourceUtilizationItem[]>([])
@@ -386,14 +387,14 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                       labelLine={false}
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={80}
-                      fill="#8884d8"
+                      fill={chartColors.primary[0]}
                       dataKey="value"
                     >
                       {revenueBreakdownData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                        <Cell key={`cell-${index}`} fill={getColor(CHART_COLORS, index)} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => formatMoney(Number(value))} />
+                    <Tooltip formatter={(value) => formatMoney(Number(value))} contentStyle={tooltipStyle} />
                     <Legend />
                   </RePieChart>
                 </ResponsiveContainer>
@@ -421,12 +422,12 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               >
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={incidentSeverityData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-                    <XAxis dataKey="severity" stroke="#8B7B6A" fontSize={12} />
-                    <YAxis stroke="#8B7B6A" fontSize={12} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                    <XAxis dataKey="severity" stroke={chartColors.axis} fontSize={12} />
+                    <YAxis stroke={chartColors.axis} fontSize={12} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Legend />
-                    <Bar dataKey="count" name="Incidents" fill="#4A6B5D" />
+                    <Bar dataKey="count" name="Incidents" fill={CHART_COLORS[0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </AccessibleChartWrapper>
@@ -463,20 +464,20 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             >
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={utilizationData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
                   <XAxis
                     dataKey="resource_name"
-                    stroke="#8B7B6A"
+                    stroke={chartColors.axis}
                     fontSize={12}
                     angle={-45}
                     textAnchor="end"
                     height={100}
                   />
-                  <YAxis stroke="#8B7B6A" fontSize={12} />
-                  <Tooltip />
+                  <YAxis stroke={chartColors.axis} fontSize={12} />
+                  <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
-                  <Bar dataKey="utilization_rate" name="Utilization %" fill="#4A6B5D" />
-                  <Bar dataKey="total_hours" name="Total Hours" fill="#D97706" />
+                  <Bar dataKey="utilization_rate" name="Utilization %" fill={CHART_COLORS[0]} />
+                  <Bar dataKey="total_hours" name="Total Hours" fill={CHART_COLORS[1]} />
                 </BarChart>
               </ResponsiveContainer>
             </AccessibleChartWrapper>
@@ -535,16 +536,16 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               {incidentData && incidentData.trend_data.length > 0 ? (
                 <ResponsiveContainer width="100%" height={250}>
                   <LineChart data={incidentData.trend_data}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
                     <XAxis
                       dataKey="date"
                       tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                      stroke="#8B7B6A"
+                      stroke={chartColors.axis}
                       fontSize={12}
                     />
-                    <YAxis stroke="#8B7B6A" fontSize={12} />
-                    <Tooltip labelFormatter={formatDate} />
-                    <Line type="monotone" dataKey="count" stroke="#DC2626" strokeWidth={2} dot={{ fill: "#DC2626", strokeWidth: 2, r: 4 }} />
+                    <YAxis stroke={chartColors.axis} fontSize={12} />
+                    <Tooltip labelFormatter={formatDate} contentStyle={tooltipStyle} />
+                    <Line type="monotone" dataKey="count" stroke={CHART_COLORS[2]} strokeWidth={2} dot={{ fill: CHART_COLORS[2], strokeWidth: 2, r: 4 }} />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
