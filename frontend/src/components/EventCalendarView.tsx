@@ -10,7 +10,7 @@ import type { Event } from '@/services/api'
 import { clsx } from '@/utils/helpers'
 import { downloadICalFeed } from '@/utils/calendarExport'
 import { useLanguage } from '@/i18n/I18nContext'
-import { getLocale, formatDate, formatTime } from '@/i18n/localization'
+import { getLocale } from '@/i18n/localization'
 
 // Types
 export type CalendarViewMode = 'month' | 'week'
