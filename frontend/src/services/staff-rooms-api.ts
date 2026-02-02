@@ -73,7 +73,7 @@ export interface StaffRoomCreate {
   available_equipment?: RoomEquipmentItem[]
 }
 
-export interface StaffRoomUpdate extends Partial<StaffRoomCreate> {}
+export type StaffRoomUpdate = Partial<StaffRoomCreate>
 
 export interface StaffRoomListResponse {
   items: StaffRoom[]
@@ -178,7 +178,7 @@ export interface StaffEquipmentCreate {
   requires_checkout?: boolean
 }
 
-export interface StaffEquipmentUpdate extends Partial<StaffEquipmentCreate> {}
+export type StaffEquipmentUpdate = Partial<StaffEquipmentCreate>
 
 // Report Types
 export interface RoomUtilizationReport {

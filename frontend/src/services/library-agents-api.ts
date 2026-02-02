@@ -37,7 +37,7 @@ export interface AgentCreateData {
   greeting_message?: string | null
 }
 
-export interface AgentUpdateData extends AgentCreateData {}
+export type AgentUpdateData = AgentCreateData
 
 export interface AgentMessageRequest {
   message: string
@@ -78,7 +78,7 @@ export interface KnowledgeBaseCreateData {
   department?: string | null
 }
 
-export interface KnowledgeBaseUpdateData extends KnowledgeBaseCreateData {}
+export type KnowledgeBaseUpdateData = KnowledgeBaseCreateData
 
 // Conversation types for admin viewing
 export interface AgentConversation {
