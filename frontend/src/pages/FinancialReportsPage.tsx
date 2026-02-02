@@ -88,7 +88,7 @@ export default function FinancialReportsPage(): React.ReactElement {
         ])
       }
     } catch (_err) {
-      console.error('Failed to load financial data:', err)
+      console.error('Failed to load financial data:', _err)
       toast.error('Failed to load financial data')
     } finally {
       setIsLoading(false)

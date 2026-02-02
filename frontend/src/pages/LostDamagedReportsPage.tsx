@@ -65,7 +65,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
       setMonthlyTrend(reports.monthlyTrend)
       setPatronRisk(reports.patronRisk)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to load lost & damaged reports")
     } finally {
       setIsLoading(false)

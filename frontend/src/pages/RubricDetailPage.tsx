@@ -30,7 +30,7 @@ export default function RubricDetailPage() {
       const data = await rubricsApi.get(Number(rubricId));
       setRubric(data);
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Failed to load rubric');
+      setError(_err instanceof Error ? _err.message : 'Failed to load rubric');
     } finally {
       setLoading(false);
     }

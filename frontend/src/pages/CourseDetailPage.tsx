@@ -206,7 +206,7 @@ export default function CourseDetailPage() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (_err) {
-      console.error('Certificate download failed:', err);
+      console.error('Certificate download failed:', _err);
     }
   };
 

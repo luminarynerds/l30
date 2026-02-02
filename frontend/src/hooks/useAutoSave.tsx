@@ -75,7 +75,7 @@ export function useAutoSave<T>({
     } catch (_err) {
       if (isMountedRef.current) {
         setStatus('error')
-        setError(err as Error)
+        setError(_err as Error)
       }
     }
   }, [data, onSave, enabled])

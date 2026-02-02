@@ -49,7 +49,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       setLogs(logsRes)
       setStats(statsRes)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to load reading logs")
     } finally {
       setIsLoading(false)

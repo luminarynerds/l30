@@ -57,7 +57,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       const res = await api.get(`/api/v1/strategic/goals/${goalId}/comments`);
       setComments(res || []);
     } catch (_err) {
-      console.error("Failed to load comments:", err);
+      console.error("Failed to load comments:", _err);
     } finally {
       setLoading(false);
     }

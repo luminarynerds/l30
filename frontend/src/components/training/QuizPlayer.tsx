@@ -102,7 +102,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       setPreviousAttempts(attempts);
       setPhase("ready");
     } catch (_err) {
-      console.error("Failed to load attempts:", err);
+      console.error("Failed to load attempts:", _err);
       setPhase("ready");
     }
   }, [lessonId]);
@@ -128,7 +128,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       setResult(null);
       setPhase("in_progress");
     } catch (_err) {
-      setError(err instanceof Error ? err.message : "Failed to start quiz");
+      setError(_err instanceof Error ? _err.message : "Failed to start quiz");
       setPhase("ready");
     }
   }, [lessonId]);
@@ -169,7 +169,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
         onComplete();
       }
     } catch (_err) {
-      setError(err instanceof Error ? err.message : "Failed to submit quiz");
+      setError(_err instanceof Error ? _err.message : "Failed to submit quiz");
     } finally {
       setIsSubmitting(false);
     }

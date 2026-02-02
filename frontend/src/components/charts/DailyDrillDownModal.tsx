@@ -62,8 +62,8 @@ export default function DailyDrillDownModal({
         const result = await response.json()
         setData(result)
       } catch (_err) {
-        console.error(err)
-        setError(err instanceof Error ? err.message : "Failed to load data")
+        console.error(_err)
+        setError(_err instanceof Error ? _err.message : "Failed to load data")
       } finally {
         setIsLoading(false)
       }

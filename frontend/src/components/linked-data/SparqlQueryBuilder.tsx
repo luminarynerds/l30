@@ -76,7 +76,7 @@ export default function SparqlQueryBuilder({
         setQuery(exampleData.examples[0].query)
       }
     } catch (_err) {
-      console.error('Failed to load SPARQL metadata:', err)
+      console.error('Failed to load SPARQL metadata:', _err)
     }
   }
 
@@ -98,7 +98,7 @@ export default function SparqlQueryBuilder({
         setResults(result)
       }
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Query execution failed')
+      setError(_err instanceof Error ? _err.message : 'Query execution failed')
       setResults(null)
     } finally {
       setLoading(false)

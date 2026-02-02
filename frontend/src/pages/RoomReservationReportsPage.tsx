@@ -71,7 +71,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
       setPopularTimes(reports.popularTimes)
       setNoShows(reports.noShows)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to load room reports")
     } finally {
       setIsLoading(false)

@@ -599,7 +599,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.success("Profile updated")
       fetchPatrons()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update")
+      toast.error(_err instanceof Error ? _err.message : "Failed to update")
     } finally {
       setIsSaving(false)
     }
@@ -614,7 +614,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.success(updated.is_active ? "Patron unblocked" : "Patron blocked")
       fetchPatrons()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Action failed")
+      toast.error(_err instanceof Error ? _err.message : "Action failed")
     } finally {
       setIsTogglingBlock(false)
     }
@@ -650,7 +650,7 @@ export default function StaffPatronsPage(): React.ReactElement {
           setSelectedPatron((prev) => prev ? { ...prev, photo_url: response.photo_url } : null)
           toast.success("Photo uploaded successfully")
         } catch (_err) {
-          setPhotoUploadError(err instanceof Error ? err.message : "Failed to upload photo")
+          setPhotoUploadError(_err instanceof Error ? _err.message : "Failed to upload photo")
           toast.error("Failed to upload photo")
         } finally {
           setIsUploadingPhoto(false)
@@ -684,7 +684,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setSelectedPatron((prev) => prev ? { ...prev, photo_url: undefined } : null)
       toast.success("Photo deleted successfully")
     } catch (_err) {
-      setPhotoUploadError(err instanceof Error ? err.message : "Failed to delete photo")
+      setPhotoUploadError(_err instanceof Error ? _err.message : "Failed to delete photo")
       toast.error("Failed to delete photo")
     } finally {
       setIsUploadingPhoto(false)
@@ -816,7 +816,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setNoteCategory("general")
       loadCommunicationData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save note")
+      toast.error(_err instanceof Error ? _err.message : "Failed to save note")
     } finally {
       setIsSavingNote(false)
     }
@@ -831,7 +831,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.success("Note deleted")
       loadCommunicationData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete note")
+      toast.error(_err instanceof Error ? _err.message : "Failed to delete note")
     }
   }
 
@@ -879,7 +879,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setCommunicationSubTab("messages")
       loadCommunicationData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send message")
+      toast.error(_err instanceof Error ? _err.message : "Failed to send message")
     } finally {
       setIsSendingMessage(false)
     }
@@ -921,7 +921,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         fetchPatrons()
       }
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Payment failed")
+      toast.error(_err instanceof Error ? _err.message : "Payment failed")
     } finally {
       setIsProcessingPayment(false)
     }
@@ -960,7 +960,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setPlanNotes("")
       toast.success("Payment plan created successfully")
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create payment plan")
+      toast.error(_err instanceof Error ? _err.message : "Failed to create payment plan")
     } finally {
       setIsCreatingPlan(false)
     }
@@ -1078,7 +1078,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       const result = await findDuplicatePatrons(token, selectedPatron.id)
       setDuplicates(result.duplicates)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to find duplicates")
+      toast.error(_err instanceof Error ? _err.message : "Failed to find duplicates")
       setShowDuplicatesModal(false)
     } finally {
       setIsLoadingDuplicates(false)
@@ -1098,7 +1098,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       })
       setMergePreview(preview)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to preview merge")
+      toast.error(_err instanceof Error ? _err.message : "Failed to preview merge")
       setShowMergePreviewModal(false)
     } finally {
       setIsLoadingMergePreview(false)
@@ -1124,7 +1124,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       await selectPatron(selectedPatron)
       fetchPatrons()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to merge patrons")
+      toast.error(_err instanceof Error ? _err.message : "Failed to merge patrons")
     } finally {
       setIsMerging(false)
     }
@@ -1138,7 +1138,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       const history = await getPatronMergeHistory(token, selectedPatron.id)
       setMergeHistory(history)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load merge history")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load merge history")
       setShowMergeHistoryModal(false)
     } finally {
       setIsLoadingMergeHistory(false)
@@ -1152,7 +1152,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       const details = await getMergeAuditDetails(token, auditId)
       setSelectedMergeAudit(details)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load audit details")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load audit details")
     } finally {
       setIsLoadingAuditDetails(false)
     }
@@ -1168,7 +1168,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       const cardData = await getLibraryCardData(token, selectedPatron.id, selectedCardType)
       setLibraryCardData(cardData)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load card data")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load card data")
       setShowCardPreviewModal(false)
     } finally {
       setIsLoadingCardData(false)
@@ -1299,7 +1299,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setCardPrintReason("")
       setIsReplacementCard(false)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to print card")
+      toast.error(_err instanceof Error ? _err.message : "Failed to print card")
     } finally {
       setIsPrintingCard(false)
     }
@@ -1324,7 +1324,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         handleLoadEstateData()
       }
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to mark patron as deceased")
+      toast.error(_err instanceof Error ? _err.message : "Failed to mark patron as deceased")
     } finally {
       setIsMarkingDeceased(false)
     }
@@ -1343,7 +1343,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         notes: data.notes || "",
       })
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load estate data")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load estate data")
     } finally {
       setIsLoadingEstateData(false)
     }
@@ -1357,7 +1357,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.success("Estate contact updated")
       await handleLoadEstateData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update estate contact")
+      toast.error(_err instanceof Error ? _err.message : "Failed to update estate contact")
     } finally {
       setIsUpdatingEstateContact(false)
     }
@@ -1373,7 +1373,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setEstateResolutionNotes("")
       await handleLoadEstateData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to resolve estate")
+      toast.error(_err instanceof Error ? _err.message : "Failed to resolve estate")
     } finally {
       setIsResolvingEstate(false)
     }
@@ -1398,7 +1398,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         hold_limit: settings.hold_limit,
       })
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load account settings")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load account settings")
       setShowSettingsPanel(false)
     } finally {
       setIsLoadingSettings(false)
@@ -1413,7 +1413,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       setAccountSettings(updated)
       toast.success("Account settings saved")
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save account settings")
+      toast.error(_err instanceof Error ? _err.message : "Failed to save account settings")
     } finally {
       setIsSavingSettings(false)
     }

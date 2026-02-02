@@ -40,7 +40,7 @@ export default function StaffManagementPage(): React.ReactElement {
       const result = await listStaff(token, 1, 100, searchQuery ? { search: searchQuery } : undefined)
       setStaff(result.staff || [])
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load staff')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to load staff')
     } finally {
       setIsLoading(false)
     }
@@ -83,7 +83,7 @@ export default function StaffManagementPage(): React.ReactElement {
       setShowForm(false)
       loadStaff()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to save')
     } finally {
       setIsSubmitting(false)
     }
@@ -98,7 +98,7 @@ export default function StaffManagementPage(): React.ReactElement {
       setDeleteStaffConfirm(null)
       loadStaff()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to delete')
     }
   }
 
