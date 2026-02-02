@@ -11,6 +11,26 @@ export interface StaffDashboardStats {
   active_holds: number
   new_patrons_this_week: number
   total_patrons: number
+  // Additional metrics from backend
+  active_checkouts?: number
+  overdue_count?: number
+  pending_holds?: number
+  ready_holds?: number
+  active_patrons_30d?: number
+  outstanding_fines_total?: number
+  patrons_with_fines?: number
+  // Lost and damaged
+  lost_items_total?: number
+  lost_items_this_month?: number
+  damaged_items_pending?: number
+  items_in_mending?: number
+  claims_returned_pending?: number
+  lost_item_charges_outstanding?: number
+  // Outreach
+  active_outreach_partners?: number
+  upcoming_visits?: number
+  overdue_bulk_checkouts?: number
+  deposits_held_total?: number
 }
 
 export interface ActivityItem {
@@ -21,6 +41,9 @@ export interface ActivityItem {
   item_title?: string
   timestamp: string
 }
+
+// Patron lifecycle status type
+export type PatronStatus = 'active' | 'suspended' | 'blocked' | 'deceased'
 
 export interface Patron {
   id: number
@@ -37,6 +60,17 @@ export interface Patron {
   total_checkouts: number
   current_checkouts: number
   current_holds: number
+  photo_url?: string
+  // Lifecycle status fields
+  patron_status?: PatronStatus
+  suspension_reason?: string | null
+  suspended_until?: string | null
+  suspended_at?: string | null
+  block_reason?: string | null
+  blocked_at?: string | null
+  date_of_death?: string | null
+  estate_contact_name?: string | null
+  estate_followup_required?: boolean
 }
 
 export interface PatronSearchResult {
@@ -328,6 +362,36 @@ export async function getPatronHolds(token: string, patronId: number): Promise<H
     return await fetchApi<Hold[]>(`/staff/patrons/${patronId}/holds`, { token })
   } catch {
     throw new Error('Failed to fetch patron holds')
+  }
+}
+
+// ==================== Family / Linked Accounts Types ====================
+
+export interface LinkedAccountInfo {
+  id: number
+  first_name: string
+  last_name: string
+  email: string
+  library_card: string | null
+  is_active: boolean
+}
+
+export interface PatronFamilyResponse {
+  patron_id: number
+  parent_guardian: LinkedAccountInfo | null
+  children: LinkedAccountInfo[]
+}
+
+export async function getPatronFamily(token: string, patronId: number): Promise<PatronFamilyResponse> {
+  try {
+    return await fetchApi<PatronFamilyResponse>(`/staff/patrons/${patronId}/family`, { token })
+  } catch {
+    // Return empty family data if endpoint fails
+    return {
+      patron_id: patronId,
+      parent_guardian: null,
+      children: [],
+    }
   }
 }
 
