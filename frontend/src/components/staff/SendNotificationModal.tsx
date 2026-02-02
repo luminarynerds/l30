@@ -6,10 +6,10 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { X, Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
-import FocusTrap from 'focus-trap-react'
+import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/services/staff-api'
 import toast from 'react-hot-toast'
+import { AccessibleModal } from '../training/AccessibleModal'
 
 // ==================== Types ====================
 
@@ -178,68 +178,17 @@ export default function SendNotificationModal({
     }
   }
 
+  const modalTitle = `Send Notification - ${patron.first_name} ${patron.last_name}`
+
   return (
-    <FocusTrap
-      active={isOpen}
-      focusTrapOptions={{
-        initialFocus: false,
-        allowOutsideClick: true,
-        escapeDeactivates: false,
-        fallbackFocus: () => closeButtonRef.current || document.body,
-        returnFocusOnDeactivate: true,
-      }}
+    <AccessibleModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={modalTitle}
+      size="lg"
     >
-      <div
-        className="fixed inset-0 z-50"
-        role="presentation"
-        onKeyDown={handleKeyDown}
-      >
-        {/* Backdrop */}
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-          aria-hidden="true"
-          onClick={() => !isLoading && onClose()}
-        />
-
-        {/* Modal */}
-        <div className="fixed inset-0 flex items-center justify-center p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="notification-modal-title"
-            className="bg-lsc-white dark:bg-earth-800 rounded-2xl max-w-lg w-full shadow-xl max-h-[85vh] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2
-                    id="notification-modal-title"
-                    className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
-                  >
-                    Send Notification
-                  </h2>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                    To: {patron.first_name} {patron.last_name}
-                  </p>
-                </div>
-              </div>
-              <button
-                ref={closeButtonRef}
-                onClick={() => !isLoading && onClose()}
-                disabled={isLoading}
-                className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50"
-                aria-label="Close"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Content */}
-            <form onSubmit={handleSend} className="p-6 overflow-y-auto max-h-[calc(85vh-160px)]">
+      {/* Content */}
+      <form onSubmit={handleSend} className="space-y-4" style={{maxHeight: 'calc(85vh - 200px)', overflowY: 'auto'}}>
               {/* Notification Type */}
               <div className="mb-4">
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -383,10 +332,7 @@ export default function SendNotificationModal({
                   </>
                 )}
               </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </FocusTrap>
+      </form>
+    </AccessibleModal>
   )
 }
