@@ -51,7 +51,7 @@ export function useCheckouts(token: string | null) {
       toast.success('Item renewed successfully')
       await fetch()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to renew item')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to renew item')
     } finally {
       setRenewingId(null)
     }
@@ -178,7 +178,7 @@ export function useReadingLists(token: string | null) {
       await fetch()
       return newList
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create list')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to create list')
       return null
     } finally {
       setCreating(false)
@@ -204,7 +204,7 @@ export function useReadingLists(token: string | null) {
     try {
       return await getList(token, listId)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load list')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to load list')
       return null
     }
   }, [token])
@@ -216,7 +216,7 @@ export function useReadingLists(token: string | null) {
       toast.success('Item removed from list')
       return true
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to remove item')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to remove item')
       return false
     }
   }, [token])
@@ -238,7 +238,7 @@ export function useFinesSummary(token: string | null) {
       const data = await getMyFinesSummary(token)
       setFinesSummary(data)
     } catch (_err) {
-      console.error('Failed to load fines:', err)
+      console.error('Failed to load fines:', _err)
     }
   }, [token])
 

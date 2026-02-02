@@ -129,7 +129,7 @@ export default function StrategicPlanPage() {
       setDashboard(dashboardRes);
       setPlan(planRes);
     } catch (_err) {
-      console.error('Failed to load strategic plan data:', err);
+      console.error('Failed to load strategic plan data:', _err);
       toast.error('Failed to load strategic plan data');
     } finally {
       setLoading(false);

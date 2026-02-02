@@ -29,7 +29,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
       await forgotPassword(email)
       setIsSubmitted(true)
     } catch (_err) {
-      const authError = normalizeAuthError(err)
+      const authError = normalizeAuthError(_err)
       setError(authError.message)
     } finally {
       setIsSubmitting(false)

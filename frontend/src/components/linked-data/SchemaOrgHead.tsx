@@ -83,7 +83,7 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
 
       setMarkup(data)
     } catch (_err) {
-      console.error('Failed to load Schema.org markup:', err)
+      console.error('Failed to load Schema.org markup:', _err)
     }
   }
 

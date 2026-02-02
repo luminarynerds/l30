@@ -93,7 +93,7 @@ export default function DocumentsSection({
       )
       setDocuments(documentsList)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch documents'
+      const message = _err instanceof Error ? _err.message : 'Failed to fetch documents'
       setError(message)
       toast.error(message)
       setDocuments([])

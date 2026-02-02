@@ -130,7 +130,7 @@ export default function AdminLessonEditorPage() {
         })));
       }
     } catch (_err) {
-      console.error("Error fetching lesson:", err);
+      console.error("Error fetching lesson:", _err);
       toast.error("Failed to load lesson");
     } finally {
       setLoading(false);
@@ -195,7 +195,7 @@ export default function AdminLessonEditorPage() {
           await api.put(`/learning/questions/${question.id}`, payload);
         }
       } catch (_err) {
-        console.error("Error saving question:", err);
+        console.error("Error saving question:", _err);
       }
     }
   };

@@ -358,7 +358,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setStats(result)
     } catch (_err) {
       // Silently fail for stats - not critical
-      console.error('Failed to fetch user stats:', err)
+      console.error('Failed to fetch user stats:', _err)
     } finally {
       setStatsLoading(false)
     }
@@ -387,7 +387,7 @@ export default function AdminUsersPage(): React.ReactElement {
         setSelectedRoleId(rolesData[0].id)
       }
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch roles and permissions'
+      const message = _err instanceof Error ? _err.message : 'Failed to fetch roles and permissions'
       setRolesError(message)
       toast.error(message)
     } finally {
@@ -421,7 +421,7 @@ export default function AdminUsersPage(): React.ReactElement {
       // Update local state
       setRoles(prev => prev.map(r => r.id === roleId ? updatedRole : r))
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to update permission'
+      const message = _err instanceof Error ? _err.message : 'Failed to update permission'
       toast.error(message)
     } finally {
       setPermissionChanging(null)
@@ -439,7 +439,7 @@ export default function AdminUsersPage(): React.ReactElement {
       toast.success(`Template "${template.name}" applied successfully`)
       setShowTemplateModal(null)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to apply template'
+      const message = _err instanceof Error ? _err.message : 'Failed to apply template'
       toast.error(message)
     } finally {
       setApplyingTemplate(false)
@@ -513,7 +513,7 @@ export default function AdminUsersPage(): React.ReactElement {
         setTotalUsers(result.total)
         setCurrentPage(result.page)
       } catch (_err) {
-        const message = err instanceof Error ? err.message : 'Failed to fetch users'
+        const message = _err instanceof Error ? _err.message : 'Failed to fetch users'
         setError(message)
         toast.error(message)
       } finally {
@@ -598,7 +598,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setDeleteConfirm(null)
       fetchUsers(currentPage, searchQuery)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete user'
+      const message = _err instanceof Error ? _err.message : 'Failed to delete user'
       toast.error(message)
     }
   }
@@ -616,7 +616,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setLockConfirm(null)
       fetchUsers(currentPage, searchQuery)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to update user'
+      const message = _err instanceof Error ? _err.message : 'Failed to update user'
       toast.error(message)
     }
   }
@@ -630,7 +630,7 @@ export default function AdminUsersPage(): React.ReactElement {
       toast.success(result.message)
       setPasswordResetConfirm(null)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to send password reset'
+      const message = _err instanceof Error ? _err.message : 'Failed to send password reset'
       toast.error(message)
     }
   }
@@ -666,7 +666,7 @@ export default function AdminUsersPage(): React.ReactElement {
           : 'Users exported successfully'
       )
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to export users'
+      const message = _err instanceof Error ? _err.message : 'Failed to export users'
       toast.error(message)
     } finally {
       setExportLoading(false)

@@ -63,7 +63,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       setTrends(trendsData)
       setReports(reportsData)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to load usage statistics")
     } finally {
       setIsLoading(false)
@@ -81,7 +81,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       toast.success(`Export started! Report ID: ${report.id}`)
       setTimeout(() => fetchData(), 2000) // Refresh reports list
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to export statistics")
     } finally {
       setIsExporting(false)
@@ -96,7 +96,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       toast.success(`IMLS Survey generated! Report ID: ${report.id}`)
       setTimeout(() => fetchData(), 2000)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to generate IMLS survey")
     } finally {
       setIsGeneratingIMLS(false)
@@ -108,7 +108,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       await downloadReport(reportId)
       toast.success("Report downloaded successfully")
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to download report")
     }
   }

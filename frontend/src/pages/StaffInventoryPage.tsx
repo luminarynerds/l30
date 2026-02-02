@@ -85,7 +85,7 @@ export default function StaffInventoryPage(): React.ReactElement {
         setAudits(data.items)
       }
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsLoading(false)
     }
@@ -104,7 +104,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       setShowCopyForm(false)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -117,7 +117,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       toast.success("Item withdrawn")
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -131,7 +131,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       setActiveAudit(audit)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -147,7 +147,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       const updated = await apiFetch<Audit>(token, "/audits/" + activeAudit.id)
       setActiveAudit(updated)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Scan failed")
+      toast.error(_err instanceof Error ? _err.message : "Scan failed")
     }
   }
 
@@ -159,7 +159,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       setActiveAudit(null)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -171,7 +171,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       const data = await getItemCopyLifecycle(token, copyId)
       setLifecycleData(data)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load lifecycle")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load lifecycle")
       setSelectedCopyId(null)
     } finally {
       setLoadingLifecycle(false)

@@ -104,7 +104,7 @@ export function validatePhone(phone: string): { isValid: boolean; error?: string
   }
 
   // Check overall format (allows spaces, dashes, plus, parentheses)
-  const phoneRegex = /^[\d\s\-\+\(\)]{10,20}$/
+  const phoneRegex = /^[\d\s+(),-]{10,20}$/
   if (!phoneRegex.test(phone)) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PHONE_INVALID }
   }

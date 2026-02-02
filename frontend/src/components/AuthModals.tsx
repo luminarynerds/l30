@@ -100,7 +100,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (_err) {
-      const authError = normalizeAuthError(err)
+      const authError = normalizeAuthError(_err)
       setError(authError.message)
     } finally {
       setIsLoading(false)
@@ -130,7 +130,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (_err) {
-      const authError = normalizeAuthError(err)
+      const authError = normalizeAuthError(_err)
       setError(authError.message)
     } finally {
       setIsLoading(false)

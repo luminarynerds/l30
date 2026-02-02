@@ -55,7 +55,7 @@ export function BranchFinder({
         setBranches(withDistance)
         setFilteredBranches(withDistance)
       } catch (_err) {
-        setError(err instanceof Error ? err.message : 'Failed to load branches')
+        setError(_err instanceof Error ? _err.message : 'Failed to load branches')
       } finally {
         setLoading(false)
       }
@@ -79,15 +79,15 @@ export function BranchFinder({
       setBranches(sorted)
       applyFilters(sorted, searchQuery, selectedType)
     } catch (_err) {
-      if (err instanceof GeolocationPositionError) {
-        switch (err.code) {
-          case err.PERMISSION_DENIED:
+      if (_err instanceof GeolocationPositionError) {
+        switch (_err.code) {
+          case _err.PERMISSION_DENIED:
             setLocationError('Location permission denied. Please enable location access in your browser settings.')
             break
-          case err.POSITION_UNAVAILABLE:
+          case _err.POSITION_UNAVAILABLE:
             setLocationError('Location information unavailable.')
             break
-          case err.TIMEOUT:
+          case _err.TIMEOUT:
             setLocationError('Location request timed out. Please try again.')
             break
         }

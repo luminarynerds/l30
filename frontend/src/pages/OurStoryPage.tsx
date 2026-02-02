@@ -77,7 +77,7 @@ export default function OurStoryPage() {
       const res = await api.get("/api/v1/strategic/our-story");
       setData(res);
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
     } finally {
       setLoading(false);
     }

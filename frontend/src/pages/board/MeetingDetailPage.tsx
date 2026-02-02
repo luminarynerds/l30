@@ -94,7 +94,7 @@ export default function MeetingDetailPage() {
           }
         }
       } catch (_err) {
-        console.error(err);
+        console.error(_err);
         setError("Unable to load meeting details");
       } finally {
         setLoading(false);

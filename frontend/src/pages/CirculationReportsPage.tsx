@@ -148,7 +148,7 @@ export default function CirculationReportsPage(): React.ReactElement {
       setTrendData(reports.trends)
       setInventorySummary(reports.inventory)
     } catch (_err) {
-      console.error(err)
+      console.error(_err)
       toast.error("Failed to load reports")
     } finally {
       setIsLoading(false)

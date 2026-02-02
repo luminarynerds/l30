@@ -327,7 +327,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
       closeForm()
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsSaving(false)
     }
@@ -342,7 +342,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
       setDeleteConfirm(null)
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsDeleting(false)
     }

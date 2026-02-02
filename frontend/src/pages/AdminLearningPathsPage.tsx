@@ -20,7 +20,7 @@ export default function AdminLearningPathsPage() {
       const response = await api.get("/learning-paths");
       setPaths(response.data);
     } catch (_err) {
-      console.error("Error fetching paths:", err);
+      console.error("Error fetching paths:", _err);
     } finally {
       setLoading(false);
     }

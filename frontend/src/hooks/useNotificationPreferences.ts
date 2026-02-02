@@ -37,7 +37,7 @@ export function useNotificationPreferences(token: string | null) {
         toast.success('Notification preferences updated')
         return true
       } catch (_err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update notification preferences')
+        toast.error(_err instanceof Error ? _err.message : 'Failed to update notification preferences')
         // Refresh to revert to server state
         try {
           await fetch()

@@ -75,7 +75,7 @@ export default function BibframeWorkDetail({
       setWork(workData)
       setInstances(instancesData.items)
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Failed to load work')
+      setError(_err instanceof Error ? _err.message : 'Failed to load work')
     } finally {
       setLoading(false)
     }
