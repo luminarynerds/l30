@@ -156,6 +156,9 @@ const CareersPage = lazy(() => import('../pages/CareersPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
 // Material Cost Transparency page
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
+// Banned Books / Intellectual Freedom pages
+const BannedBooksPage = lazy(() => import('../pages/BannedBooksPage'))
+const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -327,6 +330,10 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
               {/* Seed Library (Cannabis - 21+ age verified) */}
               <Route path="seed-library" element={<SeedLibraryPage />} />
+              {/* Banned Books / Intellectual Freedom */}
+              <Route path="banned-books" element={<BannedBooksPage />} />
+              <Route path="intellectual-freedom" element={<BannedBooksPage />} />
+              <Route path="staff/book-challenges" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
