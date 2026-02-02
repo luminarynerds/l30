@@ -189,7 +189,7 @@ export function AccessibilityPresetSelector({
     (preset: AccessibilityPreset) => {
       // Apply each setting from the preset
       Object.entries(preset.settings).forEach(([key, value]) => {
-        updateSetting(key as any, value as any);
+        updateSetting(key as unknown, value as unknown);
       });
 
       setActivePresetId(preset.id);

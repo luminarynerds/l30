@@ -23,7 +23,7 @@ from ...core.security import (PASSWORD_HISTORY_COUNT, PasswordValidationError,
                               verify_reset_token, verify_token)
 from ...models.user import PasswordHistory, RefreshToken, User, UserRole
 from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
-                             MessageResponse, RefreshTokenRequest,
+                             LoginRequest, MessageResponse, RefreshTokenRequest,
                              RefreshTokenResponse, ResendVerificationRequest,
                              ResetPasswordRequest, RevokeAllSessionsResponse,
                              SessionInfo, SessionList,
@@ -241,17 +241,36 @@ async def register(
 async def login(
     request: Request,
     response: Response,
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    login_data: LoginRequest,
     db: AsyncSession = Depends(get_db),
 ):
     """Login and get JWT tokens.
 
     The access token is returned in the response body.
     The refresh token is set as an httpOnly cookie for XSS protection.
+
+    Accepts either 'email' or 'username' field for login credentials.
+    If both are provided, 'email' takes precedence.
     """
     ip_address = request.client.host if request.client else None
 
-    result = await db.execute(select(User).where(User.email == form_data.username))
+    # Get the login identifier (email takes precedence over username)
+    try:
+        login_identifier = login_data.get_login_identifier()
+    except ValueError:
+        log_security_event(
+            "LOGIN_FAILED",
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "missing_credentials"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Either email or username must be provided",
+        )
+
+    # Query user by email (treating username as email for backwards compatibility)
+    result = await db.execute(select(User).where(User.email == login_identifier))
     user = result.scalar_one_or_none()
 
     # Check if account is locked
@@ -290,7 +309,7 @@ async def login(
         # Log failed login attempt
         log_security_event(
             "LOGIN_FAILED",
-            email=form_data.username,
+            email=login_identifier,
             ip_address=ip_address,
             severity="WARNING",
             details={"reason": "invalid_credentials"},

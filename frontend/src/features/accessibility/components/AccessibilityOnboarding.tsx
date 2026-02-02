@@ -256,7 +256,7 @@ export function AccessibilityOnboarding({
 
       // Apply settings immediately
       Object.entries(settings).forEach(([key, value]) => {
-        updateSetting(key as keyof AccessibilitySettings, value as any);
+        updateSetting(key as keyof AccessibilitySettings, value as unknown);
       });
     },
     [updateSetting]

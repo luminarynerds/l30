@@ -139,7 +139,7 @@ export function QuickAccessibilityWidget({
   // Toggle functions
   const toggleTheme = useCallback(() => {
     const themes: Array<'light' | 'dark' | 'system'> = ['light', 'dark', 'system'];
-    const currentIndex = themes.indexOf(settings.theme as any);
+    const currentIndex = themes.indexOf(settings.theme as unknown);
     const nextTheme = themes[(currentIndex + 1) % themes.length];
     updateSetting('theme', nextTheme);
   }, [settings.theme, updateSetting]);

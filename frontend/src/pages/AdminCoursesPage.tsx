@@ -116,7 +116,7 @@ export default function AdminCoursesPage() {
       // Use admin=true to get all courses including unpublished
       const data = await api.get('/api/v1/learning/courses?admin=true');
       setCourses(Array.isArray(data) ? data : []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching courses:', err);
       toast.error(err.message || 'Failed to load courses');
     } finally {
@@ -136,7 +136,7 @@ export default function AdminCoursesPage() {
       toast.success('Course deleted successfully');
       setDeleteConfirm(null);
       fetchCourses();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message || 'Failed to delete course');
     } finally {
       setDeleting(false);

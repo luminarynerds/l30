@@ -108,9 +108,10 @@ export default function MeetingDetailPage() {
     try {
       const result = await api.post("/api/v1/board/meetings/" + meetingId + "/brief", {});
       setBrief(result);
-    } catch (err: any) {
-      if (err.response?.data?.detail) {
-        setError(err.response.data.detail);
+    } catch (err: unknown) {
+      const error = err as Record<string, unknown>;
+      if (error.response && typeof error.response === 'object' && 'data' in error.response && typeof (error.response as Record<string, unknown>).data === 'object' && 'detail' in (error.response as Record<string, unknown>).data) {
+        setError((error.response as Record<string, Record<string, unknown>>).data.detail as string);
       } else {
         setError("Failed to generate brief. Make sure Ollama is running.");
       }

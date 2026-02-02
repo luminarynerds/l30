@@ -42,7 +42,7 @@ export default function BoardManagementPage(): React.ReactElement {
   const tabs: Array<{
     id: TabType
     label: string
-    icon: any
+    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
   }> = [
     { id: 'members', label: 'Board Members', icon: Users },
     { id: 'meetings', label: 'Meetings', icon: Calendar },

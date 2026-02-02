@@ -62,7 +62,7 @@ export default function MeetingsSection({
         const meetings = Array.isArray(data) ? data : (data.meetings || [])
         // Sort by scheduled_date descending
         meetings.sort(
-          (a: any, b: any) =>
+          (a: unknown, b: unknown) =>
             new Date(b.scheduled_date).getTime() - new Date(a.scheduled_date).getTime()
         )
         setMeetings(meetings)
@@ -81,7 +81,7 @@ export default function MeetingsSection({
     fetchMeetings()
   }, [fetchMeetings])
 
-  const handleAddMeeting = async (formData: any) => {
+  const handleAddMeeting = async (formData: unknown) => {
     if (!token) return
 
     try {
@@ -98,7 +98,7 @@ export default function MeetingsSection({
     }
   }
 
-  const handleUpdateMeeting = async (formData: any) => {
+  const handleUpdateMeeting = async (formData: unknown) => {
     if (!token || !editingMeeting) return
 
     try {

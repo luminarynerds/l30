@@ -256,7 +256,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     <div className="flex-1">
                       <div className="flex justify-between mb-1">
                         <span className="text-sm font-medium text-gray-700">
-                          {formatContentType(type as any)}
+                          {formatContentType(type as unknown)}
                         </span>
                         <span className="text-sm text-gray-500">{count}</span>
                       </div>

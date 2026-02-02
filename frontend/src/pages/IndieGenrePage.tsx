@@ -230,7 +230,7 @@ export default function IndieGenrePage(): React.ReactElement {
               ].map((option) => (
                 <button
                   key={option.value}
-                  onClick={() => handleSortChange(option.value as any)}
+                  onClick={() => handleSortChange(option.value as unknown)}
                   className={clsx(
                     'px-3 py-1.5 text-sm rounded-lg transition-colors',
                     sort === option.value

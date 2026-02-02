@@ -179,7 +179,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
       queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
       onClose()
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to submit review')
     },
   })
@@ -578,7 +578,7 @@ function MARCEditModal({ ebookId, onClose }: {
       queryClient.invalidateQueries({ queryKey: ['marc-data', ebookId] })
       queryClient.invalidateQueries({ queryKey: ['pending-cataloging'] })
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to update MARC data')
     },
   })
@@ -814,7 +814,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
       toast.success(decision === 'verified' ? 'Author verified!' : 'Author rejected')
       queryClient.invalidateQueries({ queryKey: ['pending-author-verifications'] })
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to update author')
     },
   })
@@ -1059,7 +1059,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                       a.click()
                       window.URL.revokeObjectURL(url)
                       toast.success(`Exported ${selectedForExport.length} MARC records`)
-                    } catch (err: any) {
+                    } catch (err: unknown) {
                       toast.error(err.message || 'Export failed')
                     }
                   }}

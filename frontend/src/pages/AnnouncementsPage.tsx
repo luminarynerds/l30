@@ -434,7 +434,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Category</label>
                     <select
                       value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value as unknown })}
                       className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     >
                       {CATEGORIES.map((cat) => (
@@ -446,7 +446,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
                     <select
                       value={formData.priority}
-                      onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
+                      onChange={(e) => setFormData({ ...formData, priority: e.target.value as unknown })}
                       className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     >
                       {PRIORITIES.map((pri) => (

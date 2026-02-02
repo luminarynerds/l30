@@ -24,7 +24,7 @@ interface OllamaStatus {
 interface AIConfig {
   id: number;
   config_key: string;
-  config_value: Record<string, any>;
+  config_value: Record<string, unknown>;
   description?: string;
   updated_at?: string;
 }
@@ -58,8 +58,8 @@ export default function AdminAISettingsPage() {
   const [saving, setSaving] = useState(false);
 
   // Editable config state
-  const [briefConfig, setBriefConfig] = useState<Record<string, any>>({});
-  const [ollamaConfig, setOllamaConfig] = useState<Record<string, any>>({});
+  const [briefConfig, setBriefConfig] = useState<Record<string, unknown>>({});
+  const [ollamaConfig, setOllamaConfig] = useState<Record<string, unknown>>({});
 
   // Test generation state
   const [testPrompt, setTestPrompt] = useState("Write a brief summary about library board meetings.");
@@ -120,7 +120,7 @@ export default function AdminAISettingsPage() {
     }
   };
 
-  const saveConfig = async (configKey: string, configValue: Record<string, any>) => {
+  const saveConfig = async (configKey: string, configValue: Record<string, unknown>) => {
     setSaving(true);
     try {
       await api.put(`/api/v1/admin/ai/configs/${configKey}`, { config_value: configValue });
@@ -163,7 +163,7 @@ export default function AdminAISettingsPage() {
       setPullModelName("");
       // Refresh status after a delay - store in ref for cleanup on unmount
       pullRefreshTimeoutRef.current = setTimeout(fetchData, 5000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.response?.data?.detail || "Failed to pull model");
     } finally {
       setPulling(false);

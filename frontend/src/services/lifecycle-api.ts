@@ -18,7 +18,7 @@ export interface LifecycleEvent {
   item_copy_id: number
   event_type: LifecycleEventType
   description: string | null
-  metadata: Record<string, any>
+  metadata: Record<string, unknown>
   performed_by_id: number | null
   related_checkout_id: number | null
   related_po_id: number | null

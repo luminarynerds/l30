@@ -56,7 +56,7 @@ export default function VotingSection({
       const data = await api.get(`/api/v1/board/votes`)
       if (data && typeof data === 'object') {
         const votes = Array.isArray(data) ? data : (data.votes || [])
-        votes.sort((a: any, b: any) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
+        votes.sort((a: unknown, b: unknown) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
         setVotes(votes)
       }
     } catch (_err) {
@@ -73,7 +73,7 @@ export default function VotingSection({
     fetchVotes()
   }, [fetchVotes])
 
-  const handleAddVote = async (formData: any) => {
+  const handleAddVote = async (formData: unknown) => {
     if (!token) return
 
     try {
