@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Copy, Facebook, Mail, Share2, Linkedin, Twitter } from 'lucide-react'
-import { toast } from 'sonner'
+import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import {
   shareResource,
@@ -181,7 +181,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       const success = await shareResource(platform, resource)
 
       if (success) {
-        toast.success(`Shared on ${PLATFORM_CONFIG[platform].label}`)
+        toast.success(`Shared to ${PLATFORM_CONFIG[platform].label} successfully`)
         onShare?.(platform)
 
         // Update stats optimistically
@@ -194,13 +194,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           } as ShareStats
         })
       } else {
-        toast.error('Failed to share')
+        toast.error('Unable to share. Please try again.')
       }
 
       setIsOpen(false)
     } catch (error) {
       console.error('Share error:', error)
-      toast.error('An error occurred while sharing')
+      toast.error('Unable to share. Please try again.')
     } finally {
       setShareInProgress(null)
       setIsLoading(false)
