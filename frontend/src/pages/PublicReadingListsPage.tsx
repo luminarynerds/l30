@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
-  Heart,
+  Library,
   Loader2,
   Filter,
   X,
@@ -239,7 +239,7 @@ function EmptyState({ isDark }: { isDark: boolean }) {
       'rounded-lg p-12 text-center',
       isDark ? 'bg-earth-800 border-2 border-earth-600' : 'bg-lsc-cream border-2 border-gray-200'
     )}>
-      <Heart className={clsx(
+      <Library className={clsx(
         'w-12 h-12 mx-auto mb-4 opacity-50',
         isDark ? 'text-gray-500' : 'text-gray-400'
       )} aria-hidden="true" />
@@ -350,7 +350,7 @@ export default function PublicReadingListsPage() {
       )}>
         <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
           <div className="flex items-center gap-3 mb-4">
-            <Heart className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+            <Library className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
             <h1 className={clsx(
               'text-3xl md:text-4xl font-bold font-serif',
               isDark ? 'text-lsc-cream' : 'text-lsc-brown'
