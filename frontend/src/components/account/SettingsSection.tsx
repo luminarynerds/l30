@@ -3,6 +3,7 @@
  * Displays user profile information, privacy settings, and account deletion options
  */
 import React, { useState, useEffect } from 'react'
+import { Edit2, Save, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   Download,
@@ -30,13 +31,35 @@ interface SettingsSectionProps {
   user: User | null
   onUpdateProfile: (updates: Record<string, unknown>) => Promise<void>
   onLogout?: () => Promise<void>
+  token?: string | null
 }
 
 export const SettingsSection: React.FC<SettingsSectionProps> = ({
   user,
   onUpdateProfile,
   onLogout,
+  token,
 }) => {
+  // Profile editing state
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  const [profileData, setProfileData] = useState({
+    first_name: user?.first_name || '',
+    last_name: user?.last_name || '',
+    phone: user?.phone || '',
+  })
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
+
+  // Update profile data when user changes
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
+        phone: user.phone || '',
+      })
+    }
+  }, [user])
+
   // Deletion state
   const [eligibility, setEligibility] = useState<DeletionEligibility | null>(null)
   const [eligibilityLoading, setEligibilityLoading] = useState(false)
@@ -67,6 +90,32 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     } finally {
       setEligibilityLoading(false)
     }
+  }
+
+  const handleSaveProfile = async () => {
+    setIsSavingProfile(true)
+    try {
+      await onUpdateProfile({
+        first_name: profileData.first_name,
+        last_name: profileData.last_name,
+        phone: profileData.phone || null,
+      })
+      toast.success('Profile updated successfully')
+      setIsEditingProfile(false)
+    } catch (err) {
+      toast.error('Failed to update profile')
+    } finally {
+      setIsSavingProfile(false)
+    }
+  }
+
+  const handleCancelEdit = () => {
+    setProfileData({
+      first_name: user?.first_name || '',
+      last_name: user?.last_name || '',
+      phone: user?.phone || '',
+    })
+    setIsEditingProfile(false)
   }
 
   const handleExportData = async () => {
@@ -154,23 +203,80 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       <div className="space-y-4">
         {/* Profile Information */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Profile Information
-          </h3>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              Profile Information
+            </h3>
+            {!isEditingProfile ? (
+              <button
+                onClick={() => setIsEditingProfile(true)}
+                className="flex items-center gap-1 px-3 py-1 text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors"
+              >
+                <Edit2 className="w-4 h-4" />
+                Edit
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleCancelEdit}
+                  disabled={isSavingProfile}
+                  className="flex items-center gap-1 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+                >
+                  <X className="w-4 h-4" />
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveProfile}
+                  disabled={isSavingProfile}
+                  className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                >
+                  {isSavingProfile ? (
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  Save
+                </button>
+              </div>
+            )}
+          </div>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
             Update your account details and preferences.
           </p>
           <div className="space-y-3">
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Name
-              </label>
-              <input
-                type="text"
-                value={user?.first_name || ''}
-                disabled
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  value={isEditingProfile ? profileData.first_name : (user?.first_name || '')}
+                  onChange={(e) => setProfileData({ ...profileData, first_name: e.target.value })}
+                  disabled={!isEditingProfile}
+                  className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                    isEditingProfile
+                      ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      : 'bg-white/50 dark:bg-earth-700'
+                  }`}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  value={isEditingProfile ? profileData.last_name : (user?.last_name || '')}
+                  onChange={(e) => setProfileData({ ...profileData, last_name: e.target.value })}
+                  disabled={!isEditingProfile}
+                  className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                    isEditingProfile
+                      ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      : 'bg-white/50 dark:bg-earth-700'
+                  }`}
+                />
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -180,7 +286,27 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-700"
+              />
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                Contact library staff to change your email address
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                Phone
+              </label>
+              <input
+                type="tel"
+                value={isEditingProfile ? profileData.phone : (user?.phone || '')}
+                onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
+                disabled={!isEditingProfile}
+                placeholder={isEditingProfile ? 'Enter phone number' : 'Not provided'}
+                className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                  isEditingProfile
+                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                    : 'bg-white/50 dark:bg-earth-700'
+                }`}
               />
             </div>
           </div>
@@ -208,7 +334,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   toast.error('Failed to update privacy settings')
                 }
               }}
-              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             <div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">

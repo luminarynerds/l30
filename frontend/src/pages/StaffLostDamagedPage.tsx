@@ -24,7 +24,7 @@ import {
   ClaimsReturnedDispute, ClaimDisputeStatus,
   // Reports
   getFinancialSummary, getChargesByType, getInventorySummary,
-  getPatronRiskReportLostDamaged,
+  getPatronRiskReportLostDamaged, getMonthlyTrend,
   // Bulk operations
   bulkWriteOffLostItems, bulkAssignMending,
 } from "../services/staff-api"
@@ -110,11 +110,13 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [lostTypeFilter, setLostTypeFilter] = useState<string>("")
   const [damagedStatusFilter, setDamagedStatusFilter] = useState<string>("")
   const [claimStatusFilter, setClaimStatusFilter] = useState<string>("")
-  const [searchQuery, setSearchQuery] = useState("")
+  const [_searchQuery, _setSearchQuery] = useState("")
 
   // Selection states for bulk operations
   const [selectedLostItems, setSelectedLostItems] = useState<number[]>([])
   const [selectedMendingItems, setSelectedMendingItems] = useState<number[]>([])
+  const [lastSelectedLostIndex, setLastSelectedLostIndex] = useState<number | null>(null)
+  const [lastSelectedMendingIndex, setLastSelectedMendingIndex] = useState<number | null>(null)
 
   // Modal states
   const [showFoundModal, setShowFoundModal] = useState(false)
@@ -129,7 +131,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [selectedLostItem, setSelectedLostItem] = useState<LostItemRecord | null>(null)
   const [selectedDamagedItem, setSelectedDamagedItem] = useState<DamagedItemRecord | null>(null)
   const [selectedClaim, setSelectedClaim] = useState<ClaimsReturnedDispute | null>(null)
-  const [selectedMendingEntry, setSelectedMendingEntry] = useState<MendingQueueEntry | null>(null)
+  const [_selectedMendingEntry, _setSelectedMendingEntry] = useState<MendingQueueEntry | null>(null)
 
   // Form states
   const [foundCondition, setFoundCondition] = useState("good")
@@ -155,8 +157,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listLostItems(token, {
-        status: lostStatusFilter || undefined,
-        lost_type: lostTypeFilter || undefined,
+        ...(lostStatusFilter && { status: lostStatusFilter }),
+        ...(lostTypeFilter && { lost_type: lostTypeFilter }),
         limit: 50,
       })
     },
@@ -169,7 +171,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listDamagedItems(token, {
-        status: damagedStatusFilter || undefined,
+        ...(damagedStatusFilter && { status: damagedStatusFilter }),
         limit: 50,
       })
     },
@@ -192,7 +194,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listClaims(token, {
-        status: claimStatusFilter || undefined,
+        ...(claimStatusFilter && { status: claimStatusFilter }),
         limit: 50,
       })
     },
@@ -227,7 +229,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     enabled: !!token && activeTab === "reports",
   })
 
-  const { data: monthlyTrend } = useQuery({
+  const { data: _monthlyTrend } = useQuery({
     queryKey: ["staff-lost-damaged-trend"],
     queryFn: async () => {
       if (!token) return []
@@ -346,6 +348,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ["staff-lost-items"] })
       setShowBulkWriteOffModal(false)
       setSelectedLostItems([])
+      setLastSelectedLostIndex(null)
       setWriteOffNotes("")
     },
     onError: (error: Error) => toast.error(error.message),
@@ -361,6 +364,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ["staff-mending-queue"] })
       setShowBulkAssignModal(false)
       setSelectedMendingItems([])
+      setLastSelectedMendingIndex(null)
     },
     onError: (error: Error) => toast.error(error.message),
   })
@@ -1172,7 +1176,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     onClick={() => processFoundMutation.mutate({
                       lost_record_id: selectedLostItem.id,
                       found_condition: foundCondition,
-                      resolution_notes: resolutionNotes || undefined,
+                      ...(resolutionNotes && { resolution_notes: resolutionNotes }),
                     })}
                     disabled={processFoundMutation.isPending}
                     className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
@@ -1217,7 +1221,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <button
                     onClick={() => writeOffMutation.mutate({
                       recordId: selectedLostItem.id,
-                      notes: writeOffNotes || undefined,
+                      ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={writeOffMutation.isPending}
                     className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
@@ -1413,26 +1417,37 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 {lostItemsData?.items && lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off").length > 0 ? (
                   <>
                     <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-600 rounded-lg mb-4">
-                      {lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off").map((item) => (
+                      {(() => {
+                        const eligibleItems = lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off")
+                        const allIds = eligibleItems.map(i => i.id)
+                        return eligibleItems.map((item, index) => (
                         <label key={item.id} className="flex items-center gap-3 p-3 border-b border-lsc-border dark:border-earth-600 last:border-b-0 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={selectedLostItems.includes(item.id)}
                             onChange={(e) => {
-                              if (e.target.checked) {
+                              const shiftKey = e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey
+                              if (shiftKey && lastSelectedLostIndex !== null && lastSelectedLostIndex !== index) {
+                                const start = Math.min(lastSelectedLostIndex, index)
+                                const end = Math.max(lastSelectedLostIndex, index)
+                                const rangeIds = allIds.slice(start, end + 1)
+                                setSelectedLostItems(prev => Array.from(new Set([...prev, ...rangeIds])))
+                              } else if (e.target.checked) {
                                 setSelectedLostItems([...selectedLostItems, item.id])
                               } else {
                                 setSelectedLostItems(selectedLostItems.filter(id => id !== item.id))
                               }
+                              setLastSelectedLostIndex(index)
                             }}
                             className="rounded text-lsc-orange"
+                            title="Hold Shift to select range"
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title || `Item #${item.item_copy_id}`}</p>
                             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
                           </div>
                         </label>
-                      ))}
+                      ))})()}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
@@ -1453,7 +1468,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
-                    onClick={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]) }}
+                    onClick={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }}
                     className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                   >
                     Cancel
@@ -1461,7 +1476,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <button
                     onClick={() => bulkWriteOffMutation.mutate({
                       lost_record_ids: selectedLostItems,
-                      notes: writeOffNotes || undefined,
+                      ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={bulkWriteOffMutation.isPending || selectedLostItems.length === 0}
                     className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
@@ -1481,26 +1496,37 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 {mendingData?.items && mendingData.items.filter(i => !i.is_completed).length > 0 ? (
                   <>
                     <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-600 rounded-lg mb-4">
-                      {mendingData.items.filter(i => !i.is_completed).map((entry) => (
+                      {(() => {
+                        const eligibleItems = mendingData.items.filter(i => !i.is_completed)
+                        const allIds = eligibleItems.map(i => i.id)
+                        return eligibleItems.map((entry, index) => (
                         <label key={entry.id} className="flex items-center gap-3 p-3 border-b border-lsc-border dark:border-earth-600 last:border-b-0 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={selectedMendingItems.includes(entry.id)}
                             onChange={(e) => {
-                              if (e.target.checked) {
+                              const shiftKey = e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey
+                              if (shiftKey && lastSelectedMendingIndex !== null && lastSelectedMendingIndex !== index) {
+                                const start = Math.min(lastSelectedMendingIndex, index)
+                                const end = Math.max(lastSelectedMendingIndex, index)
+                                const rangeIds = allIds.slice(start, end + 1)
+                                setSelectedMendingItems(prev => Array.from(new Set([...prev, ...rangeIds])))
+                              } else if (e.target.checked) {
                                 setSelectedMendingItems([...selectedMendingItems, entry.id])
                               } else {
                                 setSelectedMendingItems(selectedMendingItems.filter(id => id !== entry.id))
                               }
+                              setLastSelectedMendingIndex(index)
                             }}
                             className="rounded text-lsc-orange"
+                            title="Hold Shift to select range"
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{entry.item_title || `Item #${entry.item_copy_id}`}</p>
                             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
                           </div>
                         </label>
-                      ))}
+                      ))})()}
                     </div>
                     <div className="space-y-4">
                       <div>
@@ -1538,7 +1564,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
-                    onClick={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]) }}
+                    onClick={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }}
                     className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                   >
                     Cancel
@@ -1547,7 +1573,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     onClick={() => bulkAssignMutation.mutate({
                       mending_entry_ids: selectedMendingItems,
                       assigned_to_id: parseInt(bulkAssignStaffId),
-                      priority: bulkPriority > 0 ? bulkPriority : undefined,
+                      ...(bulkPriority > 0 && { priority: bulkPriority }),
                     })}
                     disabled={bulkAssignMutation.isPending || selectedMendingItems.length === 0 || !bulkAssignStaffId}
                     className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"

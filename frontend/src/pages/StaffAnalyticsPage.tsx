@@ -52,6 +52,7 @@ import {
   formatPercent,
   formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
+import { useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
 import {
   getAnalyticsCirculationTrends,
   getAnalyticsPopularItems,
@@ -72,17 +73,6 @@ import {
 } from "../services/analytics-api"
 
 type AnalyticsTab = "circulation" | "popular" | "fines" | "patrons" | "collection"
-
-const CHART_COLORS = [
-  "#E07A3A", // lsc-orange
-  "#6A4C3B", // lsc-brown
-  "#2C2520", // lsc-dark
-  "#86C5C1", // teal
-  "#F4A261", // sandy
-  "#E76F51", // coral
-  "#2A9D8F", // dark teal
-  "#264653", // dark blue
-]
 
 interface DateRange {
   startDate: string
@@ -159,6 +149,8 @@ function CirculationTab({
 }) {
   const [data, setData] = useState<CirculationTrendData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   useEffect(() => {
     async function fetchData() {
@@ -275,37 +267,33 @@ function CirculationTab({
         >
           <ResponsiveContainer width="100%" height={350}>
             <AreaChart data={data.trends}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
               <XAxis
                 dataKey="date"
                 tickFormatter={formatDate}
-                stroke="#6b7280"
+                stroke={chartColors.axis}
                 fontSize={12}
               />
-              <YAxis stroke="#6b7280" fontSize={12} />
+              <YAxis stroke={chartColors.axis} fontSize={12} />
               <Tooltip
                 labelFormatter={(value) => formatShortDate(value as string)}
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
+                contentStyle={tooltipStyle}
               />
               <Legend />
               <Area
                 type="monotone"
                 dataKey="checkouts"
                 name="Checkouts"
-                stroke={CHART_COLORS[0]}
-                fill={CHART_COLORS[0]}
+                stroke={chartColors.primary[0]}
+                fill={chartColors.primary[0]}
                 fillOpacity={0.3}
               />
               <Area
                 type="monotone"
                 dataKey="returns"
                 name="Returns"
-                stroke={CHART_COLORS[1]}
-                fill={CHART_COLORS[1]}
+                stroke={chartColors.primary[1]}
+                fill={chartColors.primary[1]}
                 fillOpacity={0.3}
               />
             </AreaChart>
@@ -332,19 +320,13 @@ function CirculationTab({
         >
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={data.byDayOfWeek}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="day" stroke="#6b7280" fontSize={12} />
-              <YAxis stroke="#6b7280" fontSize={12} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+              <XAxis dataKey="day" stroke={chartColors.axis} fontSize={12} />
+              <YAxis stroke={chartColors.axis} fontSize={12} />
+              <Tooltip contentStyle={tooltipStyle} />
               <Legend />
-              <Bar dataKey="checkouts" name="Checkouts" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="returns" name="Returns" fill={CHART_COLORS[1]} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="checkouts" name="Checkouts" fill={chartColors.primary[0]} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="returns" name="Returns" fill={chartColors.primary[1]} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </AccessibleChartWrapper>
@@ -363,6 +345,8 @@ function PopularItemsTab({
   const [data, setData] = useState<PopularItemData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [viewMode, setViewMode] = useState<"checkouts" | "holds">("checkouts")
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   useEffect(() => {
     async function fetchData() {
@@ -481,16 +465,10 @@ function PopularItemsTab({
                   label={(entry) => entry.category}
                 >
                   {data.byCategory.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#fff",
-                    border: "1px solid #e5e7eb",
-                    borderRadius: "8px",
-                  }}
-                />
+                <Tooltip contentStyle={tooltipStyle} />
                 <Legend />
               </RechartsPieChart>
             </ResponsiveContainer>
@@ -545,6 +523,8 @@ function FinesTab({
   const [payments, setPayments] = useState<PaymentMethodData | null>(null)
   const [waivers, setWaivers] = useState<WaivedFineData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   useEffect(() => {
     async function fetchData() {
@@ -656,31 +636,27 @@ function FinesTab({
           </h3>
           <ResponsiveContainer width="100%" height={250}>
             <LineChart data={summary.trends}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="date" tickFormatter={formatDate} stroke="#6b7280" fontSize={12} />
-              <YAxis stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${v}`} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+              <XAxis dataKey="date" tickFormatter={formatDate} stroke={chartColors.axis} fontSize={12} />
+              <YAxis stroke={chartColors.axis} fontSize={12} tickFormatter={(v) => `$${v}`} />
               <Tooltip
                 labelFormatter={(value) => formatShortDate(value as string)}
                 formatter={(value: number) => formatCurrency(value)}
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
+                contentStyle={tooltipStyle}
               />
               <Legend />
               <Line
                 type="monotone"
                 dataKey="collected"
                 name="Collected"
-                stroke={CHART_COLORS[3]}
+                stroke={chartColors.primary[3]}
                 strokeWidth={2}
               />
               <Line
                 type="monotone"
                 dataKey="assessed"
                 name="New Fines"
-                stroke={CHART_COLORS[5]}
+                stroke={chartColors.primary[5]}
                 strokeWidth={2}
               />
             </LineChart>
@@ -696,18 +672,14 @@ function FinesTab({
             </h3>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={aging.brackets} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis type="number" stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${v}`} />
-                <YAxis type="category" dataKey="bracket" stroke="#6b7280" fontSize={12} width={80} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis type="number" stroke={chartColors.axis} fontSize={12} tickFormatter={(v) => `$${v}`} />
+                <YAxis type="category" dataKey="bracket" stroke={chartColors.axis} fontSize={12} width={80} />
                 <Tooltip
                   formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{
-                    backgroundColor: "#fff",
-                    border: "1px solid #e5e7eb",
-                    borderRadius: "8px",
-                  }}
+                  contentStyle={tooltipStyle}
                 />
-                <Bar dataKey="amount" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
+                <Bar dataKey="amount" fill={chartColors.primary[0]} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -736,16 +708,12 @@ function FinesTab({
                   labelLine={false}
                 >
                   {payments.methods.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
                   ))}
                 </Pie>
                 <Tooltip
                   formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{
-                    backgroundColor: "#fff",
-                    border: "1px solid #e5e7eb",
-                    borderRadius: "8px",
-                  }}
+                  contentStyle={tooltipStyle}
                 />
               </RechartsPieChart>
             </ResponsiveContainer>
@@ -811,6 +779,8 @@ function PatronsTab({
 }) {
   const [data, setData] = useState<PatronStatsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   useEffect(() => {
     async function fetchData() {
@@ -916,23 +886,19 @@ function PatronsTab({
         </h3>
         <ResponsiveContainer width="100%" height={300}>
           <AreaChart data={data.registrationTrends}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="date" tickFormatter={formatDate} stroke="#6b7280" fontSize={12} />
-            <YAxis stroke="#6b7280" fontSize={12} />
+            <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+            <XAxis dataKey="date" tickFormatter={formatDate} stroke={chartColors.axis} fontSize={12} />
+            <YAxis stroke={chartColors.axis} fontSize={12} />
             <Tooltip
               labelFormatter={(value) => formatShortDate(value as string)}
-              contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e5e7eb",
-                borderRadius: "8px",
-              }}
+              contentStyle={tooltipStyle}
             />
             <Area
               type="monotone"
               dataKey="registrations"
               name="New Registrations"
-              stroke={CHART_COLORS[0]}
-              fill={CHART_COLORS[0]}
+              stroke={chartColors.primary[0]}
+              fill={chartColors.primary[0]}
               fillOpacity={0.3}
             />
           </AreaChart>
@@ -948,17 +914,11 @@ function PatronsTab({
           </h3>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={data.activityDistribution}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="range" stroke="#6b7280" fontSize={12} />
-              <YAxis stroke="#6b7280" fontSize={12} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
-              <Bar dataKey="count" name="Patrons" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+              <XAxis dataKey="range" stroke={chartColors.axis} fontSize={12} />
+              <YAxis stroke={chartColors.axis} fontSize={12} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="count" name="Patrons" fill={chartColors.primary[0]} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1001,6 +961,8 @@ function CollectionTab({
 }) {
   const [data, setData] = useState<CollectionUsageData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
 
   useEffect(() => {
     async function fetchData() {
@@ -1082,16 +1044,10 @@ function CollectionTab({
                 label={(entry) => entry.category}
               >
                 {data.byCategory.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
                 ))}
               </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
+              <Tooltip contentStyle={tooltipStyle} />
             </RechartsPieChart>
           </ResponsiveContainer>
         </div>
@@ -1104,17 +1060,11 @@ function CollectionTab({
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={data.byCategory} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis type="number" stroke="#6b7280" fontSize={12} />
-              <YAxis type="category" dataKey="category" stroke="#6b7280" fontSize={12} width={100} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
-              <Bar dataKey="turnoverRate" name="Turnover Rate" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+              <XAxis type="number" stroke={chartColors.axis} fontSize={12} />
+              <YAxis type="category" dataKey="category" stroke={chartColors.axis} fontSize={12} width={100} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="turnoverRate" name="Turnover Rate" fill={chartColors.primary[0]} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

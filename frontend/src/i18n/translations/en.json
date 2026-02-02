@@ -505,6 +505,8 @@
     "youreAllSet": "You're all set!",
     "yourLibraryCardNumber": "Your Library Card Number:",
     "redirectingToAccount": "Redirecting you to your account...",
+    "preparingWelcomeTour": "Preparing your welcome tour...",
+    "startingWelcomeTour": "Starting welcome tour...",
     "emailHint": "We'll use this to send you important updates",
     "emailHintExtended": "We use this to send you important updates about your account and items you have on hold.",
     "createPassword": "Create a Password",
