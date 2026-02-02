@@ -1412,18 +1412,44 @@ export default function AccountPage(): React.ReactElement {
                         These are the devices currently logged into your account. If you see a session you don't recognize, revoke it immediately and change your password.
                       </p>
 
+                      {/* Revoke All Other Sessions */}
+                      {sessions.sessions.filter(s => !s.is_current).length > 0 && (
+                        <div className="mb-4 p-3 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <LogOut className="w-5 h-5 text-red-600" />
+                              <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                                {sessions.sessions.filter(s => !s.is_current).length} other active session{sessions.sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}
+                              </span>
+                            </div>
+                            <button
+                              onClick={sessions.revokeAllOthers}
+                              disabled={sessions.revokingAll}
+                              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                            >
+                              {sessions.revokingAll ? (
+                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                              ) : (
+                                <LogOut className="w-4 h-4" />
+                              )}
+                              Sign Out Everywhere Else
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       {sessions.loading ? (
                         <div className="flex justify-center py-8">
                           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                         </div>
-                      ) : sessions.length === 0 ? (
+                      ) : sessions.sessions.length === 0 ? (
                         <div className="text-center py-8">
                           <Monitor className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
                         </div>
                       ) : (
                         <div className="space-y-3">
-                          {sessions.map(session => (
+                          {sessions.sessions.map(session => (
                             <div
                               key={session.id}
                               className={`p-4 rounded-2xl border-2 ${
@@ -1446,15 +1472,18 @@ export default function AccountPage(): React.ReactElement {
                                   <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
                                     {session.ip_address && <p>IP: {session.ip_address}</p>}
                                     <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
+                                    {session.last_active_at && (
+                                      <p>Last active: {new Date(session.last_active_at).toLocaleString()}</p>
+                                    )}
                                   </div>
                                 </div>
                                 {!session.is_current && (
                                   <button
-                                    onClick={() => handleRevokeSession(session.id)}
-                                    disabled={revokingSessionId === session.id}
+                                    onClick={() => sessions.revoke(session.id)}
+                                    disabled={sessions.revokingId === session.id}
                                     className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                                   >
-                                    {revokingSessionId === session.id ? (
+                                    {sessions.revokingId === session.id ? (
                                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                                     ) : (
                                       'Revoke'
