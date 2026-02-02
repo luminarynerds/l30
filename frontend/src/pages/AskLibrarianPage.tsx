@@ -246,7 +246,7 @@ export default function AskLibrarianPage() {
                     >
                       howdy@littleschitt.com
                     </a>{" "}
-                    or (613) 555-1234.
+                    or (555) 123-4567.
                   </p>
                 </div>
               </div>
