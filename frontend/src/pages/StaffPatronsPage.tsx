@@ -228,6 +228,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     selectedIds: bulkSelectedIds,
     setSelectedIds: setBulkSelectedIds,
     toggleSelection: toggleBulkSelection,
+    toggleSelectionWithRange: toggleBulkSelectionWithRange,
     isSelected: isBulkSelected,
     clearSelection: clearBulkSelection,
   } = useBulkSelection()
@@ -1866,7 +1867,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                    {filteredPatrons.map((patron) => (
+                    {filteredPatrons.map((patron, index) => (
                       <div
                         key={patron.id}
                         className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
@@ -1877,15 +1878,16 @@ export default function StaffPatronsPage(): React.ReactElement {
                             : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                         }`}
                       >
-                        {/* Bulk Selection Checkbox */}
+                        {/* Bulk Selection Checkbox - supports shift-click for range selection */}
                         {isBulkMode && (
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
-                              toggleBulkSelection(patron.id)
+                              const allIds = filteredPatrons.map(p => p.id)
+                              toggleBulkSelectionWithRange(patron.id, index, allIds, e.shiftKey)
                             }}
                             className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
-                            aria-label={isBulkSelected(patron.id) ? "Deselect patron" : "Select patron"}
+                            aria-label={isBulkSelected(patron.id) ? "Deselect patron" : "Select patron. Hold Shift to select range"}
                           >
                             {isBulkSelected(patron.id) ? (
                               <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
