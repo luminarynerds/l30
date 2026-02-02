@@ -237,7 +237,6 @@ export function useReconnectingWebSocket(
       wsRef.current = ws
 
       ws.onopen = () => {
-        console.log('[WebSocket] Connected')
         updateConnectionState('connected')
         resetReconnectState()
 
@@ -267,7 +266,6 @@ export function useReconnectingWebSocket(
 
           // Handle subscription confirmations
           if (message.event_type === 'subscribed' || message.event_type === 'unsubscribed') {
-            console.log(`[WebSocket] ${message.event_type} to channel: ${message.channel}`)
             return
           }
 
@@ -284,8 +282,7 @@ export function useReconnectingWebSocket(
         onError?.(event)
       }
 
-      ws.onclose = (event) => {
-        console.log('[WebSocket] Closed:', event.code, event.reason)
+      ws.onclose = (_event) => {
         clearAllTimers()
         awaitingPongRef.current = false
 
@@ -300,8 +297,6 @@ export function useReconnectingWebSocket(
           updateConnectionState('reconnecting')
           const delay = getNextReconnectDelay()
           setReconnectAttempts(prev => prev + 1)
-
-          console.log(`[WebSocket] Scheduling reconnect in ${delay}ms (attempt ${reconnectAttempts + 1})`)
 
           reconnectTimeoutRef.current = setTimeout(() => {
             connect()
@@ -348,7 +343,6 @@ export function useReconnectingWebSocket(
 
   // Manual reconnect
   const reconnect = useCallback(() => {
-    console.log('[WebSocket] Manual reconnect requested')
     disconnect()
 
     // Reset reconnect state for fresh start
@@ -376,7 +370,6 @@ export function useReconnectingWebSocket(
     } else {
       // Queue message for when connection is restored
       messageQueueRef.current.push(message)
-      console.log('[WebSocket] Message queued (not connected)')
     }
   }, [])
 

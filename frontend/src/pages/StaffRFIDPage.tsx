@@ -347,12 +347,12 @@ export default function StaffRFIDPage(): React.ReactElement {
         break
 
       case "batch_progress":
-        // Batch operation progress - could update a progress bar
-        console.log(`Batch ${event.operation} progress: ${event.processed}/${event.total_items}`)
+        // Batch operation progress - could update a progress bar in the future
         break
 
       default:
-        console.log("Unknown WebSocket event:", event)
+        // Unknown event type - ignore silently
+        break
     }
   }, [activeTab, loadDashboard, loadAlerts, loadReaders])
 
@@ -368,12 +368,8 @@ export default function StaffRFIDPage(): React.ReactElement {
     enabled: isAuthenticated && user?.role !== "PATRON",
     subscriptions: ["all"],
     onMessage: handleWebSocketMessage,
-    onStateChange: (state) => {
-      if (state === "connected") {
-        console.log("[RFID] WebSocket connected for real-time updates")
-      } else if (state === "disconnected") {
-        console.log("[RFID] WebSocket disconnected")
-      }
+    onStateChange: () => {
+      // Connection state changes are reflected in the UI via connectionState
     },
     initialReconnectDelay: 1000,
     maxReconnectDelay: 30000,
