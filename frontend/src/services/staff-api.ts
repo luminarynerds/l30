@@ -11,6 +11,26 @@ export interface StaffDashboardStats {
   active_holds: number
   new_patrons_this_week: number
   total_patrons: number
+  // Additional metrics from backend
+  active_checkouts?: number
+  overdue_count?: number
+  pending_holds?: number
+  ready_holds?: number
+  active_patrons_30d?: number
+  outstanding_fines_total?: number
+  patrons_with_fines?: number
+  // Lost and damaged
+  lost_items_total?: number
+  lost_items_this_month?: number
+  damaged_items_pending?: number
+  items_in_mending?: number
+  claims_returned_pending?: number
+  lost_item_charges_outstanding?: number
+  // Outreach
+  active_outreach_partners?: number
+  upcoming_visits?: number
+  overdue_bulk_checkouts?: number
+  deposits_held_total?: number
 }
 
 export interface ActivityItem {
