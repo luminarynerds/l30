@@ -76,7 +76,7 @@ class BoardMeeting(Base):
 
     # Relationships - specify foreign_keys to avoid ambiguity
     documents = relationship(
-        "BoardDocument", back_populates="meeting", cascade="all, delete-orphan"
+        "BoardDocument", back_populates="meeting", cascade="all, delete-orphan", foreign_keys="[BoardDocument.meeting_id]"
     )
     agenda_items = relationship(
         "AgendaItem", back_populates="meeting", cascade="all, delete-orphan"
