@@ -137,7 +137,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   }
 
   return (
-    <aside className="w-64 flex-shrink-0">
+    <aside className="w-full lg:w-64 lg:flex-shrink-0">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
