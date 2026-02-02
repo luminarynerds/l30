@@ -57,7 +57,7 @@ export default function FAQPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Find answers to common questions about the Little Schitt Creek Regional Library.
+          Find answers to common questions about the Little Schitt Creek Regional Library, Somewhere North.
           Can't find what you're looking for? <Link to="/contact" className="text-lsc-orange underline decoration-2 underline-offset-2 hover:decoration-lsc-orange/50">Contact us</Link> and we'll be happy to help.
         </p>
       </section>
@@ -162,10 +162,10 @@ export default function FAQPage(): React.ReactElement {
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a
-            href="tel:6135551234"
+            href="tel:5551234567"
             className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-2xl border border-lsc-border dark:border-earth-600 transition-colors"
           >
-            Call (613) 555-1234
+            Call (555) 123-4567
           </a>
         </div>
       </section>
