@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
@@ -182,7 +182,7 @@ describe('Breadcrumbs Accessibility', () => {
       const ariaHiddenElements = container.querySelectorAll('[aria-hidden="true"]')
       ariaHiddenElements.forEach((element) => {
         // Verify these are the separator elements
-        expect(element.textContent).toMatch(/[\/›→]/)
+        expect(element.textContent).toMatch(/[/›→]/)
       })
     })
   })
