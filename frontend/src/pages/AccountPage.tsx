@@ -53,6 +53,8 @@ export default function AccountPage(): React.ReactElement {
   const [mode, setMode] = useState<AuthMode>('login')
   const [activeTab, setActiveTab] = useState<AccountTab>('overview')
   const [showPassword, setShowPassword] = useState(false)
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
 
   // Use custom hooks for data management
   const checkouts = useCheckouts(token)
