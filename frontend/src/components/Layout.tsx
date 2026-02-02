@@ -218,6 +218,19 @@ export default function Layout(): React.ReactElement {
                 {/* Search */}
                 <HeaderSearch />
 
+                {/* Dark mode quick toggle */}
+                <button
+                  onClick={toggleTheme}
+                  className="flex items-center justify-center w-9 h-9 rounded-full text-lsc-cream hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                >
+                  {isDark ? (
+                    <Sun aria-hidden="true" className="w-5 h-5" />
+                  ) : (
+                    <Moon aria-hidden="true" className="w-5 h-5" />
+                  )}
+                </button>
+
                 {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
                 {!isAuthenticated && (
                   <button
