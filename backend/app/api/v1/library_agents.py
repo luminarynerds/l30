@@ -62,6 +62,7 @@ class MessageResponse(BaseModel):
     agent_role: str
     response: str
     session_id: str
+    conversation_id: int
     detected_intent: Optional[str] = None
     suggested_followups: Optional[List[str]] = None
 
@@ -199,6 +200,7 @@ async def chat_with_agent(
     )
     db.add(conversation)
     await db.commit()
+    await db.refresh(conversation)
 
     # Generate suggested follow-ups
     suggested_followups = get_suggested_followups(agent, detected_intent)
@@ -208,6 +210,7 @@ async def chat_with_agent(
         agent_role=agent.role,
         response=agent_response,
         session_id=session_id,
+        conversation_id=conversation.id,
         detected_intent=detected_intent,
         suggested_followups=suggested_followups,
     )
