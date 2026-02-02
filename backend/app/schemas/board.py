@@ -486,3 +486,399 @@ class BriefResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============ Committee Schemas ============
+
+
+class CommitteeBase(BaseModel):
+    name: str = Field(..., max_length=200)
+    committee_type: str = Field("standing", max_length=30)
+    status: str = Field("active", max_length=30)
+    description: Optional[str] = None
+    purpose: Optional[str] = None
+    responsibilities: Optional[str] = None
+    meeting_schedule: Optional[str] = Field(None, max_length=500)
+    default_meeting_location: Optional[str] = Field(None, max_length=500)
+    min_members: int = 3
+    max_members: Optional[int] = None
+    quorum_requirement: int = 2
+    chair_term_months: int = 12
+    member_term_months: int = 24
+    is_public: bool = True
+    public_description: Optional[str] = None
+
+
+class CommitteeCreate(CommitteeBase):
+    parent_committee_id: Optional[int] = None
+    established_date: Optional[datetime] = None
+
+
+class CommitteeUpdate(BaseModel):
+    name: Optional[str] = Field(None, max_length=200)
+    committee_type: Optional[str] = Field(None, max_length=30)
+    status: Optional[str] = Field(None, max_length=30)
+    description: Optional[str] = None
+    purpose: Optional[str] = None
+    responsibilities: Optional[str] = None
+    meeting_schedule: Optional[str] = Field(None, max_length=500)
+    default_meeting_location: Optional[str] = Field(None, max_length=500)
+    min_members: Optional[int] = None
+    max_members: Optional[int] = None
+    quorum_requirement: Optional[int] = None
+    chair_term_months: Optional[int] = None
+    member_term_months: Optional[int] = None
+    is_public: Optional[bool] = None
+    public_description: Optional[str] = None
+    dissolution_date: Optional[datetime] = None
+    dissolution_reason: Optional[str] = None
+
+
+class CommitteeResponse(CommitteeBase):
+    id: int
+    parent_committee_id: Optional[int] = None
+    established_date: Optional[datetime] = None
+    dissolution_date: Optional[datetime] = None
+    dissolution_reason: Optional[str] = None
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CommitteeMemberBase(BaseModel):
+    role: str = Field("member", max_length=30)
+    appointed_date: datetime
+    term_end_date: Optional[datetime] = None
+    appointment_notes: Optional[str] = None
+
+
+class CommitteeMemberCreate(CommitteeMemberBase):
+    committee_id: int
+    board_member_id: int
+
+
+class CommitteeMemberUpdate(BaseModel):
+    role: Optional[str] = Field(None, max_length=30)
+    term_end_date: Optional[datetime] = None
+    is_active: Optional[bool] = None
+    appointment_notes: Optional[str] = None
+
+
+class CommitteeMemberRemove(BaseModel):
+    removal_reason: Optional[str] = None
+
+
+class CommitteeMemberResponse(CommitteeMemberBase):
+    id: int
+    committee_id: int
+    board_member_id: int
+    is_active: bool = True
+    removed_date: Optional[datetime] = None
+    removal_reason: Optional[str] = None
+    removed_by_id: Optional[int] = None
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Motion Schemas ============
+
+
+class MotionBase(BaseModel):
+    motion_type: str = Field("main", max_length=30)
+    motion_number: Optional[str] = Field(None, max_length=50)
+    title: str = Field(..., max_length=500)
+    motion_text: str
+    rationale: Optional[str] = None
+
+
+class MotionCreate(MotionBase):
+    meeting_id: int
+    moved_by_id: int
+    parent_motion_id: Optional[int] = None
+    amended_text: Optional[str] = None
+
+
+class MotionUpdate(BaseModel):
+    motion_number: Optional[str] = Field(None, max_length=50)
+    title: Optional[str] = Field(None, max_length=500)
+    motion_text: Optional[str] = None
+    rationale: Optional[str] = None
+    discussion_notes: Optional[str] = None
+    outcome_notes: Optional[str] = None
+
+
+class MotionSecond(BaseModel):
+    seconded_by_id: int
+
+
+class MotionRefer(BaseModel):
+    referred_to_committee_id: int
+    referred_notes: Optional[str] = None
+
+
+class MotionTable(BaseModel):
+    tabled_until: Optional[datetime] = None
+    tabled_reason: Optional[str] = None
+
+
+class MotionWithdraw(BaseModel):
+    withdrawn_reason: Optional[str] = None
+
+
+class MotionResponse(MotionBase):
+    id: int
+    meeting_id: int
+    status: str
+    parent_motion_id: Optional[int] = None
+    amended_text: Optional[str] = None
+    moved_by_id: int
+    moved_at: datetime
+    seconded_by_id: Optional[int] = None
+    seconded_at: Optional[datetime] = None
+    discussion_opened_at: Optional[datetime] = None
+    discussion_closed_at: Optional[datetime] = None
+    discussion_notes: Optional[str] = None
+    vote_id: Optional[int] = None
+    vote_called_at: Optional[datetime] = None
+    outcome_recorded_at: Optional[datetime] = None
+    outcome_notes: Optional[str] = None
+    referred_to_committee_id: Optional[int] = None
+    referred_at: Optional[datetime] = None
+    referred_notes: Optional[str] = None
+    tabled_at: Optional[datetime] = None
+    tabled_until: Optional[datetime] = None
+    tabled_reason: Optional[str] = None
+    withdrawn_at: Optional[datetime] = None
+    withdrawn_reason: Optional[str] = None
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Resolution Schemas ============
+
+
+class ResolutionBase(BaseModel):
+    resolution_number: str = Field(..., max_length=50)
+    title: str = Field(..., max_length=500)
+    preamble: Optional[str] = None
+    resolution_text: str
+    summary: Optional[str] = None
+    category: Optional[str] = Field(None, max_length=100)
+    tags: Optional[List[str]] = []
+    is_public: bool = True
+
+
+class ResolutionCreate(ResolutionBase):
+    originating_motion_id: Optional[int] = None
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+    proposed_by_id: Optional[int] = None
+    proposed_date: Optional[datetime] = None
+    effective_date: Optional[datetime] = None
+    expiration_date: Optional[datetime] = None
+
+
+class ResolutionUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=500)
+    preamble: Optional[str] = None
+    resolution_text: Optional[str] = None
+    summary: Optional[str] = None
+    category: Optional[str] = Field(None, max_length=100)
+    tags: Optional[List[str]] = None
+    is_public: Optional[bool] = None
+    effective_date: Optional[datetime] = None
+    expiration_date: Optional[datetime] = None
+
+
+class ResolutionAdopt(BaseModel):
+    adopted_vote_id: int
+    effective_date: Optional[datetime] = None
+
+
+class ResolutionSupersede(BaseModel):
+    supersedes_resolution_id: int
+
+
+class ResolutionRescind(BaseModel):
+    rescinded_by_motion_id: int
+    rescinded_reason: Optional[str] = None
+
+
+class ResolutionResponse(ResolutionBase):
+    id: int
+    status: str
+    originating_motion_id: Optional[int] = None
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+    proposed_date: Optional[datetime] = None
+    proposed_by_id: Optional[int] = None
+    adopted_date: Optional[datetime] = None
+    adopted_vote_id: Optional[int] = None
+    effective_date: Optional[datetime] = None
+    expiration_date: Optional[datetime] = None
+    supersedes_resolution_id: Optional[int] = None
+    superseded_by_resolution_id: Optional[int] = None
+    superseded_date: Optional[datetime] = None
+    rescinded_date: Optional[datetime] = None
+    rescinded_by_motion_id: Optional[int] = None
+    rescinded_reason: Optional[str] = None
+    published_date: Optional[datetime] = None
+    published_by_id: Optional[int] = None
+    attachment_document_ids: Optional[List[int]] = []
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Public Comment Schemas ============
+
+
+class PublicCommentBase(BaseModel):
+    comment_type: str = Field("written", max_length=30)
+    commenter_name: str = Field(..., max_length=200)
+    commenter_email: Optional[str] = Field(None, max_length=255)
+    commenter_phone: Optional[str] = Field(None, max_length=50)
+    commenter_address: Optional[str] = None
+    organization: Optional[str] = Field(None, max_length=200)
+    is_resident: Optional[bool] = None
+    subject: Optional[str] = Field(None, max_length=500)
+    comment_text: str
+
+
+class PublicCommentCreate(PublicCommentBase):
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+
+
+class PublicCommentUpdate(BaseModel):
+    subject: Optional[str] = Field(None, max_length=500)
+    comment_text: Optional[str] = None
+    include_in_minutes: Optional[bool] = None
+    redact_contact_info: Optional[bool] = None
+
+
+class PublicCommentModerate(BaseModel):
+    status: str = Field(..., pattern="^(approved|rejected)$")
+    moderation_notes: Optional[str] = None
+    rejection_reason: Optional[str] = None
+
+
+class PublicCommentReadIntoRecord(BaseModel):
+    reading_notes: Optional[str] = None
+    time_allocated_seconds: Optional[int] = None
+
+
+class PublicCommentStaffResponse(BaseModel):
+    staff_response: str
+
+
+class PublicCommentResponse(PublicCommentBase):
+    id: int
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+    status: str
+    submitted_at: datetime
+    moderated_by_id: Optional[int] = None
+    moderated_at: Optional[datetime] = None
+    moderation_notes: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    read_at: Optional[datetime] = None
+    read_by_id: Optional[int] = None
+    reading_notes: Optional[str] = None
+    time_allocated_seconds: Optional[int] = None
+    speaker_order: Optional[int] = None
+    include_in_minutes: bool = True
+    redact_contact_info: bool = True
+    staff_response: Optional[str] = None
+    staff_response_by_id: Optional[int] = None
+    staff_response_at: Optional[datetime] = None
+    board_response: Optional[str] = None
+    board_response_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# Public-facing comment submission (limited fields exposed)
+class PublicCommentSubmit(BaseModel):
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+    commenter_name: str = Field(..., max_length=200)
+    commenter_email: Optional[str] = Field(None, max_length=255)
+    commenter_phone: Optional[str] = Field(None, max_length=50)
+    organization: Optional[str] = Field(None, max_length=200)
+    is_resident: Optional[bool] = None
+    subject: Optional[str] = Field(None, max_length=500)
+    comment_text: str = Field(..., max_length=5000)
+
+
+# ============ Public Comment Period Schemas ============
+
+
+class CommentPeriodBase(BaseModel):
+    title: str = Field(..., max_length=200)
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    opens_at: datetime
+    closes_at: datetime
+    scheduled_start_time: Optional[datetime] = None
+    max_comments: Optional[int] = None
+    max_speakers: Optional[int] = None
+    time_per_speaker_seconds: int = 180
+    allow_written: bool = True
+    allow_in_person: bool = True
+    allow_virtual: bool = True
+    require_advance_signup: bool = False
+
+
+class CommentPeriodCreate(CommentPeriodBase):
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+
+
+class CommentPeriodUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=200)
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    opens_at: Optional[datetime] = None
+    closes_at: Optional[datetime] = None
+    scheduled_start_time: Optional[datetime] = None
+    max_comments: Optional[int] = None
+    max_speakers: Optional[int] = None
+    time_per_speaker_seconds: Optional[int] = None
+    allow_written: Optional[bool] = None
+    allow_in_person: Optional[bool] = None
+    allow_virtual: Optional[bool] = None
+    require_advance_signup: Optional[bool] = None
+    is_active: Optional[bool] = None
+
+
+class CommentPeriodResponse(CommentPeriodBase):
+    id: int
+    meeting_id: int
+    agenda_item_id: Optional[int] = None
+    actual_start_time: Optional[datetime] = None
+    actual_end_time: Optional[datetime] = None
+    is_active: bool = True
+    created_at: datetime
+    created_by_id: int
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
