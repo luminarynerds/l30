@@ -90,13 +90,68 @@ const quickAccessSections: QuickAccessSection[] = [
   },
 ]
 
-const timeSlots = [
+/**
+ * Default time slots for makerspace equipment reservations.
+ *
+ * TODO: Replace with dynamic time slots based on library operating hours.
+ * The backend Room model has an operating_hours JSONB field that stores
+ * hours by day of week (e.g., {monday: {open: "09:00", close: "21:00"}, ...}).
+ *
+ * To implement dynamic slots:
+ * 1. Add operating_hours to MakerspaceResource type in makerspace-api.ts
+ * 2. Fetch operating hours from API
+ * 3. Generate slots based on selected date's day of week
+ * 4. Filter out past time slots for today
+ *
+ * Example: generateTimeSlots(operatingHours, selectedDate, slotDurationMinutes)
+ */
+const DEFAULT_TIME_SLOTS = [
   '9:00 AM - 11:00 AM',
   '11:00 AM - 1:00 PM',
   '1:00 PM - 3:00 PM',
   '3:00 PM - 5:00 PM',
   '5:00 PM - 7:00 PM',
 ]
+
+/**
+ * Generate time slots from operating hours (for future use)
+ * @param openTime - Opening time in HH:MM format (24-hour)
+ * @param closeTime - Closing time in HH:MM format (24-hour)
+ * @param slotDurationMinutes - Duration of each slot in minutes (default: 120)
+ * @returns Array of time slot strings
+ */
+function generateTimeSlotsFromHours(
+  openTime: string,
+  closeTime: string,
+  slotDurationMinutes: number = 120
+): string[] {
+  const slots: string[] = []
+
+  const [openHour, openMin] = openTime.split(':').map(Number)
+  const [closeHour, closeMin] = closeTime.split(':').map(Number)
+
+  const openMinutes = openHour * 60 + openMin
+  const closeMinutes = closeHour * 60 + closeMin
+
+  for (let startMinutes = openMinutes; startMinutes + slotDurationMinutes <= closeMinutes; startMinutes += slotDurationMinutes) {
+    const endMinutes = startMinutes + slotDurationMinutes
+
+    const formatTime = (minutes: number): string => {
+      const hours = Math.floor(minutes / 60)
+      const mins = minutes % 60
+      const period = hours >= 12 ? 'PM' : 'AM'
+      const displayHours = hours > 12 ? hours - 12 : hours === 0 ? 12 : hours
+      return mins === 0 ? `${displayHours}:00 ${period}` : `${displayHours}:${mins.toString().padStart(2, '0')} ${period}`
+    }
+
+    slots.push(`${formatTime(startMinutes)} - ${formatTime(endMinutes)}`)
+  }
+
+  return slots
+}
+
+// Use default slots for now until operating hours are available from API
+const timeSlots = DEFAULT_TIME_SLOTS
 
 export default function MakerspacePage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('equipment')
@@ -595,15 +650,34 @@ export default function MakerspacePage(): React.ReactElement {
 
                 {/* Time Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  <label id="time-slot-label" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                     Select Time Slot
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    {timeSlots.map((slot) => (
+                  <div
+                    role="listbox"
+                    aria-labelledby="time-slot-label"
+                    aria-required="true"
+                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"
+                  >
+                    {timeSlots.map((slot, index) => (
                       <button
                         key={slot}
+                        role="option"
+                        aria-selected={selectedTime === slot}
+                        tabIndex={selectedTime === slot || (!selectedTime && index === 0) ? 0 : -1}
                         onClick={() => setSelectedTime(slot)}
-                        className={`px-3 py-2 rounded-2xl text-sm font-medium border transition-colors ${
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                            e.preventDefault()
+                            const nextIndex = (index + 1) % timeSlots.length
+                            setSelectedTime(timeSlots[nextIndex])
+                          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                            e.preventDefault()
+                            const prevIndex = (index - 1 + timeSlots.length) % timeSlots.length
+                            setSelectedTime(timeSlots[prevIndex])
+                          }
+                        }}
+                        className={`px-3 py-2 rounded-2xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
                           selectedTime === slot
                             ? 'bg-lsc-orange text-white border-lsc-600'
                             : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
