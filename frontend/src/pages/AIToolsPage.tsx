@@ -220,7 +220,7 @@ export default function AIToolsPage(): React.ReactElement {
       const demoResponse = getDemoResponse(message)
       const assistantMessage: ChatMessage = { role: 'assistant', content: demoResponse }
       setErnieMessages(prev => [...prev, assistantMessage])
-    } catch (err) {
+    } catch (_err) {
       const errorMsg = 'Unable to get a response right now. Please wait a moment and try again. If this continues, the service may be temporarily unavailable.'
       setErnieError(errorMsg)
       setErnieMessages(prev => prev.slice(0, -1))

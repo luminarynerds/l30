@@ -40,7 +40,7 @@ export const SkillAssessment: React.FC<Props> = ({
       setInitialLoading(true);
       const data = await skillsApi.getQuestions(skillId!);
       setQuestions(data);
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load questions';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');
@@ -98,7 +98,7 @@ export const SkillAssessment: React.FC<Props> = ({
       });
       setErrors({});
       onShowToast?.('Question added successfully', 'success');
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to add question';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');
@@ -120,7 +120,7 @@ export const SkillAssessment: React.FC<Props> = ({
       setQuestions((prev) => prev.filter((_, i) => i !== index));
       setDeleteQuestionConfirm(null);
       onShowToast?.('Question deleted', 'success');
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to delete question';
       onShowToast?.(errorMessage, 'error');
     }
@@ -161,7 +161,7 @@ export const SkillAssessment: React.FC<Props> = ({
 
       await skillsApi.reorderQuestions(skillId, orderMap);
       onShowToast?.('Questions reordered', 'success');
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to reorder questions';
       onShowToast?.(errorMessage, 'error');
       loadQuestions();

@@ -50,7 +50,7 @@ export default function AskLibrarianPage() {
     try {
       const data = await api.get("/api/v1/library-agents/");
       setAgents(data);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to load library staff");
     } finally {
       setLoading(false);
@@ -116,7 +116,7 @@ export default function AskLibrarianPage() {
           sessionId: response.session_id,
         };
       });
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to send message");
     } finally {
       setIsTyping(false);
@@ -130,7 +130,7 @@ export default function AskLibrarianPage() {
         helpful,
       });
       toast.success("Thank you for your feedback!");
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to submit feedback");
     }
   };

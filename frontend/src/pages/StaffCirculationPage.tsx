@@ -88,7 +88,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       setItemBarcode("")
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Checkout failed") } finally { setIsCheckingOut(false) }
+    } catch (_err) { toast.error(err instanceof Error ? err.message : "Checkout failed") } finally { setIsCheckingOut(false) }
   }
 
   const handleCheckin = async (e: React.FormEvent) => {
@@ -106,7 +106,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         const checkouts = await getPatronCheckouts(token, selectedPatron.id)
         setPatronCheckouts(checkouts)
       }
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Check-in failed") } finally { setIsCheckingIn(false) }
+    } catch (_err) { toast.error(err instanceof Error ? err.message : "Check-in failed") } finally { setIsCheckingIn(false) }
   }
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })

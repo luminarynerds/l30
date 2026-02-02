@@ -129,7 +129,7 @@ export default function AdminLessonEditorPage() {
           explanation: q.explanation || "",
         })));
       }
-    } catch (err) {
+    } catch (_err) {
       console.error("Error fetching lesson:", err);
       toast.error("Failed to load lesson");
     } finally {
@@ -194,7 +194,7 @@ export default function AdminLessonEditorPage() {
         } else {
           await api.put(`/learning/questions/${question.id}`, payload);
         }
-      } catch (err) {
+      } catch (_err) {
         console.error("Error saving question:", err);
       }
     }
@@ -228,7 +228,7 @@ export default function AdminLessonEditorPage() {
     if (question.id && !question.isNew) {
       try {
         await api.delete(`/learning/questions/${question.id}`);
-      } catch (err) {
+      } catch (_err) {
         toast.error("Failed to delete question");
         return;
       }

@@ -92,7 +92,7 @@ export default function MinutesSection({
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       )
       setMinutes(minutesList)
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch minutes'
       setError(message)
       toast.error(message)
@@ -110,7 +110,7 @@ export default function MinutesSection({
       const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
       // Filter out cancelled meetings
       setMeetings(meetingsList.filter((m: BoardMeeting) => !m.is_cancelled))
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to fetch meetings:', err)
     }
   }, [token])

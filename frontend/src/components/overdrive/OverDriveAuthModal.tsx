@@ -71,7 +71,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
       } else {
         setError(result.message || 'Authentication failed. Please check your credentials.')
       }
-    } catch (err) {
+    } catch (_err) {
       setError('Unable to connect to OverDrive. Please try again.')
     } finally {
       setLoading(false)

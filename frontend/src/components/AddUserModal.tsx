@@ -85,7 +85,7 @@ export default function AddUserModal({
       setErrors({})
       onSuccess()
       onClose()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to create user'
       toast.error(message)
       setErrors({ submit: message })

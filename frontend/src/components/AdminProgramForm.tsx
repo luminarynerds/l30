@@ -113,7 +113,7 @@ export default function AdminProgramForm({
         is_active: typeof formData.is_active === 'boolean' ? formData.is_active : formData.is_active === 'true',
       }
       await onSubmit(submitData)
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     }
   }

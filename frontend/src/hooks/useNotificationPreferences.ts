@@ -20,7 +20,7 @@ export function useNotificationPreferences(token: string | null) {
     try {
       const data = await getNotificationPreferences(token)
       setPreferences(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load notification preferences. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -36,7 +36,7 @@ export function useNotificationPreferences(token: string | null) {
         setPreferences(result.preferences)
         toast.success('Notification preferences updated')
         return true
-      } catch (err) {
+      } catch (_err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update notification preferences')
         // Refresh to revert to server state
         try {

@@ -125,7 +125,7 @@ export const RubricAssessment: React.FC<Props> = ({
 
       showToast?.('Assessment saved', 'success');
       onSave?.(assessment);
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to save';
       setError(message);
       showToast?.(message, 'error');
@@ -177,7 +177,7 @@ export const RubricAssessment: React.FC<Props> = ({
 
       showToast?.('Assessment completed!', 'success');
       onComplete?.(assessment);
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to complete';
       setError(message);
       showToast?.(message, 'error');
