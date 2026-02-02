@@ -196,7 +196,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         type="checkbox"
         checked={isSelected}
         onChange={onChange}
-        className="w-4 h-4 mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="w-4 h-4 mt-0.5 rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
         aria-label={`Include ${source.name} in search`}
         aria-describedby={`source-desc-${source.id}`}
       />
@@ -237,7 +237,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
       </div>
 
       {/* Checkmark */}
-      {isSelected && <Check className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true" />}
+      {isSelected && <Check className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />}
     </label>
   )
 }

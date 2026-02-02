@@ -25,10 +25,13 @@ import {
   type PeriodType,
   type ExportFormat
 } from "../services/usage-statistics-api"
+import { useUsageStatisticsColors, useChartTooltipStyle } from "../hooks/useChartColors"
 
 export default function UsageStatisticsPage(): React.ReactElement {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
+  const statsColors = useUsageStatisticsColors()
+  const tooltipStyle = useChartTooltipStyle()
   const [dashboard, setDashboard] = useState<UsageStatisticsDashboard | null>(null)
   const [trends, setTrends] = useState<MonthOverMonthTrend[]>([])
   const [reports, setReports] = useState<StatisticalReport[]>([])
@@ -402,13 +405,13 @@ export default function UsageStatisticsPage(): React.ReactElement {
             {trends.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={trends}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="period" />
-                  <YAxis />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={statsColors.grid} />
+                  <XAxis dataKey="period" stroke={statsColors.axis} />
+                  <YAxis stroke={statsColors.axis} />
+                  <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
-                  <Line type="monotone" dataKey="value" stroke="#E97D30" strokeWidth={2} name="Value" />
-                  <Line type="monotone" dataKey="change_from_previous" stroke="#8884d8" strokeWidth={2} name="Change" />
+                  <Line type="monotone" dataKey="value" stroke={statsColors.primary} strokeWidth={2} name="Value" />
+                  <Line type="monotone" dataKey="change_from_previous" stroke={statsColors.secondary} strokeWidth={2} name="Change" />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
