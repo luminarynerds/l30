@@ -19,6 +19,8 @@ from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem, ItemStatus, ItemType
 from ...models.user import User, UserRole
 from ...schemas.catalog import (
+    BulkUpdateRequest,
+    BulkUpdateResponse,
     CatalogAdvancedSearchResponse,
     CatalogItemCreate,
     CatalogItemResponse,
@@ -29,6 +31,9 @@ from ...schemas.catalog import (
     CoverPopulateResponse,
     CoverPopulateResultItem,
     CoverStatsResponse,
+    DuplicateCandidate,
+    DuplicateCheckRequest,
+    DuplicateCheckResponse,
 )
 from ...services.catalog_marc_service import catalog_marc_service
 from .auth import get_current_user
@@ -43,6 +48,258 @@ async def require_staff_role(current_user: User = Depends(get_current_user)) -> 
             status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
         )
     return current_user
+
+
+async def check_for_duplicates(
+    db: AsyncSession,
+    isbn: str | None = None,
+    title: str | None = None,
+    author: str | None = None,
+    exclude_id: int | None = None,
+) -> list[DuplicateCandidate]:
+    """
+    Check for potential duplicate catalog items.
+
+    Args:
+        db: Database session
+        isbn: ISBN to check for exact match
+        title: Title for fuzzy matching
+        author: Author for fuzzy matching
+        exclude_id: Item ID to exclude from results (for updates)
+
+    Returns:
+        List of potential duplicate candidates with match confidence scores
+    """
+    duplicates = []
+
+    # 1. ISBN exact match (highest confidence)
+    if isbn:
+        clean_isbn = isbn.replace("-", "").replace(" ", "").strip()
+        if clean_isbn:
+            query = select(CatalogItem).where(
+                func.replace(func.replace(CatalogItem.isbn, "-", ""), " ", "") == clean_isbn
+            )
+            if exclude_id:
+                query = query.where(CatalogItem.id != exclude_id)
+
+            result = await db.execute(query)
+            items = result.scalars().all()
+
+            for item in items:
+                duplicates.append(DuplicateCandidate(
+                    id=item.id,
+                    title=item.title,
+                    author=item.author,
+                    isbn=item.isbn,
+                    item_type=item.item_type,
+                    publication_year=item.publication_year,
+                    match_type="isbn",
+                    match_confidence=1.0,
+                ))
+
+    # 2. Title + Author match (high confidence)
+    if title and author and not duplicates:
+        # Clean and normalize for comparison
+        title_clean = title.lower().strip()
+        author_clean = author.lower().strip()
+
+        # Escape SQL ILIKE special characters
+        title_escaped = title_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        author_escaped = author_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+        query = select(CatalogItem).where(
+            func.lower(CatalogItem.title).ilike(f"%{title_escaped}%"),
+            func.lower(CatalogItem.author).ilike(f"%{author_escaped}%"),
+        )
+        if exclude_id:
+            query = query.where(CatalogItem.id != exclude_id)
+
+        result = await db.execute(query)
+        items = result.scalars().all()
+
+        for item in items:
+            # Calculate similarity (simple approach)
+            title_match = title_clean in (item.title or "").lower() or (item.title or "").lower() in title_clean
+            author_match = author_clean in (item.author or "").lower() or (item.author or "").lower() in author_clean
+
+            if title_match and author_match:
+                # Calculate confidence based on exact vs partial match
+                confidence = 0.85
+                if title_clean == (item.title or "").lower():
+                    confidence += 0.1
+                if author_clean == (item.author or "").lower():
+                    confidence += 0.05
+
+                duplicates.append(DuplicateCandidate(
+                    id=item.id,
+                    title=item.title,
+                    author=item.author,
+                    isbn=item.isbn,
+                    item_type=item.item_type,
+                    publication_year=item.publication_year,
+                    match_type="title_author",
+                    match_confidence=min(confidence, 1.0),
+                ))
+
+    # 3. Title-only match (lower confidence, only if no other matches)
+    elif title and not duplicates:
+        title_clean = title.lower().strip()
+        title_escaped = title_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+        query = select(CatalogItem).where(
+            func.lower(CatalogItem.title) == title_clean
+        )
+        if exclude_id:
+            query = query.where(CatalogItem.id != exclude_id)
+
+        result = await db.execute(query)
+        items = result.scalars().all()
+
+        for item in items:
+            duplicates.append(DuplicateCandidate(
+                id=item.id,
+                title=item.title,
+                author=item.author,
+                isbn=item.isbn,
+                item_type=item.item_type,
+                publication_year=item.publication_year,
+                match_type="title",
+                match_confidence=0.6,
+            ))
+
+    # Sort by confidence descending
+    duplicates.sort(key=lambda x: x.match_confidence, reverse=True)
+
+    return duplicates[:10]  # Limit to top 10
+
+
+@router.post("/check-duplicates", response_model=DuplicateCheckResponse)
+@limiter.limit("60/minute")
+async def check_catalog_duplicates(
+    request: Request,
+    check_request: DuplicateCheckRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Check for potential duplicate catalog items before creating/updating.
+
+    Checks by:
+    1. ISBN exact match (confidence: 1.0)
+    2. Title + Author match (confidence: 0.85-1.0)
+    3. Title-only exact match (confidence: 0.6)
+
+    Staff-only endpoint.
+    """
+    if not check_request.isbn and not check_request.title:
+        raise HTTPException(
+            status_code=400,
+            detail="At least ISBN or title is required for duplicate check"
+        )
+
+    duplicates = await check_for_duplicates(
+        db=db,
+        isbn=check_request.isbn,
+        title=check_request.title,
+        author=check_request.author,
+        exclude_id=check_request.exclude_id,
+    )
+
+    has_duplicates = len(duplicates) > 0
+
+    # Generate message
+    message = None
+    if has_duplicates:
+        if duplicates[0].match_type == "isbn":
+            message = f"Found {len(duplicates)} item(s) with matching ISBN"
+        elif duplicates[0].match_type == "title_author":
+            message = f"Found {len(duplicates)} item(s) with similar title and author"
+        else:
+            message = f"Found {len(duplicates)} item(s) with matching title"
+
+    return DuplicateCheckResponse(
+        has_duplicates=has_duplicates,
+        duplicates=duplicates,
+        message=message,
+    )
+
+
+@router.post("/bulk-update", response_model=BulkUpdateResponse)
+@limiter.limit("10/minute")
+async def bulk_update_catalog_items(
+    request: Request,
+    bulk_request: BulkUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Bulk update multiple catalog items.
+
+    Supports updating: status, location, subjects.
+    Maximum 100 items per request.
+
+    Staff-only endpoint.
+    """
+    allowed_fields = {"status", "location", "subjects"}
+
+    # Validate update fields
+    invalid_fields = set(bulk_request.updates.keys()) - allowed_fields
+    if invalid_fields:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid fields for bulk update: {', '.join(invalid_fields)}. Allowed: {', '.join(allowed_fields)}"
+        )
+
+    if not bulk_request.updates:
+        raise HTTPException(status_code=400, detail="No updates provided")
+
+    # Validate status if provided
+    if "status" in bulk_request.updates:
+        try:
+            ItemStatus(bulk_request.updates["status"])
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status: {bulk_request.updates['status']}"
+            )
+
+    success_count = 0
+    failure_count = 0
+    errors = []
+
+    for item_id in bulk_request.item_ids:
+        try:
+            result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
+            item = result.scalar_one_or_none()
+
+            if not item:
+                failure_count += 1
+                errors.append({"id": item_id, "error": "Item not found"})
+                continue
+
+            # Apply updates
+            for field, value in bulk_request.updates.items():
+                if field == "status":
+                    item.status = ItemStatus(value)
+                else:
+                    setattr(item, field, value)
+
+            success_count += 1
+
+        except Exception as e:
+            failure_count += 1
+            errors.append({"id": item_id, "error": str(e)})
+            logger.error(f"Error updating item {item_id}: {e}")
+
+    if success_count > 0:
+        await db.commit()
+        await invalidate_catalog_cache()
+
+    return BulkUpdateResponse(
+        success_count=success_count,
+        failure_count=failure_count,
+        errors=errors,
+    )
 
 
 @router.get("", response_model=CatalogPaginatedResponse)
