@@ -46,7 +46,7 @@ export const LANGUAGE_METADATA: Record<Language, LanguageMetadata> = {
     flag: '🇺🇸',
     direction: 'ltr',
     iso: 'en',
-    regions: ['United States', 'United Kingdom', 'Canada', 'Australia'],
+    regions: ['United States', 'United Kingdom', 'Australia'],
   },
 
   es: {
@@ -66,7 +66,7 @@ export const LANGUAGE_METADATA: Record<Language, LanguageMetadata> = {
     flag: '🇫🇷',
     direction: 'ltr',
     iso: 'fr',
-    regions: ['France', 'Canada', 'Belgium', 'Switzerland'],
+    regions: ['France', 'Belgium', 'Switzerland'],
   },
 
   de: {
