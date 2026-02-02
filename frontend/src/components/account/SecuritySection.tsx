@@ -11,6 +11,10 @@ import {
   Smartphone,
   RefreshCw,
   Monitor,
+  Shield,
+  ShieldCheck,
+  ShieldOff,
+  LogOut,
 } from 'lucide-react'
 import { Session } from '../../services/api'
 
@@ -20,8 +24,39 @@ interface SecuritySectionProps {
   revokingSessionId: number | null
   onSessionRefresh: () => void
   onRevokeSession: (sessionId: number) => void
+  onRevokeAllOtherSessions?: () => void
+  isRevokingAllSessions?: boolean
   onChangePassword: (currentPassword: string, newPassword: string, confirmPassword: string) => void
   isChangingPassword: boolean
+}
+
+// Password strength calculation
+function calculatePasswordStrength(password: string): { score: number; label: string; color: string } {
+  let score = 0
+
+  // Length checks
+  if (password.length >= 8) score += 1
+  if (password.length >= 12) score += 1
+  if (password.length >= 16) score += 1
+
+  // Character variety
+  if (/[a-z]/.test(password)) score += 1
+  if (/[A-Z]/.test(password)) score += 1
+  if (/[0-9]/.test(password)) score += 1
+  if (/[^a-zA-Z0-9]/.test(password)) score += 1
+
+  // Normalize to 0-4 scale
+  const normalizedScore = Math.min(4, Math.floor(score / 2))
+
+  const levels = [
+    { label: 'Very Weak', color: 'bg-red-500' },
+    { label: 'Weak', color: 'bg-orange-500' },
+    { label: 'Fair', color: 'bg-yellow-500' },
+    { label: 'Good', color: 'bg-lime-500' },
+    { label: 'Strong', color: 'bg-green-500' },
+  ]
+
+  return { score: normalizedScore, ...levels[normalizedScore] }
 }
 
 export const SecuritySection: React.FC<SecuritySectionProps> = ({
@@ -30,6 +65,8 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   revokingSessionId,
   onSessionRefresh,
   onRevokeSession,
+  onRevokeAllOtherSessions,
+  isRevokingAllSessions,
   onChangePassword,
   isChangingPassword,
 }) => {
@@ -123,9 +160,30 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
-                Password must be at least 8 characters long
-              </p>
+              {/* Password Strength Indicator */}
+              {passwordData.newPassword && (
+                <div className="mt-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="flex-1 h-2 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-300 ${calculatePasswordStrength(passwordData.newPassword).color}`}
+                        style={{ width: `${(calculatePasswordStrength(passwordData.newPassword).score + 1) * 20}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-[70px]">
+                      {calculatePasswordStrength(passwordData.newPassword).label}
+                    </span>
+                  </div>
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    Use 12+ characters with uppercase, lowercase, numbers, and symbols for best security
+                  </p>
+                </div>
+              )}
+              {!passwordData.newPassword && (
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                  Password must be at least 8 characters long
+                </p>
+              )}
             </div>
 
             {/* Confirm Password */}
@@ -177,6 +235,46 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           </form>
         </div>
 
+        {/* Two-Factor Authentication Section */}
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <Shield className="w-5 h-5" />
+            Two-Factor Authentication
+          </h3>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            Add an extra layer of security to your account by requiring a verification code in addition to your password.
+          </p>
+
+          <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
+            <div className="flex items-start gap-4">
+              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
+                <ShieldOff className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  Two-factor authentication is not enabled
+                </p>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                  Protect your account with an authenticator app like Google Authenticator or Authy.
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">
+              <button
+                type="button"
+                disabled
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange/50 text-white rounded-2xl cursor-not-allowed"
+              >
+                <ShieldCheck className="w-5 h-5" />
+                Enable 2FA (Coming Soon)
+              </button>
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                Two-factor authentication will be available in an upcoming update.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Active Sessions Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
           <div className="flex items-center justify-between mb-4">
@@ -184,19 +282,47 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               <Smartphone className="w-5 h-5" />
               Active Sessions
             </h3>
-            <button
-              onClick={onSessionRefresh}
-              disabled={sessionsLoading}
-              className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
-              Refresh
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onSessionRefresh}
+                disabled={sessionsLoading}
+                className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
           </div>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
             These are the devices currently logged into your account. If you see a session you
             don't recognize, revoke it immediately and change your password.
           </p>
+
+          {/* Revoke All Other Sessions Button */}
+          {sessions.filter(s => !s.is_current).length > 0 && onRevokeAllOtherSessions && (
+            <div className="mb-4 p-3 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <LogOut className="w-5 h-5 text-red-600" />
+                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    {sessions.filter(s => !s.is_current).length} other active session{sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}
+                  </span>
+                </div>
+                <button
+                  onClick={onRevokeAllOtherSessions}
+                  disabled={isRevokingAllSessions}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                >
+                  {isRevokingAllSessions ? (
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  ) : (
+                    <LogOut className="w-4 h-4" />
+                  )}
+                  Sign Out Everywhere Else
+                </button>
+              </div>
+            </div>
+          )}
 
           {sessionsLoading ? (
             <div className="flex justify-center py-8">
@@ -234,6 +360,9 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
                         {session.ip_address && <p>IP: {session.ip_address}</p>}
                         <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
+                        {session.last_active_at && (
+                          <p>Last active: {new Date(session.last_active_at).toLocaleString()}</p>
+                        )}
                       </div>
                     </div>
                     {!session.is_current && (

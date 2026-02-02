@@ -59,17 +59,21 @@ export default function StaffCirculationPage(): React.ReactElement {
     } catch { toast.error("Search failed") } finally { setIsSearching(false) }
   }
 
-  const selectPatron = async (patron: Patron) => {
+  const selectPatron = useCallback(async (patron: Patron) => {
     setSelectedPatron(patron)
     setSearchResults([])
     setPatronQuery("")
+    // Auto-focus checkout input for active patrons to speed up workflow
+    if (patron.is_active) {
+      setTimeout(() => checkoutInputRef.current?.focus(), 100)
+    }
     if (!token) return
     setLoadingCheckouts(true)
     try {
       const checkouts = await getPatronCheckouts(token, patron.id)
       setPatronCheckouts(checkouts)
     } catch { toast.error("Failed to load checkouts") } finally { setLoadingCheckouts(false) }
-  }
+  }, [token])
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -160,7 +164,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (searchResults.length > 0 && selectedResultIndex >= 0) {
       selectPatron(searchResults[selectedResultIndex])
     }
-  }, [searchResults, selectedResultIndex])
+  }, [searchResults, selectedResultIndex, selectPatron])
 
   const handleQuickCheckout = useCallback(() => {
     if (selectedPatron && selectedPatron.is_active) {
@@ -212,6 +216,10 @@ export default function StaffCirculationPage(): React.ReactElement {
                   <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label="Search patrons by name, email, or card number" placeholder="Search by name, email, or card number (Ctrl+F)" className="flex-1 px-3 md:px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
                   <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
                 </form>
+                {/* Screen reader announcement for search results */}
+                <div className="sr-only" aria-live="polite" aria-atomic="true">
+                  {searchResults.length > 0 && `${searchResults.length} patron${searchResults.length === 1 ? '' : 's'} found. Use arrow keys to navigate.`}
+                </div>
                 {searchResults.length > 0 && (
                   <div className="mt-4 space-y-2" role="listbox" aria-label="Search results">
                     {searchResults.map((patron, index) => (

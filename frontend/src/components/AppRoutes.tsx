@@ -123,7 +123,6 @@ const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
-const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 const StaffHomeboundPage = lazy(() => import('../pages/StaffHomeboundPage'))
 // Streaming pages
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
@@ -151,7 +150,7 @@ function PageLoadingFallback() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-cream-50">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto mb-4"></div>
+        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto mb-4"></div>
         <p className="text-earth-600">{t('common.loading')}</p>
       </div>
     </div>

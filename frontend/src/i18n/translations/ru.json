@@ -25,6 +25,13 @@
     "login": "Войти",
     "logout": "Выйти",
     "register": "Регистрация",
+    "explore": "Обзор",
+    "help": "Помощь",
+    "settings": "Настройки",
+    "appearance": "Оформление",
+    "language": "Язык",
+    "publicReadingLists": "Публичные списки чтения",
+    "databases": "Базы данных",
     "freeEbooks": "Бесплатные книги"
   },
   "header": {
