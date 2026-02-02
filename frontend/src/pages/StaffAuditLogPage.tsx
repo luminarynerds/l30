@@ -7,9 +7,12 @@ import {
   getActionLabel,
   getResourceTypeLabel,
   getPrivacyLabel,
+  checkCanRevert,
+  revertAuditAction,
   RESOURCE_TYPES,
   AUDIT_ACTIONS,
   PrivacyAuditLog,
+  CanRevertResponse,
 } from "../services/audit-log-api"
 import {
   FileText,
@@ -24,6 +27,9 @@ import {
   ArrowRight,
   Clock,
   X,
+  Undo2,
+  RotateCcw,
+  AlertTriangle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -48,6 +54,12 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
   // Selected log detail
   const [selectedLog, setSelectedLog] = useState<PrivacyAuditLog | null>(null)
+
+  // Revert functionality state
+  const [revertStatus, setRevertStatus] = useState<CanRevertResponse | null>(null)
+  const [isCheckingRevert, setIsCheckingRevert] = useState(false)
+  const [isReverting, setIsReverting] = useState(false)
+  const [showRevertConfirm, setShowRevertConfirm] = useState(false)
 
   // Auth check
   useEffect(() => {
@@ -97,6 +109,62 @@ export default function StaffAuditLogPage(): React.ReactElement {
     setAction("")
     setDaysBack(30)
     setPage(1)
+  }
+
+  // Check if current user is an admin (can revert actions)
+  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
+
+  // Check if selected log can be reverted when modal opens
+  const checkRevertStatus = useCallback(async (logId: number) => {
+    if (!token || !isAdmin) return
+    setIsCheckingRevert(true)
+    setRevertStatus(null)
+    try {
+      const status = await checkCanRevert(token, logId)
+      setRevertStatus(status)
+    } catch (error) {
+      setRevertStatus({ can_revert: false, reason: "Failed to check revert status" })
+    } finally {
+      setIsCheckingRevert(false)
+    }
+  }, [token, isAdmin])
+
+  // Handle opening the detail modal
+  const handleSelectLog = (log: PrivacyAuditLog) => {
+    setSelectedLog(log)
+    setShowRevertConfirm(false)
+    setRevertStatus(null)
+    if (isAdmin) {
+      checkRevertStatus(log.id)
+    }
+  }
+
+  // Handle closing the detail modal
+  const handleCloseModal = () => {
+    setSelectedLog(null)
+    setShowRevertConfirm(false)
+    setRevertStatus(null)
+  }
+
+  // Handle revert action
+  const handleRevert = async () => {
+    if (!token || !selectedLog) return
+    setIsReverting(true)
+    try {
+      const result = await revertAuditAction(token, selectedLog.id)
+      if (result.success) {
+        toast.success(result.message || "Action reverted successfully")
+        handleCloseModal()
+        fetchLogs() // Refresh the log list
+      } else {
+        toast.error(result.message || "Failed to revert action")
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to revert action")
+    } finally {
+      setIsReverting(false)
+      setShowRevertConfirm(false)
+    }
   }
 
   const formatDate = (dateStr: string) => {
@@ -299,7 +367,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                     {logs.map((log) => (
                       <tr
                         key={log.id}
-                        onClick={() => setSelectedLog(log)}
+                        onClick={() => handleSelectLog(log)}
                         className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors"
                       >
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -317,9 +385,17 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                            {getActionLabel(log.action)}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                              {getActionLabel(log.action)}
+                            </span>
+                            {log.reverted_from_log_id && (
+                              <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                                <RotateCcw className="w-3 h-3" />
+                                Reverted #{log.reverted_from_log_id}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -388,7 +464,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 Audit Log Details
               </h3>
               <button
-                onClick={() => setSelectedLog(null)}
+                onClick={handleCloseModal}
                 className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
@@ -423,9 +499,17 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
               <div>
                 <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase">Action</p>
-                <span className="inline-block mt-1 px-3 py-1 text-sm font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                  {getActionLabel(selectedLog.action)}
-                </span>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                    {getActionLabel(selectedLog.action)}
+                  </span>
+                  {selectedLog.reverted_from_log_id && (
+                    <span className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                      <RotateCcw className="w-3 h-3" />
+                      Reverted from #{selectedLog.reverted_from_log_id}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -469,12 +553,107 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 </div>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
+              {/* Revert button - only shown for ADMIN and SUPER_ADMIN */}
+              {isAdmin && (
+                <div className="relative group">
+                  <button
+                    onClick={() => setShowRevertConfirm(true)}
+                    disabled={isCheckingRevert || !revertStatus?.can_revert}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                      isCheckingRevert || !revertStatus?.can_revert
+                        ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                        : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                    }`}
+                  >
+                    {isCheckingRevert ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <Undo2 className="w-4 h-4" />
+                    )}
+                    Undo This Change
+                  </button>
+                  {/* Tooltip for disabled state */}
+                  {!isCheckingRevert && revertStatus && !revertStatus.can_revert && (
+                    <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block z-10">
+                      <div className="bg-gray-900 text-white text-xs rounded-lg px-3 py-2 max-w-xs whitespace-nowrap shadow-lg">
+                        {revertStatus.reason || "This action cannot be reverted"}
+                        <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+              {!isAdmin && <div />}
               <button
-                onClick={() => setSelectedLog(null)}
+                onClick={handleCloseModal}
                 className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Revert Confirmation Modal */}
+      {showRevertConfirm && selectedLog && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Confirm Revert
+                </h3>
+              </div>
+            </div>
+            <div className="p-4 space-y-4">
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                Are you sure you want to undo this privacy change?
+              </p>
+              <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 uppercase mb-2">This will change</p>
+                <div className="flex items-center gap-3 text-sm">
+                  <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                    {getPrivacyLabel(selectedLog.new_privacy)}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <span className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                    {getPrivacyLabel(selectedLog.old_privacy)}
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                This action will create a new audit log entry recording the revert.
+              </p>
+            </div>
+            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+              <button
+                onClick={() => setShowRevertConfirm(false)}
+                disabled={isReverting}
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRevert}
+                disabled={isReverting}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
+              >
+                {isReverting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    Reverting...
+                  </>
+                ) : (
+                  <>
+                    <Undo2 className="w-4 h-4" />
+                    Yes, Revert
+                  </>
+                )}
               </button>
             </div>
           </div>

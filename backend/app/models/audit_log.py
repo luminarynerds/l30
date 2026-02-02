@@ -44,6 +44,12 @@ class AuditAction(str, Enum):
     PRIVACY_CHANGE_STRAIN_LIST = "PRIVACY_CHANGE_STRAIN_LIST"  # Cannabis strain list privacy changed
     PRIVACY_CHANGE_FAVORITES = "PRIVACY_CHANGE_FAVORITES"  # Favorites visibility setting changed
     PRIVACY_CHANGE_GENERIC = "PRIVACY_CHANGE_GENERIC"  # Generic privacy setting change
+    # Audit trail reversal actions
+    REVERT_USER_UPDATE = "REVERT_USER_UPDATE"  # Reverted a previous UPDATE_USER action
+    REVERT_LOCK_USER = "REVERT_LOCK_USER"  # Reverted a LOCK_USER action (unlocked user)
+    REVERT_UNLOCK_USER = "REVERT_UNLOCK_USER"  # Reverted an UNLOCK_USER action (re-locked user)
+    REVERT_PRIVACY_CHANGE = "REVERT_PRIVACY_CHANGE"  # Reverted a privacy setting change
+    REVERT_PATRON_MERGE = "REVERT_PATRON_MERGE"  # Reverted a patron merge (complex operation)
 
 
 class AuditLog(Base):
