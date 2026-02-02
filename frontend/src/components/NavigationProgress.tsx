@@ -4,7 +4,7 @@
  * Shows a progress bar at the top of the header during route transitions.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { clsx } from '@/utils/helpers'
 
@@ -12,11 +12,20 @@ export default function NavigationProgress(): React.ReactElement | null {
   const location = useLocation()
   const [isNavigating, setIsNavigating] = useState(false)
   const [progress, setProgress] = useState(0)
+  const prevPathRef = useRef(location.pathname)
 
   useEffect(() => {
-    // Start progress animation
-    setIsNavigating(true)
-    setProgress(0)
+    // Only animate on actual path changes, not initial mount
+    if (prevPathRef.current === location.pathname) {
+      return
+    }
+    prevPathRef.current = location.pathname
+
+    // Use setTimeout to avoid synchronous setState warning
+    const startTimer = setTimeout(() => {
+      setIsNavigating(true)
+      setProgress(0)
+    }, 0)
 
     // Animate progress to 90%
     const timer1 = setTimeout(() => setProgress(30), 50)
@@ -34,6 +43,7 @@ export default function NavigationProgress(): React.ReactElement | null {
     }, 600)
 
     return () => {
+      clearTimeout(startTimer)
       clearTimeout(timer1)
       clearTimeout(timer2)
       clearTimeout(timer3)
