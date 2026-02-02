@@ -38,7 +38,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   ]
 
   return (
-    <section className="text-center max-w-3xl mx-auto mb-20">
+    <section className="text-center max-w-3xl mx-auto mb-12">
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif">
         {displayTitle}
       </h1>
