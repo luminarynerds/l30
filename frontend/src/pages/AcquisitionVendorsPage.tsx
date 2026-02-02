@@ -153,7 +153,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
-          <div className="relative flex-1 min-w-64">
+          <div className="relative flex-1 min-w-full sm:min-w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
             <input
               type="text"
