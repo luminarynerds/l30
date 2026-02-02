@@ -4,6 +4,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 export interface NotificationPreferences {
   user_id: number
+  // Email notification preferences
   email_checkout_receipt: boolean
   email_due_date_reminder: boolean
   email_overdue_notice: boolean
@@ -14,6 +15,20 @@ export interface NotificationPreferences {
   due_date_reminder_days: number
   hold_expiring_reminder_days: number
   overdue_notice_intervals: number[]
+  // SMS notification preferences
+  sms_notifications_enabled: boolean
+  sms_phone_number: string | null
+  sms_phone_verified: boolean
+  sms_checkout_receipt: boolean
+  sms_due_date_reminder: boolean
+  sms_overdue_notice: boolean
+  sms_hold_ready: boolean
+  sms_hold_expiring: boolean
+  sms_hold_cancelled: boolean
+  sms_fine_notice: boolean
+  sms_event_reminder: boolean
+  sms_due_date_reminder_days: number
+  sms_event_reminder_hours: number
 }
 
 export interface UpdateNotificationPreferencesData {
@@ -27,6 +42,19 @@ export interface UpdateNotificationPreferencesData {
   due_date_reminder_days?: number
   hold_expiring_reminder_days?: number
   overdue_notice_intervals?: number[]
+  // SMS fields
+  sms_notifications_enabled?: boolean
+  sms_phone_number?: string
+  sms_checkout_receipt?: boolean
+  sms_due_date_reminder?: boolean
+  sms_overdue_notice?: boolean
+  sms_hold_ready?: boolean
+  sms_hold_expiring?: boolean
+  sms_hold_cancelled?: boolean
+  sms_fine_notice?: boolean
+  sms_event_reminder?: boolean
+  sms_due_date_reminder_days?: number
+  sms_event_reminder_hours?: number
 }
 
 // ==================== Notification Functions ====================

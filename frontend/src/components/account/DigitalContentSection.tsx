@@ -167,7 +167,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
         <button
           onClick={loadData}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -203,7 +203,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
       ) : (
         <>
           {/* Tabs */}
-          <div className="flex gap-2 mb-6 border-b border-sage/20">
+          <div className="flex gap-2 mb-6 border-b border-sage/20 dark:border-earth-600">
             <button
               onClick={() => setActiveTab('checkouts')}
               className={`px-4 py-2 font-medium transition-colors ${
@@ -255,7 +255,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                           ? 'border-red-300 bg-red-50'
                           : isExpiringSoon(checkout.expires_at)
                           ? 'border-amber/50 bg-amber/10'
-                          : 'border-sage/20 bg-cream dark:bg-earth-800'
+                          : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
                       }`}
                     >
                       <div className="flex items-start gap-4">
@@ -374,7 +374,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   {holds.map((hold) => (
                     <div
                       key={hold.id}
-                      className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800"
+                      className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
                     >
                       <div className="flex items-start gap-4">
                         {/* Cover image */}

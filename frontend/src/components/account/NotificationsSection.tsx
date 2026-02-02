@@ -6,6 +6,9 @@ import React from 'react'
 import {
   Loader2,
   Bell,
+  Smartphone,
+  CheckCircle,
+  AlertCircle,
 } from 'lucide-react'
 import { NotificationPreferences } from '../../services/api'
 
@@ -62,7 +65,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_checkout_receipt}
                 onChange={(e) => onUpdate('email_checkout_receipt', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -81,7 +84,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_due_date_reminder}
                 onChange={(e) => onUpdate('email_due_date_reminder', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -100,7 +103,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_overdue_notice}
                 onChange={(e) => onUpdate('email_overdue_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -119,7 +122,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_ready}
                 onChange={(e) => onUpdate('email_hold_ready', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -138,7 +141,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_expiring}
                 onChange={(e) => onUpdate('email_hold_expiring', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -157,7 +160,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_cancelled}
                 onChange={(e) => onUpdate('email_hold_cancelled', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -176,7 +179,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_fine_notice}
                 onChange={(e) => onUpdate('email_fine_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -208,7 +211,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.due_date_reminder_days}
                 onChange={(e) => onUpdate('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
                 How many days before the due date should we remind you?
@@ -227,13 +230,131 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.hold_expiring_reminder_days}
                 onChange={(e) => onUpdate('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
                 How many days before a hold expires should we remind you to pick it up?
               </p>
             </div>
           </div>
+        </div>
+
+        {/* SMS Notifications Section */}
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <Smartphone className="w-5 h-5" />
+            SMS Notifications
+          </h3>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            Receive text message notifications for important library alerts.
+          </p>
+
+          {/* Enable SMS Toggle */}
+          <label className="flex items-center space-x-3 cursor-pointer mb-4 pb-4 border-b border-sage/20 dark:border-earth-700">
+            <input
+              type="checkbox"
+              checked={preferences.sms_notifications_enabled || false}
+              onChange={(e) => onUpdate('sms_notifications_enabled', e.target.checked)}
+              disabled={saving}
+              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+            />
+            <div className="flex-1">
+              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                Enable SMS Notifications
+              </div>
+              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                Standard messaging rates may apply
+              </div>
+            </div>
+          </label>
+
+          {preferences.sms_notifications_enabled && (
+            <div className="space-y-4">
+              {/* Phone Number Status */}
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-lsc-brown">
+                {preferences.sms_phone_verified ? (
+                  <>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm text-green-700 dark:text-green-400">
+                      SMS enabled for {preferences.sms_phone_number || 'your phone'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="w-5 h-5 text-amber-600" />
+                    <span className="text-sm text-amber-700 dark:text-amber-400">
+                      Phone number not verified - contact library staff to enable SMS
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* SMS Notification Types */}
+              {preferences.sms_phone_verified && (
+                <div className="space-y-3 pt-2">
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preferences.sms_due_date_reminder || false}
+                      onChange={(e) => onUpdate('sms_due_date_reminder', e.target.checked)}
+                      disabled={saving}
+                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        Due Date Reminders
+                      </div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preferences.sms_overdue_notice || false}
+                      onChange={(e) => onUpdate('sms_overdue_notice', e.target.checked)}
+                      disabled={saving}
+                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        Overdue Notices
+                      </div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preferences.sms_hold_ready || false}
+                      onChange={(e) => onUpdate('sms_hold_ready', e.target.checked)}
+                      disabled={saving}
+                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        Hold Ready for Pickup
+                      </div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preferences.sms_event_reminder || false}
+                      onChange={(e) => onUpdate('sms_event_reminder', e.target.checked)}
+                      disabled={saving}
+                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        Event Reminders
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {saving && (
