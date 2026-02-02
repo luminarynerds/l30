@@ -1,0 +1,255 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import api from '@/services/api';
+import { Heart, Star, TrendingUp, Flame } from 'lucide-react';
+
+interface IndieBook {
+  id: number;
+  title: string;
+  author_id: number;
+  cover_url: string | null;
+  genre: string | null;
+  average_rating: number | null;
+  rating_count: number;
+  total_borrows: number;
+}
+
+interface RecommendationSection {
+  title: string;
+  description: string;
+  endpoint: string;
+  icon: React.ReactNode;
+}
+
+export const IndieRecommendationsSection: React.FC = () => {
+  const [recommendations, setRecommendations] = useState<IndieBook[]>([]);
+  const [trending, setTrending] = useState<IndieBook[]>([]);
+  const [topRated, setTopRated] = useState<IndieBook[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchAllRecommendations();
+  }, []);
+
+  const fetchAllRecommendations = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const [recsRes, trendingRes, topRatedRes] = await Promise.all([
+        api.get('/api/v1/indie/recommendations?limit=10'),
+        api.get('/api/v1/indie/trending?limit=10'),
+        api.get('/api/v1/indie/top-rated?limit=10'),
+      ]);
+
+      setRecommendations(recsRes || []);
+      setTrending(trendingRes || []);
+      setTopRated(topRatedRes || []);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load recommendations';
+      setError(errorMessage);
+      if (import.meta.env.DEV) {
+        console.error('Error fetching indie recommendations:', err);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sections: RecommendationSection[] = [
+    {
+      title: 'Recommended For You',
+      description: 'Based on your reading history and followed authors',
+      endpoint: 'recommendations',
+      icon: <Heart className="w-5 h-5 text-lsc-orange" />,
+    },
+    {
+      title: 'Trending Now',
+      description: 'Popular indie books this week',
+      endpoint: 'trending',
+      icon: <TrendingUp className="w-5 h-5 text-lsc-orange" />,
+    },
+    {
+      title: 'Top Rated',
+      description: 'Highest-rated indie ebooks by the community',
+      endpoint: 'topRated',
+      icon: <Star className="w-5 h-5 text-lsc-orange" />,
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <div className="animate-spin inline-block">
+            <Flame className="w-8 h-8 text-lsc-orange" />
+          </div>
+          <p className="mt-3 text-lsc-dark dark:text-lsc-cream">Loading indie recommendations...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-4">
+        <p className="text-red-700 dark:text-red-200">Error loading recommendations: {error}</p>
+        <Button onClick={fetchAllRecommendations} variant="outline" size="sm" className="mt-3">
+          Try Again
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Recommended For You */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Heart className="w-5 h-5 text-lsc-orange" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Recommended For You
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          Based on your reading history and followed authors
+        </p>
+        {recommendations.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {recommendations.map((book) => (
+              <IndieBookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              Borrow some indie books to get personalized recommendations!
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Trending Now */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <TrendingUp className="w-5 h-5 text-lsc-orange" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Trending Now
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          Popular indie books this week
+        </p>
+        {trending.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {trending.map((book) => (
+              <IndieBookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No trending books at the moment</p>
+          </div>
+        )}
+      </section>
+
+      {/* Top Rated */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Star className="w-5 h-5 text-lsc-orange" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Top Rated
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          Highest-rated indie ebooks by the community
+        </p>
+        {topRated.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {topRated.map((book) => (
+              <IndieBookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No rated books yet</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
+
+// ============================================================================
+// Indie Book Card Component
+// ============================================================================
+
+interface IndieBookCardProps {
+  book: IndieBook;
+}
+
+const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
+  return (
+    <Card className="group hover:shadow-lg transition-shadow">
+      <div className="relative aspect-[3/4] bg-lsc-cream dark:bg-earth-700 overflow-hidden rounded-t-lg">
+        {book.cover_url ? (
+          <img
+            src={book.cover_url}
+            alt={book.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20">
+            <span className="text-lsc-dark/40 dark:text-lsc-cream/40 text-center px-2">
+              No cover
+            </span>
+          </div>
+        )}
+      </div>
+
+      <CardContent className="p-3 space-y-2">
+        <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+          {book.title}
+        </h3>
+
+        {book.genre && (
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+            {book.genre}
+          </p>
+        )}
+
+        {/* Rating */}
+        {book.average_rating && (
+          <div className="flex items-center gap-1">
+            <div className="flex text-yellow-500">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-3 h-3 ${
+                    i < Math.round(book.average_rating!) ? 'fill-yellow-500' : 'text-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {book.average_rating.toFixed(1)} ({book.rating_count})
+            </span>
+          </div>
+        )}
+
+        {/* Borrow Count */}
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          {book.total_borrows} borrows
+        </div>
+
+        <Button size="sm" className="w-full mt-2">
+          Borrow
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default IndieRecommendationsSection;
