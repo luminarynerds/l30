@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
+import toast from 'react-hot-toast'
 import {
   User,
   login as apiLogin,
@@ -18,11 +19,13 @@ interface AuthContextType {
   token: string | null
   isLoading: boolean
   isAuthenticated: boolean
+  sessionExpired: boolean
   login: (credential: string, secret: string) => Promise<void>
   register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
   refreshUser: () => Promise<void>
+  clearSessionExpired: () => void
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -30,6 +33,8 @@ const AuthContext = createContext<AuthContextType | null>(null)
 // Refresh token 5 minutes before it expires (access tokens are 15 min)
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000 // 10 minutes
 const TIMEOUT_WARNING_MS = 2 * 60 * 1000 // Show warning 2 minutes before timeout (WCAG 2.2.1)
+const IDLE_EVENTS = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'] as const
+const ACTIVITY_THROTTLE_MS = 30 * 1000 // Throttle activity detection to every 30 seconds
 
 export function AuthProvider({ children }: { children: ReactNode }): React.ReactElement {
   // Access token stored in memory only (not localStorage) for XSS protection
@@ -39,14 +44,24 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const [isLoading, setIsLoading] = useState(true)
   const [showTimeoutWarning, setShowTimeoutWarning] = useState(false)
   const [timeoutSeconds, setTimeoutSeconds] = useState(120) // 2 minutes
+  const [sessionExpired, setSessionExpired] = useState(false)
   const refreshTimerRef = useRef<number | null>(null)
   const timeoutWarningTimerRef = useRef<number | null>(null)
+  const lastActivityRef = useRef<number>(Date.now())
+  const activityThrottleRef = useRef<number | null>(null)
 
-  const clearAuth = useCallback(() => {
+  const clearAuth = useCallback((wasSessionTimeout = false) => {
     setUser(null)
     setToken(null)
     clearAccessToken() // Clear token from memory store
     setShowTimeoutWarning(false)
+    if (wasSessionTimeout) {
+      setSessionExpired(true)
+      toast.error('Your session has expired. Please sign in again.', {
+        duration: 5000,
+        id: 'session-expired', // Prevent duplicate toasts
+      })
+    }
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
@@ -55,24 +70,35 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearTimeout(timeoutWarningTimerRef.current)
       timeoutWarningTimerRef.current = null
     }
+    if (activityThrottleRef.current) {
+      clearTimeout(activityThrottleRef.current)
+      activityThrottleRef.current = null
+    }
   }, [])
 
-  const doRefreshToken = useCallback(async (): Promise<string | null> => {
+  const doRefreshToken = useCallback(async (isSessionRefresh = false): Promise<string | null> => {
     // Refresh token is sent automatically via httpOnly cookie
     try {
       const response = await refreshAccessToken()
       const newToken = response.access_token
       setToken(newToken)
       setAccessToken(newToken) // Update token store for API helpers
+      lastActivityRef.current = Date.now() // Reset activity on successful refresh
       return newToken
     } catch (error) {
       if (import.meta.env.DEV) {
         console.error('Token refresh failed:', error)
       }
-      clearAuth()
+      // Only show session expired message if this was an active session refresh,
+      // not the initial page load check
+      clearAuth(isSessionRefresh)
       return null
     }
   }, [clearAuth])
+
+  const clearSessionExpired = useCallback(() => {
+    setSessionExpired(false)
+  }, [])
 
   const startRefreshTimer = useCallback(() => {
     // Clear any existing timers
@@ -83,9 +109,12 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearTimeout(timeoutWarningTimerRef.current)
     }
 
-    // Set up periodic refresh
+    // Reset activity timestamp
+    lastActivityRef.current = Date.now()
+
+    // Set up periodic refresh - pass isSessionRefresh=true so timeout shows message
     refreshTimerRef.current = window.setInterval(() => {
-      doRefreshToken()
+      doRefreshToken(true)
     }, REFRESH_INTERVAL_MS)
 
     // Set up timeout warning (2 minutes before session expires)
@@ -96,6 +125,54 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       setTimeoutSeconds(120)
     }, warningDelay)
   }, [doRefreshToken])
+
+  // Reset timeout warning timer when user is active
+  const resetWarningTimer = useCallback(() => {
+    if (!user) return // Only track activity for authenticated users
+
+    // Reset the warning timer if it exists
+    if (timeoutWarningTimerRef.current) {
+      clearTimeout(timeoutWarningTimerRef.current)
+
+      // Set up a new warning timer from now
+      const warningDelay = REFRESH_INTERVAL_MS + (REFRESH_INTERVAL_MS / 2) - TIMEOUT_WARNING_MS
+      timeoutWarningTimerRef.current = window.setTimeout(() => {
+        setShowTimeoutWarning(true)
+        setTimeoutSeconds(120)
+      }, warningDelay)
+    }
+
+    // Hide warning if currently shown and user is active
+    if (showTimeoutWarning) {
+      setShowTimeoutWarning(false)
+    }
+
+    lastActivityRef.current = Date.now()
+  }, [user, showTimeoutWarning])
+
+  // Idle detection - track user activity
+  useEffect(() => {
+    if (!user) return // Only track activity for authenticated users
+
+    const handleActivity = () => {
+      const now = Date.now()
+      // Throttle activity detection to avoid excessive timer resets
+      if (now - lastActivityRef.current >= ACTIVITY_THROTTLE_MS) {
+        resetWarningTimer()
+      }
+    }
+
+    // Add event listeners for activity detection
+    IDLE_EVENTS.forEach(event => {
+      window.addEventListener(event, handleActivity, { passive: true })
+    })
+
+    return () => {
+      IDLE_EVENTS.forEach(event => {
+        window.removeEventListener(event, handleActivity)
+      })
+    }
+  }, [user, resetWarningTimer])
 
   const handleExtendSession = useCallback(async () => {
     setShowTimeoutWarning(false)
@@ -188,11 +265,13 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         token,
         isLoading,
         isAuthenticated: !!user,
+        sessionExpired,
         login,
         register,
         logout,
         updateProfile,
         refreshUser,
+        clearSessionExpired,
       }}
     >
       {children}
