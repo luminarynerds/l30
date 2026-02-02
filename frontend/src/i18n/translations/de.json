@@ -72,6 +72,8 @@
   },
   "footer": {
     "copyright": "© 2026 Little Schitt Creek Regionalbibliothek",
-    "poweredBy": "Bereitgestellt von The Unhinged Library"
+    "poweredBy": "Bereitgestellt von The Unhinged Library",
+    "privacy": "Datenschutzrichtlinie",
+    "terms": "Nutzungsbedingungen"
   }
 }
