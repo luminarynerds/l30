@@ -18,7 +18,7 @@ export default function AdminOrganizationFeaturesPage() {
 
   const handleToggle = (field: string) => {
     if (!formData) return;
-    setFormData({ ...formData, [field]: !(formData as any)[field] });
+    setFormData({ ...formData, [field]: !(formData as unknown)[field] });
   };
 
   const handleNumberChange = (field: string, value: number) => {
@@ -38,7 +38,7 @@ export default function AdminOrganizationFeaturesPage() {
       await refetch();
       toast.success('Organization features updated successfully');
       setReason('');
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(error.response?.data?.detail || 'Failed to update organization features');
       console.error(error);
     } finally {
@@ -99,14 +99,14 @@ export default function AdminOrganizationFeaturesPage() {
             <button
               onClick={() => handleToggle(key)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                (formData as any)[key]
+                (formData as unknown)[key]
                   ? 'bg-yellow-600'
                   : 'bg-gray-200 dark:bg-gray-700'
               }`}
             >
               <span
                 className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  (formData as any)[key] ? 'translate-x-6' : 'translate-x-1'
+                  (formData as unknown)[key] ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
             </button>

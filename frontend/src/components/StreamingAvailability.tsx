@@ -47,7 +47,7 @@ export default function StreamingAvailability({
         const data = await getStreamingAvailability(token, catalogItemId)
         setAvailability(data)
         setError(null)
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (err.message?.includes('404') || err.message?.includes('not found')) {
           setAvailability(null)
         } else {
@@ -75,7 +75,7 @@ export default function StreamingAvailability({
       if (item.web_deep_link) {
         window.open(item.web_deep_link, '_blank')
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(error.message || 'Checkout failed')
     } finally {
       setCheckingOut(null)
@@ -113,10 +113,10 @@ export default function StreamingAvailability({
                 ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
                 : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
             }`}
-            title={`Stream on ${option.service_name ? formatServiceName(option.service_name as any) : 'streaming service'}`}
+            title={`Stream on ${option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'}`}
           >
             <Play className="w-3.5 h-3.5" />
-            {option.service_name ? formatServiceName(option.service_name as any) : 'Stream'}
+            {option.service_name ? formatServiceName(option.service_name as unknown) : 'Stream'}
           </a>
         ))}
       </div>
@@ -150,7 +150,7 @@ export default function StreamingAvailability({
               </div>
               <div>
                 <p className="font-medium text-gray-900">
-                  {option.service_name ? formatServiceName(option.service_name as any) : 'Stream'}
+                  {option.service_name ? formatServiceName(option.service_name as unknown) : 'Stream'}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <span>{formatContentType(option.content_type)}</span>

@@ -514,7 +514,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       navigate(`/indie/book/edit/${newEbook.id}`, { replace: true })
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to create book')
     },
   })
@@ -528,7 +528,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       setHasUnsavedChanges(false)
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to save changes')
     },
   })
@@ -547,7 +547,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setSelectedFile(null)
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to upload file')
     },
   })
@@ -564,7 +564,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['author-dashboard'] })
       navigate('/indie/dashboard')
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to submit for review')
     },
   })
@@ -577,7 +577,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       toast.success('Lending settings updated!')
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(err.message || 'Failed to update lending settings')
     },
   })

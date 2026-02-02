@@ -106,7 +106,7 @@ export default function DocumentsSection({
     fetchDocuments()
   }, [fetchDocuments])
 
-  const handleCreateDocument = async (formData: any) => {
+  const handleCreateDocument = async (formData: unknown) => {
     if (!token) return
 
     try {
@@ -115,7 +115,7 @@ export default function DocumentsSection({
       toast.success('Document created successfully')
       setShowForm(false)
       await fetchDocuments()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to create document'
       toast.error(message)
     } finally {
@@ -132,7 +132,7 @@ export default function DocumentsSection({
       toast.success('Document deleted successfully')
       setDeleteConfirm(null)
       await fetchDocuments()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to delete document'
       toast.error(message)
     } finally {
@@ -149,7 +149,7 @@ export default function DocumentsSection({
       toast.success('Document published successfully')
       setPublishConfirm(null)
       await fetchDocuments()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to publish document'
       toast.error(message)
     } finally {
@@ -166,7 +166,7 @@ export default function DocumentsSection({
       toast.success('Document archived successfully')
       setArchiveConfirm(null)
       await fetchDocuments()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to archive document'
       toast.error(message)
     } finally {
@@ -475,7 +475,7 @@ export default function DocumentsSection({
 
 // Document Form Component
 interface DocumentFormProps {
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: unknown) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

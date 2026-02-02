@@ -282,7 +282,7 @@ export function SearchFilters({
                   name="availability"
                   value={option.value}
                   checked={filters.availability === option.value}
-                  onChange={(e) => updateFilter('availability', e.target.value as any)}
+                  onChange={(e) => updateFilter('availability', e.target.value as unknown)}
                   className="border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                   aria-label={`Filter to ${option.label}`}
                 />

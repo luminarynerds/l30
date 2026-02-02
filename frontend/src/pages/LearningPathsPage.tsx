@@ -17,7 +17,7 @@ export default function LearningPathsPage() {
         setLoading(true);
         const response = await api.get("/learning-paths?status=published");
         setPaths(response.data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching learning paths:", err);
         setError(err.response?.data?.detail || "Failed to load learning paths");
       } finally {

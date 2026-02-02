@@ -10,7 +10,7 @@ interface TouchTargetProps {
   children: React.ReactNode
   className?: string
   as?: 'button' | 'a' | 'div'
-  [key: string]: any
+  [key: string]: unknown
 }
 
 /**

@@ -6,7 +6,7 @@ export interface ContentFlag {
   review_type: string;
   flag_type: string;
   confidence_score: number;
-  analysis_details: Record<string, any>;
+  analysis_details: Record<string, unknown>;
   status: string;
   resolved_by?: string;
   resolved_at?: string;
@@ -120,8 +120,8 @@ export const contentFlagService = {
   /**
    * Get flagging statistics by flag type
    */
-  async getStatisticsByType(days: number = 30): Promise<Record<string, any>> {
-    const response = await apiClient.get<Record<string, any>>(
+  async getStatisticsByType(days: number = 30): Promise<Record<string, unknown>> {
+    const response = await apiClient.get<Record<string, unknown>>(
       `/api/v1/admin/content-flags/statistics/by-type?days=${days}`
     );
     return response.data;
@@ -130,8 +130,8 @@ export const contentFlagService = {
   /**
    * Get flagging statistics by review type
    */
-  async getStatisticsByReviewType(days: number = 30): Promise<Record<string, any>> {
-    const response = await apiClient.get<Record<string, any>>(
+  async getStatisticsByReviewType(days: number = 30): Promise<Record<string, unknown>> {
+    const response = await apiClient.get<Record<string, unknown>>(
       `/api/v1/admin/content-flags/statistics/by-review-type?days=${days}`
     );
     return response.data;

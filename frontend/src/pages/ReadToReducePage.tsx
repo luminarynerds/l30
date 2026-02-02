@@ -101,7 +101,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
   const [teacherName, setTeacherName] = useState("")
   const [schoolName, setSchoolName] = useState("")
   const [isExporting, setIsExporting] = useState(false)
-  const [exportData, setExportData] = useState<any>(null)
+  const [exportData, setExportData] = useState<unknown>(null)
 
   const handleExport = async () => {
     if (!token) return
@@ -161,7 +161,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Sessions</p></div>
                 <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Books</p></div>
               </div>
-              {exportData.badges_earned?.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b: any) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
+              {exportData.badges_earned?.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b: unknown) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
                 <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
                 <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">littleschitt.com/reading/verify/{exportData.verification_code}</span></div></div>
@@ -250,7 +250,7 @@ export default function ReadToReducePage(): React.ReactElement {
       })
       if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Failed to submit") }
       const data = await res.json()
-      if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: any) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
+      if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: unknown) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
       else { toast.success("Reading logged! Keep it up!") }
       setMinutes(15); setBookTitle(""); setBookAuthor(""); setNotes(""); fetchData()
     } catch (_err) { toast.error(err instanceof Error ? err.message : "Failed to submit reading log") } finally { setIsSubmitting(false) }

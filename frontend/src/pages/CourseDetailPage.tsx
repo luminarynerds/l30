@@ -86,7 +86,7 @@ export default function CourseDetailPage() {
       // Only fetch enrollment status for authenticated users
       if (isAuthenticated) {
         api.get('/api/v1/learning/my-courses').then(courses => {
-          const myCourse = courses.find((c: any) => c.course.id === Number(id));
+          const myCourse = courses.find((c: unknown) => c.course.id === Number(id));
           setIsEnrolled(!!myCourse);
           if (myCourse?.enrollment?.completed_at) {
             setHasCertificate(true);
@@ -165,7 +165,7 @@ export default function CourseDetailPage() {
       await api.post(`/api/v1/learning/courses/${id}/enroll`);
       setIsEnrolled(true);
       toast.success('Successfully enrolled in course!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err.status === 400) {
         // Check if this is a prerequisite error
         const detail = err.data?.detail || err.message || '';
