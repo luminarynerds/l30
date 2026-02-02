@@ -32,7 +32,7 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
-from .services.sip2 import init_sip2_server, shutdown_sip2_server
+from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
 
 # Initialize logging and monitoring
