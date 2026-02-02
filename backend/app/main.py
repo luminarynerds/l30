@@ -16,7 +16,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, meta_tags, monitoring,
+                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
@@ -215,6 +215,7 @@ app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
 app.include_router(lifecycle.router, prefix="/api/v1")
+app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
 app.include_router(knowledge_base.router, prefix="/api/v1")
 app.include_router(announcements.router, prefix="/api/v1")
