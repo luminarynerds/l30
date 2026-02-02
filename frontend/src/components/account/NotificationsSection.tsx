@@ -62,7 +62,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_checkout_receipt}
                 onChange={(e) => onUpdate('email_checkout_receipt', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -81,7 +81,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_due_date_reminder}
                 onChange={(e) => onUpdate('email_due_date_reminder', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -100,7 +100,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_overdue_notice}
                 onChange={(e) => onUpdate('email_overdue_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -119,7 +119,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_ready}
                 onChange={(e) => onUpdate('email_hold_ready', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -138,7 +138,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_expiring}
                 onChange={(e) => onUpdate('email_hold_expiring', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -157,7 +157,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_hold_cancelled}
                 onChange={(e) => onUpdate('email_hold_cancelled', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -176,7 +176,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={preferences.email_fine_notice}
                 onChange={(e) => onUpdate('email_fine_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -208,7 +208,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.due_date_reminder_days}
                 onChange={(e) => onUpdate('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
                 How many days before the due date should we remind you?
@@ -227,7 +227,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.hold_expiring_reminder_days}
                 onChange={(e) => onUpdate('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
                 How many days before a hold expires should we remind you to pick it up?

@@ -27,12 +27,14 @@ import {
   formatCurrency as formatCurrencyAccessible,
   formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
-
-const COLORS = ['#E07A2B', '#8B4513', '#D2691E', '#CD853F', '#DEB887', '#F4A460']
+import { useLostDamagedColors, useChartColors, useChartTooltipStyle } from "../hooks/useChartColors"
 
 export default function LostDamagedReportsPage(): React.ReactElement {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
+  const COLORS = useLostDamagedColors()
+  const chartColors = useChartColors()
+  const tooltipStyle = useChartTooltipStyle()
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary | null>(null)
   const [chargesByType, setChargesByType] = useState<ChargesByType | null>(null)
   const [inventorySummary, setInventorySummary] = useState<LostDamagedInventorySummary | null>(null)
@@ -331,14 +333,14 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                       labelLine={false}
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={80}
-                      fill="#8884d8"
+                      fill={chartColors.primary[0]}
                       dataKey="value"
                     >
                       {chargesTypeData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => formatMoney(value)} />
+                    <Tooltip formatter={(value: number) => formatMoney(value)} contentStyle={tooltipStyle} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
@@ -412,13 +414,13 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             >
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={lostByCategory}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="item_type" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis dataKey="item_type" stroke={chartColors.axis} />
+                  <YAxis stroke={chartColors.axis} />
                   <Tooltip formatter={(value: number, name: string) => {
                     if (name === "Total Value") return formatMoney(value)
                     return value
-                  }} />
+                  }} contentStyle={tooltipStyle} />
                   <Legend />
                   <Bar dataKey="count" fill={COLORS[0]} name="Count" />
                   <Bar dataKey="total_value" fill={COLORS[1]} name="Total Value" />
@@ -445,13 +447,13 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               </div>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={lostByLocation}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="location" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis dataKey="location" stroke={chartColors.axis} />
+                  <YAxis stroke={chartColors.axis} />
                   <Tooltip formatter={(value: number, name: string) => {
                     if (name === "total_value") return formatMoney(value)
                     return value
-                  }} />
+                  }} contentStyle={tooltipStyle} />
                   <Legend />
                   <Bar dataKey="count" fill={COLORS[2]} name="Count" />
                   <Bar dataKey="total_value" fill={COLORS[3]} name="Total Value" />
@@ -492,15 +494,15 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             >
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={monthlyTrend}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="period" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis dataKey="period" stroke={chartColors.axis} />
+                  <YAxis stroke={chartColors.axis} />
                   <Tooltip formatter={(value: number, name: string) => {
                     if (name === "Charges" || name === "Net Revenue") {
                       return formatMoney(value)
                     }
                     return value
-                  }} />
+                  }} contentStyle={tooltipStyle} />
                   <Legend />
                   <Line type="monotone" dataKey="lost_count" stroke={COLORS[0]} name="Lost Items" strokeWidth={2} dot={{ r: 4 }} />
                   <Line type="monotone" dataKey="damaged_count" stroke={COLORS[1]} name="Damaged Items" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4 }} />
