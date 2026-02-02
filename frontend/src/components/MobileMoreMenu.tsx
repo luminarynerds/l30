@@ -140,7 +140,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 <button
                   ref={closeButtonRef}
                   onClick={() => setIsOpen(false)}
-                  className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                  className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
                   aria-label="Close menu"
                 >
                   <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />

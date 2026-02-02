@@ -208,7 +208,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   toast.error('Failed to update privacy settings')
                 }
               }}
-              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             <div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
