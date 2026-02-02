@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import api from '@/services/api';
+import { Heart, Star, Users, TrendingUp } from 'lucide-react';
+
+interface IndieAuthor {
+  id: number;
+  pen_name: string;
+  bio: string | null;
+  profile_image_url: string | null;
+  website_url: string | null;
+  total_followers: number;
+  average_rating: number | null;
+  rating_count: number;
+  monthly_borrows: number;
+  approved_books: number;
+  is_followed?: boolean;
+}
+
+interface IndieAuthorProfileCardProps {
+  authorId: number;
+  onFollowChange?: (isFollowing: boolean) => void;
+}
+
+export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
+  authorId,
+  onFollowChange,
+}) => {
+  const [author, setAuthor] = useState<IndieAuthor | null>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowLoading, setIsFollowLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchAuthorProfile();
+  }, [authorId]);
+
+  const fetchAuthorProfile = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/api/v1/indie/authors/${authorId}`);
+      setAuthor(response);
+      setIsFollowing(response.is_followed || false);
+      setError(null);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load author profile';
+      setError(errorMessage);
+      if (import.meta.env.DEV) {
+        console.error('Error fetching author profile:', err);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFollowToggle = async () => {
+    if (!author) return;
+
+    setIsFollowLoading(true);
+    try {
+      if (isFollowing) {
+        await api.delete(`/api/v1/indie/authors/${author.id}/follow`);
+        setIsFollowing(false);
+        onFollowChange?.(false);
+      } else {
+        await api.post(`/api/v1/indie/authors/${author.id}/follow`, {});
+        setIsFollowing(true);
+        onFollowChange?.(true);
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update follow status';
+      if (import.meta.env.DEV) {
+        console.error('Error updating follow status:', err);
+      }
+    } finally {
+      setIsFollowLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-12 w-12 bg-lsc-cream dark:bg-earth-700 rounded-full" />
+            <div className="h-4 w-3/4 bg-lsc-cream dark:bg-earth-700 rounded" />
+            <div className="h-4 w-1/2 bg-lsc-cream dark:bg-earth-700 rounded" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (error || !author) {
+    return (
+      <Card className="border-red-200 dark:border-red-700">
+        <CardContent className="p-6">
+          <p className="text-red-600 dark:text-red-400">Error loading author profile</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="hover:shadow-lg transition-shadow">
+      <CardHeader>
+        <CardTitle className="text-lsc-dark dark:text-lsc-cream">{author.pen_name}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Author Image */}
+        {author.profile_image_url && (
+          <div className="relative aspect-square w-24 h-24 rounded-lg overflow-hidden mx-auto">
+            <img
+              src={author.profile_image_url}
+              alt={author.pen_name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
+        {/* Bio */}
+        {author.bio && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{author.bio}</p>
+        )}
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+          {/* Followers */}
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-1 mb-1">
+              <Users className="w-4 h-4 text-lsc-orange" />
+              <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                {author.total_followers}
+              </span>
+            </div>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Followers</p>
+          </div>
+
+          {/* Books */}
+          <div className="text-center">
+            <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+              {author.approved_books}
+            </div>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Books</p>
+          </div>
+
+          {/* Rating */}
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-1 mb-1">
+              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                {author.average_rating ? author.average_rating.toFixed(1) : 'N/A'}
+              </span>
+            </div>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              {author.rating_count} ratings
+            </p>
+          </div>
+
+          {/* Borrows */}
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-1 mb-1">
+              <TrendingUp className="w-4 h-4 text-lsc-orange" />
+              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                {author.monthly_borrows}
+              </span>
+            </div>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Monthly</p>
+          </div>
+        </div>
+
+        {/* Links */}
+        <div className="space-y-2">
+          {author.website_url && (
+            <a
+              href={author.website_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-sm text-lsc-orange hover:underline"
+            >
+              Visit Website →
+            </a>
+          )}
+        </div>
+
+        {/* Follow Button */}
+        <Button
+          onClick={handleFollowToggle}
+          disabled={isFollowLoading}
+          variant={isFollowing ? 'outline' : 'default'}
+          className={`w-full flex items-center justify-center gap-2 ${
+            isFollowing
+              ? 'text-lsc-orange border-lsc-orange'
+              : 'bg-lsc-orange hover:bg-lsc-orange/90'
+          }`}
+        >
+          <Heart
+            className={`w-4 h-4 ${isFollowing ? 'fill-lsc-orange' : ''}`}
+          />
+          {isFollowing ? 'Following' : 'Follow'}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default IndieAuthorProfileCard;
