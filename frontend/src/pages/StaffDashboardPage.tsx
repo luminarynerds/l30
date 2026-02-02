@@ -2,13 +2,13 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag } from "lucide-react"
 import toast from "react-hot-toast"
 
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
 
-type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged" | "staff-picks" | "rooms"
+type StaffTab = "dashboard" | "circulation" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "homebound" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2"
 
 interface SidebarCategory {
   id: string
@@ -69,6 +69,17 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
           { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
           { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
+          { id: "audit-logs", label: "Audit Logs", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/audit-logs" },
+        ]
+      },
+      {
+        id: "admin",
+        label: "Administration",
+        icon: <Shield aria-hidden="true" className="w-4 h-4" />,
+        items: [
+          { id: "content-flags", label: "Content Flags", icon: <Flag aria-hidden="true" className="w-5 h-5" />, path: "/staff/content-flags" },
+          { id: "patron-segmentation", label: "Patron Segments", icon: <Tags aria-hidden="true" className="w-5 h-5" />, path: "/staff/patron-segmentation" },
+          { id: "sip2", label: "SIP2 Terminals", icon: <Monitor aria-hidden="true" className="w-5 h-5" />, path: "/staff/sip2" },
         ]
       },
     ]
@@ -120,6 +131,17 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
         { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
         { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
+        { id: "audit-logs", label: "Audit Logs", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/audit-logs" },
+      ]
+    },
+    {
+      id: "admin",
+      label: "Administration",
+      icon: <Shield aria-hidden="true" className="w-4 h-4" />,
+      items: [
+        { id: "content-flags", label: "Content Flags", icon: <Flag aria-hidden="true" className="w-5 h-5" />, path: "/staff/content-flags" },
+        { id: "patron-segmentation", label: "Patron Segments", icon: <Tags aria-hidden="true" className="w-5 h-5" />, path: "/staff/patron-segmentation" },
+        { id: "sip2", label: "SIP2 Terminals", icon: <Monitor aria-hidden="true" className="w-5 h-5" />, path: "/staff/sip2" },
       ]
     },
   ]
