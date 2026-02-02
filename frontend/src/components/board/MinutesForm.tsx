@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2 } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
 
 interface MinutesFormProps {
@@ -40,6 +41,20 @@ export default function MinutesForm({
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const firstInputRef = useRef<HTMLSelectElement>(null)
+
+  // Handle Escape key
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !loading && !submitting) {
+      onCancel()
+    }
+  }, [loading, submitting, onCancel])
+
+  // Focus first input when modal opens
+  useEffect(() => {
+    firstInputRef.current?.focus()
+  }, [])
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
@@ -88,189 +103,226 @@ export default function MinutesForm({
   }
 
   const isLoading = submitting || loading
+  const dialogTitleId = 'minutes-form-title'
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {minutes ? 'Edit Meeting Minutes' : 'Create Meeting Minutes'}
-          </h2>
-          <button
-            onClick={onCancel}
-            disabled={isLoading}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
-          >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Meeting Selection */}
-          {!minutes && (
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Meeting *
-              </label>
-              <select
-                name="meeting_id"
-                value={formData.meeting_id}
-                onChange={handleChange}
-                disabled={isLoading}
-                className={`w-full px-4 py-2 rounded-lg border ${
-                  errors.meeting_id
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-lsc-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-              >
-                <option value="">Select a meeting...</option>
-                {meetings.map((meeting) => (
-                  <option key={meeting.id} value={meeting.id}>
-                    {meeting.title} - {new Date(meeting.scheduled_date).toLocaleDateString()}
-                  </option>
-                ))}
-              </select>
-              {errors.meeting_id && (
-                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.meeting_id}</p>
-              )}
-            </div>
-          )}
-
-          {/* Status */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Status
-            </label>
-            <select
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-              disabled={isLoading}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: () => firstInputRef.current,
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => closeButtonRef.current || document.body,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div
+        className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+        role="presentation"
+        onKeyDown={handleKeyDown}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dialogTitleId}
+          className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+        >
+          {/* Header */}
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+            <h2
+              id={dialogTitleId}
+              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
-              <option value="not_started">Not Started</option>
-              <option value="in_progress">In Progress</option>
-              <option value="draft">Draft</option>
-              <option value="ready_for_review">Ready for Review</option>
-            </select>
+              {minutes ? 'Edit Meeting Minutes' : 'Create Meeting Minutes'}
+            </h2>
+            <button
+              ref={closeButtonRef}
+              onClick={onCancel}
+              disabled={isLoading}
+              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              aria-label="Close form"
+            >
+              <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Quorum */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="quorum_met"
-                name="quorum_met"
-                checked={formData.quorum_met}
-                onChange={handleChange}
-                disabled={isLoading}
-                className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
-              />
-              <label htmlFor="quorum_met" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                Quorum Met
-              </label>
-            </div>
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            {/* Meeting Selection */}
+            {!minutes && (
+              <div>
+                <label htmlFor="minutes-meeting-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Meeting <span className="text-red-600" aria-label="required">*</span>
+                </label>
+                <select
+                  ref={firstInputRef}
+                  id="minutes-meeting-id"
+                  name="meeting_id"
+                  value={formData.meeting_id}
+                  onChange={handleChange}
+                  disabled={isLoading}
+                  aria-required="true"
+                  aria-invalid={!!errors.meeting_id}
+                  aria-describedby={errors.meeting_id ? 'meeting-id-error' : undefined}
+                  className={`w-full px-4 py-2 rounded-lg border ${
+                    errors.meeting_id
+                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      : 'border-lsc-200 dark:border-earth-700'
+                  } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                >
+                  <option value="">Select a meeting...</option>
+                  {meetings.map((meeting) => (
+                    <option key={meeting.id} value={meeting.id}>
+                      {meeting.title} - {new Date(meeting.scheduled_date).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+                {errors.meeting_id && (
+                  <p id="meeting-id-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.meeting_id}</p>
+                )}
+              </div>
+            )}
+
+            {/* Status */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Quorum Count
+              <label htmlFor="minutes-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Status
               </label>
-              <input
-                type="text"
-                name="quorum_count"
-                value={formData.quorum_count}
+              <select
+                id="minutes-status"
+                name="status"
+                value={formData.status}
                 onChange={handleChange}
                 disabled={isLoading}
                 className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="e.g., 5 of 7"
+              >
+                <option value="not_started">Not Started</option>
+                <option value="in_progress">In Progress</option>
+                <option value="draft">Draft</option>
+                <option value="ready_for_review">Ready for Review</option>
+              </select>
+            </div>
+
+            {/* Quorum */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  id="quorum_met"
+                  name="quorum_met"
+                  checked={formData.quorum_met}
+                  onChange={handleChange}
+                  disabled={isLoading}
+                  className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+                />
+                <label htmlFor="quorum_met" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  Quorum Met
+                </label>
+              </div>
+              <div>
+                <label htmlFor="quorum-count" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Quorum Count
+                </label>
+                <input
+                  type="text"
+                  id="quorum-count"
+                  name="quorum_count"
+                  value={formData.quorum_count}
+                  onChange={handleChange}
+                  disabled={isLoading}
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  placeholder="e.g., 5 of 7"
+                />
+              </div>
+            </div>
+
+            {/* Members Present */}
+            <div>
+              <label htmlFor="members-present" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Members Present (one per line)
+              </label>
+              <textarea
+                id="members-present"
+                value={membersPresentText}
+                onChange={(e) => setMembersPresentText(e.target.value)}
+                disabled={isLoading}
+                rows={4}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="John Smith&#10;Jane Doe&#10;Bob Johnson"
               />
             </div>
-          </div>
 
-          {/* Members Present */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Members Present (one per line)
-            </label>
-            <textarea
-              value={membersPresentText}
-              onChange={(e) => setMembersPresentText(e.target.value)}
-              disabled={isLoading}
-              rows={4}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="John Smith&#10;Jane Doe&#10;Bob Johnson"
-            />
-          </div>
+            {/* Members Absent */}
+            <div>
+              <label htmlFor="members-absent" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Members Absent (one per line)
+              </label>
+              <textarea
+                id="members-absent"
+                value={membersAbsentText}
+                onChange={(e) => setMembersAbsentText(e.target.value)}
+                disabled={isLoading}
+                rows={3}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="List any absent members"
+              />
+            </div>
 
-          {/* Members Absent */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Members Absent (one per line)
-            </label>
-            <textarea
-              value={membersAbsentText}
-              onChange={(e) => setMembersAbsentText(e.target.value)}
-              disabled={isLoading}
-              rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="List any absent members"
-            />
-          </div>
+            {/* Guests Present */}
+            <div>
+              <label htmlFor="guests-present" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Guests Present (one per line)
+              </label>
+              <textarea
+                id="guests-present"
+                value={guestsPresentText}
+                onChange={(e) => setGuestsPresentText(e.target.value)}
+                disabled={isLoading}
+                rows={3}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="List any guests"
+              />
+            </div>
 
-          {/* Guests Present */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Guests Present (one per line)
-            </label>
-            <textarea
-              value={guestsPresentText}
-              onChange={(e) => setGuestsPresentText(e.target.value)}
-              disabled={isLoading}
-              rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="List any guests"
-            />
-          </div>
+            {/* Notes */}
+            <div>
+              <label htmlFor="minutes-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Notes
+              </label>
+              <textarea
+                id="minutes-notes"
+                name="notes"
+                value={formData.notes}
+                onChange={handleChange}
+                disabled={isLoading}
+                rows={6}
+                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="General notes about the meeting..."
+              />
+            </div>
 
-          {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Notes
-            </label>
-            <textarea
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              disabled={isLoading}
-              rows={6}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="General notes about the meeting..."
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isLoading}
-              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-            >
-              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-              {minutes ? 'Update Minutes' : 'Create Minutes'}
-            </button>
-          </div>
-        </form>
+            {/* Buttons */}
+            <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={isLoading}
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isLoading}
+                aria-busy={isLoading}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              >
+                {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
+                {minutes ? 'Update Minutes' : 'Create Minutes'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

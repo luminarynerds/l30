@@ -1,4 +1,6 @@
+import { useRef, useCallback, useEffect } from 'react'
 import { Loader2, Check, X, AlertCircle } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import ProgressiveDisclosure from './ProgressiveDisclosure'
 
 interface FormData {
@@ -58,24 +60,63 @@ export default function StaffCatalogingForm({
   onChange,
   onClose,
 }: StaffCatalogingFormProps): React.ReactElement {
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const titleInputRef = useRef<HTMLInputElement>(null)
+  const dialogTitleId = 'cataloging-form-title'
+
+  // Handle Escape key
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !isSaving) {
+      onClose()
+    }
+  }, [isSaving, onClose])
+
+  // Focus title input when modal opens
+  useEffect(() => {
+    titleInputRef.current?.focus()
+  }, [])
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
-          <div>
-            <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-              {isEditing ? "Edit Item" : "Add New Item"}
-            </h2>
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: () => titleInputRef.current,
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => closeButtonRef.current || document.body,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        role="presentation"
+        onKeyDown={handleKeyDown}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dialogTitleId}
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        >
+          {/* Header */}
+          <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
+            <div>
+              <h2
+                id={dialogTitleId}
+                className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              >
+                {isEditing ? "Edit Item" : "Add New Item"}
+              </h2>
+            </div>
+            <button
+              ref={closeButtonRef}
+              onClick={onClose}
+              disabled={isSaving}
+              className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
+              aria-label="Close form"
+            >
+              <X aria-hidden="true" className="w-5 h-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-            aria-label="Close form"
-          >
-            <X aria-hidden="true" className="w-5 h-5" />
-          </button>
-        </div>
 
         {/* Form */}
         <form onSubmit={onSubmit} className="p-6 space-y-4">
@@ -89,17 +130,19 @@ export default function StaffCatalogingForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                Title *
+              <label htmlFor="catalog-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                Title <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
+                ref={titleInputRef}
                 type="text"
+                id="catalog-title"
                 name="title"
                 value={formData.title}
                 onChange={onChange}
                 className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 required
-                autoFocus
+                aria-required="true"
                 maxLength={255}
               />
             </div>
@@ -107,7 +150,7 @@ export default function StaffCatalogingForm({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="item-type-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                  Item Type *
+                  Item Type <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <select
                   id="item-type-select"
@@ -116,6 +159,7 @@ export default function StaffCatalogingForm({
                   onChange={onChange}
                   className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   required
+                  aria-required="true"
                 >
                   {ITEM_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -295,13 +339,15 @@ export default function StaffCatalogingForm({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              disabled={isSaving}
+              className="px-6 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
+              aria-busy={isSaving}
               className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-2xl font-medium flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
             >
               {isSaving ? (
@@ -317,8 +363,9 @@ export default function StaffCatalogingForm({
               )}
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }
