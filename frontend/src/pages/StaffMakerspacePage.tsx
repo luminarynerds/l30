@@ -83,7 +83,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
       return await getStaffCertifications(token, {
-        status: certStatusFilter || undefined,
+        ...(certStatusFilter ? { status: certStatusFilter } : {}),
         per_page: 50,
       })
     },
