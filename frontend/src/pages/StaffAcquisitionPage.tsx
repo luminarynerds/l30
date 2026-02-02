@@ -117,7 +117,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         setReleases(data.items)
       }
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsLoading(false)
     }
@@ -142,7 +142,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setEditingFund(null)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -161,7 +161,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setEditingVendor(null)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -172,7 +172,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       const data = await apiFetch<{ results: ExternalSearchResult[] }>(token, "/external-search?q=" + encodeURIComponent(searchQuery) + "&source=open_library")
       setSearchResults(data.results)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Search failed")
+      toast.error(_err instanceof Error ? _err.message : "Search failed")
     } finally {
       setIsSearching(false)
     }
@@ -185,7 +185,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       toast.success("Added")
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -196,7 +196,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       toast.success("Removed")
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -212,7 +212,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setActiveTab("orders")
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -232,7 +232,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setActiveTab("orders")
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     }
   }
 
@@ -248,7 +248,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       toast.success(`Refreshed: ${data.books_added} added, ${data.books_updated} updated`)
       loadData()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsRefreshing(false)
     }

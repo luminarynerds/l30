@@ -90,7 +90,7 @@ export default function LocImport({
       setResults(response.results)
       setTotalResults(response.total_results)
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Search failed')
+      setError(_err instanceof Error ? _err.message : 'Search failed')
       setResults([])
     } finally {
       setLoading(false)
@@ -121,7 +121,7 @@ export default function LocImport({
         console.warn('Import warnings:', importResult.warnings)
       }
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Import failed')
+      setError(_err instanceof Error ? _err.message : 'Import failed')
     } finally {
       setImporting(null)
     }

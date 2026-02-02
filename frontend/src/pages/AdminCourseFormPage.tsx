@@ -212,7 +212,7 @@ export default function AdminCourseFormPage() {
         }));
       setAvailableCourses(courses);
     } catch (_err) {
-      console.error('Error fetching courses for prerequisites:', err);
+      console.error('Error fetching courses for prerequisites:', _err);
     } finally {
       setLoadingCourses(false);
     }

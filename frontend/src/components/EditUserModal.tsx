@@ -81,7 +81,7 @@ export default function EditUserModal({
       onSuccess()
       onClose()
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to update user'
+      const message = _err instanceof Error ? _err.message : 'Failed to update user'
       toast.error(message)
       setErrors({ submit: message })
     } finally {

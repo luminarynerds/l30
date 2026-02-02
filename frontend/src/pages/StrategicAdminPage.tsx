@@ -252,7 +252,7 @@ export default function StrategicAdminPage() {
         setSelectedPlanId(active.id!);
       }
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
     } finally {
       setLoading(false);
     }
@@ -275,7 +275,7 @@ export default function StrategicAdminPage() {
       setGoals(planRes.goals || []);
       setMilestones(milestonesRes || []);
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
     }
   };
 
@@ -284,7 +284,7 @@ export default function StrategicAdminPage() {
       const res = await api.get("/api/v1/strategic/templates");
       setTemplates(res);
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
     }
   };
 

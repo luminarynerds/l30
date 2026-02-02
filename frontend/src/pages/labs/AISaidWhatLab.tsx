@@ -110,9 +110,9 @@ export default function AISaidWhatLab() {
               {score.correct} / {score.total}
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-              {percentage >= 80 ? "You\'re a hallucination-spotting pro!" :
+              {percentage >= 80 ? "You're a hallucination-spotting pro!" :
                percentage >= 60 ? "Pretty good! AI can be tricky." :
-               "Don\'t worry - even experts get fooled. That\'s the point!"}
+               "Don't worry - even experts get fooled. That's the point!"}
             </p>
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
               <p className="font-medium text-lsc-dark dark:text-lsc-border mb-2">What you learned:</p>

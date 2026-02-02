@@ -106,7 +106,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       const data = await apiFetch<{ items: ReleaseFeedItem[]; total: number }>(token, "/my-releases?" + params.toString())
       setReleases(data.items)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load releases")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load releases")
     } finally {
       setIsLoading(false)
     }
@@ -119,7 +119,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       const data = await apiFetch<{ items: FollowedAuthor[] }>(token, "/authors")
       setFollowedAuthors(data.items)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load authors")
+      toast.error(_err instanceof Error ? _err.message : "Failed to load authors")
     } finally {
       setIsLoading(false)
     }
@@ -142,7 +142,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       const data = await apiFetch<{ results: AuthorSearchResult[] }>(token, "/authors/search?q=" + encodeURIComponent(searchQuery))
       setSearchResults(data.results)
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Search failed")
+      toast.error(_err instanceof Error ? _err.message : "Search failed")
     } finally {
       setIsSearching(false)
     }
@@ -163,7 +163,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       setSearchQuery("")
       loadAuthors()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to follow")
+      toast.error(_err instanceof Error ? _err.message : "Failed to follow")
     }
   }
 
@@ -174,7 +174,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       toast.success("Unfollowed")
       loadAuthors()
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Failed to unfollow")
+      toast.error(_err instanceof Error ? _err.message : "Failed to unfollow")
     }
   }
 

@@ -93,7 +93,7 @@ export default function MinutesSection({
       )
       setMinutes(minutesList)
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch minutes'
+      const message = _err instanceof Error ? _err.message : 'Failed to fetch minutes'
       setError(message)
       toast.error(message)
       setMinutes([])
@@ -111,7 +111,7 @@ export default function MinutesSection({
       // Filter out cancelled meetings
       setMeetings(meetingsList.filter((m: BoardMeeting) => !m.is_cancelled))
     } catch (_err) {
-      console.error('Failed to fetch meetings:', err)
+      console.error('Failed to fetch meetings:', _err)
     }
   }, [token])
 

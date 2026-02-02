@@ -40,7 +40,7 @@ export const SkillsList: React.FC<{
       const uniqueCategories = Array.from(new Set(data.map((s) => s.category))).sort();
       setCategories(uniqueCategories);
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Failed to load skills');
+      setError(_err instanceof Error ? _err.message : 'Failed to load skills');
     } finally {
       setLoading(false);
     }
@@ -57,7 +57,7 @@ export const SkillsList: React.FC<{
       setSkills((prev) => prev.filter((s) => s.id !== id));
       setDeleteSkillConfirm(null);
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete skill');
+      setError(_err instanceof Error ? _err.message : 'Failed to delete skill');
     } finally {
       setDeleting(null);
     }
