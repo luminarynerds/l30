@@ -222,7 +222,7 @@ export function SearchFilters({
                         : current.filter(t => t !== type.value)
                       updateFilter('itemTypes', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${type.label}`}
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">{type.label}</span>
@@ -253,7 +253,7 @@ export function SearchFilters({
                         : current.filter(l => l !== lang.value)
                       updateFilter('languages', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${lang.label}`}
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">{lang.label}</span>
@@ -283,7 +283,7 @@ export function SearchFilters({
                   value={option.value}
                   checked={filters.availability === option.value}
                   onChange={(e) => updateFilter('availability', e.target.value as any)}
-                  className="border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                  className="border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                   aria-label={`Filter to ${option.label}`}
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">{option.label}</span>

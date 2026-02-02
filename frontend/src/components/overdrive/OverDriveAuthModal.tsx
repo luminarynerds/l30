@@ -146,7 +146,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                     placeholder="Enter your library card number"
                     required
                     disabled={loading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -165,7 +165,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                   onChange={(e) => setPin(e.target.value)}
                   placeholder="Enter your PIN"
                   disabled={loading}
-                  className="w-full px-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
                 />
                 <p className="mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
                   Some libraries require a PIN. Leave blank if you don't have one.

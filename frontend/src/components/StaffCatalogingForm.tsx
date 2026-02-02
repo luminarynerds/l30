@@ -70,7 +70,7 @@ export default function StaffCatalogingForm({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="p-2 text-lsc-dark/50 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
             aria-label="Close form"
           >
             <X aria-hidden="true" className="w-5 h-5" />
