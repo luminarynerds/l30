@@ -268,3 +268,7 @@ from .review_response import (
 from .monitoring import (
     PrivacyAlert, AlertSeverity, PrivacyChangeType
 )
+from .job_failure import (
+    FailedJobRecord, FailedJobStatus, JobAlertThreshold,
+    JobExecutionLog, JobSeverity
+)
