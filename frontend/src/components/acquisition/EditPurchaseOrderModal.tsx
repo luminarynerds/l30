@@ -91,7 +91,7 @@ export default function EditPurchaseOrderModal({
   
   useEffect(() => {
     if (!isEditable) {
-      toast.error('Only purchase orders in DRAFT status can be edited')
+      toast.error('Only purchase orders in draft status can be edited')
     }
   }, [isEditable])
   
@@ -123,10 +123,10 @@ export default function EditPurchaseOrderModal({
         throw new Error(err.detail || 'Failed to update')
       }
       
-      toast.success('Purchase order updated')
+      toast.success('Purchase order updated successfully')
       onUpdate()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update')
+      toast.error(error instanceof Error ? error.message : 'Unable to update purchase order. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -137,7 +137,7 @@ export default function EditPurchaseOrderModal({
       toast.error('Title is required')
       return
     }
-    
+
     setLoading(true)
     try {
       const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
@@ -148,18 +148,18 @@ export default function EditPurchaseOrderModal({
         },
         body: JSON.stringify(itemFormData)
       })
-      
+
       if (!res.ok) {
         const err = await res.json()
-        throw new Error(err.detail || 'Failed to add item')
+        throw new Error(err.detail || 'Unable to add item. Please try again.')
       }
-      
-      toast.success('Line item added')
+
+      toast.success('Line item added successfully')
       setShowAddItem(false)
       resetItemForm()
       onUpdate()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to add item')
+      toast.error(error instanceof Error ? error.message : 'Unable to add item. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -179,15 +179,15 @@ export default function EditPurchaseOrderModal({
       
       if (!res.ok) {
         const err = await res.json()
-        throw new Error(err.detail || 'Failed to update item')
+        throw new Error(err.detail || 'Unable to update item. Please try again.')
       }
-      
-      toast.success('Line item updated')
+
+      toast.success('Line item updated successfully')
       setEditingItemId(null)
       resetItemForm()
       onUpdate()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update item')
+      toast.error(error instanceof Error ? error.message : 'Unable to update item. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -204,15 +204,15 @@ export default function EditPurchaseOrderModal({
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: 'Failed to delete' }))
-        throw new Error(err.detail || 'Failed to delete item')
+        const err = await res.json().catch(() => ({ detail: 'Unable to delete item. Please try again.' }))
+        throw new Error(err.detail || 'Unable to delete item. Please try again.')
       }
 
-      toast.success('Line item deleted')
+      toast.success('Line item deleted successfully')
       setDeleteLineItemConfirm(null)
       onUpdate()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to delete item')
+      toast.error(error instanceof Error ? error.message : 'Unable to delete item. Please try again.')
     } finally {
       setLoading(false)
     }
