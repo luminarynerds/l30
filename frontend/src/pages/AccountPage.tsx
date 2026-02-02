@@ -28,6 +28,7 @@ import {
   AccessibilitySettingsSection,
 } from '../components/account'
 import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
+import { OnboardingSettings } from '../components/onboarding'
 import {
   useCheckouts,
   useHolds,
@@ -1113,6 +1114,13 @@ export default function AccountPage(): React.ReactElement {
                         </div>
                       </label>
                     </div>
+                  </div>
+
+                  {/* Onboarding & Guidance Settings */}
+                  <div className="mt-8">
+                    <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Onboarding & Guidance</h3>
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage welcome tours, tips, and getting started guidance.</p>
+                    <OnboardingSettings />
                   </div>
                 </div>
               )}
