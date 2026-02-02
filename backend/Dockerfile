@@ -16,6 +16,10 @@ COPY alembic/ ./alembic/
 # Install Python dependencies
 RUN pip install --no-cache-dir .
 
+# Copy entrypoint script
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
+
 # Run
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["./entrypoint.sh"]
