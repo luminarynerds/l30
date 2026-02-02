@@ -1,0 +1,255 @@
+/**
+ * OnboardingSettings - Settings panel for managing onboarding preferences
+ *
+ * Features:
+ * - Toggle tooltips on/off
+ * - Toggle feature highlights
+ * - Reset/restart welcome tour
+ * - Reset getting started checklist
+ */
+import { useState } from 'react';
+import {
+  RotateCcw,
+  Lightbulb,
+  Sparkles,
+  CheckCircle,
+  HelpCircle,
+  AlertTriangle,
+} from 'lucide-react';
+import { useOnboarding } from '../../contexts/OnboardingContext';
+import clsx from 'clsx';
+
+interface OnboardingSettingsProps {
+  className?: string;
+}
+
+export default function OnboardingSettings({ className }: OnboardingSettingsProps): React.ReactElement {
+  const {
+    showTooltips,
+    toggleTooltips,
+    showFeatureHighlights,
+    toggleFeatureHighlights,
+    welcomeWizardCompleted,
+    welcomeWizardSkipped,
+    resetWelcomeWizard,
+    checklistDismissed,
+    checklistItems,
+    resetChecklist,
+    resetAllOnboarding,
+    resetTooltips,
+  } = useOnboarding();
+
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+
+  const completedChecklistItems = checklistItems.filter(item => item.completed).length;
+  const hasStartedWelcome = welcomeWizardCompleted || welcomeWizardSkipped;
+
+  return (
+    <div className={clsx('space-y-6', className)}>
+      {/* Tooltips Section */}
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+            <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              Helpful Tips
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              Show contextual tips and hints throughout the application to help you discover features.
+            </p>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showTooltips}
+                onChange={(e) => toggleTooltips(e.target.checked)}
+                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-600 rounded focus:ring-lsc-orange"
+              />
+              <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                Show helpful tips and tooltips
+              </span>
+            </label>
+            {!showTooltips && (
+              <button
+                onClick={() => {
+                  toggleTooltips(true);
+                  resetTooltips();
+                }}
+                className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset and show all tips again
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Feature Highlights Section */}
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+            <Sparkles className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              Feature Highlights
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              Show announcements when new features are added or updated.
+            </p>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showFeatureHighlights}
+                onChange={(e) => toggleFeatureHighlights(e.target.checked)}
+                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-600 rounded focus:ring-lsc-orange"
+              />
+              <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                Show new feature highlights
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Welcome Tour Section */}
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+            <HelpCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              Welcome Tour
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              The welcome tour introduces you to the library's main features and services.
+            </p>
+
+            {hasStartedWelcome ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm">
+                  {welcomeWizardCompleted ? (
+                    <>
+                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      <span className="text-green-700 dark:text-green-400">Tour completed</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Tour skipped</span>
+                    </>
+                  )}
+                </div>
+                <button
+                  onClick={resetWelcomeWizard}
+                  className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Take the tour again
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                The welcome tour will appear when you next visit.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Getting Started Checklist Section */}
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+            <CheckCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              Getting Started Checklist
+            </h3>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              Track your progress through essential first-time actions.
+            </p>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Progress: {completedChecklistItems} of {checklistItems.length} completed
+                </span>
+              </div>
+
+              {/* Progress bar */}
+              <div className="h-2 bg-lsc-border dark:bg-earth-600 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-lsc-orange transition-all duration-300"
+                  style={{ width: `${(completedChecklistItems / checklistItems.length) * 100}%` }}
+                />
+              </div>
+
+              {checklistDismissed && (
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  The checklist has been dismissed from your dashboard.
+                </p>
+              )}
+
+              <button
+                onClick={resetChecklist}
+                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset checklist
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Reset All Section */}
+      <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+            <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-red-800 dark:text-red-200 mb-1">
+              Reset All Onboarding
+            </h3>
+            <p className="text-sm text-red-700 dark:text-red-300 mb-4">
+              This will reset all onboarding progress, including the welcome tour, checklist, and all dismissed tips.
+            </p>
+
+            {showResetConfirm ? (
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => {
+                    resetAllOnboarding();
+                    setShowResetConfirm(false);
+                  }}
+                  className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                >
+                  Yes, reset everything
+                </button>
+                <button
+                  onClick={() => setShowResetConfirm(false)}
+                  className="px-4 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowResetConfirm(true)}
+                className="flex items-center gap-2 px-4 py-2 text-sm text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset all onboarding
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -3,12 +3,23 @@
  *
  * Search input field with source selection and advanced options
  * Handles query input, suggestions, and search submission
+ *
+ * Features:
+ * - Debounced suggestions (300ms)
+ * - Recent search history with localStorage persistence
+ * - Popular/trending searches shown when focused but empty
+ * - Skeleton loading states
+ * - "No suggestions" messaging
+ * - Full keyboard navigation (Arrow keys, Enter, Escape)
+ * - ARIA accessibility support
  */
 
 import React, { useState, useRef, useEffect } from 'react'
-import { Search, X, ChevronDown, Loader2 } from 'lucide-react'
+import { Search, X, ChevronDown, Clock, TrendingUp } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import * as api from '../services/federatedSearchApi'
+import { useRecentSearches } from '@/hooks/useRecentSearches'
+import { SuggestionsSkeleton } from './SuggestionsSkeleton'
 import type { SearchSource } from '../types/federated-search.types'
 
 // ==================== Types ====================
@@ -59,7 +70,7 @@ export function FederatedSearchBox({
   initialQuery = '',
   selectedSources,
   onSearch,
-  onSourcesChange,
+  onSourcesChange: _onSourcesChange,
   showSuggestions = true,
   token,
   placeholder = 'Search across multiple sources...',
@@ -71,23 +82,53 @@ export function FederatedSearchBox({
   const [showSuggestionsDropdown, setShowSuggestionsDropdown] = useState(false)
   const [suggestionsLoading, setSuggestionsLoading] = useState(false)
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1)
+  const [popularSearches, setPopularSearches] = useState<string[]>([])
+  const [popularLoading, setPopularLoading] = useState(false)
+  const [noSuggestionsFound, setNoSuggestionsFound] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const suggestionsRef = useRef<HTMLDivElement>(null)
+
+  // Recent searches hook
+  const { recentSearches, addRecentSearch, removeRecentSearch } = useRecentSearches()
+
+  // Fetch popular searches on mount
+  useEffect(() => {
+    const fetchPopular = async () => {
+      setPopularLoading(true)
+      try {
+        const popular = await api.getPopularSearches(5, token)
+        setPopularSearches(popular)
+      } catch {
+        setPopularSearches([])
+      } finally {
+        setPopularLoading(false)
+      }
+    }
+    fetchPopular()
+  }, [token])
 
   // Fetch suggestions as user types
   useEffect(() => {
     if (!showSuggestions || query.length < 2) {
       setSuggestions([])
-      setShowSuggestionsDropdown(false)
+      setNoSuggestionsFound(false)
+      // Don't hide dropdown if showing recent/popular
+      if (query.length === 0 && isFocused) {
+        setShowSuggestionsDropdown(true)
+      } else {
+        setShowSuggestionsDropdown(false)
+      }
       return
     }
 
     let isMounted = true
-    let timeoutId: NodeJS.Timeout
+    let timeoutId: ReturnType<typeof setTimeout>
 
     const fetchSuggestions = async () => {
       try {
         setSuggestionsLoading(true)
+        setNoSuggestionsFound(false)
         const results = await api.getSearchSuggestions(
           query,
           selectedSources.length > 0 ? selectedSources : undefined,
@@ -95,12 +136,15 @@ export function FederatedSearchBox({
         )
         if (isMounted) {
           setSuggestions(results)
-          setShowSuggestionsDropdown(results.length > 0)
+          // Show dropdown even if no results (to display "no suggestions" message)
+          setShowSuggestionsDropdown(true)
+          setNoSuggestionsFound(results.length === 0)
           setSelectedSuggestionIndex(-1)
         }
       } catch (error) {
         if (isMounted) {
           setSuggestions([])
+          setNoSuggestionsFound(true)
         }
       } finally {
         if (isMounted) {
@@ -116,11 +160,13 @@ export function FederatedSearchBox({
       isMounted = false
       clearTimeout(timeoutId)
     }
-  }, [query, selectedSources, showSuggestions, token])
+  }, [query, selectedSources, showSuggestions, token, isFocused])
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!showSuggestionsDropdown || suggestions.length === 0) {
+    const items = getNavigableItems()
+
+    if (!showSuggestionsDropdown || items.length === 0) {
       if (e.key === 'Enter') {
         e.preventDefault()
         handleSubmit()
@@ -131,24 +177,23 @@ export function FederatedSearchBox({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setSelectedSuggestionIndex(prev =>
-          prev < suggestions.length - 1 ? prev + 1 : 0
+        setSelectedSuggestionIndex((prev: number) =>
+          prev < items.length - 1 ? prev + 1 : 0
         )
         break
 
       case 'ArrowUp':
         e.preventDefault()
-        setSelectedSuggestionIndex(prev =>
-          prev > 0 ? prev - 1 : suggestions.length - 1
+        setSelectedSuggestionIndex((prev: number) =>
+          prev > 0 ? prev - 1 : items.length - 1
         )
         break
 
       case 'Enter':
         e.preventDefault()
-        if (selectedSuggestionIndex >= 0) {
-          const selected = suggestions[selectedSuggestionIndex]
-          setQuery(selected)
-          setShowSuggestionsDropdown(false)
+        if (selectedSuggestionIndex >= 0 && items[selectedSuggestionIndex]) {
+          const selected = items[selectedSuggestionIndex]
+          handleSuggestionSelect(selected)
           setSelectedSuggestionIndex(-1)
         } else {
           handleSubmit()
@@ -167,6 +212,7 @@ export function FederatedSearchBox({
 
   const handleSubmit = () => {
     if (query.trim()) {
+      addRecentSearch(query.trim())
       onSearch(query.trim(), selectedSources)
       setShowSuggestionsDropdown(false)
     }
@@ -175,8 +221,45 @@ export function FederatedSearchBox({
   const handleClear = () => {
     setQuery('')
     setSuggestions([])
+    setNoSuggestionsFound(false)
     setShowSuggestionsDropdown(false)
     inputRef.current?.focus()
+  }
+
+  const handleFocus = () => {
+    setIsFocused(true)
+    if (query.length === 0 && (recentSearches.length > 0 || popularSearches.length > 0)) {
+      setShowSuggestionsDropdown(true)
+    } else if (query.length >= 2 && (suggestions.length > 0 || noSuggestionsFound)) {
+      setShowSuggestionsDropdown(true)
+    }
+  }
+
+  const handleBlur = () => {
+    setTimeout(() => {
+      setIsFocused(false)
+      setShowSuggestionsDropdown(false)
+    }, 200)
+  }
+
+  const handleSuggestionSelect = (suggestion: string) => {
+    setQuery(suggestion)
+    addRecentSearch(suggestion)
+    setShowSuggestionsDropdown(false)
+    onSearch(suggestion, selectedSources)
+  }
+
+  // Determine what to show in dropdown
+  const showRecentAndPopular = query.length === 0 && isFocused
+  const showSuggestionsList = query.length >= 2 && suggestions.length > 0
+  const showNoSuggestions = query.length >= 2 && noSuggestionsFound && !suggestionsLoading
+
+  // Get all items for keyboard navigation
+  const getNavigableItems = (): string[] => {
+    if (showRecentAndPopular) {
+      return [...recentSearches.map(s => s.query), ...popularSearches]
+    }
+    return suggestions
   }
 
   return (
@@ -195,8 +278,8 @@ export function FederatedSearchBox({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              onFocus={() => query.length >= 2 && suggestions.length > 0 && setShowSuggestionsDropdown(true)}
-              onBlur={() => setTimeout(() => setShowSuggestionsDropdown(false), 200)}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
               placeholder={placeholder}
               autoFocus={autoFocus}
               className={clsx(
@@ -235,29 +318,117 @@ export function FederatedSearchBox({
         </form>
 
         {/* Suggestions Dropdown */}
-        {showSuggestionsDropdown && suggestions.length > 0 && (
+        {showSuggestionsDropdown && (
           <div
             ref={suggestionsRef}
             id="search-suggestions"
-            className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10"
+            className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 overflow-hidden"
             role="listbox"
           >
-            {suggestionsLoading && (
-              <div className="p-3 flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="text-sm">Loading suggestions...</span>
-              </div>
+            {/* Skeleton loading state */}
+            {suggestionsLoading && query.length >= 2 && (
+              <SuggestionsSkeleton count={4} />
             )}
 
-            {!suggestionsLoading && suggestions.map((suggestion, index) => (
+            {/* Recent & Popular searches (when input is empty) */}
+            {showRecentAndPopular && !suggestionsLoading && (
+              <>
+                {/* Recent Searches */}
+                {recentSearches.length > 0 && (
+                  <div>
+                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                      <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
+                      Recent Searches
+                    </div>
+                    {recentSearches.slice(0, 5).map((search, index) => (
+                      <button
+                        key={`recent-${search.query}`}
+                        id={`suggestion-${index}`}
+                        onClick={() => handleSuggestionSelect(search.query)}
+                        onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                        className={clsx(
+                          'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group',
+                          'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
+                          index === selectedSuggestionIndex
+                            ? 'bg-blue-100 dark:bg-blue-900 text-gray-900 dark:text-white'
+                            : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+                        )}
+                        role="option"
+                        aria-selected={index === selectedSuggestionIndex}
+                      >
+                        <span>
+                          <Clock className="w-3 h-3 inline-block mr-2 opacity-50" aria-hidden="true" />
+                          {search.query}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            removeRecentSearch(search.query)
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-500 transition-opacity"
+                          aria-label={`Remove "${search.query}" from recent searches`}
+                        >
+                          <X className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Popular/Trending Searches */}
+                {popularSearches.length > 0 && (
+                  <div>
+                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                      <TrendingUp className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
+                      Trending
+                    </div>
+                    {popularSearches.map((search: string, i: number) => {
+                      const index = recentSearches.length + i
+                      return (
+                        <button
+                          key={`popular-${search}`}
+                          id={`suggestion-${index}`}
+                          onClick={() => handleSuggestionSelect(search)}
+                          onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                          className={clsx(
+                            'w-full text-left px-4 py-2 text-sm transition-colors',
+                            'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
+                            index === selectedSuggestionIndex
+                              ? 'bg-blue-100 dark:bg-blue-900 text-gray-900 dark:text-white'
+                              : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+                          )}
+                          role="option"
+                          aria-selected={index === selectedSuggestionIndex}
+                        >
+                          <TrendingUp className="w-3 h-3 inline-block mr-2 opacity-50" aria-hidden="true" />
+                          {search}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* Loading popular searches */}
+                {popularLoading && recentSearches.length === 0 && (
+                  <SuggestionsSkeleton count={3} />
+                )}
+
+                {/* Empty state when no recent or popular */}
+                {!popularLoading && recentSearches.length === 0 && popularSearches.length === 0 && (
+                  <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                    Start typing to search...
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Suggestions list (when typing) */}
+            {showSuggestionsList && !suggestionsLoading && suggestions.map((suggestion: string, index: number) => (
               <button
                 key={index}
                 id={`suggestion-${index}`}
-                onClick={() => {
-                  setQuery(suggestion)
-                  setShowSuggestionsDropdown(false)
-                  onSearch(suggestion, selectedSources)
-                }}
+                onClick={() => handleSuggestionSelect(suggestion)}
                 onMouseEnter={() => setSelectedSuggestionIndex(index)}
                 className={clsx(
                   'w-full text-left px-4 py-2 text-sm transition-colors',
@@ -273,6 +444,15 @@ export function FederatedSearchBox({
                 {suggestion}
               </button>
             ))}
+
+            {/* No suggestions message */}
+            {showNoSuggestions && (
+              <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                <Search className="w-5 h-5 mx-auto mb-2 opacity-40" aria-hidden="true" />
+                <p>No suggestions for "{query}"</p>
+                <p className="text-xs mt-1">Press Enter to search anyway</p>
+              </div>
+            )}
           </div>
         )}
       </div>

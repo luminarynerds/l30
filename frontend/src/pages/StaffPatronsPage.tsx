@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { PrintableBarcode } from "../components/print"
 import {
   searchPatrons,
   getPatron,
@@ -14,7 +15,6 @@ import {
   PatronCheckout,
   Hold,
   PatronStatistics,
-  AtRiskPatron,
 } from "../services/api"
 import {
   BulkOperationsPanel,
@@ -27,12 +27,9 @@ import {
   makePartialPayment,
   createPaymentPlan,
   getPaymentPlan,
-  updatePaymentPlan,
-  recordPaymentPlanPayment,
   getReceipt,
   getPatronFineAnalytics,
   Fine,
-  PaymentHistory,
   PaymentPlan,
   FineHistoryResponse,
   FineAnalyticsResponse,
@@ -69,7 +66,6 @@ import {
   // Bulk operations
   bulkBlockPatrons,
   bulkWaiveFines,
-  bulkSendNotification,
   exportPatrons,
 } from "../services/staff-api"
 import {
@@ -227,6 +223,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     selectedIds: bulkSelectedIds,
     setSelectedIds: setBulkSelectedIds,
     toggleSelection: toggleBulkSelection,
+    toggleSelectionWithRange: toggleBulkSelectionWithRange,
     isSelected: isBulkSelected,
     clearSelection: clearBulkSelection,
   } = useBulkSelection()
@@ -955,22 +952,103 @@ export default function StaffPatronsPage(): React.ReactElement {
             <html>
               <head>
                 <title>Library Card - ${libraryCardData.patron_name}</title>
+                <link rel="preconnect" href="https://fonts.googleapis.com">
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39&family=Libre+Barcode+39+Extended+Text&display=swap" rel="stylesheet">
                 <style>
-                  body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
-                  .card { width: 3.375in; height: 2.125in; border: 1px solid #333; border-radius: 8px; padding: 16px; box-sizing: border-box; }
-                  .header { font-size: 14px; font-weight: bold; color: #8B4513; margin-bottom: 8px; }
-                  .name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
-                  .card-number { font-family: monospace; font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
-                  .barcode { font-family: 'Libre Barcode 39', monospace; font-size: 32px; margin: 8px 0; }
-                  .expiry { font-size: 10px; color: #666; }
-                  .card-type { font-size: 10px; text-transform: uppercase; color: #8B4513; }
+                  @page {
+                    size: auto;
+                    margin: 0.5in;
+                  }
+                  body {
+                    font-family: Arial, sans-serif;
+                    margin: 0;
+                    padding: 20px;
+                    background: white;
+                    color: black;
+                  }
+                  /* Library card - standard credit card size */
+                  .library-card {
+                    width: 3.375in;
+                    height: 2.125in;
+                    border: 2px solid black;
+                    border-radius: 8px;
+                    padding: 12px;
+                    box-sizing: border-box;
+                    background: white;
+                    color: black;
+                    position: relative;
+                    page-break-inside: avoid;
+                  }
+                  .card-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #333;
+                    padding-bottom: 6px;
+                    margin-bottom: 8px;
+                  }
+                  .library-name {
+                    font-size: 12pt;
+                    font-weight: bold;
+                  }
+                  .card-type-badge {
+                    font-size: 8pt;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    padding: 2px 6px;
+                    border: 1px solid black;
+                    border-radius: 4px;
+                  }
+                  .patron-name {
+                    font-size: 14pt;
+                    font-weight: bold;
+                    margin-bottom: 4px;
+                  }
+                  .card-number {
+                    font-family: 'Courier New', monospace;
+                    font-size: 11pt;
+                    letter-spacing: 2px;
+                    margin-bottom: 8px;
+                  }
+                  .barcode-container {
+                    text-align: center;
+                    background: white;
+                    padding: 4px;
+                    margin: 8px 0;
+                  }
+                  .barcode-svg {
+                    max-width: 100%;
+                    height: auto;
+                  }
+                  .card-footer {
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 8pt;
+                    color: #333;
+                    margin-top: auto;
+                    position: absolute;
+                    bottom: 12px;
+                    left: 12px;
+                    right: 12px;
+                  }
+                  /* Override any colored backgrounds for print */
+                  * {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                  }
+                  /* Hide screen-only elements */
+                  .no-print { display: none !important; }
                 </style>
               </head>
               <body>${printContents}</body>
             </html>
           `)
           printWindow.document.close()
-          printWindow.print()
+          // Wait for fonts to load before printing
+          setTimeout(() => {
+            printWindow.print()
+          }, 500)
         }
       }
 
@@ -1784,7 +1862,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                    {filteredPatrons.map((patron) => (
+                    {filteredPatrons.map((patron, index) => (
                       <div
                         key={patron.id}
                         className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
@@ -1795,15 +1873,16 @@ export default function StaffPatronsPage(): React.ReactElement {
                             : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                         }`}
                       >
-                        {/* Bulk Selection Checkbox */}
+                        {/* Bulk Selection Checkbox - supports shift-click for range selection */}
                         {isBulkMode && (
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
-                              toggleBulkSelection(patron.id)
+                              const allIds = filteredPatrons.map(p => p.id)
+                              toggleBulkSelectionWithRange(patron.id, index, allIds, e.shiftKey)
                             }}
                             className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
-                            aria-label={isBulkSelected(patron.id) ? "Deselect patron" : "Select patron"}
+                            aria-label={isBulkSelected(patron.id) ? "Deselect patron" : "Select patron. Hold Shift to select range"}
                           >
                             {isBulkSelected(patron.id) ? (
                               <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -3076,8 +3155,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                 </div>
               ) : libraryCardData ? (
                 <div className="space-y-4">
-                  {/* Card Preview */}
-                  <div ref={cardPreviewRef} className="p-6 bg-gradient-to-br from-lsc-orange to-lsc-brown rounded-xl text-white">
+                  {/* Card Preview - Screen Version (colored) */}
+                  <div className="p-6 bg-gradient-to-br from-lsc-orange to-lsc-brown rounded-xl text-white no-print">
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-lg font-bold">{libraryCardData.library_name}</span>
                       <span className="text-xs uppercase tracking-wider opacity-80">{selectedCardType}</span>
@@ -3087,6 +3166,34 @@ export default function StaffPatronsPage(): React.ReactElement {
                       <p className="font-mono text-lg tracking-wider mt-1">{libraryCardData.library_card_number}</p>
                     </div>
                     <div className="flex items-center justify-between text-xs opacity-80">
+                      <span>Issued: {formatDate(libraryCardData.issue_date)}</span>
+                      {libraryCardData.expiration_date && (
+                        <span>Expires: {formatDate(libraryCardData.expiration_date)}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Preview - Print Version (B&W with barcode) */}
+                  <div ref={cardPreviewRef} className="library-card hidden">
+                    <div className="card-header">
+                      <span className="library-name">{libraryCardData.library_name}</span>
+                      <span className="card-type-badge">{selectedCardType}</span>
+                    </div>
+                    <div>
+                      <p className="patron-name">{libraryCardData.patron_name}</p>
+                      <p className="card-number">{libraryCardData.library_card_number}</p>
+                    </div>
+                    {/* Scannable SVG Barcode */}
+                    <div className="barcode-container">
+                      <PrintableBarcode
+                        value={libraryCardData.barcode_value || libraryCardData.library_card_number}
+                        format="code39"
+                        width={180}
+                        height={40}
+                        showText={false}
+                      />
+                    </div>
+                    <div className="card-footer">
                       <span>Issued: {formatDate(libraryCardData.issue_date)}</span>
                       {libraryCardData.expiration_date && (
                         <span>Expires: {formatDate(libraryCardData.expiration_date)}</span>

@@ -95,7 +95,7 @@ interface BulkOperationsPanelProps<T = unknown> {
 
 export default function BulkOperationsPanel<T = unknown>({
   selectedIds,
-  totalItems,
+  totalItems: _totalItems,
   actions,
   onSelectionChange,
   allItemIds,
@@ -147,7 +147,6 @@ export default function BulkOperationsPanel<T = unknown>({
   const selectedCount = selectedIds.length
   const isAllSelected = selectedCount > 0 && selectedCount === allItemIds.length
   const isSomeSelected = selectedCount > 0 && selectedCount < allItemIds.length
-  const isNoneSelected = selectedCount === 0
 
   // Handle select all
   const handleSelectAll = useCallback(() => {
@@ -582,6 +581,7 @@ export default function BulkOperationsPanel<T = unknown>({
  */
 export function useBulkSelection(initialIds: number[] = []) {
   const [selectedIds, setSelectedIds] = useState<number[]>(initialIds)
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
 
   const toggleSelection = useCallback((id: number) => {
     setSelectedIds((prev) => {
@@ -592,12 +592,49 @@ export function useBulkSelection(initialIds: number[] = []) {
     })
   }, [])
 
+  /**
+   * Toggle selection with shift-click range selection support.
+   * @param id - The ID of the item to toggle
+   * @param index - The index of the item in the list
+   * @param allIds - Array of all item IDs in display order
+   * @param shiftKey - Whether the shift key was held during the click
+   */
+  const toggleSelectionWithRange = useCallback((
+    id: number,
+    index: number,
+    allIds: number[],
+    shiftKey: boolean = false
+  ) => {
+    if (shiftKey && lastSelectedIndex !== null && lastSelectedIndex !== index) {
+      // Range selection: select all items between lastSelectedIndex and current index
+      const start = Math.min(lastSelectedIndex, index)
+      const end = Math.max(lastSelectedIndex, index)
+      const rangeIds = allIds.slice(start, end + 1)
+
+      setSelectedIds((prev) => {
+        const newSet = new Set([...prev, ...rangeIds])
+        return Array.from(newSet)
+      })
+    } else {
+      // Single toggle
+      setSelectedIds((prev) => {
+        if (prev.includes(id)) {
+          return prev.filter((i) => i !== id)
+        }
+        return [...prev, id]
+      })
+    }
+    setLastSelectedIndex(index)
+  }, [lastSelectedIndex])
+
   const selectAll = useCallback((ids: number[]) => {
     setSelectedIds(ids)
+    setLastSelectedIndex(null)
   }, [])
 
   const clearSelection = useCallback(() => {
     setSelectedIds([])
+    setLastSelectedIndex(null)
   }, [])
 
   const isSelected = useCallback((id: number) => {
@@ -608,6 +645,7 @@ export function useBulkSelection(initialIds: number[] = []) {
     selectedIds,
     setSelectedIds,
     toggleSelection,
+    toggleSelectionWithRange,
     selectAll,
     clearSelection,
     isSelected,
