@@ -304,8 +304,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name) "
-                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn)"
+                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name, share_count) "
+                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn, 0)"
                 ), {
                     "t": event_data["title"],
                     "d": event_data["description"],
