@@ -294,7 +294,7 @@ export default function HomeboundManagementPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin motion-reduce:animate-none text-amber-600" />
       </div>
     );
   }
