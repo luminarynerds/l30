@@ -1,6 +1,7 @@
 import React from 'react'
-import { X, Download, Printer } from 'lucide-react'
+import { Download, Printer } from 'lucide-react'
 import type { MeetingMinutes } from './MinutesSection'
+import { AccessibleModal } from '../training/AccessibleModal'
 
 interface MinutesDetailModalProps {
   minutes: MeetingMinutes
@@ -40,33 +41,28 @@ Generated on: ${new Date().toLocaleDateString()}
     document.body.removeChild(element)
   }
 
-  return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-              {minutes.meeting_title || `Meeting #${minutes.meeting_id} Minutes`}
-            </h2>
-            <span
-              className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                minutes.status
-              )}`}
-            >
-              {minutes.status}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
-          </button>
-        </div>
+  const modalTitle = minutes.meeting_title || `Meeting #${minutes.meeting_id} Minutes`
 
-        {/* Content */}
-        <div className="p-6 space-y-6">
+  return (
+    <AccessibleModal
+      isOpen={true}
+      onClose={onClose}
+      title={modalTitle}
+      size="2xl"
+    >
+      {/* Status badge */}
+      <div className="mb-4">
+        <span
+          className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
+            minutes.status
+          )}`}
+        >
+          {minutes.status}
+        </span>
+      </div>
+
+      {/* Content */}
+      <div className="space-y-6">
           {/* Metadata */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
             {minutes.meeting_title && (
@@ -162,9 +158,8 @@ Generated on: ${new Date().toLocaleDateString()}
               Print
             </button>
           </div>
-        </div>
       </div>
-    </div>
+    </AccessibleModal>
   )
 }
 
