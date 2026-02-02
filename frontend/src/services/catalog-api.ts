@@ -227,3 +227,91 @@ export async function populateCovers(
     throw new Error('Failed to populate covers')
   }
 }
+
+// ==================== Duplicate Detection Types ====================
+
+export interface DuplicateCandidate {
+  id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  item_type: ItemType
+  publication_year: number | null
+  match_type: 'isbn' | 'title_author' | 'title'
+  match_confidence: number
+}
+
+export interface DuplicateCheckRequest {
+  isbn?: string
+  title?: string
+  author?: string
+  exclude_id?: number
+}
+
+export interface DuplicateCheckResponse {
+  has_duplicates: boolean
+  duplicates: DuplicateCandidate[]
+  message: string | null
+}
+
+// ==================== Bulk Update Types ====================
+
+export interface BulkUpdateRequest {
+  item_ids: number[]
+  updates: Record<string, string>
+}
+
+export interface BulkUpdateResponse {
+  success_count: number
+  failure_count: number
+  errors: Array<{ id: number; error: string }>
+}
+
+// ==================== Duplicate Detection Functions ====================
+
+/**
+ * Check for potential duplicate catalog items.
+ * Used to warn staff before creating duplicates.
+ */
+export async function checkDuplicates(
+  token: string,
+  request: DuplicateCheckRequest
+): Promise<DuplicateCheckResponse> {
+  try {
+    return await fetchApi<DuplicateCheckResponse>('/catalog/check-duplicates', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(request),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check for duplicates')
+    }
+    throw new Error('Failed to check for duplicates')
+  }
+}
+
+// ==================== Bulk Update Functions ====================
+
+/**
+ * Bulk update multiple catalog items.
+ * Supports: status, location, subjects.
+ */
+export async function bulkUpdateCatalogItems(
+  token: string,
+  itemIds: number[],
+  updates: Record<string, string>
+): Promise<BulkUpdateResponse> {
+  try {
+    return await fetchApi<BulkUpdateResponse>('/catalog/bulk-update', {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ item_ids: itemIds, updates }),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to bulk update items')
+    }
+    throw new Error('Failed to bulk update items')
+  }
+}
