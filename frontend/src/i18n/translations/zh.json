@@ -72,6 +72,8 @@
   },
   "footer": {
     "copyright": "© 2026 Little Schitt Creek地区图书馆",
-    "poweredBy": "由 The Unhinged Library 提供支持"
+    "poweredBy": "由 The Unhinged Library 提供支持",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
   }
 }

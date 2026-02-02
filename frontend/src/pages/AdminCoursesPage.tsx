@@ -300,7 +300,7 @@ export default function AdminCoursesPage() {
                         {course.thumbnail_url ? (
                           <img
                             src={course.thumbnail_url}
-                            alt=""
+                            alt={`Thumbnail for ${course.title}`}
                             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                           />
                         ) : (

@@ -88,7 +88,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
     >
       <div className="w-14 h-20 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
         {book.cover_url ? (
-          <img src={book.cover_url} alt="" className="w-full h-full object-cover" />
+          <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
         ) : (
           <BookOpen className="w-6 h-6 text-lsc-orange/50" />
         )}
