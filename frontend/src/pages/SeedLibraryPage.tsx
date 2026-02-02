@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Leaf,
   Search,
@@ -11,26 +12,36 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Lock,
   Calendar,
+  Loader,
+  Star,
+  Filter,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { clsx } from '@/utils/helpers'
+import {
+  getAgeVerificationStatus,
+  submitAgeVerification,
+  searchStrains,
+  getPopularStrains,
+  type CannabisStrainSummary,
+  type StrainType as ApiStrainType,
+} from '../services/cannabis-api'
 
 interface FAQ {
   question: string
   answer: string
 }
 
-interface StrainType {
+interface StrainTypeInfo {
   id: string
   name: string
   description: string
   effects: string[]
 }
 
-const strainTypes: StrainType[] = [
+const strainTypeInfos: StrainTypeInfo[] = [
   {
     id: 'indica',
     name: 'Indica',
@@ -85,12 +96,18 @@ const quickStats = [
   { label: 'Age Verified (21+)', value: 'Required', icon: Shield },
 ]
 
-function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.ReactElement {
+interface AgeVerificationGateProps {
+  onVerify: () => void
+  isSubmitting: boolean
+  onSubmit: (birthDate: string) => Promise<void>
+}
+
+function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificationGateProps): React.ReactElement {
   const [birthDate, setBirthDate] = useState('')
   const [error, setError] = useState('')
   const [agreed, setAgreed] = useState(false)
 
-  const handleVerify = (e: React.FormEvent): void => {
+  const handleVerify = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
     setError('')
 
@@ -104,6 +121,7 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
       return
     }
 
+    // Client-side age check first
     const birth = new Date(birthDate)
     const today = new Date()
     let age = today.getFullYear() - birth.getFullYear()
@@ -112,10 +130,16 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
       age--
     }
 
-    if (age >= 21) {
-      onVerify()
-    } else {
+    if (age < 21) {
       setError('You must be 21 or older to access this content')
+      return
+    }
+
+    try {
+      await onSubmit(birthDate)
+      onVerify()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Verification failed. Please try again.')
     }
   }
 
@@ -147,7 +171,8 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
                 max={new Date().toISOString().split('T')[0]}
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                disabled={isSubmitting}
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               />
             </div>
           </div>
@@ -158,10 +183,11 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
               id="agree"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
+              disabled={isSubmitting}
               className="mt-1 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
             />
             <label htmlFor="agree" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              I confirm I am 21 years of age or older and understand this is an educational resource. I agree to the library's terms of use.
+              I confirm I am 21 years of age or older and understand this is an educational resource. I agree to the library's terms of use and privacy policy.
             </label>
           </div>
 
@@ -174,9 +200,17 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
 
           <button
             type="submit"
-            className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+            disabled={isSubmitting}
+            className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            Verify Age & Continue
+            {isSubmitting ? (
+              <>
+                <Loader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                Verifying...
+              </>
+            ) : (
+              'Verify Age & Continue'
+            )}
           </button>
         </form>
 
@@ -195,7 +229,7 @@ function AgeVerificationGate({ onVerify }: { onVerify: () => void }): React.Reac
 }
 
 function StrainTypeCard({ strain, expanded, onToggle }: {
-  strain: StrainType
+  strain: StrainTypeInfo
   expanded: boolean
   onToggle: () => void
 }): React.ReactElement {
@@ -246,9 +280,98 @@ function StrainTypeCard({ strain, expanded, onToggle }: {
   )
 }
 
+function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactElement {
+  const strainTypeColors: Record<string, string> = {
+    indica: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
+    sativa: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300',
+    hybrid: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+  }
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{strain.name}</h3>
+        <span className={clsx('px-2 py-1 text-xs font-medium rounded-full capitalize', strainTypeColors[strain.strain_type] || strainTypeColors.hybrid)}>
+          {strain.strain_type}
+        </span>
+      </div>
+
+      {strain.short_description && (
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+          {strain.short_description}
+        </p>
+      )}
+
+      <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        {strain.thc_max && (
+          <span>THC: {strain.thc_min ?? 0}-{strain.thc_max}%</span>
+        )}
+        {strain.cbd_max && strain.cbd_max > 0 && (
+          <span>CBD: {strain.cbd_min ?? 0}-{strain.cbd_max}%</span>
+        )}
+      </div>
+
+      {strain.avg_rating && (
+        <div className="flex items-center gap-1 mt-3">
+          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
+          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
+        </div>
+      )}
+
+      {strain.effects.length > 0 && (
+        <div className="flex flex-wrap gap-1 mt-3">
+          {strain.effects.slice(0, 3).map((effect) => (
+            <span key={effect} className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-xs rounded-full text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">
+              {effect.replace('_', ' ')}
+            </span>
+          ))}
+          {strain.effects.length > 3 && (
+            <span className="px-2 py-0.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+              +{strain.effects.length - 3} more
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SeedLibraryContent(): React.ReactElement {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [expandedStrains, setExpandedStrains] = useState<Set<string>>(new Set())
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
+  const [selectedType, setSelectedType] = useState<ApiStrainType | ''>((searchParams.get('type') as ApiStrainType) || '')
+  const [popularStrains, setPopularStrains] = useState<CannabisStrainSummary[]>([])
+  const [searchResults, setSearchResults] = useState<CannabisStrainSummary[]>([])
+  const [isSearching, setIsSearching] = useState(false)
+  const [isLoadingPopular, setIsLoadingPopular] = useState(true)
+  const [hasSearched, setHasSearched] = useState(false)
+
+  // Load popular strains on mount
+  useEffect(() => {
+    const loadPopular = async () => {
+      try {
+        const strains = await getPopularStrains(6)
+        setPopularStrains(strains)
+      } catch (err) {
+        console.error('Failed to load popular strains:', err)
+      } finally {
+        setIsLoadingPopular(false)
+      }
+    }
+    loadPopular()
+  }, [])
+
+  // Handle initial search from URL params
+  useEffect(() => {
+    const query = searchParams.get('q')
+    const type = searchParams.get('type') as ApiStrainType | null
+    if (query || type) {
+      handleSearch(undefined, query || '', type || '')
+    }
+  }, [])
 
   const toggleStrain = (id: string): void => {
     setExpandedStrains(prev => {
@@ -262,11 +385,32 @@ function SeedLibraryContent(): React.ReactElement {
     })
   }
 
-  const handleSearch = (e: React.FormEvent): void => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      // In a real implementation, this would search the API
-      console.log('Searching for:', searchQuery)
+  const handleSearch = async (e?: React.FormEvent, queryOverride?: string, typeOverride?: string): Promise<void> => {
+    e?.preventDefault()
+    const query = queryOverride ?? searchQuery
+    const type = typeOverride ?? selectedType
+
+    setIsSearching(true)
+    setHasSearched(true)
+
+    // Update URL params
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (type) params.set('type', type)
+    setSearchParams(params)
+
+    try {
+      const response = await searchStrains({
+        query: query || undefined,
+        strain_type: type as ApiStrainType || undefined,
+        per_page: 12,
+      })
+      setSearchResults(response.items)
+    } catch (err) {
+      console.error('Search failed:', err)
+      setSearchResults([])
+    } finally {
+      setIsSearching(false)
     }
   }
 
@@ -331,27 +475,99 @@ function SeedLibraryContent(): React.ReactElement {
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Search Strains
             </h2>
-            <form onSubmit={handleSearch} className="flex gap-3">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
-                <input
-                  type="text"
-                  placeholder="Search by strain name, effects, or terpenes..."
-                  aria-label="Search cannabis strains"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                />
+            <form onSubmit={handleSearch} className="space-y-4">
+              <div className="flex gap-3">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                  <input
+                    type="text"
+                    placeholder="Search by strain name, effects, or terpenes..."
+                    aria-label="Search cannabis strains"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isSearching}
+                  className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {isSearching ? (
+                    <Loader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Search className="w-5 h-5" aria-hidden="true" />
+                  )}
+                  Search
+                </button>
               </div>
-              <button
-                type="submit"
-                className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-offset-earth-800"
-              >
-                Search
-              </button>
+              <div className="flex items-center gap-3">
+                <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                <select
+                  value={selectedType}
+                  onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  aria-label="Filter by strain type"
+                >
+                  <option value="">All Types</option>
+                  <option value="indica">Indica</option>
+                  <option value="sativa">Sativa</option>
+                  <option value="hybrid">Hybrid</option>
+                </select>
+              </div>
             </form>
           </div>
         </section>
+
+        {/* Search Results */}
+        {hasSearched && (
+          <section>
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Search Results
+            </h2>
+            {isSearching ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+              </div>
+            ) : searchResults.length > 0 ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {searchResults.map((strain) => (
+                  <StrainCard key={strain.id} strain={strain} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+                <Leaf className="w-12 h-12 mx-auto mb-4 opacity-50" aria-hidden="true" />
+                <p>No strains found matching your search.</p>
+                <p className="text-sm mt-2">Try adjusting your search terms or filters.</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Popular Strains */}
+        {!hasSearched && (
+          <section>
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Popular Strains
+            </h2>
+            {isLoadingPopular ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+              </div>
+            ) : popularStrains.length > 0 ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {popularStrains.map((strain) => (
+                  <StrainCard key={strain.id} strain={strain} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">
+                No popular strains available yet.
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Strain Types */}
         <section>
@@ -365,7 +581,7 @@ function SeedLibraryContent(): React.ReactElement {
             Learn about the three main categories of cannabis strains and their typical effects.
           </p>
           <div className="grid gap-4">
-            {strainTypes.map((strain) => (
+            {strainTypeInfos.map((strain) => (
               <StrainTypeCard
                 key={strain.id}
                 strain={strain}
@@ -514,24 +730,78 @@ function SeedLibraryContent(): React.ReactElement {
 
 export default function SeedLibraryPage(): React.ReactElement {
   const { isAuthenticated } = useAuth()
-  const [isVerified, setIsVerified] = useState(false)
+  const [isVerified, setIsVerified] = useState<boolean | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isCheckingStatus, setIsCheckingStatus] = useState(true)
 
-  // Check if already verified (in a real app, this would check API/localStorage)
+  // Check verification status on mount
   useEffect(() => {
-    const verified = localStorage.getItem('cannabis_age_verified')
-    if (verified === 'true') {
-      setIsVerified(true)
+    const checkStatus = async () => {
+      // First check localStorage for guests
+      const localVerified = localStorage.getItem('cannabis_age_verified')
+      if (localVerified === 'true') {
+        setIsVerified(true)
+        setIsCheckingStatus(false)
+        return
+      }
+
+      // For authenticated users, check API
+      if (isAuthenticated) {
+        try {
+          const status = await getAgeVerificationStatus()
+          setIsVerified(status.is_verified)
+        } catch (err) {
+          // If API fails, fall back to localStorage
+          setIsVerified(false)
+        }
+      } else {
+        setIsVerified(false)
+      }
+      setIsCheckingStatus(false)
     }
-  }, [])
+    checkStatus()
+  }, [isAuthenticated])
+
+  const handleSubmitVerification = async (_birthDate: string): Promise<void> => {
+    setIsSubmitting(true)
+    try {
+      if (isAuthenticated) {
+        // Submit to API for authenticated users
+        await submitAgeVerification({
+          confirm_age_21_plus: true,
+          accept_terms: true,
+          accept_privacy_policy: true,
+        })
+      }
+      // Also store in localStorage as fallback
+      localStorage.setItem('cannabis_age_verified', 'true')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const handleVerify = (): void => {
-    localStorage.setItem('cannabis_age_verified', 'true')
     setIsVerified(true)
+  }
+
+  // Show loading while checking status
+  if (isCheckingStatus) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center">
+        <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+      </div>
+    )
   }
 
   // Show age verification gate if not verified
   if (!isVerified) {
-    return <AgeVerificationGate onVerify={handleVerify} />
+    return (
+      <AgeVerificationGate
+        onVerify={handleVerify}
+        isSubmitting={isSubmitting}
+        onSubmit={handleSubmitVerification}
+      />
+    )
   }
 
   return <SeedLibraryContent />
