@@ -12,8 +12,7 @@ from ...core.database import get_db
 from ...models.board import (AgendaItem, BoardDocument, BoardMeeting,
                              BoardMember, BoardMinutes, BoardVote,
                              BoardVoteCast, MeetingActionItem,
-                             MeetingAttendance)
-from ...models.board.brief import BoardMeetingBrief
+                             MeetingAttendance, BoardMeetingBrief)
 from ...models.user import User
 from ...schemas.board import (ActionItemCreate, ActionItemResponse,
                               ActionItemStatusUpdate, ActionItemUpdate,

@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button'
 import {
   shareResource,
   getShareStats,
-  copyToClipboard,
   buildShareableResource,
   type ShareableResourceType,
   type ShareStats,
@@ -191,8 +190,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           return {
             ...prev,
             total_shares: prev.total_shares + 1,
-            [`${platform}_shares` as keyof ShareStats]: ((prev[`${platform}_shares` as keyof ShareStats] as number) + 1) as any,
-          }
+            [`${platform}_shares` as keyof ShareStats]: ((prev[`${platform}_shares` as keyof ShareStats] as number) + 1) as number,
+          } as ShareStats
         })
       } else {
         toast.error('Failed to share')

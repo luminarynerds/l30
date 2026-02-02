@@ -2,9 +2,8 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 
-type IconComponent = any
+type IconComponent = React.ReactNode
 
 interface NavItem {
   to: string

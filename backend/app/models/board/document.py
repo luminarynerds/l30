@@ -69,7 +69,7 @@ class BoardDocument(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", back_populates="documents")
+    meeting = relationship("BoardMeeting", back_populates="documents", foreign_keys=[meeting_id])
     previous_version = relationship("BoardDocument", remote_side=[id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])

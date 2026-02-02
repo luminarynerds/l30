@@ -299,7 +299,7 @@ async def get_ai_stats(
     """Get AI usage statistics (admin only)."""
     check_admin_access(current_user)
 
-    from ...models.board.brief import BoardMeetingBrief
+    from ...models.board import BoardMeetingBrief
 
     # Count briefs by status
     result = await db.execute(select(BoardMeetingBrief))
