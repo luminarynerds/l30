@@ -109,7 +109,7 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
                   </label>
                   <input
                     id="email"
@@ -130,7 +130,7 @@ export default function LoginPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.password')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.password')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -164,7 +164,7 @@ export default function LoginPage(): React.ReactElement {
               <div className="space-y-5">
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.libraryCardNumber')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.libraryCardNumber')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
                   </label>
                   <input
                     id="card"
@@ -186,7 +186,7 @@ export default function LoginPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.pin')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.pin')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
                   </label>
                   <div className="relative">
                     <input
