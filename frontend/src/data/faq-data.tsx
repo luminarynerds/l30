@@ -93,7 +93,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Use digital resources (eBooks, audiobooks, etc.)</li>
             </ul>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-              <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a>. We're here to help, not judge.
+              <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>. We're here to help, not judge.
             </p>
           </div>
         ),
@@ -155,7 +155,7 @@ export const faqCategories: FAQCategory[] = [
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>Home address (bring proof of new address)</li>
             </ul>
-            <p className="mt-4 text-sm">Or call us: <a href="tel:6135551234" className="text-lsc-orange hover:underline font-medium">(613) 555-1234</a></p>
+            <p className="mt-4 text-sm">Or call us: <a href="tel:5551234567" className="text-lsc-orange hover:underline font-medium">(555) 123-4567</a></p>
           </div>
         ),
       },
@@ -209,7 +209,7 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium">4 ways to renew:</p>
             <ol className="list-decimal list-inside space-y-1 ml-2">
               <li>Online through your account</li>
-              <li>Call <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a></li>
+              <li>Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
               <li>Use our mobile app</li>
               <li>Visit us in person</li>
             </ol>
@@ -521,7 +521,7 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium">How to book:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>Online through our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
-              <li>Call <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a></li>
+              <li>Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
             </ul>
             <p className="font-medium mt-4">Cost:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -820,7 +820,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Help you find your next great read</li>
               <li>Assist with any library service</li>
             </ul>
-            <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a></p>
+            <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></p>
           </div>
         ),
       },
@@ -837,7 +837,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Seniors who have difficulty traveling</li>
             </ul>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-              <strong>To register:</strong> Call <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a>
+              <strong>To register:</strong> Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>
             </p>
           </div>
         ),
@@ -1364,7 +1364,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Process takes up to 30 days</li>
             </ul>
             <p className="mt-4 text-sm">
-              Contact us at <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a> or visit Account Settings.
+              Contact us at <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a> or visit Account Settings.
             </p>
           </div>
         ),
@@ -1565,7 +1565,7 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium mt-4">Step 2: If everything shows "operational" but something still seems broken</p>
             <p>Contact us directly:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Call: <a href="tel:6135551234" className="text-lsc-orange hover:underline">(613) 555-1234</a></li>
+              <li>Call: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
               <li>Email: <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a></li>
               <li>Ask staff at the library</li>
             </ul>
