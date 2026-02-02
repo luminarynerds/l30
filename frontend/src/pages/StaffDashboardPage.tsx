@@ -354,7 +354,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     }
 
     // Outstanding fines alert
-    const outstandingFines = stats.outstanding_fines_total || 0
+    const outstandingFines = Number(stats.outstanding_fines_total) || 0
     if (outstandingFines > 500 && !dismissedAlerts.has('high-fines')) {
       alerts.push({
         id: 'high-fines',
@@ -538,7 +538,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Total Patrons</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.total_patrons || 0}</span></div>
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><UserPlus aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">New This Week</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.new_patrons_this_week || 0}</span></div>
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl"><div className="flex items-center gap-3"><AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Overdue Items</span></div><span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</span></div>
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Outstanding Fines</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">${(stats?.outstanding_fines_total || 0).toFixed(2)}</span></div>
+                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Outstanding Fines</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(stats?.outstanding_fines_total || 0).toFixed(2)}</span></div>
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl"><div className="flex items-center gap-3"><Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Active Patrons (30d)</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.active_patrons_30d || 0}</span></div>
               </div>
             </div>
