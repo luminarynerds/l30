@@ -317,6 +317,8 @@ async def list_catalog_root(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
+    sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -397,7 +399,21 @@ async def list_catalog_root(
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.id.desc())
+
+    # Apply sorting
+    sort_column = CatalogItem.id  # Default sort
+    if sort_by == "title":
+        sort_column = CatalogItem.title
+    elif sort_by == "author":
+        sort_column = CatalogItem.author
+    elif sort_by == "year":
+        sort_column = CatalogItem.publication_year
+    # For relevance, keep default id sort (could be improved with full-text search scoring)
+
+    if sort_direction == "asc":
+        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+    else:
+        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -427,6 +443,8 @@ async def list_catalog_items(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
+    sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -446,6 +464,8 @@ async def list_catalog_items(
         year_max=year_max,
         location=location,
         is_new=is_new,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
         page=page,
         per_page=per_page,
     )
@@ -539,7 +559,22 @@ async def list_catalog_items(
 
     # Pagination
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+
+    # Apply sorting
+    sort_column = CatalogItem.title  # Default sort
+    if sort_by == "title":
+        sort_column = CatalogItem.title
+    elif sort_by == "author":
+        sort_column = CatalogItem.author
+    elif sort_by == "year":
+        sort_column = CatalogItem.publication_year
+    elif sort_by == "relevance":
+        sort_column = CatalogItem.id  # Relevance defaults to id order
+
+    if sort_direction == "asc":
+        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+    else:
+        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -813,6 +848,8 @@ async def search_catalog(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
+    sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -831,6 +868,8 @@ async def search_catalog(
         year_max=year_max,
         location=location,
         is_new=is_new,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
         page=page,
         per_page=per_page,
     )
@@ -924,7 +963,22 @@ async def search_catalog(
 
     # Pagination
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+
+    # Apply sorting
+    sort_column = CatalogItem.title  # Default sort
+    if sort_by == "title":
+        sort_column = CatalogItem.title
+    elif sort_by == "author":
+        sort_column = CatalogItem.author
+    elif sort_by == "year":
+        sort_column = CatalogItem.publication_year
+    elif sort_by == "relevance":
+        sort_column = CatalogItem.id  # Relevance defaults to id order
+
+    if sort_direction == "asc":
+        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+    else:
+        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
 
     result = await db.execute(query)
     items = result.scalars().all()
