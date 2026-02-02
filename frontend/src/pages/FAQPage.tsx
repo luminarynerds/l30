@@ -68,7 +68,7 @@ export default function FAQPage(): React.ReactElement {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70"
           />
           <input
             id="faq-search"
@@ -80,7 +80,7 @@ export default function FAQPage(): React.ReactElement {
           />
         </div>
         {searchQuery && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2 text-center" aria-live="polite">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center" aria-live="polite">
             Found {filteredCategories.reduce((acc, cat) => acc + cat.items.length, 0)} results for "{searchQuery}"
           </p>
         )}
@@ -121,7 +121,7 @@ export default function FAQPage(): React.ReactElement {
         {displayCategories.length === 0 ? (
           <div className="text-center py-12">
             <HelpCircle aria-hidden="true" className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No FAQs found matching your search. Try different keywords or{' '}
               <Link to="/contact" className="text-lsc-orange hover:underline">
                 contact us
@@ -190,7 +190,7 @@ function FAQCategorySection({ category, openItems, toggleFAQ }: FAQCategorySecti
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             {category.title}
           </h2>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {category.description}
           </p>
         </div>
@@ -212,14 +212,14 @@ function FAQCategorySection({ category, openItems, toggleFAQ }: FAQCategorySecti
                   {item.question}
                 </span>
                 {item.quickAnswer && (
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 block">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 block">
                     {item.quickAnswer}
                   </span>
                 )}
               </div>
               <ChevronDown
                 aria-hidden="true"
-                className={`w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/80 transition-transform flex-shrink-0 ${
+                className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 transition-transform flex-shrink-0 ${
                   openItems[category.id] === index ? 'rotate-180' : ''
                 }`}
               />

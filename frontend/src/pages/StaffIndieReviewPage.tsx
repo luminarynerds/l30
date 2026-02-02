@@ -80,7 +80,7 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
             {item.title}
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             by {item.author_pen_name}
             {item.author_trust_level > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-lsc-orange">
@@ -132,7 +132,7 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
               AI: {item.ai_quality_score}%
             </div>
           )}
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formatDate(item.submitted_at)}
           </span>
           {isExpanded ? (
@@ -194,7 +194,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
   if (!ebook) {
     return (
-      <div className="p-6 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
         Failed to load book details
       </div>
     )
@@ -208,29 +208,29 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Book Details</h4>
 
           <div>
-            <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Title</label>
+            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Title</label>
             <p className="text-lsc-dark dark:text-lsc-cream font-medium">{ebook.title}</p>
           </div>
 
           <div>
-            <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Description</label>
+            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Description</label>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.description}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Genre</label>
+              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Genre</label>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre || 'Not specified'}</p>
             </div>
             <div>
-              <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Language</label>
+              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Language</label>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.language}</p>
             </div>
           </div>
 
           {ebook.subjects && ebook.subjects.length > 0 && (
             <div>
-              <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Tags</label>
+              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Tags</label>
               <div className="flex flex-wrap gap-1 mt-1">
                 {ebook.subjects.map((s, i) => (
                   <span key={i} className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded">
@@ -243,7 +243,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
           {ebook.content_warnings && ebook.content_warnings.length > 0 && (
             <div>
-              <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Content Warnings</label>
+              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Content Warnings</label>
               <div className="flex flex-wrap gap-1 mt-1">
                 {ebook.content_warnings.map((w, i) => (
                   <span key={i} className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 rounded">
@@ -431,7 +431,7 @@ function AuthorVerificationCard({ author, onVerify }: {
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {author.pen_name}
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
             {author.bio || 'No bio provided'}
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
@@ -454,7 +454,7 @@ function AuthorVerificationCard({ author, onVerify }: {
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formatDate(author.created_at)}
           </span>
           {expanded ? (
@@ -626,7 +626,7 @@ function MARCEditModal({ ebookId, onClose }: {
             <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{marcData.title}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {marcData.author_pen_name}</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 font-mono">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 font-mono">
                 Control: {marcData.control_number}
               </p>
             </div>
@@ -668,7 +668,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Enter Library of Congress Subject Headings for proper cataloging
               </p>
             </div>
@@ -707,8 +707,8 @@ function MARCEditModal({ ebookId, onClose }: {
                 Auto-Generated Fields
               </h4>
               <div className="space-y-2 text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
-                <div><span className="text-lsc-dark/50 dark:text-lsc-cream/50">Leader:</span> {marcData.leader}</div>
-                <div><span className="text-lsc-dark/50 dark:text-lsc-cream/50">008:</span> {marcData.field_008}</div>
+                <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Leader:</span> {marcData.leader}</div>
+                <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">008:</span> {marcData.field_008}</div>
               </div>
             </div>
 
@@ -738,7 +738,7 @@ function MARCEditModal({ ebookId, onClose }: {
             </div>
           </div>
         ) : (
-          <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             Failed to load MARC data
           </div>
         )}
@@ -870,7 +870,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'ebooks'
               ? 'text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
           <div className="flex items-center gap-2">
@@ -892,7 +892,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'authors'
               ? 'text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
           <div className="flex items-center gap-2">
@@ -914,7 +914,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'marc'
               ? 'text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
           <div className="flex items-center gap-2">

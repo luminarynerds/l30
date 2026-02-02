@@ -494,10 +494,10 @@ export default function Footer() {
 
           {/* Copyright */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
-            <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('footer.copyright')}
             </p>
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {t('footer.poweredBy')}
             </p>
           </div>

@@ -196,11 +196,11 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
                   {comment.user_name}
                 </span>
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatRelativeTime(comment.created_at, language)}
                 </span>
                 {comment.updated_at !== comment.created_at && (
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 italic">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                     (edited)
                   </span>
                 )}
@@ -247,7 +247,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                   {canComment && !isReply && (
                     <button
                       onClick={() => startReply(comment.id)}
-                      className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
                     >
                       <Reply className="h-3.5 w-3.5" />
                       Reply
@@ -257,7 +257,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     <>
                       <button
                         onClick={() => startEdit(comment)}
-                        className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                         Edit
@@ -269,7 +269,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                             content: comment.content.substring(0, 50) + (comment.content.length > 50 ? "..." : ""),
                           })
                         }
-                        className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -279,7 +279,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                   {hasReplies && !isReply && (
                     <button
                       onClick={() => toggleReplies(comment.id)}
-                      className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors ml-auto"
+                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors ml-auto"
                     >
                       {isExpanded ? (
                         <>
@@ -380,7 +380,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       {topLevelComments.length === 0 ? (
         <div className="py-8 text-center">
           <MessageCircle className="h-10 w-10 text-lsc-border dark:text-earth-600 mx-auto mb-2" />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             No comments yet. {canComment && "Be the first to start the discussion!"}
           </p>
         </div>

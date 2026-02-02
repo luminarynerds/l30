@@ -88,7 +88,7 @@ function AccessLevelBadge({ level }: { level: string }) {
 
 // Difficulty badge
 function DifficultyBadge({ difficulty }: { difficulty?: string }) {
-  if (!difficulty) return <span className="text-lsc-dark/50 dark:text-lsc-cream/50">-</span>;
+  if (!difficulty) return <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>;
 
   const config = {
     beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -313,7 +313,7 @@ export default function AdminCoursesPage() {
                             {course.title}
                           </p>
                           {course.description && (
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate max-w-xs mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1">
                               {course.description}
                             </p>
                           )}

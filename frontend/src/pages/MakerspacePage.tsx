@@ -425,7 +425,7 @@ export default function MakerspacePage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Makerspace
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 Create, innovate, and learn with our maker equipment and workshops
               </p>
             </div>
@@ -437,7 +437,7 @@ export default function MakerspacePage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Maker Resources
             </h2>
@@ -496,7 +496,7 @@ export default function MakerspacePage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -526,7 +526,7 @@ export default function MakerspacePage(): React.ReactElement {
             {resourcesLoading ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading equipment...</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading equipment...</p>
               </div>
             ) : resourcesData?.items && resourcesData.items.length > 0 ? (
               <div className="grid md:grid-cols-2 gap-4">
@@ -540,19 +540,19 @@ export default function MakerspacePage(): React.ReactElement {
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
                           {resource.name}
                         </h3>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                           {resource.resource_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                         </p>
                       </div>
                       {getStatusBadge(resource.status)}
                     </div>
                     {resource.location && (
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-1">
                         <MapPin className="w-3 h-3" /> {resource.location}
                       </p>
                     )}
                     {resource.hourly_cost && (
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 flex items-center gap-1">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-1">
                         <DollarSign className="w-3 h-3" /> ${resource.hourly_cost}/hour
                       </p>
                     )}
@@ -589,7 +589,7 @@ export default function MakerspacePage(): React.ReactElement {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Wrench className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                   No equipment available at this time.
                 </p>
               </div>
@@ -692,7 +692,7 @@ export default function MakerspacePage(): React.ReactElement {
                 {/* Booking Rules */}
                 <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4">
                   <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2">Booking Guidelines</h4>
-                  <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                  <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>Sessions are limited to 2 hours</li>
                     <li>Cancel at least 24 hours in advance</li>
                     <li>Bring your own materials or purchase from library</li>
@@ -730,7 +730,7 @@ export default function MakerspacePage(): React.ReactElement {
               {reservationsLoading ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading reservations...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading reservations...</p>
                 </div>
               ) : myReservationsData?.items && myReservationsData.items.length > 0 ? (
                 <div className="space-y-3">
@@ -744,7 +744,7 @@ export default function MakerspacePage(): React.ReactElement {
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
                             {reservation.resource_name || 'Equipment'}
                           </h4>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                             {new Date(reservation.start_time).toLocaleDateString('en-US', {
                               weekday: 'short',
                               month: 'short',
@@ -769,7 +769,7 @@ export default function MakerspacePage(): React.ReactElement {
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     No upcoming reservations. Reserve equipment time above!
                   </p>
                 </div>
@@ -800,7 +800,7 @@ export default function MakerspacePage(): React.ReactElement {
               {myCertsLoading ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading certifications...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading certifications...</p>
                 </div>
               ) : myCertsData && myCertsData.length > 0 ? (
                 <div className="grid md:grid-cols-2 gap-4">
@@ -814,7 +814,7 @@ export default function MakerspacePage(): React.ReactElement {
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
                             {cert.certification_type_name || 'Certification'}
                           </h4>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                             {cert.status === 'active' ? (
                               <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
                                 <CheckCircle className="w-4 h-4" /> Active
@@ -835,7 +835,7 @@ export default function MakerspacePage(): React.ReactElement {
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     You don't have any certifications yet. Enroll below to get started!
                   </p>
                 </div>
@@ -850,7 +850,7 @@ export default function MakerspacePage(): React.ReactElement {
               {certTypesLoading ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading certification types...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading certification types...</p>
                 </div>
               ) : certTypesData && certTypesData.length > 0 ? (
                 <div className="grid md:grid-cols-2 gap-4">
@@ -864,11 +864,11 @@ export default function MakerspacePage(): React.ReactElement {
                         <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">
                           {certType.name}
                         </h4>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                           {certType.description}
                         </p>
                         {certType.training_duration_hours && (
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                             Duration: ~{certType.training_duration_hours} hour{Number(certType.training_duration_hours) > 1 ? 's' : ''}
                           </p>
                         )}
@@ -890,7 +890,7 @@ export default function MakerspacePage(): React.ReactElement {
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     No certification programs available at this time.
                   </p>
                 </div>
@@ -957,13 +957,13 @@ export default function MakerspacePage(): React.ReactElement {
                       htmlFor="job-file-upload"
                       className="cursor-pointer flex flex-col items-center"
                     >
-                      <Upload className="w-8 h-8 text-lsc-border dark:text-lsc-cream/50 mb-2" />
+                      <Upload className="w-8 h-8 text-lsc-border dark:text-lsc-cream/70 mb-2" />
                       {jobFile ? (
                         <span className="text-sm text-lsc-dark dark:text-earth-50 font-medium">
                           {jobFile.name}
                         </span>
                       ) : (
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                           Click to upload or drag and drop
                         </span>
                       )}
@@ -1018,7 +1018,7 @@ export default function MakerspacePage(): React.ReactElement {
               {jobsLoading ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading jobs...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading jobs...</p>
                 </div>
               ) : myJobsData?.items && myJobsData.items.length > 0 ? (
                 <div className="space-y-3">
@@ -1032,19 +1032,19 @@ export default function MakerspacePage(): React.ReactElement {
                           <h4 className="font-medium text-lsc-dark dark:text-earth-50">
                             {job.job_number}
                           </h4>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                             {job.resource_name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
                           </p>
                         </div>
                         {getJobStatusBadge(job.status)}
                       </div>
                       {job.notes && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                           Notes: {job.notes}
                         </p>
                       )}
                       {job.estimated_cost && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                           Estimated cost: ${Number(job.estimated_cost).toFixed(2)}
                         </p>
                       )}
@@ -1062,7 +1062,7 @@ export default function MakerspacePage(): React.ReactElement {
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                   <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     No print jobs yet. Submit a job above to get started!
                   </p>
                 </div>
@@ -1083,7 +1083,7 @@ export default function MakerspacePage(): React.ReactElement {
             {eventsLoading ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Loading workshops...</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
             ) : eventsData?.items && eventsData.items.length > 0 ? (
               eventsData.items.map((event) => (
@@ -1109,8 +1109,8 @@ export default function MakerspacePage(): React.ReactElement {
                           </span>
                         )}
                       </div>
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{event.description}</p>
-                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.description}</p>
+                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         <span className="flex items-center gap-1">
                           <Calendar aria-hidden="true" className="w-4 h-4" />
                           {new Date(event.start_time).toLocaleDateString('en-US', {
@@ -1170,10 +1170,10 @@ export default function MakerspacePage(): React.ReactElement {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
                   No upcoming makerspace workshops scheduled.
                 </p>
-                <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/70">
                   Check back soon or contact us at (555) 123-4567 for more information.
                 </p>
               </div>

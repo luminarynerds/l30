@@ -52,7 +52,7 @@ export default function KeyboardShortcutsHelpModal({
       size="lg"
     >
       {/* Subtitle */}
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Quick actions for patron management
       </p>
 

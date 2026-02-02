@@ -67,7 +67,7 @@ export default function ProgressiveDisclosure({
           <div className="flex-1 min-w-0">
             <h3 className={`font-semibold ${textStyles[priority]}`}>{title}</h3>
             {description && (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                 {description}
               </p>
             )}

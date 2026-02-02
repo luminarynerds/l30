@@ -118,7 +118,7 @@ export default function EventPreferencesModal({
                 >
                   Event Preferences
                 </h2>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Tell us what you're interested in
                 </p>
               </div>
@@ -139,7 +139,7 @@ export default function EventPreferencesModal({
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                 Event Categories
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Select the types of events you're most interested in:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export default function EventPreferencesModal({
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                 Age Groups & Audiences
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Who will be attending? Select all that apply:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -200,7 +200,7 @@ export default function EventPreferencesModal({
             )}
 
             {/* Info text */}
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               Your preferences are saved locally on this device and help us show you relevant events in the "For You" section.
             </p>
           </div>

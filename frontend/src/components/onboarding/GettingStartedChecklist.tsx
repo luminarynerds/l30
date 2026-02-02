@@ -122,7 +122,7 @@ export default function GettingStartedChecklist({
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
               {isComplete ? 'All done!' : 'Getting Started'}
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {isComplete
                 ? 'You\'ve completed all the basics'
                 : `${completedCount} of ${totalCount} completed`}
@@ -163,9 +163,9 @@ export default function GettingStartedChecklist({
           )}
 
           {isExpanded ? (
-            <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           )}
         </div>
       </div>
@@ -225,7 +225,7 @@ export default function GettingStartedChecklist({
                         'p-1.5 rounded-full',
                         item.completed
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 dark:text-lsc-cream/50'
+                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
                       )}
                     >
                       {item.completed ? (
@@ -245,7 +245,7 @@ export default function GettingStartedChecklist({
                       >
                         {item.title}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                         {item.description}
                       </p>
                     </div>
@@ -263,7 +263,7 @@ export default function GettingStartedChecklist({
             <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700">
               <button
                 onClick={dismissChecklist}
-                className="flex items-center gap-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-4 h-4" />
                 Dismiss checklist
@@ -304,7 +304,7 @@ function InlineChecklist({
         {showDismiss && (
           <button
             onClick={onDismiss}
-            className="p-1 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+            className="p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />

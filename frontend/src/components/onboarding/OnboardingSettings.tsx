@@ -56,7 +56,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Helpful Tips
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Show contextual tips and hints throughout the application to help you discover features.
             </p>
             <label className="flex items-center gap-3 cursor-pointer">
@@ -96,7 +96,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Feature Highlights
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Show announcements when new features are added or updated.
             </p>
             <label className="flex items-center gap-3 cursor-pointer">
@@ -124,7 +124,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Welcome Tour
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               The welcome tour introduces you to the library's main features and services.
             </p>
 
@@ -138,7 +138,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                     </>
                   ) : (
                     <>
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Tour skipped</span>
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Tour skipped</span>
                     </>
                   )}
                 </div>
@@ -169,7 +169,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Getting Started Checklist
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Track your progress through essential first-time actions.
             </p>
 
@@ -189,7 +189,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
               </div>
 
               {checklistDismissed && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   The checklist has been dismissed from your dashboard.
                 </p>
               )}

@@ -130,7 +130,7 @@ export default function AchievementsPage() {
         {/* Header */}
         <Link 
           to="/learn"
-          className="inline-flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Learning
@@ -231,11 +231,11 @@ export default function AchievementsPage() {
                         <Icon aria-hidden="true" className="w-5 h-5" />
                         {category} Badges
                       </h2>
-                      <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {CATEGORY_DESCRIPTIONS[category] || ''}
                       </p>
                     </div>
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {earnedInCategory}/{achievements.length}
                     </span>
                   </div>
@@ -258,7 +258,7 @@ export default function AchievementsPage() {
                           <div className="flex items-start gap-4">
                             <div className={clsx(
                               'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0',
-                              earned ? colorClass : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50'
+                              earned ? colorClass : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70'
                             )}>
                               {earned ? <Icon aria-hidden="true" className="w-6 h-6" /> : <Lock aria-hidden="true" className="w-5 h-5" />}
                             </div>
@@ -266,18 +266,18 @@ export default function AchievementsPage() {
                             <div className="flex-1 min-w-0">
                               <h3 className={clsx(
                                 'font-medium truncate',
-                                earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/60 dark:text-lsc-cream/80'
+                                earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
                               )}>
                                 {achievement.name}
                               </h3>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
                                 {achievement.description}
                               </p>
                               
                               <div className="mt-2 flex items-center gap-3 text-xs">
                                 <span className={clsx(
                                   'font-medium',
-                                  earned ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/50'
+                                  earned ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70'
                                 )}>
                                   +{achievement.xp_value} XP
                                 </span>
@@ -320,7 +320,7 @@ export default function AchievementsPage() {
         {/* Encouragement */}
         {!loading && earnedCount < totalCount && (
           <div className="mt-12 text-center py-8 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl">
-            <p className="text-lsc-orange dark:text-lsc-cream/50">
+            <p className="text-lsc-orange dark:text-lsc-cream/70">
               Keep learning at your own pace. Every lesson brings you closer to new achievements!
             </p>
           </div>

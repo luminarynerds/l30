@@ -604,7 +604,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Tags</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.total_tags} total registered</p>
+                    <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.total_tags} total registered</p>
                   </div>
                   <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
                     <div className="flex items-center gap-3">
@@ -614,7 +614,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Today</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.total_sessions_today} sessions</p>
+                    <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.total_sessions_today} sessions</p>
                   </div>
                   <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
                     <div className="flex items-center gap-3">
@@ -624,7 +624,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Alerts</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{dashboardStats.security_alerts_today} today</p>
+                    <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.security_alerts_today} today</p>
                   </div>
                 </div>
 
@@ -633,18 +633,18 @@ export default function StaffRFIDPage(): React.ReactElement {
                   <div>
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
                     {dashboardStats.recent_sessions.length === 0 ? (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No recent sessions</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No recent sessions</p>
                     ) : (
                       <div className="space-y-2">
                         {dashboardStats.recent_sessions.slice(0, 5).map((session) => (
                           <div key={session.id} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
                             <div>
                               <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{session.session_type.replace(/_/g, " ")}</p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{session.reader_name} • {session.operator_name}</p>
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{session.reader_name} • {session.operator_name}</p>
                             </div>
                             <div className="text-right">
                               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{session.tags_processed} items</p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{new Date(session.started_at).toLocaleTimeString()}</p>
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(session.started_at).toLocaleTimeString()}</p>
                             </div>
                           </div>
                         ))}
@@ -654,16 +654,16 @@ export default function StaffRFIDPage(): React.ReactElement {
                   <div>
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
                     {dashboardStats.recent_alerts.length === 0 ? (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No open alerts</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>
                     ) : (
                       <div className="space-y-2">
                         {dashboardStats.recent_alerts.slice(0, 5).map((alert) => (
                           <div key={alert.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                             <div>
                               <p className="font-medium text-sm text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ")}</p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{alert.item_title || alert.tag_id || "Unknown"}</p>
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{alert.item_title || alert.tag_id || "Unknown"}</p>
                             </div>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{alert.reader_location}</p>
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{alert.reader_location}</p>
                           </div>
                         ))}
                       </div>
@@ -737,7 +737,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                   )}
 
                   <div className="flex justify-between items-center">
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{scannedTags.length} tag(s) scanned</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{scannedTags.length} tag(s) scanned</p>
                     <button
                       onClick={activeTab === "checkout" ? handleBatchCheckout : handleBatchCheckin}
                       disabled={scannedTags.length === 0 || !selectedReader || (activeTab === "checkout" && !patronId)}
@@ -758,12 +758,12 @@ export default function StaffRFIDPage(): React.ReactElement {
                           {result.success ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
                           <div>
                             <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{result.item_title || result.tag_id}</p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{result.item_barcode}</p>
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{result.item_barcode}</p>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className={"text-sm " + (result.success ? "text-green-600" : "text-red-600")}>{result.message}</p>
-                          {result.due_date && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Due: {new Date(result.due_date).toLocaleDateString()}</p>}
+                          {result.due_date && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Due: {new Date(result.due_date).toLocaleDateString()}</p>}
                           {result.fine_amount && <p className="text-xs text-red-600">Fine: ${result.fine_amount.toFixed(2)}</p>}
                           {result.next_hold_patron && <p className="text-xs text-lsc-orange">Hold for: {result.next_hold_patron}</p>}
                         </div>
@@ -801,14 +801,14 @@ export default function StaffRFIDPage(): React.ReactElement {
                             <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{tag.tag_id.substring(0, 16)}...</td>
                             <td className="px-4 py-3">
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{tag.item_title || tag.item_barcode}</p>
-                              {tag.item_author && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{tag.item_author}</p>}
+                              {tag.item_author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{tag.item_author}</p>}
                             </td>
                             <td className="px-4 py-3">
                               <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700")}>
                                 {tag.security_bit ? "Secured" : "Desensitized"}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {tag.last_read_at ? new Date(tag.last_read_at).toLocaleDateString() : "Never"}
                               <span className="ml-2 text-xs">({tag.read_count} reads)</span>
                             </td>
@@ -853,8 +853,8 @@ export default function StaffRFIDPage(): React.ReactElement {
                             <div>
                               <p className="font-semibold text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ").toUpperCase()}</p>
                               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{alert.item_title || `Tag: ${alert.tag_id}`}</p>
-                              {alert.item_barcode && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Barcode: {alert.item_barcode}</p>}
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                              {alert.item_barcode && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Barcode: {alert.item_barcode}</p>}
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                                 {alert.reader_name} • {alert.reader_location} • {new Date(alert.created_at).toLocaleString()}
                               </p>
                             </div>
@@ -891,7 +891,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                             {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-gray-400" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{reader.location || "No location set"}</p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
                               <div className="flex flex-wrap gap-2 mt-2">
                                 <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-gray-100 text-gray-700")}>{reader.status}</span>
                                 <span className="px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded">{READER_TYPE_LABELS[reader.reader_type] || reader.reader_type}</span>
@@ -899,7 +899,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                               </div>
                             </div>
                           </div>
-                          <div className="text-right text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             <p className="font-mono">{reader.ip_address}:{reader.port}</p>
                             <p className="text-xs">SN: {reader.serial_number}</p>
                             {reader.last_heartbeat && <p className="text-xs">Last seen: {new Date(reader.last_heartbeat).toLocaleTimeString()}</p>}
@@ -921,7 +921,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
-              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>
@@ -978,7 +978,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
-              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleProgramTag} className="p-6 space-y-4">
               <div>
@@ -994,7 +994,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                   ))}
                 </select>
               </div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Place a blank RFID tag on the reader before clicking Program.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Place a blank RFID tag on the reader before clicking Program.</p>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowProgramForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
                 <button type="submit" disabled={!programForm.item_barcode || !programForm.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 text-white rounded-2xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
@@ -1010,7 +1010,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
-              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/50 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div>

@@ -327,7 +327,7 @@ export default function MinutesSection({
                   </div>
 
                   {minutesItem.meeting_title && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       Meeting: {minutesItem.meeting_title}
                     </p>
                   )}
@@ -339,12 +339,12 @@ export default function MinutesSection({
                   )}
 
                   {minutesItem.members_present && minutesItem.members_present.length > 0 && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                       {minutesItem.members_present.length} members present
                     </p>
                   )}
 
-                  <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3">
+                  <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       {new Date(minutesItem.created_at).toLocaleDateString()}

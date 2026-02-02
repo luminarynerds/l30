@@ -270,7 +270,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-green-700 dark:text-green-300">
                         For ({vote.votes_for || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {forPercent.toFixed(0)}%
                       </span>
                     </div>
@@ -287,7 +287,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-red-700 dark:text-red-300">
                         Against ({vote.votes_against || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {againstPercent.toFixed(0)}%
                       </span>
                     </div>
@@ -304,7 +304,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
                         Abstain ({vote.votes_abstain || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {abstainPercent.toFixed(0)}%
                       </span>
                     </div>

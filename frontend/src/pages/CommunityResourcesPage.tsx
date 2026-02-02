@@ -160,7 +160,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Community Resource Center
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 Connecting you with local services, support programs, and volunteer opportunities
               </p>
             </div>
@@ -172,7 +172,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Community Support
             </h2>
@@ -215,7 +215,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -292,7 +292,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No community resources found
               </h3>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Try adjusting your search or filters, or check back soon for new resources.
               </p>
             </div>
@@ -309,13 +309,13 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{service.name}</h3>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{service.description}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{service.description}</p>
                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <p className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                         <MapPin aria-hidden="true" className="w-4 h-4" />
                         {service.address}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {service.phone}
                       </p>
@@ -364,11 +364,11 @@ export default function CommunityResourcesPage(): React.ReactElement {
                       </span>
                       <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mt-1">{opp.role}</h3>
                     </div>
-                    <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/80 rounded text-xs">
+                    <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
                       {opp.commitment}
                     </span>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{opp.description}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{opp.description}</p>
                   <button className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors">
                     Learn More
                   </button>

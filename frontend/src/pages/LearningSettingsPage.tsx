@@ -102,7 +102,7 @@ export default function LearningSettingsPage() {
                   }`}
                 >
                   <span style={{ fontSize: size }} className="font-medium text-lsc-dark dark:text-lsc-cream">Aa</span>
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream/50">{label}</span>
+                  <span className="text-sm text-lsc-dark dark:text-lsc-cream/70">{label}</span>
                   {preferences.font_size === value && <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />}
                 </button>
               ))}
@@ -120,7 +120,7 @@ export default function LearningSettingsPage() {
               <label className="flex items-center justify-between cursor-pointer">
                 <div>
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">Dyslexia-friendly font</span>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Uses wider letter spacing and distinct characters
                   </p>
                 </div>
@@ -140,7 +140,7 @@ export default function LearningSettingsPage() {
               <label className="flex items-center justify-between cursor-pointer">
                 <div>
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reduced motion</span>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Minimizes animations and transitions
                   </p>
                 </div>
@@ -160,7 +160,7 @@ export default function LearningSettingsPage() {
               <label className="flex items-center justify-between cursor-pointer">
                 <div>
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">High contrast</span>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Increases contrast between text and background
                   </p>
                 </div>
@@ -184,7 +184,7 @@ export default function LearningSettingsPage() {
               <Brain aria-hidden="true" className="w-5 h-5" />
               Focus Mode
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               Choose how content is presented based on your learning style
             </p>
             <div className="space-y-3">
@@ -217,10 +217,10 @@ export default function LearningSettingsPage() {
                       : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
                   }`}
                 >
-                  <Icon aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-dark/60 dark:text-lsc-cream/80" />
+                  <Icon aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <div className="flex-1">
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{desc}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{desc}</p>
                   </div>
                   {preferences.focus_mode === value && (
                     <Check aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -239,7 +239,7 @@ export default function LearningSettingsPage() {
             <label className="flex items-center justify-between cursor-pointer">
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Hide streak counters</span>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Removes daily streak and progress pressure indicators
                 </p>
               </div>
@@ -262,7 +262,7 @@ export default function LearningSettingsPage() {
               <Volume2 className="w-5 h-5" />
               Preferred Content Format
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               When multiple formats are available, automatically show your preferred version
             </p>
             <div className="grid grid-cols-2 gap-3">

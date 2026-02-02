@@ -191,7 +191,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
         <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Track upcoming book releases from your favorite authors</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Track upcoming book releases from your favorite authors</p>
         <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium">
           Sign in to get started
         </a>
@@ -204,7 +204,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80">Track upcoming releases from authors you follow</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track upcoming releases from authors you follow</p>
       </div>
 
       {/* Profile Toggle */}
@@ -249,9 +249,9 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <div className="space-y-4">
           {releases.length === 0 ? (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 mb-4" />
+              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Follow some authors to see their upcoming books</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Follow some authors to see their upcoming books</p>
               <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange font-medium">
                 Browse authors →
               </button>
@@ -274,7 +274,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                         <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-2xl shadow-sm flex-shrink-0" />
                       ) : (
                         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center flex-shrink-0">
-                          <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         </div>
                       )}
 
@@ -283,14 +283,14 @@ export default function ReleaseRadarPage(): React.ReactElement {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">{item.book.title}</h3>
-                            {item.book.subtitle && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{item.book.subtitle}</p>}
+                            {item.book.subtitle && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{item.book.subtitle}</p>}
                             <p className="text-sm text-lsc-dark/70 mt-1">{item.author.name}</p>
                           </div>
                           {getAgeIcon(item.book.age_rating)}
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-                          <span className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/80">
                             {formatDate(item.book.release_date, item.book.is_date_exact)}
                           </span>
                           {item.days_until_release !== null && (
@@ -344,7 +344,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                         <img src={author.image_url} alt={`Photo of ${author.name}`} className="w-10 h-10 rounded-full object-cover" />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                          <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         </div>
                       )}
                       <div>
@@ -369,8 +369,8 @@ export default function ReleaseRadarPage(): React.ReactElement {
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Authors You Follow ({followedAuthors.length})</h3>
             {followedAuthors.length === 0 ? (
               <div className="text-center py-8 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/50 mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80">You haven\u0027t followed any authors yet</p>
+                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/70 mb-3" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You haven\u0027t followed any authors yet</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -382,7 +382,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                           <img src={follow.author.image_url} alt={`Photo of ${follow.author.name}`} className="w-12 h-12 rounded-full object-cover" />
                         ) : (
                           <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                            <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                            <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
                           </div>
                         )}
                         <div>
@@ -395,7 +395,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                       </div>
                       <button
                         onClick={() => handleUnfollowAuthor(follow.author.id)}
-                        className="p-2 text-lsc-dark/50 hover:text-red-600 rounded-2xl"
+                        className="p-2 text-lsc-dark/70 hover:text-red-600 rounded-2xl"
                         title="Unfollow"
                       >
                         <X aria-hidden="true" className="w-4 h-4" />

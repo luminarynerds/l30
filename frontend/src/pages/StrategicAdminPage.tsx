@@ -664,7 +664,7 @@ export default function StrategicAdminPage() {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "text-lsc-orange border-b-2 border-lsc-600"
-                : "text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
             }`}
           >
             <tab.icon className="h-4 w-4" />
@@ -864,7 +864,7 @@ export default function StrategicAdminPage() {
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
             <div>
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-0.5">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                 Drag goals to reorder them
               </p>
             </div>
@@ -887,7 +887,7 @@ export default function StrategicAdminPage() {
           </div>
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
             {goals.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
                 No goals yet. Add your first strategic goal.
               </div>
             ) : (
@@ -908,7 +908,7 @@ export default function StrategicAdminPage() {
                 >
                   {/* Drag Handle */}
                   <div className="flex-shrink-0 pt-1 cursor-grab active:cursor-grabbing">
-                    <GripVertical className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/60 dark:hover:text-lsc-cream/60" />
+                    <GripVertical className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -916,7 +916,7 @@ export default function StrategicAdminPage() {
                       {goal.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                       )}
                       {goal.staff_can_update && (
                         <span title="Staff can update"><Users className="h-4 w-4 text-blue-600" aria-hidden="true" /></span>
@@ -924,7 +924,7 @@ export default function StrategicAdminPage() {
                       <CommentCountBadge count={goal.comment_count || 0} />
                     </div>
                     {goal.description && (
-                      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2">
+                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
                         <RichTextDisplay content={goal.description} />
                       </div>
                     )}
@@ -988,7 +988,7 @@ export default function StrategicAdminPage() {
           </div>
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
             {milestones.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
                 No milestones yet. Celebrate your achievements!
               </div>
             ) : (
@@ -996,17 +996,17 @@ export default function StrategicAdminPage() {
                 <div key={milestone.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/50 dark:text-lsc-cream/50"}`} />
+                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
                       {milestone.is_featured && <Star className="h-4 w-4 text-lsc-orange" aria-hidden="true" />}
                       {milestone.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                       )}
                     </div>
                     {milestone.celebration_text && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{milestone.celebration_text}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{milestone.celebration_text}</p>
                     )}
                     <div className="flex gap-2 mt-2 text-xs">
                       <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
@@ -1066,7 +1066,7 @@ export default function StrategicAdminPage() {
           </div>
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
             {templates.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
                 <Layers className="h-12 w-12 mx-auto mb-4 text-lsc-border" />
                 <p>No templates yet. Create custom templates or load default templates to get started.</p>
               </div>
@@ -1083,7 +1083,7 @@ export default function StrategicAdminPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 line-clamp-2 mb-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-2">
                       {template.description}
                     </p>
                     <div className="flex flex-wrap gap-2 text-xs">
@@ -1144,7 +1144,7 @@ export default function StrategicAdminPage() {
             <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 border-b border-lsc-border dark:border-earth-700">
               <div className="grid md:grid-cols-4 gap-4 mb-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Year</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Year</label>
                   <input
                     type="number"
                     value={editingEvent.year}
@@ -1153,7 +1153,7 @@ export default function StrategicAdminPage() {
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title</label>
                   <input
                     type="text"
                     value={editingEvent.title}
@@ -1165,7 +1165,7 @@ export default function StrategicAdminPage() {
               </div>
               <div className="grid md:grid-cols-2 gap-4 mb-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Description</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Description</label>
                   <textarea
                     value={editingEvent.description || ""}
                     onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
@@ -1174,7 +1174,7 @@ export default function StrategicAdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Image URL</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Image URL</label>
                   <input
                     type="text"
                     value={editingEvent.image_url || ""}
@@ -1203,7 +1203,7 @@ export default function StrategicAdminPage() {
 
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
             {planForm.history_timeline.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
                 No timeline events yet. Add your library's history.
               </div>
             ) : (
@@ -1213,7 +1213,7 @@ export default function StrategicAdminPage() {
                   <div className="flex-1">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
                     {event.description && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">{event.description}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{event.description}</p>
                     )}
                     {event.image_url && (
                       <span className="text-xs text-blue-600 dark:text-blue-400 mt-1 flex items-center gap-1">
@@ -1263,7 +1263,7 @@ export default function StrategicAdminPage() {
               <Download className="h-5 w-5" />
               Export Plan
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               Download the current strategic plan as a JSON file for backup or transfer.
             </p>
             <button
@@ -1281,7 +1281,7 @@ export default function StrategicAdminPage() {
               <Upload className="h-5 w-5" />
               Import Plan
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               Import a strategic plan from a JSON file. This will create a new plan.
             </p>
             <textarea
@@ -1312,7 +1312,7 @@ export default function StrategicAdminPage() {
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
                   <input
                     type="text"
                     value={editingGoal.title}
@@ -1340,7 +1340,7 @@ export default function StrategicAdminPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Category</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Category</label>
                     <input
                       type="text"
                       value={editingGoal.category || ""}
@@ -1350,7 +1350,7 @@ export default function StrategicAdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Department</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Department</label>
                     <input
                       type="text"
                       value={editingGoal.department || ""}
@@ -1362,7 +1362,7 @@ export default function StrategicAdminPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Target Date</label>
                     <input
                       type="date"
                       value={editingGoal.target_date?.split("T")[0] || ""}
@@ -1371,7 +1371,7 @@ export default function StrategicAdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Priority</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Priority</label>
                     <select
                       value={editingGoal.priority}
                       onChange={(e) => setEditingGoal({ ...editingGoal, priority: parseInt(e.target.value) })}
@@ -1393,7 +1393,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingGoal({ ...editingGoal, is_public: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Show on public page</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Show on public page</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
@@ -1402,7 +1402,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingGoal({ ...editingGoal, staff_can_update: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Staff can update progress</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Staff can update progress</span>
                   </label>
                 </div>
               </div>
@@ -1436,7 +1436,7 @@ export default function StrategicAdminPage() {
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
                   <input
                     type="text"
                     value={editingMilestone.title}
@@ -1465,7 +1465,7 @@ export default function StrategicAdminPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Type</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Type</label>
                     <select
                       value={editingMilestone.milestone_type}
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, milestone_type: e.target.value })}
@@ -1477,7 +1477,7 @@ export default function StrategicAdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Achieved Date</label>
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Achieved Date</label>
                     <input
                       type="date"
                       value={editingMilestone.achieved_date?.split("T")[0] || ""}
@@ -1487,7 +1487,7 @@ export default function StrategicAdminPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Photo URL</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Photo URL</label>
                   <input
                     type="text"
                     value={editingMilestone.photo_url || ""}
@@ -1504,7 +1504,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_public: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Show on public page</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Show on public page</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
@@ -1513,7 +1513,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_featured: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Featured (highlight on home)</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Featured (highlight on home)</span>
                   </label>
                 </div>
               </div>

@@ -124,7 +124,7 @@ export default function LinkedDataViewer({
       if (value === null) {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: </span>
             <span className="text-orange-600 dark:text-orange-400">null</span>
@@ -138,7 +138,7 @@ export default function LinkedDataViewer({
         const isUri = value.startsWith('http://') || value.startsWith('https://')
         return (
           <div key={key}>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: </span>
             {isUri ? (
@@ -162,7 +162,7 @@ export default function LinkedDataViewer({
       if (typeof value === 'number' || typeof value === 'boolean') {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: </span>
             <span className="text-orange-600 dark:text-orange-400">{String(value)}</span>
@@ -175,7 +175,7 @@ export default function LinkedDataViewer({
         if (value.length === 0) {
           return (
             <div key={key}>
-              <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
               <span className={keyClass}>"{key}"</span>
               <span className="text-lsc-dark dark:text-lsc-cream">: []</span>
               <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
@@ -184,7 +184,7 @@ export default function LinkedDataViewer({
         }
         return (
           <div key={key}>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: [</span>
             {value.map((item, i) => {
@@ -192,23 +192,23 @@ export default function LinkedDataViewer({
               if (typeof item === 'object' && item !== null) {
                 return (
                   <div key={i}>
-                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{'  '.repeat(indent + 1)}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
                     <span className="text-lsc-dark dark:text-lsc-cream">{'{'}</span>
                     {renderJsonLd(item as Record<string, unknown>, indent + 2)}
-                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{'  '.repeat(indent + 1)}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
                     <span className="text-lsc-dark dark:text-lsc-cream">{'}'}{itemComma}</span>
                   </div>
                 )
               }
               return (
                 <div key={i}>
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{'  '.repeat(indent + 1)}</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
                   <span className="text-green-600 dark:text-green-400">"{String(item)}"</span>
                   <span className="text-lsc-dark dark:text-lsc-cream">{itemComma}</span>
                 </div>
               )
             })}
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className="text-lsc-dark dark:text-lsc-cream">]{comma}</span>
           </div>
         )
@@ -217,11 +217,11 @@ export default function LinkedDataViewer({
       if (typeof value === 'object') {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: {'{'}</span>
             {renderJsonLd(value as Record<string, unknown>, indent + 1)}
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{indentStr}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className="text-lsc-dark dark:text-lsc-cream">{'}'}{comma}</span>
           </div>
         )
@@ -293,7 +293,7 @@ export default function LinkedDataViewer({
       }
       // Comments
       else if (line.trim().startsWith('#')) {
-        styledLine = <span className="text-lsc-dark/50 dark:text-lsc-cream/50 italic">{line}</span>
+        styledLine = <span className="text-lsc-dark/70 dark:text-lsc-cream/70 italic">{line}</span>
       }
 
       return (
@@ -362,7 +362,7 @@ export default function LinkedDataViewer({
       {/* Content */}
       <div className="bg-lsc-white dark:bg-lsc-brown">
         {loading ? (
-          <div className="p-4 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="p-4 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading {format === 'jsonld' ? 'JSON-LD' : 'Turtle'} data...
           </div>
         ) : error ? (

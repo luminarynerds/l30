@@ -289,7 +289,7 @@ export default function SendNotificationModal({
                   rows={4}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />
-                <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {message.length} / 500 characters
                 </p>
               </div>

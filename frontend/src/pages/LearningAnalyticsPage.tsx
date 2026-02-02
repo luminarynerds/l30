@@ -189,10 +189,10 @@ export default function LearningAnalyticsPage() {
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                 <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Courses</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Courses</span>
             </div>
             <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.totalCourses}</p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {analytics.completedCourses} completed, {analytics.inProgressCourses} in progress
             </p>
           </div>
@@ -202,10 +202,10 @@ export default function LearningAnalyticsPage() {
               <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                 <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Lessons Completed</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lessons Completed</span>
             </div>
             <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completedLessons}</p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               of {analytics.totalLessons} total ({analytics.lessonCompletionRate}%)
             </p>
           </div>
@@ -215,12 +215,12 @@ export default function LearningAnalyticsPage() {
               <div className="w-10 h-10 rounded-full bg-lsc-orange/10 flex items-center justify-center">
                 <Clock className="w-5 h-5 text-lsc-orange" />
               </div>
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Time Invested</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Time Invested</span>
             </div>
             <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
               {Math.floor(analytics.estimatedMinutesCompleted / 60)}h {analytics.estimatedMinutesCompleted % 60}m
             </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               of ~{Math.floor(analytics.totalMinutes / 60)}h total content
             </p>
           </div>
@@ -232,10 +232,10 @@ export default function LearningAnalyticsPage() {
                 <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                   <Zap aria-hidden="true" className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total XP</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total XP</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{userStats?.total_xp || 0}</p>
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Level {userStats?.level || 1}
               </p>
             </div>
@@ -245,10 +245,10 @@ export default function LearningAnalyticsPage() {
                 <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Your Progress</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Your Progress</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completionRate}%</p>
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Overall completion
               </p>
             </div>
@@ -274,12 +274,12 @@ export default function LearningAnalyticsPage() {
                       style={{ height: `${(day.lessons / maxWeeklyLessons) * 100}%`, minHeight: day.lessons > 0 ? '8px' : '4px' }}
                       title={`${day.lessons} lessons, ${day.minutes} minutes`}
                     />
-                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">{day.day}</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{day.day}</span>
                     <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{day.lessons}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-4 text-center">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 text-center">
                 {analytics.weeklyProgress.reduce((sum, d) => sum + d.lessons, 0)} lessons completed this week
               </p>
             </div>
@@ -293,7 +293,7 @@ export default function LearningAnalyticsPage() {
               {enrolledCourses.length === 0 ? (
                 <div className="text-center py-8">
                   <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No courses enrolled yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No courses enrolled yet</p>
                   <Link to="/learn/catalog" className="text-lsc-orange hover:underline text-sm mt-2 inline-block">
                     Browse courses
                   </Link>
@@ -328,7 +328,7 @@ export default function LearningAnalyticsPage() {
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">
                           {enrolled.course.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {enrolled.completed_lessons}/{enrolled.total_lessons} lessons
                           {enrolled.enrollment.completed_at && ' - Completed!'}
                         </p>
@@ -378,7 +378,7 @@ export default function LearningAnalyticsPage() {
                   </span>
                 </div>
               </div>
-              <p className="text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Course completion rate
               </p>
             </div>
@@ -441,12 +441,12 @@ export default function LearningAnalyticsPage() {
                   {!hideStreaks && (
                     <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
                       <p className="text-2xl font-bold text-lsc-orange">{userStats.current_streak}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Day Streak</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
                     </div>
                   )}
                   <div className={`text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg ${hideStreaks ? 'col-span-2' : ''}`}>
                     <p className="text-2xl font-bold text-lsc-orange">{userStats.badges_earned}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Badges</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Badges</p>
                   </div>
                 </div>
                 <Link

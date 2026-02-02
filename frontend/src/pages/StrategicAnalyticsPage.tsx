@@ -171,9 +171,9 @@ function SummaryCard({
           <Icon className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{title}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
-          {subtitle && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>}
         </div>
       </div>
     </div>
@@ -201,7 +201,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
         <div key={label}>
           <div className="flex justify-between text-sm mb-1">
             <span className="text-lsc-dark dark:text-lsc-cream truncate pr-2">{label || "Unassigned"}</span>
-            <span className="text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">{value}</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{value}</span>
           </div>
           <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
             <div
@@ -212,7 +212,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
         </div>
       ))}
       {entries.length === 0 && (
-        <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No data available</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">No data available</p>
       )}
     </div>
   );
@@ -225,7 +225,7 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
   if (total === 0) {
     return (
       <div className="flex items-center justify-center h-48">
-        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">No goals yet</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No goals yet</p>
       </div>
     );
   }
@@ -273,7 +273,7 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{total}</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Total</p>
           </div>
         </div>
       </div>
@@ -296,7 +296,7 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-48 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
-        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">No progress data yet</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No progress data yet</p>
       </div>
     );
   }
@@ -353,7 +353,7 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
           })}
         </svg>
       </div>
-      <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span>{data[0]?.date ? new Date(data[0].date).toLocaleDateString() : ""}</span>
         <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1].date).toLocaleDateString() : ""}</span>
       </div>
@@ -367,7 +367,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
     return (
       <div className="text-center py-8">
         <CheckCircle2 className="w-12 h-12 mx-auto text-green-500 mb-3" />
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No at-risk or delayed goals</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No at-risk or delayed goals</p>
       </div>
     );
   }
@@ -377,12 +377,12 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
       <table className="w-full">
         <thead>
           <tr className="border-b border-lsc-border dark:border-earth-700">
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Goal</th>
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Department</th>
-            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Progress</th>
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Target Date</th>
-            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Status</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Action</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Goal</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Department</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Progress</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Target Date</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -395,7 +395,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
                 <td className="py-3 px-4">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</p>
                   {goal.category && (
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{goal.category}</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{goal.category}</span>
                   )}
                 </td>
                 <td className="py-3 px-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -451,7 +451,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
     return (
       <div className="text-center py-8">
         <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No upcoming deadlines in the next 30 days</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No upcoming deadlines in the next 30 days</p>
       </div>
     );
   }
@@ -461,11 +461,11 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
       <table className="w-full">
         <thead>
           <tr className="border-b border-lsc-border dark:border-earth-700">
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Goal</th>
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Department</th>
-            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Progress</th>
-            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Target Date</th>
-            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Days Left</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Goal</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Department</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Progress</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Target Date</th>
+            <th className="text-center py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Days Left</th>
           </tr>
         </thead>
         <tbody>
@@ -513,7 +513,7 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
     return (
       <div className="text-center py-8">
         <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No recent activity</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No recent activity</p>
       </div>
     );
   }
@@ -536,7 +536,7 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
               Progress updated to <span className="font-medium">{update.progress}%</span>
               {update.note && <span> - "{update.note}"</span>}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               by {update.updated_by_name} on {new Date(update.created_at).toLocaleDateString()}
             </p>
           </div>
@@ -678,7 +678,7 @@ export default function StrategicAnalyticsPage() {
               <BarChart3 className="w-8 h-8 text-lsc-orange" />
               Strategic Analytics
             </h1>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {analytics.plan_title} ({new Date(analytics.period_start).getFullYear()} - {new Date(analytics.period_end).getFullYear()})
             </p>
           </div>
@@ -696,7 +696,7 @@ export default function StrategicAnalyticsPage() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50"
+              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50"
             >
               <RefreshCw className={`w-5 h-5 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
             </button>
@@ -710,7 +710,7 @@ export default function StrategicAnalyticsPage() {
             <div className="flex items-center gap-4">
               <CircularProgress value={analytics.overall_progress} size={80} strokeWidth={8} />
               <div>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Overall Progress</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overall Progress</p>
                 <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {analytics.total_goals} Goals
                 </p>

@@ -158,7 +158,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
       </button>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Speed</span>
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Speed</span>
         <input
           type="range"
           min="10"
@@ -171,7 +171,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
       </div>
       <button
         onClick={() => onToggle(false)}
-        className="p-1 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange"
+        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
         title="Disable auto-scroll"
       >
         <X className="w-4 h-4" />
@@ -260,7 +260,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
 
       {/* Focus Mode Toolbar */}
       <div className="focus-toolbar flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
-        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mr-2">Focus Tools:</span>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mr-2">Focus Tools:</span>
         <button
           onClick={() => setReadingRulerEnabled(!readingRulerEnabled)}
           className={`px-3 py-1.5 rounded-full text-sm transition-colors ${

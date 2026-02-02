@@ -445,7 +445,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
       return (
         <div className="text-center py-12">
           <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80">No resources match your search.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No resources match your search.</p>
         </div>
       )
     }
@@ -463,7 +463,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               {getAccessBadge(resource.access)}
             </div>
             <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4 flex-grow">{resource.description}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 flex-grow">{resource.description}</p>
             <div className="flex flex-wrap gap-2 mb-4">
               {resource.features.map((feature) => (
                 <span
@@ -504,7 +504,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Business Resource Center
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 Free resources, support, and training for small business owners, entrepreneurs, and job seekers
               </p>
             </div>
@@ -516,7 +516,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Business Resources
             </h2>
@@ -561,7 +561,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -633,7 +633,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
                 >
                   <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{partner.name}</h4>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{partner.description}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{partner.description}</p>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 mb-4">
                     <p className="flex items-center gap-2">
                       <MapPin aria-hidden="true" className="w-4 h-4" />
@@ -692,7 +692,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                       {room.hourlyRate}
                     </span>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{room.features}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{room.features}</p>
                   <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     <Users aria-hidden="true" className="w-4 h-4" />
                     <span>{room.capacity}</span>
@@ -728,7 +728,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     </div>
                     <h4 className="font-semibold text-lsc-dark dark:text-earth-50">{tech.name}</h4>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{tech.description}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{tech.description}</p>
                   <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">{tech.pricing}</p>
                 </div>
               ))}
@@ -743,7 +743,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <h4 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">How to Book</h4>
-                  <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                  <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>- Call (555) 123-4567 to reserve</li>
                     <li>- Book up to 2 weeks in advance</li>
                     <li>- Walk-ins welcome based on availability</li>
@@ -752,7 +752,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 </div>
                 <div>
                   <h4 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Policies</h4>
-                  <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 space-y-1">
+                  <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>- 2-hour maximum per booking</li>
                     <li>- No food in conference rooms</li>
                     <li>- Must clean up after use</li>
@@ -789,8 +789,8 @@ export default function BusinessResourcesPage(): React.ReactElement {
                         )}
                       </div>
                       <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{event.title}</h4>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{event.description}</p>
-                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.description}</p>
+                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         <span className="flex items-center gap-1">
                           <Calendar aria-hidden="true" className="w-4 h-4" />
                           {new Date(event.start_time).toLocaleDateString('en-US', {
@@ -850,10 +850,10 @@ export default function BusinessResourcesPage(): React.ReactElement {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
                   No upcoming business workshops scheduled.
                 </p>
-                <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/70">
                   Check back soon or contact us at (555) 123-4567 for more information.
                 </p>
               </div>

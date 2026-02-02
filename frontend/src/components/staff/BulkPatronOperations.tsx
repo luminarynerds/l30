@@ -419,7 +419,7 @@ export default function BulkPatronOperations({
                 >
                   Waive Fines
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   For {selectedCount} selected patrons
                 </p>
               </div>
@@ -499,7 +499,7 @@ export default function BulkPatronOperations({
                 >
                   Send Notification
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   To {selectedCount} selected patrons
                 </p>
               </div>

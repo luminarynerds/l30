@@ -239,7 +239,7 @@ export default function AdminAISettingsPage() {
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4">
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Server URL</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Server URL</p>
                   <p className="font-mono text-lsc-dark dark:text-lsc-border">{ollamaStatus?.base_url}</p>
                   {ollamaStatus?.error && (
                     <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
@@ -249,7 +249,7 @@ export default function AdminAISettingsPage() {
                 </div>
 
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">Available Models</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Available Models</p>
                   {ollamaStatus?.models && ollamaStatus.models.length > 0 ? (
                     <ul className="space-y-1">
                       {ollamaStatus.models.map((model) => (
@@ -260,14 +260,14 @@ export default function AdminAISettingsPage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-lsc-dark/50 text-sm">No models installed</p>
+                    <p className="text-lsc-dark/70 text-sm">No models installed</p>
                   )}
                 </div>
               </div>
 
               {/* Pull Model */}
               <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">Pull New Model</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Pull New Model</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -318,7 +318,7 @@ export default function AdminAISettingsPage() {
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4 space-y-4">
               <div className="grid md:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="ai-model-select" className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Model</label>
+                  <label htmlFor="ai-model-select" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Model</label>
                   <select
                     id="ai-model-select"
                     value={briefConfig.model || ""}
@@ -333,7 +333,7 @@ export default function AdminAISettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     Temperature ({briefConfig.temperature || 0.7})
                   </label>
                   <input
@@ -348,7 +348,7 @@ export default function AdminAISettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Max Tokens</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Max Tokens</label>
                   <input
                     type="number"
                     value={briefConfig.max_tokens || 2000}
@@ -359,7 +359,7 @@ export default function AdminAISettingsPage() {
               </div>
 
               <div>
-                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">System Prompt</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">System Prompt</label>
                 <textarea
                   value={briefConfig.system_prompt || ""}
                   onChange={(e) => setBriefConfig({ ...briefConfig, system_prompt: e.target.value })}
@@ -369,14 +369,14 @@ export default function AdminAISettingsPage() {
               </div>
 
               <div>
-                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Brief Prompt Template</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Brief Prompt Template</label>
                 <textarea
                   value={briefConfig.brief_prompt_template || ""}
                   onChange={(e) => setBriefConfig({ ...briefConfig, brief_prompt_template: e.target.value })}
                   rows={5}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono text-sm"
                 />
-                <p className="text-xs text-lsc-dark/50 mt-1">
+                <p className="text-xs text-lsc-dark/70 mt-1">
                   Available placeholders: {"{title}"}, {"{meeting_type}"}, {"{date}"}, {"{description}"}, {"{agenda_items}"}
                 </p>
               </div>
@@ -426,7 +426,7 @@ export default function AdminAISettingsPage() {
           {expandedSections.includes("test") && (
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4 space-y-4">
               <div>
-                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Test Prompt</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Test Prompt</label>
                 <textarea
                   value={testPrompt}
                   onChange={(e) => setTestPrompt(e.target.value)}
@@ -437,7 +437,7 @@ export default function AdminAISettingsPage() {
               </div>
 
               <div>
-                <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                   System Prompt Override (optional)
                 </label>
                 <textarea
@@ -525,7 +525,7 @@ export default function AdminAISettingsPage() {
 
               <div className="mt-4 grid md:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Avg Generation Time</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Avg Generation Time</p>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-border">
                     {stats.average_generation_time_ms > 0
                       ? `${(stats.average_generation_time_ms / 1000).toFixed(1)}s`
@@ -533,7 +533,7 @@ export default function AdminAISettingsPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Models Used</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Models Used</p>
                   {Object.keys(stats.models_used).length > 0 ? (
                     <ul className="text-sm text-lsc-dark dark:text-lsc-cream/80">
                       {Object.entries(stats.models_used).map(([model, count]) => (
@@ -572,7 +572,7 @@ export default function AdminAISettingsPage() {
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4 space-y-4">
               <div className="grid md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Ollama Base URL</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Ollama Base URL</label>
                   <input
                     type="text"
                     value={ollamaConfig.base_url || ""}
@@ -582,7 +582,7 @@ export default function AdminAISettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Timeout (seconds)</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Timeout (seconds)</label>
                   <input
                     type="number"
                     value={ollamaConfig.timeout_seconds || 120}
@@ -592,7 +592,7 @@ export default function AdminAISettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">Retry Attempts</label>
+                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Retry Attempts</label>
                   <input
                     type="number"
                     value={ollamaConfig.retry_attempts || 2}

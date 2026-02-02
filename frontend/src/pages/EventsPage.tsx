@@ -489,7 +489,7 @@ function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boole
       </div>
 
       {event.description && (
-        <p className="mt-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-3">
+        <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-3">
           {event.description}
         </p>
       )}
@@ -663,7 +663,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <span className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     {formatTime(event.start_time)}
@@ -715,7 +715,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                         </span>
                       ))}
                       {event.tags.length > 3 && (
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           +{event.tags.length - 3} more
                         </span>
                       )}
@@ -746,7 +746,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                   )}
 
                   {event.registration_count > 0 && (
-                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                       {t('events.registeredCount', { count: event.registration_count })}
                     </span>
                   )}
@@ -856,7 +856,7 @@ function FeaturedEventsSection({
                     </span>
                   </div>
                   {event.description && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2 line-clamp-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
                       {event.description}
                     </p>
                   )}
@@ -930,7 +930,7 @@ function HappeningNowSection({
                     <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1">
                       {event.title}
                     </h3>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {formatTime(event.start_time)} {event.location && `at ${event.location}`}
                     </p>
                     {event.registration_required && event.spots_remaining !== null && (
@@ -989,7 +989,7 @@ function HappeningNowSection({
                   <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]">
                     {event.title}
                   </h3>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatTime(event.start_time)}
                   </p>
                 </div>
@@ -1067,7 +1067,7 @@ function SeriesEventGroup({
               <h4 className="font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1">
                 {event.title}
               </h4>
-              <div className="flex items-center gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span className="flex items-center gap-1">
                   <Clock aria-hidden="true" className="w-3 h-3" />
                   {formatTime(event.start_time)}
@@ -1429,7 +1429,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {data && data.data.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             {Object.keys(filters).length > 0 || showPastEvents

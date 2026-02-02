@@ -114,7 +114,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               >
                 Connect to Digital Library
               </h2>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Access eBooks & Audiobooks via Libby
               </p>
             </div>
@@ -123,7 +123,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
             ref={closeButtonRef}
             onClick={handleClose}
             disabled={loading}
-            className="p-2 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream rounded-lg hover:bg-sage/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg hover:bg-sage/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -201,7 +201,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                   disabled={loading}
                   className="w-full px-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Some libraries require a PIN. Leave blank if you don't have one.
                 </p>
               </div>
@@ -229,7 +229,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
         {!success && (
           <div className="px-6 pb-6">
             <div className="p-3 bg-sage/10 dark:bg-sage/5 rounded-xl">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <strong>Note:</strong> Your library card connects you to OverDrive, which
                 powers the Libby app. After connecting, you can borrow eBooks and audiobooks
                 directly from our catalog or through the Libby app.

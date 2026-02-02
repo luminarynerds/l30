@@ -251,7 +251,7 @@ export default function AIToolsPage(): React.ReactElement {
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
           Smart tools that run locally, respect your privacy, and actually help.
         </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
           Built by library people for library people. We promise no buzzwords.
         </p>
       </div>
@@ -264,7 +264,7 @@ export default function AIToolsPage(): React.ReactElement {
             Our AI Promise
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           The boring legal version is in our privacy policy. Here's the human version.
         </p>
         <div className="grid md:grid-cols-3 gap-6">
@@ -462,7 +462,7 @@ export default function AIToolsPage(): React.ReactElement {
             How We Steer It
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-8">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">
           The AI doesn't just work out of the box. Derek spent months configuring it to be useful, safe, and true to our values. Here's what that actually looks like.
         </p>
 
@@ -507,7 +507,7 @@ export default function AIToolsPage(): React.ReactElement {
               </ul>
             </div>
           </div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <span className="font-semibold">Fun fact:</span> This prompt took 14 drafts. Jasmine insisted on the cat mannerisms. She was right.
           </p>
         </div>
@@ -542,7 +542,7 @@ export default function AIToolsPage(): React.ReactElement {
               <p className="text-xs text-lsc-orange font-medium mt-1">12,000+ Q&A pairs</p>
             </div>
           </div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm mt-6 italic">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-6 italic">
             Patty was skeptical about "training the AI" until she saw it recommend "Anxious People" to someone who liked "A Man Called Ove." "That's exactly what I would have suggested," she said. That's when we knew it was working.
           </p>
         </div>
@@ -578,7 +578,7 @@ export default function AIToolsPage(): React.ReactElement {
               All third-party tools and services integrated with our AI systems are used in strict adherence to their respective Terms of Service. Staff members verify compliance with age restrictions and vendor requirements before deploying any tool in public programming. Patrons under 13 accessing COPPA-regulated services have additional protections in place.
             </p>
           </div>
-          <p className="text-xs italic text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <p className="text-xs italic text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
             For specific questions about these policies or how they apply to your use of our AI tools, please ask a staff member or contact the library.
           </p>
         </div>
@@ -592,7 +592,7 @@ export default function AIToolsPage(): React.ReactElement {
             Try It Out
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           These demos show what our AI tools can do. The full versions are even better.
         </p>
         <div className="grid md:grid-cols-2 gap-6">
@@ -614,7 +614,7 @@ export default function AIToolsPage(): React.ReactElement {
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Ask me about library hours, events, getting a card, or the wifi password.
                   </p>
-                  <p className="text-xs text-lsc-dark/50 mt-2 italic">
+                  <p className="text-xs text-lsc-dark/70 mt-2 italic">
                     I judge silently regardless of the question.
                   </p>
                 </div>
@@ -712,7 +712,7 @@ export default function AIToolsPage(): React.ReactElement {
             All AI Tools
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           Click any tool to learn more about what it does and how it works.
         </p>
         <div className="space-y-3">
@@ -735,7 +735,7 @@ export default function AIToolsPage(): React.ReactElement {
             Technical Specs
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           The nerdy details, if you care.
         </p>
         <div className="space-y-4 max-w-2xl mx-auto">
@@ -770,7 +770,7 @@ export default function AIToolsPage(): React.ReactElement {
             Questions People Actually Ask
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           And honest answers
         </p>
         <div className="space-y-4">
@@ -830,7 +830,7 @@ export default function AIToolsPage(): React.ReactElement {
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Ready to Try It?
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           Come to the library and ask any staff member. We'll show you around. Ernie will judge you regardless.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">

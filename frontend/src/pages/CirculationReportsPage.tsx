@@ -312,7 +312,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                       placeholder="Name or email..."
                       value={filters.patronSearch}
                       onChange={(e) => setFilters({ ...filters, patronSearch: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>
 
@@ -521,7 +521,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "none"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="No comparison"
                   >
@@ -532,7 +532,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_period"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="Compare with previous period"
                   >
@@ -543,7 +543,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_year"
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
                     aria-label="Compare with previous year"
                   >
@@ -620,12 +620,12 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularItems.slice(0, 5).map((item, idx) => (
                     <div key={item.catalog_item_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
+                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">{item.author}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{item.author}</p>
                       </div>
                       <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                         {item.checkout_count} checkouts
@@ -698,7 +698,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
                 {Object.entries(inventorySummary.by_condition).map(([condition, count]) => (
                   <div key={condition}>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 capitalize">{condition}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{condition}</p>
                     <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{count}</p>
                   </div>
                 ))}

@@ -216,7 +216,7 @@ export default function AskLibrarianPage() {
                     </p>
 
                     <div className="space-y-2">
-                      <div className="flex items-center justify-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="flex items-center justify-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <MessageCircle className="h-4 w-4" />
                         <span>Click to chat</span>
                       </div>
@@ -283,7 +283,7 @@ export default function AskLibrarianPage() {
                       {getAgentIcon(chatSession.agent.emoji, "w-5 h-5")}
                     </span>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {chatSession.agent.role} • {chatSession.agent.department}
                   </p>
                 </div>
@@ -370,7 +370,7 @@ export default function AskLibrarianPage() {
 
               {/* Specialties */}
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {chatSession.agent.name} can help with:
                 </span>
                 {chatSession.agent.can_help_with.slice(0, 3).map((specialty, i) => (

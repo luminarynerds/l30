@@ -338,7 +338,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 SIP2 Terminal Management
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Manage self-checkout terminals and view transaction logs
               </p>
             </div>
@@ -372,7 +372,7 @@ export default function StaffSIP2Page(): React.ReactElement {
           {/* Stats cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Monitor className="w-4 h-4" />
                 <span className="text-xs uppercase">Total Terminals</span>
               </div>
@@ -381,7 +381,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Wifi className="w-4 h-4" />
                 <span className="text-xs uppercase">Online Today</span>
               </div>
@@ -390,7 +390,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Activity className="w-4 h-4" />
                 <span className="text-xs uppercase">Transactions (7d)</span>
               </div>
@@ -399,7 +399,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <CheckCircle className="w-4 h-4" />
                 <span className="text-xs uppercase">Success Rate</span>
               </div>
@@ -418,7 +418,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "terminals"
                   ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >
               <Monitor className="w-4 h-4" />
@@ -429,7 +429,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "transactions"
                   ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >
               <Activity className="w-4 h-4" />
@@ -476,7 +476,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Terminals Found
                     </h3>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                       Add your first SIP2 self-checkout terminal
                     </p>
                     <button
@@ -530,11 +530,11 @@ export default function StaffSIP2Page(): React.ReactElement {
                                   {statusInfo.label}
                                 </span>
                               </div>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 ID: {terminal.terminal_id}
                                 {terminal.location && ` • ${terminal.location}`}
                               </p>
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                                 Last seen: {formatDate(terminal.last_seen_at)}
                                 {terminal.last_ip && ` from ${terminal.last_ip}`}
                               </p>
@@ -554,7 +554,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => openEditTerminal(terminal)}
-                              className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                               title="Edit terminal"
                             >
                               <Edit3 className="w-4 h-4" />
@@ -564,7 +564,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                 setDeletingTerminal(terminal)
                                 setShowDeleteConfirm(true)
                               }}
-                              className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                               title="Delete terminal"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -579,21 +579,21 @@ export default function StaffSIP2Page(): React.ReactElement {
                 {/* Pagination */}
                 {terminalTotalPages > 1 && (
                   <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                    <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Page {terminalPage} of {terminalTotalPages}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setTerminalPage(Math.max(1, terminalPage - 1))}
                         disabled={terminalPage === 1}
-                        className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => setTerminalPage(Math.min(terminalTotalPages, terminalPage + 1))}
                         disabled={terminalPage === terminalTotalPages}
-                        className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
@@ -650,7 +650,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Transactions Found
                     </h3>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                       No SIP2 transactions match your filters.
                     </p>
                   </div>
@@ -696,7 +696,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                 {getCommandLabel(tx.command)}
                               </span>
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {tx.patron_id && <span>Patron: {tx.patron_id}</span>}
                               {tx.patron_id && tx.item_id && " • "}
                               {tx.item_id && <span>Item: {tx.item_id}</span>}
@@ -715,7 +715,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                 </span>
                               )}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {tx.processing_time_ms ?? "-"}
                             </td>
                           </tr>
@@ -728,21 +728,21 @@ export default function StaffSIP2Page(): React.ReactElement {
                 {/* Pagination */}
                 {transactionTotalPages > 1 && (
                   <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                    <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Page {transactionPage} of {transactionTotalPages}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setTransactionPage(Math.max(1, transactionPage - 1))}
                         disabled={transactionPage === 1}
-                        className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => setTransactionPage(Math.min(transactionTotalPages, transactionPage + 1))}
                         disabled={transactionPage === transactionTotalPages}
-                        className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
@@ -768,7 +768,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   setModalType(null)
                   resetTerminalForm()
                 }}
-                className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -949,7 +949,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   <p className="text-lsc-dark dark:text-lsc-cream">
                     Are you sure you want to delete "{deletingTerminal.name}"?
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     This will not delete transaction history. This action cannot be undone.
                   </p>
                 </div>

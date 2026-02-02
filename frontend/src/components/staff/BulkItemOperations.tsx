@@ -412,7 +412,7 @@ export default function BulkItemOperations({
 
       {/* Selection Summary */}
       {selectedCount > 0 && !compact && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <TypeIcon className="w-4 h-4" aria-hidden="true" />
           <span>{selectedCount} {itemLabel} selected</span>
         </div>
@@ -443,7 +443,7 @@ export default function BulkItemOperations({
                 >
                   Mark Items as Lost
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -545,7 +545,7 @@ export default function BulkItemOperations({
                 >
                   {itemType === 'mending' ? 'Reassign Items' : 'Assign to Mending'}
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -592,7 +592,7 @@ export default function BulkItemOperations({
                   onChange={(e) => setMendingPriority(Number(e.target.value))}
                   className="w-full"
                 />
-                <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   <span>1 - Urgent</span>
                   <span className="font-medium text-lsc-orange">{mendingPriority}</span>
                   <span>5 - Low</span>
@@ -648,7 +648,7 @@ export default function BulkItemOperations({
                 >
                   Update Priority
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -687,7 +687,7 @@ export default function BulkItemOperations({
                     </button>
                   ))}
                 </div>
-                <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                   <span>Urgent</span>
                   <span>Low</span>
                 </div>

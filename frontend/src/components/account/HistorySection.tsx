@@ -196,7 +196,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
       ) : (
         <>
           {/* Results count */}
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
             {Math.min(currentPage * ITEMS_PER_PAGE, filteredAndSortedHistory.length)} of{' '}
             {filteredAndSortedHistory.length} items
