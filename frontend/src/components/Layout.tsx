@@ -125,13 +125,21 @@ export default function Layout(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex flex-col">
-      {/* Skip to main content link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
-      >
-        {t('navigation.skipToMainContent')}
-      </a>
+      {/* Skip links for accessibility */}
+      <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+        >
+          {t('navigation.skipToMainContent')}
+        </a>
+        <a
+          href="#footer"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+        >
+          {t('footer.skipToFooter')}
+        </a>
+      </div>
 
       {/* Sticky Header Container */}
       <div
