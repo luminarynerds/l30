@@ -1,15 +1,41 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CreditCard, Mail } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation } from '../i18n/I18nContext'
 
+interface LocationState {
+  from?: string
+  sessionExpired?: boolean
+}
+
 export default function LoginPage(): React.ReactElement {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const location = useLocation()
+  const { login, isAuthenticated, sessionExpired, clearSessionExpired } = useAuth()
   const { t } = useTranslation()
+
+  // Get the intended destination from location state, default to /account
+  const locationState = location.state as LocationState | null
+  const from = locationState?.from || '/account'
+
+  // Clear session expired flag when component unmounts or user logs in
+  useEffect(() => {
+    return () => {
+      if (sessionExpired) {
+        clearSessionExpired()
+      }
+    }
+  }, [sessionExpired, clearSessionExpired])
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true })
+    }
+  }, [isAuthenticated, navigate, from])
   const [loginMethod, setLoginMethod] = useState<'email' | 'card'>('email')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -47,7 +73,9 @@ export default function LoginPage(): React.ReactElement {
       } else {
         await login(formData.card, formData.pin)
       }
-      navigate('/account')
+      // Clear session expired state and navigate to intended destination
+      clearSessionExpired()
+      navigate(from, { replace: true })
     } catch (err) {
       const authError = normalizeAuthError(err)
       setError(authError.message)
@@ -68,6 +96,26 @@ export default function LoginPage(): React.ReactElement {
             {t('auth.signInToAccount')}
           </p>
         </div>
+
+        {/* Session Expired Banner */}
+        {sessionExpired && (
+          <div
+            className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-400 dark:border-amber-600 rounded-xl flex items-start gap-3"
+            role="alert"
+          >
+            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <p className="font-medium text-amber-800 dark:text-amber-200">
+                {t('auth.sessionExpired')}
+              </p>
+              {from !== '/account' && (
+                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                  You'll be returned to your previous page after signing in.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Card */}
         <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8">
