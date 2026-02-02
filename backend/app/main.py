@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, auth, board, cannabis_strains, catalog,
+                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, cannabis_strains, catalog,
                      cipa_compliance, circulation, content_flags,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
@@ -271,6 +271,9 @@ app.include_router(marketing.router, prefix="/api/v1")
 
 # Audit logs (staff access only)
 app.include_router(audit_logs.router, prefix="/api/v1")
+
+# Audit reversal (admin access only)
+app.include_router(audit_reversal.router, prefix="/api/v1")
 
 # Content flagging (AI moderation - staff access)
 app.include_router(content_flags.router, prefix="/api/v1")
