@@ -133,7 +133,7 @@ export default function RubricsPage() {
       {/* Loading State */}
       {loading && (
         <div className="text-center py-12">
-          <Loader2 className="h-12 w-12 animate-spin text-blue-500 mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-blue-500 mx-auto mb-4" aria-hidden="true" />
           <p className="text-gray-500 dark:text-gray-400">Loading rubrics...</p>
         </div>
       )}
