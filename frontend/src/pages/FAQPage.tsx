@@ -57,7 +57,7 @@ export default function FAQPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Find answers to common questions about the Little Schitt Creek Regional Library.
+          Find answers to common questions about the Little Schitt Creek Regional Library, Somewhere North.
           Can't find what you're looking for? <Link to="/contact" className="text-lsc-orange underline decoration-2 underline-offset-2 hover:decoration-lsc-orange/50">Contact us</Link> and we'll be happy to help.
         </p>
       </section>
