@@ -1077,9 +1077,6 @@ export default function Footer() {
             <p className={`${smallTextSizeClass} text-center ${mutedContrastClass}`}>
               {t('footer.copyright')}
             </p>
-            <p className={`${smallTextSizeClass} text-center ${mutedContrastClass} mt-2`}>
-              {t('footer.poweredBy')}
-            </p>
           </div>
         </div>
       </footer>
