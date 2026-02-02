@@ -212,7 +212,7 @@ export default function Layout(): React.ReactElement {
               <address className="not-italic space-y-2 text-sm">
                 <p>{t('footer.address')}<br />{t('footer.city')}</p>
                 <p>
-                  <a href="tel:6135551234" className="hover:text-lsc-orange transition-colors">{t('footer.phone')}</a>
+                  <a href="tel:5551234567" className="hover:text-lsc-orange transition-colors">{t('footer.phone')}</a>
                 </p>
                 <p>
                   <a href="mailto:howdy@littleschitt.com" className="hover:text-lsc-orange transition-colors">{t('footer.email')}</a>
