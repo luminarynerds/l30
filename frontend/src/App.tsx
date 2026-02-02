@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
+import { OnboardingProvider } from './contexts/OnboardingContext'
 import { AccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
 import AppRoutes from './components/AppRoutes'
@@ -21,13 +22,15 @@ export default function App(): React.ReactElement {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AuthProvider>
-          <OrganizationFeaturesProvider>
-            <AccessibilityProvider>
-              <PreferencesProvider>
-                <AppRoutes />
-              </PreferencesProvider>
-            </AccessibilityProvider>
-          </OrganizationFeaturesProvider>
+          <OnboardingProvider>
+            <OrganizationFeaturesProvider>
+              <AccessibilityProvider>
+                <PreferencesProvider>
+                  <AppRoutes />
+                </PreferencesProvider>
+              </AccessibilityProvider>
+            </OrganizationFeaturesProvider>
+          </OnboardingProvider>
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>
