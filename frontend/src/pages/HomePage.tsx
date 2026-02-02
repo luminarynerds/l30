@@ -12,6 +12,24 @@ import InfoCard from '../components/InfoCard'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n/I18nContext'
 
+// Check if library is currently open based on hours
+function isLibraryOpen(): boolean {
+  const now = new Date()
+  const day = now.getDay() // 0 = Sunday, 1 = Monday, etc.
+  const hour = now.getHours()
+
+  // Sunday: 1 PM - 5 PM
+  if (day === 0) {
+    return hour >= 13 && hour < 17
+  }
+  // Friday-Saturday: 10 AM - 6 PM
+  if (day === 5 || day === 6) {
+    return hour >= 10 && hour < 18
+  }
+  // Monday-Thursday: 9 AM - 8 PM
+  return hour >= 9 && hour < 20
+}
+
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -123,7 +141,7 @@ export default function HomePage(): React.ReactElement {
 
       {/* Hours & Location - Modern Heritage Cards */}
       <section className="grid md:grid-cols-2 gap-6">
-        <InfoCard type="hours" isOpen={true} />
+        <InfoCard type="hours" isOpen={isLibraryOpen()} />
         <InfoCard type="location" />
       </section>
 
