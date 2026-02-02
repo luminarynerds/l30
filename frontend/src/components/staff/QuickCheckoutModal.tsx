@@ -216,7 +216,6 @@ export default function QuickCheckoutModal({
       <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p>Tip: After checkout, focus returns to barcode input for continuous scanning</p>
       </div>
-      </div>
     </AccessibleModal>
   )
 }
