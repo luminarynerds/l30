@@ -12,7 +12,10 @@ import {
 import toast from "react-hot-toast"
 import {
   getResources, getQueueStatus, getStatusColor, formatResourceType, formatStatus,
-  type ResourceSummary, type QueueItem, type Job
+  getStaffCertifications, getExpiringCertifications, getCertificationTypes,
+  suspendCertification, reinstateCertification, getCertificationStatusColor,
+  type ResourceSummary, type QueueItem, type Job, type CertificationStatus,
+  type StaffCertificationListItem, type CertificationType
 } from "../services/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
 
@@ -40,6 +43,9 @@ export default function StaffMakerspacePage(): React.ReactElement {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("queue")
   const [selectedJob, setSelectedJob] = useState<QueueJob | null>(null)
+  const [certStatusFilter, setCertStatusFilter] = useState<CertificationStatus | "">("")
+  const [suspendModalCert, setSuspendModalCert] = useState<StaffCertificationListItem | null>(null)
+  const [suspendReason, setSuspendReason] = useState("")
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -69,6 +75,36 @@ export default function StaffMakerspacePage(): React.ReactElement {
       )
     },
     enabled: !!token && activeTab === "resources",
+  })
+
+  // Fetch certifications
+  const { data: certsData, isLoading: certsLoading, refetch: refetchCerts } = useQuery({
+    queryKey: ["staff-makerspace-certifications", certStatusFilter],
+    queryFn: async () => {
+      if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
+      return await getStaffCertifications(token, {
+        status: certStatusFilter || undefined,
+        per_page: 50,
+      })
+    },
+    enabled: !!token && activeTab === "certifications",
+  })
+
+  // Fetch expiring certifications
+  const { data: expiringCertsData } = useQuery({
+    queryKey: ["staff-makerspace-expiring-certs"],
+    queryFn: async () => {
+      if (!token) return []
+      return await getExpiringCertifications(token, 30)
+    },
+    enabled: !!token && activeTab === "certifications",
+  })
+
+  // Fetch certification types for reference
+  const { data: certTypesData } = useQuery({
+    queryKey: ["makerspace-certification-types"],
+    queryFn: () => getCertificationTypes(),
+    enabled: activeTab === "certifications",
   })
 
   // Job actions
@@ -130,6 +166,43 @@ export default function StaffMakerspacePage(): React.ReactElement {
     },
     onError: (error: Error) => toast.error(error.message),
   })
+
+  // Certification actions
+  const suspendCertMutation = useMutation({
+    mutationFn: async ({ certId, reason }: { certId: number; reason: string }) => {
+      if (!token) throw new Error("Not authenticated")
+      return await suspendCertification(token, certId, reason)
+    },
+    onSuccess: () => {
+      toast.success("Certification suspended")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-certifications"] })
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-expiring-certs"] })
+      setSuspendModalCert(null)
+      setSuspendReason("")
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const reinstateCertMutation = useMutation({
+    mutationFn: async (certId: number) => {
+      if (!token) throw new Error("Not authenticated")
+      return await reinstateCertification(token, certId)
+    },
+    onSuccess: () => {
+      toast.success("Certification reinstated")
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-certifications"] })
+      queryClient.invalidateQueries({ queryKey: ["staff-makerspace-expiring-certs"] })
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  // Calculate certification stats
+  const certStats = {
+    active: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "active").length || 0,
+    pending: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "pending").length || 0,
+    expiring: expiringCertsData?.length || 0,
+    suspended: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "suspended").length || 0,
+  }
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: "queue", label: "Job Queue", icon: <Clock className="w-4 h-4" /> },
@@ -381,31 +454,253 @@ export default function StaffMakerspacePage(): React.ReactElement {
           )}
 
           {activeTab === "certifications" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                Patron Certifications
-              </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Manage patron certifications, approve training completions, and track expirations.
-              </p>
-              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">-</p>
+            <div className="space-y-4">
+              {/* Stats Cards */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button
+                  onClick={() => setCertStatusFilter("active")}
+                  className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
+                    certStatusFilter === "active"
+                      ? "border-green-500 ring-2 ring-green-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-green-300"
+                  }`}
+                >
+                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">{certStats.active}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Active</p>
-                </div>
-                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">-</p>
+                </button>
+                <button
+                  onClick={() => setCertStatusFilter("pending")}
+                  className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
+                    certStatusFilter === "pending"
+                      ? "border-yellow-500 ring-2 ring-yellow-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-yellow-300"
+                  }`}
+                >
+                  <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{certStats.pending}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</p>
-                </div>
-                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                  <p className="text-2xl font-bold text-yellow-600">-</p>
+                </button>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
+                  <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{certStats.expiring}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Expiring Soon</p>
                 </div>
-                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                  <p className="text-2xl font-bold text-red-600">-</p>
+                <button
+                  onClick={() => setCertStatusFilter("suspended")}
+                  className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
+                    certStatusFilter === "suspended"
+                      ? "border-red-500 ring-2 ring-red-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-red-300"
+                  }`}
+                >
+                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{certStats.suspended}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Suspended</p>
+                </button>
+              </div>
+
+              {/* Filter Controls */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Status:</label>
+                    <select
+                      value={certStatusFilter}
+                      onChange={(e) => setCertStatusFilter(e.target.value as CertificationStatus | "")}
+                      className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
+                    >
+                      <option value="">All</option>
+                      <option value="active">Active</option>
+                      <option value="pending">Pending</option>
+                      <option value="expired">Expired</option>
+                      <option value="suspended">Suspended</option>
+                      <option value="revoked">Revoked</option>
+                    </select>
+                  </div>
+                  <button
+                    onClick={() => refetchCerts()}
+                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+                  >
+                    <RefreshCw className="w-4 h-4" /> Refresh
+                  </button>
+                  {certStatusFilter && (
+                    <button
+                      onClick={() => setCertStatusFilter("")}
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    >
+                      <XCircle className="w-4 h-4" /> Clear Filter
+                    </button>
+                  )}
                 </div>
               </div>
+
+              {/* Certifications Table */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  Patron Certifications {certsData?.total ? `(${certsData.total})` : ""}
+                </h3>
+
+                {certsLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  </div>
+                ) : certsData?.items && certsData.items.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700">
+                          <th className="pb-3 font-medium">Patron</th>
+                          <th className="pb-3 font-medium">Certification</th>
+                          <th className="pb-3 font-medium">Status</th>
+                          <th className="pb-3 font-medium">Certified</th>
+                          <th className="pb-3 font-medium">Expires</th>
+                          <th className="pb-3 font-medium">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {certsData.items.map((cert) => (
+                          <tr
+                            key={cert.id}
+                            className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                          >
+                            <td className="py-3 text-sm text-lsc-dark dark:text-lsc-cream">
+                              {cert.user_name || `User #${cert.user_id}`}
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark dark:text-lsc-cream">
+                              {cert.certification_type_name || `Type #${cert.certification_type_id}`}
+                            </td>
+                            <td className="py-3">
+                              <span
+                                className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getCertificationStatusColor(
+                                  cert.status
+                                )}`}
+                              >
+                                {cert.status.charAt(0).toUpperCase() + cert.status.slice(1)}
+                              </span>
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                              {cert.certified_at
+                                ? new Date(cert.certified_at).toLocaleDateString()
+                                : "-"}
+                            </td>
+                            <td className="py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                              {cert.expires_at
+                                ? new Date(cert.expires_at).toLocaleDateString()
+                                : "-"}
+                            </td>
+                            <td className="py-3">
+                              <div className="flex items-center gap-2">
+                                {cert.status === "active" && (
+                                  <button
+                                    onClick={() => setSuspendModalCert(cert)}
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 rounded"
+                                  >
+                                    <Pause className="w-3 h-3" /> Suspend
+                                  </button>
+                                )}
+                                {cert.status === "suspended" && (
+                                  <button
+                                    onClick={() => reinstateCertMutation.mutate(cert.id)}
+                                    disabled={reinstateCertMutation.isPending}
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-700 dark:text-green-400 rounded"
+                                  >
+                                    <Play className="w-3 h-3" /> Reinstate
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <FileCheck className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>No certifications found</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Expiring Soon Warning */}
+              {expiringCertsData && expiringCertsData.length > 0 && (
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400 mb-3">
+                    <AlertTriangle className="w-5 h-5" />
+                    <span className="font-medium">Certifications Expiring Within 30 Days</span>
+                  </div>
+                  <div className="space-y-2">
+                    {expiringCertsData.slice(0, 5).map((cert) => (
+                      <div
+                        key={cert.id}
+                        className="flex items-center justify-between text-sm text-yellow-700 dark:text-yellow-500"
+                      >
+                        <span>
+                          {cert.user_name || `User #${cert.user_id}`} - {cert.certification_type_name}
+                        </span>
+                        <span>
+                          Expires: {cert.expires_at ? new Date(cert.expires_at).toLocaleDateString() : "-"}
+                        </span>
+                      </div>
+                    ))}
+                    {expiringCertsData.length > 5 && (
+                      <p className="text-sm text-yellow-600 dark:text-yellow-500 mt-2">
+                        And {expiringCertsData.length - 5} more...
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Suspend Modal */}
+              {suspendModalCert && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-xl">
+                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Suspend Certification
+                    </h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                      Suspending certification for{" "}
+                      <strong>{suspendModalCert.user_name || `User #${suspendModalCert.user_id}`}</strong>{" "}
+                      ({suspendModalCert.certification_type_name})
+                    </p>
+                    <div className="mb-4">
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                        Reason for suspension *
+                      </label>
+                      <textarea
+                        value={suspendReason}
+                        onChange={(e) => setSuspendReason(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                        rows={3}
+                        placeholder="e.g., Safety violation, equipment misuse..."
+                      />
+                    </div>
+                    <div className="flex justify-end gap-3">
+                      <button
+                        onClick={() => {
+                          setSuspendModalCert(null)
+                          setSuspendReason("")
+                        }}
+                        className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (suspendReason.trim()) {
+                            suspendCertMutation.mutate({
+                              certId: suspendModalCert.id,
+                              reason: suspendReason.trim(),
+                            })
+                          }
+                        }}
+                        disabled={!suspendReason.trim() || suspendCertMutation.isPending}
+                        className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-lg"
+                      >
+                        {suspendCertMutation.isPending ? "Suspending..." : "Suspend"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
