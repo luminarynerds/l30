@@ -17,10 +17,11 @@ interface NavDropdownProps {
   icon: IconComponent
   items: NavItem[]
   isActive: (path: string, exact?: boolean) => boolean
+  customContent?: React.ReactNode
 }
 
 
-export default function NavDropdown({ label, icon: Icon, items, isActive }: NavDropdownProps): React.ReactElement {
+export default function NavDropdown({ label, icon: Icon, items, isActive, customContent }: NavDropdownProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -143,44 +144,54 @@ export default function NavDropdown({ label, icon: Icon, items, isActive }: NavD
       </button>
 
       {isOpen && (
-        <ul
-          ref={menuRef}
-          role="menu"
-          aria-label={label}
-          className="absolute top-full left-0 mt-1 min-w-[200px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
-        >
-          {items.map((item, index) => {
-            const ItemIcon = item.icon
-            return (
-              <li key={item.to} role="none">
-                <Link
-                  to={item.to}
-                  role="menuitem"
-                  tabIndex={focusedIndex === index ? 0 : -1}
-                  className={clsx(
-                    'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
-                    isActive(item.to, item.exact)
-                      ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-                      : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
-                  )}
-                  aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
-                  onClick={() => {
-                    setIsOpen(false)
-                    setFocusedIndex(-1)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      // Let the click handler deal with it
-                    }
-                  }}
-                >
-                  <ItemIcon aria-hidden className="w-4 h-4" />
-                  {item.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+        customContent ? (
+          <div
+            className="absolute top-full right-0 mt-1 min-w-[200px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50"
+            role="menu"
+            aria-label={label}
+          >
+            {customContent}
+          </div>
+        ) : (
+          <ul
+            ref={menuRef}
+            role="menu"
+            aria-label={label}
+            className="absolute top-full left-0 mt-1 min-w-[200px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
+          >
+            {items.map((item, index) => {
+              const ItemIcon = item.icon
+              return (
+                <li key={item.to} role="none">
+                  <Link
+                    to={item.to}
+                    role="menuitem"
+                    tabIndex={focusedIndex === index ? 0 : -1}
+                    className={clsx(
+                      'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                      isActive(item.to, item.exact)
+                        ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
+                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+                    )}
+                    aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
+                    onClick={() => {
+                      setIsOpen(false)
+                      setFocusedIndex(-1)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        // Let the click handler deal with it
+                      }
+                    }}
+                  >
+                    <ItemIcon aria-hidden className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )
       )}
     </div>
   )
