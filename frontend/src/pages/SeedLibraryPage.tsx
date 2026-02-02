@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useState, useEffect, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Leaf,
   Search,
@@ -27,6 +27,7 @@ import {
   getPopularStrains,
   type CannabisStrainSummary,
   type StrainType as ApiStrainType,
+  type StrainSearchParams,
 } from '../services/cannabis-api'
 
 interface FAQ {
@@ -338,7 +339,6 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
 }
 
 function SeedLibraryContent(): React.ReactElement {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [expandedStrains, setExpandedStrains] = useState<Set<string>>(new Set())
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
@@ -348,6 +348,8 @@ function SeedLibraryContent(): React.ReactElement {
   const [isSearching, setIsSearching] = useState(false)
   const [isLoadingPopular, setIsLoadingPopular] = useState(true)
   const [hasSearched, setHasSearched] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
+  const [popularError, setPopularError] = useState<string | null>(null)
 
   // Load popular strains on mount
   useEffect(() => {
@@ -355,8 +357,10 @@ function SeedLibraryContent(): React.ReactElement {
       try {
         const strains = await getPopularStrains(6)
         setPopularStrains(strains)
+        setPopularError(null)
       } catch (err) {
         console.error('Failed to load popular strains:', err)
+        setPopularError('Failed to load popular strains. Please try again.')
       } finally {
         setIsLoadingPopular(false)
       }
@@ -364,14 +368,41 @@ function SeedLibraryContent(): React.ReactElement {
     loadPopular()
   }, [])
 
-  // Handle initial search from URL params
-  useEffect(() => {
-    const query = searchParams.get('q')
-    const type = searchParams.get('type') as ApiStrainType | null
-    if (query || type) {
-      handleSearch(undefined, query || '', type || '')
-    }
-  }, [])
+  const handleSearch = useCallback(
+    async (e?: React.FormEvent, queryOverride?: string, typeOverride?: string): Promise<void> => {
+      e?.preventDefault()
+      const query = queryOverride ?? searchQuery
+      const type = typeOverride ?? selectedType
+
+      setIsSearching(true)
+      setHasSearched(true)
+      setSearchError(null)
+
+      // Update URL params
+      const params = new URLSearchParams()
+      if (query) params.set('q', query)
+      if (type) params.set('type', type)
+      setSearchParams(params)
+
+      try {
+        const searchParams: StrainSearchParams = {
+          ...(query && { query }),
+          ...(type && { strain_type: type as ApiStrainType }),
+          per_page: 12,
+        }
+        const response = await searchStrains(searchParams)
+        setSearchResults(response.items)
+        setSearchError(null)
+      } catch (err) {
+        console.error('Search failed:', err)
+        setSearchResults([])
+        setSearchError('Search failed. Please try again.')
+      } finally {
+        setIsSearching(false)
+      }
+    },
+    [searchQuery, selectedType, setSearchParams]
+  )
 
   const toggleStrain = (id: string): void => {
     setExpandedStrains(prev => {
@@ -385,34 +416,14 @@ function SeedLibraryContent(): React.ReactElement {
     })
   }
 
-  const handleSearch = async (e?: React.FormEvent, queryOverride?: string, typeOverride?: string): Promise<void> => {
-    e?.preventDefault()
-    const query = queryOverride ?? searchQuery
-    const type = typeOverride ?? selectedType
-
-    setIsSearching(true)
-    setHasSearched(true)
-
-    // Update URL params
-    const params = new URLSearchParams()
-    if (query) params.set('q', query)
-    if (type) params.set('type', type)
-    setSearchParams(params)
-
-    try {
-      const response = await searchStrains({
-        query: query || undefined,
-        strain_type: type as ApiStrainType || undefined,
-        per_page: 12,
-      })
-      setSearchResults(response.items)
-    } catch (err) {
-      console.error('Search failed:', err)
-      setSearchResults([])
-    } finally {
-      setIsSearching(false)
+  // Handle initial search from URL params
+  useEffect(() => {
+    const query = searchParams.get('q')
+    const type = searchParams.get('type') as ApiStrainType | null
+    if (query || type) {
+      handleSearch(undefined, query || '', type || '')
     }
-  }
+  }, [handleSearch, searchParams])
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
@@ -525,6 +536,14 @@ function SeedLibraryContent(): React.ReactElement {
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Search Results
             </h2>
+            {searchError && (
+              <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+                  <p className="text-sm text-red-800 dark:text-red-200">{searchError}</p>
+                </div>
+              </div>
+            )}
             {isSearching ? (
               <div className="flex items-center justify-center py-12">
                 <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
@@ -551,6 +570,14 @@ function SeedLibraryContent(): React.ReactElement {
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Popular Strains
             </h2>
+            {popularError && (
+              <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+                  <p className="text-sm text-red-800 dark:text-red-200">{popularError}</p>
+                </div>
+              </div>
+            )}
             {isLoadingPopular ? (
               <div className="flex items-center justify-center py-12">
                 <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
@@ -750,7 +777,7 @@ export default function SeedLibraryPage(): React.ReactElement {
         try {
           const status = await getAgeVerificationStatus()
           setIsVerified(status.is_verified)
-        } catch (err) {
+        } catch {
           // If API fails, fall back to localStorage
           setIsVerified(false)
         }
