@@ -5,6 +5,12 @@ This module provides scheduled background tasks for:
 - Hourly hold expiration for unclaimed holds
 - Daily overdue notifications to patrons
 - Yearly renewal of annual branch closures (holidays)
+
+Enhanced with robust failure handling:
+- Persistent job store for tracking misfires
+- Retry logic with exponential backoff
+- Dead letter queue for failed items
+- Alerting on error thresholds
 """
 
 from datetime import date, datetime, timedelta, timezone
@@ -18,18 +24,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from ..core.config import get_settings
-from ..core.database import AsyncSessionLocal
+from ..core.database import AsyncSessionLocal, engine
 from ..core.email import send_email, COLORS
 from ..core.logging import get_logger
 from ..models.audit_log import AuditAction, AuditLog
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.fine import Fine, FineStatus, FineType
+from ..models.job_failure import JobSeverity
 from ..models.multi_branch import BranchClosure, SystemSettings
 from ..models.notification import NotificationType
 from ..models.permission import RoleSettings
 from ..models.room import Room, RoomReservation, ReservationStatus
 from ..models.user import User, UserRole
+from .job_failure_service import (
+    JobExecutionContext,
+    cleanup_old_job_logs,
+    process_retry_queue,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -60,14 +72,17 @@ async def calculate_daily_overdue_fines() -> None:
 
     Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
     multiple scheduler instances run concurrently.
-    """
-    logger.info("Starting daily overdue fine calculation")
-    fines_created = 0
-    fines_updated = 0
-    checkouts_marked_overdue = 0
-    errors = 0
 
-    try:
+    Enhanced with JobExecutionContext for:
+    - Persistent execution tracking
+    - Dead letter queue for failed items
+    - Automatic alerting on error thresholds
+    """
+    async with JobExecutionContext(
+        job_id="daily_fine_calculation",
+        job_name="Daily Overdue Fine Calculation",
+        severity=JobSeverity.HIGH,
+    ) as ctx:
         async with AsyncSessionLocal() as db:
             from ..services.fine_policy_service import apply_fine_policy
 
@@ -100,6 +115,10 @@ async def calculate_daily_overdue_fines() -> None:
                 f"Found {len(overdue_checkouts)} overdue checkouts to process"
             )
 
+            fines_created = 0
+            fines_updated = 0
+            checkouts_marked_overdue = 0
+
             for checkout in overdue_checkouts:
                 try:
                     # Get user and item info
@@ -129,28 +148,31 @@ async def calculate_daily_overdue_fines() -> None:
                     if checkout.status == CheckoutStatus.overdue:
                         checkouts_marked_overdue += 1
 
+                    ctx.record_success()
+
                 except Exception as e:
                     logger.error(
                         f"Error processing overdue checkout {checkout.id}: {e}",
                         exc_info=True,
                     )
-                    errors += 1
+                    ctx.record_failure(
+                        error=e,
+                        entity_type="checkout",
+                        entity_id=checkout.id,
+                        context={
+                            "user_id": checkout.user_id,
+                            "item_id": checkout.item_id,
+                            "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
+                        },
+                    )
                     continue
 
             await db.commit()
 
-        logger.info(
-            "Daily overdue fine calculation completed",
-            extra={
-                "fines_created": fines_created,
-                "fines_updated": fines_updated,
-                "checkouts_marked_overdue": checkouts_marked_overdue,
-                "errors": errors,
-            },
-        )
-    except Exception as e:
-        logger.error(f"Fatal error in overdue fine calculation: {e}", exc_info=True)
-        raise
+            # Add custom metrics
+            ctx.add_metric("fines_created", fines_created)
+            ctx.add_metric("fines_updated", fines_updated)
+            ctx.add_metric("checkouts_marked_overdue", checkouts_marked_overdue)
 
 
 async def expire_old_holds() -> None:
@@ -1521,15 +1543,95 @@ async def process_expired_institutional_cards_job() -> None:
         raise
 
 
+async def process_failed_job_retries() -> None:
+    """Process items in the dead letter queue that are due for retry.
+
+    This job runs every 10 minutes and:
+    1. Finds failed job records that are ready for retry
+    2. Attempts to retry them with exponential backoff
+    3. Marks them as resolved or abandoned based on outcome
+    """
+    async with JobExecutionContext(
+        job_id="failed_job_retries",
+        job_name="Failed Job Retry Processing",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        try:
+            stats = await process_retry_queue()
+            ctx.add_metric("processed", stats["processed"])
+            ctx.add_metric("retried", stats["retried"])
+            ctx.add_metric("abandoned", stats["abandoned"])
+            ctx.items_processed = stats["processed"]
+            ctx.items_succeeded = stats["retried"]
+            ctx.items_failed = stats["errors"]
+        except Exception as e:
+            logger.error(f"Error processing retry queue: {e}", exc_info=True)
+            raise
+
+
+async def cleanup_job_logs() -> None:
+    """Clean up old job execution logs and resolved failure records.
+
+    This job runs daily at 4 AM and removes logs older than the
+    configured retention period.
+    """
+    async with JobExecutionContext(
+        job_id="job_log_cleanup",
+        job_name="Job Log Cleanup",
+        severity=JobSeverity.LOW,
+    ) as ctx:
+        try:
+            stats = await cleanup_old_job_logs(days=settings.job_log_retention_days)
+            ctx.add_metric("execution_logs_deleted", stats["execution_logs_deleted"])
+            ctx.add_metric("failed_records_deleted", stats["failed_records_deleted"])
+            ctx.items_processed = stats["execution_logs_deleted"] + stats["failed_records_deleted"]
+            ctx.items_succeeded = ctx.items_processed
+        except Exception as e:
+            logger.error(f"Error cleaning up job logs: {e}", exc_info=True)
+            raise
+
+
 def init_scheduler() -> None:
-    """Initialize and start the background job scheduler."""
+    """Initialize and start the background job scheduler.
+
+    Supports two job store modes:
+    - memory: Default, jobs lost on restart (suitable for development)
+    - sqlalchemy: Persistent storage, survives restarts (recommended for production)
+
+    Configure via SCHEDULER_JOB_STORE environment variable.
+    """
     global scheduler
 
     if not settings.scheduler_enabled:
         logger.info("Scheduler is disabled via configuration")
         return
 
-    scheduler = AsyncIOScheduler(timezone=settings.scheduler_timezone)
+    # Configure job stores based on settings
+    jobstores = {}
+    if settings.scheduler_job_store == "sqlalchemy" and engine is not None:
+        try:
+            from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+            # Use synchronous URL for APScheduler job store
+            # APScheduler's SQLAlchemyJobStore doesn't support async
+            sync_url = settings.database_url.replace(
+                "postgresql+asyncpg://", "postgresql://"
+            ).replace(
+                "sqlite+aiosqlite://", "sqlite://"
+            )
+            jobstores["default"] = SQLAlchemyJobStore(
+                url=sync_url,
+                tablename="apscheduler_jobs",
+            )
+            logger.info("Using SQLAlchemy job store for persistent job tracking")
+        except Exception as e:
+            logger.warning(
+                f"Failed to initialize SQLAlchemy job store, falling back to memory: {e}"
+            )
+
+    scheduler = AsyncIOScheduler(
+        timezone=settings.scheduler_timezone,
+        jobstores=jobstores if jobstores else None,
+    )
 
     # Daily fine calculation at 2 AM
     scheduler.add_job(
@@ -1730,11 +1832,36 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # === Job Failure Handling Jobs ===
+
+    # Failed job retry processing (every 10 minutes)
+    if settings.scheduler_retry_enabled:
+        scheduler.add_job(
+            process_failed_job_retries,
+            CronTrigger(minute="*/10"),  # Every 10 minutes
+            id="failed_job_retries",
+            name="Failed Job Retry Processing",
+            replace_existing=True,
+            misfire_grace_time=600,  # 10 minute grace period
+        )
+
+    # Job log cleanup at 4 AM
+    scheduler.add_job(
+        cleanup_job_logs,
+        CronTrigger(hour=4, minute=0),
+        id="job_log_cleanup",
+        name="Job Log Cleanup",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
         extra={
             "timezone": settings.scheduler_timezone,
+            "job_store": settings.scheduler_job_store,
+            "retry_enabled": settings.scheduler_retry_enabled,
             "jobs": [
                 "daily_fine_calculation (2:00 AM)",
                 "hourly_hold_expiration (every hour at :00)",
@@ -1757,6 +1884,8 @@ def init_scheduler() -> None:
                 "outreach_deposit_warnings (10:00 AM)",
                 "outreach_monthly_statistics (1st of month, 5:00 AM)",
                 "outreach_expired_cards (5:30 AM)",
+                "failed_job_retries (every 10 minutes)" if settings.scheduler_retry_enabled else None,
+                "job_log_cleanup (4:00 AM)",
             ],
         },
     )
