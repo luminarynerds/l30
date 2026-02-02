@@ -123,7 +123,6 @@ const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
-const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 const StaffHomeboundPage = lazy(() => import('../pages/StaffHomeboundPage'))
 // Streaming pages
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
@@ -142,6 +141,8 @@ const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPag
 // Database pages
 const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
 const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
+// Seed Library (Cannabis)
+const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -302,6 +303,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
               <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
+              {/* Seed Library (Cannabis - 21+ age verified) */}
+              <Route path="seed-library" element={<SeedLibraryPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

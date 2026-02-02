@@ -196,7 +196,7 @@ describe('OrganizationFeaturesContext', () => {
       })
 
       // max_holds_per_patron is a number, not boolean
-      expect(result.current.isFeatureEnabled('max_holds_per_patron' as any)).toBe(false)
+      expect(result.current.isFeatureEnabled('max_holds_per_patron' as unknown as keyof typeof mockOrganizationFeatures)).toBe(false)
     })
 
     it('should return false when features not loaded', () => {

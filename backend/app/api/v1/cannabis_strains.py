@@ -59,6 +59,7 @@ from ...schemas.cannabis_strain import (
     PartnerResourceResponse,
     PopularStrainStats,
     ResearchReferenceResponse,
+    ReviewDeleteRequest,
     ReviewModerationAction,
     SimilarStrainResponse,
     StaffQAAnswer,

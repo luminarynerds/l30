@@ -49,8 +49,6 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
     setIsOpen(false)
   }
 
-  const currentLanguage = languages[language]
-
   // Inline mode - just render the language buttons directly
   if (inline) {
     return (
