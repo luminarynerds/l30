@@ -107,7 +107,6 @@ const StaffAnalyticsPage = lazy(() => import('../pages/StaffAnalyticsPage'))
 const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
 const StaffRoomsPage = lazy(() => import('../pages/StaffRoomsPage'))
 // New staff pages for API endpoints
-const StaffContentFlagPage = lazy(() => import('../pages/StaffContentFlagPage'))
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
 const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
 const StaffSIP2Page = lazy(() => import('../pages/StaffSIP2Page'))
@@ -308,7 +307,6 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLostDamagedPage /></RequireAuth>} />
               <Route path="staff/picks" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPicksPage /></RequireAuth>} />
               <Route path="staff/rooms" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffRoomsPage /></RequireAuth>} />
-              <Route path="staff/content-flags" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffContentFlagPage /></RequireAuth>} />
               <Route path="staff/patron-segmentation" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronSegmentationPage /></RequireAuth>} />
               <Route path="staff/audit-logs" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAuditLogPage /></RequireAuth>} />
               <Route path="staff/sip2" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSIP2Page /></RequireAuth>} />
