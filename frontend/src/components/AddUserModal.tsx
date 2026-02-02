@@ -1,9 +1,9 @@
-import React, { useState, useRef, useCallback } from 'react'
-import { X, Loader2, Eye, EyeOff } from 'lucide-react'
+import React, { useState, useRef } from 'react'
+import { Loader2, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
-import FocusTrap from 'focus-trap-react'
 import { createUser, type CreateUserData } from '../services/staff-api'
 import { useAuth } from '../contexts/AuthContext'
+import { AccessibleModal } from './training/AccessibleModal'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -29,15 +29,7 @@ export default function AddUserModal({
     role: 'PATRON',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const emailInputRef = useRef<HTMLInputElement>(null)
-
-  // Handle Escape key
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' && !loading) {
-      onClose()
-    }
-  }, [loading, onClose])
 
   if (!isOpen) return null
 
@@ -108,59 +100,14 @@ export default function AddUserModal({
     }
   }
 
-  const dialogTitleId = 'add-user-modal-title'
-
   return (
-    <FocusTrap
-      focusTrapOptions={{
-        initialFocus: () => emailInputRef.current,
-        allowOutsideClick: true,
-        escapeDeactivates: false,
-        fallbackFocus: () => closeButtonRef.current || document.body,
-        returnFocusOnDeactivate: true,
-      }}
+    <AccessibleModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add New User"
+      size="md"
     >
-      <div
-        className="fixed inset-0 z-40"
-        role="presentation"
-        onKeyDown={handleKeyDown}
-      >
-        {/* Backdrop */}
-        <div
-          className="fixed inset-0 bg-black/50"
-          aria-hidden="true"
-          onClick={() => !loading && onClose()}
-        />
-
-        {/* Modal */}
-        <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={dialogTitleId}
-            className="bg-white dark:bg-earth-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-xl"
-          >
-            {/* Header */}
-            <div className="sticky top-0 flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800">
-              <h2
-                id={dialogTitleId}
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
-              >
-                Add New User
-              </h2>
-              <button
-                ref={closeButtonRef}
-                onClick={onClose}
-                disabled={loading}
-                className="p-1 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                aria-label="Close add user modal"
-              >
-                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
-              </button>
-            </div>
-
-          {/* Content */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div>
               <label htmlFor="add-user-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -319,9 +266,6 @@ export default function AddUserModal({
               </button>
             </div>
           </form>
-          </div>
-        </div>
-      </div>
-    </FocusTrap>
+    </AccessibleModal>
   )
 }
