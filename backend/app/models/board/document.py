@@ -38,6 +38,13 @@ class BoardDocument(Base):
         nullable=True,
         index=True,
     )
+    # Committee document support
+    committee_id = Column(
+        Integer,
+        ForeignKey("board_committees.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     document_type = Column(String(30), nullable=False, index=True)
 
     title = Column(String(500), nullable=False)
@@ -70,6 +77,7 @@ class BoardDocument(Base):
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="documents", foreign_keys=[meeting_id])
+    committee = relationship("Committee", back_populates="documents", foreign_keys=[committee_id])
     previous_version = relationship("BoardDocument", remote_side=[id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])
