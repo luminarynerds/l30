@@ -131,7 +131,7 @@ const techHelpOptions = [
     icon: <Phone aria-hidden="true" className="w-6 h-6" />,
     description: 'Call for quick tech questions or to schedule an appointment.',
     schedule: 'Mon-Fri: 9 AM - 5 PM',
-    phone: '(613) 555-1234 ext. 5',
+    phone: '(555) 123-4567 ext. 5',
   },
 ]
 

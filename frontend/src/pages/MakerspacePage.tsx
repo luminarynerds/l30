@@ -1100,7 +1100,7 @@ export default function MakerspacePage(): React.ReactElement {
                   No upcoming makerspace workshops scheduled.
                 </p>
                 <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">
-                  Check back soon or contact us at (613) 555-1234 for more information.
+                  Check back soon or contact us at (555) 123-4567 for more information.
                 </p>
               </div>
             )}
