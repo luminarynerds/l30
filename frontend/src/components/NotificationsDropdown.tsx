@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   Bell, AlertTriangle, Clock, Award, TrendingUp, MessageCircle,
-  Check, CheckCheck, ExternalLink, Loader2
+  CheckCheck, ExternalLink, Loader2
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import api from '../services/api'

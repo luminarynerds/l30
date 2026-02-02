@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Search, Heart, MessageCircle, Library, Database, Leaf } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Settings, Compass, HelpCircle, Leaf } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -28,15 +28,20 @@ export default function Layout(): React.ReactElement {
   }
 
   // Desktop navigation structure - using translations
-  const browseItems = useMemo(
+  const exploreItems = useMemo(
     () => [
-      { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
-      { to: '/public-reading-lists', label: 'Public Reading Lists', icon: Heart },
+      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
       { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
       { to: '/seed-library', label: 'Seed Library', icon: Leaf },
+    ],
+    [t]
+  )
+
+  const helpItems = useMemo(
+    () => [
       { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
       { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
@@ -65,8 +70,8 @@ export default function Layout(): React.ReactElement {
 
   // Apply content density to document root
   useEffect(() => {
-    const contentDensity = (preferences as any).content_density || 'comfortable'
-    document.documentElement.setAttribute('data-content-density', contentDensity)
+    const contentDensity = (preferences as Record<string, unknown>).content_density || 'comfortable'
+    document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
 
   return (
@@ -93,26 +98,26 @@ export default function Layout(): React.ReactElement {
 
             <div className="hidden lg:flex items-center gap-2">
               <nav className="flex items-center gap-1" role="navigation" aria-label={t('navigation.mainNavigation')}>
-                {/* Home - direct link */}
+                {/* Catalog - promoted to top-level */}
                 <Link
-                  to="/"
+                  to="/catalog"
                   className={clsx(
                     'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
-                    isActive('/', true)
+                    isActive('/catalog')
                       ? 'bg-lsc-orange text-white'
                       : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
                   )}
-                  aria-current={isActive('/', true) ? 'page' : undefined}
+                  aria-current={isActive('/catalog') ? 'page' : undefined}
                 >
-                  <Home aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.home')}
+                  <BookOpen aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.catalog')}
                 </Link>
 
-                {/* Browse dropdown */}
+                {/* Explore dropdown - discovery resources */}
                 <NavDropdown
-                  label={t('navigation.browse')}
-                  icon={Search}
-                  items={browseItems}
+                  label={t('navigation.explore')}
+                  icon={Compass}
+                  items={exploreItems}
                   isActive={isActive}
                 />
 
@@ -121,6 +126,14 @@ export default function Layout(): React.ReactElement {
                   label={t('navigation.programsAndEvents')}
                   icon={Calendar}
                   items={programsEventsItems}
+                  isActive={isActive}
+                />
+
+                {/* Help dropdown - assistance and learning */}
+                <NavDropdown
+                  label={t('navigation.help')}
+                  icon={HelpCircle}
+                  items={helpItems}
                   isActive={isActive}
                 />
 
@@ -174,14 +187,38 @@ export default function Layout(): React.ReactElement {
                 <NotificationsDropdown className="ml-3" />
               )}
 
-              <LanguageSwitcher />
-              <button
-                onClick={toggleTheme}
-                className="ml-3 p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
-                aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
-              >
-                {isDark ? <Sun aria-hidden="true" className="w-5 h-5" /> : <Moon aria-hidden="true" className="w-5 h-5" />}
-              </button>
+              {/* Settings dropdown - theme and language */}
+              <NavDropdown
+                label={t('navigation.settings')}
+                icon={Settings}
+                items={[]}
+                isActive={() => false}
+                customContent={
+                  <div className="py-2">
+                    <div className="px-3 py-2">
+                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                        {t('navigation.appearance')}
+                      </span>
+                    </div>
+                    <button
+                      onClick={toggleTheme}
+                      className="w-full flex items-center gap-3 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                    >
+                      {isDark ? <Sun aria-hidden="true" className="w-4 h-4" /> : <Moon aria-hidden="true" className="w-4 h-4" />}
+                      {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                    </button>
+                    <div className="my-2 border-t border-lsc-border dark:border-lsc-dark/30" />
+                    <div className="px-3 py-2">
+                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                        {t('navigation.language')}
+                      </span>
+                    </div>
+                    <div className="px-1">
+                      <LanguageSwitcher inline />
+                    </div>
+                  </div>
+                }
+              />
             </div>
 
           </div>
@@ -213,7 +250,7 @@ export default function Layout(): React.ReactElement {
               <address className="not-italic space-y-2 text-sm">
                 <p>{t('footer.address')}<br />{t('footer.city')}</p>
                 <p>
-                  <a href="tel:6135551234" className="hover:text-lsc-orange transition-colors">{t('footer.phone')}</a>
+                  <a href="tel:5551234567" className="hover:text-lsc-orange transition-colors">{t('footer.phone')}</a>
                 </p>
                 <p>
                   <a href="mailto:howdy@littleschitt.com" className="hover:text-lsc-orange transition-colors">{t('footer.email')}</a>

@@ -36,7 +36,6 @@ export function BranchFinder({
   const [locationLoading, setLocationLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState<BranchType | 'all'>('all')
-  const [showMap, setShowMap] = useState(false)
 
   // Load branches
   useEffect(() => {
@@ -98,7 +97,7 @@ export function BranchFinder({
     } finally {
       setLocationLoading(false)
     }
-  }, [branches, searchQuery, selectedType])
+  }, [branches, searchQuery, selectedType, applyFilters])
 
   // Apply filters
   const applyFilters = useCallback(
@@ -165,7 +164,7 @@ export function BranchFinder({
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" />
         <span className="ml-3 text-gray-600">Loading locations...</span>
       </div>
     )
@@ -218,7 +217,7 @@ export function BranchFinder({
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed min-w-[44px] min-h-[44px]"
           >
             {locationLoading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+              <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white" />
             ) : (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
