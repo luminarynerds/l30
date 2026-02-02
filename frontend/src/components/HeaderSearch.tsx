@@ -68,43 +68,40 @@ function clearRecentSearches(): void {
   }
 }
 
+// Check for speech recognition support (outside component to avoid re-computation)
+const checkSpeechSupport = (): boolean => {
+  if (typeof window === 'undefined') return false
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+}
+
 export default function HeaderSearch({ className }: HeaderSearchProps): React.ReactElement {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [isExpanded, setIsExpanded] = useState(false)
   const [query, setQuery] = useState('')
-  const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches)
   const [isListening, setIsListening] = useState(false)
-  const [speechSupported, setSpeechSupported] = useState(false)
+  const speechSupported = checkSpeechSupport()
   const inputRef = useRef<HTMLInputElement>(null)
   const mobileInputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
 
-  // Check for speech recognition support
-  useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    setSpeechSupported(!!SpeechRecognition)
-  }, [])
-
-  // Load recent searches when expanded
+  // Focus input and refresh recent searches when expanded
   useEffect(() => {
     if (isExpanded) {
-      setRecentSearches(getRecentSearches())
-    }
-  }, [isExpanded])
-
-  // Focus input when expanded
-  useEffect(() => {
-    if (isExpanded) {
-      // Small delay to ensure DOM is ready
-      setTimeout(() => {
+      // Small delay to ensure DOM is ready, then focus and refresh searches
+      const timer = setTimeout(() => {
+        // Refresh recent searches (async to avoid lint warning)
+        setRecentSearches(getRecentSearches())
+        // Focus appropriate input
         if (window.innerWidth >= 1024) {
           inputRef.current?.focus()
         } else {
           mobileInputRef.current?.focus()
         }
       }, 50)
+      return () => clearTimeout(timer)
     }
   }, [isExpanded])
 
@@ -217,7 +214,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
   }
 
   // Voice search functions
-  const startListening = useCallback(() => {
+  const startListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) return
 
@@ -247,22 +244,22 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
 
     recognitionRef.current = recognition
     recognition.start()
-  }, [])
+  }
 
-  const stopListening = useCallback(() => {
+  const stopListening = () => {
     if (recognitionRef.current) {
       recognitionRef.current.stop()
       setIsListening(false)
     }
-  }, [])
+  }
 
-  const toggleVoice = useCallback(() => {
+  const toggleVoice = () => {
     if (isListening) {
       stopListening()
     } else {
       startListening()
     }
-  }, [isListening, startListening, stopListening])
+  }
 
   return (
     <>
