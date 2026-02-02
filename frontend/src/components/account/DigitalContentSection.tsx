@@ -104,7 +104,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
         setCheckouts(checkoutsData)
         setHolds(holdsData)
       }
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to load digital content')
     } finally {
       setLoading(false)
@@ -116,7 +116,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
     try {
       await returnOverDriveTitle(token, checkoutId)
       setCheckouts((prev) => prev.filter((c) => c.id !== checkoutId))
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to return title')
     } finally {
       setReturningId(null)
@@ -128,7 +128,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
     try {
       await cancelOverDriveHold(token, holdId)
       setHolds((prev) => prev.filter((h) => h.id !== holdId))
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to cancel hold')
     } finally {
       setCancellingId(null)
@@ -141,7 +141,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
       if (result.download_url) {
         window.open(result.download_url, '_blank')
       }
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to get download link')
     }
   }

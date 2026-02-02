@@ -211,7 +211,7 @@ export default function AdminCourseFormPage() {
           difficulty: c.difficulty || 'beginner',
         }));
       setAvailableCourses(courses);
-    } catch (err) {
+    } catch (_err) {
       console.error('Error fetching courses for prerequisites:', err);
     } finally {
       setLoadingCourses(false);

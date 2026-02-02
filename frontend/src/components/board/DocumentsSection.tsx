@@ -92,7 +92,7 @@ export default function DocumentsSection({
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       )
       setDocuments(documentsList)
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch documents'
       setError(message)
       toast.error(message)

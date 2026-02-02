@@ -120,7 +120,7 @@ export default function AdminCourseBulkImportPage() {
 
       setParsedCourses(courses);
       toast.success(`Validated ${courses.length} course(s)`);
-    } catch (err) {
+    } catch (_err) {
       const error = err as Error;
       setParseError(error.message);
     }
@@ -178,7 +178,7 @@ export default function AdminCourseBulkImportPage() {
           courseTitle: course.title,
           courseId,
         });
-      } catch (err) {
+      } catch (_err) {
         const error = err as { response?: { data?: { detail?: string } }; message?: string };
         importResults.push({
           success: false,

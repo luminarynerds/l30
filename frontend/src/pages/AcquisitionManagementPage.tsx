@@ -81,7 +81,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         const res = await fetch(`${API_BASE}/funds`, { headers: { Authorization: `Bearer ${token}` } })
         if (res.ok) setFunds(await res.json())
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to load data')
     } finally {
       setIsLoading(false)
@@ -113,7 +113,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         setShowForm(false)
         loadData()
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to save vendor')
     } finally {
       setIsSubmitting(false)
@@ -157,7 +157,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         setShowForm(false)
         loadData()
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to save order')
     } finally {
       setIsSubmitting(false)
@@ -201,7 +201,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         setShowForm(false)
         loadData()
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to save fund')
     } finally {
       setIsSubmitting(false)

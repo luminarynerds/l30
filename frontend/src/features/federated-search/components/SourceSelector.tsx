@@ -70,7 +70,7 @@ export function SourceSelector({
           setSources(availableSources)
           setError(null)
         }
-      } catch (err) {
+      } catch (_err) {
         if (isMounted) {
           setError('Failed to load sources')
           setSources([])

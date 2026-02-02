@@ -75,7 +75,7 @@ export default function SparqlQueryBuilder({
       if (!initialQuery && exampleData.examples.length > 0) {
         setQuery(exampleData.examples[0].query)
       }
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to load SPARQL metadata:', err)
     }
   }
@@ -97,7 +97,7 @@ export default function SparqlQueryBuilder({
       } else {
         setResults(result)
       }
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Query execution failed')
       setResults(null)
     } finally {

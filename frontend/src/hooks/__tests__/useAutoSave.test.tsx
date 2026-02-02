@@ -43,7 +43,7 @@ const useAutoSave = <T,>({
       setStatus('saved')
       setLastSaved(new Date())
       previousDataRef.current = data
-    } catch (err) {
+    } catch (_err) {
       setStatus('error')
       setError(err as Error)
     }

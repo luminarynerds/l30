@@ -226,7 +226,7 @@ export default function ReadToReducePage(): React.ReactElement {
       setAchievements(achievementsRes)
       setLogs(logsRes)
       setCommunity(communityRes)
-    } catch (err) { console.error(err); toast.error("Failed to load reading data") } finally { setIsLoading(false) }
+    } catch (_err) { console.error(err); toast.error("Failed to load reading data") } finally { setIsLoading(false) }
   }, [token])
 
   useEffect(() => {
@@ -253,7 +253,7 @@ export default function ReadToReducePage(): React.ReactElement {
       if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: any) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
       else { toast.success("Reading logged! Keep it up!") }
       setMinutes(15); setBookTitle(""); setBookAuthor(""); setNotes(""); fetchData()
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Failed to submit reading log") } finally { setIsSubmitting(false) }
+    } catch (_err) { toast.error(err instanceof Error ? err.message : "Failed to submit reading log") } finally { setIsSubmitting(false) }
   }
 
   const getStatusBadge = (status: string) => {

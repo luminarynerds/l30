@@ -116,7 +116,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         const data = await apiFetch<{ items: LibrarianRelease[] }>(token, RELEASES_API + "/librarian/releases?" + params.toString())
         setReleases(data.items)
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     } finally {
       setIsLoading(false)
@@ -141,7 +141,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setShowFundForm(false)
       setEditingFund(null)
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -160,7 +160,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setShowVendorForm(false)
       setEditingVendor(null)
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -171,7 +171,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ results: ExternalSearchResult[] }>(token, "/external-search?q=" + encodeURIComponent(searchQuery) + "&source=open_library")
       setSearchResults(data.results)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Search failed")
     } finally {
       setIsSearching(false)
@@ -184,7 +184,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       await apiFetch(token, "/selection-list", { method: "POST", body: JSON.stringify({ title: item.title, author: item.author, isbn: item.isbn, cover_url: item.cover_url, source: item.source, source_id: item.source_id }) })
       toast.success("Added")
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -195,7 +195,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       await apiFetch(token, "/selection-list/" + id, { method: "DELETE" })
       toast.success("Removed")
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -211,7 +211,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setSelectedItems([])
       setActiveTab("orders")
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -231,7 +231,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setSelectedReleases([])
       setActiveTab("orders")
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -247,7 +247,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       )
       toast.success(`Refreshed: ${data.books_added} added, ${data.books_updated} updated`)
       loadData()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     } finally {
       setIsRefreshing(false)

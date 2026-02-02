@@ -59,7 +59,7 @@ export default function VotingSection({
         votes.sort((a: any, b: any) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
         setVotes(votes)
       }
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch votes'
       setError(message)
       toast.error(message)
@@ -82,7 +82,7 @@ export default function VotingSection({
       toast.success('Vote item created successfully')
       setShowForm(false)
       await fetchVotes()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to create vote'
       toast.error(message)
     } finally {
@@ -99,7 +99,7 @@ export default function VotingSection({
       toast.success('Vote deleted successfully')
       setDeleteConfirm(null)
       await fetchVotes()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to delete vote'
       toast.error(message)
     } finally {
@@ -114,7 +114,7 @@ export default function VotingSection({
       await api.post(`/api/v1/board/votes/${voteId}/cast`, { choice })
       toast.success('Your vote has been recorded')
       await fetchVotes()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to record vote'
       toast.error(message)
     }

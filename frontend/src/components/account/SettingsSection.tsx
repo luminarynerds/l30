@@ -85,7 +85,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     try {
       const result = await checkDeletionEligibility()
       setEligibility(result)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to check deletion eligibility')
     } finally {
       setEligibilityLoading(false)
@@ -102,7 +102,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       })
       toast.success('Profile updated successfully')
       setIsEditingProfile(false)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to update profile')
     } finally {
       setIsSavingProfile(false)
@@ -137,7 +137,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       URL.revokeObjectURL(url)
 
       toast.success('Your data has been exported')
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to export data')
     } finally {
       setIsExporting(false)
@@ -330,7 +330,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       ? 'Reading history tracking enabled'
                       : 'Reading history tracking disabled'
                   )
-                } catch (err) {
+                } catch (_err) {
                   toast.error('Failed to update privacy settings')
                 }
               }}

@@ -54,7 +54,7 @@ export function BranchFinder({
         const withDistance = filtered.map((b) => ({ ...b, distance_miles: null }))
         setBranches(withDistance)
         setFilteredBranches(withDistance)
-      } catch (err) {
+      } catch (_err) {
         setError(err instanceof Error ? err.message : 'Failed to load branches')
       } finally {
         setLoading(false)
@@ -78,7 +78,7 @@ export function BranchFinder({
       const sorted = sortBranchesByDistance(branches, latitude, longitude)
       setBranches(sorted)
       applyFilters(sorted, searchQuery, selectedType)
-    } catch (err) {
+    } catch (_err) {
       if (err instanceof GeolocationPositionError) {
         switch (err.code) {
           case err.PERMISSION_DENIED:

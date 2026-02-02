@@ -93,7 +93,7 @@ export default function MeetingDetailPage() {
             // Checklist not available
           }
         }
-      } catch (err) {
+      } catch (_err) {
         console.error(err);
         setError("Unable to load meeting details");
       } finally {

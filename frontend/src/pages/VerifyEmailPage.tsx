@@ -44,7 +44,7 @@ export default function VerifyEmailPage(): React.ReactElement {
       try {
         await verifyEmail(token)
         setIsSuccess(true)
-      } catch (err) {
+      } catch (_err) {
         setError(err instanceof Error ? err.message : 'Verification failed')
       } finally {
         setIsVerifying(false)

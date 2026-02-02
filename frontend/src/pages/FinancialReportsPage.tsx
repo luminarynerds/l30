@@ -87,7 +87,7 @@ export default function FinancialReportsPage(): React.ReactElement {
           { id: 3, name: 'Program Fund', balance: 12300, budget: 15000 },
         ])
       }
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to load financial data:', err)
       toast.error('Failed to load financial data')
     } finally {

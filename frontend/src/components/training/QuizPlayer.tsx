@@ -101,7 +101,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       const attempts = await fetchApi<QuizAttempt[]>(`/lessons/${lessonId}/quiz/attempts`);
       setPreviousAttempts(attempts);
       setPhase("ready");
-    } catch (err) {
+    } catch (_err) {
       console.error("Failed to load attempts:", err);
       setPhase("ready");
     }
@@ -127,7 +127,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       setAnswers(new Map());
       setResult(null);
       setPhase("in_progress");
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : "Failed to start quiz");
       setPhase("ready");
     }
@@ -168,7 +168,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       if (data.passed && onComplete) {
         onComplete();
       }
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : "Failed to submit quiz");
     } finally {
       setIsSubmitting(false);
