@@ -165,9 +165,9 @@ export default function EditUserModal({
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Email (Read-only) */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Email
-              </label>
+              </div>
               <div className="px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-lsc-cream/30 dark:bg-earth-700/50 text-lsc-dark dark:text-lsc-cream">
                 {user.email}
               </div>
@@ -195,10 +195,11 @@ export default function EditUserModal({
 
             {/* Last Name */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="edit-last-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Last Name
               </label>
               <input
+                id="edit-last-name"
                 type="text"
                 name="last_name"
                 value={formData.last_name}
