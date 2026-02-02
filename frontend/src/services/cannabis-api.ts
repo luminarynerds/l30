@@ -211,6 +211,10 @@ export interface DiscussionReply {
   updated_at: string
 }
 
+export interface DiscussionThreadDetail extends DiscussionThread {
+  replies: DiscussionReply[]
+}
+
 // ==================== Request/Response Types ====================
 
 export interface AgeVerificationRequest {
@@ -312,8 +316,8 @@ export async function searchStrains(
   if (params.thc_min !== undefined) searchParams.set('thc_min', params.thc_min.toString())
   if (params.thc_max !== undefined) searchParams.set('thc_max', params.thc_max.toString())
   if (params.cbd_min !== undefined) searchParams.set('cbd_min', params.cbd_min.toString())
-  if (params.page) searchParams.set('page', params.page.toString())
-  if (params.per_page) searchParams.set('per_page', params.per_page.toString())
+  if (params.page !== undefined) searchParams.set('page', params.page.toString())
+  if (params.per_page !== undefined) searchParams.set('per_page', params.per_page.toString())
   if (params.sort_by) searchParams.set('sort_by', params.sort_by)
   if (params.sort_order) searchParams.set('sort_order', params.sort_order)
 
@@ -376,7 +380,8 @@ export async function getEducationResources(
   params.set('page', page.toString())
   params.set('per_page', perPage.toString())
 
-  return fetchApi<PaginatedEducationResponse>(`/cannabis/education?${params.toString()}`)
+  const queryString = params.toString()
+  return fetchApi<PaginatedEducationResponse>(`/cannabis/education${queryString ? `?${queryString}` : ''}`)
 }
 
 /**
@@ -399,14 +404,15 @@ export async function getDiscussionThreads(
   params.set('page', page.toString())
   params.set('per_page', perPage.toString())
 
-  return fetchApi<PaginatedDiscussionsResponse>(`/cannabis/discussions?${params.toString()}`)
+  const queryString = params.toString()
+  return fetchApi<PaginatedDiscussionsResponse>(`/cannabis/discussions${queryString ? `?${queryString}` : ''}`)
 }
 
 /**
  * Get a single discussion thread with replies
  */
-export async function getDiscussionThread(threadId: number): Promise<DiscussionThread & { replies: DiscussionReply[] }> {
-  return fetchApi<DiscussionThread & { replies: DiscussionReply[] }>(`/cannabis/discussions/${threadId}`)
+export async function getDiscussionThread(threadId: number): Promise<DiscussionThreadDetail> {
+  return fetchApi<DiscussionThreadDetail>(`/cannabis/discussions/${threadId}`)
 }
 
 /**
@@ -442,7 +448,10 @@ export async function replyToDiscussion(
  * Get popular/trending strains
  */
 export async function getPopularStrains(limit = 10): Promise<CannabisStrainSummary[]> {
-  return fetchApi<CannabisStrainSummary[]>(`/cannabis/strains/popular?limit=${limit}`)
+  const params = new URLSearchParams()
+  params.set('limit', limit.toString())
+  const queryString = params.toString()
+  return fetchApi<CannabisStrainSummary[]>(`/cannabis/strains/popular${queryString ? `?${queryString}` : ''}`)
 }
 
 /**
