@@ -42,7 +42,7 @@ export default function AdminLearningPathFormPage() {
         tags: data.tags?.join(", ") || "",
         enforce_prerequisites: data.enforce_prerequisites,
       });
-    } catch (err) {
+    } catch (_err) {
       console.error("Error fetching path:", err);
     }
   };

@@ -62,7 +62,7 @@ export default function ResetPasswordPage(): React.ReactElement {
     try {
       await resetPassword(token, password)
       setIsSuccess(true)
-    } catch (err) {
+    } catch (_err) {
       const authError = normalizeAuthError(err)
       setError(authError.message)
     } finally {

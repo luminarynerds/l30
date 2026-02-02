@@ -57,7 +57,7 @@ export default function BoardMembersSection({
         const members = Array.isArray(data) ? data : (data.members || [])
         setMembers(members)
       }
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch board members'
       setError(message)
       toast.error(message)
@@ -80,7 +80,7 @@ export default function BoardMembersSection({
       toast.success('Board member added successfully')
       setShowForm(false)
       await fetchMembers()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to add board member'
       toast.error(message)
     } finally {
@@ -97,7 +97,7 @@ export default function BoardMembersSection({
       toast.success('Board member updated successfully')
       setEditingMember(null)
       await fetchMembers()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to update board member'
       toast.error(message)
     } finally {
@@ -114,7 +114,7 @@ export default function BoardMembersSection({
       toast.success('Board member removed successfully')
       setDeleteConfirm(null)
       await fetchMembers()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to delete board member'
       toast.error(message)
     } finally {

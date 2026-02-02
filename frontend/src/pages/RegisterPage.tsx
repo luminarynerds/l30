@@ -299,7 +299,7 @@ export default function RegisterPage(): React.ReactElement {
       await register(registrationData)
       setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setSuccess(true)
-    } catch (err) {
+    } catch (_err) {
       const authError = normalizeAuthError(err)
       // Check for duplicate email error and provide helpful guidance
       if (authError.message.toLowerCase().includes('email already registered') ||

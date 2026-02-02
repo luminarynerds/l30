@@ -54,7 +54,7 @@ export default function LinkedDataViewer({
         const data = await fetchTurtle()
         setTurtleData(data)
       }
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
     } finally {
       setLoading(false)

@@ -132,7 +132,7 @@ export function AccessibilityProvider({
       const loadedSettings = loadSettingsFromStorage();
       setIsInitialized(true);
       return loadedSettings;
-    } catch (err) {
+    } catch (_err) {
       logger.error('Failed to load accessibility settings:', err);
       setError(err as Error);
       setIsInitialized(true);
@@ -152,7 +152,7 @@ export function AccessibilityProvider({
           [key]: value,
         }));
         setError(null); // Clear any previous errors on successful update
-      } catch (err) {
+      } catch (_err) {
         logger.error(`Failed to update accessibility setting ${key}:`, err);
         setError(err as Error);
       }
@@ -168,7 +168,7 @@ export function AccessibilityProvider({
       setSettings(DEFAULT_SETTINGS);
       setError(null);
       logger.info('Accessibility settings reset to defaults');
-    } catch (err) {
+    } catch (_err) {
       logger.error('Failed to reset accessibility settings:', err);
       setError(err as Error);
     }

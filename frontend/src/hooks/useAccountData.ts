@@ -36,7 +36,7 @@ export function useCheckouts(token: string | null) {
     try {
       const data = await getMyCheckouts(token)
       setCheckouts(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load your checkouts. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -50,7 +50,7 @@ export function useCheckouts(token: string | null) {
       await renewCheckout(token, checkoutId)
       toast.success('Item renewed successfully')
       await fetch()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Failed to renew item')
     } finally {
       setRenewingId(null)
@@ -71,7 +71,7 @@ export function useHolds(token: string | null) {
     try {
       const data = await getMyHolds(token)
       setHolds(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load your holds. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -85,7 +85,7 @@ export function useHolds(token: string | null) {
       await cancelHold(token, holdId)
       toast.success('Hold cancelled')
       await fetch()
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to cancel this hold. Please try again or contact the library at (555) 123-4567.')
     } finally {
       setCancellingId(null)
@@ -105,7 +105,7 @@ export function useHistory(token: string | null) {
     try {
       const data = await getMyHistory(token)
       setHistory(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load your reading history. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -126,7 +126,7 @@ export function useFavorites(token: string | null) {
     try {
       const data = await getMyFavorites(token)
       setFavorites(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load your favorites. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -140,7 +140,7 @@ export function useFavorites(token: string | null) {
       await removeFavorite(token, catalogItemId)
       toast.success('Removed from favorites')
       await fetch()
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to remove from favorites. Please try again in a moment.')
     } finally {
       setRemovingId(null)
@@ -162,7 +162,7 @@ export function useReadingLists(token: string | null) {
     try {
       const data = await getMyLists(token)
       setLists(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unable to load your reading lists. Please refresh the page or try again in a few minutes.')
     } finally {
       setLoading(false)
@@ -177,7 +177,7 @@ export function useReadingLists(token: string | null) {
       toast.success('List created successfully')
       await fetch()
       return newList
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create list')
       return null
     } finally {
@@ -192,7 +192,7 @@ export function useReadingLists(token: string | null) {
       await deleteList(token, listId)
       toast.success('List deleted')
       await fetch()
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to delete list')
     } finally {
       setDeletingId(null)
@@ -203,7 +203,7 @@ export function useReadingLists(token: string | null) {
     if (!token) return null
     try {
       return await getList(token, listId)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load list')
       return null
     }
@@ -215,7 +215,7 @@ export function useReadingLists(token: string | null) {
       await removeFromList(token, listId, catalogItemId)
       toast.success('Item removed from list')
       return true
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Failed to remove item')
       return false
     }
@@ -237,7 +237,7 @@ export function useFinesSummary(token: string | null) {
     try {
       const data = await getMyFinesSummary(token)
       setFinesSummary(data)
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to load fines:', err)
     }
   }, [token])

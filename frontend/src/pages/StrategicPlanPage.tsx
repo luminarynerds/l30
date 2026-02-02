@@ -128,7 +128,7 @@ export default function StrategicPlanPage() {
       ]);
       setDashboard(dashboardRes);
       setPlan(planRes);
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to load strategic plan data:', err);
       toast.error('Failed to load strategic plan data');
     } finally {
@@ -156,7 +156,7 @@ export default function StrategicPlanPage() {
       toast.success("Progress updated");
       setShowProgressModal(false);
       fetchData();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to update progress");
     }
   };
@@ -172,7 +172,7 @@ export default function StrategicPlanPage() {
       setShowNewGoal(false);
       setNewGoal({ title: "", description: "", category: "", target_date: "", owner: "", priority: 3 });
       fetchData();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to create goal");
     }
   };
@@ -182,7 +182,7 @@ export default function StrategicPlanPage() {
       await api.put(`/api/v1/strategic/goals/${goalId}`, { status });
       toast.success("Status updated");
       fetchData();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to update status");
     }
   };
@@ -193,7 +193,7 @@ export default function StrategicPlanPage() {
       await api.delete(`/api/v1/strategic/goals/${goalId}`);
       toast.success("Goal deleted");
       fetchData();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to delete goal");
     }
   };

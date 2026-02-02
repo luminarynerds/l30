@@ -29,7 +29,7 @@ export default function RubricDetailPage() {
       setLoading(true);
       const data = await rubricsApi.get(Number(rubricId));
       setRubric(data);
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Failed to load rubric');
     } finally {
       setLoading(false);

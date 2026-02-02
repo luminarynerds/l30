@@ -112,7 +112,7 @@ export default function AdminAISettingsPage() {
       const ollama = configsRes.find((c: AIConfig) => c.config_key === "ollama");
       if (brief) setBriefConfig(brief.config_value);
       if (ollama) setOllamaConfig(ollama.config_value);
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
       toast.error("Failed to load AI settings");
     } finally {
@@ -126,7 +126,7 @@ export default function AdminAISettingsPage() {
       await api.put(`/api/v1/admin/ai/configs/${configKey}`, { config_value: configValue });
       toast.success("Configuration saved");
       fetchData();
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
       toast.error("Failed to save configuration");
     } finally {
@@ -146,7 +146,7 @@ export default function AdminAISettingsPage() {
         max_tokens: 500
       });
       setTestResult(result);
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
       setTestResult({ success: false, error: "Request failed" });
     } finally {

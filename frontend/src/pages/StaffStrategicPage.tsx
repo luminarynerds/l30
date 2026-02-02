@@ -76,7 +76,7 @@ export default function StaffStrategicPage() {
     try {
       const res = await api.get("/api/v1/strategic/staff/my-goals");
       setData(res);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to load strategic goals");
     } finally {
       setLoading(false);
@@ -100,7 +100,7 @@ export default function StaffStrategicPage() {
       toast.success("Progress updated! Thank you for your contribution.");
       setShowUpdateModal(false);
       fetchGoals();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to submit update");
     } finally {
       setSubmitting(false);

@@ -73,7 +73,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
     try {
       const data = await getMyEquipmentCheckouts(token, false)
       setCheckouts(data)
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Failed to load equipment checkouts')
     } finally {
       setLoading(false)
@@ -91,7 +91,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
       setCheckouts((prev) =>
         prev.map((c) => (c.id === checkoutId ? updated : c))
       )
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Renewal failed')
     } finally {
       setRenewingId(null)

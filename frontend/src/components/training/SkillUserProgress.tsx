@@ -60,7 +60,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       if (mountedRef.current) {
         setUsers(data);
       }
-    } catch (err) {
+    } catch (_err) {
       if (mountedRef.current) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to load staff progress';
         onShowToast?.(errorMessage, 'error');

@@ -39,7 +39,7 @@ export default function RubricAssessPage() {
         );
         setExistingAssessment(assessmentData);
       }
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Failed to load');
     } finally {
       setLoading(false);

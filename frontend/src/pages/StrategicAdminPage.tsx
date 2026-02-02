@@ -216,7 +216,7 @@ export default function StrategicAdminPage() {
       const goalIds = newGoals.map(g => g.id!);
       await api.put(`/api/v1/strategic/plans/${plan.id}/goals/reorder`, { goal_ids: goalIds });
       toast.success("Goals reordered");
-    } catch (err) {
+    } catch (_err) {
       // Revert on error
       fetchPlanDetails(plan.id);
       toast.error("Failed to reorder goals");
@@ -251,7 +251,7 @@ export default function StrategicAdminPage() {
         const active = res.find((p: Plan) => p.status === "active") || res[0];
         setSelectedPlanId(active.id!);
       }
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
     } finally {
       setLoading(false);
@@ -274,7 +274,7 @@ export default function StrategicAdminPage() {
       });
       setGoals(planRes.goals || []);
       setMilestones(milestonesRes || []);
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
     }
   };
@@ -283,7 +283,7 @@ export default function StrategicAdminPage() {
     try {
       const res = await api.get("/api/v1/strategic/templates");
       setTemplates(res);
-    } catch (err) {
+    } catch (_err) {
       console.error(err);
     }
   };
@@ -300,7 +300,7 @@ export default function StrategicAdminPage() {
         toast.success("Plan created");
       }
       fetchPlans();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to save plan");
     } finally {
       setSaving(false);
@@ -373,7 +373,7 @@ export default function StrategicAdminPage() {
       }
       setShowGoalModal(false);
       fetchPlanDetails(plan.id);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to save goal");
     }
   };
@@ -384,7 +384,7 @@ export default function StrategicAdminPage() {
       toast.success("Goal deleted");
       setDeleteGoalConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to delete goal");
     }
   };
@@ -418,7 +418,7 @@ export default function StrategicAdminPage() {
       }
       setShowMilestoneModal(false);
       fetchPlanDetails(plan.id);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to save milestone");
     }
   };
@@ -429,7 +429,7 @@ export default function StrategicAdminPage() {
       toast.success("Milestone deleted");
       setDeleteMilestoneConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to delete milestone");
     }
   };
@@ -459,7 +459,7 @@ export default function StrategicAdminPage() {
       }
       setShowTemplateModal(false);
       fetchTemplates();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to save template");
     }
   };
@@ -470,7 +470,7 @@ export default function StrategicAdminPage() {
       toast.success("Template deleted");
       setDeleteTemplateConfirm(null);
       fetchTemplates();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to delete template");
     }
   };
@@ -480,7 +480,7 @@ export default function StrategicAdminPage() {
       const res = await api.post("/api/v1/strategic/templates/seed");
       toast.success(`${res.created} templates seeded`);
       fetchTemplates();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to seed templates");
     }
   };
@@ -583,7 +583,7 @@ export default function StrategicAdminPage() {
       a.click();
       URL.revokeObjectURL(url);
       toast.success("Plan exported");
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to export");
     }
   };
@@ -595,7 +595,7 @@ export default function StrategicAdminPage() {
       toast.success("Plan imported");
       setImportJson("");
       fetchPlans();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to import - check JSON format");
     }
   };

@@ -48,6 +48,12 @@ from .release_tracker import (AgeRating, ProfileType, ReleaseStatus,
 from .social_sharing import (
     ShareEvent, SharePlatform, ShareableResourceType, ShareStatistics
 )
+from .marketing import (
+    NewsletterSubscription, InterestCategory, SubscriberInterest,
+    NewArrivalAlert, EmailUnsubscribeToken,
+    NewsletterFrequency, SubscriptionStatus, UnsubscribeReason,
+    MarketingConsentSource, MailchimpSyncStatus
+)
 from .user import (
     RefreshToken, User, UserRole, NoticePreference, AddressStatus
 )

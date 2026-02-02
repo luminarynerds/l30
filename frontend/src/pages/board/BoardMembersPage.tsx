@@ -45,7 +45,7 @@ export default function BoardMembersPage() {
             (positionOrder[a.position] || 99) - (positionOrder[b.position] || 99)
         );
         setMembers(sortedMembers);
-      } catch (err) {
+      } catch (_err) {
         setError("Unable to load board members");
         console.error(err);
       } finally {
