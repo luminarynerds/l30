@@ -144,17 +144,23 @@ export default function VotingForm({
 
           {/* Due Date */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-due-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Due Date
             </label>
             <input
               type="date"
+              id="vote-due-date"
               name="due_date"
               value={formData.due_date}
               onChange={handleChange}
               disabled={isLoading}
+              min={new Date().toISOString().split('T')[0]}
+              aria-describedby="vote-due-date-hint"
               className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
             />
+            <p id="vote-due-date-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              Optional deadline for voting
+            </p>
           </div>
 
           {/* Buttons */}
