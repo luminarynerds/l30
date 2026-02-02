@@ -124,7 +124,11 @@ export default function ResetPasswordPage(): React.ReactElement {
               placeholder={t('auth.newPasswordPlaceholder')}
               required
               minLength={8}
+              aria-describedby="password-requirements"
             />
+            <p id="password-requirements" className="mt-1.5 text-xs text-lsc-dark/60 dark:text-lsc-border">
+              {t('auth.passwordRequirements')}
+            </p>
           </div>
 
           <div>
