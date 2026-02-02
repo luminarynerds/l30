@@ -288,7 +288,7 @@ async def login(
         )
 
     # Verify credentials
-    if not user or not verify_password(form_data.password, user.password_hash):
+    if not user or not verify_password(login_data.password, user.password_hash):
         # Increment failed login attempts
         if user:
             user.failed_login_attempts += 1
