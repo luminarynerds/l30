@@ -663,6 +663,7 @@ export default function AIToolsPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={ernieLoading || !ernieQuestion.trim()}
+                aria-label="Send message"
                 className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               >
                 {ernieLoading ? (
