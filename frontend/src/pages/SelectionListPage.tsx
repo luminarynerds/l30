@@ -45,6 +45,7 @@ export default function SelectionListPage(): React.ReactElement {
   const [showAddModal, setShowAddModal] = useState(false)
   const [showConvertModal, setShowConvertModal] = useState(false)
   const [selectedItems, setSelectedItems] = useState<number[]>([])
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<SelectionListItem | null>(null)
 
   // External search state
@@ -174,10 +175,26 @@ export default function SelectionListPage(): React.ReactElement {
     setShowExternalSearch(false)
   }
 
-  const toggleSelectItem = (id: number) => {
-    setSelectedItems((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    )
+  const toggleSelectItem = (id: number, index?: number, allIds?: number[], shiftKey: boolean = false) => {
+    if (shiftKey && lastSelectedIndex !== null && index !== undefined && allIds && lastSelectedIndex !== index) {
+      // Range selection: select all items between lastSelectedIndex and current index
+      const start = Math.min(lastSelectedIndex, index)
+      const end = Math.max(lastSelectedIndex, index)
+      const rangeIds = allIds.slice(start, end + 1)
+
+      setSelectedItems((prev) => {
+        const newSet = new Set([...prev, ...rangeIds])
+        return Array.from(newSet)
+      })
+    } else {
+      // Single toggle
+      setSelectedItems((prev) =>
+        prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      )
+    }
+    if (index !== undefined) {
+      setLastSelectedIndex(index)
+    }
   }
 
   const selectAllPending = () => {
@@ -325,15 +342,20 @@ export default function SelectionListPage(): React.ReactElement {
                   </tr>
                 </thead>
                 <tbody>
-                  {selectionData?.items.map((item) => (
+                  {selectionData?.items.map((item) => {
+                    const pendingItems = selectionData?.items.filter(i => i.status === 'pending') || []
+                    const pendingIds = pendingItems.map(i => i.id)
+                    const pendingIndex = pendingItems.findIndex(i => i.id === item.id)
+                    return (
                     <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
                       <td className="py-3 px-4">
                         {item.status === 'pending' && (
                           <input
                             type="checkbox"
                             checked={selectedItems.includes(item.id)}
-                            onChange={() => toggleSelectItem(item.id)}
+                            onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
                             className="rounded border-earth-300"
+                            title="Hold Shift to select range"
                           />
                         )}
                       </td>
@@ -367,7 +389,8 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  )})}
+
                 </tbody>
               </table>
             </div>
