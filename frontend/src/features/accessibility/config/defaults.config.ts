@@ -77,7 +77,7 @@ function createDefaultSettings(): AccessibilitySettings {
     letterSpacingHeaders: 'normal',
 
     // Visual Theme
-    theme: 'light',
+    theme: 'system',
     reduceMotion: false,
     highContrast: false,
     colorBlindMode: 'none',
