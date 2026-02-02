@@ -63,15 +63,10 @@ export interface RevokeAllSessionsResponse {
 // ==================== Auth Functions ====================
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
-  const formData = new URLSearchParams()
-  formData.append('username', email)
-  formData.append('password', password)
-
   try {
     return await fetchApi<TokenResponse>('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: formData,
+      body: { email, password },
     })
   } catch (error) {
     if (isApiError(error)) {
