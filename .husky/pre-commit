@@ -1,0 +1,22 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "🎯 Running accessibility tests on frontend changes..."
+
+# Check if we're in frontend directory or need to navigate
+if [ -f "frontend/package.json" ]; then
+  cd frontend
+fi
+
+# Run unit accessibility tests
+echo "📋 Running jest-axe unit tests..."
+npm run test:a11y -- --run
+
+if [ $? -ne 0 ]; then
+  echo "❌ Accessibility unit tests failed!"
+  echo "Please fix the issues and try again."
+  exit 1
+fi
+
+echo "✅ Accessibility tests passed!"
+exit 0
