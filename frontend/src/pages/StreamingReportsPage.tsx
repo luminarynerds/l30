@@ -42,7 +42,7 @@ export default function StreamingReportsPage() {
     try {
       const data = await getCollectionDevelopmentReport(token, startDate, endDate)
       setReport(data)
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to fetch report:', error)
       toast.error(error.message || 'Failed to load report')
     } finally {
@@ -189,8 +189,8 @@ export default function StreamingReportsPage() {
                         <div>
                           <p className="font-medium text-gray-900 text-sm">{title.title}</p>
                           <p className="text-xs text-gray-500">
-                            {title.service && formatServiceName(title.service as any)} •{' '}
-                            {title.content_type && formatContentType(title.content_type as any)}
+                            {title.service && formatServiceName(title.service as unknown)} •{' '}
+                            {title.content_type && formatContentType(title.content_type as unknown)}
                           </p>
                         </div>
                       </div>
@@ -218,7 +218,7 @@ export default function StreamingReportsPage() {
                       <div key={service} className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-gray-900">
-                            {formatServiceName(service as any)}
+                            {formatServiceName(service as unknown)}
                           </span>
                           <span className="text-gray-600">${cost.toLocaleString()}</span>
                         </div>
@@ -289,7 +289,7 @@ export default function StreamingReportsPage() {
                       <div key={type.content_type} className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-gray-900">
-                            {formatContentType(type.content_type as any)}
+                            {formatContentType(type.content_type as unknown)}
                           </span>
                           <span className="text-gray-600">{type.checkouts} checkouts</span>
                         </div>
@@ -324,7 +324,7 @@ export default function StreamingReportsPage() {
                   >
                     <div>
                       <p className="text-sm text-gray-500">
-                        {formatServiceName(service as any)}
+                        {formatServiceName(service as unknown)}
                       </p>
                       <p className="text-2xl font-bold text-gray-900">{patrons}</p>
                       <p className="text-sm text-gray-500">unique patrons</p>
@@ -355,7 +355,7 @@ export default function StreamingReportsPage() {
                     <p className="font-medium">Top Performing Content</p>
                     <p>
                       {report.most_active_content_types[0]?.content_type
-                        ? formatContentType(report.most_active_content_types[0].content_type as any)
+                        ? formatContentType(report.most_active_content_types[0].content_type as unknown)
                         : 'N/A'}{' '}
                       content is your most popular category with{' '}
                       {report.most_active_content_types[0]?.checkouts || 0} checkouts.

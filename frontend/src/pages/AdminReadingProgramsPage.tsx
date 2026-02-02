@@ -16,7 +16,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const { user, token, isAuthenticated } = useAuth()
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
-  const [editingProgram, setEditingProgram] = useState<any>(null)
+  const [editingProgram, setEditingProgram] = useState<unknown>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
 
   // Check authorization
@@ -263,8 +263,8 @@ function ProgramsTable({
   onEdit,
   onDelete,
 }: {
-  programs: any[]
-  onEdit: (program: any) => void
+  programs: unknown[]
+  onEdit: (program: unknown) => void
   onDelete: (id: number) => void
 }): React.ReactElement {
   return (

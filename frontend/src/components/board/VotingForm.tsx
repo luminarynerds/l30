@@ -4,7 +4,7 @@ import type { VoteItem } from './VotingSection'
 
 interface VotingFormProps {
   vote?: VoteItem | null
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: unknown) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

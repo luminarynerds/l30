@@ -9,7 +9,7 @@ export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const [path, setPath] = useState<any>(null);
+  const [path, setPath] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -20,7 +20,7 @@ export default function LearningPathDetailPage() {
         setLoading(true);
         const response = await api.get(`/learning-paths/${id}`);
         setPath(response.data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching learning path:", err);
         setError(err.response?.data?.detail || "Failed to load learning path");
       } finally {
@@ -40,7 +40,7 @@ export default function LearningPathDetailPage() {
       // Refresh path data
       const response = await api.get(`/learning-paths/${id}`);
       setPath(response.data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error enrolling:", err);
       toast.error(err.response?.data?.detail || "Failed to enroll");
     } finally {

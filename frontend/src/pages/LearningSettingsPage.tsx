@@ -10,7 +10,7 @@ export default function LearningSettingsPage() {
   const { preferences, updatePreferences, loading } = usePreferences();
   const [saving, setSaving] = useState(false);
 
-  const handleUpdate = async (updates: any) => {
+  const handleUpdate = async (updates: unknown) => {
     setSaving(true);
     await updatePreferences(updates);
     setSaving(false);

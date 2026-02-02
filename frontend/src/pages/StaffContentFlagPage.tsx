@@ -42,7 +42,7 @@ interface ContentFlag {
   review_type: string;
   flag_type: string;
   confidence_score: number;
-  analysis_details: Record<string, any>;
+  analysis_details: Record<string, unknown>;
   status: string;
   resolved_by?: string;
   resolved_at?: string;
@@ -184,7 +184,7 @@ const StaffContentFlagPage: React.FC = () => {
   };
 
   const getFlagTypeChip = (flagType: string) => {
-    const colors: Record<string, any> = {
+    const colors: Record<string, unknown> = {
       SPAM: 'error',
       HATE_SPEECH: 'error',
       SUSPICIOUS_PATTERN: 'warning',
@@ -196,7 +196,7 @@ const StaffContentFlagPage: React.FC = () => {
   };
 
   const getStatusColor = (status: string) => {
-    const colors: Record<string, any> = {
+    const colors: Record<string, unknown> = {
       PENDING: 'warning',
       RESOLVED: 'success',
       FALSE_POSITIVE: 'info',

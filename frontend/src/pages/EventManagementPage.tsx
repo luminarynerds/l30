@@ -30,7 +30,7 @@ export default function EventManagementPage(): React.ReactElement {
   const { data: eventsData, isLoading } = useQuery({
     queryKey: ['admin-events', filterMode, searchQuery],
     queryFn: () => {
-      const filters: any = { per_page: 100 }
+      const filters: unknown = { per_page: 100 }
       if (filterMode === 'upcoming') filters.upcoming = true
       else if (filterMode === 'past') filters.upcoming = false
       if (searchQuery) filters.search = searchQuery

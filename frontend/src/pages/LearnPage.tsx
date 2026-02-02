@@ -122,7 +122,7 @@ export default function LearnPage() {
     setLastLessonState(getLastLesson());
 
     // Fetch courses and learning paths (public endpoint)
-    const fetchPromises: Promise<any>[] = [
+    const fetchPromises: Promise<unknown>[] = [
       api.get('/api/v1/learning/courses').catch(() => []),
       api.get('/api/v1/learning-paths').catch(() => []),
     ];

@@ -9,7 +9,7 @@ import { Language, getTranslation, isRTL } from './translations'
 interface I18nContextType {
   language: Language
   setLanguage: (lang: Language) => void
-  t: (key: string, params?: Record<string, any>) => string
+  t: (key: string, params?: Record<string, unknown>) => string
   isRTL: boolean
 }
 
@@ -62,7 +62,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   // Translation function
   const t = useCallback(
-    (key: string, params?: Record<string, any>) => {
+    (key: string, params?: Record<string, unknown>) => {
       return getTranslation(key, language, params)
     },
     [language]

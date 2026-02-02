@@ -20,7 +20,7 @@ export interface MeetingMinutes {
   id: number
   meeting_id: number
   status: string
-  sections?: any[]
+  sections?: unknown[]
   meeting_called_to_order_at?: string
   meeting_adjourned_at?: string
   members_present?: string[]
@@ -120,7 +120,7 @@ export default function MinutesSection({
     fetchMeetings()
   }, [fetchMinutes, fetchMeetings])
 
-  const handleAddMinutes = async (formData: any) => {
+  const handleAddMinutes = async (formData: unknown) => {
     if (!token || !formData.meeting_id) {
       toast.error('Please select a meeting')
       return
@@ -142,7 +142,7 @@ export default function MinutesSection({
       toast.success('Meeting minutes created successfully')
       setShowForm(false)
       await fetchMinutes()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to create minutes'
       toast.error(message)
     } finally {
@@ -150,7 +150,7 @@ export default function MinutesSection({
     }
   }
 
-  const handleUpdateMinutes = async (formData: any) => {
+  const handleUpdateMinutes = async (formData: unknown) => {
     if (!token || !editingMinutes) return
 
     try {
@@ -169,7 +169,7 @@ export default function MinutesSection({
       toast.success('Meeting minutes updated successfully')
       setEditingMinutes(null)
       await fetchMinutes()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to update minutes'
       toast.error(message)
     } finally {
@@ -191,7 +191,7 @@ export default function MinutesSection({
       setApproveConfirm(null)
       setVoteResult('Approved unanimously')
       await fetchMinutes()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to approve minutes'
       toast.error(message)
     } finally {
@@ -208,7 +208,7 @@ export default function MinutesSection({
       toast.success('Meeting minutes deleted successfully')
       setDeleteConfirm(null)
       await fetchMinutes()
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err?.message || 'Failed to delete minutes'
       toast.error(message)
     } finally {

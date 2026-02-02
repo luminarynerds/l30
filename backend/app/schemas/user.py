@@ -51,6 +51,38 @@ class UserLogin(BaseModel):
     password: str
 
 
+class LoginRequest(BaseModel):
+    """Login request schema supporting both email and username fields.
+
+    Accepts either 'email' or 'username' for flexibility and backwards compatibility.
+    When both are provided, 'email' takes precedence.
+    """
+    email: str | None = Field(None, description="Email address for login")
+    username: str | None = Field(None, description="Username (alias for email, for backwards compatibility)")
+    password: str = Field(..., description="User password")
+
+    @field_validator("email", "username", mode="before")
+    @classmethod
+    def validate_email_or_username(cls, v: str | None) -> str | None:
+        """Validate that email/username is not empty if provided."""
+        if v is not None and isinstance(v, str):
+            v = v.strip()
+            if not v:
+                return None
+        return v
+
+    def get_login_identifier(self) -> str:
+        """Get the email/username to use for login.
+
+        Returns email if provided, otherwise returns username.
+        Raises ValueError if neither is provided.
+        """
+        identifier = self.email or self.username
+        if not identifier:
+            raise ValueError("Either email or username must be provided")
+        return identifier
+
+
 class UserResponse(UserBase):
     id: int
     role: UserRole

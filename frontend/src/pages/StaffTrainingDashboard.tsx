@@ -158,18 +158,18 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
   const { data: allCourses, isLoading: allCoursesLoading } = useQuery({
     queryKey: ["all-courses"],
-    queryFn: () => (learningApi as any).getAllCourses(),
+    queryFn: () => (learningApi as unknown).getAllCourses(),
     enabled: isAuthenticated,
   });
 
   const enrollMutation = useMutation({
-    mutationFn: (courseId: number) => (learningApi as any).enrollInCourse(courseId),
+    mutationFn: (courseId: number) => (learningApi as unknown).enrollInCourse(courseId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-courses"] });
       queryClient.invalidateQueries({ queryKey: ["all-courses"] });
       toast.success("Enrolled successfully!");
     },
-    onError: (err: any) => toast.error(err.message || "Failed to enroll"),
+    onError: (err: unknown) => toast.error(err.message || "Failed to enroll"),
   });
 
   const availableCourses = useMemo(() => {

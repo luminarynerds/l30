@@ -272,7 +272,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setSelectedPO(detail)
       setShowEditModal(true)
       toast.success('New purchase order created')
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }
@@ -283,7 +283,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       const detail = await apiFetch<PurchaseOrderDetail>(token, `/purchase-orders/${po.id}`)
       setSelectedPO(detail)
       setShowEditModal(true)
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }
@@ -303,7 +303,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       a.click()
       window.URL.revokeObjectURL(url)
       toast.success("PDF downloaded")
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }
@@ -313,7 +313,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     try {
       await apiFetch(token, `/purchase-orders/${poId}/email-vendor`, { method: "POST" })
       toast.success("PO emailed to vendor")
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }
@@ -324,7 +324,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       await apiFetch(token, `/purchase-orders/${poId}/approve`, { method: "PATCH" })
       toast.success("Purchase order approved")
       loadData()
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }
@@ -358,7 +358,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setShowRejectModal(false)
       setSelectedPO(null)
       loadData()
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message)
     }
   }

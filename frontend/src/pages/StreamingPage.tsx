@@ -208,7 +208,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       toast.success(`Successfully checked out "${item.title}"`)
       setSelectedItem(null)
       onCheckout()
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(error.message || 'Checkout failed')
     } finally {
       setCheckingOut(false)
@@ -302,7 +302,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                             : 'bg-blue-100 text-blue-700'
                         }`}
                       >
-                        {item.service_name ? formatServiceName(item.service_name as any) : ''}
+                        {item.service_name ? formatServiceName(item.service_name as unknown) : ''}
                       </span>
                     </div>
                     {!item.is_available && (
@@ -395,7 +395,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     Available on{' '}
                     <span className="font-medium">
                       {selectedItem.service_name
-                        ? formatServiceName(selectedItem.service_name as any)
+                        ? formatServiceName(selectedItem.service_name as unknown)
                         : 'streaming'}
                     </span>
                   </div>
@@ -423,7 +423,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     className="px-4 py-3 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
                   >
                     <ExternalLink className="w-5 h-5" />
-                    View on {selectedItem.service_name ? formatServiceName(selectedItem.service_name as any) : 'site'}
+                    View on {selectedItem.service_name ? formatServiceName(selectedItem.service_name as unknown) : 'site'}
                   </a>
                 )}
               </div>
@@ -455,7 +455,7 @@ function CheckoutsTab({
       await returnStreamingContent(token, checkout.id)
       toast.success('Content returned successfully')
       onReturn()
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(error.message || 'Return failed')
     } finally {
       setReturningId(null)
@@ -496,7 +496,7 @@ function CheckoutsTab({
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-gray-900">{checkout.item_title}</h3>
                     <p className="text-sm text-gray-500">
-                      {checkout.service_name ? formatServiceName(checkout.service_name as any) : ''} •{' '}
+                      {checkout.service_name ? formatServiceName(checkout.service_name as unknown) : ''} •{' '}
                       {checkout.item_content_type
                         ? formatContentType(checkout.item_content_type)
                         : ''}
