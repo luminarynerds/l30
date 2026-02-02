@@ -124,7 +124,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
             placeholder="Search staff by name..."
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -141,7 +141,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                 proficiency: e.target.value as FiltersState['proficiency'],
               }))
             }
-            className="flex-1 rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="flex-1 rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           >
             <option value="">All Proficiency Levels</option>
             <option value="beginner">Beginner</option>

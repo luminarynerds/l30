@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useStrategicStatusColors } from "../hooks/useChartColors";
 import {
   BarChart3,
   Target,
@@ -219,6 +220,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
 
 // Donut Chart for Status Distribution
 function StatusDonutChart({ data }: { data: Record<string, number> }) {
+  const statusColorMap = useStrategicStatusColors();
   const total = Object.values(data).reduce((sum, v) => sum + v, 0);
   if (total === 0) {
     return (
@@ -229,13 +231,6 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
   }
 
   const statusOrder = ["completed", "on_track", "at_risk", "delayed", "not_started"];
-  const statusColorMap: Record<string, string> = {
-    completed: "#3b82f6",
-    on_track: "#22c55e",
-    at_risk: "#eab308",
-    delayed: "#ef4444",
-    not_started: "#9ca3af",
-  };
 
   let cumulativePercentage = 0;
   const segments = statusOrder
@@ -246,7 +241,7 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
         status,
         percentage,
         offset: cumulativePercentage,
-        color: statusColorMap[status],
+        color: statusColorMap[status] || statusColorMap.not_started,
       };
       cumulativePercentage += percentage;
       return segment;

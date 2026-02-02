@@ -13,6 +13,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import toast from 'react-hot-toast'
 
+// ==================== Dark Mode Helper ====================
+
+/**
+ * Returns the appropriate color based on current theme (light/dark mode)
+ * Checks for 'dark' class on document root element
+ */
+function getThemeColor(lightColor: string, darkColor: string): string {
+  if (typeof document !== 'undefined') {
+    return document.documentElement.classList.contains('dark') ? darkColor : lightColor
+  }
+  return lightColor
+}
+
 // ==================== Types ====================
 
 export interface ServiceWorkerState {
@@ -207,7 +220,7 @@ export function useServiceWorker() {
                 toast.dismiss(t.id)
               }}
               style={{
-                background: '#e07d4c',
+                background: getThemeColor('#e07d4c', '#f59e6b'),
                 color: 'white',
                 border: 'none',
                 padding: '6px 12px',
@@ -222,7 +235,8 @@ export function useServiceWorker() {
               onClick={() => toast.dismiss(t.id)}
               style={{
                 background: 'transparent',
-                border: '1px solid #ccc',
+                border: `1px solid ${getThemeColor('#ccc', '#6b7280')}`,
+                color: getThemeColor('#374151', '#d1d5db'),
                 padding: '6px 12px',
                 borderRadius: '4px',
                 cursor: 'pointer',
@@ -591,26 +605,28 @@ export function OfflineIndicator() {
         alignItems: 'center',
         gap: '8px',
         padding: '4px 12px',
-        background: isOnline ? '#f0f9ff' : '#fef2f2',
+        background: isOnline
+          ? getThemeColor('#f0f9ff', '#1e3a5a')
+          : getThemeColor('#fef2f2', '#3f1f1f'),
         borderRadius: '9999px',
         fontSize: '0.875rem',
       }}
     >
       {!isOnline && (
         <>
-          <span style={{ color: '#ef4444' }}>Offline</span>
+          <span style={{ color: getThemeColor('#ef4444', '#f87171') }}>Offline</span>
         </>
       )}
       {queuedOperationsCount > 0 && (
         <>
-          <span style={{ color: isOnline ? '#3b82f6' : '#ef4444' }}>
+          <span style={{ color: isOnline ? getThemeColor('#3b82f6', '#60a5fa') : getThemeColor('#ef4444', '#f87171') }}>
             {queuedOperationsCount} pending
           </span>
           {isOnline && !isSyncing && (
             <button
               onClick={syncNow}
               style={{
-                background: '#3b82f6',
+                background: getThemeColor('#3b82f6', '#2563eb'),
                 color: 'white',
                 border: 'none',
                 padding: '2px 8px',
@@ -623,7 +639,7 @@ export function OfflineIndicator() {
             </button>
           )}
           {isSyncing && (
-            <span style={{ color: '#3b82f6' }}>Syncing...</span>
+            <span style={{ color: getThemeColor('#3b82f6', '#60a5fa') }}>Syncing...</span>
           )}
         </>
       )}
