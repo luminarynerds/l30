@@ -58,7 +58,7 @@ from ...schemas.equipment import (
 from ...services import equipment_service
 from ...services import equipment_reports_service as reports
 
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 from .dependencies import is_staff_or_admin, require_staff
 
 router = APIRouter(prefix="/equipment", tags=["equipment"])
@@ -80,9 +80,9 @@ async def list_equipment(
     search: Optional[str] = Query(None),
     available_only: bool = Query(False),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
-    """List equipment with optional filters. Available to all authenticated users."""
+    """List equipment with optional filters. Available to all users (public endpoint)."""
     items, total = await equipment_service.list_equipment(
         db=db,
         page=page,
@@ -108,9 +108,9 @@ async def list_equipment(
 async def list_available_equipment(
     equipment_type: Optional[EquipmentType] = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
-    """List available equipment for checkout. Quick endpoint for patron view."""
+    """List available equipment for checkout. Quick public endpoint for patron view."""
     items, _ = await equipment_service.list_equipment(
         db=db,
         page=1,
