@@ -303,7 +303,7 @@ function SettingsPanel({
                 className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
               />
               <div>
-                <div className="flex items-center gap-2 font-medium">
+                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
                   <EyeOff aria-hidden className="w-4 h-4" />
                   {t('footer.showSimplified')}
                 </div>
@@ -322,7 +322,7 @@ function SettingsPanel({
                 className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
               />
               <div>
-                <div className="flex items-center gap-2 font-medium">
+                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
                   <Minus aria-hidden className="w-4 h-4" />
                   {t('footer.collapseSections')}
                 </div>
@@ -341,7 +341,7 @@ function SettingsPanel({
                 className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
               />
               <div>
-                <div className="flex items-center gap-2 font-medium">
+                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
                   <Sparkles aria-hidden className="w-4 h-4" />
                   {t('footer.reducedMotion')}
                 </div>
@@ -360,7 +360,7 @@ function SettingsPanel({
                 className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
               />
               <div>
-                <div className="flex items-center gap-2 font-medium">
+                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
                   <Eye aria-hidden className="w-4 h-4" />
                   {t('footer.highContrast')}
                 </div>
@@ -379,7 +379,7 @@ function SettingsPanel({
                 className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
               />
               <div>
-                <div className="flex items-center gap-2 font-medium">
+                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
                   <Type aria-hidden className="w-4 h-4" />
                   {t('footer.largerText')}
                 </div>
