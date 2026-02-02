@@ -1,10 +1,11 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Settings, Compass, HelpCircle, Leaf } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
+import { useStickyHeader } from '../hooks/useStickyHeader'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
@@ -12,21 +13,55 @@ import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
 import NotificationsDropdown from './NotificationsDropdown'
 import Footer from './Footer'
+import HeaderSearch from './HeaderSearch'
+import LibraryStatusBanner from './LibraryStatusBanner'
+import NavigationProgress from './NavigationProgress'
 import { clsx } from '../utils/helpers'
+
+// Memoized navigation link component for better performance
+const NavLink = memo(function NavLink({
+  to,
+  isActive,
+  icon: Icon,
+  children
+}: {
+  to: string
+  isActive: boolean
+  icon: React.ElementType
+  children: React.ReactNode
+}) {
+  return (
+    <Link
+      to={to}
+      className={clsx(
+        'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+        isActive
+          ? 'bg-lsc-orange text-white'
+          : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
+      )}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      <Icon aria-hidden="true" className="w-4 h-4" />
+      {children}
+    </Link>
+  )
+})
 
 export default function Layout(): React.ReactElement {
   const location = useLocation()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user, logout } = useAuth()
   const { t } = useTranslation()
   const { isDark, toggleTheme } = useThemeToggle()
   const { preferences } = usePreferences()
+  const { isSticky, isVisible } = useStickyHeader(80)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
 
-  const isActive = (path: string, exact = false): boolean => {
+  // Memoized isActive function
+  const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
     return location.pathname.startsWith(path)
-  }
+  }, [location.pathname])
 
   // Desktop navigation structure - using translations
   const exploreItems = useMemo(
@@ -64,7 +99,6 @@ export default function Layout(): React.ReactElement {
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
-      { to: '/account', label: t('navigation.account'), icon: User },
     ],
     [t]
   )
@@ -75,173 +109,316 @@ export default function Layout(): React.ReactElement {
     document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
 
+  const handleOpenLogin = useCallback(() => {
+    setAuthModalMode('login')
+    setAuthModalOpen(true)
+  }, [])
+
+  const handleOpenRegister = useCallback(() => {
+    setAuthModalMode('register')
+    setAuthModalOpen(true)
+  }, [])
+
+  const handleCloseAuth = useCallback(() => {
+    setAuthModalOpen(false)
+  }, [])
+
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex flex-col">
+      {/* Skip to main content link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
       >
         {t('navigation.skipToMainContent')}
       </a>
 
-      <header className="bg-lsc-brown dark:bg-earth-950 text-white shadow-lg" role="banner">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-3" aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}>
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center" aria-hidden="true">
-                <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
-              <div>
-                <span className="text-lg font-serif font-bold leading-tight block">{t('header.libraryName')}</span>
-                <span className="text-xs text-lsc-cream/60 block">{t('header.librarySubtitle')}</span>
-              </div>
-            </Link>
+      {/* Sticky Header Container */}
+      <div
+        className={clsx(
+          'sticky top-0 z-50 transition-transform duration-300 ease-out',
+          isSticky && !isVisible && '-translate-y-full'
+        )}
+      >
+        <header
+          className={clsx(
+            'relative bg-lsc-brown dark:bg-earth-950 text-white',
+            isSticky && 'shadow-lg'
+          )}
+          role="banner"
+        >
+          {/* Navigation progress indicator */}
+          <NavigationProgress />
 
-            <div className="hidden lg:flex items-center gap-2">
-              <nav className="flex items-center gap-1" role="navigation" aria-label={t('navigation.mainNavigation')}>
-                {/* Catalog - promoted to top-level */}
-                <Link
-                  to="/catalog"
-                  className={clsx(
-                    'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
-                    isActive('/catalog')
-                      ? 'bg-lsc-orange text-white'
-                      : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
-                  )}
-                  aria-current={isActive('/catalog') ? 'page' : undefined}
+          <div className="max-w-7xl mx-auto px-4 py-3">
+            <div className="flex items-center justify-between gap-4">
+              {/* Logo and branding */}
+              <Link
+                to="/"
+                className="flex items-center gap-3 flex-shrink-0"
+                aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
+              >
+                {/* Logo placeholder - replace with actual logo */}
+                <div
+                  className="w-10 h-10 rounded-xl bg-lsc-orange/20 flex items-center justify-center flex-shrink-0"
+                  aria-hidden="true"
                 >
-                  <BookOpen aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.catalog')}
-                </Link>
+                  <BookOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <div className="hidden sm:block">
+                  <span className="text-lg font-serif font-bold leading-tight block">
+                    {t('header.libraryName')}
+                  </span>
+                  <span className="text-xs text-lsc-cream/60 block">
+                    {t('header.librarySubtitle')}
+                  </span>
+                </div>
+              </Link>
 
-                {/* Explore dropdown - discovery resources */}
-                <NavDropdown
-                  label={t('navigation.explore')}
-                  icon={Compass}
-                  items={exploreItems}
-                  isActive={isActive}
-                />
+              {/* Desktop Navigation */}
+              <div className="hidden lg:flex items-center gap-2 flex-1 justify-center">
+                <nav
+                  className="flex items-center gap-1"
+                  role="navigation"
+                  aria-label={t('navigation.mainNavigation')}
+                >
+                  {/* Catalog - promoted to top-level */}
+                  <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                    {t('navigation.catalog')}
+                  </NavLink>
 
-                {/* Programs & Events dropdown */}
-                <NavDropdown
-                  label={t('navigation.programsAndEvents')}
-                  icon={Calendar}
-                  items={programsEventsItems}
-                  isActive={isActive}
-                />
+                  {/* Explore dropdown - discovery resources */}
+                  <NavDropdown
+                    label={t('navigation.explore')}
+                    icon={Compass}
+                    items={exploreItems}
+                    isActive={isActive}
+                  />
 
-                {/* Help dropdown - assistance and learning */}
-                <NavDropdown
-                  label={t('navigation.help')}
-                  icon={HelpCircle}
-                  items={helpItems}
-                  isActive={isActive}
-                />
+                  {/* Programs & Events dropdown */}
+                  <NavDropdown
+                    label={t('navigation.programsAndEvents')}
+                    icon={Calendar}
+                    items={programsEventsItems}
+                    isActive={isActive}
+                  />
 
-                {/* Staff link - only for authenticated users */}
-                {isAuthenticated && (
-                  <Link
-                    to="/staff"
-                    className={clsx(
-                      'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
-                      isActive('/staff')
-                        ? 'bg-lsc-orange text-white'
-                        : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
-                    )}
-                    aria-current={isActive('/staff') ? 'page' : undefined}
+                  {/* Help dropdown - assistance and learning */}
+                  <NavDropdown
+                    label={t('navigation.help')}
+                    icon={HelpCircle}
+                    items={helpItems}
+                    isActive={isActive}
+                  />
+                </nav>
+              </div>
+
+              {/* Right side actions */}
+              <div className="hidden lg:flex items-center gap-2">
+                {/* Search */}
+                <HeaderSearch />
+
+                {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
+                {!isAuthenticated && (
+                  <button
+                    onClick={handleOpenRegister}
+                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
-                    <Briefcase aria-hidden="true" className="w-4 h-4" />
-                    {t('navigation.staff')}
-                  </Link>
+                    <CreditCard aria-hidden="true" className="w-4 h-4" />
+                    {t('home.quickLinks.libraryCard.title')}
+                  </button>
                 )}
 
-                {/* My Account - direct link */}
-                <Link
-                  to="/account"
-                  className={clsx(
-                    'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
-                    isActive('/account')
-                      ? 'bg-lsc-orange text-white'
-                      : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
-                  )}
-                  aria-current={isActive('/account') ? 'page' : undefined}
-                >
-                  <User aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.myAccount')}
-                </Link>
-              </nav>
+                {/* Notifications (authenticated only) */}
+                {isAuthenticated && <NotificationsDropdown />}
 
-              {!isAuthenticated && (
-                <button
-                  onClick={() => {
-                    setAuthModalMode('login')
-                    setAuthModalOpen(true)
-                  }}
-                  className="ml-3 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl flex items-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
-                >
-                  <LogIn aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.login')}
-                </button>
-              )}
+                {/* Account dropdown - consolidated with settings */}
+                <NavDropdown
+                  label={isAuthenticated ? (user?.first_name || t('navigation.account')) : t('navigation.account')}
+                  icon={User}
+                  items={[]}
+                  isActive={() => isActive('/account') || isActive('/staff')}
+                  customContent={
+                    <div className="py-2 min-w-[220px]">
+                      {isAuthenticated ? (
+                        <>
+                          {/* User info */}
+                          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                              {user?.first_name} {user?.last_name}
+                            </p>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                              {user?.email}
+                            </p>
+                          </div>
 
-              {isAuthenticated && (
-                <NotificationsDropdown className="ml-3" />
-              )}
+                          {/* Account links */}
+                          <div className="py-1">
+                            <Link
+                              to="/account"
+                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <User aria-hidden="true" className="w-4 h-4" />
+                                {t('navigation.myAccount')}
+                              </span>
+                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                            </Link>
 
-              {/* Settings dropdown - theme and language */}
-              <NavDropdown
-                label={t('navigation.settings')}
-                icon={Settings}
-                items={[]}
-                isActive={() => false}
-                customContent={
-                  <div className="py-2">
-                    <div className="px-3 py-2">
-                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
-                        {t('navigation.appearance')}
-                      </span>
+                            <Link
+                              to="/account/notifications"
+                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <Bell aria-hidden="true" className="w-4 h-4" />
+                                {t('account.notifications')}
+                              </span>
+                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                            </Link>
+
+                            {/* Staff link (authenticated users only) */}
+                            <Link
+                              to="/staff"
+                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <Briefcase aria-hidden="true" className="w-4 h-4" />
+                                {t('navigation.staff')}
+                              </span>
+                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                            </Link>
+                          </div>
+
+                          {/* Settings section */}
+                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
+                            <div className="px-4 py-2">
+                              <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                                {t('navigation.settings')}
+                              </span>
+                            </div>
+                            <button
+                              onClick={toggleTheme}
+                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                            >
+                              {isDark ? (
+                                <Sun aria-hidden="true" className="w-4 h-4" />
+                              ) : (
+                                <Moon aria-hidden="true" className="w-4 h-4" />
+                              )}
+                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                            </button>
+                            <div className="px-4 py-2">
+                              <LanguageSwitcher inline />
+                            </div>
+                          </div>
+
+                          {/* Sign out */}
+                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
+                            <button
+                              onClick={() => logout()}
+                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            >
+                              <LogOut aria-hidden="true" className="w-4 h-4" />
+                              {t('navigation.logout')}
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          {/* Sign in prompt */}
+                          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+                            <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                              {t('auth.signInToAccount')}
+                            </p>
+                          </div>
+
+                          {/* Auth buttons */}
+                          <div className="p-3 space-y-2">
+                            <button
+                              onClick={handleOpenLogin}
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+                            >
+                              <LogIn aria-hidden="true" className="w-4 h-4" />
+                              {t('navigation.login')}
+                            </button>
+                            <button
+                              onClick={handleOpenRegister}
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-600"
+                            >
+                              <CreditCard aria-hidden="true" className="w-4 h-4" />
+                              {t('navigation.register')}
+                            </button>
+                          </div>
+
+                          {/* Settings section (available even when logged out) */}
+                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
+                            <div className="px-4 py-2">
+                              <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                                {t('navigation.settings')}
+                              </span>
+                            </div>
+                            <button
+                              onClick={toggleTheme}
+                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                            >
+                              {isDark ? (
+                                <Sun aria-hidden="true" className="w-4 h-4" />
+                              ) : (
+                                <Moon aria-hidden="true" className="w-4 h-4" />
+                              )}
+                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                            </button>
+                            <div className="px-4 py-2">
+                              <LanguageSwitcher inline />
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
-                    <button
-                      onClick={toggleTheme}
-                      className="w-full flex items-center gap-3 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
-                    >
-                      {isDark ? <Sun aria-hidden="true" className="w-4 h-4" /> : <Moon aria-hidden="true" className="w-4 h-4" />}
-                      {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
-                    </button>
-                    <div className="my-2 border-t border-lsc-border dark:border-lsc-dark/30" />
-                    <div className="px-3 py-2">
-                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
-                        {t('navigation.language')}
-                      </span>
-                    </div>
-                    <div className="px-1">
-                      <LanguageSwitcher inline />
-                    </div>
-                  </div>
-                }
-              />
+                  }
+                />
+              </div>
+
+              {/* Mobile: Search and Account icons */}
+              <div className="flex lg:hidden items-center gap-2">
+                <HeaderSearch />
+                {isAuthenticated && <NotificationsDropdown />}
+              </div>
             </div>
-
           </div>
-        </div>
-      </header>
+        </header>
 
+        {/* Library Status Banner - shows below header */}
+        <LibraryStatusBanner />
+      </div>
 
-      <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8" role="main" tabIndex={-1}>
+      {/* Main Content */}
+      <main
+        id="main-content"
+        className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+        role="main"
+        tabIndex={-1}
+      >
         <Breadcrumbs />
         <Outlet />
       </main>
 
       <Footer />
 
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} role="navigation" aria-label={t('navigation.mobileNavigation')}>
+      {/* Mobile Bottom Navigation */}
+      <nav
+        className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        role="navigation"
+        aria-label={t('navigation.mobileNavigation')}
+      >
         <div className="flex justify-around items-stretch">
           {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
             <Link
               key={to}
               to={to}
               className={clsx(
-                'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[64px] flex-1 rounded-none transition-colors touch-manipulation',
+                'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[56px] flex-1 rounded-none transition-colors touch-manipulation active:scale-95',
                 isActive(to, exact)
                   ? 'text-lsc-orange dark:text-lsc-orange-light'
                   : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
@@ -253,16 +430,16 @@ export default function Layout(): React.ReactElement {
               <span className="text-xs whitespace-nowrap leading-tight">{label}</span>
             </Link>
           ))}
-          <MobileMoreMenu onOpenAuth={() => {
-            setAuthModalMode('login')
-            setAuthModalOpen(true)
-          }} />
+          <MobileMoreMenu
+            onOpenAuth={handleOpenLogin}
+          />
         </div>
       </nav>
 
+      {/* Auth Modals */}
       <AuthModals
         isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
+        onClose={handleCloseAuth}
         initialMode={authModalMode}
       />
     </div>
