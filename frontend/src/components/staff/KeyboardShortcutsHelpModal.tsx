@@ -5,10 +5,10 @@
  * Organized by category for easy reference.
  */
 
-import { useEffect, useRef, useCallback } from 'react'
-import { X, Keyboard, Navigation, Zap, Settings } from 'lucide-react'
-import FocusTrap from 'focus-trap-react'
+import { useCallback } from 'react'
+import { Keyboard, Navigation, Zap, Settings } from 'lucide-react'
 import { PATRON_SHORTCUTS, type KeyboardShortcut } from '@/hooks/usePatronKeyboardShortcuts'
+import { AccessibleModal } from '../training/AccessibleModal'
 
 // ==================== Types ====================
 
@@ -23,30 +23,6 @@ export default function KeyboardShortcutsHelpModal({
   isOpen,
   onClose,
 }: KeyboardShortcutsHelpModalProps): React.ReactElement | null {
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const previousActiveElement = useRef<HTMLElement | null>(null)
-
-  // Store and restore focus
-  useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement
-      const timer = setTimeout(() => {
-        closeButtonRef.current?.focus()
-      }, 0)
-      return () => clearTimeout(timer)
-    } else if (previousActiveElement.current) {
-      previousActiveElement.current.focus()
-    }
-  }, [isOpen])
-
-  // Handle escape key
-  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
-    }
-  }, [onClose])
-
   if (!isOpen) return null
 
   // Group shortcuts by category
@@ -69,66 +45,19 @@ export default function KeyboardShortcutsHelpModal({
   )
 
   return (
-    <FocusTrap
-      active={isOpen}
-      focusTrapOptions={{
-        initialFocus: () => closeButtonRef.current,
-        allowOutsideClick: true,
-        escapeDeactivates: false,
-        fallbackFocus: () => closeButtonRef.current || document.body,
-        returnFocusOnDeactivate: true,
-      }}
+    <AccessibleModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Keyboard Shortcuts"
+      size="lg"
     >
-      <div
-        className="fixed inset-0 z-50"
-        role="presentation"
-        onKeyDown={handleKeyDown}
-      >
-        {/* Backdrop */}
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-          aria-hidden="true"
-          onClick={onClose}
-        />
+      {/* Subtitle */}
+      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+        Quick actions for patron management
+      </p>
 
-        {/* Modal */}
-        <div className="fixed inset-0 flex items-center justify-center p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="shortcuts-modal-title"
-            className="bg-lsc-white dark:bg-earth-800 rounded-2xl max-w-lg w-full shadow-xl max-h-[85vh] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/10 flex items-center justify-center">
-                  <Keyboard className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2
-                    id="shortcuts-modal-title"
-                    className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
-                  >
-                    Keyboard Shortcuts
-                  </h2>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                    Quick actions for patron management
-                  </p>
-                </div>
-              </div>
-              <button
-                ref={closeButtonRef}
-                onClick={onClose}
-                className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
-                aria-label="Close"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="p-6 overflow-y-auto max-h-[calc(85vh-88px)]">
+      {/* Content */}
+      <div className="space-y-6" style={{maxHeight: 'calc(85vh - 200px)', overflowY: 'auto'}}>
               {/* Navigation Shortcuts */}
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
@@ -169,17 +98,14 @@ export default function KeyboardShortcutsHelpModal({
               </div>
 
               {/* Tip */}
-              <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
                   <strong>Tip:</strong> Shortcuts only work when not typing in an input field.
                   Press <kbd className="px-1.5 py-0.5 mx-0.5 text-xs font-mono bg-blue-100 dark:bg-blue-800 rounded">Escape</kbd> to
                   unfocus inputs and enable shortcuts.
                 </p>
               </div>
-            </div>
-          </div>
-        </div>
       </div>
-    </FocusTrap>
+    </AccessibleModal>
   )
 }
