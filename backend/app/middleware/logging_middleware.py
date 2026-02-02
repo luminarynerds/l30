@@ -96,10 +96,13 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         # Get request body if present
         body = None
-        if method in ["POST", "PUT", "PATCH"]:
+        original_body = None
+        # Skip body reading for auth endpoints to avoid middleware conflicts
+        if method in ["POST", "PUT", "PATCH"] and "/auth/login" not in path and "/auth/register" not in path:
             try:
-                body = await request.body()
-                # Mask sensitive fields
+                original_body = await request.body()
+                body = original_body
+                # Mask sensitive fields for logging only
                 if body:
                     try:
                         body_data = json.loads(body)
@@ -111,9 +114,14 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 logger.warning(f"Failed to read request body: {e}")
                 body = b"[unable to read body]"
 
-            # Re-attach body for actual processing
+            # Re-attach original body for actual processing
+            body_sent = False
             async def receive():
-                return {"type": "http.request", "body": body}
+                nonlocal body_sent
+                if not body_sent:
+                    body_sent = True
+                    return {"type": "http.request", "body": original_body or b""}
+                return {"type": "http.disconnect"}
 
             request._receive = receive
 
