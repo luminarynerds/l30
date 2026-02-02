@@ -304,7 +304,7 @@ class OutreachDeposit(Base):
     partner = relationship("OutreachPartner", back_populates="deposits")
     collected_by = relationship("User", foreign_keys=[collected_by_id])
     refunded_by = relationship("User", foreign_keys=[refunded_by_id])
-    institutional_card = relationship("InstitutionalCard", back_populates="deposits")
+    institutional_card = relationship("InstitutionalCard", foreign_keys=[institutional_card_id], back_populates="deposits")
     bulk_checkout = relationship("BulkCheckout", back_populates="deposit")
     applications = relationship(
         "DepositApplication", back_populates="deposit",

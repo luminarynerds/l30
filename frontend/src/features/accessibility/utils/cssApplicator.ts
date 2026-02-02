@@ -265,7 +265,7 @@ export function clearThemeCache(): void {
 /**
  * Validate and merge saved settings with defaults
  * Ensures new settings are added when app is updated
- * Validates theme value to prevent invalid values like 'system' from being applied
+ * Validates theme value to ensure it's a valid theme option
  */
 export function validateAndMergeSettings(
   saved: Partial<AccessibilitySettings> | null | undefined,
@@ -290,7 +290,7 @@ export function validateAndMergeSettings(
     ...filtered,
   };
 
-  // Validate theme - if invalid (e.g., 'system' or other unsupported values), default to 'light'
+  // Validate theme - if invalid, fall back to defaults
   if (!isTheme(merged.theme)) {
     merged.theme = defaults.theme;
   }
