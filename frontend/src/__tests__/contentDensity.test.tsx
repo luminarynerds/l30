@@ -23,7 +23,7 @@ const useContentDensity = (initialDensity: ContentDensity = 'comfortable') => {
   // Apply on mount
   useEffect(() => {
     document.documentElement.setAttribute('data-content-density', density)
-  }, [])
+  }, [density])
 
   return { density, setDensity: updateDensity }
 }
@@ -72,19 +72,19 @@ describe('Content Density', () => {
 
   describe('Data Attribute Application', () => {
     it('applies data-content-density="spacious" to document', () => {
-      const { result } = renderHook(() => useContentDensity('spacious'))
+      renderHook(() => useContentDensity('spacious'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('spacious')
     })
 
     it('applies data-content-density="comfortable" to document', () => {
-      const { result } = renderHook(() => useContentDensity('comfortable'))
+      renderHook(() => useContentDensity('comfortable'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('comfortable')
     })
 
     it('applies data-content-density="compact" to document', () => {
-      const { result } = renderHook(() => useContentDensity('compact'))
+      renderHook(() => useContentDensity('compact'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('compact')
     })
@@ -189,7 +189,7 @@ describe('Content Density', () => {
     it('CSS rules apply correct padding for spacious mode', () => {
       // This would be tested with actual CSS in integration tests
       // Here we verify the attribute is set correctly
-      const { result } = renderHook(() => useContentDensity('spacious'))
+      renderHook(() => useContentDensity('spacious'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('spacious')
 
@@ -197,7 +197,7 @@ describe('Content Density', () => {
     })
 
     it('CSS rules apply correct padding for comfortable mode', () => {
-      const { result } = renderHook(() => useContentDensity('comfortable'))
+      renderHook(() => useContentDensity('comfortable'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('comfortable')
 
@@ -205,7 +205,7 @@ describe('Content Density', () => {
     })
 
     it('CSS rules apply correct padding for compact mode', () => {
-      const { result } = renderHook(() => useContentDensity('compact'))
+      renderHook(() => useContentDensity('compact'))
 
       expect(document.documentElement.getAttribute('data-content-density')).toBe('compact')
 
@@ -213,7 +213,7 @@ describe('Content Density', () => {
     })
 
     it('attribute cascades to all child elements', () => {
-      const { result } = renderHook(() => useContentDensity('spacious'))
+      renderHook(() => useContentDensity('spacious'))
 
       render(
         <div>
@@ -273,7 +273,6 @@ describe('Content Density', () => {
       render(<ContentDensitySelector />)
 
       const select = screen.getByLabelText(/content density/i)
-      const preview = screen.getByTestId('preview')
 
       await user.selectOptions(select, 'spacious')
 
@@ -398,7 +397,6 @@ describe('Content Density', () => {
   describe('Multiple Components', () => {
     it('all components use same density', () => {
       const { result: result1 } = renderHook(() => useContentDensity())
-      const { result: result2 } = renderHook(() => useContentDensity())
 
       act(() => {
         result1.current.setDensity('spacious')
@@ -416,7 +414,7 @@ describe('Content Density', () => {
       const densities: ContentDensity[] = ['spacious', 'comfortable', 'compact']
 
       densities.forEach((density) => {
-        const { result } = renderHook(() => useContentDensity(density))
+        renderHook(() => useContentDensity(density))
         expect(document.documentElement.getAttribute('data-content-density')).toBe(density)
         // All modes should maintain minimum touch target sizes (44x44px)
       })
@@ -425,7 +423,7 @@ describe('Content Density', () => {
     it('maintains readability in all density modes', () => {
       // All density modes should maintain WCAG line-height requirements
       // Line height of at least 1.5 for body text
-      const { result } = renderHook(() => useContentDensity('compact'))
+      renderHook(() => useContentDensity('compact'))
       expect(document.documentElement.getAttribute('data-content-density')).toBe('compact')
     })
 
