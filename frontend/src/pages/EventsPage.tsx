@@ -10,7 +10,6 @@ import EventFilters from '@/components/EventFilters'
 import EventCalendarView, { type CalendarViewMode } from '@/components/EventCalendarView'
 import EventAgendaView from '@/components/EventAgendaView'
 import PrintableCalendar from '@/components/PrintableCalendar'
-import EventAccessibilityControls from '@/components/EventAccessibilityControls'
 import { EventCardSkeletonList } from '@/components/skeletons/EventCardSkeleton'
 import { useEventPersonalization, type StoredRegistration } from '@/hooks/useEventPersonalization'
 import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPreferencesModal } from '@/components/events'
@@ -1254,8 +1253,6 @@ export default function EventsPage(): React.ReactElement {
             </div>
           )}
 
-          {/* Accessibility controls */}
-          <EventAccessibilityControls />
         </div>
       </div>
 
