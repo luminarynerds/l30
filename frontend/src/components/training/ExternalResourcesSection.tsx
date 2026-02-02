@@ -118,7 +118,7 @@ export default function ExternalResourcesSection({
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="bg-gray-200 dark:bg-gray-700 rounded-lg h-96 animate-pulse"
+              className="bg-gray-200 dark:bg-gray-700 rounded-lg h-96 motion-safe:animate-pulse motion-reduce:animate-none"
             />
           ))}
         </div>

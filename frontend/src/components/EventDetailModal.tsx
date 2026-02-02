@@ -1,7 +1,7 @@
 import { useId, useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Share2, Link2, Mail, Star, Check, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/services/api'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
@@ -352,7 +352,7 @@ function RelatedEventsSection({
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">You May Also Like</h3>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse flex gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
+            <div key={i} className="motion-safe:animate-pulse motion-reduce:animate-none flex gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
               <div className="w-12 h-12 bg-lsc-border dark:bg-earth-700 rounded-lg" />
               <div className="flex-1 space-y-2">
                 <div className="h-4 bg-lsc-border dark:bg-earth-700 rounded w-3/4" />
@@ -612,7 +612,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <div
                 className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
                   isUrgent
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 animate-pulse'
+                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse motion-reduce:animate-none'
                     : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
                 }`}
                 role="timer"

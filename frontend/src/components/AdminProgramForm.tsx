@@ -46,7 +46,7 @@ export default function AdminProgramForm({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, type } = e.target
-    let value: any
+    let value: boolean | string
 
     if (type === 'checkbox') {
       value = (e.target as HTMLInputElement).checked

@@ -25,8 +25,8 @@ function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySe
     'ja': { highContrast: true, fontSize: 'large' },
     'ko': { highContrast: true, fontSize: 'large' },
 
-    // Some cultures prefer different color schemes
-    'ar': { theme: 'light' }, // RTL considerations
+    // RTL languages - no theme override, use system preference
+    'ar': {}, // RTL considerations handled by CSS, not theme
 
     // European cultures may prefer system themes
     'de': { theme: 'system' },
@@ -77,7 +77,7 @@ function createDefaultSettings(): AccessibilitySettings {
     letterSpacingHeaders: 'normal',
 
     // Visual Theme
-    theme: 'light',
+    theme: 'system',
     reduceMotion: false,
     highContrast: false,
     colorBlindMode: 'none',

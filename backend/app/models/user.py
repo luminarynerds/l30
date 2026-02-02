@@ -235,6 +235,13 @@ class User(Base):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    # Privacy monitoring alerts
+    privacy_alerts = relationship(
+        "PrivacyAlert",
+        back_populates="user",
+        foreign_keys="PrivacyAlert.user_id",
+        cascade="all, delete-orphan",
+    )
 
     @property
     def full_name(self) -> str:
@@ -380,6 +387,7 @@ class RefreshToken(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
+    last_active_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="refresh_tokens")

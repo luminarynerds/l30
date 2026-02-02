@@ -23,7 +23,7 @@ export default function ReadingLogEntryForm({
   const { token } = useAuth()
   const [mode, setMode] = useState<EntryMode>('quick')
   const [success, setSuccess] = useState(false)
-  const [successData, setSuccessData] = useState<any>(null)
+  const [successData, setSuccessData] = useState<Record<string, unknown> | null>(null)
 
   // Quick entry fields
   const [minutesRead, setMinutesRead] = useState<string>('')
@@ -37,7 +37,7 @@ export default function ReadingLogEntryForm({
   const [notes, setNotes] = useState<string>('')
 
   const mutation = useMutation({
-    mutationFn: (data: any) => createLogEntry(token!, data),
+    mutationFn: (data: Record<string, unknown>) => createLogEntry(token!, data),
     onSuccess: (data) => {
       setSuccessData(data)
       setSuccess(true)

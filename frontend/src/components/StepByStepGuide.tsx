@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react'
-import { ArrowRight, Check, ExternalLink } from 'lucide-react'
+import { Check, ExternalLink } from 'lucide-react'
 import { clsx } from '../utils/helpers'
 
 export interface Step {
