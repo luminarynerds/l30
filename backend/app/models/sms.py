@@ -34,6 +34,7 @@ class SMSNotificationType(str, Enum):
     """Types of SMS notifications"""
     # Circulation notifications
     HOLD_READY = "hold_ready"
+    HOLD_EXPIRED = "hold_expired"
     DUE_DATE_REMINDER = "due_date_reminder"
     OVERDUE_NOTICE = "overdue_notice"
     CHECKOUT_RECEIPT = "checkout_receipt"
