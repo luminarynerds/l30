@@ -65,7 +65,7 @@ class EventReviewResponse(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
-    review = relationship("EventReview", backref="responses")
+    review = relationship("EventReview", back_populates="responses")
     author = relationship("User", foreign_keys=[author_id])
     moderated_by = relationship("User", foreign_keys=[moderated_by_id])
 

@@ -5,10 +5,10 @@
 
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { MessageSquare, Plus, AlertCircle, Loader2, Trash2 } from 'lucide-react'
+import { MessageSquare, Plus, Loader2, Trash2 } from 'lucide-react'
 import { clsx, formatDate } from '@/utils/helpers'
 import toast from 'react-hot-toast'
-import { ReviewResponse } from '@/services/review-response-api'
+import { ReviewResponse, eventReviewResponseAPI, strainReviewResponseAPI, indieEbookReviewResponseAPI } from '@/services/review-response-api'
 import ResponseComposerDialog from './ResponseComposerDialog'
 
 interface ReviewResponsesSectionProps {
@@ -32,11 +32,11 @@ export default function ReviewResponsesSection({
   // Determine which API to use based on review type
   const getApiModule = () => {
     if (reviewType === 'event') {
-      return require('@/services/review-response-api').eventReviewResponseAPI
+      return eventReviewResponseAPI
     } else if (reviewType === 'strain') {
-      return require('@/services/review-response-api').strainReviewResponseAPI
+      return strainReviewResponseAPI
     } else {
-      return require('@/services/review-response-api').indieEbookReviewResponseAPI
+      return indieEbookReviewResponseAPI
     }
   }
 
@@ -60,8 +60,9 @@ export default function ReviewResponsesSection({
       })
       toast.success('Response deleted')
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to delete response')
+    onError: (error: unknown) => {
+      const errorMessage = (error as Record<string, unknown>)?.response?.data?.detail as string || 'Failed to delete response'
+      toast.error(errorMessage)
     },
   })
 
@@ -153,7 +154,7 @@ function ResponseItem({
   onDelete,
   isDeleting,
   canDelete,
-  reviewType,
+  _reviewType,
 }: ResponseItemProps): React.ReactElement {
   const statusColors = {
     APPROVED: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',

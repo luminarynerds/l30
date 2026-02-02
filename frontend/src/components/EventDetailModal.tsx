@@ -1,7 +1,7 @@
 import { useId, useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Share2, Link2, Mail, Star, Check, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/services/api'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'

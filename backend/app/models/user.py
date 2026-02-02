@@ -235,6 +235,13 @@ class User(Base):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    # Privacy monitoring alerts
+    privacy_alerts = relationship(
+        "PrivacyAlert",
+        back_populates="user",
+        foreign_keys="PrivacyAlert.user_id",
+        cascade="all, delete-orphan",
+    )
 
     @property
     def full_name(self) -> str:
