@@ -17,6 +17,12 @@ import { render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Routes, Route } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { testAccessibility } from "../utils/accessibility"
+import { I18nProvider } from "../../i18n/I18nContext"
+import { AuthProvider } from "../../contexts/AuthContext"
+import { PreferencesProvider } from "../../contexts/PreferencesContext"
+import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
+import { OnboardingProvider } from "../../contexts/OnboardingContext"
+import { AccessibilityProvider } from "../../features/accessibility"
 
 // Import all public pages
 import HomePage from "../../pages/HomePage"
@@ -53,17 +59,61 @@ import VerifyEmailPage from "../../pages/VerifyEmailPage"
 // Mock API module
 vi.mock("../../services/api", () => ({
   default: {
-    get: vi.fn().mockResolvedValue({ data: [] }),
-    post: vi.fn().mockResolvedValue({ data: null }),
-    put: vi.fn().mockResolvedValue({ data: null }),
-    delete: vi.fn().mockResolvedValue({ data: null }),
+    get: vi.fn().mockResolvedValue([]),
+    post: vi.fn().mockResolvedValue(null),
+    put: vi.fn().mockResolvedValue(null),
+    delete: vi.fn().mockResolvedValue(null),
   },
+  // Auth API
   getMe: vi.fn().mockResolvedValue(null),
-  login: vi.fn(),
-  register: vi.fn(),
-  logout: vi.fn(),
-  updateMe: vi.fn(),
-  refreshAccessToken: vi.fn(),
+  login: vi.fn().mockResolvedValue({ access_token: "mock-token", token_type: "Bearer" }),
+  register: vi.fn().mockResolvedValue({ id: 1, email: "test@example.com" }),
+  logout: vi.fn().mockResolvedValue(undefined),
+  updateMe: vi.fn().mockResolvedValue(null),
+  refreshAccessToken: vi.fn().mockResolvedValue({ access_token: "mock-token", token_type: "Bearer" }),
+  // Events API
+  getEvents: vi.fn().mockResolvedValue({ data: [], items: [], total: 0, page: 1, per_page: 20 }),
+  getEventTags: vi.fn().mockResolvedValue([]),
+  getRelatedEvents: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+  registerForEvent: vi.fn().mockResolvedValue({ id: 1 }),
+  cancelRegistration: vi.fn().mockResolvedValue(undefined),
+  createEvent: vi.fn().mockResolvedValue({ id: 1 }),
+  updateEvent: vi.fn().mockResolvedValue({ id: 1 }),
+  deleteEvent: vi.fn().mockResolvedValue(undefined),
+  submitEventReview: vi.fn().mockResolvedValue({ id: 1 }),
+  getEventReviews: vi.fn().mockResolvedValue([]),
+  getEventReviewSummary: vi.fn().mockResolvedValue({ average_rating: 0, review_count: 0 }),
+  // Reading Programs API
+  getReadingPrograms: vi.fn().mockResolvedValue([]),
+  getMyRegistrations: vi.fn().mockResolvedValue([]),
+  registerForProgram: vi.fn().mockResolvedValue({ id: 1 }),
+  // Community API
+  getStaffBios: vi.fn().mockResolvedValue([]),
+  getLatestErnieSighting: vi.fn().mockResolvedValue({ id: 1, location: "Library", sighted_at: new Date().toISOString() }),
+  getCurrentCookie: vi.fn().mockResolvedValue({ id: 1, message: "Test Cookie", created_at: new Date().toISOString() }),
+  // Catalog API
+  searchCatalog: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 }),
+  getCatalogItem: vi.fn().mockResolvedValue({ id: 1, title: "Test Item" }),
+}))
+
+// Mock catalog API separately since it's imported directly
+vi.mock("../../services/catalog-api", () => ({
+  searchCatalog: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 }),
+  getCatalogItem: vi.fn().mockResolvedValue({ id: 1, title: "Test Item" }),
+}))
+
+// Mock makerspace API
+vi.mock("../../services/makerspace-api", () => ({
+  getResources: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+  getCertificationTypes: vi.fn().mockResolvedValue([]),
+  getMyCertifications: vi.fn().mockResolvedValue([]),
+  enrollInCertification: vi.fn().mockResolvedValue({ id: 1 }),
+  getMyReservations: vi.fn().mockResolvedValue([]),
+  createReservation: vi.fn().mockResolvedValue({ id: 1 }),
+  getMyJobs: vi.fn().mockResolvedValue([]),
+  submitJob: vi.fn().mockResolvedValue({ id: 1 }),
+  uploadJobFile: vi.fn().mockResolvedValue(null),
+  getQueueStatus: vi.fn().mockResolvedValue({}),
 }))
 
 // Mock fetch for any API calls
@@ -97,11 +147,23 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialRoute]}>
-        <Routes>
-          <Route path="*" element={<PageComponent />} />
-        </Routes>
-      </MemoryRouter>
+      <I18nProvider>
+        <AuthProvider>
+          <OnboardingProvider>
+            <OrganizationFeaturesProvider>
+              <AccessibilityProvider>
+                <PreferencesProvider>
+                  <MemoryRouter initialEntries={[initialRoute]}>
+                    <Routes>
+                      <Route path="*" element={<PageComponent />} />
+                    </Routes>
+                  </MemoryRouter>
+                </PreferencesProvider>
+              </AccessibilityProvider>
+            </OrganizationFeaturesProvider>
+          </OnboardingProvider>
+        </AuthProvider>
+      </I18nProvider>
     </QueryClientProvider>
   )
 }
