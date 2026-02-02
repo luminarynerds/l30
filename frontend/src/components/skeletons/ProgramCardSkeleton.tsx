@@ -7,7 +7,7 @@ import React from 'react'
 
 export function ProgramCardSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 animate-pulse" role="status" aria-label="Loading program">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading program">
       <div className="space-y-4">
         {/* Header with icon and title */}
         <div className="flex items-start gap-3">
