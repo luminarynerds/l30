@@ -247,7 +247,7 @@ export default function AdminProgramForm({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="start_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Start Date
+              Start Date <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
               type="date"
@@ -256,13 +256,17 @@ export default function AdminProgramForm({
               value={formData.start_date}
               onChange={handleChange}
               required
+              min={!program ? new Date().toISOString().split('T')[0] : undefined}
+              aria-required="true"
+              aria-describedby="start-date-hint"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
+            <p id="start-date-hint" className="sr-only">When the reading program begins</p>
           </div>
 
           <div>
             <label htmlFor="end_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              End Date
+              End Date <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
               type="date"
@@ -271,8 +275,12 @@ export default function AdminProgramForm({
               value={formData.end_date}
               onChange={handleChange}
               required
+              min={formData.start_date || new Date().toISOString().split('T')[0]}
+              aria-required="true"
+              aria-describedby="end-date-hint"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
+            <p id="end-date-hint" className="sr-only">When the reading program ends. Must be after start date.</p>
           </div>
         </div>
       </div>

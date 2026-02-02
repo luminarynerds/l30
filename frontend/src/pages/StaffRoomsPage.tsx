@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
+import { useLanguage } from "../i18n/I18nContext"
+import { getLocale } from "../i18n/localization"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   DoorOpen, Loader2, Plus, Clock, Calendar, Users,
@@ -74,10 +76,10 @@ const formatStatus = (status: string) => {
   return status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())
 }
 
-// Format date time
-const formatDateTime = (dateStr: string) => {
+// Format date time with locale support
+const formatDateTime = (dateStr: string, locale: string = "en-US") => {
   const date = new Date(dateStr)
-  return date.toLocaleString("en-US", {
+  return date.toLocaleString(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -374,6 +376,8 @@ function ReservationDetailModal({
   onClose: () => void
   onAction: () => void
 }) {
+  const { language } = useLanguage()
+  const locale = getLocale(language)
   const { data: reservation, isLoading } = useQuery({
     queryKey: ["staff-reservation-detail", reservationId],
     queryFn: () => getReservationDetails(token, reservationId),
@@ -462,10 +466,10 @@ function ReservationDetailModal({
             <Clock className="w-5 h-5 text-lsc-orange mt-0.5" />
             <div>
               <p className="text-lsc-dark dark:text-lsc-cream">
-                {formatDateTime(reservation.start_time)}
+                {formatDateTime(reservation.start_time, locale)}
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
-                to {formatDateTime(reservation.end_time)}
+                to {formatDateTime(reservation.end_time, locale)}
               </p>
             </div>
           </div>
@@ -713,6 +717,8 @@ function EquipmentFormModal({
 
 export default function StaffRoomsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { language } = useLanguage()
+  const locale = getLocale(language)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("rooms")
@@ -1198,7 +1204,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                             {reservation.room_name || `Room #${reservation.room_id}`}
                           </p>
                           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
-                            {reservation.patron_name || reservation.contact_name} - {formatDateTime(reservation.start_time)}
+                            {reservation.patron_name || reservation.contact_name} - {formatDateTime(reservation.start_time, locale)}
                           </p>
                         </div>
                         <button
@@ -1277,7 +1283,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                               {reservation.patron_name || reservation.contact_name || "Unknown"}
                             </td>
                             <td className="py-3 px-4 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {formatDateTime(reservation.start_time)}
+                              {formatDateTime(reservation.start_time, locale)}
                             </td>
                             <td className="py-3 px-4">
                               <span className={`px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(reservation.status)}`}>
