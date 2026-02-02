@@ -2,8 +2,9 @@
  * OverDrive Authentication Modal
  * Prompts user to authenticate with their library card to access OverDrive/Libby content
  */
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2, CreditCard, Smartphone, CheckCircle, AlertCircle } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { authenticateWithOverDrive } from '../../services/overdrive-api'
 
 interface OverDriveAuthModalProps {
@@ -24,6 +25,32 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const libraryCardInputRef = useRef<HTMLInputElement>(null)
+
+  const handleClose = useCallback(() => {
+    if (!loading) {
+      setLibraryCard('')
+      setPin('')
+      setError(null)
+      setSuccess(false)
+      onClose()
+    }
+  }, [loading, onClose])
+
+  // Handle Escape key
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !loading) {
+      handleClose()
+    }
+  }, [loading, handleClose])
+
+  // Focus library card input when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      libraryCardInputRef.current?.focus()
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -51,28 +78,29 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
     }
   }
 
-  const handleClose = () => {
-    if (!loading) {
-      setLibraryCard('')
-      setPin('')
-      setError(null)
-      setSuccess(false)
-      onClose()
-    }
-  }
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      onClick={handleClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="overdrive-auth-title"
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: () => libraryCardInputRef.current,
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => closeButtonRef.current || document.body,
+        returnFocusOnDeactivate: true,
+      }}
     >
       <div
-        className="relative w-full max-w-md bg-white dark:bg-earth-800 rounded-2xl shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+        onClick={handleClose}
+        role="presentation"
+        onKeyDown={handleKeyDown}
       >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="overdrive-auth-title"
+          className="relative w-full max-w-md bg-white dark:bg-earth-800 rounded-2xl shadow-xl"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-sage/20">
           <div className="flex items-center gap-3">
@@ -92,12 +120,13 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
             </div>
           </div>
           <button
+            ref={closeButtonRef}
             onClick={handleClose}
             disabled={loading}
-            className="p-2 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream rounded-lg hover:bg-sage/10 disabled:opacity-50"
-            aria-label="Close"
+            className="p-2 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream rounded-lg hover:bg-sage/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            aria-label="Close dialog"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -123,8 +152,11 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               </p>
 
               {error && (
-                <div className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">
-                  <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm"
+                >
+                  <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
@@ -134,11 +166,12 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                   htmlFor="library-card"
                   className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
                 >
-                  Library Card Number
+                  Library Card Number <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
                   <input
+                    ref={libraryCardInputRef}
                     id="library-card"
                     type="text"
                     value={libraryCard}
@@ -146,7 +179,8 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                     placeholder="Enter your library card number"
                     required
                     disabled={loading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
+                    aria-required="true"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -175,11 +209,12 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               <button
                 type="submit"
                 disabled={loading || !libraryCard}
+                aria-busy={loading}
                 className="w-full py-3 bg-lsc-orange text-white rounded-xl font-semibold hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                     Connecting...
                   </>
                 ) : (
@@ -202,7 +237,8 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }
