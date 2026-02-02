@@ -38,8 +38,6 @@ export default function ResponseComposerDialog({
   const [content, setContent] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  if (!isOpen) return null
-
   // Select API based on review type
   const getApi = () => {
     switch (reviewType) {
@@ -66,12 +64,14 @@ export default function ResponseComposerDialog({
       setError(null)
       onSuccess?.()
     },
-    onError: (error: any) => {
-      const message = error.response?.data?.detail || 'Failed to submit response'
+    onError: (error: unknown) => {
+      const message = (error as Record<string, unknown>)?.response?.data?.detail as string || 'Failed to submit response'
       setError(message)
       toast.error(message)
     },
   })
+
+  if (!isOpen) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()

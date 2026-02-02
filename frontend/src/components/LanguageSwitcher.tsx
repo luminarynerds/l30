@@ -45,8 +45,6 @@ export default function LanguageSwitcher() {
     setIsOpen(false)
   }
 
-  const currentLanguage = languages[language]
-
   return (
     <div ref={dropdownRef} className="relative">
       <button
