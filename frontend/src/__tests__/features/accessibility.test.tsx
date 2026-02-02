@@ -399,8 +399,6 @@ describe('Accessibility Features', () => {
 
   describe('Reduce Motion', () => {
     it('should respect prefers-reduced-motion', async () => {
-      const user = userEvent.setup()
-
       const mockAccessibility = {
         quietMode: false,
         focusMode: false,

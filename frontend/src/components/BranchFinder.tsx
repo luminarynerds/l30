@@ -36,7 +36,6 @@ export function BranchFinder({
   const [locationLoading, setLocationLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState<BranchType | 'all'>('all')
-  const [showMap, setShowMap] = useState(false)
 
   // Load branches
   useEffect(() => {
@@ -98,7 +97,7 @@ export function BranchFinder({
     } finally {
       setLocationLoading(false)
     }
-  }, [branches, searchQuery, selectedType])
+  }, [branches, searchQuery, selectedType, applyFilters])
 
   // Apply filters
   const applyFilters = useCallback(
