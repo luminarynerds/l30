@@ -528,7 +528,7 @@ export default function AboutPage(): React.ReactElement {
       {/* Footer attribution */}
       <footer className="py-6 bg-sage-100 dark:bg-sage-900 text-center">
         <p className="text-sm text-earth-500 dark:text-earth-500">
-          © {new Date().getFullYear()} Little Schitt Creek Regional Library System
+          © {new Date().getFullYear()} Little Schitt Creek Regional Library System, Somewhere North
         </p>
       </footer>
     </div>
