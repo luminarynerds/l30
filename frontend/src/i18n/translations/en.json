@@ -1056,7 +1056,7 @@
   "home": {
     "hero": {
       "title": "What are you looking for?",
-      "subtitle": "Books, movies, free wifi, a quiet place to work, help with something—we're here for it all. Everything's free with a library card.",
+      "subtitle": "Books, movies, wifi, a quiet place to work? We're here for all of it. Everything's free with a library card.",
       "searchPlaceholder": "Try searching for a book title, author, or topic...",
       "searchButton": "Search",
       "searchLabel": "Search catalog",
@@ -1106,11 +1106,11 @@
       },
       "askLibrarian": {
         "title": "Ask a Librarian",
-        "description": "Chat with our AI staff anytime"
+        "description": "Get help from our staff"
       },
       "makerspace": {
-        "title": "Makerspace v3.0",
-        "description": "3D print your ideas (yes, really)"
+        "title": "Makerspace",
+        "description": "3D printing, laser cutting, and more"
       },
       "businessServices": {
         "title": "Business Services",
@@ -1123,7 +1123,7 @@
     },
     "resourceCenters": {
       "title": "Free Help & Resources",
-      "subtitle": "More than books—we connect you to services that help.",
+      "subtitle": "More than books. We connect you to services that help.",
       "learnMore": "Learn more",
       "business": {
         "title": "Business Resources",
