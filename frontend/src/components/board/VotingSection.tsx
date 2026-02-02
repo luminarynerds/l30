@@ -60,7 +60,7 @@ export default function VotingSection({
         setVotes(votes)
       }
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch votes'
+      const message = _err instanceof Error ? _err.message : 'Failed to fetch votes'
       setError(message)
       toast.error(message)
       setVotes([])
@@ -83,7 +83,7 @@ export default function VotingSection({
       setShowForm(false)
       await fetchVotes()
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to create vote'
+      const message = _err instanceof Error ? _err.message : 'Failed to create vote'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -100,7 +100,7 @@ export default function VotingSection({
       setDeleteConfirm(null)
       await fetchVotes()
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete vote'
+      const message = _err instanceof Error ? _err.message : 'Failed to delete vote'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -115,7 +115,7 @@ export default function VotingSection({
       toast.success('Your vote has been recorded')
       await fetchVotes()
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to record vote'
+      const message = _err instanceof Error ? _err.message : 'Failed to record vote'
       toast.error(message)
     }
   }

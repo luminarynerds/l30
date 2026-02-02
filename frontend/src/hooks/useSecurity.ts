@@ -100,7 +100,7 @@ export function usePasswordChange(token: string | null) {
         toast.success('Password changed successfully')
         return true
       } catch (_err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to change password')
+        toast.error(_err instanceof Error ? _err.message : 'Failed to change password')
         return false
       } finally {
         setIsChanging(false)

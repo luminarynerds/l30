@@ -300,7 +300,7 @@ export default function RegisterPage(): React.ReactElement {
       setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setSuccess(true)
     } catch (_err) {
-      const authError = normalizeAuthError(err)
+      const authError = normalizeAuthError(_err)
       // Check for duplicate email error and provide helpful guidance
       if (authError.message.toLowerCase().includes('email already registered') ||
           authError.message.toLowerCase().includes('email already exists')) {

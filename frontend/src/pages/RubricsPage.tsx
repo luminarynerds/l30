@@ -35,7 +35,7 @@ export default function RubricsPage() {
       });
       setRubrics(data);
     } catch (_err) {
-      setError(err instanceof Error ? err.message : 'Failed to load rubrics');
+      setError(_err instanceof Error ? _err.message : 'Failed to load rubrics');
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export default function RubricsPage() {
       const cats = await rubricsApi.getCategories();
       setCategories(cats);
     } catch (_err) {
-      console.error('Failed to load categories:', err);
+      console.error('Failed to load categories:', _err);
     }
   };
 

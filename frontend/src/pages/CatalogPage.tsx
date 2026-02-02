@@ -490,7 +490,7 @@ export default function CatalogPage(): React.ReactElement {
         }
       }
     } catch (_err) {
-      console.error('Error loading search preferences:', err)
+      console.error('Error loading search preferences:', _err)
       localStorage.removeItem(SEARCH_PREFS_KEY)
     }
   }, [])

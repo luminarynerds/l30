@@ -43,7 +43,7 @@ export default function AdminLearningPathFormPage() {
         enforce_prerequisites: data.enforce_prerequisites,
       });
     } catch (_err) {
-      console.error("Error fetching path:", err);
+      console.error("Error fetching path:", _err);
     }
   };
 

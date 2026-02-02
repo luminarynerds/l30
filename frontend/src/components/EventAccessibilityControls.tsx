@@ -22,7 +22,7 @@ function loadSettings(): EventAccessibilitySettings {
       return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) }
     }
   } catch (_err) {
-    console.error('Failed to load accessibility settings:', err)
+    console.error('Failed to load accessibility settings:', _err)
   }
   return DEFAULT_SETTINGS
 }
@@ -32,7 +32,7 @@ function saveSettings(settings: EventAccessibilitySettings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
   } catch (_err) {
-    console.error('Failed to save accessibility settings:', err)
+    console.error('Failed to save accessibility settings:', _err)
   }
 }
 

@@ -45,7 +45,7 @@ const useAutoSave = <T,>({
       previousDataRef.current = data
     } catch (_err) {
       setStatus('error')
-      setError(err as Error)
+      setError(_err as Error)
     }
   }, [data, onSave, enabled])
 

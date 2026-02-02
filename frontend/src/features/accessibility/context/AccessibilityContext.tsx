@@ -133,8 +133,8 @@ export function AccessibilityProvider({
       setIsInitialized(true);
       return loadedSettings;
     } catch (_err) {
-      logger.error('Failed to load accessibility settings:', err);
-      setError(err as Error);
+      logger.error('Failed to load accessibility settings:', _err);
+      setError(_err as Error);
       setIsInitialized(true);
       return DEFAULT_SETTINGS; // Fallback to defaults
     }
@@ -153,8 +153,8 @@ export function AccessibilityProvider({
         }));
         setError(null); // Clear any previous errors on successful update
       } catch (_err) {
-        logger.error(`Failed to update accessibility setting ${key}:`, err);
-        setError(err as Error);
+        logger.error(`Failed to update accessibility setting ${key}:`, _err);
+        setError(_err as Error);
       }
     },
     []
@@ -169,8 +169,8 @@ export function AccessibilityProvider({
       setError(null);
       logger.info('Accessibility settings reset to defaults');
     } catch (_err) {
-      logger.error('Failed to reset accessibility settings:', err);
-      setError(err as Error);
+      logger.error('Failed to reset accessibility settings:', _err);
+      setError(_err as Error);
     }
   }, []);
 

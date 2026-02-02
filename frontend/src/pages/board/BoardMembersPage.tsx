@@ -47,7 +47,7 @@ export default function BoardMembersPage() {
         setMembers(sortedMembers);
       } catch (_err) {
         setError("Unable to load board members");
-        console.error(err);
+        console.error(_err);
       } finally {
         setLoading(false);
       }

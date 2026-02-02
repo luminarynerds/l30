@@ -128,7 +128,7 @@ export default function AccountPage(): React.ReactElement {
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Authentication failed')
+      toast.error(_err instanceof Error ? _err.message : 'Authentication failed')
     } finally {
       setIsSubmitting(false)
     }
@@ -169,7 +169,7 @@ export default function AccountPage(): React.ReactElement {
         setPasswordFormData({ currentPassword: '', newPassword: '', confirmPassword: '' })
       }
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to change password')
+      toast.error(_err instanceof Error ? _err.message : 'Failed to change password')
     }
   }
 
@@ -575,7 +575,7 @@ export default function AccountPage(): React.ReactElement {
                           const item = await lookupItemByBarcode(barcodeInput.trim())
                           setScannedItem(item)
                         } catch (_err) {
-                          setLookupError(err instanceof Error ? err.message : 'Item not found')
+                          setLookupError(_err instanceof Error ? _err.message : 'Item not found')
                         } finally {
                           setIsLookingUp(false)
                         }
@@ -681,7 +681,7 @@ export default function AccountPage(): React.ReactElement {
                                   setBarcodeInput('')
                                   checkouts.fetch()
                                 } catch (_err) {
-                                  toast.error(err instanceof Error ? err.message : 'Checkout failed')
+                                  toast.error(_err instanceof Error ? _err.message : 'Checkout failed')
                                 } finally {
                                   setIsCheckingOut(false)
                                 }

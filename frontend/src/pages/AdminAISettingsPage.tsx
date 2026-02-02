@@ -113,7 +113,7 @@ export default function AdminAISettingsPage() {
       if (brief) setBriefConfig(brief.config_value);
       if (ollama) setOllamaConfig(ollama.config_value);
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
       toast.error("Failed to load AI settings");
     } finally {
       setLoading(false);
@@ -127,7 +127,7 @@ export default function AdminAISettingsPage() {
       toast.success("Configuration saved");
       fetchData();
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
       toast.error("Failed to save configuration");
     } finally {
       setSaving(false);
@@ -147,7 +147,7 @@ export default function AdminAISettingsPage() {
       });
       setTestResult(result);
     } catch (_err) {
-      console.error(err);
+      console.error(_err);
       setTestResult({ success: false, error: "Request failed" });
     } finally {
       setTesting(false);

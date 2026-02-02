@@ -86,7 +86,7 @@ export default function AddUserModal({
       onSuccess()
       onClose()
     } catch (_err) {
-      const message = err instanceof Error ? err.message : 'Failed to create user'
+      const message = _err instanceof Error ? _err.message : 'Failed to create user'
       toast.error(message)
       setErrors({ submit: message })
     } finally {
@@ -192,11 +192,12 @@ export default function AddUserModal({
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-user-password" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Password *
               </label>
               <div className="relative">
                 <input
+                  id="add-user-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}
@@ -230,10 +231,11 @@ export default function AddUserModal({
 
             {/* First Name */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-user-first-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 First Name
               </label>
               <input
+                id="add-user-first-name"
                 type="text"
                 name="first_name"
                 value={formData.first_name}
@@ -245,10 +247,11 @@ export default function AddUserModal({
 
             {/* Last Name */}
             <div>
-              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-user-last-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Last Name
               </label>
               <input
+                id="add-user-last-name"
                 type="text"
                 name="last_name"
                 value={formData.last_name}

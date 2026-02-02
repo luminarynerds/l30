@@ -59,7 +59,7 @@ export default function AdminAboutUsPage() {
       toast.success("Cookie of the week updated!")
       setCookieForm({ flavor: "", description: "", recipe_url: "", is_classic_recipe: false })
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Error setting cookie")
+      toast.error(_err instanceof Error ? _err.message : "Error setting cookie")
     } finally {
       setIsLoading(false)
     }
@@ -90,7 +90,7 @@ export default function AdminAboutUsPage() {
       toast.success("Ernie sighting reported!")
       setErnieForm({ location: "", activity: "" })
     } catch (_err) {
-      toast.error(err instanceof Error ? err.message : "Error reporting sighting")
+      toast.error(_err instanceof Error ? _err.message : "Error reporting sighting")
     } finally {
       setIsLoading(false)
     }

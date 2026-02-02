@@ -17,7 +17,7 @@ export default function NeuroInclusiveControls() {
         try {
           return JSON.parse(stored)
         } catch (_err) {
-          console.error('Failed to parse neurodivergent settings:', err)
+          console.error('Failed to parse neurodivergent settings:', _err)
         }
       }
     }
@@ -30,7 +30,7 @@ export default function NeuroInclusiveControls() {
       try {
         localStorage.setItem('lsc-neurodivergent-settings', JSON.stringify(settings))
       } catch (_err) {
-        console.error('Failed to save neurodivergent settings:', err)
+        console.error('Failed to save neurodivergent settings:', _err)
       }
     }
   }, [settings])
