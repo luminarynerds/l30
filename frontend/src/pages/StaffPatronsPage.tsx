@@ -15,7 +15,6 @@ import {
   PatronCheckout,
   Hold,
   PatronStatistics,
-  AtRiskPatron,
 } from "../services/api"
 import {
   BulkOperationsPanel,
@@ -28,12 +27,9 @@ import {
   makePartialPayment,
   createPaymentPlan,
   getPaymentPlan,
-  updatePaymentPlan,
-  recordPaymentPlanPayment,
   getReceipt,
   getPatronFineAnalytics,
   Fine,
-  PaymentHistory,
   PaymentPlan,
   FineHistoryResponse,
   FineAnalyticsResponse,
@@ -70,7 +66,6 @@ import {
   // Bulk operations
   bulkBlockPatrons,
   bulkWaiveFines,
-  bulkSendNotification,
   exportPatrons,
 } from "../services/staff-api"
 import {
