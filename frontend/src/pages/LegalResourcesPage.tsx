@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   Scale,
   ExternalLink,
@@ -16,123 +17,26 @@ import {
   Trash2,
   AlertCircle,
   CheckCircle,
+  Loader2,
+  BookOpen,
+  Calendar,
 } from 'lucide-react'
+import {
+  getLegalTopics,
+  getLegalGuides,
+  getLegalForms,
+  getUpcomingLegalClinics,
+  getLegalProviders,
+  type LegalTopic,
+  type LegalGuideSummary,
+  type LegalForm,
+  type LegalClinicSummary,
+  type LegalProviderSummary,
+} from '../services/legal-api'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
-interface QuickLink {
-  name: string
-  url: string
-}
-
-interface QuickAccessSection {
-  title: string
-  icon: React.ReactNode
-  links: QuickLink[]
-}
-
-const quickAccessSections: QuickAccessSection[] = [
-  {
-    title: 'Legal Aid',
-    icon: <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'North of Somewhere Legal Aid', url: '#' },
-      { name: 'Pro Bono NOS', url: '#' },
-      { name: 'Community Legal Clinic', url: '#' },
-    ],
-  },
-  {
-    title: 'Court Resources',
-    icon: <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Regional Court Forms', url: '#' },
-      { name: 'Small Claims Court Guide', url: '#' },
-      { name: 'Family Court Information', url: '#' },
-    ],
-  },
-  {
-    title: 'Housing & Tenants',
-    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Landlord and Tenant Board', url: '#' },
-      { name: 'Tenant Rights NOS', url: '#' },
-      { name: 'Housing Help Centre', url: '#' },
-    ],
-  },
-  {
-    title: 'Family Law',
-    icon: <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Family Law Information Centre', url: '#' },
-      { name: 'Child Support Guidelines', url: '#' },
-      { name: 'Separation & Divorce Help', url: '#' },
-    ],
-  },
-]
-
-const categories = [
-  { id: 'family', label: 'Family Law', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'housing', label: 'Housing & Tenants', icon: <Home aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'employment', label: 'Employment Law', icon: <Briefcase aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'consumer', label: 'Consumer Rights', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'immigration', label: 'Immigration', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
-]
-
-const legalClinics = [
-  {
-    name: 'Little Schitt Creek Community Legal Clinic',
-    description: 'Free legal advice for low-income residents',
-    address: '200 Justice Lane',
-    phone: '(555) 123-5678',
-    hours: 'Mon-Fri: 9 AM - 5 PM',
-    services: ['Housing', 'Employment', 'Social Benefits'],
-  },
-  {
-    name: 'Pro Bono Law Clinic at Library',
-    description: 'Volunteer lawyers provide free consultations',
-    address: '123 Main Street (Library)',
-    phone: '(555) 123-4567',
-    hours: 'Saturdays: 10 AM - 2 PM',
-    services: ['General Legal Advice', 'Document Review'],
-  },
-  {
-    name: 'Family Law Information Centre',
-    description: 'Help with family court matters',
-    address: '300 Court Street',
-    phone: '(555) 123-9012',
-    hours: 'Mon-Fri: 8:30 AM - 4:30 PM',
-    services: ['Divorce', 'Custody', 'Support'],
-  },
-]
-
-const commonForms = [
-  {
-    name: 'Small Claims Court - Plaintiff Claim',
-    description: 'Form 7A - Start a claim for up to $35,000',
-    category: 'Civil',
-  },
-  {
-    name: 'Application for Landlord Tenant Board',
-    description: 'L1 - Apply to evict tenant for non-payment',
-    category: 'Housing',
-  },
-  {
-    name: 'Simple Divorce Application',
-    description: 'Form 8A - Uncontested divorce application',
-    category: 'Family',
-  },
-  {
-    name: 'Power of Attorney for Property',
-    description: 'Legal document for financial decisions',
-    category: 'Estate',
-  },
-  {
-    name: 'Name Change Application',
-    description: 'Adult name change request form',
-    category: 'Personal',
-  },
-]
-
+// Privacy tab static data (external reference links)
 interface RemovalResource {
   name: string
   description: string
@@ -245,8 +149,8 @@ const removalSteps: RemovalStep[] = [
   },
   {
     step: 4,
-    title: 'Use Google\'s Removal Tools',
-    description: 'If the source removes the content but it still appears in Google, use Google\'s outdated content removal tool.',
+    title: "Use Google's Removal Tools",
+    description: "If the source removes the content but it still appears in Google, use Google's outdated content removal tool.",
   },
   {
     step: 5,
@@ -260,10 +164,71 @@ const removalSteps: RemovalStep[] = [
   },
 ]
 
+// Category icons for topics
+const getCategoryIcon = (slug: string) => {
+  const icons: Record<string, React.ReactNode> = {
+    family: <Heart aria-hidden="true" className="w-4 h-4" />,
+    housing: <Home aria-hidden="true" className="w-4 h-4" />,
+    employment: <Briefcase aria-hidden="true" className="w-4 h-4" />,
+    consumer: <Users aria-hidden="true" className="w-4 h-4" />,
+    immigration: <FileText aria-hidden="true" className="w-4 h-4" />,
+  }
+  return icons[slug] || <Scale aria-hidden="true" className="w-4 h-4" />
+}
+
 export default function LegalResourcesPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const [activeCategory, setActiveCategory] = useState<number | null>(null)
+
+  // Fetch legal topics
+  const { data: topicsData, isLoading: topicsLoading } = useQuery({
+    queryKey: ['legal-topics'],
+    queryFn: () => getLegalTopics({ is_active: true, limit: 50 }),
+  })
+
+  // Fetch legal guides
+  const { data: guidesData, isLoading: guidesLoading } = useQuery({
+    queryKey: ['legal-guides', activeCategory],
+    queryFn: () => getLegalGuides({
+      topic_id: activeCategory || undefined,
+      limit: 20
+    }),
+  })
+
+  // Fetch legal forms
+  const { data: formsData, isLoading: formsLoading } = useQuery({
+    queryKey: ['legal-forms', searchQuery],
+    queryFn: () => getLegalForms({
+      query: searchQuery || undefined,
+      limit: 50
+    }),
+  })
+
+  // Fetch upcoming clinics
+  const { data: clinicsData, isLoading: clinicsLoading } = useQuery({
+    queryKey: ['legal-clinics-upcoming'],
+    queryFn: () => getUpcomingLegalClinics({ days: 60, limit: 10 }),
+  })
+
+  // Fetch legal providers
+  const { data: providersData, isLoading: providersLoading } = useQuery({
+    queryKey: ['legal-providers'],
+    queryFn: () => getLegalProviders({ is_active: true, limit: 20 }),
+  })
+
+  const topics = topicsData?.topics || []
+  const guides = guidesData?.guides || []
+  const forms = formsData?.forms || []
+  const clinics = clinicsData || []
+  const providers = providersData?.providers || []
+
+  // Filter guides by search query
+  const filteredGuides = guides.filter(guide =>
+    !searchQuery ||
+    guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    guide.summary?.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'resources', label: 'Legal Resources', icon: <Scale aria-hidden="true" className="w-4 h-4" /> },
@@ -271,6 +236,22 @@ export default function LegalResourcesPage(): React.ReactElement {
     { id: 'forms', label: 'Common Forms', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
     { id: 'privacy', label: 'Online Privacy & Removal', icon: <Shield aria-hidden="true" className="w-4 h-4" /> },
   ]
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
+  const formatTime = (timeStr: string) => {
+    const [hours, minutes] = timeStr.split(':')
+    const hour = parseInt(hours)
+    const ampm = hour >= 12 ? 'PM' : 'AM'
+    const hour12 = hour % 12 || 12
+    return `${hour12}:${minutes} ${ampm}`
+  }
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
@@ -304,52 +285,58 @@ export default function LegalResourcesPage(): React.ReactElement {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
-              Quick Access to Legal Help
-            </h2>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {quickAccessSections.map((section) => (
-              <div
-                key={section.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  {section.icon}
-                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+        {/* Quick Access - Legal Aid Providers */}
+        {providers.length > 0 && (
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
+            <div className="flex items-center gap-2 mb-6">
+              <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                Quick Access to Legal Help
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {providers.slice(0, 4).map((provider) => (
+                <div
+                  key={provider.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate">{provider.name}</h3>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    {provider.phone && (
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <Phone aria-hidden="true" className="w-4 h-4" />
+                        {provider.phone}
+                      </p>
+                    )}
+                    {provider.city && (
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <MapPin aria-hidden="true" className="w-4 h-4" />
+                        {provider.city}, {provider.state}
+                      </p>
+                    )}
+                    {provider.virtual_services && (
+                      <span className="inline-block px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">
+                        Virtual Available
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <ul className="space-y-2">
-                  {section.links.map((link) => (
-                    <li key={link.name}>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
-                      >
-                        {link.name}
-                        <ExternalLink aria-hidden="true" className="w-3 h-3" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6">
+          <nav className="flex gap-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
+                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
@@ -372,85 +359,179 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
-                    placeholder="Search legal resources..." aria-label="Search legal resources"
+                    placeholder="Search legal guides and resources..."
+                    aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Categories */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {categories.map((cat) => (
+            {/* Categories/Topics */}
+            {topicsLoading ? (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
+              </div>
+            ) : topics.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-8">
                 <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
+                  onClick={() => setActiveCategory(null)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
-                    activeCategory === cat.id
+                    activeCategory === null
                       ? 'bg-lsc-orange text-white border-lsc-600'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
                   }`}
                 >
-                  {cat.icon}
-                  <span className="text-sm font-medium">{cat.label}</span>
+                  <Scale aria-hidden="true" className="w-4 h-4" />
+                  <span className="text-sm font-medium">All Topics</span>
                 </button>
-              ))}
-            </div>
+                {topics.map((topic) => (
+                  <button
+                    key={topic.id}
+                    onClick={() => setActiveCategory(activeCategory === topic.id ? null : topic.id)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+                      activeCategory === topic.id
+                        ? 'bg-lsc-orange text-white border-lsc-600'
+                        : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                    }`}
+                  >
+                    {getCategoryIcon(topic.slug)}
+                    <span className="text-sm font-medium">{topic.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
-            {/* Empty State */}
-            <div className="text-center py-16">
-              <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                No legal resources found
-              </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Try adjusting your search or filters, or check back soon for new resources.
-              </p>
-            </div>
+            {/* Guides */}
+            {guidesLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : filteredGuides.length > 0 ? (
+              <div className="grid md:grid-cols-2 gap-6">
+                {filteredGuides.map((guide) => (
+                  <div
+                    key={guide.id}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
+                        <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{guide.title}</h3>
+                        {guide.summary && (
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                            {guide.summary}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {guide.topic_name && (
+                            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                              {guide.topic_name}
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                            {guide.reading_level.replace('_', ' ')}
+                          </span>
+                          {guide.is_featured && (
+                            <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">
+                              Featured
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No legal guides found
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  {searchQuery || activeCategory
+                    ? 'Try adjusting your search or filters.'
+                    : 'Legal guides will appear here once they are added to the system.'}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === 'clinics' && (
           <div className="space-y-6">
-            {legalClinics.map((clinic) => (
-              <div
-                key={clinic.name}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{clinic.name}</h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{clinic.description}</p>
-                    <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                        <MapPin aria-hidden="true" className="w-4 h-4" />
-                        {clinic.address}
-                      </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                        <Phone aria-hidden="true" className="w-4 h-4" />
-                        {clinic.phone}
-                      </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                        <Clock aria-hidden="true" className="w-4 h-4" />
-                        {clinic.hours}
-                      </p>
+            {clinicsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : clinics.length > 0 ? (
+              clinics.map((clinic) => (
+                <div
+                  key={clinic.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                >
+                  <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-start gap-3 mb-2">
+                        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
+                        {clinic.is_virtual && (
+                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                            Virtual
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <Calendar aria-hidden="true" className="w-4 h-4" />
+                          {formatDate(clinic.date)}
+                        </p>
+                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <Clock aria-hidden="true" className="w-4 h-4" />
+                          {formatTime(clinic.start_time)} - {formatTime(clinic.end_time)}
+                        </p>
+                        {clinic.location_name && (
+                          <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <MapPin aria-hidden="true" className="w-4 h-4" />
+                            {clinic.location_name}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        clinic.spots_available > 0
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                          : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                      }`}>
+                        {clinic.spots_available > 0
+                          ? `${clinic.spots_available} spots available`
+                          : 'Full'}
+                      </span>
+                      {clinic.topic_name && (
+                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium">
+                          {clinic.topic_name}
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {clinic.services.map((service) => (
-                      <span
-                        key={service}
-                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium"
-                      >
-                        {service}
-                      </span>
-                    ))}
-                  </div>
                 </div>
+              ))
+            ) : (
+              <div className="text-center py-16">
+                <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No upcoming clinics
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Check back soon for scheduled legal clinics.
+                </p>
               </div>
-            ))}
+            )}
 
             {/* Emergency Help */}
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
@@ -460,11 +541,11 @@ export default function LegalResourcesPage(): React.ReactElement {
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
-                  href="tel:18003870747"
+                  href="tel:18005555555"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl text-sm font-medium transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
-                  NOS Legal Aid: 1-800-555-HELP
+                  NOS Legal Aid: 1-800-555-5555
                 </a>
               </div>
             </div>
@@ -473,29 +554,98 @@ export default function LegalResourcesPage(): React.ReactElement {
 
         {activeTab === 'forms' && (
           <div className="space-y-4">
-            {commonForms.map((form) => (
-              <div
-                key={form.name}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 flex justify-between items-center"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
-                    <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{form.name}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.description}</p>
-                    <span className="inline-block mt-2 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
-                      {form.category}
-                    </span>
-                  </div>
+            {/* Search for forms */}
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
+              <div className="flex gap-4">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <input
+                    type="text"
+                    placeholder="Search legal forms..."
+                    aria-label="Search legal forms"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  />
                 </div>
-                <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors flex items-center gap-2">
-                  <ExternalLink aria-hidden="true" className="w-4 h-4" />
-                  View Form
-                </button>
               </div>
-            ))}
+            </div>
+
+            {formsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              </div>
+            ) : forms.length > 0 ? (
+              forms.map((form) => (
+                <div
+                  key={form.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 flex justify-between items-center"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
+                      <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">
+                        {form.plain_language_title || form.title}
+                      </h3>
+                      {form.description && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.description}</p>
+                      )}
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {form.form_number && (
+                          <span className="inline-block px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                            {form.form_number}
+                          </span>
+                        )}
+                        {form.topic_name && (
+                          <span className="inline-block px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                            {form.topic_name}
+                          </span>
+                        )}
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs ${
+                          form.difficulty_level === 'simple'
+                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                            : form.difficulty_level === 'complex'
+                            ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                            : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+                        }`}>
+                          {form.difficulty_level}
+                        </span>
+                        {form.filing_fee !== null && form.filing_fee > 0 && (
+                          <span className="inline-block px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                            Fee: ${form.filing_fee}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  {form.form_url && (
+                    <a
+                      href={form.form_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors flex items-center gap-2"
+                    >
+                      <ExternalLink aria-hidden="true" className="w-4 h-4" />
+                      View Form
+                    </a>
+                  )}
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-16">
+                <FileText aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No forms found
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  {searchQuery
+                    ? 'Try adjusting your search.'
+                    : 'Legal forms will appear here once they are added to the system.'}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
