@@ -1041,14 +1041,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : history.length === 0 ? (
+                  ) : (history.history?.length ?? 0) === 0 ? (
                     <div className="text-center py-12">
                       <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      {history.map(item => (
+                      {history.history.map(item => (
                         <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
                           {item.item_author && (
