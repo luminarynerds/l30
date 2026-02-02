@@ -7,7 +7,7 @@ import React from 'react'
 
 export function CatalogItemSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 animate-pulse" role="status" aria-label="Loading catalog item">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading catalog item">
       <div className="flex gap-4">
         {/* Cover placeholder */}
         <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded flex-shrink-0" />
