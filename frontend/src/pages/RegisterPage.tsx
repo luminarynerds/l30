@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CheckCircle, Mail } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CheckCircle, Mail, Check } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateRegistration, validateEmail, validatePassword, validateName, validatePhone } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
@@ -8,31 +8,112 @@ import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
 import { resendVerification } from '../services/api'
 
+// Common email domain typos and their corrections
+const EMAIL_TYPO_CORRECTIONS: Record<string, string> = {
+  'gmial.com': 'gmail.com',
+  'gmai.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'hotmal.com': 'hotmail.com',
+  'hotmai.com': 'hotmail.com',
+  'hotmail.co': 'hotmail.com',
+  'hitmail.com': 'hotmail.com',
+  'outloo.com': 'outlook.com',
+  'outlok.com': 'outlook.com',
+  'outlook.co': 'outlook.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'yahoo.co': 'yahoo.com',
+  'yhoo.com': 'yahoo.com',
+  'icloud.co': 'icloud.com',
+  'icoud.com': 'icloud.com',
+}
+
+// Calculate password strength (0-4)
+const getPasswordStrength = (password: string): { score: number; label: string; color: string } => {
+  if (!password) return { score: 0, label: '', color: '' }
+
+  let score = 0
+
+  // Length checks
+  if (password.length >= 8) score++
+  if (password.length >= 12) score++
+
+  // Character variety checks
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++
+  if (/\d/.test(password)) score++
+  if (/[^a-zA-Z0-9]/.test(password)) score++
+
+  // Cap at 4
+  score = Math.min(score, 4)
+
+  const labels = ['Weak', 'Fair', 'Good', 'Strong', 'Excellent']
+  const colors = [
+    'bg-red-500',
+    'bg-orange-500',
+    'bg-yellow-500',
+    'bg-green-500',
+    'bg-green-600'
+  ]
+
+  return { score, label: labels[score], color: colors[score] }
+}
+
 export default function RegisterPage(): React.ReactElement {
   const navigate = useNavigate()
   const { register } = useAuth()
   const { t } = useTranslation()
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [libraryCard, setLibraryCard] = useState('')
   const [resendingEmail, setResendingEmail] = useState(false)
   const [resendSuccess, setResendSuccess] = useState(false)
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null)
+
+  // Field refs for auto-focus on error
+  const fieldRefs = {
+    first_name: useRef<HTMLInputElement>(null),
+    last_name: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
+    password: useRef<HTMLInputElement>(null),
+    confirm_password: useRef<HTMLInputElement>(null),
+  }
 
   // Field-level errors for inline validation
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   // Track which fields have been touched (for showing errors only after interaction)
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({})
+  // Track which fields are valid (for showing checkmarks)
+  const [validFields, setValidFields] = useState<Record<string, boolean>>({})
 
   const [formData, setFormData] = useState({
     email: '',
     password: '',
+    confirm_password: '',
     first_name: '',
     last_name: '',
     phone: '',
     address: '',
   })
+
+  // Check for email typos
+  const checkEmailTypo = (email: string): string | null => {
+    const parts = email.split('@')
+    if (parts.length !== 2) return null
+
+    const domain = parts[1].toLowerCase()
+    const correction = EMAIL_TYPO_CORRECTIONS[domain]
+
+    if (correction) {
+      return `${parts[0]}@${correction}`
+    }
+    return null
+  }
 
   // Validate a single field and update fieldErrors
   const validateField = (fieldName: string, value: string): string | undefined => {
@@ -51,6 +132,15 @@ export default function RegisterPage(): React.ReactElement {
       case 'password':
         result = validatePassword(value)
         break
+      case 'confirm_password':
+        if (!value) {
+          result = { isValid: false, error: 'Please confirm your password' }
+        } else if (value !== formData.password) {
+          result = { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH }
+        } else {
+          result = { isValid: true }
+        }
+        break
       case 'phone':
         result = validatePhone(value)
         break
@@ -64,7 +154,9 @@ export default function RegisterPage(): React.ReactElement {
   // Handle field blur - validate and show error if touched
   const handleBlur = (fieldName: string) => {
     setTouchedFields(prev => ({ ...prev, [fieldName]: true }))
-    const error = validateField(fieldName, formData[fieldName as keyof typeof formData])
+    const value = formData[fieldName as keyof typeof formData]
+    const error = validateField(fieldName, value)
+
     setFieldErrors(prev => {
       if (error) {
         return { ...prev, [fieldName]: error }
@@ -73,11 +165,26 @@ export default function RegisterPage(): React.ReactElement {
         return rest
       }
     })
+
+    // Update valid fields status
+    setValidFields(prev => ({ ...prev, [fieldName]: !error && value.length > 0 }))
+
+    // Check for email typos on blur
+    if (fieldName === 'email' && !error) {
+      const suggestion = checkEmailTypo(value)
+      setEmailSuggestion(suggestion)
+    }
   }
 
   // Handle field change - clear error if field becomes valid
   const handleChange = (fieldName: string, value: string) => {
     setFormData(prev => ({ ...prev, [fieldName]: value }))
+
+    // Clear email suggestion when user types
+    if (fieldName === 'email') {
+      setEmailSuggestion(null)
+    }
+
     // Only validate if field was already touched
     if (touchedFields[fieldName]) {
       const error = validateField(fieldName, value)
@@ -89,6 +196,36 @@ export default function RegisterPage(): React.ReactElement {
           return rest
         }
       })
+      setValidFields(prev => ({ ...prev, [fieldName]: !error && value.length > 0 }))
+    }
+
+    // Also revalidate confirm_password when password changes
+    if (fieldName === 'password' && touchedFields.confirm_password) {
+      const confirmError = formData.confirm_password && value !== formData.confirm_password
+        ? AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH
+        : undefined
+      setFieldErrors(prev => {
+        if (confirmError) {
+          return { ...prev, confirm_password: confirmError }
+        } else if (formData.confirm_password) {
+          const { confirm_password: _, ...rest } = prev
+          return rest
+        }
+        return prev
+      })
+      setValidFields(prev => ({
+        ...prev,
+        confirm_password: !confirmError && formData.confirm_password.length > 0 && value === formData.confirm_password
+      }))
+    }
+  }
+
+  // Accept email suggestion
+  const acceptEmailSuggestion = () => {
+    if (emailSuggestion) {
+      setFormData(prev => ({ ...prev, email: emailSuggestion }))
+      setEmailSuggestion(null)
+      setValidFields(prev => ({ ...prev, email: true }))
     }
   }
 
@@ -107,30 +244,57 @@ export default function RegisterPage(): React.ReactElement {
     }
   }
 
+  // Focus first field with error
+  const focusFirstError = (errors: Record<string, string>) => {
+    const fieldOrder = ['first_name', 'last_name', 'email', 'password', 'confirm_password']
+    for (const field of fieldOrder) {
+      if (errors[field] && fieldRefs[field as keyof typeof fieldRefs]?.current) {
+        fieldRefs[field as keyof typeof fieldRefs].current?.focus()
+        fieldRefs[field as keyof typeof fieldRefs].current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        break
+      }
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
     // Mark all required fields as touched on submit
-    setTouchedFields({
+    const requiredTouched = {
       first_name: true,
       last_name: true,
       email: true,
       password: true,
-    })
+      confirm_password: true,
+    }
+    setTouchedFields(requiredTouched)
+
+    // Validate confirm password
+    const confirmPasswordError = formData.confirm_password !== formData.password
+      ? AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH
+      : undefined
 
     // Validate form before submission
     const validationResult = validateRegistration(formData)
-    if (!validationResult.isValid) {
-      setFieldErrors(validationResult.errors)
-      setError(Object.values(validationResult.errors)[0] || t('auth.genericRegisterError'))
+    const allErrors = {
+      ...validationResult.errors,
+      ...(confirmPasswordError ? { confirm_password: confirmPasswordError } : {})
+    }
+
+    if (!validationResult.isValid || confirmPasswordError) {
+      setFieldErrors(allErrors)
+      setError(Object.values(allErrors)[0] || t('auth.genericRegisterError'))
+      focusFirstError(allErrors)
       return
     }
 
     setIsLoading(true)
 
     try {
-      await register(formData)
+      // Don't send confirm_password to the API
+      const { confirm_password: _, ...registrationData } = formData
+      await register(registrationData)
       setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
       setSuccess(true)
     } catch (err) {
@@ -156,6 +320,22 @@ export default function RegisterPage(): React.ReactElement {
       return () => clearTimeout(timer)
     }
   }, [success, navigate])
+
+  // Password strength calculation
+  const passwordStrength = getPasswordStrength(formData.password)
+
+  // Helper to get field styling based on validation state
+  const getFieldClassName = (fieldName: string, baseClass: string = '') => {
+    const hasError = fieldErrors[fieldName] && touchedFields[fieldName]
+    const isValid = validFields[fieldName] && touchedFields[fieldName]
+
+    if (hasError) {
+      return `${baseClass} border-red-500 dark:border-red-500`
+    } else if (isValid) {
+      return `${baseClass} border-green-500 dark:border-green-500`
+    }
+    return `${baseClass} border-lsc-border dark:border-earth-700`
+  }
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
@@ -232,25 +412,27 @@ export default function RegisterPage(): React.ReactElement {
                   <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                     {t('auth.firstName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
-                  <input
-                    id="first-name"
-                    type="text"
-                    required
-                    aria-required="true"
-                    aria-invalid={!!fieldErrors.first_name}
-                    aria-describedby={fieldErrors.first_name ? 'first-name-error' : undefined}
-                    autoFocus
-                    value={formData.first_name}
-                    onChange={(e) => handleChange('first_name', e.target.value)}
-                    onBlur={() => handleBlur('first_name')}
-                    className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
-                      fieldErrors.first_name && touchedFields.first_name
-                        ? 'border-red-500 dark:border-red-500'
-                        : 'border-lsc-border dark:border-earth-700'
-                    }`}
-                    placeholder={t('auth.firstNamePlaceholder')}
-                    maxLength={100}
-                  />
+                  <div className="relative">
+                    <input
+                      ref={fieldRefs.first_name}
+                      id="first-name"
+                      type="text"
+                      required
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.first_name}
+                      aria-describedby={fieldErrors.first_name ? 'first-name-error' : undefined}
+                      autoFocus
+                      value={formData.first_name}
+                      onChange={(e) => handleChange('first_name', e.target.value)}
+                      onBlur={() => handleBlur('first_name')}
+                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('first_name')}`}
+                      placeholder={t('auth.firstNamePlaceholder')}
+                      maxLength={100}
+                    />
+                    {validFields.first_name && touchedFields.first_name && (
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                    )}
+                  </div>
                   {fieldErrors.first_name && touchedFields.first_name && (
                     <p id="first-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                       {fieldErrors.first_name}
@@ -262,24 +444,26 @@ export default function RegisterPage(): React.ReactElement {
                   <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                     {t('auth.lastName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
-                  <input
-                    id="last-name"
-                    type="text"
-                    required
-                    aria-required="true"
-                    aria-invalid={!!fieldErrors.last_name}
-                    aria-describedby={fieldErrors.last_name ? 'last-name-error' : undefined}
-                    value={formData.last_name}
-                    onChange={(e) => handleChange('last_name', e.target.value)}
-                    onBlur={() => handleBlur('last_name')}
-                    className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
-                      fieldErrors.last_name && touchedFields.last_name
-                        ? 'border-red-500 dark:border-red-500'
-                        : 'border-lsc-border dark:border-earth-700'
-                    }`}
-                    placeholder={t('auth.lastNamePlaceholder')}
-                    maxLength={100}
-                  />
+                  <div className="relative">
+                    <input
+                      ref={fieldRefs.last_name}
+                      id="last-name"
+                      type="text"
+                      required
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.last_name}
+                      aria-describedby={fieldErrors.last_name ? 'last-name-error' : undefined}
+                      value={formData.last_name}
+                      onChange={(e) => handleChange('last_name', e.target.value)}
+                      onBlur={() => handleBlur('last_name')}
+                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('last_name')}`}
+                      placeholder={t('auth.lastNamePlaceholder')}
+                      maxLength={100}
+                    />
+                    {validFields.last_name && touchedFields.last_name && (
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                    )}
+                  </div>
                   {fieldErrors.last_name && touchedFields.last_name && (
                     <p id="last-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                       {fieldErrors.last_name}
@@ -293,29 +477,45 @@ export default function RegisterPage(): React.ReactElement {
                 <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                   {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  aria-required="true"
-                  aria-invalid={!!fieldErrors.email}
-                  aria-describedby={fieldErrors.email ? 'email-error' : 'email-hint'}
-                  value={formData.email}
-                  onChange={(e) => handleChange('email', e.target.value)}
-                  onBlur={() => handleBlur('email')}
-                  className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
-                    fieldErrors.email && touchedFields.email
-                      ? 'border-red-500 dark:border-red-500'
-                      : 'border-lsc-border dark:border-earth-700'
-                  }`}
-                  placeholder={t('auth.emailPlaceholder')}
-                  maxLength={254}
-                />
+                <div className="relative">
+                  <input
+                    ref={fieldRefs.email}
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!fieldErrors.email}
+                    aria-describedby={fieldErrors.email ? 'email-error' : 'email-hint'}
+                    value={formData.email}
+                    onChange={(e) => handleChange('email', e.target.value)}
+                    onBlur={() => handleBlur('email')}
+                    className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('email')}`}
+                    placeholder={t('auth.emailPlaceholder')}
+                    maxLength={254}
+                  />
+                  {validFields.email && touchedFields.email && !emailSuggestion && (
+                    <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                  )}
+                </div>
                 {fieldErrors.email && touchedFields.email ? (
                   <p id="email-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                     {fieldErrors.email}
                   </p>
+                ) : emailSuggestion ? (
+                  <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <p className="text-sm text-amber-800 dark:text-amber-200">
+                      Did you mean{' '}
+                      <button
+                        type="button"
+                        onClick={acceptEmailSuggestion}
+                        className="font-medium text-amber-700 dark:text-amber-300 hover:underline"
+                      >
+                        {emailSuggestion}
+                      </button>
+                      ?
+                    </p>
+                  </div>
                 ) : (
                   <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
                     {t('auth.emailHint')}
@@ -330,6 +530,7 @@ export default function RegisterPage(): React.ReactElement {
                 </label>
                 <div className="relative">
                   <input
+                    ref={fieldRefs.password}
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
@@ -340,11 +541,7 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.password}
                     onChange={(e) => handleChange('password', e.target.value)}
                     onBlur={() => handleBlur('password')}
-                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
-                      fieldErrors.password && touchedFields.password
-                        ? 'border-red-500 dark:border-red-500'
-                        : 'border-lsc-border dark:border-earth-700'
-                    }`}
+                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('password')}`}
                     placeholder={t('auth.passwordPlaceholder')}
                     minLength={8}
                   />
@@ -357,13 +554,80 @@ export default function RegisterPage(): React.ReactElement {
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
+
+                {/* Password Strength Indicator */}
+                {formData.password && (
+                  <div className="mt-2">
+                    <div className="flex gap-1 mb-1">
+                      {[0, 1, 2, 3, 4].map((level) => (
+                        <div
+                          key={level}
+                          className={`h-1.5 flex-1 rounded-full transition-colors ${
+                            level <= passwordStrength.score
+                              ? passwordStrength.color
+                              : 'bg-stone-200 dark:bg-stone-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className={`text-xs ${
+                      passwordStrength.score <= 1 ? 'text-red-600 dark:text-red-400' :
+                      passwordStrength.score === 2 ? 'text-yellow-600 dark:text-yellow-400' :
+                      'text-green-600 dark:text-green-400'
+                    }`}>
+                      Password strength: {passwordStrength.label}
+                    </p>
+                  </div>
+                )}
+
                 {fieldErrors.password && touchedFields.password ? (
                   <p id="password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                     {fieldErrors.password}
                   </p>
-                ) : (
+                ) : !formData.password && (
                   <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
                     {t('auth.passwordHint')}
+                  </p>
+                )}
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label htmlFor="confirm-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                  Confirm Password <span className="text-red-600" aria-label="required">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    ref={fieldRefs.confirm_password}
+                    id="confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!fieldErrors.confirm_password}
+                    aria-describedby={fieldErrors.confirm_password ? 'confirm-password-error' : undefined}
+                    value={formData.confirm_password}
+                    onChange={(e) => handleChange('confirm_password', e.target.value)}
+                    onBlur={() => handleBlur('confirm_password')}
+                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('confirm_password')}`}
+                    placeholder="Re-enter your password"
+                    minLength={8}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                    aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
+                  </button>
+                  {validFields.confirm_password && touchedFields.confirm_password && (
+                    <Check className="absolute right-10 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                  )}
+                </div>
+                {fieldErrors.confirm_password && touchedFields.confirm_password && (
+                  <p id="confirm-password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                    {fieldErrors.confirm_password}
                   </p>
                 )}
               </div>
@@ -379,22 +643,23 @@ export default function RegisterPage(): React.ReactElement {
                     <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
                       {t('auth.phoneNumber')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
                     </label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      aria-invalid={!!fieldErrors.phone}
-                      aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
-                      value={formData.phone}
-                      onChange={(e) => handleChange('phone', e.target.value)}
-                      onBlur={() => handleBlur('phone')}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
-                        fieldErrors.phone && touchedFields.phone
-                          ? 'border-red-500 dark:border-red-500'
-                          : 'border-lsc-border dark:border-earth-700'
-                      }`}
-                      placeholder={t('auth.phonePlaceholder')}
-                    />
+                    <div className="relative">
+                      <input
+                        id="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        aria-invalid={!!fieldErrors.phone}
+                        aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
+                        value={formData.phone}
+                        onChange={(e) => handleChange('phone', e.target.value)}
+                        onBlur={() => handleBlur('phone')}
+                        className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('phone')}`}
+                        placeholder={t('auth.phonePlaceholder')}
+                      />
+                      {validFields.phone && touchedFields.phone && (
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                      )}
+                    </div>
                     {fieldErrors.phone && touchedFields.phone && (
                       <p id="phone-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                         {fieldErrors.phone}
