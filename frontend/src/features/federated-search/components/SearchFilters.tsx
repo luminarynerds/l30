@@ -131,10 +131,10 @@ export function SearchFilters({
   if (loading) {
     return (
       <div className={clsx('space-y-2', className)}>
-        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
         <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+            <div key={i} className="h-6 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
       </div>
