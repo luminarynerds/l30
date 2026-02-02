@@ -3,12 +3,13 @@
 **Date:** 2026-02-02
 **Auditor:** Claude Code
 **Scope:** Frontend multi-select UI patterns across staff and acquisition interfaces
+**Updated:** 2026-02-02 - Shift-click range selection has been implemented
 
 ---
 
 ## Executive Summary
 
-The codebase implements a robust, reusable multi-select framework through the `BulkOperationsPanel` component and `useBulkSelection` hook. Most patterns are well-implemented, with one notable gap: **shift-click range selection is not supported**.
+The codebase implements a robust, reusable multi-select framework through the `BulkOperationsPanel` component and `useBulkSelection` hook. All key multi-select patterns are now implemented.
 
 | Criteria | Status | Notes |
 |----------|--------|-------|
@@ -17,7 +18,7 @@ The codebase implements a robust, reusable multi-select framework through the `B
 | Batch Action Toolbar on Selection | :white_check_mark: Complete | Contextual dropdown with actions |
 | Selection Persistence Across Pagination | :warning: Partial | State persists but not server-synced |
 | Count of Selected Items Displayed | :white_check_mark: Complete | Badge + toolbar + dialogs |
-| Shift-Click Range Selection | :x: Missing | Not implemented |
+| Shift-Click Range Selection | :white_check_mark: Complete | Implemented across all multi-select UIs |
 
 ---
 
@@ -195,74 +196,67 @@ export function useBulkSelection(initialIds: number[] = []) {
 
 ### 6. Shift-Click Range Selection Support
 
-**Status:** :x: **NOT IMPLEMENTED**
+**Status:** :white_check_mark: **COMPLETE** (Implemented 2026-02-02)
 
-**Current Behavior:**
+**Implementation:**
 
-The `useBulkSelection` hook only supports individual toggle selection:
-
-```typescript
-// BulkOperationsPanel.tsx:586-593
-const toggleSelection = useCallback((id: number) => {
-  setSelectedIds((prev) => {
-    if (prev.includes(id)) {
-      return prev.filter((i) => i !== id)
-    }
-    return [...prev, id]
-  })
-}, [])
-```
-
-**Missing Features:**
-- No tracking of last selected item index
-- No keyboard event handling for Shift key
-- No range calculation logic
-
-**Recommended Implementation:**
+The `useBulkSelection` hook now includes `toggleSelectionWithRange` function that supports shift-click range selection:
 
 ```typescript
-// Proposed enhancement to useBulkSelection
-export function useBulkSelection(initialIds: number[] = []) {
-  const [selectedIds, setSelectedIds] = useState<number[]>(initialIds)
-  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
+// BulkOperationsPanel.tsx:603-629
+const toggleSelectionWithRange = useCallback((
+  id: number,
+  index: number,
+  allIds: number[],
+  shiftKey: boolean = false
+) => {
+  if (shiftKey && lastSelectedIndex !== null && lastSelectedIndex !== index) {
+    // Range selection: select all items between lastSelectedIndex and current index
+    const start = Math.min(lastSelectedIndex, index)
+    const end = Math.max(lastSelectedIndex, index)
+    const rangeIds = allIds.slice(start, end + 1)
 
-  const toggleSelection = useCallback((
-    id: number,
-    index: number,
-    allIds: number[],
-    shiftKey: boolean = false
-  ) => {
-    if (shiftKey && lastSelectedIndex !== null) {
-      // Range selection
-      const start = Math.min(lastSelectedIndex, index)
-      const end = Math.max(lastSelectedIndex, index)
-      const rangeIds = allIds.slice(start, end + 1)
-
-      setSelectedIds(prev => {
-        const newSet = new Set([...prev, ...rangeIds])
-        return Array.from(newSet)
-      })
-    } else {
-      // Single toggle
-      setSelectedIds(prev =>
-        prev.includes(id)
-          ? prev.filter(i => i !== id)
-          : [...prev, id]
-      )
-      setLastSelectedIndex(index)
-    }
-  }, [lastSelectedIndex])
-
-  // ... rest of hook
-}
+    setSelectedIds((prev) => {
+      const newSet = new Set([...prev, ...rangeIds])
+      return Array.from(newSet)
+    })
+  } else {
+    // Single toggle
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((i) => i !== id)
+      }
+      return [...prev, id]
+    })
+  }
+  setLastSelectedIndex(index)
+}, [lastSelectedIndex])
 ```
 
-**Usage in table rows:**
+**Features Implemented:**
+- Tracks last selected item index via `lastSelectedIndex` state
+- Handles shift key detection from mouse events
+- Calculates range between last selected and current item
+- Adds all items in range to selection (additive, doesn't replace)
+- Checkboxes include tooltip "Hold Shift to select range"
+
+**Usage in Components:**
+
+| Component | Implementation |
+|-----------|----------------|
+| StaffPatronsPage | Uses `toggleBulkSelectionWithRange` from `useBulkSelection` hook |
+| SelectionListPage | Inline implementation with `lastSelectedIndex` state |
+| StaffLostDamagedPage | Inline implementation for lost items and mending modals |
+
+**Example Usage (StaffPatronsPage):**
 ```tsx
-<input
-  type="checkbox"
-  onClick={(e) => toggleSelection(item.id, index, allIds, e.shiftKey)}
-/>
+<button
+  onClick={(e) => {
+    e.stopPropagation()
+    const allIds = filteredPatrons.map(p => p.id)
+    toggleBulkSelectionWithRange(patron.id, index, allIds, e.shiftKey)
+  }}
+>
 ```
 
 ---
@@ -335,10 +329,10 @@ BulkItemOperations (Domain-specific wrapper)
 
 ### High Priority
 
-1. **Implement Shift-Click Range Selection**
-   - Add `lastSelectedIndex` tracking to `useBulkSelection`
-   - Handle `shiftKey` event in toggle handlers
-   - Update all consuming components to pass shift key state
+1. ~~**Implement Shift-Click Range Selection**~~ :white_check_mark: **DONE**
+   - ~~Add `lastSelectedIndex` tracking to `useBulkSelection`~~
+   - ~~Handle `shiftKey` event in toggle handlers~~
+   - ~~Update all consuming components to pass shift key state~~
 
 ### Medium Priority
 
@@ -365,8 +359,8 @@ BulkItemOperations (Domain-specific wrapper)
 
 ## Conclusion
 
-The multi-select implementation is **well-architected and mostly complete**. The centralized `BulkOperationsPanel` component and `useBulkSelection` hook provide a consistent, reusable pattern across the application.
+The multi-select implementation is **well-architected and complete**. The centralized `BulkOperationsPanel` component and `useBulkSelection` hook provide a consistent, reusable pattern across the application.
 
-The main gap is the lack of **shift-click range selection**, which is a common user expectation for multi-select interfaces. This should be prioritized for implementation to align with standard UI conventions.
+With the addition of **shift-click range selection** (implemented 2026-02-02), all standard multi-select UI conventions are now supported. The remaining recommendations focus on enhanced persistence and keyboard navigation.
 
-Overall Assessment: **8/10** - Production-ready with room for enhancement.
+Overall Assessment: **9/10** - Production-ready with comprehensive multi-select support.
