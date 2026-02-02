@@ -507,7 +507,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {item.cover_url && (
-                            <img src={item.cover_url} alt="" className="w-8 h-10 object-cover rounded shadow-sm" />
+                            <img src={item.cover_url} alt={`Cover of ${item.title}`} className="w-8 h-10 object-cover rounded shadow-sm" />
                           )}
                           <div>
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">{item.title}</p>

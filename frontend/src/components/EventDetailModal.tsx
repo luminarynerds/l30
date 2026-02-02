@@ -490,7 +490,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
             <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
               <img
                 src={event.image_url}
-                alt=""
+                alt={`Image for ${event.title}`}
                 className="w-full h-full object-cover"
                 onError={() => setImageError(true)}
               />

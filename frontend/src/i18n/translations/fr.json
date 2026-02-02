@@ -106,7 +106,9 @@
     "timesFriSat": "10 h – 18 h",
     "timesSunday": "13 h – 17 h",
     "copyright": "© 2026 Bibliothèque régionale de Little Schitt Creek",
-    "poweredBy": "Propulsé par The Unhinged Library"
+    "poweredBy": "Propulsé par The Unhinged Library",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
   },
   "catalog": {
     "title": "Catalogue",
@@ -393,5 +395,20 @@
     "freeEvent": "Événement gratuit",
     "ticketsRequired": "Billets requis",
     "noEventsScheduled": "Aucun événement prévu pour le moment"
+  },
+  "home": {
+    "hero": {
+      "title": "Bienvenue à la Bibliothèque régionale de Little Schitt Creek",
+      "subtitle": "Livres, films, wifi gratuit, un endroit calme pour travailler, de l'aide pour n'importe quoi—nous sommes là pour tout. Tout est gratuit avec une carte de bibliothèque.",
+      "searchPlaceholder": "Essayez de rechercher un titre de livre, un auteur ou un sujet...",
+      "searchButton": "Rechercher",
+      "searchLabel": "Rechercher dans le catalogue",
+      "tryLabel": "Liens rapides :",
+      "chips": {
+        "digitalResources": "Ressources numériques",
+        "upcomingEvents": "Événements à venir",
+        "makerspaceHours": "Horaires du Makerspace"
+      }
+    }
   }
 }
