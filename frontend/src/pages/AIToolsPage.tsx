@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
   PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
-  MapPin, Palette, Lock, Eye, Loader
+  MapPin, Palette, Lock, Eye, Loader, ExternalLink
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 
@@ -18,6 +19,7 @@ interface AITool {
   icon: React.ElementType
   status: 'available' | 'in-library' | 'coming-soon'
   iconColor?: string
+  link?: string
 }
 
 const aiTools: AITool[] = [
@@ -48,10 +50,11 @@ const aiTools: AITool[] = [
   {
     name: 'Seed Library Helper',
     tagline: 'From our Master Gardeners to your garden.',
-    description: 'Planting guides, growing tips, and troubleshooting for seeds from our seed library. Powered by local knowledge.',
+    description: 'Planting guides, growing tips, and cannabis strain information (21+). Explore our seed library collection and educational resources.',
     icon: Sprout,
-    status: 'coming-soon',
+    status: 'available',
     iconColor: 'text-green-500 dark:text-green-400',
+    link: '/seed-library',
   },
   {
     name: 'AR Local History Tours',
@@ -138,6 +141,15 @@ function AIToolCard({ tool, expanded, onToggle }: {
         <div className="px-5 pb-5 pt-0">
           <div className="pl-16 border-t border-lsc-border dark:border-earth-700 pt-4">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{tool.description}</p>
+            {tool.link && (
+              <Link
+                to={tool.link}
+                className="inline-flex items-center gap-2 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              >
+                Explore
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </div>
       )}
