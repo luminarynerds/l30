@@ -68,8 +68,8 @@ export default function ReviewResponsesSection({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
+      <div className="flex items-center justify-center py-8" role="status" aria-live="polite" aria-label="Loading responses">
+        <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" aria-hidden="true" />
       </div>
     )
   }

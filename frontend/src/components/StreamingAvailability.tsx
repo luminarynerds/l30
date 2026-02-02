@@ -84,8 +84,8 @@ export default function StreamingAvailability({
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`}>
-        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+      <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label="Checking streaming availability">
+        <Loader2 className="w-4 h-4 animate-spin text-blue-500" aria-hidden="true" />
         <span className="text-gray-500">Checking streaming...</span>
       </div>
     )
