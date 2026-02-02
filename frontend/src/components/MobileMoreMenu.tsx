@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe } from 'lucide-react'
+import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Bell } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
@@ -12,6 +12,47 @@ interface MobileMoreMenuProps {
   onOpenAuth: () => void
 }
 
+// Swipe gesture hook for bottom sheet
+function useSwipeToClose(onClose: () => void, threshold = 100) {
+  const [touchStart, setTouchStart] = useState<number | null>(null)
+  const [touchEnd, setTouchEnd] = useState<number | null>(null)
+  const [translateY, setTranslateY] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    setTouchEnd(null)
+    setTouchStart(e.targetTouches[0].clientY)
+    setIsDragging(true)
+  }, [])
+
+  const onTouchMove = useCallback((e: React.TouchEvent) => {
+    if (touchStart === null) return
+    const currentTouch = e.targetTouches[0].clientY
+    const diff = currentTouch - touchStart
+    // Only allow dragging downward
+    if (diff > 0) {
+      setTranslateY(diff)
+      setTouchEnd(currentTouch)
+    }
+  }, [touchStart])
+
+  const onTouchEnd = useCallback(() => {
+    setIsDragging(false)
+    if (!touchStart || !touchEnd) {
+      setTranslateY(0)
+      return
+    }
+    const distance = touchEnd - touchStart
+    if (distance > threshold) {
+      onClose()
+    }
+    setTranslateY(0)
+    setTouchStart(null)
+    setTouchEnd(null)
+  }, [touchStart, touchEnd, threshold, onClose])
+
+  return { onTouchStart, onTouchMove, onTouchEnd, translateY, isDragging }
+}
 
 export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
@@ -22,26 +63,33 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const { t } = useTranslation()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+
+  const handleClose = useCallback(() => {
+    setIsOpen(false)
+    setShowLanguages(false)
+  }, [])
+
+  const { onTouchStart, onTouchMove, onTouchEnd, translateY, isDragging } = useSwipeToClose(handleClose)
 
   // Close menu when route changes
   useEffect(() => {
     // Use a microtask to avoid synchronous setState in effect
     Promise.resolve().then(() => {
-      setIsOpen(false)
-      setShowLanguages(false)
+      handleClose()
     })
-  }, [location.pathname])
+  }, [location.pathname, handleClose])
 
   // Close menu on escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') handleClose()
     }
     if (isOpen) {
       document.addEventListener('keydown', handleEscape)
       return () => document.removeEventListener('keydown', handleEscape)
     }
-  }, [isOpen])
+  }, [isOpen, handleClose])
 
   // Prevent body scroll when menu is open
   useEffect(() => {
@@ -96,13 +144,13 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   )
 
   const handleSignIn = () => {
-    setIsOpen(false)
+    handleClose()
     onOpenAuth()
   }
 
   const handleSignOut = () => {
     logout()
-    setIsOpen(false)
+    handleClose()
   }
 
   return (
@@ -144,27 +192,38 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           <div>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/50 z-40"
-              onClick={() => setIsOpen(false)}
+              className={clsx(
+                'fixed inset-0 bg-black/50 z-40',
+                isDragging ? 'transition-none' : 'transition-opacity'
+              )}
+              style={{ opacity: isDragging ? Math.max(0, 1 - translateY / 300) : 1 }}
+              onClick={handleClose}
               aria-hidden="true"
             />
 
             {/* Bottom sheet menu */}
             <div
+              ref={sheetRef}
               className={clsx(
-                'fixed left-0 right-0 bottom-0 bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl z-50 transform',
-                // Only animate slide-up when motion is safe
-                'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out',
+                'fixed left-0 right-0 bottom-0 bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl z-50',
+                // Only animate when not dragging
+                !isDragging && 'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out',
                 // Instant appearance when motion is reduced
-                isOpen ? 'translate-y-0' : 'translate-y-full'
+                isOpen && !translateY ? 'translate-y-0' : 'translate-y-full'
               )}
-              style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+              style={{
+                paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+                transform: translateY > 0 ? `translateY(${translateY}px)` : undefined
+              }}
               role="dialog"
               aria-modal="true"
               aria-label="More options menu"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
-              {/* Handle bar */}
-              <div className="flex justify-center pt-3 pb-2">
+              {/* Handle bar - swipe indicator */}
+              <div className="flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing">
                 <div className="w-10 h-1 bg-lsc-border dark:bg-lsc-dark/30 rounded-full" />
               </div>
 
@@ -173,7 +232,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('common.more')}</h2>
                 <button
                   ref={closeButtonRef}
-                  onClick={() => setIsOpen(false)}
+                  onClick={handleClose}
                   className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
                   aria-label={t('common.close')}
                 >
@@ -181,11 +240,44 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </button>
               </div>
 
-              {/* User info if authenticated */}
-              {isAuthenticated && user && (
+              {/* Quick Account Access Section */}
+              {isAuthenticated && user ? (
                 <div className="px-4 py-3 border-b border-lsc-border dark:border-lsc-dark/30">
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Signed in as</p>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{user.first_name} {user.last_name}</p>
+                  <Link
+                    to="/account"
+                    className="flex items-center gap-3 p-3 -mx-1 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-lsc-orange/20 flex items-center justify-center">
+                      <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        {user.first_name} {user.last_name}
+                      </p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('navigation.myAccount')}</p>
+                    </div>
+                    <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="px-4 py-3 border-b border-lsc-border dark:border-lsc-dark/30 space-y-2">
+                  <button
+                    onClick={handleSignIn}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                  >
+                    <LogIn aria-hidden="true" className="w-5 h-5" />
+                    <span className="font-medium">{t('navigation.login')}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleClose()
+                      onOpenAuth()
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-border dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
+                  >
+                    <CreditCard aria-hidden="true" className="w-5 h-5" />
+                    <span className="font-medium">{t('home.quickLinks.libraryCard.title')}</span>
+                  </button>
                 </div>
               )}
 
@@ -327,26 +419,18 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </div>
               </nav>
 
-              {/* Auth action */}
-              <div className="px-4 py-3 border-t border-lsc-border dark:border-lsc-dark/30">
-                {isAuthenticated ? (
+              {/* Auth action - only show sign out for authenticated users */}
+              {isAuthenticated && (
+                <div className="px-4 py-3 border-t border-lsc-border dark:border-lsc-dark/30">
                   <button
                     onClick={handleSignOut}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-dark/10 dark:bg-lsc-cream/10 hover:bg-lsc-dark/20 dark:hover:bg-lsc-cream/20 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl transition-colors"
                   >
                     <LogOut aria-hidden="true" className="w-5 h-5" />
                     <span className="font-medium">{t('navigation.logout')}</span>
                   </button>
-                ) : (
-                  <button
-                    onClick={handleSignIn}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
-                  >
-                    <LogIn aria-hidden="true" className="w-5 h-5" />
-                    <span className="font-medium">{t('navigation.login')}</span>
-                  </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </FocusTrap>
