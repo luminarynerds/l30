@@ -39,7 +39,7 @@ export function GentleProgress({
         <div className="flex-1">
           <p className="text-lsc-dark dark:text-lsc-border font-medium mb-1">{getMessage()}</p>
           {showPercentage && (
-            <div className="text-sm text-lsc-orange dark:text-lsc-cream/50">{percentage}% complete</div>
+            <div className="text-sm text-lsc-orange dark:text-lsc-cream/70">{percentage}% complete</div>
           )}
         </div>
       </div>

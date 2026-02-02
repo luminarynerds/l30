@@ -252,7 +252,7 @@ export default function AdminCourseBulkImportPage() {
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Bulk Import Courses
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Import multiple courses from JSON
           </p>
         </div>
@@ -349,7 +349,7 @@ export default function AdminCourseBulkImportPage() {
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">
                 Drop a JSON file here or click to upload
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Supports single course or array of courses
               </p>
             </label>
@@ -416,7 +416,7 @@ export default function AdminCourseBulkImportPage() {
                           {course.title}
                         </h3>
                         {course.description && (
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {course.description}
                           </p>
                         )}

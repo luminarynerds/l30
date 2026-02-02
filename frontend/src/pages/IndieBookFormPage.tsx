@@ -125,7 +125,7 @@ function AutoSaveIndicator({
 
   if (isSaving) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
         <span>Saving...</span>
       </div>
@@ -186,7 +186,7 @@ function DraftRestorationDialog({
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
               Restore Your Draft?
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               We found an unsaved draft from {formattedDate}
             </p>
           </div>
@@ -197,7 +197,7 @@ function DraftRestorationDialog({
             {draft.title || '(Untitled)'}
           </p>
           {draft.description && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 line-clamp-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
               {draft.description}
             </p>
           )}
@@ -255,7 +255,7 @@ function ConflictResolutionDialog({
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
               Version Conflict
             </h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Your local draft differs from the server version
             </p>
           </div>
@@ -269,7 +269,7 @@ function ConflictResolutionDialog({
             <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
               {localDraft.title || '(Untitled)'}
             </p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Saved {formattedDate}
             </p>
           </div>
@@ -846,7 +846,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             {isNew ? 'Add New Book' : 'Edit Book'}
           </h1>
           {!isNew && ebook && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Status: {ebook.submission_status.replace('_', ' ')}
             </p>
           )}
@@ -913,7 +913,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           />
           <p className={clsx(
             "text-xs mt-1",
-            title.length > 180 ? "text-amber-600" : "text-lsc-dark/60 dark:text-lsc-cream/60"
+            title.length > 180 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
           )}>
             {title.length}/200 characters
           </p>
@@ -935,12 +935,12 @@ export default function IndieBookFormPage(): React.ReactElement {
             placeholder="Tell potential readers what your book is about..."
           />
           <div className="flex justify-between mt-1">
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               A good description helps readers find and choose your book. Min 20 characters.
             </p>
             <p className={clsx(
               "text-xs",
-              description.length > 4500 ? "text-amber-600" : "text-lsc-dark/60 dark:text-lsc-cream/60"
+              description.length > 4500 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
             )}>
               {description.length}/5000
             </p>
@@ -1039,7 +1039,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                 />
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{rating.label}</p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{rating.description}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{rating.description}</p>
                 </div>
               </label>
             ))}
@@ -1051,7 +1051,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             Content Warnings
           </label>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Help readers know what to expect. Honest warnings build trust.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -1190,7 +1190,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               <p className="text-lsc-dark dark:text-lsc-cream mb-2">
                 No file uploaded yet
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Upload your PDF, EPUB, or MOBI file (max 100MB)
               </p>
             </div>
@@ -1213,7 +1213,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             </label>
             {selectedFile && (
               <>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                 </span>
                 <button
@@ -1247,7 +1247,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               <Settings className="w-5 h-5" />
               Lending Settings
             </h2>
-            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {showLendingSettings ? '−' : '+'}
             </span>
           </button>
@@ -1281,7 +1281,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                     max={20}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     More copies = less waiting for readers
                   </p>
                 </div>

@@ -105,7 +105,7 @@ export default function VotingDetailModal({
                 <span className="text-sm font-medium text-green-700 dark:text-green-300">
                   For ({vote.votes_for || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {forPercent.toFixed(1)}%
                 </span>
               </div>
@@ -122,7 +122,7 @@ export default function VotingDetailModal({
                 <span className="text-sm font-medium text-red-700 dark:text-red-300">
                   Against ({vote.votes_against || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {againstPercent.toFixed(1)}%
                 </span>
               </div>
@@ -139,7 +139,7 @@ export default function VotingDetailModal({
                 <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
                   Abstain ({vote.votes_abstain || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {abstainPercent.toFixed(1)}%
                 </span>
               </div>
@@ -152,7 +152,7 @@ export default function VotingDetailModal({
             </div>
 
             <div className="pt-2 border-t border-lsc-200 dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Total Votes: <span className="font-semibold">{totalVotes}</span>
               </p>
             </div>

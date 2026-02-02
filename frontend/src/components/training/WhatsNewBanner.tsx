@@ -155,7 +155,7 @@ export function WhatsNewBanner({
                 {typeLabels[announcement.type]}
               </span>
               {visibleAnnouncements.length > 1 && (
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   +{visibleAnnouncements.length - 1} more
                 </span>
               )}
@@ -178,7 +178,7 @@ export function WhatsNewBanner({
           </div>
           <button
             onClick={() => handleDismiss(announcement.id)}
-            className="flex-shrink-0 p-1.5 rounded-lg text-lsc-dark/50 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/50 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
+            className="flex-shrink-0 p-1.5 rounded-lg text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
             aria-label="Dismiss this announcement"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -216,7 +216,7 @@ export function WhatsNewBanner({
             )}
             <button
               onClick={handleDismissAll}
-              className="text-xs text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+              className="text-xs text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
             >
               Dismiss All
             </button>
@@ -238,7 +238,7 @@ export function WhatsNewBanner({
                   <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                     {announcement.title}
                   </h3>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 line-clamp-2">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-2">
                     {announcement.description}
                   </p>
                   {announcement.linkUrl && (
@@ -286,13 +286,13 @@ export function WhatsNewBanner({
             <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
               What's New
             </h3>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               {visibleAnnouncements.length} update{visibleAnnouncements.length !== 1 ? 's' : ''}
             </p>
           </div>
         </div>
         <ChevronRight
-          className={`w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -311,7 +311,7 @@ export function WhatsNewBanner({
                 <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                   {announcement.title}
                 </h4>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                   {announcement.description}
                 </p>
               </div>

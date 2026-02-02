@@ -48,7 +48,7 @@ export default function NotFoundPage(): React.ReactElement {
 
       {/* Search Suggestion */}
       <div className="w-full max-w-md">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
           Or try searching for what you need:
         </p>
         <form onSubmit={handleSearch} className="flex gap-0 shadow-md rounded-2xl overflow-hidden">

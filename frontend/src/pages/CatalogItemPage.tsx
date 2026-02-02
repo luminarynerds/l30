@@ -259,13 +259,13 @@ function PlaceHoldModal({
           Would you like to place a hold on "{item.title}"?
         </p>
         {item.status !== 'available' && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
             This item is currently {item.status.replace('_', ' ')}. You will be notified when it
             becomes available. No pressure - take your time deciding.
           </p>
         )}
         {explicitConfirmations && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
             You can cancel this hold at any time from your account page.
           </p>
         )}
@@ -335,7 +335,7 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
 
   if (!similarItems?.items?.length) {
     return (
-      <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center py-8">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">
         No similar items found at this time.
       </p>
     )
@@ -364,7 +364,7 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
                 {similarItem.title}
               </h4>
               {similarItem.author && (
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                   {similarItem.author}
                 </p>
               )}
@@ -627,7 +627,7 @@ export default function CatalogItemPage(): React.ReactElement {
         </Link>
 
         {/* Keyboard hints */}
-        <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+        <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
           <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">r</kbd> to read aloud</span>
         </div>
@@ -677,7 +677,7 @@ export default function CatalogItemPage(): React.ReactElement {
               </div>
 
               {/* Quick info */}
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                 {item.publication_year && (
                   <div className="flex items-center gap-1">
                     <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -737,7 +737,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
               {/* Status description */}
               {!simplifiedView && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
                   {statusConfig.description}
                 </p>
               )}
@@ -802,7 +802,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border font-medium',
                       isFavorited
                         ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
+                        : 'border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
                       reduceMotion ? 'transition-none' : 'transition-colors'
                     )}
                     aria-pressed={isFavorited}
@@ -844,7 +844,7 @@ export default function CatalogItemPage(): React.ReactElement {
                         aria-label="Select a list"
                       >
                         {lists.length === 0 ? (
-                          <div className="p-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 text-center">
+                          <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
                             No lists yet
                           </div>
                         ) : (
@@ -980,19 +980,19 @@ export default function CatalogItemPage(): React.ReactElement {
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {item.isbn && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">ISBN</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">ISBN</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.isbn}</dd>
               </div>
             )}
             {item.publisher && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Publisher</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Publisher</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publisher}</dd>
               </div>
             )}
             {item.publication_year && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
                   Publication Year
                 </dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
@@ -1000,28 +1000,28 @@ export default function CatalogItemPage(): React.ReactElement {
             )}
             {item.page_count && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Pages</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Pages</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
               </div>
             )}
             {item.location && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Location</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Location</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.location}</dd>
               </div>
             )}
             {item.barcode && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Barcode</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Barcode</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-sm">{item.barcode}</dd>
               </div>
             )}
             <div>
-              <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Format</dt>
+              <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Format</dt>
               <dd className="text-lsc-dark dark:text-lsc-cream">{formatItemType(item.item_type)}</dd>
             </div>
             <div>
-              <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Status</dt>
+              <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Status</dt>
               <dd className={clsx('inline-block text-sm px-2 py-1 rounded', statusConfig.className)}>
                 {statusConfig.label}
               </dd>
@@ -1030,19 +1030,19 @@ export default function CatalogItemPage(): React.ReactElement {
             {/* Multimedia fields - DVD/Blu-ray */}
             {item.director && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Director</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Director</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.director}</dd>
               </div>
             )}
             {item.actors && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Cast</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Cast</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.actors}</dd>
               </div>
             )}
             {item.runtime_minutes && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Runtime</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Runtime</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">
                   {Math.floor(item.runtime_minutes / 60)}h {item.runtime_minutes % 60}m
                 </dd>
@@ -1050,25 +1050,25 @@ export default function CatalogItemPage(): React.ReactElement {
             )}
             {item.studio && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Studio</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Studio</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.studio}</dd>
               </div>
             )}
             {item.content_rating && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Rating</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Rating</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.content_rating}</dd>
               </div>
             )}
             {item.disc_count && item.disc_count > 1 && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Discs</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Discs</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.disc_count}</dd>
               </div>
             )}
             {item.media_format && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Media Format</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Media Format</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream capitalize">{item.media_format.replace('_', ' ')}</dd>
               </div>
             )}
@@ -1076,19 +1076,19 @@ export default function CatalogItemPage(): React.ReactElement {
             {/* Multimedia fields - CD/Vinyl */}
             {item.artist && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Artist</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Artist</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.artist}</dd>
               </div>
             )}
             {item.track_count && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Tracks</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Tracks</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.track_count}</dd>
               </div>
             )}
             {item.music_genre && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Genre</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Genre</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.music_genre}</dd>
               </div>
             )}
@@ -1096,19 +1096,19 @@ export default function CatalogItemPage(): React.ReactElement {
             {/* Multimedia fields - Games */}
             {item.platform && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Platform</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Platform</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.platform}</dd>
               </div>
             )}
             {item.player_count && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Players</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Players</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.player_count}</dd>
               </div>
             )}
             {item.game_genre && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Game Genre</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Game Genre</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.game_genre}</dd>
               </div>
             )}
@@ -1116,31 +1116,31 @@ export default function CatalogItemPage(): React.ReactElement {
             {/* Multimedia fields - Equipment/Kits */}
             {item.brand && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Brand</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Brand</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.brand}</dd>
               </div>
             )}
             {item.model_number && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Model</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Model</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.model_number}</dd>
               </div>
             )}
             {item.dimensions && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Dimensions</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Dimensions</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.dimensions}</dd>
               </div>
             )}
             {item.material && (
               <div>
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Material</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Material</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.material}</dd>
               </div>
             )}
             {item.kit_contents && (
               <div className="sm:col-span-2 lg:col-span-3">
-                <dt className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/80">Kit Contents</dt>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Kit Contents</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream whitespace-pre-line">{item.kit_contents}</dd>
               </div>
             )}

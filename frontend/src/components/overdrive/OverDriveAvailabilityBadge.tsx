@@ -127,7 +127,7 @@ export const OverDriveQuickInfo: React.FC<OverDriveQuickInfoProps> = ({
   if (loading) {
     return (
       <div className="p-3 bg-sage/10 dark:bg-sage/5 rounded-xl">
-        <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
           Checking digital availability...
         </div>
@@ -153,7 +153,7 @@ export const OverDriveQuickInfo: React.FC<OverDriveQuickInfoProps> = ({
             via OverDrive / Libby
           </p>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span>
               {availability.copies_available} of {availability.copies_owned} available
             </span>

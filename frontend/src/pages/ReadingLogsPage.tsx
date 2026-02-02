@@ -29,7 +29,7 @@ export default function ReadingLogsPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <BookOpen className="w-16 h-16 text-lsc-dark/60 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reading Logs</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             Please log in to view and manage your reading logs.
@@ -63,7 +63,7 @@ export default function ReadingLogsPage(): React.ReactElement {
             ) : registrationsError ? (
               <div className="text-red-500 text-sm">Failed to load programs</div>
             ) : registrations.length === 0 ? (
-              <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No programs joined yet</p>
                 <a
@@ -117,7 +117,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 {/* Stats grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Progress</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Progress</div>
                     <div className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">
                       {progress.completion_percentage.toFixed(0)}%
                     </div>
@@ -125,7 +125,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                   {progress.program.reading_goal_type === 'minutes' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Minutes</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                         {progress.total_minutes}
                         <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
@@ -135,7 +135,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                   {progress.program.reading_goal_type === 'books' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Books</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                         {progress.total_books}
                         <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
@@ -145,7 +145,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                   {progress.program.reading_goal_type === 'pages' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Pages</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                         {progress.total_pages}
                         <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
@@ -154,7 +154,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                   )}
 
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Days Active</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Days Active</div>
                     <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                       {progress.days_participated}
                     </div>
@@ -255,7 +255,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {entry.author}</div>
                             )}
                           </div>
-                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {new Date(entry.logged_at).toLocaleDateString()}
                           </div>
                         </div>
@@ -286,7 +286,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                     {progress.log_entries.length > 5 && (
                       <div className="text-center pt-2">
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           +{progress.log_entries.length - 5} more entries
                         </p>
                       </div>
@@ -300,7 +300,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : (
-            <div className="text-center py-20 text-lsc-dark/60 dark:text-lsc-cream/80">
+            <div className="text-center py-20 text-lsc-dark/70 dark:text-lsc-cream/80">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
               <p>Select a program to view details and log reading</p>
             </div>

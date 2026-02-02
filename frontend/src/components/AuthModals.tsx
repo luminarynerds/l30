@@ -206,7 +206,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/80" />
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </button>
         </div>
 
@@ -220,14 +220,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   Your account has been created!
                 </p>
                 <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-4 rounded-lg border-2 border-lsc-500">
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     Your Library Card Number:
                   </p>
                   <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
                     {libraryCard}
                   </p>
                 </div>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   You're now signed in. Start exploring!
                 </p>
               </div>
@@ -258,7 +258,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
                       loginMethod === 'email'
                         ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                        : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
@@ -275,7 +275,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
                       loginMethod === 'card'
                         ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                        : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
                     <CreditCard className="w-4 h-4" aria-hidden="true" />
@@ -349,7 +349,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                         placeholder="LSC123456"
                       />
-                      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
                       </p>
                     </div>
@@ -406,7 +406,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Switch to Register */}
                 <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     Don't have an account?{' '}
                     <button
                       type="button"
@@ -488,7 +488,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     placeholder="your.email@example.com"
                     maxLength={254}
                   />
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     We use this to send you important updates about your account and items you have on hold.
                   </p>
                 </div>
@@ -518,7 +518,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Password requirements: at least 8 characters long, and must include at least one number (0-9).
                   </p>
                 </div>
@@ -587,7 +587,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Switch to Login */}
                 <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     Already have an account?{' '}
                     <button
                       type="button"

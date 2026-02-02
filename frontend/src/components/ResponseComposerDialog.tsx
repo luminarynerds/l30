@@ -96,7 +96,7 @@ export default function ResponseComposerDialog({
   const charCountColor =
     contentLength < MIN_CONTENT_LENGTH ? 'text-red-600' :
     contentLength > MAX_CONTENT_LENGTH ? 'text-red-600' :
-    'text-lsc-dark/50 dark:text-lsc-cream/50'
+    'text-lsc-dark/70 dark:text-lsc-cream/70'
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>

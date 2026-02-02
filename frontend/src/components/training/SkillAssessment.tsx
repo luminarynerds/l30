@@ -298,7 +298,7 @@ export const SkillAssessment: React.FC<Props> = ({
 
       {!initialLoading && questions.length === 0 && !showPreview && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
-          <ClipboardList aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 dark:text-lsc-cream/60 mb-4" />
+          <ClipboardList aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet. Add your first question above.</p>
         </div>
       )}
@@ -363,7 +363,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <div className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Question {index + 1} of {questions.length}
                 </div>
-                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/50">
+                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
                   Short Answer
                 </span>
               </div>

@@ -70,7 +70,7 @@ export default function RejectPOModal({
             className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-red-500"
             autoFocus
           />
-          <p className="mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+          <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
             The staff member will receive an email with these rejection notes.
           </p>
         </div>

@@ -101,7 +101,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
           role="menu"
           aria-label={t('header.languageSelector')}
         >
-          <div className="px-3 py-2 text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+          <div className="px-3 py-2 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
             {t('accessibility.language')}
           </div>
           {(Object.keys(languages) as Language[]).map((lang) => {
@@ -126,7 +126,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
                 </span>
                 <div className="flex-1">
                   <div className="font-medium">{langInfo.nativeName}</div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {langInfo.name}
                   </div>
                 </div>

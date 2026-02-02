@@ -195,7 +195,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         {DAYS_OF_WEEK_SHORT.map((day, i) => (
           <div
             key={day + i}
-            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-lsc-dark/60 dark:text-lsc-cream/60"
+            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
             aria-hidden="true"
           >
             {day}
@@ -268,7 +268,7 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
         Copy subscription URL
       </button>
       <div className="border-t border-lsc-border dark:border-earth-700 my-1" role="separator" />
-      <p className="px-3 py-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+      <p className="px-3 py-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         Subscribe in Google Calendar or Outlook to stay updated
       </p>
     </div>
@@ -321,7 +321,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
         {time}
       </div>
       {event.location && (
-        <div className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs truncate mt-0.5">
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs truncate mt-0.5">
           {event.location}
         </div>
       )}
@@ -449,7 +449,7 @@ const MonthView = React.memo(function MonthView({
           {DAYS_OF_WEEK.map((day) => (
             <div
               key={day}
-              className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/80"
+              className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
               role="columnheader"
             >
               {day}
@@ -552,7 +552,7 @@ const WeekView = React.memo(function WeekView({
                     'text-xs font-medium',
                     isSelected
                       ? 'text-white/80'
-                      : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                      : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                   )}
                 >
                   {day.toLocaleDateString(locale, { weekday: 'short' })}
@@ -767,7 +767,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
         </div>
 
         {/* Mobile hint */}
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2 sm:hidden">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 sm:hidden">
           Swipe to see full calendar
         </p>
 
@@ -792,7 +792,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
         )}
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange rounded" />
             <span>Today</span>

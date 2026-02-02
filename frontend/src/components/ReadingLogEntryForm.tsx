@@ -168,7 +168,7 @@ export default function ReadingLogEntryForm({
           />
         </div>
         {registration.goal_target && (
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {registration.total_minutes} / {registration.goal_target} {program.reading_goal_type}
           </p>
         )}
@@ -220,7 +220,7 @@ export default function ReadingLogEntryForm({
           <div>
             <label htmlFor="quick_minutes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
               <div>Minutes Read *</div>
-              <div className="text-xs font-normal text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How many minutes did you read today?
               </div>
             </label>

@@ -173,7 +173,7 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
                   <span>Verified</span>
                 </span>
               )}
-              <code className="text-xs sm:text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+              <code className="text-xs sm:text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                 {displayDomain}
               </code>
             </div>

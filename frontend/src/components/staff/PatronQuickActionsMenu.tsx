@@ -122,7 +122,7 @@ export default function PatronQuickActionsMenu({
           e.stopPropagation()
           setIsOpen(!isOpen)
         }}
-        className="p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+        className="p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
         aria-label={`Actions for ${patron.first_name} ${patron.last_name}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"

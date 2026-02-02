@@ -80,7 +80,7 @@ export default function EventFilters({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 dark:text-lsc-cream/80" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 dark:text-lsc-cream/80" />
           <input
             type="text"
             placeholder="Search events..."
@@ -129,7 +129,7 @@ export default function EventFilters({
           <div>
             <label htmlFor="event-tag-filter" className="sr-only">Filter by tag</label>
             <div className="relative">
-              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 pointer-events-none" aria-hidden="true" />
+              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 pointer-events-none" aria-hidden="true" />
               <select
                 id="event-tag-filter"
                 value={filters.tag || ''}
@@ -166,7 +166,7 @@ export default function EventFilters({
             <span>{showPastEvents ? 'Showing Past Events' : 'Show Past Events'}</span>
           </button>
           {showPastEvents && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-4">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-4">
               Browsing historical events from the archive
             </p>
           )}

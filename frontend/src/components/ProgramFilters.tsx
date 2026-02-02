@@ -79,7 +79,7 @@ export default function ProgramFilters({
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
                 aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                <X className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             )}
           </div>

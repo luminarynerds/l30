@@ -230,7 +230,7 @@ const ExitStrategySection = React.forwardRef<
             </div>
 
             {/* Legal/Informational note */}
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 border-t border-lsc-border dark:border-earth-700 pt-3">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-3">
               Need help? Contact the library or visit the service's help center for additional support.
             </p>
           </div>

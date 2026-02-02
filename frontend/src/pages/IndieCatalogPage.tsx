@@ -124,7 +124,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {ebook.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" />
@@ -300,7 +300,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={searchQuery}
@@ -403,7 +403,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
             Unable to load ebooks right now.
           </p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Please refresh the page or try again in a few minutes. If the problem continues, call (555) 123-4567.
           </p>
         </div>

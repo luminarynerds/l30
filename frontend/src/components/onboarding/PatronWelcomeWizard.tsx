@@ -209,7 +209,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
         {/* Skip button */}
         <button
           onClick={handleSkip}
-          className="absolute top-4 right-4 p-2 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors z-10"
+          className="absolute top-4 right-4 p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors z-10"
           aria-label="Skip welcome tour"
         >
           <X className="w-5 h-5" />
@@ -313,7 +313,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
               Back
             </button>
 
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {currentStep + 1} of {totalSteps}
             </span>
 
@@ -331,7 +331,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
         <div className="px-8 pb-6 text-center">
           <button
             onClick={handleSkip}
-            className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream underline"
+            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream underline"
           >
             Skip tour, I'll explore on my own
           </button>

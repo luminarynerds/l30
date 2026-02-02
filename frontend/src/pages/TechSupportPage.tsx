@@ -159,7 +159,7 @@ export default function TechSupportPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Tech Support Center
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 Free technology help, classes, and resources for all skill levels
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function TechSupportPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
@@ -220,7 +220,7 @@ export default function TechSupportPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -292,7 +292,7 @@ export default function TechSupportPage(): React.ReactElement {
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No tech resources found
               </h3>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Try adjusting your search or filters, or check back soon for new resources.
               </p>
             </div>
@@ -324,8 +324,8 @@ export default function TechSupportPage(): React.ReactElement {
                         {cls.level}
                       </span>
                     </div>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
+                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <span className="flex items-center gap-1">
                         <Calendar aria-hidden="true" className="w-4 h-4" />
                         {cls.date}
@@ -360,7 +360,7 @@ export default function TechSupportPage(): React.ReactElement {
                   <div className="text-lsc-orange dark:text-lsc-orange-light">{option.icon}</div>
                 </div>
                 <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{option.description}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
                 <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                   <p className="flex items-center justify-center gap-2">
                     <Clock aria-hidden="true" className="w-4 h-4" />

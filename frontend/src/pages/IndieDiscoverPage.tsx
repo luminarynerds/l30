@@ -105,7 +105,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
               {book.average_rating.toFixed(1)}
             </span>
           )}
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {book.total_borrows} borrows
           </span>
         </div>
@@ -239,7 +239,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {genre.name}
                   </div>
-                  <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {genre.count} {genre.count === 1 ? 'book' : 'books'}
                   </div>
                 </Link>

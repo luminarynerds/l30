@@ -388,7 +388,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             htmlFor="max_attendees"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Max Attendees <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">(optional, leave empty for unlimited)</span>
+            Max Attendees <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">(optional, leave empty for unlimited)</span>
           </label>
           <input
             type="number"

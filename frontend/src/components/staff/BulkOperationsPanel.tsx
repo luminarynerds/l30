@@ -389,7 +389,7 @@ export default function BulkOperationsPanel<T = unknown>({
                           {action.label}
                         </p>
                         {action.description && (
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                             {action.description}
                           </p>
                         )}

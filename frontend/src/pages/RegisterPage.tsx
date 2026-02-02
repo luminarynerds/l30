@@ -363,7 +363,7 @@ export default function RegisterPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center space-y-6">
             <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
-              <p className="text-xl text-lsc-dark dark:text-lsc-cream/50">
+              <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">
                 {t('auth.youreAllSet')}
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-lsc-500">
@@ -417,7 +417,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                     {t('auth.firstName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
@@ -449,7 +449,7 @@ export default function RegisterPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                     {t('auth.lastName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
@@ -482,7 +482,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                   {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -533,7 +533,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                   {t('auth.createPassword')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -556,7 +556,7 @@ export default function RegisterPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/70 dark:text-lsc-cream/70"
                     aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -601,7 +601,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Confirm Password */}
               <div>
-                <label htmlFor="confirm-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                <label htmlFor="confirm-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                   Confirm Password <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -624,7 +624,7 @@ export default function RegisterPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/50 dark:text-lsc-cream/50"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/70 dark:text-lsc-cream/70"
                     aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -648,7 +648,7 @@ export default function RegisterPage(): React.ReactElement {
                 </summary>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                       {t('auth.phoneNumber')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <div className="relative">
@@ -676,7 +676,7 @@ export default function RegisterPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/50 mb-2">
+                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
                       {t('auth.address')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <input

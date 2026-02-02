@@ -527,7 +527,7 @@ export default function EditPurchaseOrderModal({
                   
                   {purchaseOrder.items.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
                         No line items yet. Click "Add Item" to get started.
                       </td>
                     </tr>
@@ -539,7 +539,7 @@ export default function EditPurchaseOrderModal({
             {/* Total */}
             <div className="mt-4 flex justify-end">
               <div className="text-right">
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Amount</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Amount</div>
                 <div className="text-2xl font-bold text-lsc-orange">${purchaseOrder.total_amount.toFixed(2)}</div>
               </div>
             </div>

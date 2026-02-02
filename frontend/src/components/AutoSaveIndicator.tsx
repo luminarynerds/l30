@@ -34,7 +34,7 @@ export default function AutoSaveIndicator({
   }
 
   if (status === 'idle' && !lastSaved) {
-    return <div className={`text-sm text-lsc-dark/50 dark:text-lsc-cream/50 ${className}`} />
+    return <div className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`} />
   }
 
   return (
@@ -66,8 +66,8 @@ export default function AutoSaveIndicator({
 
       {status === 'idle' && lastSaved && (
         <>
-          <Save className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
-          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          <Save className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Last saved {formatTime(lastSaved)}
           </span>
         </>

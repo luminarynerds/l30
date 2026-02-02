@@ -119,7 +119,7 @@ export default function ProgramCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               {/* WCAG AA: dark:text-lsc-cream/80 = 10.63:1 contrast on dark bg (was 4.28:1 with /60) */}
-              <span className="text-lsc-dark/60 dark:text-lsc-cream/80 flex items-center gap-1">
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 Your Progress
               </span>
@@ -132,7 +132,7 @@ export default function ProgramCard({
               />
             </div>
             {registration.total_books > 0 && (
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/75">
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/75">
                 {/* WCAG AA: dark:text-lsc-cream/75 = better contrast than /60 */}
                 {registration.total_books} book{registration.total_books !== 1 ? 's' : ''} · {registration.total_minutes} min read
               </div>
@@ -154,7 +154,7 @@ export default function ProgramCard({
             <Calendar className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm min-w-0 flex-1">
               {/* WCAG AA: dark:text-lsc-cream/70 = 8.46:1 contrast (improved from /60) */}
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Duration</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">
                 {formatDate(program.start_date)} – {formatDate(program.end_date)}
               </div>
@@ -165,7 +165,7 @@ export default function ProgramCard({
             <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm min-w-0 flex-1">
               {/* WCAG AA: dark:text-lsc-cream/70 = 8.46:1 contrast (improved from /60) */}
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Age Group</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Age Group</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{ageDisplay}</div>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function ProgramCard({
             <Target className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm min-w-0 flex-1">
               {/* WCAG AA: dark:text-lsc-cream/70 = 8.46:1 contrast (improved from /60) */}
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Goal</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Goal</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{goalDisplay}</div>
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function ProgramCard({
             <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
             <div className="text-sm min-w-0 flex-1">
               {/* WCAG AA: dark:text-lsc-cream/70 = 8.46:1 contrast (improved from /60) */}
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Participants</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Participants</div>
               <div className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
                 {program.registration_count}
                 {program.registration_count >= 10 && <span className="text-lsc-orange dark:text-lsc-orange-light ml-1">🔥</span>}
@@ -194,7 +194,7 @@ export default function ProgramCard({
 
         {/* Status indicator */}
         {!program.is_active && (
-          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/60 dark:text-lsc-cream/70 text-xs font-medium rounded-lg flex items-center gap-1">
+          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-lg flex items-center gap-1">
             {/* WCAG AA: dark:text-lsc-cream/70 = better contrast than /60 */}
             <Pause className="w-3 h-3" aria-hidden="true" />
             Not currently active

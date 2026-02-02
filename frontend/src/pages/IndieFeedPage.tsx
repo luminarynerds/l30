@@ -99,17 +99,17 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             {ratingInfo.label}
           </span>
           {book.genre && (
-            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               {book.genre}
             </span>
           )}
         </div>
 
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2 line-clamp-2">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
           {book.description}
         </p>
 
-        <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-1">
             <Users className="w-3 h-3" />
             {book.total_borrows}
@@ -320,7 +320,7 @@ export default function IndieFeedPage(): React.ReactElement {
                 <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
               )}
               {!hasNextPage && allBooks.length > 0 && (
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   You've seen all the books!
                 </p>
               )}

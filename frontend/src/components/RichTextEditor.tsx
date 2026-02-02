@@ -210,7 +210,7 @@ export default function RichTextEditor({
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
                   showPreview
                     ? "bg-lsc-orange/10 text-lsc-orange"
-                    : "text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
                 title={showPreview ? "Edit mode" : "Preview mode"}
               >
@@ -245,7 +245,7 @@ export default function RichTextEditor({
       </div>
 
       {/* Help text */}
-      <p className="mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+      <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         Supports <strong>bold</strong>, <em>italic</em>, lists, and links. Use Ctrl+B/I for shortcuts.
       </p>
 

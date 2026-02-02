@@ -100,7 +100,7 @@ export default function ReviewResponsesSection({
 
       {/* Responses List */}
       {responses.length === 0 ? (
-        <div className="py-6 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="py-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           <p className="text-sm">No responses yet</p>
           {shouldShowComposer && (
             <p className="text-xs mt-2">Be the first to respond to this review</p>
@@ -193,7 +193,7 @@ function ResponseItem({
           <button
             onClick={onDelete}
             disabled={isDeleting}
-            className="p-1 text-lsc-dark/50 hover:text-lsc-dark hover:bg-lsc-white/50 dark:text-lsc-cream/50 dark:hover:text-lsc-cream dark:hover:bg-earth-600/50 rounded transition-colors disabled:opacity-50"
+            className="p-1 text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-white/50 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-earth-600/50 rounded transition-colors disabled:opacity-50"
             aria-label="Delete response"
           >
             {isDeleting ? (
@@ -211,7 +211,7 @@ function ResponseItem({
       </p>
 
       {/* Timestamp */}
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         {formatDate(new Date(response.created_at))}
       </p>
 

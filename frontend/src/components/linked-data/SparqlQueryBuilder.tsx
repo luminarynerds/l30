@@ -204,7 +204,7 @@ export default function SparqlQueryBuilder({
       return (
         <span>
           {binding.value}
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
             @{binding['xml:lang']}
           </span>
         </span>
@@ -215,7 +215,7 @@ export default function SparqlQueryBuilder({
       return (
         <span>
           {binding.value}
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
             ^^{binding.datatype.split('#').pop()}
           </span>
         </span>
@@ -254,7 +254,7 @@ export default function SparqlQueryBuilder({
                     className="w-full px-3 py-2 text-left hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   >
                     <span className="font-mono text-sm text-lsc-orange">{prefix}:</span>
-                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-2 break-all">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2 break-all">
                       {uri}
                     </span>
                   </button>
@@ -285,7 +285,7 @@ export default function SparqlQueryBuilder({
                     <div className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
                       {example.name}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                       {example.description}
                     </div>
                   </button>
@@ -450,7 +450,7 @@ export default function SparqlQueryBuilder({
         )}
 
         {!results && !error && !loading && (
-          <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
             Enter a SPARQL query and click Execute to see results
           </div>
         )}

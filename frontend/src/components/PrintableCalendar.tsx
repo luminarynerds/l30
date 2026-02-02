@@ -405,7 +405,7 @@ export default function PrintableCalendar({
             </div>
 
             {/* Footer */}
-            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 print:border-gray-300 print:text-gray-500">
+            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-gray-300 print:text-gray-500">
               <p>
                 Little Schitt Creek Regional Library, Somewhere North | (555) 123-4567 | library@littleschitt.com
               </p>

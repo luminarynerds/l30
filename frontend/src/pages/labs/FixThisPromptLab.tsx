@@ -132,7 +132,7 @@ export default function FixThisPromptLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-purple-600 mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-purple-600 mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -158,7 +158,7 @@ export default function FixThisPromptLab() {
 
             {/* Bad Response */}
             <div className="mb-6">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-2">AI\'s generic response:</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">AI\'s generic response:</p>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
                 "{round.badResponse.slice(0, 150)}..."
               </div>
@@ -223,7 +223,7 @@ export default function FixThisPromptLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-2xl font-medium transition-colors',
-                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 cursor-not-allowed'
+                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer

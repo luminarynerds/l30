@@ -66,7 +66,7 @@ export default function EventCard({
           className={`absolute top-3 right-3 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
             isBookmarked
               ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700'
+              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700'
           }`}
           aria-label={isBookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
           aria-pressed={isBookmarked}
@@ -95,7 +95,7 @@ export default function EventCard({
             <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
               {event.title}
             </h3>
-            <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+            <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               <span className="flex items-center gap-1">
                 <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 {formatTime(event.start_time)}
@@ -134,7 +134,7 @@ export default function EventCard({
                 </span>
               )}
               {event.registration_count > 0 && (
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                   {event.registration_count} registered
                 </span>
               )}
