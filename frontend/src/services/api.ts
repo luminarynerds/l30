@@ -81,6 +81,9 @@ export * from './branch-api'
 // Legal Resources domain (forms, guides, clinics, providers)
 export * from './legal-api'
 
+// Book Challenges and Intellectual Freedom domain
+export * from './book-challenges-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
