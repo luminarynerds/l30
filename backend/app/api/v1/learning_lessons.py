@@ -112,9 +112,34 @@ async def complete_lesson(
     current_user: User = Depends(get_current_user),
 ):
     """Mark a lesson as completed."""
-    lesson_result = await db.execute(select(Lesson).where(Lesson.id == lesson_id))
-    if not lesson_result.scalar_one_or_none():
+    # Load lesson with module and course for access checks
+    result = await db.execute(
+        select(Lesson)
+        .options(selectinload(Lesson.module).selectinload(Module.course))
+        .where(Lesson.id == lesson_id)
+    )
+    lesson = result.scalar_one_or_none()
+
+    if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
+
+    # Check course access permission
+    if not can_access_course(current_user, lesson.module.course):
+        raise HTTPException(
+            status_code=403, detail="You don't have access to this lesson"
+        )
+
+    # Check enrollment (unless staff/admin)
+    enrollment = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == current_user.id,
+            Enrollment.course_id == lesson.module.course_id,
+        )
+    )
+    if not enrollment.scalar_one_or_none() and not is_staff_or_admin(current_user):
+        raise HTTPException(
+            status_code=403, detail="Please enroll in this course first"
+        )
 
     result = await db.execute(
         select(LessonProgress).where(
