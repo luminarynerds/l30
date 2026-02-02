@@ -2121,3 +2121,758 @@ class TestSensoryWarnings:
         )
         assert response.status_code == 200
         assert response.json()["sensory_warning"] == "Updated: Now includes audio narration"
+
+
+# ============ QUIZ QUESTION TESTS ============
+
+
+@pytest.mark.integration
+class TestQuizQuestions:
+    """Tests for quiz question management within lessons."""
+
+    async def test_create_quiz_lesson_with_questions(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test creating a quiz lesson and adding questions directly to database."""
+        from app.models.learning import Lesson, QuizQuestion
+
+        # Create quiz lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Knowledge Check Quiz",
+                "lesson_type": "quiz",
+                "content": {"instructions": "Answer all questions"},
+                "sort_order": 0,
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert lesson_response.status_code == 201
+        lesson_id = lesson_response.json()["id"]
+
+        # Add quiz questions directly to database
+        questions = [
+            QuizQuestion(
+                lesson_id=lesson_id,
+                question_text="What is 2 + 2?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "3", "is_correct": False},
+                    {"text": "4", "is_correct": True},
+                    {"text": "5", "is_correct": False},
+                ],
+                explanation="Basic addition",
+                sort_order=0,
+            ),
+            QuizQuestion(
+                lesson_id=lesson_id,
+                question_text="What color is the sky?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "Red", "is_correct": False},
+                    {"text": "Blue", "is_correct": True},
+                    {"text": "Green", "is_correct": False},
+                ],
+                explanation="Common observation",
+                sort_order=1,
+            ),
+        ]
+        for q in questions:
+            test_db.add(q)
+        await test_db.commit()
+
+        # Verify questions were added
+        from sqlalchemy import select
+        result = await test_db.execute(
+            select(QuizQuestion).where(QuizQuestion.lesson_id == lesson_id)
+        )
+        saved_questions = result.scalars().all()
+        assert len(saved_questions) == 2
+        assert saved_questions[0].question_text == "What is 2 + 2?"
+
+    async def test_quiz_question_options_structure(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test that quiz question options are stored correctly."""
+        from app.models.learning import Lesson, QuizQuestion
+
+        # Create quiz lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Options Test Quiz",
+                "lesson_type": "quiz",
+                "content": {},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Create question with multiple options
+        options = [
+            {"text": "Option A", "is_correct": False},
+            {"text": "Option B", "is_correct": True},
+            {"text": "Option C", "is_correct": False},
+            {"text": "Option D", "is_correct": False},
+        ]
+        question = QuizQuestion(
+            lesson_id=lesson_id,
+            question_text="Test question",
+            options=options,
+        )
+        test_db.add(question)
+        await test_db.commit()
+        await test_db.refresh(question)
+
+        # Verify options structure
+        assert len(question.options) == 4
+        assert question.options[1]["is_correct"] is True
+
+    async def test_quiz_question_sort_order(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test quiz questions are ordered by sort_order."""
+        from app.models.learning import QuizQuestion
+        from sqlalchemy import select
+
+        # Create quiz lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Ordered Quiz",
+                "lesson_type": "quiz",
+                "content": {},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Create questions with specific order
+        for i, text in enumerate(["Third", "First", "Second"]):
+            sort = [2, 0, 1][i]  # Third=2, First=0, Second=1
+            q = QuizQuestion(
+                lesson_id=lesson_id,
+                question_text=text,
+                options=[{"text": "A", "is_correct": True}],
+                sort_order=sort,
+            )
+            test_db.add(q)
+        await test_db.commit()
+
+        # Verify ordering
+        result = await test_db.execute(
+            select(QuizQuestion)
+            .where(QuizQuestion.lesson_id == lesson_id)
+            .order_by(QuizQuestion.sort_order)
+        )
+        questions = result.scalars().all()
+        assert questions[0].question_text == "First"
+        assert questions[1].question_text == "Second"
+        assert questions[2].question_text == "Third"
+
+    async def test_delete_quiz_lesson_cascades_to_questions(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test that deleting a quiz lesson deletes its questions."""
+        from app.models.learning import QuizQuestion
+        from sqlalchemy import select
+
+        # Create quiz lesson with questions
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Deletable Quiz",
+                "lesson_type": "quiz",
+                "content": {},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        question = QuizQuestion(
+            lesson_id=lesson_id,
+            question_text="Will be deleted",
+            options=[{"text": "Yes", "is_correct": True}],
+        )
+        test_db.add(question)
+        await test_db.commit()
+        question_id = question.id
+
+        # Delete the lesson
+        delete_response = client.delete(
+            f"/api/v1/learning/lessons/{lesson_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert delete_response.status_code == 204
+
+        # Verify question is deleted
+        result = await test_db.execute(
+            select(QuizQuestion).where(QuizQuestion.id == question_id)
+        )
+        assert result.scalar_one_or_none() is None
+
+
+# ============ LESSON RESOURCES TESTS ============
+
+
+@pytest.mark.integration
+class TestLessonResources:
+    """Tests for lesson resource management."""
+
+    async def test_create_lesson_resource(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test creating lesson resources attached to a lesson."""
+        from app.models.learning import LessonResource
+
+        # Create lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Lesson with Resources",
+                "lesson_type": "article",
+                "content": {"text": "Read the attached materials"},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Add resources
+        resources = [
+            LessonResource(
+                lesson_id=lesson_id,
+                title="Study Guide PDF",
+                description="Comprehensive study guide",
+                resource_type="pdf",
+                url="https://example.com/study-guide.pdf",
+                sort_order=0,
+            ),
+            LessonResource(
+                lesson_id=lesson_id,
+                title="Practice Checklist",
+                description="Step-by-step checklist",
+                resource_type="checklist",
+                url="https://example.com/checklist.pdf",
+                sort_order=1,
+            ),
+        ]
+        for r in resources:
+            test_db.add(r)
+        await test_db.commit()
+
+        # Verify resources
+        from sqlalchemy import select
+        result = await test_db.execute(
+            select(LessonResource).where(LessonResource.lesson_id == lesson_id)
+        )
+        saved_resources = result.scalars().all()
+        assert len(saved_resources) == 2
+        assert saved_resources[0].resource_type == "pdf"
+
+    async def test_lesson_resource_types(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test different resource types can be created."""
+        from app.models.learning import LessonResource
+
+        # Create lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Multi-Resource Lesson",
+                "lesson_type": "article",
+                "content": {"text": "Multiple resource types"},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Test all resource types
+        resource_types = ["pdf", "checklist", "script", "video", "audio", "link"]
+        for i, res_type in enumerate(resource_types):
+            resource = LessonResource(
+                lesson_id=lesson_id,
+                title=f"{res_type.capitalize()} Resource",
+                resource_type=res_type,
+                url=f"https://example.com/{res_type}",
+                sort_order=i,
+            )
+            test_db.add(resource)
+        await test_db.commit()
+
+        # Verify all types were created
+        from sqlalchemy import select
+        result = await test_db.execute(
+            select(LessonResource).where(LessonResource.lesson_id == lesson_id)
+        )
+        saved_resources = result.scalars().all()
+        assert len(saved_resources) == 6
+        saved_types = {r.resource_type for r in saved_resources}
+        assert saved_types == set(resource_types)
+
+    async def test_delete_lesson_cascades_to_resources(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test that deleting a lesson deletes its resources."""
+        from app.models.learning import LessonResource
+        from sqlalchemy import select
+
+        # Create lesson with resource
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Lesson to Delete",
+                "lesson_type": "article",
+                "content": {},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        resource = LessonResource(
+            lesson_id=lesson_id,
+            title="Attached Resource",
+            resource_type="pdf",
+            url="https://example.com/file.pdf",
+        )
+        test_db.add(resource)
+        await test_db.commit()
+        resource_id = resource.id
+
+        # Delete the lesson
+        client.delete(
+            f"/api/v1/learning/lessons/{lesson_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        # Verify resource is deleted
+        result = await test_db.execute(
+            select(LessonResource).where(LessonResource.id == resource_id)
+        )
+        assert result.scalar_one_or_none() is None
+
+
+# ============ LESSON VARIANTS TESTS ============
+
+
+@pytest.mark.integration
+class TestLessonVariants:
+    """Tests for lesson variant management (accessibility alternatives)."""
+
+    async def test_create_lesson_variants(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test creating accessibility variants for a lesson."""
+        from app.models.learning import LessonVariant
+
+        # Create lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Lesson with Variants",
+                "lesson_type": "article",
+                "content": {"text": "Main content"},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Add accessibility variants
+        variants = [
+            LessonVariant(
+                lesson_id=lesson_id,
+                variant_type="audio",
+                content={
+                    "audio_url": "https://example.com/audio.mp3",
+                    "duration_seconds": 300,
+                },
+            ),
+            LessonVariant(
+                lesson_id=lesson_id,
+                variant_type="text_only",
+                content={"text": "Simplified text version without images"},
+            ),
+            LessonVariant(
+                lesson_id=lesson_id,
+                variant_type="summary",
+                content={"text": "Brief summary of key points"},
+            ),
+        ]
+        for v in variants:
+            test_db.add(v)
+        await test_db.commit()
+
+        # Verify variants
+        from sqlalchemy import select
+        result = await test_db.execute(
+            select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
+        )
+        saved_variants = result.scalars().all()
+        assert len(saved_variants) == 3
+
+    async def test_lesson_variant_types(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test different variant types for accessibility."""
+        from app.models.learning import LessonVariant
+
+        # Create lesson
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Full Variants Lesson",
+                "lesson_type": "video",
+                "content": {"video_url": "https://example.com/video.mp4"},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        # Test all variant types
+        variant_configs = [
+            ("audio", {"audio_url": "https://example.com/audio.mp3"}),
+            ("visual", {"image_url": "https://example.com/image.png", "alt_text": "Description"}),
+            ("text_only", {"text": "Plain text version"}),
+            ("summary", {"text": "Quick summary"}),
+            ("interactive", {"quiz_url": "https://example.com/quiz"}),
+        ]
+        for variant_type, content in variant_configs:
+            variant = LessonVariant(
+                lesson_id=lesson_id,
+                variant_type=variant_type,
+                content=content,
+            )
+            test_db.add(variant)
+        await test_db.commit()
+
+        # Verify all variants created
+        from sqlalchemy import select
+        result = await test_db.execute(
+            select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
+        )
+        saved_variants = result.scalars().all()
+        assert len(saved_variants) == 5
+        types = {v.variant_type for v in saved_variants}
+        assert "audio" in types
+        assert "visual" in types
+        assert "text_only" in types
+
+    async def test_delete_lesson_cascades_to_variants(
+        self, client, test_db, test_admin_user, test_module
+    ):
+        """Test that deleting a lesson deletes its variants."""
+        from app.models.learning import LessonVariant
+        from sqlalchemy import select
+
+        # Create lesson with variant
+        token = get_admin_token(client)
+        lesson_response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Variant Cascade Test",
+                "lesson_type": "article",
+                "content": {},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        lesson_id = lesson_response.json()["id"]
+
+        variant = LessonVariant(
+            lesson_id=lesson_id,
+            variant_type="audio",
+            content={"audio_url": "https://example.com/audio.mp3"},
+        )
+        test_db.add(variant)
+        await test_db.commit()
+        variant_id = variant.id
+
+        # Delete the lesson
+        client.delete(
+            f"/api/v1/learning/lessons/{lesson_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        # Verify variant is deleted
+        result = await test_db.execute(
+            select(LessonVariant).where(LessonVariant.id == variant_id)
+        )
+        assert result.scalar_one_or_none() is None
+
+
+# ============ ENROLLMENT PREREQUISITE ENFORCEMENT TESTS ============
+
+
+@pytest.mark.integration
+class TestEnrollmentPrerequisiteEnforcement:
+    """Tests for prerequisite course enforcement during enrollment."""
+
+    async def test_enroll_without_prerequisites_succeeds(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test enrolling in a course with no prerequisites."""
+        from app.models.learning import Course
+
+        # Create published course with no prerequisites
+        course = Course(
+            title="No Prerequisites Course",
+            description="Anyone can enroll",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(course)
+        await test_db.commit()
+        await test_db.refresh(course)
+
+        # Enroll as regular user
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.post(
+            f"/api/v1/learning/courses/{course.id}/enroll",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 201
+
+    async def test_enroll_with_incomplete_prerequisites_fails(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test that enrollment fails when prerequisites are incomplete."""
+        from app.models.learning import Course
+
+        # Create prerequisite course
+        prereq_course = Course(
+            title="Prerequisite Course",
+            description="Must complete first",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(prereq_course)
+        await test_db.commit()
+        await test_db.refresh(prereq_course)
+
+        # Create course requiring the prerequisite
+        main_course = Course(
+            title="Advanced Course",
+            description="Requires prerequisite",
+            is_published=True,
+            access_level="patron",
+            prerequisite_course_ids=[prereq_course.id],
+        )
+        test_db.add(main_course)
+        await test_db.commit()
+        await test_db.refresh(main_course)
+
+        # Try to enroll without completing prerequisite
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.post(
+            f"/api/v1/learning/courses/{main_course.id}/enroll",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 400
+        assert "prerequisite" in response.json()["detail"].lower()
+
+    async def test_enroll_with_completed_prerequisites_succeeds(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test enrollment succeeds when prerequisites are completed."""
+        from app.models.learning import Course, Enrollment
+        from datetime import datetime, timezone
+
+        # Create prerequisite course
+        prereq_course = Course(
+            title="Completed Prerequisite",
+            description="User completed this",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(prereq_course)
+        await test_db.commit()
+        await test_db.refresh(prereq_course)
+
+        # Mark prerequisite as completed for user
+        enrollment = Enrollment(
+            user_id=test_regular_user.id,
+            course_id=prereq_course.id,
+            completed_at=datetime.now(timezone.utc),
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        # Create course requiring the prerequisite
+        main_course = Course(
+            title="Next Course",
+            description="Can enroll after prereq",
+            is_published=True,
+            access_level="patron",
+            prerequisite_course_ids=[prereq_course.id],
+        )
+        test_db.add(main_course)
+        await test_db.commit()
+        await test_db.refresh(main_course)
+
+        # Enroll should succeed
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.post(
+            f"/api/v1/learning/courses/{main_course.id}/enroll",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 201
+
+    async def test_enroll_with_multiple_prerequisites_requires_all(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test that all prerequisites must be completed."""
+        from app.models.learning import Course, Enrollment
+        from datetime import datetime, timezone
+
+        # Create two prerequisite courses
+        prereq1 = Course(
+            title="Prereq 1",
+            is_published=True,
+            access_level="patron",
+        )
+        prereq2 = Course(
+            title="Prereq 2",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(prereq1)
+        test_db.add(prereq2)
+        await test_db.commit()
+        await test_db.refresh(prereq1)
+        await test_db.refresh(prereq2)
+
+        # Complete only one prerequisite
+        enrollment = Enrollment(
+            user_id=test_regular_user.id,
+            course_id=prereq1.id,
+            completed_at=datetime.now(timezone.utc),
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        # Create course requiring both
+        main_course = Course(
+            title="Requires Both",
+            is_published=True,
+            access_level="patron",
+            prerequisite_course_ids=[prereq1.id, prereq2.id],
+        )
+        test_db.add(main_course)
+        await test_db.commit()
+        await test_db.refresh(main_course)
+
+        # Enrollment should fail - only one prereq completed
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.post(
+            f"/api/v1/learning/courses/{main_course.id}/enroll",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 400
+
+    async def test_get_prerequisites_status_api(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test the prerequisites status API endpoint."""
+        from app.models.learning import Course, Enrollment
+        from datetime import datetime, timezone
+
+        # Create prerequisite courses
+        prereq1 = Course(
+            title="Completed Prereq",
+            is_published=True,
+            access_level="patron",
+        )
+        prereq2 = Course(
+            title="Incomplete Prereq",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(prereq1)
+        test_db.add(prereq2)
+        await test_db.commit()
+        await test_db.refresh(prereq1)
+        await test_db.refresh(prereq2)
+
+        # Complete first prereq
+        enrollment = Enrollment(
+            user_id=test_regular_user.id,
+            course_id=prereq1.id,
+            completed_at=datetime.now(timezone.utc),
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        # Create main course
+        main_course = Course(
+            title="Status Check Course",
+            is_published=True,
+            access_level="patron",
+            prerequisite_course_ids=[prereq1.id, prereq2.id],
+        )
+        test_db.add(main_course)
+        await test_db.commit()
+        await test_db.refresh(main_course)
+
+        # Check prerequisites status
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.get(
+            f"/api/v1/learning/courses/{main_course.id}/prerequisites",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["all_met"] is False
+        assert data["missing_count"] == 1
+        assert len(data["prerequisites"]) == 2
+
+    async def test_enrolled_but_not_completed_prerequisite_fails(
+        self, client, test_db, test_admin_user, test_regular_user
+    ):
+        """Test that being enrolled in prerequisite is not enough - must be completed."""
+        from app.models.learning import Course, Enrollment
+
+        # Create prerequisite course
+        prereq = Course(
+            title="In Progress Prereq",
+            is_published=True,
+            access_level="patron",
+        )
+        test_db.add(prereq)
+        await test_db.commit()
+        await test_db.refresh(prereq)
+
+        # Enroll but don't complete
+        enrollment = Enrollment(
+            user_id=test_regular_user.id,
+            course_id=prereq.id,
+            # completed_at is None - not completed
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        # Create main course
+        main_course = Course(
+            title="Needs Completion",
+            is_published=True,
+            access_level="patron",
+            prerequisite_course_ids=[prereq.id],
+        )
+        test_db.add(main_course)
+        await test_db.commit()
+        await test_db.refresh(main_course)
+
+        # Enrollment should fail
+        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = client.post(
+            f"/api/v1/learning/courses/{main_course.id}/enroll",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
+        assert response.status_code == 400
