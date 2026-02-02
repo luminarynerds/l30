@@ -55,7 +55,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -79,7 +79,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
               className={`p-4 rounded-2xl border-2 ${
                 isOverdue(checkout.due_date)
                   ? 'border-red-300 bg-red-50'
-                  : 'border-sage/20 bg-cream dark:bg-earth-800'
+                  : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
               }`}
             >
               <div className="flex items-start justify-between">

@@ -6,6 +6,7 @@ import {
   changePassword,
   getSessions,
   revokeSession,
+  revokeAllOtherSessions,
   Session,
 } from '../services/api'
 import toast from 'react-hot-toast'
@@ -14,6 +15,7 @@ export function useSessions(token: string | null) {
   const [sessions, setSessions] = useState<Session[]>([])
   const [loading, setLoading] = useState(false)
   const [revokingId, setRevokingId] = useState<number | null>(null)
+  const [revokingAll, setRevokingAll] = useState(false)
 
   const fetch = useCallback(async () => {
     if (!token) return
@@ -42,7 +44,21 @@ export function useSessions(token: string | null) {
     }
   }, [token, fetch])
 
-  return { sessions, loading, revokingId, fetch, revoke }
+  const revokeAllOthers = useCallback(async () => {
+    if (!token) return
+    setRevokingAll(true)
+    try {
+      const result = await revokeAllOtherSessions(token)
+      toast.success(result.message)
+      await fetch()
+    } catch (err) {
+      toast.error('Failed to revoke sessions')
+    } finally {
+      setRevokingAll(false)
+    }
+  }, [token, fetch])
+
+  return { sessions, loading, revokingId, revokingAll, fetch, revoke, revokeAllOthers }
 }
 
 export interface PasswordFormData {

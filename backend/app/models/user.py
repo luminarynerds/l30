@@ -180,6 +180,15 @@ class User(Base):
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
 
+    # Onboarding tracking
+    onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
+    onboarding_version = Column(String(20), nullable=True, default='1.0')
+    onboarding_skipped = Column(Boolean, default=False, nullable=False)
+    show_tooltips = Column(Boolean, default=True, nullable=False)
+    show_feature_highlights = Column(Boolean, default=True, nullable=False)
+    first_login_at = Column(DateTime(timezone=True), nullable=True)
+    getting_started_progress = Column(Text, nullable=True)  # JSON for checklist state
+
     # Login tracking
     last_login = Column(DateTime(timezone=True), nullable=True)
 
@@ -387,6 +396,7 @@ class RefreshToken(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
+    last_active_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="refresh_tokens")
