@@ -54,7 +54,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
     }
 
     if (initialData) {
-      setFormData({
+      const newFormData = {
         title: initialData.title || '',
         description: initialData.description || '',
         category: initialData.category || '',
@@ -64,11 +64,13 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
         end_time: initialData.end_time || '',
         registration_required: initialData.registration_required || false,
         max_attendees: initialData.max_attendees || '',
-      })
+      }
+      setFormData(newFormData)
       // Reset touched state when data changes
       setTouched({})
       setErrors({})
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData])
 
   const validateField = (name: string, value: string | boolean): string | undefined => {
