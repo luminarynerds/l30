@@ -482,4 +482,45 @@ The following fixes were implemented to address the issues identified in this re
 
 ---
 
-*Review completed and fixes applied by Claude Code Accessibility Audit*
+## Additional Accessibility Improvements (Beyond Date/Time Review)
+
+The following comprehensive accessibility improvements were implemented across the codebase:
+
+### Modal/Dialog Accessibility
+Added FocusTrap, proper ARIA attributes, and keyboard navigation to:
+
+| Component | Fixes Applied |
+|-----------|---------------|
+| `BoardMemberForm.tsx` | FocusTrap, role="dialog", aria-modal, aria-required, aria-invalid, aria-describedby, role="alert" on errors |
+| `MinutesForm.tsx` | FocusTrap, dialog ARIA, proper label associations, keyboard Escape handling |
+| `StaffCatalogingForm.tsx` | FocusTrap, dialog ARIA, aria-required on required fields |
+| `OverDriveAuthModal.tsx` | FocusTrap, fixed ARIA placement, role="alert" on errors, aria-busy on submit |
+
+### Table Accessibility
+Added scope attributes and aria-labels to data tables:
+
+| Component | Fixes Applied |
+|-----------|---------------|
+| `AdminUsersPage.tsx` | scope="col" on headers, aria-label on table, aria-label on icon buttons |
+| `BoardMembersSection.tsx` | scope="col" on headers, aria-label on table |
+| `DocumentsSection.tsx` | scope="col" on headers, aria-label on table |
+
+### Loading State Announcements
+Added aria-live regions to announce loading state changes:
+
+| Component | Loading State |
+|-----------|---------------|
+| `QuizPlayer.tsx` | role="status", aria-live="polite" for quiz loading |
+| `BranchFinder.tsx` | aria-live for location loading |
+| `StreamingAvailability.tsx` | aria-live for streaming availability check |
+| `ReviewResponsesSection.tsx` | aria-live for responses loading |
+| `EventDetailModal.tsx` | aria-live for related events skeleton |
+
+### Skip Navigation
+Skip link already implemented in `Layout.tsx`:
+- "Skip to main content" link visible on focus
+- Links to `#main-content` with `tabIndex={-1}` for proper focus management
+
+---
+
+*Review completed and comprehensive accessibility fixes applied by Claude Code Accessibility Audit*

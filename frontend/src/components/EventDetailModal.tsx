@@ -349,9 +349,9 @@ function RelatedEventsSection({
 
   if (isLoading) {
     return (
-      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6" role="status" aria-live="polite" aria-label="Loading related events">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">You May Also Like</h3>
-        <div className="space-y-3">
+        <div className="space-y-3" aria-hidden="true">
           {[1, 2, 3].map((i) => (
             <div key={i} className="motion-safe:animate-pulse motion-reduce:animate-none flex gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
               <div className="w-12 h-12 bg-lsc-border dark:bg-earth-700 rounded-lg" />
