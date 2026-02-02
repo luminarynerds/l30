@@ -277,3 +277,7 @@ from .database_subscription import (
     DatabaseAccessLog, DatabaseUsageStats, DatabaseRenewalNotification,
     ProxyType, SubscriptionStatus, DatabaseCategory
 )
+from .book_challenge import (
+    BookChallenge, BookChallengeNote, IntellectualFreedomResource,
+    ChallengeStatus, ChallengeOutcome, ChallengeReason
+)
