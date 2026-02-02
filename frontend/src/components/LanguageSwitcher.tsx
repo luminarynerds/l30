@@ -9,7 +9,11 @@ import { useTranslation } from '../i18n/I18nContext'
 import { languages, Language } from '../i18n/translations'
 import { clsx } from '../utils/helpers'
 
-export default function LanguageSwitcher() {
+interface LanguageSwitcherProps {
+  inline?: boolean
+}
+
+export default function LanguageSwitcher({ inline = false }: LanguageSwitcherProps) {
   const { language, setLanguage, t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -46,6 +50,40 @@ export default function LanguageSwitcher() {
   }
 
   const currentLanguage = languages[language]
+
+  // Inline mode - just render the language buttons directly
+  if (inline) {
+    return (
+      <div className="flex flex-col" role="group" aria-label={t('header.languageSelector')}>
+        {(Object.keys(languages) as Language[]).map((lang) => {
+          const langInfo = languages[lang]
+          const isActive = language === lang
+
+          return (
+            <button
+              key={lang}
+              onClick={() => handleLanguageChange(lang)}
+              className={clsx(
+                'w-full px-2 py-2 text-left flex items-center gap-3 transition-colors rounded-lg text-sm',
+                isActive
+                  ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
+                  : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+              )}
+              aria-current={isActive ? 'true' : undefined}
+            >
+              <span className="text-lg" aria-hidden="true">
+                {langInfo.flag}
+              </span>
+              <span className="flex-1 font-medium">{langInfo.nativeName}</span>
+              {isActive && (
+                <Check className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              )}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
 
   return (
     <div ref={dropdownRef} className="relative">
