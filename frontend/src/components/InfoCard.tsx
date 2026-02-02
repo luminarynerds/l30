@@ -80,7 +80,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           </p>
           <p>
             <a
-              href="tel:6135551234"
+              href="tel:5551234567"
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               {t('home.location.phone')}
