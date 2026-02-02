@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog } from "lucide-react"
 import toast from "react-hot-toast"
 
 // Auto-refresh interval in milliseconds (5 minutes)
@@ -191,12 +191,21 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
 
           {isAdmin && (
             <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+              <p className="px-3 mb-2 text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">Administration</p>
+              <button
+                onClick={() => navigate("/admin/board")}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+              >
+                <UserCog aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium">Board of Trustees</span>
+                <ChevronRight aria-hidden="true" className="w-4 h-4 ml-auto" />
+              </button>
               <button
                 onClick={() => navigate("/admin/users")}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <ShieldCheck aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium">Admin Panel</span>
+                <span className="font-medium">User Management</span>
                 <ChevronRight aria-hidden="true" className="w-4 h-4 ml-auto" />
               </button>
             </div>
