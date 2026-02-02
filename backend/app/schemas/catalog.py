@@ -284,3 +284,69 @@ class CoverStatsResponse(BaseModel):
             }
         }
     }
+
+
+# ============================================================================
+# Duplicate Detection Response Schemas
+# ============================================================================
+
+
+class DuplicateCandidate(BaseModel):
+    """A potential duplicate catalog item."""
+    id: int = Field(..., description="Catalog item ID")
+    title: str = Field(..., description="Item title")
+    author: str | None = Field(None, description="Item author")
+    isbn: str | None = Field(None, description="Item ISBN")
+    item_type: ItemType = Field(..., description="Item type")
+    publication_year: int | None = Field(None, description="Publication year")
+    match_type: str = Field(..., description="Type of match (isbn, title_author, title)")
+    match_confidence: float = Field(..., ge=0, le=1, description="Confidence score (0-1)")
+
+
+class DuplicateCheckRequest(BaseModel):
+    """Request for duplicate detection check."""
+    isbn: str | None = Field(None, max_length=20, description="ISBN to check")
+    title: str | None = Field(None, max_length=500, description="Title to check")
+    author: str | None = Field(None, max_length=255, description="Author to check")
+    exclude_id: int | None = Field(None, description="Item ID to exclude (for updates)")
+
+
+class DuplicateCheckResponse(BaseModel):
+    """Response from duplicate detection check."""
+    has_duplicates: bool = Field(..., description="Whether potential duplicates were found")
+    duplicates: list[DuplicateCandidate] = Field(default_factory=list, description="List of potential duplicates")
+    message: str | None = Field(None, description="Human-readable message")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "has_duplicates": True,
+                "duplicates": [
+                    {
+                        "id": 123,
+                        "title": "The Great Gatsby",
+                        "author": "F. Scott Fitzgerald",
+                        "isbn": "9780743273565",
+                        "item_type": "book",
+                        "publication_year": 2004,
+                        "match_type": "isbn",
+                        "match_confidence": 1.0,
+                    }
+                ],
+                "message": "Found 1 item with matching ISBN",
+            }
+        }
+    }
+
+
+class BulkUpdateRequest(BaseModel):
+    """Request for bulk updating catalog items."""
+    item_ids: list[int] = Field(..., min_length=1, max_length=100, description="Item IDs to update")
+    updates: dict = Field(..., description="Fields to update")
+
+
+class BulkUpdateResponse(BaseModel):
+    """Response from bulk update operation."""
+    success_count: int = Field(..., ge=0, description="Number of items updated successfully")
+    failure_count: int = Field(..., ge=0, description="Number of items that failed to update")
+    errors: list[dict] = Field(default_factory=list, description="Details of failures")
