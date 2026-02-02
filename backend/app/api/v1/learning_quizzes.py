@@ -63,6 +63,24 @@ async def submit_quiz(
     if not lesson:
         raise HTTPException(status_code=404, detail="Quiz not found")
 
+    # Check course access permission
+    if not can_access_course(current_user, lesson.module.course):
+        raise HTTPException(
+            status_code=403, detail="You don't have access to this quiz"
+        )
+
+    # Check enrollment (unless staff/admin)
+    enrollment = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == current_user.id,
+            Enrollment.course_id == lesson.module.course_id,
+        )
+    )
+    if not enrollment.scalar_one_or_none() and not is_staff_or_admin(current_user):
+        raise HTTPException(
+            status_code=403, detail="Please enroll in this course first"
+        )
+
     # Get configurable passing threshold from course (default 70%)
     passing_threshold = 70
     if lesson.module and lesson.module.course:
