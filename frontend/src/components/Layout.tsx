@@ -11,6 +11,7 @@ import NavDropdown from './NavDropdown'
 import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
 import NotificationsDropdown from './NotificationsDropdown'
+import Footer from './Footer'
 import { clsx } from '../utils/helpers'
 
 export default function Layout(): React.ReactElement {
@@ -231,87 +232,7 @@ export default function Layout(): React.ReactElement {
         <Outlet />
       </main>
 
-      <footer className="bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream py-10" role="contentinfo">
-        <div className="max-w-7xl mx-auto px-4">
-          {/* Logo and tagline */}
-          <div className="mb-8">
-            <Link to="/" className="inline-flex items-center gap-3 mb-2">
-              <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
-              <span className="text-lg font-serif font-bold">{t('header.libraryFullName')}</span>
-            </Link>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('footer.tagline')}</p>
-          </div>
-
-          {/* Three-column grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            {/* Contact */}
-            <section aria-labelledby="footer-contact-heading">
-              <h2 id="footer-contact-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">{t('footer.contact')}</h2>
-              <address className="not-italic space-y-2 text-sm">
-                <p>{t('footer.address')}<br />{t('footer.city')}</p>
-                <p>
-                  <a href="tel:5551234567" className="hover:text-lsc-orange transition-colors">{t('footer.phone')}</a>
-                </p>
-                <p>
-                  <a href="mailto:howdy@littleschitt.com" className="hover:text-lsc-orange transition-colors">{t('footer.email')}</a>
-                </p>
-              </address>
-            </section>
-
-            {/* Hours */}
-            <section aria-labelledby="footer-hours-heading">
-              <h2 id="footer-hours-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">{t('footer.hours')}</h2>
-              <dl className="space-y-1 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt>{t('footer.hoursMonThu')}</dt>
-                  <dd>{t('footer.timesMonThu')}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>{t('footer.hoursFriSat')}</dt>
-                  <dd>{t('footer.timesFriSat')}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>{t('footer.hoursSunday')}</dt>
-                  <dd>{t('footer.timesSunday')}</dd>
-                </div>
-              </dl>
-            </section>
-
-            {/* Explore */}
-            <nav role="navigation" aria-labelledby="footer-explore-heading">
-              <h2 id="footer-explore-heading" className="text-sm font-semibold uppercase tracking-wider mb-3">{t('footer.explore')}</h2>
-              <ul className="space-y-2 text-sm">
-                <li><Link to="/catalog" className="hover:text-lsc-orange transition-colors">{t('navigation.catalog')}</Link></li>
-                <li><Link to="/events" className="hover:text-lsc-orange transition-colors">{t('navigation.events')}</Link></li>
-                <li><Link to="/digital" className="hover:text-lsc-orange transition-colors">{t('navigation.digitalResources')}</Link></li>
-                <li><Link to="/about" className="hover:text-lsc-orange transition-colors">{t('common.about')}</Link></li>
-                <li><Link to="/board" className="hover:text-lsc-orange transition-colors">{t('navigation.boardOfDirectors')}</Link></li>
-                <li><Link to="/faq" className="hover:text-lsc-orange transition-colors">{t('navigation.faq')}</Link></li>
-              </ul>
-            </nav>
-          </div>
-
-          {/* Settings bar */}
-          <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6 pb-6">
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/accessibility"
-                className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange text-sm"
-                aria-label={t('header.accessibilitySettings')}
-              >
-                <User aria-hidden="true" className="w-4 h-4" />
-                <span>{t('accessibility.title')}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6">
-            <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">{t('footer.copyright')}</p>
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{t('footer.poweredBy')}</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
 
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} role="navigation" aria-label={t('navigation.mobileNavigation')}>
         <div className="flex justify-around items-stretch">
