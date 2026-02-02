@@ -308,6 +308,48 @@ Responsive design with proper mobile breakpoints and touch-friendly interactions
 
 ---
 
+## Improvements Implemented
+
+Based on the audit findings, the following enhancements were implemented:
+
+### 1. Recent Search History (`useRecentSearches` hook)
+
+**File:** `frontend/src/hooks/useRecentSearches.ts`
+
+- Tracks last 10 search queries with timestamps
+- localStorage persistence with cross-tab sync
+- Duplicate prevention (case-insensitive)
+- Functions: `addRecentSearch()`, `removeRecentSearch()`, `clearHistory()`, `getFilteredSearches()`
+
+### 2. Skeleton Loading States
+
+**File:** `frontend/src/features/federated-search/components/SuggestionsSkeleton.tsx`
+
+- Animated skeleton placeholders while loading suggestions
+- Varying widths for natural appearance
+- Respects `prefers-reduced-motion` via existing Skeleton component
+- Proper ARIA attributes (`role="status"`, `aria-label`)
+
+### 3. Popular/Trending Searches on Focus
+
+**Enhanced:** `frontend/src/features/federated-search/components/FederatedSearchBox.tsx`
+
+- Shows recent searches (with Clock icon) when input is focused but empty
+- Shows trending/popular searches (with TrendingUp icon)
+- Recent searches include remove button on hover
+- Sections have clear headers with icons
+
+### 4. "No Suggestions" Messaging
+
+**Enhanced:** `frontend/src/features/federated-search/components/FederatedSearchBox.tsx`
+
+- Displays friendly message: "No suggestions for [query]"
+- Includes hint: "Press Enter to search anyway"
+- Search icon visual indicator
+- Only shown after API returns empty results (not during loading)
+
+---
+
 ## Conclusion
 
 The autocomplete functionality is **production-ready** with:
@@ -317,5 +359,9 @@ The autocomplete functionality is **production-ready** with:
 - Friendly, actionable empty states
 - Robust recent/popular suggestions with persistence
 - Mobile-responsive design
+- **NEW:** Skeleton loading states for better perceived performance
+- **NEW:** Recent search history with localStorage persistence
+- **NEW:** Popular/trending searches shown on focus
+- **NEW:** "No suggestions" messaging with search-anyway prompt
 
 No critical issues found. All audit criteria pass.
