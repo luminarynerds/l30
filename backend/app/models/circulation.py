@@ -117,6 +117,7 @@ class Hold(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     notified_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
+    reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", back_populates="holds")

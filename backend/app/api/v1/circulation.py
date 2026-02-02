@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -16,8 +16,17 @@ from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
 from ...models.user import User, UserRole
-from ...schemas.circulation import (CheckoutCreate, CheckoutResponse,
-                                    HoldCreate, HoldResponse)
+from ...schemas.circulation import (
+    CheckoutCreate,
+    CheckoutResponse,
+    HoldCreate,
+    HoldResponse,
+    HoldAgingBracket,
+    HoldAgingReport,
+    LocationGroup,
+    PullListItem,
+    PullListResponse,
+)
 from ...schemas.fine import FineResponse, FineSummary
 from ...services.checkout_service import (
     create_checkout,
@@ -36,6 +45,7 @@ from ...services.fine_service import (
     get_user_fines_summary,
 )
 from .auth import get_current_user
+from .dependencies import require_staff
 from .lifecycle import create_lifecycle_event
 
 
@@ -725,6 +735,110 @@ async def get_user_holds(
     ]
 
 
+@router.get("/holds/aging-report", response_model=HoldAgingReport)
+async def get_hold_aging_report(
+    item_id: int | None = Query(None, description="Filter by item ID"),
+    location: str | None = Query(None, description="Filter by item location"),
+    date_from: datetime | None = Query(None, description="Filter holds created on or after this date"),
+    date_to: datetime | None = Query(None, description="Filter holds created on or before this date"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get aging report for pending holds - staff/admin only.
+
+    Returns metrics about how long patrons have been waiting for holds:
+    - Total count of pending holds
+    - Average wait time in days
+    - Longest wait time in days
+    - Breakdown by age brackets (0-7, 7-14, 14-30, 30+ days)
+
+    Supports filtering by:
+    - item_id: Only holds for a specific item
+    - location: Only holds for items at a specific location
+    - date_from/date_to: Only holds created within a date range
+    """
+    now = utc_now()
+
+    # Build base query for pending holds
+    query = select(Hold).where(Hold.status == HoldStatus.pending)
+
+    # Apply filters
+    if item_id is not None:
+        query = query.where(Hold.item_id == item_id)
+
+    if location is not None:
+        # Join with CatalogItem to filter by location
+        query = query.join(CatalogItem, Hold.item_id == CatalogItem.id).where(
+            CatalogItem.location == location
+        )
+
+    if date_from is not None:
+        query = query.where(Hold.created_at >= date_from)
+
+    if date_to is not None:
+        query = query.where(Hold.created_at <= date_to)
+
+    result = await db.execute(query)
+    holds = result.scalars().all()
+
+    # Calculate wait times in days for each hold
+    wait_days_list = []
+    for hold in holds:
+        if hold.created_at:
+            # Handle timezone-aware vs naive datetime
+            created_at = hold.created_at
+            if created_at.tzinfo is None:
+                created_at = created_at.replace(tzinfo=timezone.utc)
+            delta = now - created_at
+            wait_days_list.append(delta.days)
+
+    total_pending = len(wait_days_list)
+
+    # Calculate metrics
+    if total_pending > 0:
+        average_wait = sum(wait_days_list) / total_pending
+        longest_wait = max(wait_days_list)
+    else:
+        average_wait = 0.0
+        longest_wait = 0
+
+    # Calculate brackets
+    brackets_config = [
+        ("0-7 days", 0, 7),
+        ("7-14 days", 7, 14),
+        ("14-30 days", 14, 30),
+        ("30+ days", 30, None),
+    ]
+
+    brackets = []
+    for label, min_days, max_days in brackets_config:
+        if max_days is None:
+            count = sum(1 for d in wait_days_list if d >= min_days)
+        else:
+            count = sum(1 for d in wait_days_list if min_days <= d < max_days)
+
+        brackets.append(
+            HoldAgingBracket(
+                bracket_label=label,
+                min_days=min_days,
+                max_days=max_days,
+                count=count,
+            )
+        )
+
+    return HoldAgingReport(
+        total_pending_holds=total_pending,
+        average_wait_days=round(average_wait, 2),
+        longest_wait_days=longest_wait,
+        brackets=brackets,
+        filtered_by_item_id=item_id,
+        filtered_by_location=location,
+        filtered_by_date_from=date_from,
+        filtered_by_date_to=date_to,
+    )
+
+
 @router.delete("/holds/{hold_id}", status_code=status.HTTP_200_OK)
 async def cancel_hold(
     hold_id: int,
@@ -849,6 +963,95 @@ async def renew_item(
         renewal_count=checkout.renewal_count,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
+    )
+
+
+# =============================================================================
+# Staff Pull List Endpoint
+# =============================================================================
+
+
+@router.get("/holds/pull-list", response_model=PullListResponse)
+async def get_holds_pull_list(
+    location: str | None = Query(None, description="Filter by shelf location/branch"),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Generate a pull list of items to retrieve from shelves for ready holds.
+
+    Staff/Admin only endpoint.
+
+    Returns all holds with status='ready' grouped by pickup location,
+    sorted by shelf location for efficient picking.
+
+    Args:
+        location: Optional filter by shelf location/branch
+
+    Returns:
+        Pull list with items grouped by location
+    """
+    # Build query for ready holds with item and user info
+    query = (
+        select(Hold, CatalogItem, User)
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .join(User, Hold.user_id == User.id)
+        .where(Hold.status == HoldStatus.ready)
+    )
+
+    # Apply location filter if provided
+    if location:
+        query = query.where(CatalogItem.location == location)
+
+    # Sort by location for efficient shelf picking, then by call_number
+    query = query.order_by(
+        CatalogItem.location.nulls_last(),
+        CatalogItem.call_number.nulls_last(),
+        Hold.created_at,
+    )
+
+    result = await db.execute(query)
+    rows = result.all()
+
+    # Group items by location
+    location_groups: dict[str, list[PullListItem]] = {}
+
+    for hold, item, patron in rows:
+        # Use location or "Unassigned" for items without location
+        loc = item.location or "Unassigned"
+
+        pull_item = PullListItem(
+            hold_id=hold.id,
+            item_id=item.id,
+            item_title=item.title,
+            item_author=item.author,
+            call_number=item.call_number,
+            shelf_location=item.location,
+            barcode=item.barcode,
+            patron_name=patron.full_name,
+            patron_library_card=patron.library_card,
+            hold_expires_at=hold.expires_at,
+            hold_created_at=hold.created_at,
+        )
+
+        if loc not in location_groups:
+            location_groups[loc] = []
+        location_groups[loc].append(pull_item)
+
+    # Convert to response format
+    locations = [
+        LocationGroup(
+            location=loc,
+            items=items,
+            item_count=len(items),
+        )
+        for loc, items in sorted(location_groups.items())
+    ]
+
+    return PullListResponse(
+        locations=locations,
+        total_items=len(rows),
+        generated_at=utc_now(),
     )
 
 
