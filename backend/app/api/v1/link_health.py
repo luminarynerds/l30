@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.link_health import LinkSource, LinkStatus
 from ...services.link_health_service import LinkHealthService, get_link_health_service
-from .dependencies import get_current_admin_user, get_current_staff_user
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/link-health", tags=["link-health"])
 
@@ -160,7 +160,7 @@ class PlatformStatusResponse(BaseModel):
 @router.get("/stats", response_model=LinkHealthStatsResponse)
 async def get_health_stats(
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Get overall link health statistics."""
     service = get_link_health_service(db)
@@ -174,7 +174,7 @@ async def get_broken_links(
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Get list of broken links."""
     service = get_link_health_service(db)
@@ -197,7 +197,7 @@ async def get_degraded_links(
     min_response_time_ms: float | None = Query(None),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Get links with degraded performance."""
     service = get_link_health_service(db)
@@ -214,7 +214,7 @@ async def get_degraded_links(
 async def check_single_url(
     request: CheckUrlRequest,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Check health of a single URL."""
     service = get_link_health_service(db)
@@ -238,7 +238,7 @@ async def get_url_history(
     days: int = Query(7, ge=1, le=90),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Get check history for a specific URL."""
     service = get_link_health_service(db)
@@ -253,7 +253,7 @@ async def get_url_history(
 async def check_all_external_resources(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_admin_user),
+    _current_user=Depends(require_admin),
 ):
     """
     Start checking all external resource URLs.
@@ -270,7 +270,7 @@ async def check_all_external_resources(
 @router.post("/check/lesson-resources", response_model=BulkCheckResponse)
 async def check_all_lesson_resources(
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_admin_user),
+    _current_user=Depends(require_admin),
 ):
     """Check all lesson resource URLs."""
     service = get_link_health_service(db)
@@ -281,7 +281,7 @@ async def check_all_lesson_resources(
 @router.post("/check/platforms", response_model=PlatformStatusResponse)
 async def check_digital_platforms(
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """
     Check health of digital platform endpoints (OverDrive, Hoopla, etc.).
@@ -301,7 +301,7 @@ async def get_open_alerts(
     severity: str | None = Query(None, description="Filter by severity"),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Get open link health alerts."""
     service = get_link_health_service(db)
@@ -314,7 +314,7 @@ async def acknowledge_alert(
     alert_id: int,
     request: AcknowledgeAlertRequest,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_staff_user),
+    current_user=Depends(require_staff),
 ):
     """Acknowledge a link health alert."""
     service = get_link_health_service(db)
@@ -333,7 +333,7 @@ async def resolve_alert(
     alert_id: int,
     request: ResolveAlertRequest,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_staff_user),
+    _current_user=Depends(require_staff),
 ):
     """Mark a link health alert as resolved."""
     service = get_link_health_service(db)
@@ -349,7 +349,7 @@ async def resolve_alert(
 @router.get("/config")
 async def get_config(
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_admin_user),
+    _current_user=Depends(require_admin),
 ):
     """Get link health monitoring configuration."""
     service = get_link_health_service(db)
@@ -376,7 +376,7 @@ async def get_config(
 async def update_config(
     request: UpdateConfigRequest,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_admin_user),
+    _current_user=Depends(require_admin),
 ):
     """Update link health monitoring configuration."""
     service = get_link_health_service(db)
@@ -394,7 +394,7 @@ async def update_config(
 async def cleanup_old_data(
     days: int | None = Query(None, description="Days of history to keep"),
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(get_current_admin_user),
+    _current_user=Depends(require_admin),
 ):
     """Clean up old check history records."""
     service = get_link_health_service(db)

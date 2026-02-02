@@ -1051,7 +1051,7 @@ export default function CatalogPage(): React.ReactElement {
               {t('catalog.unableToLoad')}
             </p>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
-              {t('catalog.temporaryIssue', { phone: '(613) 555-1234' })}
+              {t('catalog.temporaryIssue', { phone: '(555) 123-4567' })}
             </p>
             <button
               onClick={() => window.location.reload()}
