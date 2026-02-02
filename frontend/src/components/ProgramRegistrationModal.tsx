@@ -1,9 +1,9 @@
-import { useState, useId } from 'react'
+import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import FocusTrap from 'focus-trap-react'
-import { X, Loader2, CheckCircle } from 'lucide-react'
+import { Loader2, CheckCircle } from 'lucide-react'
 import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
+import { AccessibleModal } from './training/AccessibleModal'
 
 interface ProgramRegistrationModalProps {
   program: ReadingProgram
@@ -14,7 +14,6 @@ export default function ProgramRegistrationModal({
   program,
   onClose,
 }: ProgramRegistrationModalProps): React.ReactElement {
-  const titleId = useId()
   const { token } = useAuth()
   const queryClient = useQueryClient()
   const [success, setSuccess] = useState(false)
@@ -42,28 +41,13 @@ export default function ProgramRegistrationModal({
   }
 
   return (
-    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-      >
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
-          <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 id={titleId} className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-              {success ? 'Welcome to the Program!' : 'Join Program'}
-            </h2>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-            aria-label="Close"
-          >
-            <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-          </button>
-        </div>
-
-        <div className="p-4">
+    <AccessibleModal
+      isOpen={true}
+      onClose={onClose}
+      title={success ? 'Welcome to the Program!' : 'Join Program'}
+      size="md"
+    >
+      <div>
           {success ? (
             <div className="text-center py-6">
               <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
@@ -175,9 +159,7 @@ export default function ProgramRegistrationModal({
               </form>
             </>
           )}
-        </div>
       </div>
-    </div>
-    </FocusTrap>
+    </AccessibleModal>
   )
 }
