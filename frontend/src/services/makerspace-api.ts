@@ -39,6 +39,14 @@ export type CertificationStatus = 'pending' | 'active' | 'expired' | 'suspended'
 
 export type PaymentStatus = 'pending' | 'paid' | 'waived' | 'refunded' | 'failed'
 
+export type WaitlistStatus = 'waiting' | 'notified' | 'expired' | 'cancelled' | 'fulfilled'
+
+export type WorkshopStatus = 'draft' | 'published' | 'cancelled' | 'completed'
+
+export type WorkshopLevel = 'beginner' | 'intermediate' | 'advanced' | 'all_levels'
+
+export type RegistrationStatus = 'registered' | 'waitlisted' | 'confirmed' | 'attended' | 'no_show' | 'cancelled'
+
 export interface MakerspaceResource {
   id: number
   name: string
@@ -238,6 +246,202 @@ export interface PaginatedResponse<T> {
   total: number
   page: number
   per_page: number
+}
+
+// ==================== Operating Hours & Dynamic Availability ====================
+
+export interface ResourceOperatingHours {
+  resource_id: number
+  resource_name: string
+  available_from: string
+  available_until: string
+  available_days: number[]
+  buffer_minutes: number
+  min_reservation_hours: number
+  max_reservation_hours: number
+}
+
+export interface DynamicTimeSlot {
+  start_time: string
+  end_time: string
+  is_available: boolean
+  is_past: boolean
+  reservation_id: number | null
+}
+
+export interface DynamicAvailabilityResponse {
+  resource_id: number
+  resource_name: string
+  date: string
+  operating_hours: ResourceOperatingHours
+  slots: DynamicTimeSlot[]
+  waitlist_count: number
+}
+
+// ==================== Waitlist Types ====================
+
+export interface WaitlistEntry {
+  id: number
+  user_id: number
+  resource_id: number
+  preferred_date: string
+  preferred_start_time: string | null
+  preferred_end_time: string | null
+  flexible_dates: boolean
+  status: WaitlistStatus
+  position: number | null
+  notified_at: string | null
+  notification_expires_at: string | null
+  notify_email: boolean
+  notify_sms: boolean
+  contact_phone: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string | null
+  user_name?: string
+  user_email?: string
+  resource_name?: string
+  resource_type?: string
+}
+
+export interface WaitlistCreate {
+  resource_id: number
+  preferred_date: string
+  preferred_start_time?: string
+  preferred_end_time?: string
+  flexible_dates?: boolean
+  notify_email?: boolean
+  notify_sms?: boolean
+  contact_phone?: string
+  notes?: string
+}
+
+export interface WaitlistPosition {
+  waitlist_id: number
+  position: number
+  total_waiting: number
+  estimated_wait: string | null
+}
+
+// ==================== Workshop Types ====================
+
+export interface Workshop {
+  id: number
+  title: string
+  description: string | null
+  short_description: string | null
+  is_certification_training: boolean
+  certification_type_id: number | null
+  start_time: string
+  end_time: string
+  duration_minutes: number
+  location: string | null
+  room_id: number | null
+  is_virtual: boolean
+  virtual_meeting_url: string | null
+  max_participants: number
+  min_participants: number
+  current_participants: number
+  allow_waitlist: boolean
+  waitlist_count: number
+  instructor_id: number | null
+  instructor_name: string | null
+  instructor_bio: string | null
+  skill_level: WorkshopLevel
+  prerequisites: string | null
+  age_requirement: number
+  required_materials: string | null
+  fee: string
+  materials_fee: string
+  materials_included: boolean
+  registration_opens_at: string | null
+  registration_closes_at: string | null
+  registration_required: boolean
+  cancellation_deadline_hours: number
+  status: WorkshopStatus
+  resources_used: string | null
+  image_url: string | null
+  syllabus_url: string | null
+  materials_list_url: string | null
+  tags: string[] | null
+  created_by_id: number | null
+  created_at: string
+  updated_at: string | null
+  certification_type_name?: string
+  instructor_user_name?: string
+  room_name?: string
+  spots_remaining?: number
+  is_full?: boolean
+  is_registration_open?: boolean
+}
+
+export interface WorkshopSummary {
+  id: number
+  title: string
+  short_description: string | null
+  start_time: string
+  end_time: string
+  location: string | null
+  is_virtual: boolean
+  skill_level: WorkshopLevel
+  fee: string
+  max_participants: number
+  current_participants: number
+  spots_remaining: number
+  is_full: boolean
+  has_waitlist: boolean
+  waitlist_count: number
+  is_certification_training: boolean
+  certification_type_id: number | null
+  instructor_name: string | null
+  image_url: string | null
+  tags: string[] | null
+  status: WorkshopStatus
+}
+
+export interface WorkshopRegistration {
+  id: number
+  workshop_id: number
+  user_id: number
+  status: RegistrationStatus
+  waitlist_position: number | null
+  contact_email: string | null
+  contact_phone: string | null
+  payment_status: PaymentStatus
+  amount_paid: string
+  checked_in_at: string | null
+  certification_awarded_id: number | null
+  cancelled_at: string | null
+  cancellation_reason: string | null
+  refund_issued: boolean
+  confirmation_sent_at: string | null
+  reminder_sent_at: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface WorkshopRegistrationCreate {
+  workshop_id: number
+  contact_email?: string
+  contact_phone?: string
+  notes?: string
+}
+
+export interface MyWorkshopRegistration {
+  registration_id: number
+  workshop_id: number
+  workshop_title: string
+  workshop_start_time: string
+  workshop_end_time: string
+  workshop_location: string | null
+  is_virtual: boolean
+  virtual_meeting_url: string | null
+  status: RegistrationStatus
+  waitlist_position: number | null
+  is_waitlisted: boolean
+  confirmation_sent: boolean
+  reminder_sent: boolean
 }
 
 // ==================== Resource Functions ====================
@@ -547,4 +751,178 @@ export function formatResourceType(type: ResourceType): string {
 
 export function formatStatus(status: string): string {
   return status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+}
+
+// ==================== Operating Hours & Dynamic Availability Functions ====================
+
+export async function getResourceOperatingHours(resourceId: number): Promise<ResourceOperatingHours> {
+  return await fetchApi<ResourceOperatingHours>(`/makerspace/resources/${resourceId}/operating-hours`)
+}
+
+export async function getDynamicAvailability(
+  resourceId: number,
+  date: string,
+  slotDurationMinutes = 60
+): Promise<DynamicAvailabilityResponse> {
+  return await fetchApi<DynamicAvailabilityResponse>(
+    `/makerspace/resources/${resourceId}/dynamic-availability?target_date=${date}&slot_duration_minutes=${slotDurationMinutes}`
+  )
+}
+
+// ==================== Waitlist Functions ====================
+
+export async function getMyWaitlistEntries(
+  token: string,
+  status?: WaitlistStatus
+): Promise<WaitlistEntry[]> {
+  const params = status ? `?status=${status}` : ''
+  return await fetchApi<WaitlistEntry[]>(`/makerspace/my/waitlist${params}`, { token })
+}
+
+export async function joinWaitlist(
+  token: string,
+  data: WaitlistCreate
+): Promise<WaitlistEntry> {
+  try {
+    return await fetchApi<WaitlistEntry>('/makerspace/waitlist', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to join waitlist')
+    }
+    throw error
+  }
+}
+
+export async function getWaitlistPosition(
+  token: string,
+  waitlistId: number
+): Promise<WaitlistPosition> {
+  return await fetchApi<WaitlistPosition>(`/makerspace/waitlist/${waitlistId}/position`, { token })
+}
+
+export async function leaveWaitlist(token: string, waitlistId: number): Promise<void> {
+  await fetchApi(`/makerspace/waitlist/${waitlistId}`, {
+    method: 'DELETE',
+    token,
+    skipJsonParse: true,
+  })
+}
+
+// ==================== Workshop Functions ====================
+
+export async function getWorkshops(params?: {
+  skill_level?: WorkshopLevel
+  is_certification_training?: boolean
+  start_date?: string
+  end_date?: string
+  page?: number
+  per_page?: number
+}): Promise<PaginatedResponse<WorkshopSummary>> {
+  const searchParams = new URLSearchParams()
+  if (params?.skill_level) searchParams.set('skill_level', params.skill_level)
+  if (params?.is_certification_training !== undefined) {
+    searchParams.set('is_certification_training', String(params.is_certification_training))
+  }
+  if (params?.start_date) searchParams.set('start_date', params.start_date)
+  if (params?.end_date) searchParams.set('end_date', params.end_date)
+  if (params?.page) searchParams.set('page', String(params.page))
+  if (params?.per_page) searchParams.set('per_page', String(params.per_page))
+
+  const query = searchParams.toString()
+  return await fetchApi<PaginatedResponse<WorkshopSummary>>(
+    `/makerspace/workshops${query ? `?${query}` : ''}`
+  )
+}
+
+export async function getWorkshop(workshopId: number): Promise<Workshop> {
+  return await fetchApi<Workshop>(`/makerspace/workshops/${workshopId}`)
+}
+
+export async function registerForWorkshop(
+  token: string,
+  workshopId: number,
+  data?: WorkshopRegistrationCreate
+): Promise<WorkshopRegistration> {
+  try {
+    return await fetchApi<WorkshopRegistration>(`/makerspace/workshops/${workshopId}/register`, {
+      method: 'POST',
+      token,
+      body: data || { workshop_id: workshopId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to register for workshop')
+    }
+    throw error
+  }
+}
+
+export async function getMyWorkshopRegistrations(
+  token: string,
+  includePast = false
+): Promise<MyWorkshopRegistration[]> {
+  const params = includePast ? '?include_past=true' : ''
+  return await fetchApi<MyWorkshopRegistration[]>(`/makerspace/my/workshops${params}`, { token })
+}
+
+export async function cancelWorkshopRegistration(
+  token: string,
+  workshopId: number,
+  reason?: string
+): Promise<void> {
+  const params = reason ? `?reason=${encodeURIComponent(reason)}` : ''
+  await fetchApi(`/makerspace/workshops/${workshopId}/registration${params}`, {
+    method: 'DELETE',
+    token,
+    skipJsonParse: true,
+  })
+}
+
+// ==================== Workshop Helper Functions ====================
+
+export function formatWorkshopLevel(level: WorkshopLevel): string {
+  const labels: Record<WorkshopLevel, string> = {
+    beginner: 'Beginner',
+    intermediate: 'Intermediate',
+    advanced: 'Advanced',
+    all_levels: 'All Levels',
+  }
+  return labels[level] || level
+}
+
+export function getWorkshopLevelColor(level: WorkshopLevel): string {
+  const colors: Record<WorkshopLevel, string> = {
+    beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    intermediate: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+    advanced: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    all_levels: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  }
+  return colors[level] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+}
+
+export function getWaitlistStatusColor(status: WaitlistStatus): string {
+  const colors: Record<WaitlistStatus, string> = {
+    waiting: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+    notified: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    expired: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+    cancelled: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+    fulfilled: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  }
+  return colors[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+}
+
+export function getRegistrationStatusColor(status: RegistrationStatus): string {
+  const colors: Record<RegistrationStatus, string> = {
+    registered: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    waitlisted: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+    confirmed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    attended: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    no_show: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    cancelled: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+  }
+  return colors[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
 }

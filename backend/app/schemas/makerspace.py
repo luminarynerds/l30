@@ -987,3 +987,393 @@ class QueueStatusResponse(BaseModel):
     """Response for the public job queue status endpoint."""
     queue: list[QueueJobItem] = Field(..., description="List of jobs in the queue")
     total_jobs: int = Field(..., ge=0, description="Total number of jobs in the queue")
+
+
+# =============================================================================
+# Operating Hours & Dynamic Time Slots
+# =============================================================================
+
+class OperatingHoursDay(BaseModel):
+    """Operating hours for a specific day."""
+    open: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+    close: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+    is_closed: bool = False
+
+
+class ResourceOperatingHours(BaseModel):
+    """Operating hours for a resource."""
+    resource_id: int
+    resource_name: str
+    available_from: str
+    available_until: str
+    available_days: list[int]
+    buffer_minutes: int
+    min_reservation_hours: int
+    max_reservation_hours: int
+
+
+class DynamicTimeSlot(BaseModel):
+    """A dynamically generated time slot."""
+    start_time: datetime
+    end_time: datetime
+    is_available: bool
+    is_past: bool = False
+    reservation_id: int | None = None
+
+
+class DynamicAvailabilityResponse(BaseModel):
+    """Response for dynamic availability check."""
+    resource_id: int
+    resource_name: str
+    date: date
+    operating_hours: ResourceOperatingHours
+    slots: list[DynamicTimeSlot]
+    waitlist_count: int = 0
+
+
+# =============================================================================
+# Waitlist Schemas
+# =============================================================================
+
+class WaitlistStatus(str, Enum):
+    waiting = "waiting"
+    notified = "notified"
+    expired = "expired"
+    cancelled = "cancelled"
+    fulfilled = "fulfilled"
+
+
+class WaitlistBase(BaseModel):
+    resource_id: int
+    preferred_date: date
+    preferred_start_time: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
+    preferred_end_time: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
+    flexible_dates: bool = False
+    notify_email: bool = True
+    notify_sms: bool = False
+    contact_phone: str | None = Field(None, max_length=20)
+    notes: str | None = None
+
+
+class WaitlistCreate(WaitlistBase):
+    pass
+
+
+class WaitlistResponse(BaseModel):
+    id: int
+    user_id: int
+    resource_id: int
+    preferred_date: date
+    preferred_start_time: str | None
+    preferred_end_time: str | None
+    flexible_dates: bool
+    status: WaitlistStatus
+    position: int | None
+    notified_at: datetime | None
+    notification_expires_at: datetime | None
+    notify_email: bool
+    notify_sms: bool
+    contact_phone: str | None
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime | None
+
+    class Config:
+        from_attributes = True
+
+
+class WaitlistWithDetails(WaitlistResponse):
+    user_name: str | None = None
+    user_email: str | None = None
+    resource_name: str | None = None
+    resource_type: str | None = None
+
+
+class WaitlistPositionResponse(BaseModel):
+    """Response showing user's position in waitlist."""
+    waitlist_id: int
+    position: int
+    total_waiting: int
+    estimated_wait: str | None = None  # e.g., "~2-3 days"
+
+
+# =============================================================================
+# Workshop Schemas
+# =============================================================================
+
+class WorkshopStatus(str, Enum):
+    draft = "draft"
+    published = "published"
+    cancelled = "cancelled"
+    completed = "completed"
+
+
+class WorkshopLevel(str, Enum):
+    beginner = "beginner"
+    intermediate = "intermediate"
+    advanced = "advanced"
+    all_levels = "all_levels"
+
+
+class RegistrationStatus(str, Enum):
+    registered = "registered"
+    waitlisted = "waitlisted"
+    confirmed = "confirmed"
+    attended = "attended"
+    no_show = "no_show"
+    cancelled = "cancelled"
+
+
+class WorkshopBase(BaseModel):
+    title: str = Field(..., min_length=1, max_length=300)
+    description: str | None = None
+    short_description: str | None = Field(None, max_length=500)
+    is_certification_training: bool = False
+    certification_type_id: int | None = None
+    start_time: datetime
+    end_time: datetime
+    duration_minutes: int = Field(..., ge=15)
+    location: str | None = Field(None, max_length=200)
+    room_id: int | None = None
+    is_virtual: bool = False
+    virtual_meeting_url: str | None = Field(None, max_length=500)
+    max_participants: int = Field(default=10, ge=1)
+    min_participants: int = Field(default=1, ge=1)
+    instructor_id: int | None = None
+    instructor_name: str | None = Field(None, max_length=200)
+    instructor_bio: str | None = None
+    skill_level: WorkshopLevel = WorkshopLevel.beginner
+    prerequisites: str | None = None
+    age_requirement: int = Field(default=0, ge=0)
+    required_materials: str | None = None
+    fee: Decimal = Field(default=Decimal("0.00"), ge=0)
+    materials_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
+    materials_included: bool = True
+    registration_opens_at: datetime | None = None
+    registration_closes_at: datetime | None = None
+    registration_required: bool = True
+    cancellation_deadline_hours: int = Field(default=24, ge=0)
+    allow_waitlist: bool = True
+    resources_used: str | None = None
+    image_url: str | None = Field(None, max_length=500)
+    syllabus_url: str | None = Field(None, max_length=500)
+    materials_list_url: str | None = Field(None, max_length=500)
+    tags: list[str] | None = None
+
+    @field_validator("start_time", "end_time", "registration_opens_at", "registration_closes_at", mode="after")
+    @classmethod
+    def validate_times(cls, v: datetime | None) -> datetime | None:
+        if v is not None:
+            return ensure_timezone_aware(v)
+        return v
+
+    @model_validator(mode="after")
+    def validate_time_range(self):
+        if self.end_time <= self.start_time:
+            raise ValueError("end_time must be after start_time")
+        return self
+
+
+class WorkshopCreate(WorkshopBase):
+    pass
+
+
+class WorkshopUpdate(BaseModel):
+    title: str | None = Field(None, max_length=300)
+    description: str | None = None
+    short_description: str | None = None
+    is_certification_training: bool | None = None
+    certification_type_id: int | None = None
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+    duration_minutes: int | None = Field(None, ge=15)
+    location: str | None = None
+    room_id: int | None = None
+    is_virtual: bool | None = None
+    virtual_meeting_url: str | None = None
+    max_participants: int | None = Field(None, ge=1)
+    min_participants: int | None = Field(None, ge=1)
+    instructor_id: int | None = None
+    instructor_name: str | None = None
+    instructor_bio: str | None = None
+    skill_level: WorkshopLevel | None = None
+    prerequisites: str | None = None
+    age_requirement: int | None = Field(None, ge=0)
+    required_materials: str | None = None
+    fee: Decimal | None = Field(None, ge=0)
+    materials_fee: Decimal | None = Field(None, ge=0)
+    materials_included: bool | None = None
+    registration_opens_at: datetime | None = None
+    registration_closes_at: datetime | None = None
+    registration_required: bool | None = None
+    cancellation_deadline_hours: int | None = Field(None, ge=0)
+    allow_waitlist: bool | None = None
+    status: WorkshopStatus | None = None
+    resources_used: str | None = None
+    image_url: str | None = None
+    syllabus_url: str | None = None
+    materials_list_url: str | None = None
+    tags: list[str] | None = None
+
+
+class WorkshopResponse(BaseModel):
+    id: int
+    title: str
+    description: str | None
+    short_description: str | None
+    is_certification_training: bool
+    certification_type_id: int | None
+    start_time: datetime
+    end_time: datetime
+    duration_minutes: int
+    location: str | None
+    room_id: int | None
+    is_virtual: bool
+    virtual_meeting_url: str | None
+    max_participants: int
+    min_participants: int
+    current_participants: int
+    allow_waitlist: bool
+    waitlist_count: int
+    instructor_id: int | None
+    instructor_name: str | None
+    instructor_bio: str | None
+    skill_level: WorkshopLevel
+    prerequisites: str | None
+    age_requirement: int
+    required_materials: str | None
+    fee: Decimal
+    materials_fee: Decimal
+    materials_included: bool
+    registration_opens_at: datetime | None
+    registration_closes_at: datetime | None
+    registration_required: bool
+    cancellation_deadline_hours: int
+    status: WorkshopStatus
+    resources_used: str | None
+    image_url: str | None
+    syllabus_url: str | None
+    materials_list_url: str | None
+    tags: list[str] | None
+    created_by_id: int | None
+    created_at: datetime
+    updated_at: datetime | None
+
+    class Config:
+        from_attributes = True
+
+
+class WorkshopSummary(BaseModel):
+    """Lightweight workshop summary for listings."""
+    id: int
+    title: str
+    short_description: str | None
+    start_time: datetime
+    end_time: datetime
+    location: str | None
+    is_virtual: bool
+    skill_level: WorkshopLevel
+    fee: Decimal
+    max_participants: int
+    current_participants: int
+    spots_remaining: int
+    is_full: bool
+    has_waitlist: bool
+    waitlist_count: int
+    is_certification_training: bool
+    certification_type_id: int | None
+    instructor_name: str | None
+    image_url: str | None
+    tags: list[str] | None
+    status: WorkshopStatus
+
+    class Config:
+        from_attributes = True
+
+
+class WorkshopWithDetails(WorkshopResponse):
+    certification_type_name: str | None = None
+    instructor_user_name: str | None = None
+    room_name: str | None = None
+    spots_remaining: int = 0
+    is_full: bool = False
+    is_registration_open: bool = False
+
+
+# =============================================================================
+# Workshop Registration Schemas
+# =============================================================================
+
+class WorkshopRegistrationCreate(BaseModel):
+    workshop_id: int
+    contact_email: str | None = Field(None, max_length=255)
+    contact_phone: str | None = Field(None, max_length=20)
+    notes: str | None = None
+
+
+class WorkshopRegistrationResponse(BaseModel):
+    id: int
+    workshop_id: int
+    user_id: int
+    status: RegistrationStatus
+    waitlist_position: int | None
+    contact_email: str | None
+    contact_phone: str | None
+    payment_status: PaymentStatus
+    amount_paid: Decimal
+    checked_in_at: datetime | None
+    certification_awarded_id: int | None
+    cancelled_at: datetime | None
+    cancellation_reason: str | None
+    refund_issued: bool
+    confirmation_sent_at: datetime | None
+    reminder_sent_at: datetime | None
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime | None
+
+    class Config:
+        from_attributes = True
+
+
+class WorkshopRegistrationWithDetails(WorkshopRegistrationResponse):
+    workshop_title: str | None = None
+    workshop_start_time: datetime | None = None
+    workshop_location: str | None = None
+    user_name: str | None = None
+    user_email: str | None = None
+
+
+class MyWorkshopRegistration(BaseModel):
+    """User-friendly view of their workshop registration."""
+    registration_id: int
+    workshop_id: int
+    workshop_title: str
+    workshop_start_time: datetime
+    workshop_end_time: datetime
+    workshop_location: str | None
+    is_virtual: bool
+    virtual_meeting_url: str | None
+    status: RegistrationStatus
+    waitlist_position: int | None
+    is_waitlisted: bool
+    confirmation_sent: bool
+    reminder_sent: bool
+
+
+# =============================================================================
+# Paginated Workshop Responses
+# =============================================================================
+
+class PaginatedWorkshopSummaryResponse(BaseModel):
+    items: list[WorkshopSummary]
+    total: int
+    page: int
+    per_page: int
+
+
+class PaginatedWaitlistResponse(BaseModel):
+    items: list[WaitlistWithDetails]
+    total: int
+    page: int
+    per_page: int
