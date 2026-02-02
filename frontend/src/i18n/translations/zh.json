@@ -25,6 +25,13 @@
     "login": "登录",
     "logout": "退出",
     "register": "注册",
+    "explore": "探索",
+    "help": "帮助",
+    "settings": "设置",
+    "appearance": "外观",
+    "language": "语言",
+    "publicReadingLists": "公共阅读列表",
+    "databases": "数据库",
     "freeEbooks": "免费电子书"
   },
   "header": {
