@@ -116,6 +116,7 @@ class NotificationPreferences(Base):
     sms_overdue_notice = Column(Boolean, default=True, nullable=False)
     sms_hold_ready = Column(Boolean, default=True, nullable=False)
     sms_hold_expiring = Column(Boolean, default=False, nullable=False)
+    sms_hold_expired = Column(Boolean, default=True, nullable=False)
     sms_hold_cancelled = Column(Boolean, default=False, nullable=False)
     sms_fine_notice = Column(Boolean, default=False, nullable=False)
     sms_event_reminder = Column(Boolean, default=True, nullable=False)

@@ -53,6 +53,10 @@ DEFAULT_TEMPLATES = {
         "{library_name}: Your hold '{title}' is ready! "
         "Pick up by {expires_date}. Questions? {phone}"
     ),
+    SMSNotificationType.HOLD_EXPIRED: (
+        "{library_name}: Your hold for '{title}' has expired. "
+        "You can place a new hold on this item if still interested."
+    ),
     SMSNotificationType.DUE_DATE_REMINDER: (
         "{library_name}: Reminder - '{title}' is due {due_date}. "
         "Renew online or return to avoid fines."
