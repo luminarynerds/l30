@@ -11,9 +11,9 @@ import sqlalchemy as sa
 
 
 revision: str = '74ca20767d2a'
-down_revision: Union[str, None] = ('50d3b285a946', 'trending_001')
+down_revision: Union[str, None] = 'cannabis_main_tables'
 branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = ('50d3b285a946', 'trending_001')
 
 def upgrade() -> None:
     pass

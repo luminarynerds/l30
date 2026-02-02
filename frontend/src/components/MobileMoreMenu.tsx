@@ -25,8 +25,11 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
   // Close menu when route changes
   useEffect(() => {
-    setIsOpen(false)
-    setShowLanguages(false)
+    // Use a microtask to avoid synchronous setState in effect
+    Promise.resolve().then(() => {
+      setIsOpen(false)
+      setShowLanguages(false)
+    })
   }, [location.pathname])
 
   // Close menu on escape key

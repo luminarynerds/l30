@@ -41,7 +41,10 @@ export default function RichTextEditor({
   useEffect(() => {
     if (editorRef.current && !isInitialized) {
       editorRef.current.innerHTML = DOMPurify.sanitize(value || "", DOMPURIFY_CONFIG);
-      setIsInitialized(true);
+      // Use a microtask to avoid synchronous setState in effect
+      Promise.resolve().then(() => {
+        setIsInitialized(true);
+      });
     }
   }, [value, isInitialized]);
 
