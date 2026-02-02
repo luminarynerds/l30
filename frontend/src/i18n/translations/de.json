@@ -25,6 +25,13 @@
     "login": "Anmelden",
     "logout": "Abmelden",
     "register": "Registrieren",
+    "explore": "Entdecken",
+    "help": "Hilfe",
+    "settings": "Einstellungen",
+    "appearance": "Darstellung",
+    "language": "Sprache",
+    "publicReadingLists": "Öffentliche Leselisten",
+    "databases": "Datenbanken",
     "freeEbooks": "Kostenlose E-Books"
   },
   "header": {
