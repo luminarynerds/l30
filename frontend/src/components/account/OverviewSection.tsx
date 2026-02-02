@@ -30,6 +30,7 @@ import {
 import { OverviewSkeleton } from './SkeletonLoaders'
 import { EmptyCheckouts, EmptyHolds } from './EmptyStates'
 import { QuickActionsCard } from './QuickActionsCard'
+import { GettingStartedChecklist } from '../onboarding'
 
 interface OverviewSectionProps {
   checkouts: Checkout[]
@@ -130,6 +131,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           Here's a summary of your library account. Everything in one place.
         </p>
       </div>
+
+      {/* Getting Started Checklist for new patrons */}
+      <GettingStartedChecklist variant="card" />
 
       {/* Alert Banner for urgent items */}
       {(overdueCheckouts.length > 0 || readyHolds.length > 0) && (
