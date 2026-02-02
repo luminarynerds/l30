@@ -72,11 +72,11 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       await api.post(`/api/v1/strategic/goals/${goalId}/comments`, {
         content: newComment.trim(),
       });
-      toast.success("Comment added");
+      toast.success("Comment added successfully");
       setNewComment("");
       fetchComments();
     } catch (_err) {
-      toast.error("Failed to add comment");
+      toast.error("Unable to add comment. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -91,14 +91,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
         content: replyContent.trim(),
         parent_id: parentId,
       });
-      toast.success("Reply added");
+      toast.success("Reply added successfully");
       setReplyContent("");
       setReplyingTo(null);
       // Expand replies for the parent comment
       setExpandedReplies((prev) => new Set(prev).add(parentId));
       fetchComments();
     } catch (_err) {
-      toast.error("Failed to add reply");
+      toast.error("Unable to add reply. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -112,12 +112,12 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       await api.put(`/api/v1/strategic/comments/${commentId}`, {
         content: editContent.trim(),
       });
-      toast.success("Comment updated");
+      toast.success("Comment updated successfully");
       setEditingComment(null);
       setEditContent("");
       fetchComments();
     } catch (_err) {
-      toast.error("Failed to update comment");
+      toast.error("Unable to update comment. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -126,11 +126,11 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   const handleDeleteComment = async (commentId: number) => {
     try {
       await api.delete(`/api/v1/strategic/comments/${commentId}`);
-      toast.success("Comment deleted");
+      toast.success("Comment deleted successfully");
       setDeleteConfirm(null);
       fetchComments();
     } catch (_err) {
-      toast.error("Failed to delete comment");
+      toast.error("Unable to delete comment. Please try again.");
     }
   };
 
