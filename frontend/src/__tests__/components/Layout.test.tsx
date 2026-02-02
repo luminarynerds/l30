@@ -115,8 +115,8 @@ describe("Layout Component", () => {
 
       const footer = screen.getByRole("contentinfo")
 
-      // Check for phone number (actual: (613) 555-1234)
-      expect(within(footer).getByText(/555-1234/i)).toBeInTheDocument()
+      // Check for phone number (actual: (555) 123-4567)
+      expect(within(footer).getByText(/123-4567/i)).toBeInTheDocument()
 
       // Check for email (actual: howdy@littleschitt.com)
       expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
