@@ -54,7 +54,10 @@ const SharingAnalyticsDashboard: React.FC = () => {
   // Detect system dark mode preference
   useEffect(() => {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    setIsDarkMode(prefersDark);
+    // Use a microtask to avoid synchronous setState in effect
+    Promise.resolve().then(() => {
+      setIsDarkMode(prefersDark);
+    });
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => setIsDarkMode(e.matches);
