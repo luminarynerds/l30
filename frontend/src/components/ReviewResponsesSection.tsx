@@ -69,7 +69,7 @@ export default function ReviewResponsesSection({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8" role="status" aria-live="polite" aria-label="Loading responses">
-        <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" aria-hidden="true" />
+        <Loader2 className="w-5 h-5 motion-safe:animate-spin motion-reduce:animate-none text-lsc-orange" aria-hidden="true" />
       </div>
     )
   }
@@ -197,7 +197,7 @@ function ResponseItem({
             aria-label="Delete response"
           >
             {isDeleting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : (
               <Trash2 className="w-4 h-4" />
             )}
