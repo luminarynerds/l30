@@ -97,7 +97,7 @@ export function SourceSelector({
         <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Sources</div>
         <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+            <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
       </div>

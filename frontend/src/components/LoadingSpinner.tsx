@@ -108,7 +108,7 @@ export function PageLoadingSpinner({
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
       <LoadingSpinner size="lg" label={displayLabel} />
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 animate-pulse">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 motion-safe:animate-pulse motion-reduce:animate-none">
         {displayLabel}
       </p>
     </div>
