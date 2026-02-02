@@ -46,40 +46,36 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
           { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
           { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
+        ]
+      },
+      {
+        id: "services",
+        label: "Patron Services",
+        icon: <Heart aria-hidden="true" className="w-4 h-4" />,
+        items: [
+          { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
+          { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
+          { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
           { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
         ]
       },
       {
-        id: "programs",
-        label: "Programs",
-        icon: <Heart aria-hidden="true" className="w-4 h-4" />,
+        id: "development",
+        label: "My Development",
+        icon: <GraduationCap aria-hidden="true" className="w-4 h-4" />,
         items: [
-          { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
-          { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
-          { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
         ]
       },
       {
-        id: "analytics",
-        label: "Analytics",
+        id: "reports",
+        label: "Reports",
         icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
         items: [
           { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
-          { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
+          { id: "analytics", label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
           { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
-          { id: "audit-logs", label: "Audit Logs", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/audit-logs" },
-        ]
-      },
-      {
-        id: "admin",
-        label: "Administration",
-        icon: <Shield aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "content-flags", label: "Content Flags", icon: <Flag aria-hidden="true" className="w-5 h-5" />, path: "/staff/content-flags" },
-          { id: "patron-segmentation", label: "Patron Segments", icon: <Tags aria-hidden="true" className="w-5 h-5" />, path: "/staff/patron-segmentation" },
-          { id: "sip2", label: "SIP2 Terminals", icon: <Monitor aria-hidden="true" className="w-5 h-5" />, path: "/staff/sip2" },
         ]
       },
     ]
@@ -108,40 +104,36 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
         { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
+      ]
+    },
+    {
+      id: "services",
+      label: "Patron Services",
+      icon: <Heart aria-hidden="true" className="w-4 h-4" />,
+      items: [
+        { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
+        { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
+        { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
         { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
       ]
     },
     {
-      id: "programs",
-      label: "Programs",
-      icon: <Heart aria-hidden="true" className="w-4 h-4" />,
+      id: "development",
+      label: "My Development",
+      icon: <GraduationCap aria-hidden="true" className="w-4 h-4" />,
       items: [
-        { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
-        { id: "homebound", label: "Homebound", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/homebound" },
-        { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
       ]
     },
     {
-      id: "analytics",
-      label: "Analytics",
+      id: "reports",
+      label: "Reports",
       icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
       items: [
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
-        { id: "analytics", label: "Analytics Dashboard", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
+        { id: "analytics", label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
         { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
-        { id: "audit-logs", label: "Audit Logs", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/audit-logs" },
-      ]
-    },
-    {
-      id: "admin",
-      label: "Administration",
-      icon: <Shield aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "content-flags", label: "Content Flags", icon: <Flag aria-hidden="true" className="w-5 h-5" />, path: "/staff/content-flags" },
-        { id: "patron-segmentation", label: "Patron Segments", icon: <Tags aria-hidden="true" className="w-5 h-5" />, path: "/staff/patron-segmentation" },
-        { id: "sip2", label: "SIP2 Terminals", icon: <Monitor aria-hidden="true" className="w-5 h-5" />, path: "/staff/sip2" },
       ]
     },
   ]
@@ -215,20 +207,62 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
             <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
               <p className="px-3 mb-2 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Administration</p>
               <button
-                onClick={() => navigate("/admin/board")}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                onClick={() => navigate("/staff/content-flags")}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                  activeTab === "content-flags"
+                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                }`}
               >
-                <UserCog aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium">Board of Trustees</span>
-                <ChevronRight aria-hidden="true" className="w-4 h-4 ml-auto" />
+                <Flag aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium text-sm">Content Flags</span>
+              </button>
+              <button
+                onClick={() => navigate("/staff/audit-logs")}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                  activeTab === "audit-logs"
+                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                }`}
+              >
+                <ScrollText aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium text-sm">Audit Logs</span>
+              </button>
+              <button
+                onClick={() => navigate("/staff/patron-segmentation")}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                  activeTab === "patron-segmentation"
+                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                }`}
+              >
+                <Tags aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium text-sm">Patron Segments</span>
+              </button>
+              <button
+                onClick={() => navigate("/staff/sip2")}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                  activeTab === "sip2"
+                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                }`}
+              >
+                <Monitor aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium text-sm">SIP2 Terminals</span>
               </button>
               <button
                 onClick={() => navigate("/admin/users")}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <ShieldCheck aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium">User Management</span>
-                <ChevronRight aria-hidden="true" className="w-4 h-4 ml-auto" />
+                <span className="font-medium text-sm">User Management</span>
+              </button>
+              <button
+                onClick={() => navigate("/admin/board")}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+              >
+                <UserCog aria-hidden="true" className="w-5 h-5" />
+                <span className="font-medium text-sm">Board of Trustees</span>
               </button>
             </div>
           )}
