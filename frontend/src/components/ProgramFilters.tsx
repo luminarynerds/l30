@@ -89,11 +89,12 @@ export default function ProgramFilters({
       {/* Sort */}
       {onSortChange && (
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          <label htmlFor="program-sort" className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
             <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
             Sort By
           </label>
           <select
+            id="program-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
             className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 cursor-pointer"
@@ -111,7 +112,7 @@ export default function ProgramFilters({
 
       <div className="flex items-center gap-2">
         <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h3>
+        <h2 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h2>
       </div>
 
       {/* Active programs toggle */}

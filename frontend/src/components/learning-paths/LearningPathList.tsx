@@ -29,7 +29,7 @@ export const LearningPathList: React.FC<LearningPathListProps> = ({ paths, loadi
     );
   }
 
-  if (paths.length === 0) {
+  if (!paths || paths.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500 text-lg">No learning paths available yet.</p>

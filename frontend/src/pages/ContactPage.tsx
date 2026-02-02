@@ -101,7 +101,7 @@ export default function ContactPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
@@ -439,6 +439,6 @@ export default function ContactPage(): React.ReactElement {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   )
 }
