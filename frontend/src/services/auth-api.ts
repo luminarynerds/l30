@@ -51,7 +51,13 @@ export interface Session {
   device_info: string | null
   ip_address: string | null
   created_at: string
+  last_active_at: string | null
   is_current: boolean
+}
+
+export interface RevokeAllSessionsResponse {
+  message: string
+  revoked_count: number
 }
 
 // ==================== Auth Functions ====================
@@ -198,6 +204,17 @@ export async function revokeSession(token: string, sessionId: number): Promise<M
     })
   } catch {
     throw new Error('Failed to revoke session')
+  }
+}
+
+export async function revokeAllOtherSessions(token: string): Promise<RevokeAllSessionsResponse> {
+  try {
+    return await fetchApi<RevokeAllSessionsResponse>('/auth/sessions/revoke-all-others', {
+      method: 'POST',
+      token,
+    })
+  } catch {
+    throw new Error('Failed to revoke sessions')
   }
 }
 

@@ -80,7 +80,7 @@ export function ContinueLearningCard() {
                     />
                   </div>
                 </div>
-                <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 flex-shrink-0" />
+                <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 flex-shrink-0" />
               </div>
             </Link>
           ))}

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CheckCircle, Mail } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { validateRegistration } from '../utils/authValidation'
+import { validateRegistration, validateEmail, validatePassword, validateName, validatePhone } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
 import { PatronWelcomeWizard } from '../components/onboarding'
+import { resendVerification } from '../services/api'
 
 export default function RegisterPage(): React.ReactElement {
   const navigate = useNavigate()
@@ -18,6 +19,13 @@ export default function RegisterPage(): React.ReactElement {
   const [success, setSuccess] = useState(false)
   const [libraryCard, setLibraryCard] = useState('')
   const [showWelcomeWizard, setShowWelcomeWizard] = useState(false)
+  const [resendingEmail, setResendingEmail] = useState(false)
+  const [resendSuccess, setResendSuccess] = useState(false)
+
+  // Field-level errors for inline validation
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  // Track which fields have been touched (for showing errors only after interaction)
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({})
 
   const [formData, setFormData] = useState({
     email: '',
@@ -28,13 +36,95 @@ export default function RegisterPage(): React.ReactElement {
     address: '',
   })
 
+  // Validate a single field and update fieldErrors
+  const validateField = (fieldName: string, value: string): string | undefined => {
+    let result: { isValid: boolean; error?: string }
+
+    switch (fieldName) {
+      case 'first_name':
+        result = validateName(value, 'first')
+        break
+      case 'last_name':
+        result = validateName(value, 'last')
+        break
+      case 'email':
+        result = validateEmail(value)
+        break
+      case 'password':
+        result = validatePassword(value)
+        break
+      case 'phone':
+        result = validatePhone(value)
+        break
+      default:
+        return undefined
+    }
+
+    return result.isValid ? undefined : result.error
+  }
+
+  // Handle field blur - validate and show error if touched
+  const handleBlur = (fieldName: string) => {
+    setTouchedFields(prev => ({ ...prev, [fieldName]: true }))
+    const error = validateField(fieldName, formData[fieldName as keyof typeof formData])
+    setFieldErrors(prev => {
+      if (error) {
+        return { ...prev, [fieldName]: error }
+      } else {
+        const { [fieldName]: _, ...rest } = prev
+        return rest
+      }
+    })
+  }
+
+  // Handle field change - clear error if field becomes valid
+  const handleChange = (fieldName: string, value: string) => {
+    setFormData(prev => ({ ...prev, [fieldName]: value }))
+    // Only validate if field was already touched
+    if (touchedFields[fieldName]) {
+      const error = validateField(fieldName, value)
+      setFieldErrors(prev => {
+        if (error) {
+          return { ...prev, [fieldName]: error }
+        } else {
+          const { [fieldName]: _, ...rest } = prev
+          return rest
+        }
+      })
+    }
+  }
+
+  // Handle resend verification email
+  const handleResendVerification = async () => {
+    if (resendingEmail || !formData.email) return
+    setResendingEmail(true)
+    setResendSuccess(false)
+    try {
+      await resendVerification(formData.email)
+      setResendSuccess(true)
+    } catch {
+      // Silent fail - API always returns success for security
+    } finally {
+      setResendingEmail(false)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
+    // Mark all required fields as touched on submit
+    setTouchedFields({
+      first_name: true,
+      last_name: true,
+      email: true,
+      password: true,
+    })
+
     // Validate form before submission
     const validationResult = validateRegistration(formData)
     if (!validationResult.isValid) {
+      setFieldErrors(validationResult.errors)
       setError(Object.values(validationResult.errors)[0] || t('auth.genericRegisterError'))
       return
     }
@@ -47,7 +137,13 @@ export default function RegisterPage(): React.ReactElement {
       setSuccess(true)
     } catch (err) {
       const authError = normalizeAuthError(err)
-      setError(authError.message)
+      // Check for duplicate email error and provide helpful guidance
+      if (authError.message.toLowerCase().includes('email already registered') ||
+          authError.message.toLowerCase().includes('email already exists')) {
+        setError('An account with this email already exists. Try logging in instead, or use "Forgot Password" if you need to reset your password.')
+      } else {
+        setError(authError.message)
+      }
     } finally {
       setIsLoading(false)
     }
@@ -98,6 +194,37 @@ export default function RegisterPage(): React.ReactElement {
                   {libraryCard}
                 </p>
               </div>
+
+              {/* Email verification notice */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                    Check your email
+                  </p>
+                </div>
+                <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                  We've sent a verification link to <strong>{formData.email}</strong>
+                </p>
+                <p className="text-xs text-blue-600 dark:text-blue-400 mb-3">
+                  Can't find it? Check your spam or junk folder.
+                </p>
+                {resendSuccess ? (
+                  <p className="text-sm text-green-600 dark:text-green-400">
+                    Verification email sent!
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resendingEmail}
+                    className="text-sm text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                  >
+                    {resendingEmail ? 'Sending...' : "Didn't receive it? Resend verification email"}
+                  </button>
+                )}
+              </div>
+
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-border">
                 {showWelcomeWizard ? t('auth.startingWelcomeTour') : t('auth.preparingWelcomeTour')}
               </p>
@@ -118,15 +245,25 @@ export default function RegisterPage(): React.ReactElement {
                     type="text"
                     required
                     aria-required="true"
-                    aria-invalid={!!error}
-                    aria-describedby={error ? 'register-error' : undefined}
+                    aria-invalid={!!fieldErrors.first_name}
+                    aria-describedby={fieldErrors.first_name ? 'first-name-error' : undefined}
                     autoFocus
                     value={formData.first_name}
-                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    onChange={(e) => handleChange('first_name', e.target.value)}
+                    onBlur={() => handleBlur('first_name')}
+                    className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
+                      fieldErrors.first_name && touchedFields.first_name
+                        ? 'border-red-500 dark:border-red-500'
+                        : 'border-lsc-border dark:border-earth-700'
+                    }`}
                     placeholder={t('auth.firstNamePlaceholder')}
                     maxLength={100}
                   />
+                  {fieldErrors.first_name && touchedFields.first_name && (
+                    <p id="first-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                      {fieldErrors.first_name}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -138,14 +275,24 @@ export default function RegisterPage(): React.ReactElement {
                     type="text"
                     required
                     aria-required="true"
-                    aria-invalid={!!error}
-                    aria-describedby={error ? 'register-error' : undefined}
+                    aria-invalid={!!fieldErrors.last_name}
+                    aria-describedby={fieldErrors.last_name ? 'last-name-error' : undefined}
                     value={formData.last_name}
-                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    onChange={(e) => handleChange('last_name', e.target.value)}
+                    onBlur={() => handleBlur('last_name')}
+                    className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
+                      fieldErrors.last_name && touchedFields.last_name
+                        ? 'border-red-500 dark:border-red-500'
+                        : 'border-lsc-border dark:border-earth-700'
+                    }`}
                     placeholder={t('auth.lastNamePlaceholder')}
                     maxLength={100}
                   />
+                  {fieldErrors.last_name && touchedFields.last_name && (
+                    <p id="last-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                      {fieldErrors.last_name}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -160,17 +307,28 @@ export default function RegisterPage(): React.ReactElement {
                   autoComplete="email"
                   required
                   aria-required="true"
-                  aria-invalid={!!error}
-                  aria-describedby={error ? 'register-error' : 'email-hint'}
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={fieldErrors.email ? 'email-error' : 'email-hint'}
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  onChange={(e) => handleChange('email', e.target.value)}
+                  onBlur={() => handleBlur('email')}
+                  className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
+                    fieldErrors.email && touchedFields.email
+                      ? 'border-red-500 dark:border-red-500'
+                      : 'border-lsc-border dark:border-earth-700'
+                  }`}
                   placeholder={t('auth.emailPlaceholder')}
                   maxLength={254}
                 />
-                <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-                  {t('auth.emailHint')}
-                </p>
+                {fieldErrors.email && touchedFields.email ? (
+                  <p id="email-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                    {fieldErrors.email}
+                  </p>
+                ) : (
+                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                    {t('auth.emailHint')}
+                  </p>
+                )}
               </div>
 
               {/* Password */}
@@ -185,11 +343,16 @@ export default function RegisterPage(): React.ReactElement {
                     autoComplete="new-password"
                     required
                     aria-required="true"
-                    aria-invalid={!!error}
-                    aria-describedby={error ? 'register-error' : 'password-hint'}
+                    aria-invalid={!!fieldErrors.password}
+                    aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
                     value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    onChange={(e) => handleChange('password', e.target.value)}
+                    onBlur={() => handleBlur('password')}
+                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
+                      fieldErrors.password && touchedFields.password
+                        ? 'border-red-500 dark:border-red-500'
+                        : 'border-lsc-border dark:border-earth-700'
+                    }`}
                     placeholder={t('auth.passwordPlaceholder')}
                     minLength={8}
                   />
@@ -202,9 +365,15 @@ export default function RegisterPage(): React.ReactElement {
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
-                <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
-                  {t('auth.passwordHint')}
-                </p>
+                {fieldErrors.password && touchedFields.password ? (
+                  <p id="password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                    {fieldErrors.password}
+                  </p>
+                ) : (
+                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                    {t('auth.passwordHint')}
+                  </p>
+                )}
               </div>
 
               {/* Optional Fields */}
@@ -222,11 +391,23 @@ export default function RegisterPage(): React.ReactElement {
                       id="phone"
                       type="tel"
                       autoComplete="tel"
+                      aria-invalid={!!fieldErrors.phone}
+                      aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      onChange={(e) => handleChange('phone', e.target.value)}
+                      onBlur={() => handleBlur('phone')}
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${
+                        fieldErrors.phone && touchedFields.phone
+                          ? 'border-red-500 dark:border-red-500'
+                          : 'border-lsc-border dark:border-earth-700'
+                      }`}
                       placeholder={t('auth.phonePlaceholder')}
                     />
+                    {fieldErrors.phone && touchedFields.phone && (
+                      <p id="phone-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -238,7 +419,7 @@ export default function RegisterPage(): React.ReactElement {
                       type="text"
                       autoComplete="street-address"
                       value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                      onChange={(e) => handleChange('address', e.target.value)}
                       className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('auth.addressPlaceholder')}
                     />
@@ -255,6 +436,23 @@ export default function RegisterPage(): React.ReactElement {
                   aria-live="polite"
                 >
                   <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                  {error.toLowerCase().includes('already exists') && (
+                    <div className="mt-3 flex flex-wrap gap-2 justify-center">
+                      <a
+                        href="/login"
+                        className="text-sm text-red-700 dark:text-red-300 font-medium hover:underline"
+                      >
+                        Log in instead
+                      </a>
+                      <span className="text-red-600 dark:text-red-400">|</span>
+                      <a
+                        href="/forgot-password"
+                        className="text-sm text-red-700 dark:text-red-300 font-medium hover:underline"
+                      >
+                        Forgot password?
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
 

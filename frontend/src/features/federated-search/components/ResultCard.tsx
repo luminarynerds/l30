@@ -154,7 +154,7 @@ export function ResultCard({
                     className={clsx(
                       'w-3.5 h-3.5',
                       i < Math.round(result.rating!)
-                        ? 'text-yellow-400 fill-yellow-400'
+                        ? 'text-yellow-400 fill-yellow-400 dark:text-yellow-300 dark:fill-yellow-300'
                         : 'text-gray-300 dark:text-gray-600'
                     )}
                     aria-hidden="true"
