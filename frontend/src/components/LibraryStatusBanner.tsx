@@ -80,7 +80,7 @@ export default function LibraryStatusBanner({
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between py-1.5 text-sm">
           {/* Status and hours */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <div className="flex items-center gap-2">
               <span
                 className={clsx(
@@ -100,9 +100,13 @@ export default function LibraryStatusBanner({
                 {statusText}
               </span>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 text-lsc-dark/70 dark:text-lsc-cream/70">
-              <Clock aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>{t('dates.today')}: {todayHours}</span>
+            {/* Hours - show compact on mobile, full on desktop */}
+            <div className="flex items-center gap-1.5 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Clock aria-hidden="true" className="w-3.5 h-3.5 hidden sm:block" />
+              <span className="text-xs sm:text-sm">
+                <span className="hidden sm:inline">{t('dates.today')}: </span>
+                {todayHours}
+              </span>
             </div>
           </div>
 
@@ -110,7 +114,7 @@ export default function LibraryStatusBanner({
           {announcement && (
             <div className="flex items-center gap-1.5 text-lsc-orange dark:text-lsc-orange-light">
               <AlertCircle aria-hidden="true" className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="truncate max-w-xs">{announcement}</span>
+              <span className="truncate max-w-[120px] sm:max-w-xs text-xs sm:text-sm">{announcement}</span>
             </div>
           )}
         </div>
