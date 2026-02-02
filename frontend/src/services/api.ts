@@ -78,6 +78,9 @@ export * from './streaming-api'
 // Branch/Location domain (branch finder, bookmobiles)
 export * from './branch-api'
 
+// Legal Resources domain (forms, guides, clinics, providers)
+export * from './legal-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
