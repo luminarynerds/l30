@@ -159,7 +159,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
             Digital Library
           </h2>
           {status?.library_name && (
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               via {status.library_name}
             </span>
           )}
@@ -241,7 +241,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     No digital checkouts
                   </p>
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     Search the catalog to borrow eBooks and audiobooks
                   </p>
                 </div>
@@ -365,7 +365,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                 <div className="text-center py-12">
                   <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     Place holds on titles that are currently checked out
                   </p>
                 </div>

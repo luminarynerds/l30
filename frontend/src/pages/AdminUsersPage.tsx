@@ -836,7 +836,7 @@ export default function AdminUsersPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder="Search by email or name..."
@@ -926,7 +926,7 @@ export default function AdminUsersPage(): React.ReactElement {
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               {searchQuery ? 'No matching users found' : 'No users yet'}
             </h3>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 max-w-md mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
               {searchQuery
                 ? `We could not find any users matching "${searchQuery}". Try adjusting your search terms or clearing the filter.`
                 : 'Get started by adding your first user to the system. Users can be patrons, staff members, or administrators.'}
@@ -994,7 +994,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                   ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                                   : user.email}
                               </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                                 {user.email}
                               </p>
                             </div>
@@ -1125,7 +1125,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                 ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                                 : user.email}
                             </p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                               {user.email}
                             </p>
                           </div>

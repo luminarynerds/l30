@@ -263,7 +263,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
               </span>
             )}
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {resource.description}
           </p>
 
@@ -378,7 +378,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Don't like what you see?{' '}
                       <a
                         href="/contact?subject=Vendor%20Privacy%20Concern"
@@ -436,7 +436,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
           eBooks, audiobooks, movies, music, and learning tools. All free with your library card.
         </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
           45,000+ eBooks and 22,000+ audiobooks through the state consortium.
           Plus streaming, language learning, and more.
         </p>
@@ -447,7 +447,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <p className="text-base text-lsc-dark dark:text-lsc-cream">
           <strong>Not sure where to start?</strong> Libby for reading. Hoopla for watching. That's the whole strategy.
         </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           (The other stuff is great too, but nobody's keeping score.)
         </p>
       </div>
@@ -480,7 +480,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               <p>
                 <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
                 <strong>How to spot AI narration in Libby:</strong> Search for "Digital Voice" or "Synthesized Voice" in the app. Narrator fields with these terms indicate AI narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
               </p>
             </div>
@@ -496,7 +496,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             Start Here
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           These two cover most of what people want. Click to expand for honest details.
         </p>
         <div className="space-y-3">
@@ -516,7 +516,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Everything Else
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           Movies, magazines, genealogy, language learning, music, and professional development.
         </p>
         <div className="space-y-3">
@@ -533,7 +533,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Reassurance for overwhelmed users - reduces anxiety */}
       <div className="text-center py-4">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
           Feeling overwhelmed? You don't need to use all of these. You don't need to use any of them.
           Your library card works on regular books too. (Remember books? They're still great.)
         </p>
@@ -580,7 +580,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             Honest Answers
           </h2>
         </div>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
           The questions everyone has but nobody asks
         </p>
         <div className="grid md:grid-cols-2 gap-4">

@@ -87,7 +87,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {book.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
@@ -185,7 +185,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
           <span className="mx-2">/</span>
           <span className="text-lsc-dark dark:text-lsc-cream">Authors</span>

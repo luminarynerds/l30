@@ -405,7 +405,7 @@ export default function StaffPicksPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Staff Picks
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Create and manage curated reading lists for patrons
               </p>
             </div>
@@ -455,7 +455,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                     No Staff Picks Lists
                   </h3>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                     Create your first curated reading list for patrons
                   </p>
                   <button
@@ -508,7 +508,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               {list.description}
                             </p>
                           )}
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             <span className="flex items-center gap-1">
                               <BookOpen className="w-4 h-4" />
                               {list.item_count} items
@@ -541,14 +541,14 @@ export default function StaffPicksPage(): React.ReactElement {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => loadListDetail(list.id)}
-                            className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                             title="View details"
                           >
                             <FileText className="w-5 h-5" />
                           </button>
                           <button
                             onClick={() => handleToggleActive(list)}
-                            className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                             title={list.is_active ? "Unpublish" : "Publish"}
                           >
                             {list.is_active ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -556,7 +556,7 @@ export default function StaffPicksPage(): React.ReactElement {
                           {list.display_order !== 0 && (
                             <button
                               onClick={() => handleSetFeatured(list)}
-                              className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                               title="Set as featured"
                             >
                               <Star className="w-5 h-5" />
@@ -567,7 +567,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               setDeletingList(list)
                               setShowDeleteConfirm(true)
                             }}
-                            className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                             title="Delete list"
                           >
                             <Trash2 className="w-5 h-5" />
@@ -630,7 +630,7 @@ export default function StaffPicksPage(): React.ReactElement {
                             {selectedList.description}
                           </p>
                         )}
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span className="flex items-center gap-1">
                             <User className="w-4 h-4" />
                             Created by {selectedList.created_by_name || "Unknown"}
@@ -696,7 +696,7 @@ export default function StaffPicksPage(): React.ReactElement {
                       return panelAnalytics ? (
                         <div className="grid grid-cols-3 gap-4 mt-6 mb-6">
                           <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                               <Eye className="w-4 h-4" />
                               <span className="text-sm">Total Views</span>
                             </div>
@@ -705,7 +705,7 @@ export default function StaffPicksPage(): React.ReactElement {
                             </p>
                           </div>
                           <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                               <BarChart3 className="w-4 h-4" />
                               <span className="text-sm">Checkouts</span>
                             </div>
@@ -714,7 +714,7 @@ export default function StaffPicksPage(): React.ReactElement {
                             </p>
                           </div>
                           <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                               <BookOpen className="w-4 h-4" />
                               <span className="text-sm">Items</span>
                             </div>
@@ -748,7 +748,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   {selectedList.items.length === 0 ? (
                     <div className="p-8 text-center">
                       <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                         No items in this list yet. Add some books to get started.
                       </p>
                     </div>
@@ -783,7 +783,7 @@ export default function StaffPicksPage(): React.ReactElement {
                                 {item.catalog_item.title}
                               </h4>
                               {item.catalog_item.author && (
-                                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                   by {item.catalog_item.author}
                                 </p>
                               )}
@@ -792,21 +792,21 @@ export default function StaffPicksPage(): React.ReactElement {
                                   "{item.staff_notes}"
                                 </p>
                               )}
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                                 Added by {item.added_by_name || "Unknown"} on {formatDate(item.added_at)}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => openEditItemModal(item)}
-                                className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                                 title="Edit notes"
                               >
                                 <Edit3 className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => handleRemoveItem(item)}
-                                className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                                 title="Remove from list"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -836,7 +836,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   setShowListModal(false)
                   resetListForm()
                 }}
-                className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -879,7 +879,7 @@ export default function StaffPicksPage(): React.ReactElement {
                       min={0}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Lower numbers appear first. Set to 0 for featured.
                     </p>
                   </div>
@@ -938,7 +938,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   setSelectedCatalogItem(null)
                   setItemNotes("")
                 }}
-                className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -981,14 +981,14 @@ export default function StaffPicksPage(): React.ReactElement {
                         {selectedCatalogItem.title}
                       </p>
                       {selectedCatalogItem.author && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           by {selectedCatalogItem.author}
                         </p>
                       )}
                     </div>
                     <button
                       onClick={() => setSelectedCatalogItem(null)}
-                      className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600"
+                      className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1010,11 +1010,11 @@ export default function StaffPicksPage(): React.ReactElement {
                           {item.title}
                         </p>
                         {item.author && (
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             by {item.author}
                           </p>
                         )}
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {item.item_type || "Book"}
                         </p>
                       </button>
@@ -1080,7 +1080,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   setEditingItem(null)
                   setEditItemNotes("")
                 }}
-                className="p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1091,7 +1091,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   {editingItem.catalog_item.title}
                 </p>
                 {editingItem.catalog_item.author && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     by {editingItem.catalog_item.author}
                   </p>
                 )}
@@ -1150,7 +1150,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   <p className="text-lsc-dark dark:text-lsc-cream">
                     Are you sure you want to delete "{deletingList.title}"?
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     This will permanently delete the list and all {deletingList.item_count} items. This action cannot be undone.
                   </p>
                 </div>

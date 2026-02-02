@@ -77,7 +77,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {book.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
@@ -160,7 +160,7 @@ export default function IndieGenrePage(): React.ReactElement {
   return (
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
           <span className="mx-2">/</span>
           <Link to="/indie/discover" className="hover:text-lsc-orange">Discover</Link>
@@ -183,7 +183,7 @@ export default function IndieGenrePage(): React.ReactElement {
                   {data.description}
                 </p>
               )}
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 {data.total} {data.total === 1 ? 'book' : 'books'} available
               </p>
             </div>
@@ -199,7 +199,7 @@ export default function IndieGenrePage(): React.ReactElement {
           {/* Related Genres */}
           {data.related_genres.length > 0 && (
             <div className="mt-4 pt-4 border-t border-lsc-border/50 dark:border-earth-700">
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mr-2">Related:</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mr-2">Related:</span>
               {data.related_genres.map((related, i) => (
                 <span key={related}>
                   <Link
@@ -220,8 +220,8 @@ export default function IndieGenrePage(): React.ReactElement {
         {/* Sort Controls */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
-            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Sort by:</span>
+            <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sort by:</span>
             <div className="flex gap-1">
               {[
                 { value: 'popular', label: 'Popular' },
@@ -300,7 +300,7 @@ export default function IndieGenrePage(): React.ReactElement {
                     className="px-3 py-1.5 bg-lsc-white dark:bg-earth-700 rounded-lg text-sm hover:bg-lsc-orange/20 transition-colors"
                   >
                     {g.name}
-                    <span className="ml-1 text-lsc-dark/50 dark:text-lsc-cream/50">({g.count})</span>
+                    <span className="ml-1 text-lsc-dark/70 dark:text-lsc-cream/70">({g.count})</span>
                   </Link>
                 ))}
             </div>

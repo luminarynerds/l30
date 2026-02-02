@@ -206,7 +206,7 @@ export function EnhancedFormField({
           className={`mt-1 text-xs text-right ${
             value.length > maxLength * 0.9
               ? 'text-amber-600 dark:text-amber-400 font-medium'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}
           aria-live="polite"
         >
@@ -240,7 +240,7 @@ export function EnhancedFormField({
             />
           </div>
           {strength.strength === 'weak' && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Tip: Mix in some uppercase letters, numbers, and special characters for a stronger password
             </p>
           )}

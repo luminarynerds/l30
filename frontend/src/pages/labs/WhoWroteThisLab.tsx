@@ -167,7 +167,7 @@ export default function WhoWroteThisLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-teal-600 mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-teal-600 mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -184,7 +184,7 @@ export default function WhoWroteThisLab() {
 
           <div className="p-6">
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm">Topic:</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
               <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{round.topic}</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                 One of these was written by AI. Which one?
@@ -236,7 +236,7 @@ export default function WhoWroteThisLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-2xl font-medium transition-colors',
-                    selected !== null ? 'bg-teal-600 text-white hover:bg-teal-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 cursor-not-allowed'
+                    selected !== null ? 'bg-teal-600 text-white hover:bg-teal-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer

@@ -116,7 +116,7 @@ export default function AISaidWhatLab() {
             </p>
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
               <p className="font-medium text-lsc-dark dark:text-lsc-border mb-2">What you learned:</p>
-              <ul className="text-sm text-lsc-orange dark:text-lsc-cream/50 space-y-1">
+              <ul className="text-sm text-lsc-orange dark:text-lsc-cream/70 space-y-1">
                 <li>• AI confidently makes up "facts" - always verify important info</li>
                 <li>• Specific details (dates, names) are often fabricated</li>
                 <li>• Even true-sounding claims need checking</li>
@@ -152,7 +152,7 @@ export default function AISaidWhatLab() {
         {/* Header */}
         <Link
           to="/learn/labs"
-          className="inline-flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Labs
@@ -178,7 +178,7 @@ export default function AISaidWhatLab() {
           <div className="p-6">
             {/* Topic */}
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-sm">Topic:</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
               <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {round.topic}
               </h2>
@@ -258,7 +258,7 @@ export default function AISaidWhatLab() {
                     'px-8 py-3 rounded-2xl font-medium transition-colors',
                     allAnswered
                       ? 'bg-lsc-orange text-white hover:bg-lsc-orange'
-                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/50 cursor-not-allowed'
+                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answers

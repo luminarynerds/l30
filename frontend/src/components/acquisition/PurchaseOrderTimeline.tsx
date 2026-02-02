@@ -200,7 +200,7 @@ export default function PurchaseOrderTimeline({
                   {step.completedAt && (
                     <time
                       dateTime={step.completedAt}
-                      className="block text-sm text-lsc-dark/60 dark:text-lsc-cream/60"
+                      className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
                     >
                       {formatDateTime(step.completedAt)}
                     </time>
@@ -213,7 +213,7 @@ export default function PurchaseOrderTimeline({
                   )}
 
                   {step.notes && (
-                    <p className="mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 italic">
+                    <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                       "{step.notes}"
                     </p>
                   )}
@@ -318,7 +318,7 @@ export default function PurchaseOrderTimeline({
                     {step.completedAt && (
                       <time
                         dateTime={step.completedAt}
-                        className="block text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5"
+                        className="block text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5"
                         title={formatDateTime(step.completedAt)}
                       >
                         {formatRelativeTime(step.completedAt)}

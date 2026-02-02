@@ -285,7 +285,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Legal Resource Center
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 Free legal information, forms, and connections to legal aid services
               </p>
             </div>
@@ -307,7 +307,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Legal Help
             </h2>
@@ -352,7 +352,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -405,7 +405,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 No legal resources found
               </h3>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Try adjusting your search or filters, or check back soon for new resources.
               </p>
             </div>
@@ -422,17 +422,17 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{clinic.name}</h3>
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{clinic.description}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{clinic.description}</p>
                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <p className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                         <MapPin aria-hidden="true" className="w-4 h-4" />
                         {clinic.address}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {clinic.phone}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                         <Clock aria-hidden="true" className="w-4 h-4" />
                         {clinic.hours}
                       </p>
@@ -480,12 +480,12 @@ export default function LegalResourcesPage(): React.ReactElement {
               >
                 <div className="flex items-start gap-4">
                   <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
-                    <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/50" />
+                    <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{form.name}</h3>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{form.description}</p>
-                    <span className="inline-block mt-2 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/80 rounded text-xs">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.description}</p>
+                    <span className="inline-block mt-2 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
                       {form.category}
                     </span>
                   </div>
@@ -608,7 +608,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
                       {resource.name}
                     </h3>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{resource.description}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{resource.description}</p>
                     <span className="inline-flex items-center gap-1 text-xs text-lsc-orange mt-2">
                       Opt Out <ExternalLink aria-hidden="true" className="w-3 h-3" />
                     </span>

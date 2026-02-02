@@ -195,7 +195,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             maxLength={5000}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 focus:ring-lsc-orange"
           />
-          <p className="mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formData.bio.length}/5000 characters
           </p>
         </div>
@@ -204,7 +204,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
         <div className="space-y-4">
           <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
             External Links (Optional)
-            <span className="font-normal text-lsc-dark/60 dark:text-lsc-cream/60 ml-2">
+            <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
               These help verify your author identity
             </span>
           </h3>

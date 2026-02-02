@@ -315,7 +315,7 @@ function ItemCard({
 
           {/* Description - Hidden in simplified view */}
           {item.description && !simplifiedView && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
               {item.description}
             </p>
           )}
@@ -708,7 +708,7 @@ export default function CatalogPage(): React.ReactElement {
         </p>
 
         {/* Keyboard shortcuts hint */}
-        <div className="mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60 flex items-center justify-center gap-2">
+        <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center justify-center gap-2">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
           <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">/</kbd> to search, <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">f</kbd> for filters, <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">s</kbd> for simplified view</span>
         </div>
@@ -733,7 +733,7 @@ export default function CatalogPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/50 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
                 aria-label="Clear search"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -808,7 +808,7 @@ export default function CatalogPage(): React.ReactElement {
             'text-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5',
             effectiveSimplifiedView
               ? 'bg-lsc-orange/10 text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
           )}
           aria-pressed={effectiveSimplifiedView}
           aria-label={effectiveSimplifiedView ? 'Switch to full view' : 'Switch to simplified view'}
@@ -830,7 +830,7 @@ export default function CatalogPage(): React.ReactElement {
       {/* Active Filter Chips */}
       {activeFilterChips.length > 0 && (
         <div className="max-w-4xl mx-auto flex flex-wrap gap-2 items-center" role="region" aria-label={t('catalog.activeFilters')}>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('catalog.activeFilters')}</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('catalog.activeFilters')}</span>
           {activeFilterChips.map((chip) => (
             <FilterChip
               key={chip.key}
@@ -1050,7 +1050,7 @@ export default function CatalogPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
               {t('catalog.unableToLoad')}
             </p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               {t('catalog.temporaryIssue', { phone: '(555) 123-4567' })}
             </p>
             <button
@@ -1070,7 +1070,7 @@ export default function CatalogPage(): React.ReactElement {
                 {getGentleResultsMessage(data.total, hasActiveFilters)}
               </p>
               {data.total > 20 && !effectiveQuietMode && (
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Showing {data.items.length} of {data.total}
                 </p>
               )}

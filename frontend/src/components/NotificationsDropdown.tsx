@@ -251,12 +251,12 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
           <div className="max-h-96 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-8 text-center">
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No notifications yet</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notifications yet</p>
                 <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
                   Strategic planning updates will appear here
                 </p>
@@ -302,7 +302,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
                                 <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0 mt-1.5" />
                               )}
                             </div>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2 mt-0.5">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5">
                               {notification.message}
                             </p>
                             <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">

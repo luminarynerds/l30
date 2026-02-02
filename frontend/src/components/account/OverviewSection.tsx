@@ -127,7 +127,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Account Overview
         </h2>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Here's a summary of your library account. Everything in one place.
         </p>
       </div>
@@ -314,7 +314,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                         {checkout.item_title}
                       </h4>
                       {checkout.item_author && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                           by {checkout.item_author}
                         </p>
                       )}
@@ -410,7 +410,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       {hold.item_title}
                     </h4>
                     {hold.item_author && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                         by {hold.item_author}
                       </p>
                     )}
@@ -428,7 +428,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                           )}
                         </span>
                       ) : (
-                        <span className="text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           Position {hold.position} in queue
                         </span>

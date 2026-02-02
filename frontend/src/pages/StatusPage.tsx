@@ -303,7 +303,7 @@ export default function StatusPage(): React.ReactElement {
                   ? 'All Systems Operational'
                   : getStatusLabel(overallStatus)}
               </h2>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Last updated: {formatTime(lastUpdated)}
               </p>
             </div>
@@ -350,7 +350,7 @@ export default function StatusPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
                   {incident.description}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Started: {formatDateTime(incident.startedAt)} | Status: {incident.status}
                 </p>
               </div>
@@ -377,7 +377,7 @@ export default function StatusPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
                   {maintenance.description}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatDateTime(maintenance.scheduledStart)} - {formatDateTime(maintenance.scheduledEnd)}
                 </p>
               </div>
@@ -422,13 +422,13 @@ export default function StatusPage(): React.ReactElement {
               >
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-xl bg-lsc-white dark:bg-earth-700 flex items-center justify-center">
-                    <ServiceIcon aria-hidden="true" className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
+                    <ServiceIcon aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   </div>
                   <div>
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {service.name}
                     </h3>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {service.description}
                     </p>
                   </div>
@@ -461,7 +461,7 @@ export default function StatusPage(): React.ReactElement {
             <span className="text-2xl font-bold text-green-600 dark:text-green-400">
               {uptimePercent.toFixed(2)}%
             </span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Average Uptime</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Average Uptime</p>
           </div>
         </div>
 
@@ -481,7 +481,7 @@ export default function StatusPage(): React.ReactElement {
               />
             ))}
           </div>
-          <div className="flex justify-between mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+          <div className="flex justify-between mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span>30 days ago</span>
             <span>Today</span>
           </div>

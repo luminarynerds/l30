@@ -254,7 +254,7 @@ export default function LearnCatalogPage() {
         {/* Active Filters Summary */}
         {activeFilterCount > 0 && !showFilters && (
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Active filters:</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active filters:</span>
             {difficultyFilter !== 'all' && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
                 {DIFFICULTY_OPTIONS.find(o => o.value === difficultyFilter)?.label}
@@ -279,7 +279,7 @@ export default function LearnCatalogPage() {
         {/* Results Count */}
         {!loading && (
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'} found
               {activeFilterCount > 0 && ` (filtered from ${courses.length})`}
             </p>
@@ -292,7 +292,7 @@ export default function LearnCatalogPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">No courses found</h2>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">Try adjusting your filters or search term.</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Try adjusting your filters or search term.</p>
             {activeFilterCount > 0 && (
               <button onClick={clearFilters} className="text-lsc-orange hover:underline">
                 Clear all filters
@@ -322,7 +322,7 @@ export default function LearnCatalogPage() {
                   </div>
                   <div className="p-5">
                     <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:text-lsc-orange-light">{course.title}</h3>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mt-2 line-clamp-2">{course.description}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">{course.description}</p>
                     <div className="mt-4 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.lesson_count} lessons</span>
                       {course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />{course.estimated_minutes} min</span>}

@@ -141,7 +141,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No equipment currently checked out
           </p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Visit our service desk to borrow laptops, hotspots, and more
           </p>
         </div>

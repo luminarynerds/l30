@@ -403,7 +403,7 @@ function RelatedEventsSection({
               <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                 {relatedEvent.title}
               </h4>
-              <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span className="flex items-center gap-1">
                   <Clock aria-hidden="true" className="w-3 h-3" />
                   {formatRelatedTime(relatedEvent.start_time)}

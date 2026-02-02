@@ -168,7 +168,7 @@ export default function BoardMembersSection({
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <input
           type="text"
           placeholder="Search by name or email..."
@@ -233,7 +233,7 @@ export default function BoardMembersSection({
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {member.first_name} {member.last_name}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {member.department}
                         </p>
                       </div>
@@ -257,7 +257,7 @@ export default function BoardMembersSection({
                           {member.email}
                         </div>
                         {member.phone && (
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             <Phone className="w-4 h-4" />
                             {member.phone}
                           </div>

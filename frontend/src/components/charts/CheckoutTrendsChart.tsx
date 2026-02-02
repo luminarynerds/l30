@@ -88,7 +88,7 @@ export default function CheckoutTrendsChart({
             </div>
           ))}
           {onDataPointClick && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 italic">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">
               Click for details
             </p>
           )}
@@ -111,7 +111,7 @@ export default function CheckoutTrendsChart({
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center h-[300px] text-lsc-dark/60 dark:text-lsc-cream/60"
+        className="flex items-center justify-center h-[300px] text-lsc-dark/70 dark:text-lsc-cream/70"
         role="img"
         aria-label="No checkout trends data available"
       >

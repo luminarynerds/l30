@@ -73,10 +73,10 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          {icon && <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{icon}</span>}
+          {icon && <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>}
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
         </div>
-        <p className="mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 leading-relaxed">
+        <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
           {description}
         </p>
       </div>
@@ -105,13 +105,13 @@ function SettingSlider({ label, description, value, onChange, min, max, step = 1
   return (
     <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
       <div className="flex items-center gap-2 mb-2">
-        {icon && <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{icon}</span>}
+        {icon && <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>}
         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
         <span className="ml-auto text-sm font-mono bg-cream dark:bg-lsc-dark px-2 py-0.5 rounded">
           {value}{unit}
         </span>
       </div>
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
         {description}
       </p>
       <input
@@ -124,7 +124,7 @@ function SettingSlider({ label, description, value, onChange, min, max, step = 1
         className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-lsc-orange"
         aria-label={label}
       />
-      <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+      <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
         <span>{min}{unit}</span>
         <span>{max}{unit}</span>
       </div>
@@ -155,9 +155,9 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{description}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
           {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
         </div>
       </button>
@@ -267,7 +267,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
                     <Check className="w-4 h-4 text-lsc-orange" aria-label="Currently active" />
                   )}
                 </div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                   {preset.description}
                 </p>
               </div>
@@ -303,10 +303,10 @@ export const AccessibilitySettingsSection: React.FC = () => {
 
         <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
           <div className="flex items-center gap-2 mb-3">
-            <Type className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Text Size</span>
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Choose a text size that is comfortable for you to read.
           </p>
           <div className="flex gap-2">
@@ -535,7 +535,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Reset All Settings</h3>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Go back to the default settings. This cannot be undone.
             </p>
           </div>

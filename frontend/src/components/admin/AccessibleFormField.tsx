@@ -75,7 +75,7 @@ export default function AccessibleFormField({
       {helpText && (
         <p
           id={helpTextId}
-          className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70"
+          className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
         >
           {helpText}
         </p>
@@ -132,7 +132,7 @@ export function AccessibleToggle({
         {description && (
           <p
             id={`${id}-description`}
-            className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1"
+            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1"
           >
             {description}
           </p>

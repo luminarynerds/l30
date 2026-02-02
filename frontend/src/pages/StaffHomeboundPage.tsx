@@ -334,7 +334,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Homebound Delivery Service
                 </h1>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Manage applications, patrons, and deliveries
                 </p>
               </div>
@@ -355,7 +355,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <Users className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_enrolled_patrons}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Active Patrons</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Active Patrons</p>
                   </div>
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <ClipboardList className="w-8 h-8 text-yellow-500" />
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.pending_applications}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Pending Apps</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Apps</p>
                   </div>
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <Truck className="w-8 h-8 text-green-500" />
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_deliveries_this_month}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Deliveries (MTD)</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Deliveries (MTD)</p>
                   </div>
                 </div>
               </div>
@@ -382,7 +382,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <Heart className="w-8 h-8 text-red-500" />
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_volunteers}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Volunteers</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Volunteers</p>
                   </div>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
                   {tab.icon}
@@ -451,7 +451,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/60 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                           <th className="px-4 py-3 font-medium">Patron</th>
                           <th className="px-4 py-3 font-medium">Status</th>
                           <th className="px-4 py-3 font-medium">Submitted</th>
@@ -465,7 +465,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{app.patron_name}</p>
-                                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{app.patron_library_card}</p>
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{app.patron_library_card}</p>
                               </div>
                             </td>
                             <td className="px-4 py-3">
@@ -507,7 +507,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <ClipboardList className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No applications found</p>
                   </div>
@@ -559,7 +559,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{enrollment.patron_name}</h3>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{enrollment.patron_library_card}</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{enrollment.patron_library_card}</p>
                         </div>
                         <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(enrollment.status)}`}>
                           {enrollment.status}
@@ -588,7 +588,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       </div>
 
                       <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                           Next: {enrollment.next_scheduled_delivery ? formatDate(enrollment.next_scheduled_delivery) : "Not scheduled"}
                         </span>
                         <div className="flex gap-2">
@@ -625,7 +625,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                   <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No enrolled patrons found</p>
                 </div>
@@ -679,7 +679,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/60 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                           <th className="px-4 py-3 font-medium">Patron</th>
                           <th className="px-4 py-3 font-medium">Status</th>
                           <th className="px-4 py-3 font-medium">Scheduled</th>
@@ -694,7 +694,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
-                                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{delivery.patron_library_card}</p>
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{delivery.patron_library_card}</p>
                               </div>
                             </td>
                             <td className="px-4 py-3">
@@ -753,7 +753,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No deliveries found</p>
                   </div>
@@ -799,7 +799,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{formatDate(route.date)}</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(route.date)}</p>
                         </div>
                         <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(route.status)}`}>
                           {route.status.replace("_", " ")}
@@ -867,7 +867,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/80">
+                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                   <MapPin className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No routes found</p>
                 </div>
@@ -897,7 +897,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                             </div>
                             <div>
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{formatDate(delivery.scheduled_date)}</p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(delivery.scheduled_date)}</p>
                             </div>
                           </div>
                           <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(delivery.status)}`}>
@@ -907,7 +907,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       ))}
                   </div>
                 ) : (
-                  <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/80 py-4">No upcoming deliveries</p>
+                  <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/80 py-4">No upcoming deliveries</p>
                 )}
               </div>
 
@@ -929,7 +929,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                             </div>
                             <div>
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{route.name}</p>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                                 {route.completed_stops}/{route.total_stops} stops - {route.volunteer_name || "Unassigned"}
                               </p>
                             </div>
@@ -941,7 +941,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       ))}
                   </div>
                 ) : (
-                  <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/80 py-4">No active routes</p>
+                  <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/80 py-4">No active routes</p>
                 )}
               </div>
             </div>
@@ -960,28 +960,28 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {satisfactionMetrics.overall_ratings.overall?.toFixed(1) || "N/A"}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Overall Rating</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overall Rating</p>
                     </div>
                     <div className="text-center p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                       <BookOpen className="w-8 h-8 mx-auto mb-2 text-blue-500" />
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {satisfactionMetrics.overall_ratings.item_satisfaction?.toFixed(1) || "N/A"}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Item Satisfaction</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Item Satisfaction</p>
                     </div>
                     <div className="text-center p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                       <Heart className="w-8 h-8 mx-auto mb-2 text-red-500" />
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {satisfactionMetrics.overall_ratings.volunteer_rating?.toFixed(1) || "N/A"}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Volunteer Rating</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Volunteer Rating</p>
                     </div>
                     <div className="text-center p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                       <Clock className="w-8 h-8 mx-auto mb-2 text-green-500" />
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {satisfactionMetrics.overall_ratings.timeliness_rating?.toFixed(1) || "N/A"}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Timeliness</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Timeliness</p>
                     </div>
                   </div>
                 </div>
@@ -1000,7 +1000,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                         <div className="flex items-start justify-between">
                           <div>
                             <p className="text-sm text-lsc-dark dark:text-lsc-cream">{feedback.comments}</p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80 mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                               Rating: {feedback.overall_rating}/5 - {formatDate(feedback.submitted_at)}
                             </p>
                           </div>
@@ -1070,22 +1070,22 @@ export default function StaffHomeboundPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Review Application</h2>
-                <button onClick={() => setShowApplicationModal(false)} className="text-lsc-dark/60 hover:text-lsc-dark dark:text-lsc-cream/60 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowApplicationModal(false)} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Patron</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Patron</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedApplication.patron_name}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Reason for Service</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Reason for Service</p>
                   <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.reason}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Delivery Address</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Delivery Address</p>
                   <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.delivery_address}</p>
                 </div>
                 <div>
@@ -1113,7 +1113,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowApplicationModal(false)}
-                  className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
                   Cancel
                 </button>
@@ -1144,7 +1144,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Schedule Delivery</h2>
-                <button onClick={() => setShowDeliveryModal(false)} className="text-lsc-dark/60 hover:text-lsc-dark dark:text-lsc-cream/60 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowDeliveryModal(false)} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1177,7 +1177,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowDeliveryModal(false)}
-                  className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/80"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80"
                 >
                   Cancel
                 </button>
@@ -1207,7 +1207,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Route</h2>
-                <button onClick={() => setShowRouteModal(false)} className="text-lsc-dark/60 hover:text-lsc-dark dark:text-lsc-cream/60 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowRouteModal(false)} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1250,7 +1250,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowRouteModal(false)}
-                  className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/80"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80"
                 >
                   Cancel
                 </button>

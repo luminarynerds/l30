@@ -37,7 +37,7 @@ const NavLink = memo(function NavLink({
         'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-lsc-orange text-white'
-          : 'text-lsc-cream hover:bg-lsc-brown/80 hover:text-white'
+          : 'text-lsc-cream hover:bg-lsc-orange hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
@@ -260,7 +260,7 @@ export default function Layout(): React.ReactElement {
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                               {user?.first_name} {user?.last_name}
                             </p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                               {user?.email}
                             </p>
                           </div>
@@ -305,7 +305,7 @@ export default function Layout(): React.ReactElement {
                           {/* Settings section */}
                           <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                             <div className="px-4 py-2">
-                              <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                              <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                                 {t('navigation.settings')}
                               </span>
                             </div>
@@ -366,7 +366,7 @@ export default function Layout(): React.ReactElement {
                           {/* Settings section (available even when logged out) */}
                           <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                             <div className="px-4 py-2">
-                              <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">
+                              <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                                 {t('navigation.settings')}
                               </span>
                             </div>

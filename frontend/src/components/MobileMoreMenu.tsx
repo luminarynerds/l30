@@ -254,7 +254,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                         {user.first_name} {user.last_name}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('navigation.myAccount')}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('navigation.myAccount')}</p>
                     </div>
                     <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   </Link>
@@ -286,8 +286,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 {/* Explore Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
-                    <Compass aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+                    <Compass aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                       {t('navigation.explore')}
                     </span>
                   </div>
@@ -312,8 +312,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 {/* Programs Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
-                    <Calendar aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+                    <Calendar aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                       {t('navigation.programs')}
                     </span>
                   </div>
@@ -338,8 +338,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 {/* Help Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
-                    <HelpCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+                    <HelpCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                       {t('navigation.help')}
                     </span>
                   </div>
@@ -364,7 +364,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 {/* Settings Section */}
                 <div className="mb-2 border-t border-lsc-border dark:border-lsc-dark/30 pt-2">
                   <div className="flex items-center gap-2 px-4 py-2">
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                       {t('navigation.settings')}
                     </span>
                   </div>

@@ -166,7 +166,7 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
             <p className="mt-3 text-sm font-bold leading-tight group-hover:text-[#C67C48] transition truncate">
               {book.title}
             </p>
-            <p className="text-xs text-lsc-dark/60 truncate">
+            <p className="text-xs text-lsc-dark/70 truncate">
               {book.author}
             </p>
           </Link>

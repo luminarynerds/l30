@@ -63,7 +63,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
         <h3 className="text-xl font-bold mb-2 text-lsc-dark dark:text-lsc-cream line-clamp-2">{title}</h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">{description || "No description available"}</p>
 
-        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+        <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {estimated_hours !== null && estimated_hours > 0 && (
             <div className="flex items-center gap-1" title="Estimated total time">
               <Clock className="w-4 h-4" />

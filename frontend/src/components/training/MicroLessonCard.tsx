@@ -55,7 +55,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
           <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
             {lesson.title}
           </h4>
-          <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock className="w-3 h-3" aria-hidden="true" />
             <span>{lesson.estimatedMinutes} min</span>
             {isMicroLesson && (
@@ -93,7 +93,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
           <div className="w-8 h-8 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
             {CategoryIcon}
           </div>
-          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
             {lesson.category}
           </span>
         </div>
@@ -116,7 +116,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
       </p>
 
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-1">
             <Clock className="w-4 h-4" aria-hidden="true" />
             {lesson.estimatedMinutes} min

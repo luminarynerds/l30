@@ -1,0 +1,441 @@
+{
+  "timestamp": "2026-02-02T16:29:45.337Z",
+  "totalCalls": 69,
+  "uniqueEndpoints": 9,
+  "knownEndpoints": 63,
+  "coveragePercentage": 14.29,
+  "criticalCoverage": 1,
+  "criticalCoveragePercentage": 9.09,
+  "calledEndpoints": [
+    "GET /api/v1/catalog",
+    "GET /api/v1/community/cookie",
+    "GET /api/v1/community/ernie",
+    "GET /api/v1/community/staff",
+    "GET /api/v1/events",
+    "GET /api/v1/events/tags",
+    "GET /api/v1/organization-features",
+    "GET /api/v1/reading-programs/programs",
+    "POST /api/v1/auth/refresh"
+  ],
+  "uncalledKnownEndpoints": [
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/register",
+    "POST /api/v1/auth/logout",
+    "POST /api/v1/auth/forgot-password",
+    "POST /api/v1/auth/reset-password",
+    "POST /api/v1/auth/verify-email",
+    "POST /api/v1/auth/resend-verification",
+    "POST /api/v1/auth/change-password",
+    "GET /api/v1/auth/sessions",
+    "DELETE /api/v1/auth/sessions/:id",
+    "GET /api/v1/auth/me",
+    "PUT /api/v1/auth/me",
+    "GET /api/v1/catalog/:id",
+    "GET /api/v1/catalog/barcode/:barcode",
+    "GET /api/v1/circulation/checkouts",
+    "GET /api/v1/circulation/holds",
+    "POST /api/v1/circulation/checkout",
+    "POST /api/v1/circulation/holds",
+    "DELETE /api/v1/circulation/holds/:id",
+    "POST /api/v1/circulation/renew/:id",
+    "GET /api/v1/circulation/history",
+    "GET /api/v1/circulation/fines",
+    "GET /api/v1/circulation/fines/summary",
+    "GET /api/v1/reports/analytics/dashboard",
+    "GET /api/v1/reports/analytics/circulation",
+    "GET /api/v1/reports/analytics/collection-health",
+    "GET /api/v1/reports/analytics/drifting-items",
+    "GET /api/v1/reports/analytics/patron-engagement",
+    "GET /api/v1/reports/analytics/top-readers",
+    "GET /api/v1/reports/analytics/reading",
+    "GET /api/v1/reports/analytics/fines",
+    "GET /api/v1/reports/analytics/popular-items",
+    "GET /api/v1/reports/analytics/circulation-trends",
+    "GET /api/v1/events/:id",
+    "POST /api/v1/events/:id/register",
+    "DELETE /api/v1/events/:id/register",
+    "GET /api/v1/reading-programs",
+    "GET /api/v1/reading-programs/:id",
+    "POST /api/v1/reading-programs/:id/enroll",
+    "POST /api/v1/reading-programs/:id/log",
+    "GET /api/v1/reading-programs/:id/logs",
+    "GET /api/v1/reading-programs/:id/leaderboard",
+    "GET /api/v1/favorites",
+    "POST /api/v1/favorites",
+    "DELETE /api/v1/favorites/:id",
+    "GET /api/v1/reading-lists",
+    "POST /api/v1/reading-lists",
+    "GET /api/v1/reading-lists/:id",
+    "PUT /api/v1/reading-lists/:id",
+    "DELETE /api/v1/reading-lists/:id",
+    "POST /api/v1/reading-lists/:id/items",
+    "DELETE /api/v1/reading-lists/:listId/items/:itemId",
+    "GET /api/v1/staff/dashboard",
+    "GET /api/v1/staff/bio",
+    "PUT /api/v1/staff/bio",
+    "POST /api/v1/ai/recommendations",
+    "POST /api/v1/ai/summarize",
+    "GET /api/v1/notifications",
+    "PUT /api/v1/notifications/:id/read",
+    "PUT /api/v1/notifications/read-all"
+  ],
+  "missingCriticalEndpoints": [
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/register",
+    "POST /api/v1/auth/logout",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/catalog/:id",
+    "GET /api/v1/circulation/checkouts",
+    "GET /api/v1/circulation/holds",
+    "POST /api/v1/circulation/holds",
+    "POST /api/v1/circulation/checkout",
+    "PUT /api/v1/auth/me"
+  ],
+  "allCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:27.239Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:27.239Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:27.239Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:27.239Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-02-02T16:29:27.310Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-02-02T16:29:28.391Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:29.367Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:29.367Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:29.367Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:29.367Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:30.539Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:30.539Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:30.539Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:30.539Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:32.502Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:32.502Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:32.502Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:32.502Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:33.419Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:33.419Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:33.419Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:33.419Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:34.135Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:34.135Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:34.135Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:34.135Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:35.045Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:35.045Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:35.046Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:35.046Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:35.934Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:35.934Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:35.934Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:35.934Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:36.787Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:36.790Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:36.790Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:36.790Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:37.792Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:37.792Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:37.792Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:37.792Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events/tags",
+      "timestamp": "2026-02-02T16:29:37.982Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "timestamp": "2026-02-02T16:29:37.982Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "timestamp": "2026-02-02T16:29:39.018Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:39.527Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:39.527Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:39.527Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:39.527Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reading-programs/programs",
+      "timestamp": "2026-02-02T16:29:39.624Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reading-programs/programs",
+      "timestamp": "2026-02-02T16:29:40.650Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:40.963Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:40.963Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:40.965Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:40.965Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:42.386Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:42.386Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:42.386Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:42.386Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:43.992Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:43.992Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-features",
+      "timestamp": "2026-02-02T16:29:43.992Z"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "timestamp": "2026-02-02T16:29:43.992Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/staff",
+      "timestamp": "2026-02-02T16:29:44.052Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/ernie",
+      "timestamp": "2026-02-02T16:29:44.053Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/cookie",
+      "timestamp": "2026-02-02T16:29:44.053Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/staff",
+      "timestamp": "2026-02-02T16:29:45.072Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/ernie",
+      "timestamp": "2026-02-02T16:29:45.074Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/community/cookie",
+      "timestamp": "2026-02-02T16:29:45.074Z"
+    }
+  ]
+}

@@ -107,7 +107,7 @@ function QuickAction({
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
             {title}
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 leading-relaxed mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
             {description}
           </p>
 
@@ -189,7 +189,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Quick Actions
         </h3>
-        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           (Things you might want to do)
         </span>
       </div>

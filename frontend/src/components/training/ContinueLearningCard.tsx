@@ -98,7 +98,7 @@ export function ContinueLearningCard() {
               <Link
                 key={cp.course.id}
                 to={`/learn/course/${cp.course.id}`}
-                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl text-lsc-orange dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
+                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl text-lsc-orange dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
               >
                 {cp.course.title}
               </Link>

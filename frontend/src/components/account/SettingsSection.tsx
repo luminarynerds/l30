@@ -240,7 +240,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               </div>
             )}
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Update your account details and preferences.
           </p>
           <div className="space-y-3">
@@ -288,7 +288,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 disabled
                 className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-700"
               />
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Contact library staff to change your email address
               </p>
             </div>
@@ -315,7 +315,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         {/* Privacy Settings */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Control your reading history and privacy settings.
           </p>
           <label className="flex items-center space-x-3 cursor-pointer">
@@ -340,7 +340,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Track My Reading History
               </div>
-              <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                 When enabled, your checkout history will be saved and visible in the History tab
               </div>
             </div>
@@ -350,7 +350,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         {/* Data Export */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Data</h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Download a copy of all your library data including checkout history, holds, favorites,
             and reading lists.
           </p>
@@ -379,7 +379,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             <ShieldAlert className="w-5 h-5 text-red-600" />
             Delete Account
           </h3>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Permanently delete your account and all associated data. This action cannot be undone.
           </p>
 

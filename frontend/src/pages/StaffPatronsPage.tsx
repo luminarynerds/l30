@@ -1649,15 +1649,15 @@ export default function StaffPatronsPage(): React.ReactElement {
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Patron Statistics Dashboard
                   </h2>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Overview of patron activity and at-risk alerts
                   </p>
                 </div>
               </div>
               {isDashboardExpanded ? (
-                <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               )}
             </button>
 
@@ -1674,7 +1674,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                       {/* Total Patrons */}
                       <div className="bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800 rounded-xl p-4">
                         <div className="flex items-center justify-between mb-2">
-                          <Users className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <Users className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                           <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">Total</span>
                         </div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -1692,7 +1692,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               }}
                             />
                           </div>
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {statistics.active_patrons} active
                           </span>
                         </div>
@@ -1712,7 +1712,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {statistics.new_this_week}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           This week
                         </p>
                         <div className="mt-2 flex items-center gap-1">
@@ -1726,7 +1726,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               />
                             ))}
                           </div>
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 ml-2">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
                             {statistics.new_this_month} this month
                           </span>
                         </div>
@@ -1741,7 +1741,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                           ${Number(statistics.total_fines_outstanding).toFixed(2)}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           Outstanding balance
                         </p>
                         {/* Visual representation */}
@@ -1768,7 +1768,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {statistics.total_overdue_items}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           Items past due
                         </p>
                         {/* Progress ring indicator */}
@@ -1796,7 +1796,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               transform="rotate(-90 12 12)"
                             />
                           </svg>
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             Needs attention
                           </span>
                         </div>
@@ -1813,7 +1813,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             statistics.at_risk_counts.patrons_with_high_fines +
                             statistics.at_risk_counts.inactive_patrons}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           Patrons need attention
                         </p>
                         <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -1882,7 +1882,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 )}
                               </div>
                             )}
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                               Click to filter list
                             </p>
                           </button>
@@ -1921,7 +1921,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 )}
                               </div>
                             )}
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                               Click to filter list
                             </p>
                           </button>
@@ -1965,7 +1965,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 )}
                               </div>
                             )}
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                               Click to filter list
                             </p>
                           </button>
@@ -1974,7 +1974,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     )}
                   </div>
                 ) : (
-                  <div className="p-8 text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                     Unable to load statistics
                   </div>
                 )}
@@ -2164,7 +2164,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               <Ban aria-hidden="true" className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                             )}
                           </div>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 truncate">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
                             {patron.email}
                           </p>
                         </div>
@@ -2197,7 +2197,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <button
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                       Prev
@@ -2208,7 +2208,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <button
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
                       <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -2368,7 +2368,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
                           activeTab === tab.id
                             ? "text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-600 dark:border-lsc-400"
-                            : "text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+                            : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
                         }`}
                       >
                         <tab.icon className="w-4 h-4" />
@@ -2397,7 +2397,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => setIsEditing(false)}
-                                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors"
+                                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors"
                               >
                                 <XCircle aria-hidden="true" className="w-4 h-4" />
                                 Cancel
@@ -2774,7 +2774,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                                         {familyData.parent_guardian.first_name} {familyData.parent_guardian.last_name}
                                       </p>
-                                      <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                      <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                                         <span className="flex items-center gap-1">
                                           <Mail className="w-3.5 h-3.5" />
                                           {familyData.parent_guardian.email}
@@ -2819,7 +2819,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                                             {child.first_name} {child.last_name}
                                           </p>
-                                          <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                          <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                                             <span className="flex items-center gap-1">
                                               <Mail className="w-3.5 h-3.5" />
                                               {child.email}
@@ -2912,7 +2912,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                       {estateData.checkouts.map((item) => (
                                         <div key={item.checkout_id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded-lg text-sm">
                                           <span className="text-lsc-dark dark:text-lsc-cream">{item.title}</span>
-                                          <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</span>
+                                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</span>
                                         </div>
                                       ))}
                                     </div>
@@ -3087,7 +3087,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                         <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                                           I have verified this patron's identity
                                         </div>
-                                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                           Required for in-person deletion requests (e.g., checked ID, verified account details)
                                         </div>
                                       </div>
@@ -3287,7 +3287,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         </div>
                         {selectedPatron.fines_balance === 0 ? (
                           <div className="text-center py-8">
-                            <DollarSign aria-hidden="true" className="w-12 h-12 text-lsc-dark/50 dark:text-lsc-orange-light mx-auto mb-3" />
+                            <DollarSign aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3" />
                             <p className="text-lsc-orange dark:text-lsc-orange-light">No outstanding fines</p>
                           </div>
                         ) : (
@@ -3309,7 +3309,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                   <button className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors">
                                     Pay
                                   </button>
-                                  <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors">
+                                  <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors">
                                     Waive
                                   </button>
                                 </div>
@@ -3327,13 +3327,13 @@ export default function StaffPatronsPage(): React.ReactElement {
                           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                             Activity History
                             {activityData && (
-                              <span className="ml-2 text-sm font-normal text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <span className="ml-2 text-sm font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
                                 ({activityData.total} total)
                               </span>
                             )}
                           </h3>
                           <div className="flex items-center gap-2">
-                            <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                            <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                             <select
                               value={activityTypeFilter}
                               onChange={(e) => setActivityTypeFilter(e.target.value as PatronActivityType | "")}
@@ -3459,7 +3459,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                                           {activity.item_title}
                                           {activity.item_author && (
-                                            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                                               {" "}by {activity.item_author}
                                             </span>
                                           )}
@@ -3470,7 +3470,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                           ${activity.fine_amount}
                                         </p>
                                       )}
-                                      <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                      <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                         <Clock aria-hidden="true" className="w-3 h-3" />
                                         <span>
                                           {new Date(activity.created_at).toLocaleDateString("en-US", {
@@ -3501,7 +3501,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 <button
                                   onClick={() => setActivityPage((p) => Math.max(1, p - 1))}
                                   disabled={activityPage === 1}
-                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                   <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                                   Prev
@@ -3512,7 +3512,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 <button
                                   onClick={() => setActivityPage((p) => p + 1)}
                                   disabled={!activityData.has_more}
-                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                   Next
                                   <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -3531,7 +3531,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Select a Patron
                   </h3>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 text-center max-w-sm">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center max-w-sm">
                     Search for a patron and click on their name to view their profile, checkouts, holds, and fines.
                   </p>
                 </div>
@@ -3559,7 +3559,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setShowDuplicatesModal(false)
                   setDuplicates([])
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3573,7 +3573,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 <div className="text-center py-8">
                   <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
                   <p className="text-lsc-dark dark:text-lsc-cream font-medium">No duplicates found</p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     This patron does not appear to have any duplicate records
                   </p>
                 </div>
@@ -3601,8 +3601,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                               {dup.match_type} match ({Math.round(dup.match_score * 100)}%)
                             </span>
                           </div>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{dup.email}</p>
-                          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{dup.email}</p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {dup.library_card && <span>Card: {dup.library_card}</span>}
                             <span>{dup.total_checkouts} checkouts</span>
                             <span>{dup.total_holds} holds</span>
@@ -3643,7 +3643,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setMergePreview(null)
                   setSelectedDuplicate(null)
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3663,9 +3663,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <span className="text-xs font-medium text-green-700 dark:text-green-300">KEEP (Primary)</span>
                       </div>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{mergePreview.primary_patron.name}</p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{mergePreview.primary_patron.email}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{mergePreview.primary_patron.email}</p>
                       {mergePreview.primary_patron.library_card && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {mergePreview.primary_patron.library_card}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Card: {mergePreview.primary_patron.library_card}</p>
                       )}
                     </div>
                     <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border-2 border-red-500">
@@ -3674,9 +3674,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <span className="text-xs font-medium text-red-700 dark:text-red-300">DELETE (Secondary)</span>
                       </div>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{mergePreview.secondary_patron.name}</p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{mergePreview.secondary_patron.email}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{mergePreview.secondary_patron.email}</p>
                       {mergePreview.secondary_patron.library_card && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {mergePreview.secondary_patron.library_card}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Card: {mergePreview.secondary_patron.library_card}</p>
                       )}
                     </div>
                   </div>
@@ -3687,19 +3687,19 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.checkouts_to_transfer}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Checkouts</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts</p>
                       </div>
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.holds_to_transfer}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Holds</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Holds</p>
                       </div>
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.fines_to_transfer}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Fines</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Fines</p>
                       </div>
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{mergePreview.reading_lists_to_transfer || 0}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Reading Lists</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Reading Lists</p>
                       </div>
                     </div>
                   </div>
@@ -3766,7 +3766,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setMergeHistory(null)
                   setSelectedMergeAudit(null)
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3780,7 +3780,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 <div className="text-center py-8">
                   <Archive className="w-12 h-12 text-gray-400 mx-auto mb-3" />
                   <p className="text-lsc-dark dark:text-lsc-cream">No merge history</p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     This patron has not been involved in any merges
                   </p>
                 </div>
@@ -3803,7 +3803,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                                   Merged <strong>{audit.deleted_patron_name || `Patron #${audit.secondary_patron_id}`}</strong>
                                 </p>
-                                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                   {formatDateTime(audit.merged_at)} by {audit.merged_by_name || 'Unknown'}
                                 </p>
                               </div>
@@ -3834,7 +3834,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                                   Merged into Patron #{audit.primary_patron_id}
                                 </p>
-                                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                   {formatDateTime(audit.merged_at)} by {audit.merged_by_name || 'Unknown'}
                                 </p>
                               </div>
@@ -3869,7 +3869,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setCardPrintReason("")
                   setIsReplacementCard(false)
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4002,7 +4002,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setShowDeceasedModal(false)
                   setDeceasedForm({})
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4117,7 +4117,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   setShowSettingsPanel(false)
                   setAccountSettings(null)
                 }}
-                className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -208,7 +208,7 @@ export default function FinancialReportsPage(): React.ReactElement {
                       <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
                         <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
                       </div>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
                     </div>
                   ))}
                 </div>

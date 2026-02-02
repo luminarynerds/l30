@@ -117,13 +117,13 @@ export default function QuickCheckoutModal({
               {/* Patron Info */}
               <div className="mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Library Card:</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Library Card:</span>
                   <span className="font-mono text-lsc-dark dark:text-lsc-cream">
                     {patron.library_card || 'N/A'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm mt-1">
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Current Checkouts:</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Current Checkouts:</span>
                   <span className="text-lsc-dark dark:text-lsc-cream">
                     {patron.current_checkouts || 0}
                   </span>
@@ -213,7 +213,7 @@ export default function QuickCheckoutModal({
             </div>
 
       {/* Footer */}
-      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p>Tip: After checkout, focus returns to barcode input for continuous scanning</p>
       </div>
     </AccessibleModal>

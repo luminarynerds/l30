@@ -186,7 +186,7 @@ export default function QuizQuestionEditor({
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
             Quiz Questions
           </h3>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             ({questions.length} {questions.length === 1 ? 'question' : 'questions'})
           </span>
         </div>
@@ -228,7 +228,7 @@ export default function QuizQuestionEditor({
             aria-hidden="true"
             className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3"
           />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             No quiz questions yet
           </p>
           <button
@@ -273,7 +273,7 @@ export default function QuizQuestionEditor({
                   </span>
                   <span className="flex-1 text-left text-lsc-dark dark:text-lsc-cream truncate">
                     {question.question_text || (
-                      <span className="italic text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="italic text-lsc-dark/70 dark:text-lsc-cream/70">
                         Untitled question
                       </span>
                     )}
@@ -284,7 +284,7 @@ export default function QuizQuestionEditor({
                       className="w-5 h-5 text-red-500 flex-shrink-0"
                     />
                   )}
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
                     {question.options.length} options
                   </span>
                 </button>
@@ -367,7 +367,7 @@ export default function QuizQuestionEditor({
                             *
                           </span>
                         </label>
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           Click the circle to mark correct answer
                         </span>
                       </div>
@@ -402,7 +402,7 @@ export default function QuizQuestionEditor({
                             </button>
 
                             {/* Option letter */}
-                            <span className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 w-6 flex-shrink-0">
+                            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 w-6 flex-shrink-0">
                               {String.fromCharCode(65 + oIndex)}.
                             </span>
 

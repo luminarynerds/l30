@@ -441,7 +441,7 @@ function ReservationDetailModal({
             <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Reservation Details
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               #{reservation.id}
             </p>
           </div>
@@ -468,7 +468,7 @@ function ReservationDetailModal({
               <p className="text-lsc-dark dark:text-lsc-cream">
                 {formatDateTime(reservation.start_time, locale)}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 to {formatDateTime(reservation.end_time, locale)}
               </p>
             </div>
@@ -482,12 +482,12 @@ function ReservationDetailModal({
                 {reservation.patron_name || reservation.contact_name || "Unknown"}
               </p>
               {reservation.contact_email && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {reservation.contact_email}
                 </p>
               )}
               {reservation.attendee_count && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {reservation.attendee_count} attendees
                 </p>
               )}
@@ -499,7 +499,7 @@ function ReservationDetailModal({
             <div className="flex items-start gap-3">
               <FileText className="w-5 h-5 text-lsc-orange mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">Purpose</p>
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Purpose</p>
                 <p className="text-lsc-dark dark:text-lsc-cream">{reservation.purpose}</p>
               </div>
             </div>
@@ -569,7 +569,7 @@ function ReservationDetailModal({
 
             <button
               onClick={onClose}
-              className="ml-auto px-3 py-1.5 text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm"
+              className="ml-auto px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm"
             >
               Close
             </button>
@@ -978,28 +978,28 @@ export default function StaffRoomsPage(): React.ReactElement {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <DoorOpen className="w-4 h-4" />
                 <span className="text-sm">Total Rooms</span>
               </div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalRooms}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Check className="w-4 h-4" />
                 <span className="text-sm">Active Rooms</span>
               </div>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.activeRooms}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Clock className="w-4 h-4" />
                 <span className="text-sm">Pending Approvals</span>
               </div>
               <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pendingApprovals}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Calendar className="w-4 h-4" />
                 <span className="text-sm">Today's Bookings</span>
               </div>
@@ -1017,7 +1017,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
                   {tab.icon}
@@ -1086,7 +1086,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {room.name}
                           </h3>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {ROOM_TYPES.find(t => t.value === room.room_type)?.label || room.room_type}
                           </p>
                         </div>
@@ -1130,7 +1130,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                             )
                           })}
                           {room.amenities.length > 3 && (
-                            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               +{room.amenities.length - 3} more
                             </span>
                           )}
@@ -1167,7 +1167,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <DoorOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No rooms found</p>
                   <button
@@ -1203,7 +1203,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {reservation.room_name || `Room #${reservation.room_id}`}
                           </p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {reservation.patron_name || reservation.contact_name} - {formatDateTime(reservation.start_time, locale)}
                           </p>
                         </div>
@@ -1262,7 +1262,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/60 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                           <th className="py-3 px-4 font-medium">Room</th>
                           <th className="py-3 px-4 font-medium">Patron</th>
                           <th className="py-3 px-4 font-medium">Date/Time</th>
@@ -1304,7 +1304,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No reservations found</p>
                   </div>
@@ -1355,7 +1355,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {item.name}
                           </h3>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 font-mono">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                             {item.equipment_code}
                           </p>
                         </div>
@@ -1369,13 +1369,13 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </div>
 
                       {item.category && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                           {item.category}
                         </p>
                       )}
 
                       {item.description && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {item.description}
                         </p>
                       )}
@@ -1400,7 +1400,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No equipment found</p>
                   <button
@@ -1421,11 +1421,11 @@ export default function StaffRoomsPage(): React.ReactElement {
                 Room Schedule Calendar
               </h3>
               <div className="aspect-video bg-lsc-cream dark:bg-earth-700/50 rounded-lg flex items-center justify-center">
-                <div className="text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+                <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                   <CalendarDays className="w-16 h-16 mx-auto mb-4 opacity-50" />
                   <p className="font-medium">Calendar View</p>
                   <p className="text-sm">Visual calendar showing all room bookings</p>
-                  <p className="text-xs mt-2 text-lsc-dark/40 dark:text-lsc-cream/50">
+                  <p className="text-xs mt-2 text-lsc-dark/40 dark:text-lsc-cream/70">
                     Coming soon - Integration with FullCalendar
                   </p>
                 </div>
@@ -1445,7 +1445,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   onChange={e => setReportStartDate(e.target.value)}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                 />
-                <span className="text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
                 <input
                   type="date"
                   value={reportEndDate}
@@ -1469,7 +1469,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/60 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
                           <th className="py-2 font-medium">Room</th>
                           <th className="py-2 font-medium text-right">Reservations</th>
                           <th className="py-2 font-medium text-right">Hours Used</th>
@@ -1501,7 +1501,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/70 py-8">
+                  <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
                     No utilization data available for the selected period
                   </p>
                 )}
@@ -1519,13 +1519,13 @@ export default function StaffRoomsPage(): React.ReactElement {
                     {/* Peak Info */}
                     <div className="space-y-3">
                       <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Peak Hour</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Peak Hour</p>
                         <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {popularTimesReport.peak_hour ? `${popularTimesReport.peak_hour}:00` : "N/A"}
                         </p>
                       </div>
                       <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Busiest Day</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Busiest Day</p>
                         <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {popularTimesReport.peak_day || "N/A"}
                         </p>
@@ -1534,7 +1534,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
                     {/* Day Distribution */}
                     <div>
-                      <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                      <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         Bookings by Day
                       </p>
                       <div className="space-y-2">
@@ -1549,7 +1549,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                                 }}
                               />
                             </div>
-                            <span className="w-8 text-right text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <span className="w-8 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {count}
                             </span>
                           </div>
@@ -1573,19 +1573,19 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {noShowReport.total_reservations}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Total Reservations</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Reservations</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
                       <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">
                         {noShowReport.no_show_count}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">No-Shows</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Shows</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
                       <p className="text-3xl font-bold text-red-600 dark:text-red-400">
                         {noShowReport.no_show_rate.toFixed(1)}%
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">No-Show Rate</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Show Rate</p>
                     </div>
                   </div>
 
@@ -1603,7 +1603,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           >
                             <div>
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.name}</p>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{patron.email}</p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email}</p>
                             </div>
                             <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 rounded text-sm font-medium">
                               {patron.no_show_count} no-shows
@@ -1638,7 +1638,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                       max={24}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Can be overridden per room
                     </p>
                   </div>
@@ -1654,7 +1654,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                       max={365}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       How far in advance patrons can book
                     </p>
                   </div>
@@ -1670,7 +1670,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                       max={168}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Minimum time before reservation start
                     </p>
                   </div>
@@ -1686,7 +1686,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                       max={168}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Time before start when cancellation is allowed
                     </p>
                   </div>
@@ -1743,7 +1743,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Default Operating Hours
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Set default hours when rooms are available for booking. Individual rooms can override these settings.
                 </p>
 
@@ -1756,13 +1756,13 @@ export default function StaffRoomsPage(): React.ReactElement {
                         defaultValue="09:00"
                         className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                       />
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
                       <input
                         type="time"
                         defaultValue="21:00"
                         className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                       />
-                      <label className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <label className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <input type="checkbox" defaultChecked className="w-4 h-4 rounded" />
                         Open
                       </label>

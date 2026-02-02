@@ -305,7 +305,7 @@ export default function AdminLessonEditorPage() {
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {isNew ? "Create Lesson" : "Edit Lesson"}
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {LESSON_TYPE_CONFIG[lesson.lesson_type].description}
           </p>
         </div>
@@ -428,7 +428,7 @@ export default function AdminLessonEditorPage() {
                   />
                 )}
               </div>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 Supports Markdown: **bold**, *italic*, # headings, - lists, [links](url), ```code blocks```
               </p>
             </div>
@@ -468,7 +468,7 @@ export default function AdminLessonEditorPage() {
           {lesson.lesson_type === 'quiz' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {quizQuestions.length} question{quizQuestions.length !== 1 ? 's' : ''}
                 </p>
                 <button
@@ -484,7 +484,7 @@ export default function AdminLessonEditorPage() {
               {quizQuestions.length === 0 ? (
                 <div className="text-center py-8 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg">
                   <HelpCircle className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-2" />
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No questions yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet</p>
                   <button
                     type="button"
                     onClick={addQuizQuestion}
@@ -502,7 +502,7 @@ export default function AdminLessonEditorPage() {
                     >
                       <div className="flex items-start gap-3 mb-4">
                         <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-grab mt-2" />
-                        <span className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                        <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                           Q{qIndex + 1}
                         </span>
                         <div className="flex-1">
@@ -525,7 +525,7 @@ export default function AdminLessonEditorPage() {
 
                       {/* Options */}
                       <div className="ml-10 space-y-2">
-                        <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                        <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                           Answer Options (click to mark correct)
                         </p>
                         {question.options.map((option, oIndex) => (
@@ -536,7 +536,7 @@ export default function AdminLessonEditorPage() {
                               className={`p-1 rounded-full transition-colors ${
                                 option.is_correct
                                   ? 'bg-green-500 text-white'
-                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-green-200 dark:hover:bg-green-900/30'
+                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-green-200 dark:hover:bg-green-900/30'
                               }`}
                             >
                               {option.is_correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
@@ -572,7 +572,7 @@ export default function AdminLessonEditorPage() {
 
                       {/* Explanation */}
                       <div className="ml-10 mt-4">
-                        <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                        <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Explanation (shown after answering)
                         </label>
                         <input

@@ -112,7 +112,7 @@ export default function AdminAboutUsPage() {
           className={`pb-4 px-4 font-semibold flex items-center gap-2 border-b-2 transition-colors ${
             activeTab === "cookie"
               ? "text-lsc-orange border-lsc-orange"
-              : "text-lsc-dark/60 dark:text-lsc-cream/60 border-transparent"
+              : "text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent"
           }`}
         >
           <Cookie className="w-5 h-5" />
@@ -123,7 +123,7 @@ export default function AdminAboutUsPage() {
           className={`pb-4 px-4 font-semibold flex items-center gap-2 border-b-2 transition-colors ${
             activeTab === "ernie"
               ? "text-lsc-orange border-lsc-orange"
-              : "text-lsc-dark/60 dark:text-lsc-cream/60 border-transparent"
+              : "text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent"
           }`}
         >
           <Cat className="w-5 h-5" />

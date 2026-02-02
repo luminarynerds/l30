@@ -106,7 +106,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
               <span className="font-semibold">{startTime}</span>
             </div>
             {endTime && (
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 - {endTime}
               </span>
             )}
@@ -142,7 +142,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
 
           {/* Description preview */}
           {event.description && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2 line-clamp-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
               {event.description}
             </p>
           )}
@@ -315,13 +315,13 @@ const DayHeader = React.memo(function DayHeader({
               isToday
                 ? 'text-lsc-orange dark:text-lsc-orange-light'
                 : isPast
-                  ? 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                  ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
                   : 'text-lsc-dark dark:text-lsc-cream'
             )}
           >
             {isToday ? 'Today' : dayName}
           </div>
-          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{dateStr}</div>
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{dateStr}</div>
         </div>
       </div>
 
@@ -331,16 +331,16 @@ const DayHeader = React.memo(function DayHeader({
             'text-sm font-medium px-2 py-1 rounded-full',
             eventCount > 0
               ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light'
-              : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60'
+              : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
           )}
         >
           {eventCount} {eventCount === 1 ? 'event' : 'events'}
         </span>
         {isExpanded ? (
-          <ChevronUp className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+          <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
         ) : (
           <ChevronDown
-            className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60"
+            className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70"
             aria-hidden="true"
           />
         )}
@@ -422,7 +422,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No upcoming events
         </h3>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Check back later for new events and programs.
         </p>
       </div>
@@ -437,7 +437,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Upcoming Events
           </h2>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {totalEvents} events across {dayGroups.length} days
           </p>
         </div>
@@ -500,7 +500,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
 
       {/* Load more hint */}
       {dayGroups.length > 0 && (
-        <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4">
+        <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-4">
           Showing events for the next {daysToShow} days
         </p>
       )}

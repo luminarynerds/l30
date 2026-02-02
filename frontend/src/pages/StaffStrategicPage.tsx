@@ -216,7 +216,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalProgress}%</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Overall Progress</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overall Progress</p>
             </div>
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{completedGoals}</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Completed</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Completed</p>
             </div>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.goals.length}</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Total Goals</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Goals</p>
             </div>
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{myGoals.length}</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">You Can Update</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">You Can Update</p>
             </div>
           </div>
         </div>
@@ -282,14 +282,14 @@ export default function StaffStrategicPage() {
                     </div>
 
                     {goal.description && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
                         {goal.description}
                       </p>
                     )}
 
                     {/* Progress */}
                     <div className="mb-3">
-                      <div className="flex justify-between text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-1">
+                      <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                         <span>Progress</span>
                         <span>{goal.progress}%</span>
                       </div>
@@ -327,7 +327,7 @@ export default function StaffStrategicPage() {
                     )}
 
                     {goal.target_date && (
-                      <div className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                      <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         <Clock className="h-4 w-4" />
                         Target: {new Date(goal.target_date).toLocaleDateString()}
                       </div>
@@ -380,12 +380,12 @@ export default function StaffStrategicPage() {
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 w-12">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-12">
                         {goal.progress}%
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                  <ChevronRight className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 </div>
               </div>
             ))}
@@ -430,7 +430,7 @@ export default function StaffStrategicPage() {
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Update Progress
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     {selectedGoal.title}
                   </p>
                 </div>
