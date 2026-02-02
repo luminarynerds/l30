@@ -11,7 +11,6 @@ import {
   Loader2,
   X,
   BookOpen,
-  AlertTriangle,
   CheckCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -45,6 +44,7 @@ export default function SelectionListPage(): React.ReactElement {
   const [showAddModal, setShowAddModal] = useState(false)
   const [showConvertModal, setShowConvertModal] = useState(false)
   const [selectedItems, setSelectedItems] = useState<number[]>([])
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<SelectionListItem | null>(null)
 
   // External search state
@@ -53,14 +53,12 @@ export default function SelectionListPage(): React.ReactElement {
   const [searchResults, setSearchResults] = useState<ExternalSearchResult[]>([])
   const [isSearching, setIsSearching] = useState(false)
 
-  // Form state
+  // Form state - only include defined values to satisfy exactOptionalPropertyTypes
   const [formData, setFormData] = useState<SelectionListCreateData>({
     title: '',
     author: '',
     isbn: '',
     publisher: '',
-    publication_year: undefined,
-    price: undefined,
     format: '',
     notes: '',
     priority: 'normal',
@@ -75,8 +73,8 @@ export default function SelectionListPage(): React.ReactElement {
   const { data: selectionData, isLoading } = useQuery({
     queryKey: ['acquisition', 'selection-list', statusFilter, priorityFilter],
     queryFn: () => getSelectionList({
-      status: statusFilter || undefined,
-      priority: priorityFilter || undefined,
+      ...(statusFilter && { status: statusFilter }),
+      ...(priorityFilter && { priority: priorityFilter }),
     }),
   })
 
@@ -134,8 +132,6 @@ export default function SelectionListPage(): React.ReactElement {
       author: '',
       isbn: '',
       publisher: '',
-      publication_year: undefined,
-      price: undefined,
       format: '',
       notes: '',
       priority: 'normal',
@@ -164,8 +160,8 @@ export default function SelectionListPage(): React.ReactElement {
       author: result.author || '',
       isbn: result.isbn || '',
       publisher: result.publisher || '',
-      publication_year: result.publication_year || undefined,
-      price: result.price || undefined,
+      ...(result.publication_year && { publication_year: result.publication_year }),
+      ...(result.price && { price: result.price }),
       format: result.format || '',
       notes: '',
       priority: 'normal',
@@ -174,10 +170,26 @@ export default function SelectionListPage(): React.ReactElement {
     setShowExternalSearch(false)
   }
 
-  const toggleSelectItem = (id: number) => {
-    setSelectedItems((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    )
+  const toggleSelectItem = (id: number, index?: number, allIds?: number[], shiftKey: boolean = false) => {
+    if (shiftKey && lastSelectedIndex !== null && index !== undefined && allIds && lastSelectedIndex !== index) {
+      // Range selection: select all items between lastSelectedIndex and current index
+      const start = Math.min(lastSelectedIndex, index)
+      const end = Math.max(lastSelectedIndex, index)
+      const rangeIds = allIds.slice(start, end + 1)
+
+      setSelectedItems((prev) => {
+        const newSet = new Set([...prev, ...rangeIds])
+        return Array.from(newSet)
+      })
+    } else {
+      // Single toggle
+      setSelectedItems((prev) =>
+        prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      )
+    }
+    if (index !== undefined) {
+      setLastSelectedIndex(index)
+    }
   }
 
   const selectAllPending = () => {
@@ -325,15 +337,20 @@ export default function SelectionListPage(): React.ReactElement {
                   </tr>
                 </thead>
                 <tbody>
-                  {selectionData?.items.map((item) => (
+                  {selectionData?.items.map((item) => {
+                    const pendingItems = selectionData?.items.filter(i => i.status === 'pending') || []
+                    const pendingIds = pendingItems.map(i => i.id)
+                    const pendingIndex = pendingItems.findIndex(i => i.id === item.id)
+                    return (
                     <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
                       <td className="py-3 px-4">
                         {item.status === 'pending' && (
                           <input
                             type="checkbox"
                             checked={selectedItems.includes(item.id)}
-                            onChange={() => toggleSelectItem(item.id)}
+                            onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
                             className="rounded border-earth-300"
+                            title="Hold Shift to select range"
                           />
                         )}
                       </td>
@@ -367,7 +384,8 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  )})}
+
                 </tbody>
               </table>
             </div>
@@ -502,7 +520,14 @@ export default function SelectionListPage(): React.ReactElement {
                       <input
                         type="number"
                         value={formData.publication_year || ''}
-                        onChange={(e) => setFormData({ ...formData, publication_year: e.target.value ? parseInt(e.target.value) : undefined })}
+                        onChange={(e) => {
+                          const { publication_year: _, ...rest } = formData
+                          if (e.target.value) {
+                            setFormData({ ...rest, publication_year: parseInt(e.target.value) })
+                          } else {
+                            setFormData(rest as SelectionListCreateData)
+                          }
+                        }}
                         className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
@@ -513,7 +538,14 @@ export default function SelectionListPage(): React.ReactElement {
                       <input
                         type="number"
                         value={formData.price || ''}
-                        onChange={(e) => setFormData({ ...formData, price: e.target.value ? parseFloat(e.target.value) : undefined })}
+                        onChange={(e) => {
+                          const { price: _, ...rest } = formData
+                          if (e.target.value) {
+                            setFormData({ ...rest, price: parseFloat(e.target.value) })
+                          } else {
+                            setFormData(rest as SelectionListCreateData)
+                          }
+                        }}
                         step="0.01"
                         className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
@@ -635,11 +667,11 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Delete Confirmation */}
         <ConfirmDialog
           isOpen={!!deleteConfirm}
-          onClose={() => setDeleteConfirm(null)}
-          onConfirm={() => deleteConfirm && removeMutation.mutate(deleteConfirm.id)}
+          onCancel={() => setDeleteConfirm(null)}
+          onConfirm={() => { if (deleteConfirm) removeMutation.mutate(deleteConfirm.id) }}
           title="Remove Item"
           message={`Are you sure you want to remove "${deleteConfirm?.title}" from the selection list?`}
-          confirmLabel="Remove"
+          confirmText="Remove"
           confirmVariant="danger"
         />
       </div>
