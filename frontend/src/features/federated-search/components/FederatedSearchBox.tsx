@@ -123,7 +123,7 @@ export function FederatedSearchBox({
     }
 
     let isMounted = true
-    let timeoutId: NodeJS.Timeout
+    let timeoutId: ReturnType<typeof setTimeout>
 
     const fetchSuggestions = async () => {
       try {
@@ -177,14 +177,14 @@ export function FederatedSearchBox({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setSelectedSuggestionIndex(prev =>
+        setSelectedSuggestionIndex((prev: number) =>
           prev < items.length - 1 ? prev + 1 : 0
         )
         break
 
       case 'ArrowUp':
         e.preventDefault()
-        setSelectedSuggestionIndex(prev =>
+        setSelectedSuggestionIndex((prev: number) =>
           prev > 0 ? prev - 1 : items.length - 1
         )
         break
@@ -383,7 +383,7 @@ export function FederatedSearchBox({
                       <TrendingUp className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                       Trending
                     </div>
-                    {popularSearches.map((search, i) => {
+                    {popularSearches.map((search: string, i: number) => {
                       const index = recentSearches.length + i
                       return (
                         <button
@@ -424,7 +424,7 @@ export function FederatedSearchBox({
             )}
 
             {/* Suggestions list (when typing) */}
-            {showSuggestionsList && !suggestionsLoading && suggestions.map((suggestion, index) => (
+            {showSuggestionsList && !suggestionsLoading && suggestions.map((suggestion: string, index: number) => (
               <button
                 key={index}
                 id={`suggestion-${index}`}

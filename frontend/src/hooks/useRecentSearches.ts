@@ -96,10 +96,10 @@ export function useRecentSearches(): UseRecentSearchesReturn {
     const trimmedQuery = query.trim().toLowerCase()
     if (!trimmedQuery || trimmedQuery.length < 2) return
 
-    setRecentSearches(prev => {
+    setRecentSearches((prev: RecentSearch[]) => {
       // Remove existing entry if present (case-insensitive)
       const filtered = prev.filter(
-        s => s.query.toLowerCase() !== trimmedQuery
+        (s: RecentSearch) => s.query.toLowerCase() !== trimmedQuery
       )
 
       // Create new entry with original casing
@@ -119,9 +119,9 @@ export function useRecentSearches(): UseRecentSearchesReturn {
 
   // Remove a search from history
   const removeRecentSearch = useCallback((query: string) => {
-    setRecentSearches(prev => {
+    setRecentSearches((prev: RecentSearch[]) => {
       const updated = prev.filter(
-        s => s.query.toLowerCase() !== query.toLowerCase()
+        (s: RecentSearch) => s.query.toLowerCase() !== query.toLowerCase()
       )
       saveToStorage(updated)
       return updated
@@ -139,7 +139,7 @@ export function useRecentSearches(): UseRecentSearchesReturn {
     (prefix: string): RecentSearch[] => {
       if (!prefix.trim()) return recentSearches
       const lowerPrefix = prefix.toLowerCase()
-      return recentSearches.filter(s =>
+      return recentSearches.filter((s: RecentSearch) =>
         s.query.toLowerCase().startsWith(lowerPrefix)
       )
     },
