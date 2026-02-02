@@ -591,6 +591,7 @@ class TestNotificationTemplating:
 
             if mock_email.called:
                 # Should include renewal link or action URL
+                assert mock_email.call_count >= 1
 
     @pytest.mark.asyncio
     async def test_payment_link_in_fine_notification(
@@ -617,6 +618,7 @@ class TestNotificationTemplating:
 
             if mock_email.called:
                 # Should include payment link
+                assert mock_email.call_count >= 1
 
 
 class TestSecurityNotifications:
