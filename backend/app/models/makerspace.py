@@ -820,6 +820,298 @@ class SafetyIncident(Base):
 # Equipment Maintenance
 # =============================================================================
 
+# =============================================================================
+# Equipment Waitlist
+# =============================================================================
+
+class WaitlistStatus(str, Enum):
+    """Status of a waitlist entry."""
+    waiting = "waiting"
+    notified = "notified"
+    expired = "expired"
+    cancelled = "cancelled"
+    fulfilled = "fulfilled"
+
+
+class MakerspaceWaitlist(Base):
+    """Waitlist entry for equipment when fully booked."""
+    __tablename__ = "makerspace_waitlist"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+    resource_id = Column(
+        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    # Desired date/time range
+    preferred_date = Column(Date, nullable=False)
+    preferred_start_time = Column(String(5), nullable=True)  # HH:MM format, null = any time
+    preferred_end_time = Column(String(5), nullable=True)
+    flexible_dates = Column(Boolean, default=False, nullable=False)  # Willing to take alternate dates
+
+    status = Column(
+        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False),
+        default=WaitlistStatus.waiting,
+        nullable=False
+    )
+
+    # Queue position (for priority)
+    position = Column(Integer, nullable=True)
+
+    # Notification tracking
+    notified_at = Column(DateTime(timezone=True), nullable=True)
+    notification_expires_at = Column(DateTime(timezone=True), nullable=True)  # Time to respond
+
+    # Contact preferences
+    notify_email = Column(Boolean, default=True, nullable=False)
+    notify_sms = Column(Boolean, default=False, nullable=False)
+    contact_phone = Column(String(20), nullable=True)
+
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_waitlist_entries")
+    resource = relationship("MakerspaceResource", backref="waitlist_entries")
+
+    __table_args__ = (
+        Index("ix_waitlist_resource_date", "resource_id", "preferred_date"),
+        Index("ix_waitlist_user_status", "user_id", "status"),
+        Index("ix_waitlist_status_position", "status", "position"),
+    )
+
+
+# =============================================================================
+# Workshop/Class System
+# =============================================================================
+
+class WorkshopStatus(str, Enum):
+    """Status of a workshop."""
+    draft = "draft"
+    published = "published"
+    cancelled = "cancelled"
+    completed = "completed"
+
+
+class WorkshopLevel(str, Enum):
+    """Skill level for workshop."""
+    beginner = "beginner"
+    intermediate = "intermediate"
+    advanced = "advanced"
+    all_levels = "all_levels"
+
+
+class MakerspaceWorkshop(Base):
+    """A workshop or class in the makerspace."""
+    __tablename__ = "makerspace_workshops"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    title = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+    short_description = Column(String(500), nullable=True)
+
+    # Workshop type
+    is_certification_training = Column(Boolean, default=False, nullable=False)
+    certification_type_id = Column(
+        Integer, ForeignKey("makerspace_certification_types.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    # Scheduling
+    start_time = Column(DateTime(timezone=True), nullable=False)
+    end_time = Column(DateTime(timezone=True), nullable=False)
+    duration_minutes = Column(Integer, nullable=False)
+
+    # Location
+    location = Column(String(200), nullable=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True)
+    is_virtual = Column(Boolean, default=False, nullable=False)
+    virtual_meeting_url = Column(String(500), nullable=True)
+
+    # Capacity
+    max_participants = Column(Integer, default=10, nullable=False)
+    min_participants = Column(Integer, default=1, nullable=False)
+    current_participants = Column(Integer, default=0, nullable=False)
+    allow_waitlist = Column(Boolean, default=True, nullable=False)
+    waitlist_count = Column(Integer, default=0, nullable=False)
+
+    # Instructor
+    instructor_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
+    )
+    instructor_name = Column(String(200), nullable=True)  # For external instructors
+    instructor_bio = Column(Text, nullable=True)
+
+    # Requirements
+    skill_level = Column(
+        SQLEnum(WorkshopLevel, name="workshoplevel", create_type=False),
+        default=WorkshopLevel.beginner,
+        nullable=False
+    )
+    prerequisites = Column(Text, nullable=True)  # JSON array of certification_type_ids
+    age_requirement = Column(Integer, default=0, nullable=False)
+    required_materials = Column(Text, nullable=True)  # What participants should bring
+
+    # Cost
+    fee = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
+    materials_fee = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
+    materials_included = Column(Boolean, default=True, nullable=False)
+
+    # Registration
+    registration_opens_at = Column(DateTime(timezone=True), nullable=True)
+    registration_closes_at = Column(DateTime(timezone=True), nullable=True)
+    registration_required = Column(Boolean, default=True, nullable=False)
+    cancellation_deadline_hours = Column(Integer, default=24, nullable=False)
+
+    # Status
+    status = Column(
+        SQLEnum(WorkshopStatus, name="workshopstatus", create_type=False),
+        default=WorkshopStatus.draft,
+        nullable=False
+    )
+
+    # Resources used in workshop
+    resources_used = Column(Text, nullable=True)  # JSON array of resource_ids
+
+    # Content
+    image_url = Column(String(500), nullable=True)
+    syllabus_url = Column(String(500), nullable=True)
+    materials_list_url = Column(String(500), nullable=True)
+
+    # Recurring workshops
+    is_recurring = Column(Boolean, default=False, nullable=False)
+    recurrence_pattern = Column(String(50), nullable=True)  # weekly, monthly, etc.
+    parent_workshop_id = Column(
+        Integer, ForeignKey("makerspace_workshops.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    # Tags for discoverability
+    tags = Column(ARRAY(String(50)), nullable=True, default=list)
+
+    # Audit
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    certification_type = relationship("MakerspaceCertificationType", backref="workshops")
+    instructor = relationship("User", foreign_keys=[instructor_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    registrations = relationship("WorkshopRegistration", back_populates="workshop")
+    room = relationship("Room")
+    parent_workshop = relationship("MakerspaceWorkshop", remote_side=[id], backref="child_workshops")
+
+    __table_args__ = (
+        Index("ix_workshop_status_date", "status", "start_time"),
+        Index("ix_workshop_certification", "certification_type_id"),
+    )
+
+
+class RegistrationStatus(str, Enum):
+    """Status of a workshop registration."""
+    registered = "registered"
+    waitlisted = "waitlisted"
+    confirmed = "confirmed"
+    attended = "attended"
+    no_show = "no_show"
+    cancelled = "cancelled"
+
+
+class WorkshopRegistration(Base):
+    """Registration for a workshop."""
+    __tablename__ = "makerspace_workshop_registrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    workshop_id = Column(
+        Integer, ForeignKey("makerspace_workshops.id", ondelete="CASCADE"),
+        nullable=False
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    status = Column(
+        SQLEnum(RegistrationStatus, name="workshopregistrationstatus", create_type=False),
+        default=RegistrationStatus.registered,
+        nullable=False
+    )
+
+    # Waitlist position (null if not waitlisted)
+    waitlist_position = Column(Integer, nullable=True)
+
+    # Contact info (for notifications)
+    contact_email = Column(String(255), nullable=True)
+    contact_phone = Column(String(20), nullable=True)
+
+    # Payment (if fee required)
+    payment_status = Column(
+        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False),
+        default=PaymentStatus.pending,
+        nullable=False
+    )
+    payment_id = Column(Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True)
+    amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
+
+    # Attendance
+    checked_in_at = Column(DateTime(timezone=True), nullable=True)
+    checked_in_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Certification awarded (if certification training)
+    certification_awarded_id = Column(
+        Integer, ForeignKey("makerspace_certifications.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    # Cancellation
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+    cancellation_reason = Column(Text, nullable=True)
+    refund_issued = Column(Boolean, default=False, nullable=False)
+
+    # Notifications
+    confirmation_sent_at = Column(DateTime(timezone=True), nullable=True)
+    reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
+
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    workshop = relationship("MakerspaceWorkshop", back_populates="registrations")
+    user = relationship("User", foreign_keys=[user_id], backref="workshop_registrations")
+    checked_in_by = relationship("User", foreign_keys=[checked_in_by_id])
+    payment = relationship("MakerspacePayment")
+    certification_awarded = relationship("MakerspaceCertification")
+
+    __table_args__ = (
+        Index(
+            "ix_unique_workshop_registration",
+            "workshop_id", "user_id",
+            unique=True,
+            postgresql_where=text("status NOT IN ('cancelled')")
+        ),
+        Index("ix_registration_workshop_status", "workshop_id", "status"),
+        Index("ix_registration_user", "user_id"),
+    )
+
+
 class MakerspaceEquipmentMaintenance(Base):
     """Maintenance schedule and records for makerspace equipment."""
     __tablename__ = "makerspace_maintenance"
