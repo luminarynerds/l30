@@ -77,12 +77,12 @@ export default function PatronQuickActionsMenu({
     if (patron.library_card) {
       try {
         await navigator.clipboard.writeText(patron.library_card)
-        toast.success('Library card number copied!')
+        toast.success('Library card number copied to clipboard')
       } catch {
-        toast.error('Failed to copy')
+        toast.error('Unable to copy to clipboard. Please try again.')
       }
     } else {
-      toast.error('No library card number')
+      toast.error('No library card number available')
     }
     setIsOpen(false)
   }
@@ -111,7 +111,7 @@ export default function PatronQuickActionsMenu({
   const handleTogglePin = () => {
     onTogglePin(patron.id)
     setIsOpen(false)
-    toast.success(isPinned ? 'Patron unpinned' : 'Patron pinned')
+    toast.success(isPinned ? 'Patron unpinned successfully' : 'Patron pinned successfully')
   }
 
   return (
