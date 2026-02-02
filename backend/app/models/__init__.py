@@ -272,3 +272,8 @@ from .job_failure import (
     FailedJobRecord, FailedJobStatus, JobAlertThreshold,
     JobExecutionLog, JobSeverity
 )
+from .database_subscription import (
+    ProxyConfiguration, DatabaseVendor, DatabaseSubscription,
+    DatabaseAccessLog, DatabaseUsageStats, DatabaseRenewalNotification,
+    ProxyType, SubscriptionStatus, DatabaseCategory
+)
