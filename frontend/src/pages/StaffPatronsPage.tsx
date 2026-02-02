@@ -760,11 +760,18 @@ export default function StaffPatronsPage(): React.ReactElement {
     if (!token || !selectedPatron) return
     setIsLoadingActivity(true)
     try {
-      const data = await getPatronActivity(token, selectedPatron.id, {
-        activityType: activityTypeFilter || undefined,
+      const options: {
+        activityType?: PatronActivityType
+        page?: number
+        perPage?: number
+      } = {
         page: activityPage,
         perPage: activityPerPage,
-      })
+      }
+      if (activityTypeFilter) {
+        options.activityType = activityTypeFilter
+      }
+      const data = await getPatronActivity(token, selectedPatron.id, options)
       setActivityData(data)
     } catch (err) {
       toast.error("Failed to load activity history")
@@ -2219,18 +2226,62 @@ export default function StaffPatronsPage(): React.ReactElement {
                 </div>
               ) : selectedPatron ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                  {/* Hidden file input for photo upload */}
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                    aria-label="Upload patron photo"
+                  />
+
                   {/* Patron Header */}
                   <div className="p-6 bg-gradient-to-r from-lsc-orange to-lsc-orange dark:from-earth-700 dark:to-earth-800">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-4">
-                        <div
-                          className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                            selectedPatron.is_active
-                              ? "bg-white/20"
-                              : "bg-red-500/30"
-                          }`}
-                        >
-                          <User aria-hidden="true" className="w-8 h-8 text-white" />
+                        {/* Patron Photo Avatar */}
+                        <div className="relative group">
+                          <div
+                            className={`w-16 h-16 rounded-full flex items-center justify-center overflow-hidden ${
+                              selectedPatron.is_active
+                                ? "bg-white/20"
+                                : "bg-red-500/30"
+                            }`}
+                          >
+                            {isUploadingPhoto ? (
+                              <Loader2 className="w-8 h-8 text-white motion-safe:animate-spin" />
+                            ) : selectedPatron.photo_url ? (
+                              <img
+                                src={selectedPatron.photo_url}
+                                alt={`${selectedPatron.first_name} ${selectedPatron.last_name}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User aria-hidden="true" className="w-8 h-8 text-white" />
+                            )}
+                          </div>
+                          {/* Camera button overlay */}
+                          <button
+                            onClick={() => photoInputRef.current?.click()}
+                            disabled={isUploadingPhoto}
+                            className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-earth-600 shadow-md flex items-center justify-center hover:bg-lsc-cream dark:hover:bg-earth-500 transition-colors disabled:opacity-50"
+                            aria-label="Upload photo"
+                            title="Upload photo"
+                          >
+                            <Camera className="w-3.5 h-3.5 text-lsc-dark dark:text-lsc-cream" />
+                          </button>
+                          {/* Delete button (visible on hover when photo exists) */}
+                          {selectedPatron.photo_url && !isUploadingPhoto && (
+                            <button
+                              onClick={handlePhotoDelete}
+                              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-600 transition-all"
+                              aria-label="Delete photo"
+                              title="Delete photo"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                         <div>
                           <h2 className="text-xl font-semibold text-white">
@@ -2453,46 +2504,196 @@ export default function StaffPatronsPage(): React.ReactElement {
                           </div>
                         )}
 
-                        {/* Block/Unblock Toggle */}
+                        {/* Account Status */}
                         <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
                           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                             Account Status
                           </h4>
-                          <div className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
-                            <div>
-                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                                {selectedPatron.is_active ? "Account is Active" : "Account is Blocked"}
-                              </p>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                {selectedPatron.is_active
-                                  ? "Patron can check out items and place holds"
-                                  : "Patron cannot check out items or place holds"}
-                              </p>
-                            </div>
-                            <button
-                              onClick={handleToggleBlock}
-                              disabled={isTogglingBlock}
-                              className={`px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors ${
-                                selectedPatron.is_active
-                                  ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50"
-                                  : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-border dark:hover:bg-lsc-brown/50"
-                              }`}
-                            >
-                              {isTogglingBlock ? (
-                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                              ) : selectedPatron.is_active ? (
-                                <>
-                                  <Ban aria-hidden="true" className="w-4 h-4" />
-                                  Block Patron
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle aria-hidden="true" className="w-4 h-4" />
-                                  Unblock Patron
-                                </>
-                              )}
-                            </button>
-                          </div>
+                          {(() => {
+                            const effectiveStatus = getEffectivePatronStatus(selectedPatron)
+                            return (
+                              <div className="space-y-4">
+                                {/* Status Badge and Description */}
+                                <div className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-3 mb-2">
+                                      {/* Status Icon */}
+                                      {effectiveStatus === 'active' && (
+                                        <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
+                                      )}
+                                      {effectiveStatus === 'suspended' && (
+                                        <PauseCircle aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                                      )}
+                                      {effectiveStatus === 'blocked' && (
+                                        <Ban aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                                      )}
+                                      {effectiveStatus === 'deceased' && (
+                                        <UserX aria-hidden="true" className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                                      )}
+                                      {/* Status Badge */}
+                                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadgeClasses(effectiveStatus)}`}>
+                                        {getStatusLabel(effectiveStatus)}
+                                      </span>
+                                    </div>
+                                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                      {getStatusDescription(effectiveStatus)}
+                                    </p>
+
+                                    {/* Status-specific details */}
+                                    {effectiveStatus === 'suspended' && (
+                                      <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl space-y-2">
+                                        {selectedPatron.suspension_reason && (
+                                          <div className="flex items-start gap-2 text-sm">
+                                            <AlertTriangle aria-hidden="true" className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                                            <div>
+                                              <span className="font-medium text-amber-800 dark:text-amber-300">Reason: </span>
+                                              <span className="text-amber-700 dark:text-amber-400">{selectedPatron.suspension_reason}</span>
+                                            </div>
+                                          </div>
+                                        )}
+                                        {selectedPatron.suspended_until && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <Calendar aria-hidden="true" className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                                            <span className="text-amber-700 dark:text-amber-400">
+                                              <span className="font-medium text-amber-800 dark:text-amber-300">Until: </span>
+                                              {formatDate(selectedPatron.suspended_until)}
+                                            </span>
+                                          </div>
+                                        )}
+                                        {selectedPatron.suspended_at && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <Clock aria-hidden="true" className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                                            <span className="text-amber-700 dark:text-amber-400">
+                                              <span className="font-medium text-amber-800 dark:text-amber-300">Suspended: </span>
+                                              {formatDate(selectedPatron.suspended_at)}
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {effectiveStatus === 'blocked' && (
+                                      <div className="mt-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-xl space-y-2">
+                                        {selectedPatron.block_reason && (
+                                          <div className="flex items-start gap-2 text-sm">
+                                            <AlertTriangle aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+                                            <div>
+                                              <span className="font-medium text-red-800 dark:text-red-300">Reason: </span>
+                                              <span className="text-red-700 dark:text-red-400">{selectedPatron.block_reason}</span>
+                                            </div>
+                                          </div>
+                                        )}
+                                        {selectedPatron.blocked_at && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <Clock aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
+                                            <span className="text-red-700 dark:text-red-400">
+                                              <span className="font-medium text-red-800 dark:text-red-300">Blocked: </span>
+                                              {formatDate(selectedPatron.blocked_at)}
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {effectiveStatus === 'deceased' && (
+                                      <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-2">
+                                        {selectedPatron.date_of_death && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <Calendar aria-hidden="true" className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
+                                            <span className="text-gray-600 dark:text-gray-400">
+                                              <span className="font-medium text-gray-700 dark:text-gray-300">Date of Death: </span>
+                                              {formatDate(selectedPatron.date_of_death)}
+                                            </span>
+                                          </div>
+                                        )}
+                                        {selectedPatron.estate_contact_name && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <User aria-hidden="true" className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
+                                            <span className="text-gray-600 dark:text-gray-400">
+                                              <span className="font-medium text-gray-700 dark:text-gray-300">Estate Contact: </span>
+                                              {selectedPatron.estate_contact_name}
+                                            </span>
+                                          </div>
+                                        )}
+                                        {selectedPatron.estate_followup_required && (
+                                          <div className="flex items-center gap-2 text-sm">
+                                            <AlertOctagon aria-hidden="true" className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" />
+                                            <span className="font-medium text-amber-600 dark:text-amber-400">
+                                              Estate follow-up required
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Status Action Buttons */}
+                                <div className="flex flex-wrap gap-2">
+                                  {/* Active patrons can be blocked */}
+                                  {effectiveStatus === 'active' && (
+                                    <button
+                                      onClick={handleToggleBlock}
+                                      disabled={isTogglingBlock}
+                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50"
+                                    >
+                                      {isTogglingBlock ? (
+                                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                      ) : (
+                                        <>
+                                          <Ban aria-hidden="true" className="w-4 h-4" />
+                                          Block Patron
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+
+                                  {/* Suspended patrons can be activated */}
+                                  {effectiveStatus === 'suspended' && (
+                                    <button
+                                      onClick={handleToggleBlock}
+                                      disabled={isTogglingBlock}
+                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
+                                    >
+                                      {isTogglingBlock ? (
+                                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                      ) : (
+                                        <>
+                                          <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                                          Lift Suspension
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+
+                                  {/* Blocked patrons can be unblocked */}
+                                  {effectiveStatus === 'blocked' && (
+                                    <button
+                                      onClick={handleToggleBlock}
+                                      disabled={isTogglingBlock}
+                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
+                                    >
+                                      {isTogglingBlock ? (
+                                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                      ) : (
+                                        <>
+                                          <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                                          Unblock Patron
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+
+                                  {/* Deceased patrons - no status change actions */}
+                                  {effectiveStatus === 'deceased' && (
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 italic px-2">
+                                      Status cannot be changed for deceased patrons. Use Estate Management for follow-up actions.
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            )
+                          })()}
                         </div>
 
                         {/* Account Actions */}
@@ -2538,6 +2739,108 @@ export default function StaffPatronsPage(): React.ReactElement {
                             </button>
                           </div>
                         </div>
+
+                        {/* Family / Linked Accounts */}
+                        {(familyData?.parent_guardian || (familyData?.children && familyData.children.length > 0)) && (
+                          <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+                            <div className="flex items-center gap-2 mb-3">
+                              <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                Family / Linked Accounts
+                              </h4>
+                            </div>
+                            <div className="space-y-3">
+                              {/* Parent/Guardian */}
+                              {familyData?.parent_guardian && (
+                                <div
+                                  onClick={() => selectPatron({ id: familyData.parent_guardian!.id } as Patron)}
+                                  className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors cursor-pointer"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+                                      <Shield className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-xs font-medium text-purple-600 dark:text-purple-400 uppercase tracking-wide">
+                                          Parent / Guardian
+                                        </span>
+                                        {!familyData.parent_guardian.is_active && (
+                                          <span className="text-xs px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full">
+                                            Blocked
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                        {familyData.parent_guardian.first_name} {familyData.parent_guardian.last_name}
+                                      </p>
+                                      <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                        <span className="flex items-center gap-1">
+                                          <Mail className="w-3.5 h-3.5" />
+                                          {familyData.parent_guardian.email}
+                                        </span>
+                                        {familyData.parent_guardian.library_card && (
+                                          <span className="flex items-center gap-1">
+                                            <CreditCard className="w-3.5 h-3.5" />
+                                            {familyData.parent_guardian.library_card}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Children */}
+                              {familyData?.children && familyData.children.length > 0 && (
+                                <div className="space-y-2">
+                                  {familyData.children.map((child) => (
+                                    <div
+                                      key={child.id}
+                                      onClick={() => selectPatron({ id: child.id } as Patron)}
+                                      className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-brown/50 transition-colors cursor-pointer"
+                                    >
+                                      <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                                          <UserMinus className="w-5 h-5 text-green-600 dark:text-green-400" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-2">
+                                            <span className="text-xs font-medium text-green-600 dark:text-green-400 uppercase tracking-wide">
+                                              Child Account
+                                            </span>
+                                            {!child.is_active && (
+                                              <span className="text-xs px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full">
+                                                Blocked
+                                              </span>
+                                            )}
+                                          </div>
+                                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                            {child.first_name} {child.last_name}
+                                          </p>
+                                          <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                            <span className="flex items-center gap-1">
+                                              <Mail className="w-3.5 h-3.5" />
+                                              {child.email}
+                                            </span>
+                                            {child.library_card && (
+                                              <span className="flex items-center gap-1">
+                                                <CreditCard className="w-3.5 h-3.5" />
+                                                {child.library_card}
+                                              </span>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                         {/* Estate/Deceased Management (shown if applicable) */}
                         <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
@@ -3019,18 +3322,205 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                     {activeTab === "history" && (
                       <div>
-                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                          Reading History
-                        </h3>
-                        <div className="text-center py-8">
-                          <BookOpen aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
-                          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                            Reading history not available
-                          </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                            Privacy settings may limit history visibility
-                          </p>
+                        {/* Header with filter */}
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                            Activity History
+                            {activityData && (
+                              <span className="ml-2 text-sm font-normal text-lsc-dark/60 dark:text-lsc-cream/60">
+                                ({activityData.total} total)
+                              </span>
+                            )}
+                          </h3>
+                          <div className="flex items-center gap-2">
+                            <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                            <select
+                              value={activityTypeFilter}
+                              onChange={(e) => setActivityTypeFilter(e.target.value as PatronActivityType | "")}
+                              className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                            >
+                              <option value="">All Activities</option>
+                              <option value="checkout">Checkouts</option>
+                              <option value="return">Returns</option>
+                              <option value="renewal">Renewals</option>
+                              <option value="fine_created">Fines Created</option>
+                              <option value="fine_paid">Fines Paid</option>
+                              <option value="fine_waived">Fines Waived</option>
+                              <option value="hold_placed">Holds Placed</option>
+                              <option value="hold_fulfilled">Holds Fulfilled</option>
+                              <option value="hold_cancelled">Holds Cancelled</option>
+                              <option value="hold_expired">Holds Expired</option>
+                              <option value="account_blocked">Account Blocked</option>
+                              <option value="account_unblocked">Account Unblocked</option>
+                              <option value="account_created">Account Created</option>
+                              <option value="profile_updated">Profile Updated</option>
+                            </select>
+                          </div>
                         </div>
+
+                        {/* Loading state */}
+                        {isLoadingActivity ? (
+                          <div className="flex items-center justify-center py-12">
+                            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+                          </div>
+                        ) : !activityData || activityData.activities.length === 0 ? (
+                          /* Empty state */
+                          <div className="text-center py-8">
+                            <History aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
+                            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                              No activity found
+                            </p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                              {activityTypeFilter ? "Try changing the filter" : "This patron has no recorded activity"}
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            {/* Activity timeline */}
+                            <div className="space-y-3">
+                              {activityData.activities.map((activity) => {
+                                // Determine icon and color based on activity type
+                                const getActivityIcon = () => {
+                                  switch (activity.activity_type) {
+                                    case "checkout":
+                                      return <BookOpen aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                    case "return":
+                                      return <Undo2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                    case "renewal":
+                                      return <RefreshCcw aria-hidden="true" className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                                    case "fine_created":
+                                      return <DollarSign aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                    case "fine_paid":
+                                      return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                    case "fine_waived":
+                                      return <XCircle aria-hidden="true" className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+                                    case "hold_placed":
+                                      return <Bookmark aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                    case "hold_fulfilled":
+                                      return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                    case "hold_cancelled":
+                                      return <XCircle aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                    case "hold_expired":
+                                      return <Clock aria-hidden="true" className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+                                    case "account_blocked":
+                                      return <Ban aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                    case "account_unblocked":
+                                      return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                    case "account_created":
+                                      return <UserPlus aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                    case "profile_updated":
+                                      return <Edit3 aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                    default:
+                                      return <Activity aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                  }
+                                }
+
+                                const getBgColor = () => {
+                                  switch (activity.activity_type) {
+                                    case "checkout":
+                                    case "hold_placed":
+                                    case "account_created":
+                                      return "bg-blue-100 dark:bg-blue-900/30"
+                                    case "return":
+                                    case "fine_paid":
+                                    case "hold_fulfilled":
+                                    case "account_unblocked":
+                                      return "bg-green-100 dark:bg-green-900/30"
+                                    case "fine_created":
+                                    case "account_blocked":
+                                      return "bg-red-100 dark:bg-red-900/30"
+                                    case "fine_waived":
+                                      return "bg-orange-100 dark:bg-orange-900/30"
+                                    case "renewal":
+                                      return "bg-purple-100 dark:bg-purple-900/30"
+                                    case "hold_expired":
+                                      return "bg-yellow-100 dark:bg-yellow-900/30"
+                                    default:
+                                      return "bg-gray-100 dark:bg-gray-800"
+                                  }
+                                }
+
+                                return (
+                                  <div
+                                    key={activity.id}
+                                    className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-600/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                                  >
+                                    {/* Icon */}
+                                    <div className={`p-2 rounded-full ${getBgColor()}`}>
+                                      {getActivityIcon()}
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                                        {activity.description}
+                                      </p>
+                                      {(activity.item_title || activity.item_author) && (
+                                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                                          {activity.item_title}
+                                          {activity.item_author && (
+                                            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                                              {" "}by {activity.item_author}
+                                            </span>
+                                          )}
+                                        </p>
+                                      )}
+                                      {activity.fine_amount && (
+                                        <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mt-0.5">
+                                          ${activity.fine_amount}
+                                        </p>
+                                      )}
+                                      <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                        <Clock aria-hidden="true" className="w-3 h-3" />
+                                        <span>
+                                          {new Date(activity.created_at).toLocaleDateString("en-US", {
+                                            year: "numeric",
+                                            month: "short",
+                                            day: "numeric",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                          })}
+                                        </span>
+                                        {activity.staff_name && (
+                                          <>
+                                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">|</span>
+                                            <User aria-hidden="true" className="w-3 h-3" />
+                                            <span>{activity.staff_name}</span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )
+                              })}
+                            </div>
+
+                            {/* Pagination */}
+                            {activityData.total > activityPerPage && (
+                              <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                                <button
+                                  onClick={() => setActivityPage((p) => Math.max(1, p - 1))}
+                                  disabled={activityPage === 1}
+                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  <ChevronLeft aria-hidden="true" className="w-4 h-4" />
+                                  Prev
+                                </button>
+                                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                  Page {activityPage} of {Math.ceil(activityData.total / activityPerPage)}
+                                </span>
+                                <button
+                                  onClick={() => setActivityPage((p) => p + 1)}
+                                  disabled={!activityData.has_more}
+                                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  Next
+                                  <ChevronRight aria-hidden="true" className="w-4 h-4" />
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
