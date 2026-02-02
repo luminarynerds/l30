@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react'
-import { StepByStepGuide, WorkflowCard, ContextualHelp } from './GuidanceComponents'
+import { WorkflowCard, ContextualHelp } from './GuidanceComponents'
 import type { Step } from './GuidanceComponents'
 
 /**

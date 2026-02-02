@@ -70,11 +70,6 @@ export default function EventAccessibilityControls({
     saveSettings(settings)
   }, [settings, onSettingsChange])
 
-  // Load settings on mount
-  useEffect(() => {
-    setSettings(loadSettings())
-  }, [])
-
   const toggleSetting = useCallback((key: keyof EventAccessibilitySettings) => {
     setSettings(prev => ({
       ...prev,
