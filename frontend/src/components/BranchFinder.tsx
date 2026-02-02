@@ -163,8 +163,8 @@ export function BranchFinder({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label="Loading library locations">
+        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" aria-hidden="true" />
         <span className="ml-3 text-gray-600">Loading locations...</span>
       </div>
     )
