@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Settings, Compass, HelpCircle } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Settings, Compass, HelpCircle, Leaf } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -35,6 +35,7 @@ export default function Layout(): React.ReactElement {
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
+      { to: '/seed-library', label: 'Seed Library', icon: Leaf },
     ],
     [t]
   )
@@ -69,8 +70,8 @@ export default function Layout(): React.ReactElement {
 
   // Apply content density to document root
   useEffect(() => {
-    const contentDensity = (preferences as any).content_density || 'comfortable'
-    document.documentElement.setAttribute('data-content-density', contentDensity)
+    const contentDensity = (preferences as Record<string, unknown>).content_density || 'comfortable'
+    document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
 
   return (

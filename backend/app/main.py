@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, auth, board, catalog,
+                     ai_tools, announcements, api_status, audit_logs, auth, board, cannabis_strains, catalog,
                      cipa_compliance, circulation, content_flags,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
@@ -32,7 +32,7 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
-from .services.sip2 import init_sip2_server, shutdown_sip2_server
+from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
 
 # Initialize logging and monitoring
@@ -322,6 +322,9 @@ app.include_router(monitoring.router, prefix="/api/v1")
 
 # Review responses (author/staff replies to reviews)
 app.include_router(review_responses.router, prefix="/api/v1")
+
+# Seed library / Cannabis strains (21+ age-verified collection)
+app.include_router(cannabis_strains.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

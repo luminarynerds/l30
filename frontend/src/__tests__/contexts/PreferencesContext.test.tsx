@@ -8,11 +8,10 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { render, screen, waitFor, act } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { ReactNode } from "react"
 import { PreferencesProvider, usePreferences, UserPreferences } from "../../contexts/PreferencesContext"
-import { AuthProvider } from "../../contexts/AuthContext"
 import { BrowserRouter } from "react-router-dom"
 
 // Mock the API module

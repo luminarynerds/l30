@@ -12,7 +12,7 @@ from typing import Optional
 
 import httpx
 
-from ..core.config import settings
+from ..core.config import get_settings
 
 
 class GeocodingService:
