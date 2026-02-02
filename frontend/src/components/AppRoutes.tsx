@@ -154,6 +154,8 @@ const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 // System Status page
 const StatusPage = lazy(() => import('../pages/StatusPage'))
+// Material Cost Transparency page
+const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -210,6 +212,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="locations" element={<BranchesPage />} />
               <Route path="about/our-story" element={<OurStoryPage />} />
               <Route path="about/library" element={<AboutPage />} />
+              <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
               <Route path="contact" element={<ContactPage />} />
               <Route path="careers" element={<CareersPage />} />
               <Route path="faq" element={<FAQPage />} />
