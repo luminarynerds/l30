@@ -955,22 +955,22 @@ export default function AdminUsersPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-300px)]">
-                <table className="w-full">
+                <table className="w-full" aria-label="User accounts management">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-lsc-200 dark:border-lsc-700 shadow-sm">
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         User
                       </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Role
                       </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Status
                       </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Created
                       </th>
-                      <th className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <th scope="col" className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Actions
                       </th>
                     </tr>
@@ -1038,9 +1038,9 @@ export default function AdminUsersPage(): React.ReactElement {
                             <button
                               onClick={() => setEditingUser(user)}
                               className="p-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange"
-                              title="Edit user"
+                              aria-label={`Edit user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                             >
-                              <Edit className="w-5 h-5" />
+                              <Edit className="w-5 h-5" aria-hidden="true" />
                             </button>
                             <button
                               onClick={() =>
@@ -1055,14 +1055,14 @@ export default function AdminUsersPage(): React.ReactElement {
                                   ? 'hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
                                   : 'hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
                               }`}
-                              title={
-                                user.is_locked ? 'Unlock account' : 'Lock account'
+                              aria-label={
+                                user.is_locked ? `Unlock account for ${user.email}` : `Lock account for ${user.email}`
                               }
                             >
                               {user.is_locked ? (
-                                <Unlock className="w-5 h-5" />
+                                <Unlock className="w-5 h-5" aria-hidden="true" />
                               ) : (
-                                <Lock className="w-5 h-5" />
+                                <Lock className="w-5 h-5" aria-hidden="true" />
                               )}
                             </button>
                             <button
@@ -1079,13 +1079,14 @@ export default function AdminUsersPage(): React.ReactElement {
                                   ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
                                   : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                               }`}
-                              title={
+                              aria-label={
                                 user.is_locked
-                                  ? 'Cannot send password reset to locked account. Unlock the account first.'
-                                  : 'Send password reset'
+                                  ? `Cannot send password reset to locked account ${user.email}`
+                                  : `Send password reset for ${user.email}`
                               }
+                              aria-disabled={user.is_locked}
                             >
-                              <KeyRound className="w-5 h-5" />
+                              <KeyRound className="w-5 h-5" aria-hidden="true" />
                             </button>
                             <button
                               onClick={() =>
@@ -1095,9 +1096,9 @@ export default function AdminUsersPage(): React.ReactElement {
                                 })
                               }
                               className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400"
-                              title="Delete user"
+                              aria-label={`Delete user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                             >
-                              <Trash2 className="w-5 h-5" />
+                              <Trash2 className="w-5 h-5" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
