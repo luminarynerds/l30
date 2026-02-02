@@ -24,7 +24,7 @@ import {
   ClaimsReturnedDispute, ClaimDisputeStatus,
   // Reports
   getFinancialSummary, getChargesByType, getInventorySummary,
-  getPatronRiskReportLostDamaged,
+  getPatronRiskReportLostDamaged, getMonthlyTrend,
   // Bulk operations
   bulkWriteOffLostItems, bulkAssignMending,
 } from "../services/staff-api"
@@ -110,7 +110,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [lostTypeFilter, setLostTypeFilter] = useState<string>("")
   const [damagedStatusFilter, setDamagedStatusFilter] = useState<string>("")
   const [claimStatusFilter, setClaimStatusFilter] = useState<string>("")
-  const [searchQuery, setSearchQuery] = useState("")
+  const [_searchQuery, _setSearchQuery] = useState("")
 
   // Selection states for bulk operations
   const [selectedLostItems, setSelectedLostItems] = useState<number[]>([])
@@ -131,7 +131,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [selectedLostItem, setSelectedLostItem] = useState<LostItemRecord | null>(null)
   const [selectedDamagedItem, setSelectedDamagedItem] = useState<DamagedItemRecord | null>(null)
   const [selectedClaim, setSelectedClaim] = useState<ClaimsReturnedDispute | null>(null)
-  const [selectedMendingEntry, setSelectedMendingEntry] = useState<MendingQueueEntry | null>(null)
+  const [_selectedMendingEntry, _setSelectedMendingEntry] = useState<MendingQueueEntry | null>(null)
 
   // Form states
   const [foundCondition, setFoundCondition] = useState("good")
@@ -157,8 +157,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listLostItems(token, {
-        status: lostStatusFilter || undefined,
-        lost_type: lostTypeFilter || undefined,
+        ...(lostStatusFilter && { status: lostStatusFilter }),
+        ...(lostTypeFilter && { lost_type: lostTypeFilter }),
         limit: 50,
       })
     },
@@ -171,7 +171,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listDamagedItems(token, {
-        status: damagedStatusFilter || undefined,
+        ...(damagedStatusFilter && { status: damagedStatusFilter }),
         limit: 50,
       })
     },
@@ -194,7 +194,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     queryFn: async () => {
       if (!token) return { items: [], total: 0, limit: 50, offset: 0 }
       return await listClaims(token, {
-        status: claimStatusFilter || undefined,
+        ...(claimStatusFilter && { status: claimStatusFilter }),
         limit: 50,
       })
     },
@@ -229,7 +229,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     enabled: !!token && activeTab === "reports",
   })
 
-  const { data: monthlyTrend } = useQuery({
+  const { data: _monthlyTrend } = useQuery({
     queryKey: ["staff-lost-damaged-trend"],
     queryFn: async () => {
       if (!token) return []
@@ -1176,7 +1176,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     onClick={() => processFoundMutation.mutate({
                       lost_record_id: selectedLostItem.id,
                       found_condition: foundCondition,
-                      resolution_notes: resolutionNotes || undefined,
+                      ...(resolutionNotes && { resolution_notes: resolutionNotes }),
                     })}
                     disabled={processFoundMutation.isPending}
                     className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
@@ -1221,7 +1221,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <button
                     onClick={() => writeOffMutation.mutate({
                       recordId: selectedLostItem.id,
-                      notes: writeOffNotes || undefined,
+                      ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={writeOffMutation.isPending}
                     className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
@@ -1476,7 +1476,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   <button
                     onClick={() => bulkWriteOffMutation.mutate({
                       lost_record_ids: selectedLostItems,
-                      notes: writeOffNotes || undefined,
+                      ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={bulkWriteOffMutation.isPending || selectedLostItems.length === 0}
                     className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
@@ -1573,7 +1573,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     onClick={() => bulkAssignMutation.mutate({
                       mending_entry_ids: selectedMendingItems,
                       assigned_to_id: parseInt(bulkAssignStaffId),
-                      priority: bulkPriority > 0 ? bulkPriority : undefined,
+                      ...(bulkPriority > 0 && { priority: bulkPriority }),
                     })}
                     disabled={bulkAssignMutation.isPending || selectedMendingItems.length === 0 || !bulkAssignStaffId}
                     className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"
