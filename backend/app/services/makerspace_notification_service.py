@@ -722,7 +722,7 @@ class MakerspaceNotificationService:
                 </table>
             </div>
 
-            {'<p style="color: ' + COLORS["body"] + ';"><strong>Don\'t forget to bring:</strong> ' + workshop.required_materials + '</p>' if workshop.required_materials else ''}
+            {('<p style="color: ' + COLORS["body"] + ';"><strong>Do not forget to bring:</strong> ' + workshop.required_materials + '</p>') if workshop.required_materials else ''}
 
             <p style="color: {COLORS['body']};">See you there!</p>
 
