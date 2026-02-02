@@ -361,7 +361,7 @@ export default function AskLibrarianPage() {
                 <button
                   onClick={sendMessage}
                   disabled={!inputMessage.trim() || isTyping}
-                  className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2"
+                  className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:cursor-not-allowed text-white disabled:text-lsc-dark/50 rounded-xl transition-colors flex items-center gap-2"
                 >
                   <Send className="h-5 w-5" />
                   <span className="hidden sm:inline">Send</span>
