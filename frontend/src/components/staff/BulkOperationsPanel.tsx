@@ -95,7 +95,7 @@ interface BulkOperationsPanelProps<T = unknown> {
 
 export default function BulkOperationsPanel<T = unknown>({
   selectedIds,
-  totalItems,
+  totalItems: _totalItems,
   actions,
   onSelectionChange,
   allItemIds,
@@ -147,7 +147,6 @@ export default function BulkOperationsPanel<T = unknown>({
   const selectedCount = selectedIds.length
   const isAllSelected = selectedCount > 0 && selectedCount === allItemIds.length
   const isSomeSelected = selectedCount > 0 && selectedCount < allItemIds.length
-  const isNoneSelected = selectedCount === 0
 
   // Handle select all
   const handleSelectAll = useCallback(() => {
