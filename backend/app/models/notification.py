@@ -49,6 +49,20 @@ class NotificationType(str, Enum):
     # Board governance notifications
     BOARD_MEETING_SCHEDULED = "board_meeting_scheduled"
     BOARD_AGENDA_PUBLISHED = "board_agenda_published"
+    BOARD_VOTE_REMINDER = "board_vote_reminder"
+    BOARD_VOTE_DEADLINE = "board_vote_deadline"
+    BOARD_MOTION_SUBMITTED = "board_motion_submitted"
+    BOARD_MOTION_SECONDED = "board_motion_seconded"
+    BOARD_MOTION_OUTCOME = "board_motion_outcome"
+    BOARD_RESOLUTION_ADOPTED = "board_resolution_adopted"
+    BOARD_ACTION_ITEM_DUE = "board_action_item_due"
+    BOARD_ACTION_ITEM_ASSIGNED = "board_action_item_assigned"
+    BOARD_DOCUMENT_PUBLISHED = "board_document_published"
+    BOARD_PUBLIC_COMMENT_RECEIVED = "board_public_comment_received"
+    BOARD_COMMENT_PERIOD_OPENING = "board_comment_period_opening"
+    BOARD_COMMENT_PERIOD_CLOSING = "board_comment_period_closing"
+    BOARD_COMMITTEE_APPOINTMENT = "board_committee_appointment"
+    BOARD_COMMITTEE_MEETING = "board_committee_meeting"
 
     # Review response notifications
     REVIEW_RESPONSE = "review_response"  # When author/staff responds to a review
@@ -127,6 +141,25 @@ class NotificationPreferences(Base):
 
     # Review response notification preferences
     email_review_response = Column(Boolean, default=True, nullable=False)
+
+    # Board governance notification preferences
+    email_board_meeting_scheduled = Column(Boolean, default=True, nullable=False)
+    email_board_agenda_published = Column(Boolean, default=True, nullable=False)
+    email_board_vote_reminder = Column(Boolean, default=True, nullable=False)
+    email_board_motion_updates = Column(Boolean, default=True, nullable=False)
+    email_board_resolution_adopted = Column(Boolean, default=True, nullable=False)
+    email_board_action_item_due = Column(Boolean, default=True, nullable=False)
+    email_board_action_item_assigned = Column(Boolean, default=True, nullable=False)
+    email_board_document_published = Column(Boolean, default=True, nullable=False)
+    email_board_public_comment_received = Column(Boolean, default=False, nullable=False)  # Admin only
+    email_board_comment_period_alerts = Column(Boolean, default=True, nullable=False)
+    email_board_committee_appointment = Column(Boolean, default=True, nullable=False)
+    email_board_committee_meeting = Column(Boolean, default=True, nullable=False)
+
+    # Board notification timing
+    board_meeting_reminder_days = Column(Integer, default=7, nullable=False)  # Days before meeting
+    board_vote_reminder_hours = Column(Integer, default=24, nullable=False)  # Hours before vote deadline
+    board_action_item_reminder_days = Column(Integer, default=3, nullable=False)  # Days before due
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
