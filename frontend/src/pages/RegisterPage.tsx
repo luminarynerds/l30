@@ -6,6 +6,7 @@ import { validateRegistration, validateEmail, validatePassword, validateName, va
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
+import { PatronWelcomeWizard } from '../components/onboarding'
 import { resendVerification } from '../services/api'
 
 export default function RegisterPage(): React.ReactElement {
@@ -17,6 +18,7 @@ export default function RegisterPage(): React.ReactElement {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [libraryCard, setLibraryCard] = useState('')
+  const [showWelcomeWizard, setShowWelcomeWizard] = useState(false)
   const [resendingEmail, setResendingEmail] = useState(false)
   const [resendSuccess, setResendSuccess] = useState(false)
 
@@ -147,15 +149,21 @@ export default function RegisterPage(): React.ReactElement {
     }
   }
 
-  // Navigate to account page after successful registration with cleanup
+  // Show welcome wizard after successful registration
   useEffect(() => {
-    if (success) {
+    if (success && !showWelcomeWizard) {
       const timer = setTimeout(() => {
-        navigate('/account')
+        setShowWelcomeWizard(true)
       }, AUTH_CONFIG.TIMEOUTS.PAGE_SUCCESS)
       return () => clearTimeout(timer)
     }
-  }, [success, navigate])
+  }, [success, showWelcomeWizard])
+
+  // Handle welcome wizard completion
+  const handleWelcomeWizardClose = () => {
+    setShowWelcomeWizard(false)
+    navigate('/account')
+  }
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
@@ -218,7 +226,7 @@ export default function RegisterPage(): React.ReactElement {
               </div>
 
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-border">
-                {t('auth.redirectingToAccount')}
+                {showWelcomeWizard ? t('auth.startingWelcomeTour') : t('auth.preparingWelcomeTour')}
               </p>
             </div>
           </div>
@@ -483,6 +491,12 @@ export default function RegisterPage(): React.ReactElement {
           <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
         </p>
       </div>
+
+      {/* Welcome Wizard Modal */}
+      <PatronWelcomeWizard
+        isOpen={showWelcomeWizard}
+        onClose={handleWelcomeWizardClose}
+      />
     </div>
   )
 }
