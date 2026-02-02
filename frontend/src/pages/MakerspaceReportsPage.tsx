@@ -82,7 +82,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
       setRevenueData(reports.revenue)
       setPopularEquipment(reports.popular)
       setIncidentData(reports.incidents)
-    } catch (err) {
+    } catch (_err) {
       console.error(err)
       toast.error("Failed to load makerspace reports")
     } finally {

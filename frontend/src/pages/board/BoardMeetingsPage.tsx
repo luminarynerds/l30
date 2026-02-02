@@ -45,7 +45,7 @@ export default function BoardMeetingsPage() {
         );
         setUpcomingMeetings(upcoming);
         setPastMeetings(past.slice(0, 10));
-      } catch (err) {
+      } catch (_err) {
         setError("Unable to load meetings");
         console.error(err);
       } finally {

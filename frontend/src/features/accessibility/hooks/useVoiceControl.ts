@@ -262,7 +262,7 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
             speechSynthesis.speak(utterance);
 
             return true;
-          } catch (err) {
+          } catch (_err) {
             console.error('Error executing voice command:', err);
           }
         }
@@ -332,7 +332,7 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
 
       recognitionRef.current = recognition;
       recognition.start();
-    } catch (err) {
+    } catch (_err) {
       const error = err instanceof Error ? err : new Error('Failed to start speech recognition');
       setState((prev) => ({ ...prev, error: error.message }));
       onError?.(error);

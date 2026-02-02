@@ -76,7 +76,7 @@ export default function LoginPage(): React.ReactElement {
       // Clear session expired state and navigate to intended destination
       clearSessionExpired()
       navigate(from, { replace: true })
-    } catch (err) {
+    } catch (_err) {
       const authError = normalizeAuthError(err)
       setError(authError.message)
     } finally {

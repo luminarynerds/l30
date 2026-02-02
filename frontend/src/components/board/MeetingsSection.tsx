@@ -67,7 +67,7 @@ export default function MeetingsSection({
         )
         setMeetings(meetings)
       }
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch meetings'
       setError(message)
       toast.error(message)
@@ -90,7 +90,7 @@ export default function MeetingsSection({
       toast.success('Meeting scheduled successfully')
       setShowForm(false)
       await fetchMeetings()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to schedule meeting'
       toast.error(message)
     } finally {
@@ -107,7 +107,7 @@ export default function MeetingsSection({
       toast.success('Meeting updated successfully')
       setEditingMeeting(null)
       await fetchMeetings()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to update meeting'
       toast.error(message)
     } finally {
@@ -124,7 +124,7 @@ export default function MeetingsSection({
       toast.success('Meeting deleted successfully')
       setDeleteConfirm(null)
       await fetchMeetings()
-    } catch (err) {
+    } catch (_err) {
       const message = err instanceof Error ? err.message : 'Failed to delete meeting'
       toast.error(message)
     } finally {

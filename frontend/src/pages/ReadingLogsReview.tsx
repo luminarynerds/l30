@@ -48,7 +48,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       ])
       setLogs(logsRes)
       setStats(statsRes)
-    } catch (err) {
+    } catch (_err) {
       console.error(err)
       toast.error("Failed to load reading logs")
     } finally {
@@ -82,7 +82,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       setShowRejectModal(null)
       setRejectionReason("")
       fetchData()
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to review reading log")
     } finally {
       setReviewingId(null)

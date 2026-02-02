@@ -139,7 +139,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
     try {
       await onSubmit(birthDate)
       onVerify()
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Verification failed. Please try again.')
     }
   }
@@ -358,7 +358,7 @@ function SeedLibraryContent(): React.ReactElement {
         const strains = await getPopularStrains(6)
         setPopularStrains(strains)
         setPopularError(null)
-      } catch (err) {
+      } catch (_err) {
         console.error('Failed to load popular strains:', err)
         setPopularError('Failed to load popular strains. Please try again.')
       } finally {
@@ -393,7 +393,7 @@ function SeedLibraryContent(): React.ReactElement {
         const response = await searchStrains(searchParams)
         setSearchResults(response.items)
         setSearchError(null)
-      } catch (err) {
+      } catch (_err) {
         console.error('Search failed:', err)
         setSearchResults([])
         setSearchError('Search failed. Please try again.')

@@ -58,7 +58,7 @@ export default function AdminAboutUsPage() {
       if (!res.ok) throw new Error("Failed to set cookie")
       toast.success("Cookie of the week updated!")
       setCookieForm({ flavor: "", description: "", recipe_url: "", is_classic_recipe: false })
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Error setting cookie")
     } finally {
       setIsLoading(false)
@@ -89,7 +89,7 @@ export default function AdminAboutUsPage() {
       if (!res.ok) throw new Error("Failed to report sighting")
       toast.success("Ernie sighting reported!")
       setErnieForm({ location: "", activity: "" })
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Error reporting sighting")
     } finally {
       setIsLoading(false)

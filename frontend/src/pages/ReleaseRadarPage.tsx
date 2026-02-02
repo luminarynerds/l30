@@ -105,7 +105,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       params.set("profile", profileFilter)
       const data = await apiFetch<{ items: ReleaseFeedItem[]; total: number }>(token, "/my-releases?" + params.toString())
       setReleases(data.items)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed to load releases")
     } finally {
       setIsLoading(false)
@@ -118,7 +118,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ items: FollowedAuthor[] }>(token, "/authors")
       setFollowedAuthors(data.items)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed to load authors")
     } finally {
       setIsLoading(false)
@@ -141,7 +141,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ results: AuthorSearchResult[] }>(token, "/authors/search?q=" + encodeURIComponent(searchQuery))
       setSearchResults(data.results)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Search failed")
     } finally {
       setIsSearching(false)
@@ -162,7 +162,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       setSearchResults([])
       setSearchQuery("")
       loadAuthors()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed to follow")
     }
   }
@@ -173,7 +173,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       await apiFetch(token, `/authors/${authorId}/follow`, { method: "DELETE" })
       toast.success("Unfollowed")
       loadAuthors()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed to unfollow")
     }
   }

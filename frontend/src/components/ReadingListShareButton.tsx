@@ -80,7 +80,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
       if (onShareTokenGenerated) {
         onShareTokenGenerated(data.share_token, data.share_url);
       }
-    } catch (err) {
+    } catch (_err) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to generate share token';
       setError(errorMessage);
@@ -102,7 +102,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
 
       // Reset copied indicator after 3 seconds
       setTimeout(() => setCopied(false), 3000);
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to copy to clipboard:', err);
       setError('Failed to copy to clipboard');
     }

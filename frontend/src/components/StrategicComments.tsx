@@ -56,7 +56,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
     try {
       const res = await api.get(`/api/v1/strategic/goals/${goalId}/comments`);
       setComments(res || []);
-    } catch (err) {
+    } catch (_err) {
       console.error("Failed to load comments:", err);
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       toast.success("Comment added");
       setNewComment("");
       fetchComments();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to add comment");
     } finally {
       setSubmitting(false);
@@ -97,7 +97,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       // Expand replies for the parent comment
       setExpandedReplies((prev) => new Set(prev).add(parentId));
       fetchComments();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to add reply");
     } finally {
       setSubmitting(false);
@@ -116,7 +116,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setEditingComment(null);
       setEditContent("");
       fetchComments();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to update comment");
     } finally {
       setSubmitting(false);
@@ -129,7 +129,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       toast.success("Comment deleted");
       setDeleteConfirm(null);
       fetchComments();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to delete comment");
     }
   };

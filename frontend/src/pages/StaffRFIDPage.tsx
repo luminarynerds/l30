@@ -254,7 +254,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     try {
       const data = await apiFetch<DashboardStats>(token, "/dashboard")
       setDashboardStats(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed to load dashboard")
     } finally {
       setIsLoading(false)
@@ -267,7 +267,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ items: RFIDReader[] }>(token, "/readers")
       setReaders(data.items)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     } finally {
       setIsLoading(false)
@@ -280,7 +280,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ items: RFIDTag[] }>(token, "/tags")
       setTags(data.items)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     } finally {
       setIsLoading(false)
@@ -293,7 +293,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     try {
       const data = await apiFetch<{ items: SecurityAlert[] }>(token, "/security/alerts?is_resolved=false")
       setAlerts(data.items)
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     } finally {
       setIsLoading(false)
@@ -396,7 +396,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       setShowReaderForm(false)
       setReaderForm({ name: "", serial_number: "", location: "", reader_type: "circulation_desk", protocol: "sip2", ip_address: "", port: 0 })
       loadReaders()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -417,7 +417,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       } else {
         toast.error(result.message)
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -449,7 +449,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       setCheckoutResults(result.results)
       toast.success(`Checkout complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
       setScannedTags([])
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Checkout failed")
     } finally {
       setIsLoading(false)
@@ -470,7 +470,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       setCheckinResults(result.results)
       toast.success(`Checkin complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
       setScannedTags([])
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Checkin failed")
     } finally {
       setIsLoading(false)
@@ -488,7 +488,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       setShowResolveModal(null)
       setResolveNotes("")
       loadAlerts()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }
@@ -499,7 +499,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       await apiFetch(token, `/tags/${tagId}/security?security_bit=${!currentBit}`, { method: "POST" })
       toast.success(currentBit ? "Tag desensitized" : "Tag secured")
       loadTags()
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : "Failed")
     }
   }

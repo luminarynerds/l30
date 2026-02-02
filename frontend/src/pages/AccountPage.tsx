@@ -127,7 +127,7 @@ export default function AccountPage(): React.ReactElement {
         toast.success('Account created successfully')
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Authentication failed')
     } finally {
       setIsSubmitting(false)
@@ -138,7 +138,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       await logout()
       toast.success('Logged out successfully')
-    } catch (err) {
+    } catch (_err) {
       toast.error('Logout failed')
     }
   }
@@ -168,7 +168,7 @@ export default function AccountPage(): React.ReactElement {
         toast.success('Password changed successfully')
         setPasswordFormData({ currentPassword: '', newPassword: '', confirmPassword: '' })
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error(err instanceof Error ? err.message : 'Failed to change password')
     }
   }
@@ -574,7 +574,7 @@ export default function AccountPage(): React.ReactElement {
                         try {
                           const item = await lookupItemByBarcode(barcodeInput.trim())
                           setScannedItem(item)
-                        } catch (err) {
+                        } catch (_err) {
                           setLookupError(err instanceof Error ? err.message : 'Item not found')
                         } finally {
                           setIsLookingUp(false)
@@ -680,7 +680,7 @@ export default function AccountPage(): React.ReactElement {
                                   setScannedItem(null)
                                   setBarcodeInput('')
                                   checkouts.fetch()
-                                } catch (err) {
+                                } catch (_err) {
                                   toast.error(err instanceof Error ? err.message : 'Checkout failed')
                                 } finally {
                                   setIsCheckingOut(false)
@@ -1102,7 +1102,7 @@ export default function AccountPage(): React.ReactElement {
                             try {
                               await updateProfile({ track_reading_history: e.target.checked })
                               toast.success(e.target.checked ? 'Reading history tracking enabled' : 'Reading history tracking disabled')
-                            } catch (err) {
+                            } catch (_err) {
                               toast.error('Failed to update privacy settings')
                             }
                           }}

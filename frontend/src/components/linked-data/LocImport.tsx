@@ -89,7 +89,7 @@ export default function LocImport({
       const response = await searchLoc(query, searchType, 20, token)
       setResults(response.results)
       setTotalResults(response.total_results)
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Search failed')
       setResults([])
     } finally {
@@ -120,7 +120,7 @@ export default function LocImport({
       if (importResult.warnings.length > 0) {
         console.warn('Import warnings:', importResult.warnings)
       }
-    } catch (err) {
+    } catch (_err) {
       setError(err instanceof Error ? err.message : 'Import failed')
     } finally {
       setImporting(null)

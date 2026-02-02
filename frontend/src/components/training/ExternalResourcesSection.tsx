@@ -76,7 +76,7 @@ export default function ExternalResourcesSection({
 
         const response = await api.get(`/api/v1/learning/external-resources?${params}`);
         setResources(response.data || []);
-      } catch (err) {
+      } catch (_err) {
         console.error('Failed to load external resources:', err);
         setError('Unable to load external resources. Please try again later.');
       } finally {
@@ -90,7 +90,7 @@ export default function ExternalResourcesSection({
   const handleResourceClick = async (resourceId: number) => {
     try {
       await api.post(`/api/v1/learning/external-resources/${resourceId}/click`);
-    } catch (err) {
+    } catch (_err) {
       console.error('Failed to track resource click:', err);
     }
   };

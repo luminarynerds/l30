@@ -37,7 +37,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
         proficiency_levels: fullSkill.proficiency_levels,
       });
       setProficiencyChanged(false);
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load skill';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');
@@ -93,7 +93,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
       onShowToast?.('Skill updated successfully', 'success');
       onSuccess();
       onClose();
-    } catch (err) {
+    } catch (_err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update skill';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');

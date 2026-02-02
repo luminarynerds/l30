@@ -489,7 +489,7 @@ export default function CatalogPage(): React.ReactElement {
           setSortDirection(prefs.sortDirection as CatalogSortDirection)
         }
       }
-    } catch (err) {
+    } catch (_err) {
       console.error('Error loading search preferences:', err)
       localStorage.removeItem(SEARCH_PREFS_KEY)
     }
