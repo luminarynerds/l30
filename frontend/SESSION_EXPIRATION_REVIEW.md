@@ -202,60 +202,52 @@ timeoutWarningTimerRef.current = window.setTimeout(() => {
 | Warning before timeout | - | ✅ Implemented |
 | Extend session option | - | ✅ Implemented |
 | Work-in-progress preservation | - | ✅ Implemented |
-| Session expired messaging | Medium | ⚠️ Translation exists but not displayed |
-| Redirect preserves destination | High | ❌ Not implemented |
-| Idle detection | Medium | ❌ Not implemented |
+| Session expired messaging | Medium | ✅ Fixed - Toast notification added |
+| Redirect preserves destination | High | ✅ Fixed - RequireAuth component + LoginPage update |
+| Idle detection | Medium | ✅ Fixed - Activity-based timer reset |
 
 ---
 
-## Recommendations
+## Implemented Fixes
 
-### High Priority
+### 1. Session Expired Messaging (✅ Fixed)
 
-1. **Implement return URL preservation**
-   ```typescript
-   // In protected route wrapper
-   const location = useLocation()
-   if (!isAuthenticated) {
-     return <Navigate to="/login" state={{ from: location.pathname }} replace />
-   }
+Added toast notification when session expires due to timeout:
+- Toast displays: "Your session has expired. Please sign in again."
+- Uses `toast.error()` with 5-second duration and deduplication
+- Session expired banner shown on login page with context about return URL
 
-   // In LoginPage after successful login
-   const location = useLocation()
-   const from = location.state?.from || '/account'
-   navigate(from, { replace: true })
-   ```
+**Files modified:** `AuthContext.tsx`, `LoginPage.tsx`
 
-2. **Display session expired message**
-   ```typescript
-   // In AuthContext doRefreshToken catch block
-   toast.error(t('auth.sessionExpired'))
-   clearAuth()
-   navigate('/login', { state: { sessionExpired: true } })
-   ```
+### 2. Return URL Preservation (✅ Fixed)
 
-### Medium Priority
+Created `RequireAuth` component that:
+- Wraps protected routes
+- Saves current location to `state.from` when redirecting to login
+- Supports role-based access control via `requiredRoles` prop
 
-3. **Implement idle detection**
-   ```typescript
-   // Track last activity timestamp
-   const lastActivityRef = useRef(Date.now())
+Updated `LoginPage` to:
+- Read `location.state.from` for intended destination
+- Redirect to original page after successful login
+- Show banner when returning from session expiration
 
-   useEffect(() => {
-     const events = ['mousemove', 'keydown', 'scroll', 'click']
-     const handler = throttle(() => {
-       lastActivityRef.current = Date.now()
-     }, 30000) // Check every 30 seconds
+**Files created:** `RequireAuth.tsx`
+**Files modified:** `LoginPage.tsx`, `AppRoutes.tsx`
 
-     events.forEach(event => window.addEventListener(event, handler))
-     return () => events.forEach(event => window.removeEventListener(event, handler))
-   }, [])
-   ```
+### 3. Idle Detection (✅ Fixed)
 
-### Low Priority
+Implemented activity-based session timeout:
+- Tracks user activity via `mousedown`, `keydown`, `scroll`, `touchstart`, `click` events
+- Resets warning timer when user is active (throttled to 30-second intervals)
+- Hides warning modal if user becomes active while warning is shown
+- Warning only appears for truly idle users
 
-4. **Add configurable absolute session timeout** for compliance with security policies
-5. **Implement session activity logging** for audit purposes
+**Files modified:** `AuthContext.tsx`
+
+### Future Enhancements (Low Priority)
+
+1. **Add configurable absolute session timeout** for compliance with security policies
+2. **Implement session activity logging** for audit purposes
 
 ---
 
