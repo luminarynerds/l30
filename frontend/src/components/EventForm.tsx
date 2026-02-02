@@ -70,7 +70,6 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
       setTouched({})
       setErrors({})
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData])
 
   const validateField = (name: string, value: string | boolean): string | undefined => {
