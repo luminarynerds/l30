@@ -15,7 +15,7 @@ export default function AccessibilityPage(): React.ReactElement {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Little Schitt Creek Regional Library is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
+          Little Schitt Creek Regional Library, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
 
@@ -25,7 +25,7 @@ export default function AccessibilityPage(): React.ReactElement {
           Accessibility Statement
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          We strive to comply with the Accessibility for Ontarians with Disabilities Act (AODA) and the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA. We are continuously working to improve the accessibility of our website and services.
+          We strive to comply with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA and applicable accessibility standards. We are continuously working to improve the accessibility of our website and services.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           Our goal is to provide an equitable experience for all patrons, regardless of ability.
@@ -212,7 +212,7 @@ export default function AccessibilityPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>(613) 555-1234</span>
+            <span>(555) 123-4567</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
