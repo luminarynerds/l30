@@ -57,3 +57,60 @@ class CirculationStats(BaseModel):
     active_checkouts: int
     pending_holds: int
     overdue_items: int
+
+
+class HoldAgingBracket(BaseModel):
+    """Count of holds in a specific time bracket."""
+    bracket_label: str  # e.g., "0-7 days", "7-14 days", "14-30 days", "30+ days"
+    min_days: int
+    max_days: int | None  # None for unbounded (30+ days)
+    count: int
+
+
+class HoldAgingReport(BaseModel):
+    """Overall metrics and breakdown of hold wait times."""
+    total_pending_holds: int
+    average_wait_days: float
+    longest_wait_days: int
+    brackets: list[HoldAgingBracket]
+
+    # Optional filter information
+    filtered_by_item_id: int | None = None
+    filtered_by_location: str | None = None
+    filtered_by_date_from: datetime | None = None
+    filtered_by_date_to: datetime | None = None
+
+
+class PullListItem(BaseModel):
+    """Individual item in the pull list for staff to retrieve from shelves."""
+
+    hold_id: int
+    item_id: int
+    item_title: str
+    item_author: str | None = None
+    call_number: str | None = None
+    shelf_location: str | None = None
+    barcode: str | None = None
+    patron_name: str
+    patron_library_card: str | None = None
+    hold_expires_at: datetime | None = None
+    hold_created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class LocationGroup(BaseModel):
+    """Group of pull list items by location."""
+
+    location: str
+    items: list[PullListItem]
+    item_count: int
+
+
+class PullListResponse(BaseModel):
+    """Response containing pull list items grouped by location."""
+
+    locations: list[LocationGroup]
+    total_items: int
+    generated_at: datetime
