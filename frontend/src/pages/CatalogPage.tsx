@@ -567,7 +567,7 @@ export default function CatalogPage(): React.ReactElement {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
     // Empty deps array - handler uses refs which are stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   // Check if any filters are active (must be defined before useEffect that uses it)
