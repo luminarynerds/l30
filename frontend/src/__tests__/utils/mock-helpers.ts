@@ -5,6 +5,7 @@
  */
 
 import { vi } from 'vitest'
+import { QueryClient } from '@tanstack/react-query'
 
 // ==================== Mock User Data ====================
 
@@ -189,7 +190,6 @@ export function createMockSpeechSynthesis() {
 // ==================== Query Client Helpers ====================
 
 export function createMockQueryClient() {
-  const { QueryClient } = require('@tanstack/react-query')
   return new QueryClient({
     defaultOptions: {
       queries: {
