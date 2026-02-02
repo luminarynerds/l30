@@ -56,9 +56,15 @@ export default function RequireAuth({ children, requiredRoles }: RequireAuthProp
 
   // Check role requirements if specified
   if (requiredRoles && requiredRoles.length > 0 && user) {
-    const userRole = user.role || 'PATRON'
+    const userRole = (user.role || 'PATRON').toUpperCase()
+
+    // SUPER_ADMIN has access to everything
+    if (userRole === 'SUPER_ADMIN') {
+      return <>{children}</>
+    }
+
     const hasRequiredRole = requiredRoles.some(role =>
-      userRole.toUpperCase() === role.toUpperCase()
+      userRole === role.toUpperCase()
     )
 
     if (!hasRequiredRole) {
