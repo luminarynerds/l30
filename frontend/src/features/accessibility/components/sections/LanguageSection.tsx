@@ -51,8 +51,7 @@ export default function LanguageSection({
     }
 
     if (newIndex !== null) {
-      // @ts-ignore
-      onLanguageChange(languageKeys[newIndex] as Language);
+      onLanguageChange(languageKeys[newIndex]);
       const buttons = containerRef.current?.querySelectorAll('button');
       buttons?.[newIndex]?.focus();
     }
