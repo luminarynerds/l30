@@ -926,3 +926,101 @@ export function getRegistrationStatusColor(status: RegistrationStatus): string {
   }
   return colors[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
 }
+
+// ==================== Staff Certification Functions ====================
+
+export interface StaffCertificationListItem extends Certification {
+  certification_type_name?: string
+  user_name?: string
+}
+
+export interface StaffCertificationListResponse {
+  items: StaffCertificationListItem[]
+  total: number
+  page: number
+  per_page: number
+}
+
+export async function getStaffCertifications(
+  token: string,
+  params?: {
+    user_id?: number
+    certification_type_id?: number
+    status?: CertificationStatus
+    page?: number
+    per_page?: number
+  }
+): Promise<StaffCertificationListResponse> {
+  const searchParams = new URLSearchParams()
+  if (params?.user_id) searchParams.set('user_id', String(params.user_id))
+  if (params?.certification_type_id) searchParams.set('certification_type_id', String(params.certification_type_id))
+  if (params?.status) searchParams.set('status', params.status)
+  if (params?.page) searchParams.set('page', String(params.page))
+  if (params?.per_page) searchParams.set('per_page', String(params.per_page))
+
+  const query = searchParams.toString()
+  return await fetchApi<StaffCertificationListResponse>(
+    `/staff/makerspace/certifications${query ? `?${query}` : ''}`,
+    { token }
+  )
+}
+
+export async function getExpiringCertifications(
+  token: string,
+  days = 30
+): Promise<StaffCertificationListItem[]> {
+  return await fetchApi<StaffCertificationListItem[]>(
+    `/staff/makerspace/certifications/expiring?days=${days}`,
+    { token }
+  )
+}
+
+export async function certifyUser(
+  token: string,
+  userId: number,
+  certificationTypeId: number,
+  notes?: string
+): Promise<Certification> {
+  const params = new URLSearchParams()
+  params.set('certification_type_id', String(certificationTypeId))
+  if (notes) params.set('notes', notes)
+
+  return await fetchApi<Certification>(
+    `/staff/makerspace/certifications/${userId}/certify?${params.toString()}`,
+    { method: 'POST', token }
+  )
+}
+
+export async function suspendCertification(
+  token: string,
+  certificationId: number,
+  reason: string
+): Promise<{ message: string }> {
+  return await fetchApi<{ message: string }>(
+    `/staff/makerspace/certifications/${certificationId}/suspend?reason=${encodeURIComponent(reason)}`,
+    { method: 'POST', token }
+  )
+}
+
+export async function reinstateCertification(
+  token: string,
+  certificationId: number,
+  notes?: string
+): Promise<{ message: string }> {
+  const params = notes ? `?notes=${encodeURIComponent(notes)}` : ''
+  return await fetchApi<{ message: string }>(
+    `/staff/makerspace/certifications/${certificationId}/reinstate${params}`,
+    { method: 'POST', token }
+  )
+}
+
+export function getCertificationStatusColor(status: CertificationStatus): string {
+  const colors: Record<CertificationStatus, string> = {
+    active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+    expired: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+    suspended: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    revoked: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  }
+  return colors[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+}
