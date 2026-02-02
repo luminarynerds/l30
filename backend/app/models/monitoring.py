@@ -46,8 +46,8 @@ class PrivacyAlert(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference information
-    user_id = Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), index=True)
-    user = relationship("User", back_populates="privacy_alerts")
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    user = relationship("User", foreign_keys=[user_id], back_populates="privacy_alerts")
 
     # Alert metadata
     alert_type = Column(SQLEnum(PrivacyChangeType), nullable=False, index=True)
@@ -74,7 +74,7 @@ class PrivacyAlert(Base):
     description = Column(Text)                         # Human-readable description
     is_anomalous = Column(Boolean, default=True)       # True if pattern is unusual
     is_acknowledged = Column(Boolean, default=False, index=True)
-    acknowledged_by_id = Column(Integer, ForeignKey("user.id", ondelete="SET NULL"))
+    acknowledged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     acknowledged_at = Column(DateTime(timezone=True))
     acknowledgment_notes = Column(Text)
 
@@ -131,7 +131,7 @@ class ModerationAlert(Base):
     description = Column(Text)
     is_resolved = Column(Boolean, default=False, index=True)
     resolved_at = Column(DateTime(timezone=True))
-    resolved_by_id = Column(Integer, ForeignKey("user.id", ondelete="SET NULL"))
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Timestamps
     triggered_at = Column(

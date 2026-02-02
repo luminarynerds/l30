@@ -25,6 +25,13 @@
     "login": "تسجيل الدخول",
     "logout": "تسجيل الخروج",
     "register": "التسجيل",
+    "explore": "استكشاف",
+    "help": "مساعدة",
+    "settings": "الإعدادات",
+    "appearance": "المظهر",
+    "language": "اللغة",
+    "publicReadingLists": "قوائم القراءة العامة",
+    "databases": "قواعد البيانات",
     "freeEbooks": "كتب مجانية"
   },
   "header": {
