@@ -123,7 +123,6 @@ const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
-const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 const StaffHomeboundPage = lazy(() => import('../pages/StaffHomeboundPage'))
 // Streaming pages
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))

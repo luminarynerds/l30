@@ -287,7 +287,7 @@ describe("ReadingLogsReview", () => {
 
   describe("Review Actions", () => {
     beforeEach(() => {
-      mockFetch.mockImplementation((url: string, options?: RequestInit) => {
+      mockFetch.mockImplementation((url: string, _options?: RequestInit) => {
         if (url.includes("/reading/pending")) {
           return Promise.resolve({
             ok: true,
