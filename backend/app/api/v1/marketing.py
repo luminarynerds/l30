@@ -38,7 +38,7 @@ from ...models.marketing import (
 )
 from ...models.user import User
 from ...services.unsubscribe_service import unsubscribe_service
-from .auth import get_current_user, get_optional_current_user
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/marketing", tags=["marketing"])
 settings = get_settings()
@@ -128,7 +128,7 @@ async def subscribe_to_newsletter(
     request: Request,
     signup: NewsletterSignupRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     """
     Subscribe to the newsletter.

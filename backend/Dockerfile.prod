@@ -10,11 +10,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency files
-COPY pyproject.toml .
+# Copy ALL source files BEFORE pip install (critical for editable installs)
+# If we only copy pyproject.toml, pip will build from an empty directory
+# and won't include the actual package source code
+COPY backend/pyproject.toml .
+COPY backend/app/ ./app/
+COPY backend/alembic.ini .
+COPY backend/alembic/ ./alembic/
 
 # Build wheels for faster installation
-RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel && \
+# Install hatchling for the build backend specified in pyproject.toml
+RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling && \
     pip install --user --no-cache-dir .
 
 # Stage 2: Runtime
@@ -35,10 +41,10 @@ WORKDIR /app
 COPY --from=builder /root/.local /home/appuser/.local
 
 # Copy application code
-COPY --chown=appuser:appuser pyproject.toml .
-COPY --chown=appuser:appuser app/ ./app/
-COPY --chown=appuser:appuser alembic.ini .
-COPY --chown=appuser:appuser alembic/ ./alembic/
+COPY --chown=appuser:appuser backend/pyproject.toml .
+COPY --chown=appuser:appuser backend/app/ ./app/
+COPY --chown=appuser:appuser backend/alembic.ini .
+COPY --chown=appuser:appuser backend/alembic/ ./alembic/
 
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
