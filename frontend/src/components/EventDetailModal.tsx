@@ -1,10 +1,11 @@
 import { useId, useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/services/api'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
+import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
 
 // Helper to check if event is new (created within last 7 days)
 function isNewThisWeek(createdAt: string): boolean {
@@ -428,6 +429,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const titleId = useId()
   const [imageError, setImageError] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
+  const [showCalendarMenu, setShowCalendarMenu] = useState(false)
   const { timeLeft, isUrgent } = useCountdown(event.start_time)
 
   // Handle related event click
@@ -435,6 +437,22 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
     if (onEventClick) {
       onEventClick(relatedEvent)
     }
+  }
+
+  // Handle add to calendar
+  const handleAddToCalendar = (service: 'google' | 'outlook' | 'ical') => {
+    switch (service) {
+      case 'google':
+        window.open(generateGoogleCalendarUrl(event), '_blank', 'noopener,noreferrer')
+        break
+      case 'outlook':
+        window.open(generateOutlookCalendarUrl(event), '_blank', 'noopener,noreferrer')
+        break
+      case 'ical':
+        downloadICalEvent(event)
+        break
+    }
+    setShowCalendarMenu(false)
   }
 
   const isPastEvent = new Date(event.start_time) < new Date()
@@ -728,13 +746,59 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               )}
 
               {!isPastEvent && (
-                <button
-                  className="flex items-center gap-2 px-6 py-3 rounded-2xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
-                  title="Download calendar file"
-                >
-                  <Download className="w-5 h-5" aria-hidden="true" />
-                  Add to Calendar
-                </button>
+                <div className="relative">
+                  <button
+                    onClick={() => setShowCalendarMenu(!showCalendarMenu)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-2xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
+                    aria-expanded={showCalendarMenu}
+                    aria-haspopup="menu"
+                    aria-label="Add to calendar"
+                  >
+                    <Calendar className="w-5 h-5" aria-hidden="true" />
+                    Add to Calendar
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  </button>
+
+                  {showCalendarMenu && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-10"
+                        onClick={() => setShowCalendarMenu(false)}
+                        aria-hidden="true"
+                      />
+                      <div
+                        className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
+                        role="menu"
+                        aria-label="Calendar options"
+                      >
+                        <button
+                          onClick={() => handleAddToCalendar('google')}
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          role="menuitem"
+                        >
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                          Google Calendar
+                        </button>
+                        <button
+                          onClick={() => handleAddToCalendar('outlook')}
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          role="menuitem"
+                        >
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                          Outlook Calendar
+                        </button>
+                        <button
+                          onClick={() => handleAddToCalendar('ical')}
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          role="menuitem"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                          Download .ics File
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               )}
 
               {/* Leave a Review button for past events */}
