@@ -58,7 +58,7 @@ export default function BoardMembersSection({
         setMembers(members)
       }
     } catch (_err) {
-      const message = _err instanceof Error ? _err.message : 'Failed to fetch board members'
+      const message = _err instanceof Error ? _err.message : 'Unable to load board members. Please try again.'
       setError(message)
       toast.error(message)
       setMembers([])
@@ -81,7 +81,7 @@ export default function BoardMembersSection({
       setShowForm(false)
       await fetchMembers()
     } catch (_err) {
-      const message = _err instanceof Error ? _err.message : 'Failed to add board member'
+      const message = _err instanceof Error ? _err.message : 'Unable to add board member. Please try again.'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -98,7 +98,7 @@ export default function BoardMembersSection({
       setEditingMember(null)
       await fetchMembers()
     } catch (_err) {
-      const message = _err instanceof Error ? _err.message : 'Failed to update board member'
+      const message = _err instanceof Error ? _err.message : 'Unable to update board member. Please try again.'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -111,11 +111,11 @@ export default function BoardMembersSection({
     try {
       setSubmitting(true)
       await api.delete(`/api/v1/board/members/${deleteConfirm.id}`)
-      toast.success('Board member removed successfully')
+      toast.success('Board member deleted successfully')
       setDeleteConfirm(null)
       await fetchMembers()
     } catch (_err) {
-      const message = _err instanceof Error ? _err.message : 'Failed to delete board member'
+      const message = _err instanceof Error ? _err.message : 'Unable to delete board member. Please try again.'
       toast.error(message)
     } finally {
       setSubmitting(false)
