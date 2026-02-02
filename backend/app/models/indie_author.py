@@ -334,7 +334,7 @@ class IndieEbookBorrow(Base):
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="borrows")
-    user = relationship("User", backref="indie_ebook_borrows")
+    user = relationship("User", foreign_keys=[user_id], backref="indie_ebook_borrows")
     review_deleted_by = relationship("User", foreign_keys=[review_deleted_by_id])
 
     def is_active(self) -> bool:
