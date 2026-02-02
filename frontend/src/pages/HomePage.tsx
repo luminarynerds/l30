@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/services/api'
+import { searchCatalog } from '@/services/catalog-api'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
   CreditCard, ArrowRight,
@@ -101,6 +102,12 @@ export default function HomePage(): React.ReactElement {
   const { data: eventsData } = useQuery({
     queryKey: ['events', { upcoming: true, per_page: 1 }],
     queryFn: () => getEvents({ upcoming: true, per_page: 1 })
+  })
+
+  // Fetch recently added catalog items
+  const { data: recentItems } = useQuery({
+    queryKey: ['catalog', { is_new: true, per_page: 3 }],
+    queryFn: () => searchCatalog({ is_new: true, per_page: 3 })
   })
 
   const upcomingEvent = eventsData?.items?.[0]
@@ -226,26 +233,24 @@ export default function HomePage(): React.ReactElement {
             {t('home.featured.justAdded')}
           </h2>
           <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">The Great Gatsby</p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">F. Scott Fitzgerald</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">Dune</p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Frank Herbert</p>
-              </div>
-            </div>
+            {recentItems?.items?.slice(0, 3).map((item) => (
+              <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
+                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange transition-colors">{item.title}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
+                </div>
+              </Link>
+            ))}
+            {(!recentItems?.items || recentItems.items.length === 0) && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {t('home.featured.browseFullCatalog')}
+              </p>
+            )}
           </div>
-          <Link to="/catalog" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
+          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
             {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         </div>
