@@ -25,6 +25,10 @@ import {
 import toast from 'react-hot-toast'
 
 import {
+  DatabaseCardSkeletonGrid,
+  DatabaseItemSkeletonList,
+} from '../components/skeletons'
+import {
   getPublicDatabaseList,
   logDatabaseAccess,
   getCategoryDisplayName,
@@ -168,8 +172,17 @@ export default function DatabasesPage(): React.ReactElement {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600" />
+        <div className="space-y-8">
+          {/* Featured section skeleton */}
+          <div>
+            <div className="h-7 w-48 bg-gray-200 dark:bg-gray-700 rounded mb-4 motion-safe:animate-pulse motion-reduce:animate-none" />
+            <DatabaseCardSkeletonGrid count={3} />
+          </div>
+          {/* Database list skeleton */}
+          <div>
+            <div className="h-8 w-12 bg-gray-200 dark:bg-gray-700 rounded mb-4 motion-safe:animate-pulse motion-reduce:animate-none" />
+            <DatabaseItemSkeletonList count={5} />
+          </div>
         </div>
       )}
 
