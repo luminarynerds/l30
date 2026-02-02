@@ -121,6 +121,7 @@ export default function PrintableCalendar({
       {/* Print styles injected via style tag */}
       <style>{`
         @media print {
+          /* Hide everything except the print container */
           body * {
             visibility: hidden;
           }
@@ -135,14 +136,24 @@ export default function PrintableCalendar({
             width: 100%;
             padding: 0.5in;
             background: white !important;
+            color: black !important;
           }
           .no-print {
             display: none !important;
           }
+
+          /* Page setup */
+          @page {
+            size: letter portrait;
+            margin: 0.5in;
+          }
+
+          /* Calendar table */
           .print-calendar-table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
+            page-break-inside: avoid;
           }
           .print-calendar-table th,
           .print-calendar-table td {
@@ -150,6 +161,8 @@ export default function PrintableCalendar({
             padding: 4px;
             vertical-align: top;
             font-size: 10pt;
+            color: black !important;
+            background: white !important;
           }
           .print-calendar-table th {
             background: #f0f0f0 !important;
@@ -160,19 +173,22 @@ export default function PrintableCalendar({
           .print-calendar-cell {
             height: 80px;
             min-height: 80px;
+            page-break-inside: avoid;
           }
           .print-calendar-cell.empty {
-            background: #fafafa;
+            background: #fafafa !important;
           }
           .print-day-number {
             font-weight: bold;
             font-size: 12pt;
             margin-bottom: 4px;
+            color: black !important;
           }
           .print-event {
             font-size: 8pt;
             margin-bottom: 2px;
             line-height: 1.2;
+            color: black !important;
           }
           .print-event-time {
             font-weight: 600;
@@ -181,6 +197,8 @@ export default function PrintableCalendar({
           .print-event-title {
             display: inline;
           }
+
+          /* Header */
           .print-header {
             text-align: center;
             margin-bottom: 16px;
@@ -188,12 +206,15 @@ export default function PrintableCalendar({
           .print-header h1 {
             font-size: 18pt;
             margin: 0 0 4px 0;
+            color: black !important;
           }
           .print-header p {
             font-size: 10pt;
-            color: #666;
+            color: #666 !important;
             margin: 0;
           }
+
+          /* Event list section - new page */
           .print-list-section {
             page-break-before: always;
             margin-top: 24px;
@@ -203,11 +224,16 @@ export default function PrintableCalendar({
             margin-bottom: 12px;
             border-bottom: 2px solid #333;
             padding-bottom: 4px;
+            page-break-after: avoid;
+            color: black !important;
           }
+
+          /* Individual event items - keep together */
           .print-list-item {
             margin-bottom: 12px;
             padding-bottom: 12px;
             border-bottom: 1px solid #ddd;
+            page-break-inside: avoid;
           }
           .print-list-item:last-child {
             border-bottom: none;
@@ -215,26 +241,36 @@ export default function PrintableCalendar({
           .print-list-date {
             font-weight: bold;
             font-size: 11pt;
+            color: black !important;
           }
           .print-list-title {
             font-size: 12pt;
             font-weight: 600;
             margin: 4px 0;
+            color: black !important;
           }
           .print-list-details {
             font-size: 10pt;
-            color: #444;
+            color: #444 !important;
           }
           .print-list-details span {
             margin-right: 16px;
           }
+
+          /* Footer */
           .print-footer {
             margin-top: 24px;
             text-align: center;
             font-size: 9pt;
-            color: #666;
+            color: #666 !important;
             border-top: 1px solid #ddd;
             padding-top: 8px;
+          }
+
+          /* Orphans and widows for long event lists */
+          p, li {
+            orphans: 3;
+            widows: 3;
           }
         }
       `}</style>
